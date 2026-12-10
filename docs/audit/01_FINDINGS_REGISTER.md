@@ -235,3 +235,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define a separate canonical enum catalogue and transition matrix for each workflow. Separate stored enum keys from display labels and provide explicit mappings for legacy values. Never collapse distinct workflow state machines into one global list.
 - **Verification:** Compare every UI option and server-side status write/read/transition; test valid and invalid transitions and historical data compatibility in TEST.
 - **Status:** Confirmed distributed vocabulary and schema inconsistency; complete value inventory remains in progress.
+
+
+## PMS-LIFE-001 — Archive/restore API contracts use inconsistent hierarchy tokens
+
+- **Severity:** Medium (migration risk)
+- **Area:** Lifecycle API / hierarchy naming
+- **Location:** `Code.gs`, `apiSetWbsRecordArchived()`, `apiArchiveExecutionRecord()`, and `apiDeleteWbsRecord()`.
+- **Observation:** Project, Module, Activity, Task, and Sub-Task lifecycle operations are exposed through different endpoint families and type-token conventions. The execution endpoint currently uses `SUB_ACTIVITY` for Task and `TASK` for Sub-Task. Hard-delete endpoint covers Module and Activity; Task and Sub-Task use archive/restore in the reviewed code.
+- **Potential impact:** UI callers, integrations, and future refactors can confuse entity levels or accidentally bypass/omit lifecycle checks when consolidating endpoints.
+- **Proposed remediation:** Define canonical entity keys and one documented lifecycle contract with legacy adapters. Preserve entity-specific child/reference checks, project ownership, parent ancestry, locking, audit history, progress recalculation, and compensation/rollback. Do not expand hard-delete scope merely for symmetry.
+- **Verification:** Per-entity tests for archive, restore, delete policy, parent/child constraints, cross-module references, authorization, audit records, progress roll-up, and rollback in TEST.
+- **Status:** Confirmed API naming inconsistency; no access-control bypass established; no lifecycle operation executed.
