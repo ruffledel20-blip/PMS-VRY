@@ -151,3 +151,12 @@ These are static findings. TEST verification is pending; no application code or 
 - Confirm the approved severity vocabulary and inspect historical values and all report/filter consumers before adding server-side validation.
 - Keep Inspection_Type and Action_Type as free text unless their business owners approve controlled vocabularies.
 - Implement and verify only in TEST, preserving existing Quality workflow state machines and evidence controls.
+
+
+### Schedule calendar and EVM reconciliation contracts
+
+- Document 39 records the detailed static trace and positive controls for immutable calendar versions, assignment history, dependency integrity, schedule baselines, EVM source ledgers, period reconciliation, and snapshot verification.
+- Resolve whether calendar assignment effective dates use the script timezone or the project/calendar timezone.
+- Add strict parsers for calendar numeric fields and EVM money/count fields; implement a versioned supported-currency list without a paid or runtime network dependency.
+- Preserve existing EVM approval, reconciliation, source-link, and snapshot-provenance safeguards during any refactor.
+- Complete the isolated TEST acceptance checklist before considering schema or API changes.
