@@ -281,3 +281,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Maintain a separate canonical enum and transition contract per workflow. Record stable stored keys, display labels, defaults, legacy aliases, terminal states, and actor/evidence requirements. Keep read compatibility separate from write acceptance.
 - **Verification:** Exhaustive writer/reader/UI/report inventory and per-workflow transition tests on TEST data.
 - **Status:** Confirmed distributed vocabularies and partial server-side state machines; exhaustive enum inventory remains in progress.
+
+
+## PMS-REPORT-001 — Cross-module work and schedule-risk adapters do not match declared table headers
+
+- **Severity:** High (reporting accuracy; preliminary impact rating)
+- **Area:** Cross-module reporting / schedule risk / data contracts
+- **Location:** `Code.gs`, `apiGetScheduleRiskData()` and `apiGetCrossModuleWorkData()`; `DatabaseSchemaManifest.gs`, Milestones, Deliverables, and Permits headers.
+- **Observation:** Both reporting endpoints look for generic fields that are absent from the declared tables. Examples: Milestones uses `Forecast_Date`, `Responsible_Person`, and `Milestone_Status`, while the adapters look for `Target_Date`/other generic dates, `Owner`/etc., and `Status`. Deliverables uses `Deliverable_Description`, internal/client/actual submission dates, `General_Status`, and `Approval_Status`; adapters use `Deliverable_Name`, generic due dates, and `Status`. Permits uses `Expected_Approval_Date`, `Expiration_Date`, `Responsible_Person`, and `Permit_Status`; adapters use different generic fields.
+- **Potential impact:** Records may be omitted from overdue/due-soon results, counted as having unavailable dates, displayed with generic titles/statuses, or have owner/progress information missing. The exact deployed impact has not been runtime-reproduced.
+- **Proposed remediation:** Define entity-specific adapter mappings and date/status semantics. Do not rename storage headers to fit generic adapter assumptions. Distinguish forecast, planned, submission, approval, expiry, and actual dates.
+- **Verification:** TEST fixtures for each entity and status/date combination; compare endpoint results with known source rows; preserve permission/project-scope behavior.
+- **Status:** Confirmed static mismatch; runtime impact pending TEST verification.
