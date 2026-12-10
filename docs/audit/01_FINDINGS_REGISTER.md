@@ -444,3 +444,38 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Recommendation:** Record a distinct scheduled-send event with trigger identity, scope, recipients, timestamp, outcome, and error; do not store the digest body.
 - **Verification:** TEST successful and failed scheduled sends and confirm one auditable event per attempt without duplicate sends on retry.
 - **Status:** Confirmed static traceability gap; TEST verification pending.
+
+
+## PMS-SETUP-002 — Fresh-database bootstrap changes the executing script project's trusted-admin allowlist
+
+- **Severity:** High (administrative access boundary / environment isolation).
+- **Area:** Fresh database Administrator bootstrap.
+- **Location:** `FreshDatabaseAdminBootstrap.gs`, `initializeFirstAdministratorForSpreadsheet_()`; `Security.gs`, `setTrustedAdminEmails_()`.
+- **Observation:** Successful fresh-database bootstrap appends the initial administrator emails to the allowlist returned by `getTrustedAdminEmails_()` and writes it through `PropertiesService.getScriptProperties()`. Script Properties belong to the executing Apps Script project, not the target spreadsheet.
+- **Potential impact:** If the helper is run from an existing production Apps Script project while targeting a separate fresh spreadsheet, it can also grant the new administrators trusted-admin status in the executing production project. No bootstrap was executed and no live allowlist was inspected.
+- **Recommendation:** Use a dedicated new/TEST Apps Script project or an explicit Script ID/environment guard; separate target database bootstrap identity from the existing app's trusted-admin property. Reject production Script IDs before writes and require explicit confirmation of both Script ID and spreadsheet ID.
+- **Verification:** In isolated TEST projects, compare pre/post allowlists and prove only the intended TEST project's property changes; verify production Script ID is rejected. Test rollback.
+- **Status:** Confirmed static cross-resource side effect; no live state changed.
+
+## PMS-SETUP-003 — TEST initializer lacks an independent production spreadsheet deny-list
+
+- **Severity:** Medium to High (destructive initialization target selection; currently masked).
+- **Area:** Fresh database initialization.
+- **Location:** `FreshDatabaseInitializer.gs`, `initializeConfiguredBlankTestDatabase()`.
+- **Observation:** The function checks the TEST spreadsheet property, owner, blank-sheet state, and refuses only when the target equals the currently bound database ID. It does not independently compare against a configured production spreadsheet ID or require an explicit TEST environment marker / expected TEST Script ID.
+- **Current mitigating control:** The checked-in schema manifest is currently non-authoritative and has pending storage alignment, so `validateFreshDatabaseManifest_()` blocks the initializer before it can proceed.
+- **Potential impact:** If manifest authority is later approved, a misconfigured TEST property could point to a production spreadsheet not equal to the current binding property and pass the target-selection checks if the target is blank.
+- **Recommendation:** Fail closed unless explicit TEST environment, TEST Script ID, TEST spreadsheet ID, and independent production spreadsheet deny-list all agree. Apply equivalent safeguards to bootstrap, import, and reset.
+- **Verification:** TEST missing/wrong environment, Script ID mismatch, TEST ID equal to production ID, missing production ID, and bound-ID mismatch; confirm no writes occur.
+- **Status:** Confirmed static guard gap; currently blocked by manifest authority.
+
+## PMS-DIAG-001 — Legacy WBS diagnostic hard-codes a Project ID and logs a full sample record
+
+- **Severity:** Low to Medium (diagnostic hygiene / potential exposure in execution logs).
+- **Area:** Legacy diagnostics.
+- **Location:** `WbsDiagnostic.gs`, `diagnoseWbsData()`.
+- **Observation:** The editor function hard-codes `PRJ-BSCS`, reads the configured database, and logs a full JSON sample row or available Project IDs. The diagnostic function names have no textual references elsewhere in the inspected source files; manual editor/runbook use remains possible.
+- **Potential impact:** Accidental execution against the configured database can place full row data and Project identifiers in Apps Script execution logs. The fixed Project ID may be stale or unrelated to TEST.
+- **Recommendation:** Parameterize and TEST-gate the utility; log only approved non-sensitive fields and aggregate counts. Classify as a diagnostic candidate, not safe-to-delete, until editor instructions and operator runbooks are checked.
+- **Verification:** Run only against a disposable TEST copy; prove invalid/missing Project IDs fail closed and logs contain only approved summary fields.
+- **Status:** Confirmed static behavior; no diagnostic executed.
