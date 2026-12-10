@@ -1206,3 +1206,8 @@ See [37 — Project Controls and Operational Status Vocabulary Review](37_PROJEC
 ## 13. Quality metadata and severity contract
 
 See [38 — Quality Metadata and Severity Contract Review](38_QUALITY_METADATA_AND_SEVERITY_CONTRACT_REVIEW.md). The observed NCR Severity UI values are `Minor`, `Major`, and `Critical`, while the inspected server save path currently accepts generic text. Treat the intended vocabulary as provisional until the business owner confirms it and historical values/readers are inventoried. `Inspection_Type` and `Action_Type` are required free-text fields in the inspected form and server paths; do not infer controlled enums from their placeholders. Track the server-side validation gap as **PMS-DATA-012**.
+
+
+## 14. Schedule calendar and EVM field profile
+
+See [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CALENDAR_AND_EVM_RECONCILIATION_REVIEW.md). The dictionary must explicitly define calendar weekday numbers, hours-per-day, holidays, exceptions, timezone, effective-date timezone, immutable calendar version identity, and assignment-version semantics. For EVM, define money, supported currency, date-only period boundaries, integer declaration counts, baseline/record revisions, versioned time-phased JSON, ratio precision, and null behavior for zero denominators. Existing strict-parser and currency findings are PMS-EVM-001 and PMS-EVM-002; do not duplicate them.
