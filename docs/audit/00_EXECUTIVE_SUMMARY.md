@@ -97,3 +97,8 @@ The review confirmed that the runtime schema manifest already states the intende
 The additional review also recorded the Team Workload server/UI validation mismatch as **PMS-DATA-009**. The UI supports allocation above 100% and sets a maximum of 200%, while the server save path does not visibly enforce the same integer/range contract. This is a static contract finding, not proof that invalid data exists.
 
 All new work remains documentation-only on `audit/repository-review`. No application code, spreadsheet records, production settings, or deployments were changed.
+
+
+- [27 — Governance, Change Control, Document Control, and Quality Workflow Review](27_GOVERNANCE_DOCUMENT_QUALITY_WORKFLOW_REVIEW.md)
+
+The governance review confirmed strong project-user identity checks, ordered approval stages, immutable approval decisions, baseline-linked change control, document evidence validation, revision/transmittal audit, quality workflow state machines, execution ancestry checks, and progress rollback safeguards. It also recorded **PMS-DOC-002**: a rejected document revision has no visible correction/resubmission path in the inspected server/UI workflow. The intended business policy must be confirmed before any change is proposed.
