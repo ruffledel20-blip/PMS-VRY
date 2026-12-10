@@ -536,3 +536,14 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Classify by actual behavior, not endpoint name. Preserve the Change Set Journal. Treat user status as an explicit set-state command and retain compatibility until callers are migrated. Treat project WBS depth as a compatibility/no-op endpoint until callers are retired.
 - **Verification:** TEST repeat calls and inspect audit/timestamp side effects; trace all frontend and indirect callers before any rename or removal.
 - **Status:** Confirmed static classification correction; runtime behavior and caller retries not tested.
+
+
+## PMS-DATA-011 — Project Controls status dropdowns are not visibly enforced by server-side per-field enum contracts
+
+- **Severity:** Medium (data consistency and reporting reliability).
+- **Area:** Project Controls registries and operational records.
+- **Observation:** The UI declares per-field dropdown options for Milestones, Deliverables, Permits, Risks, Issues, and general Approvals. The shared Project Controls save path stores generic field strings without visibly validating each status against the matching registry's allowed set. Operational save paths also trim/default fields such as Delivery_Status, Financial_Status, and Team Workload Assignment_Status without a complete per-field enum contract in the inspected functions.
+- **Potential impact:** API callers may persist values outside the UI lists. Dashboards/reports use differing exact, case-normalized, and alias comparisons, so unknown values may be omitted or misclassified.
+- **Proposed remediation:** Define a versioned, table-specific server enum registry; preserve explicit legacy aliases; keep display labels separate; and update reporting/filter normalization together. Do not combine separate workflows or the two distinct Assignment_Status meanings.
+- **Verification:** TEST valid/invalid direct API and UI submissions, historical aliases, dashboards, filters, and reports. No invalid payload was submitted during this audit.
+- **Status:** Confirmed static absence of visible per-field enum enforcement in inspected save paths; end-to-end acceptance not tested.
