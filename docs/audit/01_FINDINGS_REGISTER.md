@@ -525,3 +525,14 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Classify by actual behavior, not endpoint name. Preserve the Change Set Journal. Treat user status as an explicit set-state command and retain compatibility until callers are migrated. Treat project WBS depth as a compatibility/no-op endpoint until callers are retired.
 - **Verification:** TEST repeat calls and inspect audit/timestamp side effects; trace all frontend and indirect callers before any rename or removal.
 - **Status:** Confirmed static classification correction; runtime behavior and caller retries not tested.
+
+
+## PMS-API-005 — Mutation exception inventory needs behavior-based classification
+
+- **Severity:** Low (audit classification correction).
+- **Area:** API contract / idempotency inventory.
+- **Observation:** Follow-up inspection established that `apiApplyApprovedChangeSet()` has domain-level replay protection through a locked, fingerprinted Change Set Journal; `apiToggleUserStatus()` accepts an explicit Boolean `setActive` target rather than flipping state; and `apiSaveProjectWbsDepth()` currently returns a fixed-depth compatibility response without a visible write.
+- **Potential impact:** Treating these endpoints as ordinary non-idempotent mutations could lead to unnecessary or behavior-changing refactors.
+- **Proposed remediation:** Classify by actual behavior, not endpoint name. Preserve the Change Set Journal. Treat user status as an explicit set-state command and retain compatibility until callers are migrated. Treat project WBS depth as a compatibility/no-op endpoint until callers are retired.
+- **Verification:** TEST repeat calls and inspect audit/timestamp side effects; trace all frontend and indirect callers before any rename or removal.
+- **Status:** Confirmed static classification correction; runtime behavior and caller retries not tested.
