@@ -189,3 +189,8 @@ These items block final approval of the data dictionary and/or migration contrac
 This profile is a prioritization aid, not a complete typed dictionary for all 47 tables. Remaining work is to profile every field from its writers, readers, API schemas, forms, reports, exports, and historical data requirements. Final dictionary approval requires the business decisions in section 6 and a full TEST verification plan.
 
 No application code, spreadsheet, Script Properties, triggers, or deployment was changed or accessed. No schema migration or data rewrite was performed.
+
+
+## 9. Status vocabulary follow-up
+
+Document [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md) records exact UI dropdown values and report aliases for Project Controls and operational records. It identifies PMS-DATA-011: the inspected shared save paths do not visibly enforce per-field server enum contracts. The document also distinguishes similarly named fields with different business meanings.
