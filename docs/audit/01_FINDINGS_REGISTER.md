@@ -491,3 +491,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Recommendation:** Add response contracts or explicit reviewed exemptions with reasons. Keep authentication secrets and tokens out of responses.
 - **Verification:** Static test that every allowlisted endpoint has a response contract or exemption; unit tests for missing fields and incorrect types.
 - **Status:** Confirmed static coverage gap; runtime impact not tested.
+
+
+## PMS-API-003 — Response validation can intercept legacy failure envelopes before normalization
+
+- **Severity:** Medium (conditional compatibility and retry-state risk)
+- **Area:** API response contract / durable idempotency
+- **Location:** `Security.gs`, `validateApiV2Response_()`, `apiDispatchV2()`, and `dispatchIdempotentMutationV2_()`.
+- **Observation:** For endpoints with response schemas, `validateApiV2Response_()` requires `success === true` and throws for a returned failure object. The non-idempotent gateway calls this validator before the later branch that explicitly normalizes legacy `success === false` results. The durable idempotency path also validates the returned result inside its mutation try/catch; a validation exception can be handled as an uncertain mutation outcome and move the ledger entry to `INDETERMINATE`.
+- **Potential impact:** If a schema-covered endpoint returns a legacy failure object instead of throwing, the gateway may replace the intended business error with a malformed-success error. For keyed mutations, a known business rejection may be treated as an indeterminate outcome and automatic replay blocked. This is a conditional static risk; current endpoint return-shape frequency and runtime impact have not been established.
+- **Proposed remediation:** Validate success payloads only for successful results; separately validate and preserve the common failure envelope. In the idempotency path, distinguish known pre-mutation business rejection from exceptions where the mutation outcome is genuinely uncertain. Preserve indeterminate blocking for uncertain outcomes.
+- **Verification:** Inventory return shapes for all schema-covered endpoints. Test valid success, returned legacy failure, thrown error, malformed response, and keyed mutation replay/reconciliation in an isolated TEST project. Confirm original controlled error codes/messages reach the client.
+- **Status:** Confirmed static control-flow mismatch; affected endpoint frequency and runtime impact not yet established. See [34 — API Failure Envelope and Idempotency Boundary Review](34_API_FAILURE_ENVELOPE_AND_IDEMPOTENCY_BOUNDARY_REVIEW.md).
