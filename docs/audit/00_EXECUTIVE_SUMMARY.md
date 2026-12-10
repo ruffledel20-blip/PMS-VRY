@@ -81,3 +81,19 @@ This inspection did not execute the Apps Script project, connect to its spreadsh
 ## Acceptance standard
 
 A finding may be closed only when the root cause is understood, a safe fix is reviewed, regression tests pass in an isolated test environment, and the evidence is recorded. No production deployment occurs without the user's explicit approval.
+
+
+## Additional audit work recorded
+
+The read-only review has since expanded to include:
+
+- [23 — Export, Import, Backup, and Template Review](23_EXPORT_IMPORT_BACKUP_TEMPLATE_REVIEW.md)
+- [24 — Project Operations, Team Workload, Procurement, and Financial Data Contracts](24_PROJECT_OPERATIONS_FINANCIAL_DATA_CONTRACT_REVIEW.md)
+- [25 — Canonical Schema Manifest Authority and Source-File Gap](25_CANONICAL_SCHEMA_MANIFEST_AUTHORITY_REVIEW.md)
+- [26 — Schedule Dependencies, Project Calendars, and Baseline Review](26_SCHEDULE_DEPENDENCY_CALENDAR_BASELINE_REVIEW.md)
+
+The review confirmed that the runtime schema manifest already states the intended Project → Module → Activity → Task → Sub-Task target mapping, while explicitly marking storage alignment as pending and fresh-initialization authority as false. The JSON file named by the runtime manifest as its canonical source is absent at the declared repository path in the reviewed branch.
+
+The additional review also recorded the Team Workload server/UI validation mismatch as **PMS-DATA-009**. The UI supports allocation above 100% and sets a maximum of 200%, while the server save path does not visibly enforce the same integer/range contract. This is a static contract finding, not proof that invalid data exists.
+
+All new work remains documentation-only on `audit/repository-review`. No application code, spreadsheet records, production settings, or deployments were changed.
