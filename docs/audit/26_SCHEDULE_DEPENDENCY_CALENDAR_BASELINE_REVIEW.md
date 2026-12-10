@@ -79,3 +79,8 @@ Execution CPM currently identifies nodes through native legacy fields: Activity_
 ## Conclusion
 
 The schedule subsystem contains valuable dependency integrity, immutable calendar versioning, compare-and-set assignment history, project-scoped snapshots, locking, auditing, and rollback controls. These are important architecture strengths to preserve. Calendar numeric coercion and legacy execution-node identity remain data-contract alignment tasks. No source code, spreadsheet data, or deployment was changed during this review.
+
+
+## Follow-up deep review
+
+Document [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CALENDAR_AND_EVM_RECONCILIATION_REVIEW.md) expands the calendar lifecycle, assignment-history, schedule-baseline, and EVM reconciliation trace. It records the immutable/hash-checked calendar and source-ledger controls, clarifies the calendar effective-date timezone decision, and maps existing strict numeric/currency findings to field-level TEST acceptance cases. No new duplicate finding was created.
