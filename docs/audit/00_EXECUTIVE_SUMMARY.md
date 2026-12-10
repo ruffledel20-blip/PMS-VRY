@@ -135,3 +135,8 @@ The API contract review confirmed request-schema coverage for all 107 private al
 - [34 — API Failure Envelope and Idempotency Boundary Review](34_API_FAILURE_ENVELOPE_AND_IDEMPOTENCY_BOUNDARY_REVIEW.md)
 
 The follow-up API control-flow review recorded **PMS-API-003**: response validation for schema-covered endpoints requires a success-shaped payload before the gateway reaches its legacy failure-envelope normalization branch. In the keyed mutation path, a returned legacy failure object can also enter the indeterminate-outcome recovery path. This is a confirmed static control-flow mismatch with conditional runtime impact; endpoint return-shape frequency remains to be inventoried and tested. No API endpoint was invoked and no application code or live data was changed.
+
+
+- [35 — API Mutation Retry Semantics — Focused Follow-up](35_API_MUTATION_RETRY_SEMANTICS_REVIEW.md)
+
+The focused mutation review corrected three classifications from document 33: approved change-set application already has durable domain-level replay protection; user status uses an explicit `setActive` target rather than a flip-toggle; and project WBS depth is currently a fixed-depth compatibility/no-op endpoint. It also identified **PMS-API-004**: PMO digest email is sent before audit persistence and has no visible durable duplicate-send protection. User creation guards duplicate identity but does not visibly replay the original success after an ambiguous response. These are static findings only; no API was invoked.
