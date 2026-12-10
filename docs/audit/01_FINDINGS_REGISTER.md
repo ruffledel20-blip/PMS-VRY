@@ -155,3 +155,37 @@ Also verify that every hierarchy row references an existing Project, and report 
 - [ ] Production impact assessed.
 - [ ] User approval obtained before production release.
 - [ ] Evidence and final status recorded.
+
+
+## PMS-EVM-001 — EVM numeric parsers can coerce blank or non-numeric input to zero
+
+- **Severity:** Medium
+- **Area:** Financial data validation / EVM
+- **Location:** `EVM.gs`, `evmMoney_()`, and `apiSubmitEvmPeriodControl()`.
+- **Observation:** `evmMoney_()` rejects empty string/null/undefined but then calls `Number(value)`; whitespace-only text converts to zero and booleans can convert to numeric values. Period-control counts are also converted with `Number(...)`, so whitespace-only values can become integer zero and pass the non-negative-integer check.
+- **Potential impact:** Blank or malformed financial amounts and reconciliation counts may be interpreted as legitimate zero values.
+- **Proposed remediation:** Implement strict boundary parsers that reject whitespace-only values, booleans, arrays, objects, NaN, and infinities. Permit numeric strings only where explicitly required by the UI/API contract. Count fields must be explicit non-negative integers.
+- **Verification:** Test missing, null, empty, whitespace, boolean, numeric string, decimal, negative, NaN/infinity-like, and valid zero/positive inputs in an isolated TEST project.
+- **Status:** Confirmed static validation weakness; actual UI payload behavior and runtime impact not yet tested.
+
+## PMS-EVM-002 — Currency validation checks three-letter shape but not ISO 4217 membership
+
+- **Severity:** Medium
+- **Area:** Financial data validation / EVM
+- **Location:** `EVM.gs`, `evmCurrency_()`.
+- **Observation:** The validator accepts any three uppercase letters using a regular expression. It does not check membership in an assigned/supported ISO 4217 code list, although its error message says the value must be an ISO currency code.
+- **Potential impact:** Unassigned or unsupported currency identifiers can enter EVM baseline, evidence, and cost records.
+- **Proposed remediation:** Use a versioned local allowlist of supported ISO 4217 currency codes; document its source and update process. Do not add a paid API or runtime network dependency.
+- **Verification:** Test supported codes, known unsupported/unassigned three-letter strings, lowercase input, malformed input, and compatibility with existing records in TEST.
+- **Status:** Confirmed static validation gap; no production records examined.
+
+## PMS-NAME-001 — Legacy hierarchy names collide across cross-module fields
+
+- **Severity:** High (migration risk)
+- **Area:** Canonical data model / cross-module naming
+- **Location:** `DatabaseSchemaManifest.gs`, `EVM.gs`, Quality Acceptance and related schema fields.
+- **Observation:** The same legacy field names do not consistently represent the same canonical hierarchy entity. In particular, `Sub_Activity_ID` identifies a Task, while `Task_ID` identifies a Sub-Task in current execution storage; EVM and Quality Acceptance also carry these legacy fields and `WBS_ID`/ `Main_WBS_ID` for Module references.
+- **Potential impact:** A naive global rename could silently point records to the wrong hierarchy level, corrupt foreign-key relationships, or break financial/quality traceability.
+- **Proposed remediation:** Build a table-specific semantic field map and complete reader/writer/API/UI/report/formula dependency inventory. Migrate each field by business meaning, not by text replacement. Preserve existing IDs and use explicit compatibility mapping until TEST migration is verified.
+- **Verification:** TEST fixtures must include linked Project/Module/Activity/Task/Sub-Task, Quality Acceptance, EV evidence, and related records. Compare all IDs, parent links, counts, and cross-module references before and after migration.
+- **Status:** Confirmed static naming collision; no migration performed.
