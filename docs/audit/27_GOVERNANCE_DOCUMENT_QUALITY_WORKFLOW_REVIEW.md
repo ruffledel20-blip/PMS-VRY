@@ -57,7 +57,7 @@ Submission issues a unique per-project transmittal number and records issuer/tim
 
 ### Design decision to resolve before implementation
 
-The inspected create-revision rule blocks a new revision when the latest revision is Rejected, because the latest revision must be Approved before another can be created. The inspected lifecycle endpoints do not show a way to revise or resubmit that same rejected revision. This may be intentional document-control policy, or it may leave a rejected document number unable to progress without an Administrator intervention or direct data repair.
+The inspected create-revision rule blocks a new revision when the latest revision is Rejected, because the latest revision must be Approved before another can be created. The inspected lifecycle endpoints do not show a way to revise or resubmit that same rejected revision. The main UI exposes creation of a new revision and submit/approve/reject actions, but no edit/resubmit action for an existing rejected revision. This may be intentional document-control policy, or it may leave a rejected document number unable to progress through the normal UI without an Administrator intervention or direct data repair. Record this as **PMS-DOC-002** pending a business decision.
 
 **Recommendation:** Confirm the intended rejected-revision procedure with the business owner. Options include editing/resubmitting the same rejected revision under a controlled workflow, or allowing the next revision to supersede a rejected revision while linking to the latest approved revision. Do not change this rule without approval; preserve audit history and the approved-revision chain.
 
@@ -108,7 +108,7 @@ Do not merge these into a single global Status enum. Store stable enum keys and 
 - Verify stage ordering, duplicate stage keys/orders, immutable decisions, Administrator skip with reason, and role changes.
 - Verify change requests cannot submit against a stale baseline and cannot approve against non-consecutive revisions.
 - Verify a committed journal entry is required before a later baseline transition.
-- Confirm the intended handling of rejected document revisions with the document-control owner before writing tests for the accepted policy.
+- Confirm the intended handling of rejected document revisions with the document-control owner; test whether a rejected revision can be corrected/resubmitted or superseded through supported UI actions.
 - Test duplicate transmittal numbers, wrong recipient acknowledgement, repeated acknowledgement, and cross-project evidence.
 - Test Inspection and NCR links with Activity/Module ancestry mismatch, wrong-project references, archived references, and inconsistent linked Inspection hierarchy.
 - Test NCR and Quality Action transition graphs and evidence requirements.
