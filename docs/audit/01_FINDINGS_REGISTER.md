@@ -1,0 +1,128 @@
+# PMS-VRY Findings Register
+
+**Status:** Preliminary; requires test-environment verification  
+**Reviewed source ref:** `main`
+
+This register separates observed source patterns from confirmed runtime defects. Do not treat a static finding as proof of a live failure until the relevant workflow is reproduced safely.
+
+## PMS-APP-001 — Presentation routes depend on active spreadsheet context
+
+- **Severity:** High (preliminary)
+- **Area:** Backend / presentation generation
+- **Location:** `Code.gs`, helper `readSheetObjectsSafe_()`, and presentation-related API call paths.
+- **Observation:** The helper obtains a spreadsheet through `SpreadsheetApp.getActiveSpreadsheet()`. The database layer contains an explicit warning that web-app execution may not have an active spreadsheet context. Inspected presentation generation, options, and public viewer routes call this helper.
+- **Potential impact:** A web-app request may fail to obtain the expected spreadsheet and return incomplete data or an error.
+- **Proposed remediation:** Trace every caller. Where the operation is database-backed, obtain the spreadsheet using the existing configured database accessor. Preserve existing timezone, authorization, and error-handling behavior.
+- **Verification:** Test each affected route in a separate test Apps Script deployment with a non-production spreadsheet. Test authorized and unauthorized access, empty sheets, missing sheets, and error paths.
+- **Status:** Open; not yet reproduced in runtime.
+
+## PMS-DB-001 — Read-only schema audit is coupled to fresh-initialization approval
+
+- **Severity:** High (preliminary)
+- **Area:** Database governance
+- **Location:** `DatabaseSchemaAudit.gs`, `auditPmsDatabaseSchemaReadOnly_()`; `FreshDatabaseInitializer.gs`, `validateFreshDatabaseManifest_()`.
+- **Observation:** The read-only audit invokes the fresh-initialization manifest validator. The current manifest is deliberately marked non-authoritative and storage alignment is pending, so the validator rejects it.
+- **Potential impact:** The diagnostic audit may be unable to report the actual schema gaps while approval is pending.
+- **Proposed remediation:** Separate read-only diagnostic validation from authorization to initialize a fresh database. Diagnostics must report mismatches and never authorize destructive initialization.
+- **Verification:** Run the read-only audit against an isolated spreadsheet with correct, missing, extra, and mismatched tabs. Confirm it reports results without creating, clearing, or renaming sheets.
+- **Status:** Open; source path inspected, runtime not tested.
+
+## PMS-DB-002 — Hierarchy schema mapping is not fully aligned
+
+- **Severity:** High (preliminary)
+- **Area:** Database schema / WBS
+- **Location:** `DatabaseSchemaManifest.gs`, `FreshDatabaseInitializer.gs`, and database configuration.
+- **Observation:** The intended hierarchy is Project → Module → Activity → Task → Sub-Task. The intended dedicated storage tables are named `Modules`, `Activities`, `Tasks`, and `Sub_Tasks`, while the current internal mapping/table configuration includes legacy names such as `Main_WBS`, `Activities_Schedule`, `Sub_Activities`, and `Tasks`.
+- **Potential impact:** Initialization or application code could interpret the hierarchy differently from the approved data model.
+- **Proposed remediation:** Create a single canonical schema contract. Validate table names, primary IDs, foreign keys, hierarchy levels, and DB configuration against the same contract. Plan a reversible migration only after existing data and all callers are mapped.
+- **Verification:** Automated manifest-to-configuration comparison; test migration on a disposable copy; verify parent-child relationships and record counts before and after.
+- **Status:** Open; do not enable fresh initialization or migrate production data.
+
+## PMS-DATA-001 — Fresh database reset lacks a test-environment-only guard
+
+- **Severity:** High (preliminary)
+- **Area:** Data safety / administration
+- **Location:** `Code.gs`, `apiStartFreshDatabase()`.
+- **Observation:** The routine clears operational project records and project assignments in the configured spreadsheet. It has Administrator authorization, a confirmation phrase, and a backup step, but the inspected function does not establish that the configured target is a test database.
+- **Potential impact:** A valid administrator action could reset production if the function is exposed in a production deployment and the production spreadsheet is configured.
+- **Proposed remediation:** Default the operation to disabled. Require an explicit environment value equal to TEST and independently reject the known production spreadsheet ID. Do not rely only on a user-entered confirmation phrase.
+- **Verification:** Prove the routine is blocked against production configuration and works only on a disposable test spreadsheet. Test missing/incorrect environment properties and missing target IDs.
+- **Status:** Open; do not invoke the routine.
+
+## PMS-DATA-002 — Database replacement/import requires environment isolation
+
+- **Severity:** High (preliminary)
+- **Area:** Data safety / database transfer
+- **Location:** Database import/replace API in `Code.gs`.
+- **Observation:** The inspected transfer workflow can replace matching tabs in the configured database and includes backup/rollback behavior. The current source review did not establish a hard TEST-only target restriction.
+- **Potential impact:** An import intended for testing could overwrite production tables if configuration points to production.
+- **Proposed remediation:** Require TEST environment, validate the destination spreadsheet identity, reject production IDs, produce a dry-run plan, and require a separate explicit confirmation before any replacement.
+- **Verification:** Use disposable spreadsheets only. Prove production target IDs are rejected before any write occurs.
+- **Status:** Open; do not execute an import against production.
+
+## PMS-SETUP-001 — Duplicate global setup function name
+
+- **Severity:** Medium
+- **Area:** Initialization / maintainability
+- **Location:** `InitialSetup.gs` and `FreshDatabaseAdminBootstrap.gs`.
+- **Observation:** Both files declare a global function named `initializeFirstAdministrator`, with different signatures and setup purposes.
+- **Potential impact:** Apps Script global function resolution can be ambiguous and the wrong setup routine may be invoked from the editor or another caller.
+- **Proposed remediation:** Give each operation a unique, descriptive name; search all direct and indirect callers; update instructions; add a non-destructive setup preflight.
+- **Verification:** Confirm unique global declarations and test each setup flow against a disposable test project.
+- **Status:** Open; no rename applied.
+
+## PMS-DOC-001 — Canonical schema document is absent from inspected tree
+
+- **Severity:** Medium
+- **Area:** Documentation / governance
+- **Location:** `DatabaseSchemaManifest.gs` references a canonical schema JSON document under `docs/modernization/`.
+- **Observation:** The referenced document and directory were not present in the inspected repository tree.
+- **Potential impact:** The source manifest and human-readable schema contract can drift.
+- **Proposed remediation:** Add the canonical schema document and define a verification process that compares it with the Apps Script manifest and DB configuration.
+- **Verification:** Documentation exists, has a version, and matches automated schema checks.
+- **Status:** Open.
+
+## PMS-UI-001 — Large frontend files and duplicated frontend functions
+
+- **Severity:** Medium
+- **Area:** UI maintainability
+- **Location:** `index.html` and `Presentation.html`.
+- **Observation:** Both files are large and a static scan found substantial overlap in declared function names. The inspected entry point uses `index`; `Presentation.html` was not identified as the active `doGet` template.
+- **Potential impact:** Fixes may need to be duplicated, and stale UI behavior may remain in a separate file.
+- **Proposed remediation:** Map template loading, links, public presentation routes, and all function callers. Extract shared logic incrementally only after identifying the authoritative UI implementation.
+- **Verification:** Compare UI workflows and all references before and after changes; regression-test presentation creation, preview, publishing, and viewing.
+- **Status:** Open; no files marked safe for deletion yet.
+
+## PMS-UI-002 — Missing responsive/accessibility metadata
+
+- **Severity:** Medium
+- **Area:** UI / accessibility
+- **Location:** `index.html`.
+- **Observation:** The inspected HTML did not contain a viewport meta tag or a document language declaration.
+- **Potential impact:** Mobile layout and assistive technology behavior may be less reliable.
+- **Proposed remediation:** Confirm the actual rendered document structure, then add suitable viewport and language metadata and test common screen sizes.
+- **Verification:** Test desktop, tablet, mobile widths, keyboard navigation, and screen-reader language behavior.
+- **Status:** Open.
+
+## PMS-CLEAN-001 — Diagnostic and legacy files need dependency verification
+
+- **Severity:** Medium
+- **Area:** Repository cleanup
+- **Location:** `WbsDiagnostic.gs`, `Presentation.html`, and other possible legacy assets.
+- **Observation:** The WBS diagnostic contains a hardcoded project identifier and sample logging. The presentation HTML was not identified as the active entry template. Static searches cannot rule out menu, trigger, library, or indirect references.
+- **Potential impact:** Stale diagnostic behavior, unnecessary maintenance, or accidental exposure of sample data.
+- **Proposed remediation:** Inventory callers, menus, triggers, templates, published links, and deployment behavior. Redact or parameterize diagnostics first. Archive before deleting any confirmed-unused item.
+- **Verification:** Dependency map and runtime regression tests; preserve a recoverable copy.
+- **Status:** Open; no deletion approved.
+
+## Finding closure checklist
+
+- [ ] Root cause reproduced or otherwise confirmed.
+- [ ] Affected callers and data dependencies identified.
+- [ ] Fix reviewed for zero-cost compliance.
+- [ ] Test-environment backup or disposable test copy prepared.
+- [ ] Regression test added or documented.
+- [ ] Test passes in isolated Apps Script deployment.
+- [ ] Production impact assessed.
+- [ ] User approval obtained before production release.
+- [ ] Evidence and final status recorded.
