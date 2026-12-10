@@ -140,3 +140,6 @@ The follow-up API control-flow review recorded **PMS-API-003**: response validat
 - [35 — API Mutation Retry Semantics — Focused Follow-up](35_API_MUTATION_RETRY_SEMANTICS_REVIEW.md)
 
 The focused mutation review corrected three classifications from document 33: approved change-set application already has durable domain-level replay protection; user status uses an explicit `setActive` target rather than a flip-toggle; and project WBS depth is currently a fixed-depth compatibility/no-op endpoint. It also identified **PMS-API-004**: PMO digest email is sent before audit persistence and has no visible durable duplicate-send protection. User creation guards duplicate identity but does not visibly replay the original success after an ambiguous response. These are static findings only; no API was invoked.
+
+
+The follow-up also confirmed `apiCreateDatabaseTemplateCopy` is non-idempotent artifact creation and `apiUpdateUser` is a locked state update with rollback but no visible original-response replay. Endpoint references exist in both major HTML templates for several of these workflows; occurrence counts do not replace full caller tracing.
