@@ -94,3 +94,37 @@ A change is complete only when:
 - Data safety and rollback are addressed.
 - No paid service or recurring cost is introduced.
 - The owner receives a plain-language explanation and verification result.
+
+
+## Canonical hierarchy and data migration workstream (added after detailed review)
+
+The required business hierarchy is **Project → Module → Activity → Task → Sub-Task**. The current storage mapping is not aligned with the target mapping, and the existing `Tasks` tab stores Sub-Tasks. This is a data migration with cross-module impact, not a cosmetic tab rename.
+
+The controlled sequence is:
+1. Complete and approve the field-level canonical data dictionary.
+2. Establish one versioned schema source of truth and a free local parity checker.
+3. Verify separate TEST Apps Script and spreadsheet identities.
+4. Back up TEST and rehearse restore.
+5. Create canonical staging tabs without altering current tabs.
+6. Copy with table-specific field/ID mappings and preserve all IDs.
+7. Reconcile row counts, ID sets, hierarchy ancestry, cross-module references, workflow states, numeric totals, audit history, and EVM values.
+8. Add canonical adapters/endpoints and migrate both UI templates and every API/report/export/trigger caller.
+9. Cut over TEST only, then rehearse rollback.
+10. Propose production separately and proceed only after explicit approval.
+
+The detailed draft artifacts are:
+- [29 — PMO Digest, Escalation, Snapshot, and Readiness Review](29_PMO_DIGEST_ESCALATION_SNAPSHOT_READINESS_REVIEW.md)
+- [30 — Canonical Data Dictionary Draft](30_CANONICAL_DATA_DICTIONARY_DRAFT.md)
+- [31 — Controlled Hierarchy Migration Blueprint Draft](31_CONTROLLED_HIERARCHY_MIGRATION_BLUEPRINT_DRAFT.md)
+
+The dictionary currently inventories all 47 manifest tables and ordered headers. It is not yet a fully typed/approved data dictionary: semantic types, allowed values, relationships, null rules, units, precision, and all external callers still need completion. The manifest remains non-authoritative for fresh initialization and storage alignment remains pending.
+
+## Newly recorded operational findings
+
+The Phase 16–21 review added:
+- **PMS-SEC-001:** Portfolio-wide PMO snapshots are not restricted to global viewers.
+- **PMS-ESC-001:** Escalation status, severity, and source enums are not enforced server-side.
+- **PMS-DATA-010:** Digest trigger configuration silently coerces invalid nested fields.
+- **PMS-OPS-001:** Scheduled digest dispatch is not visibly recorded in audit history.
+
+These are static findings. TEST verification is pending; no application code or runtime configuration was changed.
