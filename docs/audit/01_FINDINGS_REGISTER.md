@@ -318,3 +318,16 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Use a table-specific field mapping and explicit legacy adapters. Canonical interface fields should be `Module_ID`, `Activity_ID`, `Task_ID`, and `Sub_Task_ID`; map them to existing stored fields without changing historical data until a TEST migration is verified. Preserve all existing ownership, ancestry, archive, and approval checks.
 - **Verification:** TEST records at each hierarchy level; accepted Quality Acceptance linked to EV Evidence; negative tests for wrong project, mismatched ancestry, archived nodes, and invalid source acceptance; EVM calculation parity and migration rollback.
 - **Status:** Static field mapping and EVM validation behavior confirmed; live spreadsheet and runtime behavior not tested. No code or data changed.
+
+
+## PMS-REL-001 — Cross-module references require table-specific and polymorphic relationship contracts
+
+- **Severity:** High (migration risk)
+- **Area:** Canonical data model / cross-module integrity
+- **Location:** `DatabaseSchemaManifest.gs`, Project Controls tables; `Code.gs`, shared registry save/delete logic and `assertUnifiedActionSource_()`; `Governance.gs`, Unified Action and Change Request workflows.
+- **Observation:** Risks, Issues, and Permits use `Related_Main_WBS_ID` for an optional Module reference; Milestones and Deliverables use `Main_WBS_ID`. These are Module-level references despite the legacy WBS naming. Unified Actions use the polymorphic pair `Source_Module` + `Source_Record_ID`; the server resolves the pair to supported source tables, requires exactly one matching record, checks project ownership, rejects archived sources, and applies an additional active-execution check for Activity sources. Change Requests, Approvals, Documents, and EVM/Quality evidence also maintain explicit ID relationships, including JSON-encoded document ID arrays and document supersession.
+- **Positive controls observed:** Shared registry writes validate supplied hierarchy references; delete paths preserve Risk/Issue-to-Action links, other source-to-Action links, document evidence references, Change Request approvals/baseline references, and document revision lineage.
+- **Potential impact:** A global rename or conversion of these fields into one generic foreign-key field could break Module attribution, Unified Action source resolution, evidence traceability, document lineage, or deletion safeguards.
+- **Proposed remediation:** Define canonical `Module_ID` API/data-dictionary fields with table-specific legacy aliases. Preserve `Source_Module` + `Source_Record_ID` as an atomic polymorphic reference with a versioned source-key mapping. Treat JSON ID arrays as typed relationships and migrate their contents explicitly. Keep all ownership, lifecycle, approval, and delete checks.
+- **Verification:** TEST fixtures for each supported source domain; missing/duplicate/archived/wrong-project source cases; Change Request → Approval → Baseline chain; document evidence arrays and supersession chain; archive/delete reference blockers; before/after count and ID reconciliation.
+- **Status:** Confirmed static relationship patterns and positive controls; live spreadsheet data and runtime behavior not tested. No code or data changed.
