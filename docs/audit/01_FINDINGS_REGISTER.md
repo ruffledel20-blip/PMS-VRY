@@ -331,3 +331,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define canonical `Module_ID` API/data-dictionary fields with table-specific legacy aliases. Preserve `Source_Module` + `Source_Record_ID` as an atomic polymorphic reference with a versioned source-key mapping. Treat JSON ID arrays as typed relationships and migrate their contents explicitly. Keep all ownership, lifecycle, approval, and delete checks.
 - **Verification:** TEST fixtures for each supported source domain; missing/duplicate/archived/wrong-project source cases; Change Request → Approval → Baseline chain; document evidence arrays and supersession chain; archive/delete reference blockers; before/after count and ID reconciliation.
 - **Status:** Confirmed static relationship patterns and positive controls; live spreadsheet data and runtime behavior not tested. No code or data changed.
+
+
+## PMS-REL-002 — Issue and Permit Module references may bypass save-time ownership validation
+
+- **Severity:** Medium (data integrity; runtime scope unverified)
+- **Area:** Project Controls / foreign-key validation
+- **Location:** `Code.gs`, `apiSaveProjectControlRecord()`; `ChangeSet.gs`, `changeSetValidateProjectReferences_()`.
+- **Observation:** The shared registry save path calls `changeSetValidateProjectReferences_('risk', pid, cleanRecord)` for all Project Controls registry records containing either `Main_WBS_ID` or `Related_Main_WBS_ID`. The validator checks `Related_Main_WBS_ID` only when its domain is exactly `risk`. The shared registry includes Risks, Issues, and Permits, all of which use `Related_Main_WBS_ID` as an optional Module reference. The inspected save path therefore applies the explicit Module existence/project-ownership check to Risks, but not equivalently to Issues or Permits. Milestones and Deliverables use `Main_WBS_ID`, which is checked by the common path.
+- **Potential impact:** An Issue or Permit may be saved with a missing or cross-project Module reference unless another path rejects it. No runtime test or live database inspection has been performed; no corrupt records are known from this finding.
+- **Proposed remediation:** Make Module-reference validation table/entity-aware. Validate `Related_Main_WBS_ID` for Risks, Issues, and Permits, and `Main_WBS_ID` for Milestones and Deliverables, against the Module primary ID and same-project ownership. Preserve optional blank-reference behavior and all existing authorization/audit/locking behavior.
+- **Verification:** In TEST, test valid same-project, missing, cross-project, and blank optional Module references for each affected registry. Confirm invalid requests fail before writes and audit/database state remains unchanged.
+- **Status:** Confirmed static call-path gap; runtime behavior and any existing data impact unverified. No code or data changed.
