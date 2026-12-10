@@ -111,3 +111,6 @@ The earlier exception queue needs these corrections:
 - `apiCreateUser` checks identity uniqueness and performs compensation, but a retry after an ambiguous successful response is not shown to replay the original success result.
 
 These are source-level classifications only. No endpoint was invoked.
+
+
+The focused review was extended to `apiCreateDatabaseTemplateCopy` and `apiUpdateUser`: template-copy creation is intentionally non-idempotent artifact creation; user update is a locked state update with rollback and identity checks, but original-response replay is not established. Raw references to selected endpoints occur in both `index.html` and `Presentation.html`; occurrence counts are not a completed caller trace. See document 35.
