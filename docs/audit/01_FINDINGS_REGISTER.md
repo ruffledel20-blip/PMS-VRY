@@ -247,3 +247,26 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define canonical entity keys and one documented lifecycle contract with legacy adapters. Preserve entity-specific child/reference checks, project ownership, parent ancestry, locking, audit history, progress recalculation, and compensation/rollback. Do not expand hard-delete scope merely for symmetry.
 - **Verification:** Per-entity tests for archive, restore, delete policy, parent/child constraints, cross-module references, authorization, audit records, progress roll-up, and rollback in TEST.
 - **Status:** Confirmed API naming inconsistency; no access-control bypass established; no lifecycle operation executed.
+
+
+## PMS-DB-004 — Manifest and runtime table configuration are not fully aligned
+
+- **Severity:** Medium (preliminary)
+- **Area:** Database schema / table registry
+- **Location:** `DatabaseSchemaManifest.gs` and `Database.gs`, `DB_CONFIG.TABS`.
+- **Observation:** The manifest declares 47 tables, while `DB_CONFIG.TABS` declares 44. Three manifest entries have no matching configuration key: `PMO_SNAPSHOTS / PMO_Snapshots`, `CLIENT_PRESENTATIONS / Client_Presentations`, and `ESCALATIONS / Escalations`. No DB_CONFIG key was absent from the manifest in the inspected comparison.
+- **Potential impact:** Generic table access, initialization, schema checks, and application workflows may use different table registries. Some code may still access these sheets by literal name, so this comparison alone does not prove the tables are inaccessible or unused.
+- **Proposed remediation:** Trace all direct and indirect reads/writes, reports, exports, setup routines, and lifecycle operations for the three tables. Decide whether each is active, legacy, or planned; then align the manifest and runtime registry intentionally.
+- **Verification:** Add automated manifest-to-DB_CONFIG parity tests and per-table read/write contract tests in TEST.
+- **Status:** Confirmed static registry mismatch; runtime impact and reachability not yet established.
+
+## PMS-DATA-006 — Database manifest is a header inventory, not a complete typed data dictionary
+
+- **Severity:** Medium
+- **Area:** Data contract / validation
+- **Location:** `DatabaseSchemaManifest.gs` and `Security.gs`, `API_V2_OBJECT_SCHEMAS_`.
+- **Observation:** The manifest defines table keys, sheet names, ordered headers, hierarchy metadata, and seed policy, but does not define field-level semantic types, required/nullable/default behavior, ranges, precision, units, date/time semantics, enum catalogues, or foreign-key constraints. API object schemas cover selected payloads but not every table field, and some hierarchy status fields are generic strings with empty values allowed.
+- **Potential impact:** Validation and interpretation can vary between APIs, storage helpers, UI forms, reports, and future integrations. A maintainer cannot reliably infer whether a number is a count, percentage, duration, quantity, or money, or whether a string is a date, timestamp, enum, or opaque ID.
+- **Proposed remediation:** Build a canonical field-level data dictionary and controlled-vocabulary catalogue. Keep stored keys separate from display labels, define strict semantic parsers and relationship constraints, and preserve deeper business rules.
+- **Verification:** Contract tests for every field and enum, including required/null/blank behavior, boundaries, decimal precision, units, date/timezone formats, foreign-key ownership, and legacy compatibility.
+- **Status:** Confirmed documentation/contract completeness gap; field-by-field runtime acceptance remains unverified.
