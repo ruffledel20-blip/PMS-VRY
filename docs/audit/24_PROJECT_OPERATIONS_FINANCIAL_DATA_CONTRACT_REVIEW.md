@@ -27,7 +27,7 @@ Inspected the save paths in `Code.gs` for Project Controls registry records, Wee
 
 The save function parses `Workload_Allocation_Pct` using a non-negative number helper. The inspected path does not enforce a maximum or define whether values above 100 are permitted (for example, overtime or concurrent assignments).
 
-**Recommendation:** Decide the business rule explicitly. If allocation is a percentage of one person's capacity, define the allowed range (commonly 0–100) and reject values outside it server-side. If over-allocation is intentionally supported, define its meaning and how reports aggregate it. Do not silently impose a limit before the business rule is approved.
+**Recommendation:** Preserve the observed over-allocation capability unless the business owner changes it. Confirm whether 200% is the approved maximum and whether allocation must be an integer. If confirmed, enforce 0–200 and integer semantics server-side and test the rollup logic; if not, document the intended bounds and fractional policy. Do not reduce the range to 100% merely for normalization.
 
 ### 2. Workload assignment dates are stored as strings without visible date or ordering validation
 
@@ -82,7 +82,7 @@ The shared registry save path assigns the Project_ID and uses a common audited p
 
 ## TEST verification plan
 
-- Test Workload allocation blank, zero, negative, fractional, 100, and above 100 after the business rule is agreed.
+- Test Workload allocation blank, zero, negative, fractional, 100, 200, and above 200; confirm integer/upper-bound rules and over-allocation rollups.
 - Test assignment dates in valid format, invalid calendar dates, blank boundaries, and reversed ranges.
 - Test Module references that are valid, missing, archived, or owned by another Project.
 - Test Procurement fractional Quantity and rounding cases; compare explicit and calculated Total_Cost behavior.
