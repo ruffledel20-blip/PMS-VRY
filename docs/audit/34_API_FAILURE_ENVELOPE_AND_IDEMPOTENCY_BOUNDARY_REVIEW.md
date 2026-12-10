@@ -45,3 +45,20 @@ Do not weaken indeterminate handling for genuinely uncertain outcomes.
 5. Update the API response contract and idempotency policy only after test evidence.
 
 **Safety:** No application code was changed. This review does not authorize source changes, spreadsheet changes, production configuration changes, or deployment.
+
+
+## 5. Follow-up return-shape census
+
+A targeted static scan of the reviewed server-side source files found five `success: false` object literals in `Code.gs` and none in the other seven inspected `.gs` files (`Governance.gs`, `EVM.gs`, `ChangeSet.gs`, `Database.gs`, `FreshDatabaseInitializer.gs`, `FreshDatabaseAdminBootstrap.gs`, and `InitialSetup.gs`).
+
+The five literals occur in three functions:
+- `apiGetSessionContext()`
+- `apiGetBootstrapData()`
+- `apiGetPublishedClientDeckByToken()` (three invalid/not-found/archived-token branches)
+
+This census narrows, but does not eliminate, the conditional risk:
+- The unauthenticated branches in the private session/bootstrap functions appear to be preceded by authentication checks in the private dispatcher and installed API guards. Their normal reachability through the private RPC path is therefore not established.
+- The published client-deck token function is intentionally outside the private API allowlist and is called from the public `doGet` route; that route does not use the private `apiDispatchV2()` response-validation sequence.
+- No currently exercised, schema-covered private mutation endpoint returning a legacy failure object was identified by this scan.
+
+Accordingly, **PMS-API-003 remains a static control-flow compatibility risk, not a confirmed current user-facing failure**. The main acceptance requirement is to preserve this distinction in future API work and add tests before relying on legacy failure objects from schema-covered endpoints. A complete call-graph/runtime check remains outstanding.
