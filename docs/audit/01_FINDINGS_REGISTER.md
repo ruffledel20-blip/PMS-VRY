@@ -547,3 +547,13 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define a versioned, table-specific server enum registry; preserve explicit legacy aliases; keep display labels separate; and update reporting/filter normalization together. Do not combine separate workflows or the two distinct Assignment_Status meanings.
 - **Verification:** TEST valid/invalid direct API and UI submissions, historical aliases, dashboards, filters, and reports. No invalid payload was submitted during this audit.
 - **Status:** Confirmed static absence of visible per-field enum enforcement in inspected save paths; end-to-end acceptance not tested.
+## PMS-DATA-012 — Quality NCR severity is not visibly enforced server-side
+
+- **Severity:** Medium (data-contract consistency risk).
+- **Area:** Quality Management / controlled vocabulary / API validation.
+- **Evidence:** The Quality NCR form in `index.html` offers `Minor`, `Major`, and `Critical`. Its submit handler passes the selected value to `apiCreateQualityNcr()`. In `Governance.gs`, the server normalizes `input.Severity` as generic required text and does not visibly enforce the three UI values.
+- **Potential impact:** Direct API callers or integrations may persist unsupported severity values; dashboards, filters, escalation logic, and reports may omit or misclassify NCRs.
+- **Recommendation:** Confirm the approved vocabulary, inventory historical values and readers, then enforce a server-side allowlist and API schema while preserving verified aliases. Do not infer an enum for the free-text `Inspection_Type` or `Action_Type` fields from their placeholders.
+- **Verification:** In TEST, test all allowed values and invalid direct API values, then inspect historical compatibility and every severity consumer. No invalid value was submitted during this audit.
+- **Status:** Confirmed static absence of visible per-field enum enforcement in the inspected save function; runtime and historical-data verification pending.
+
