@@ -343,3 +343,13 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Make Module-reference validation table/entity-aware. Validate `Related_Main_WBS_ID` for Risks, Issues, and Permits, and `Main_WBS_ID` for Milestones and Deliverables, against the Module primary ID and same-project ownership. Preserve optional blank-reference behavior and all existing authorization/audit/locking behavior.
 - **Verification:** In TEST, test valid same-project, missing, cross-project, and blank optional Module references for each affected registry. Confirm invalid requests fail before writes and audit/database state remains unchanged.
 - **Status:** Confirmed static call-path gap; runtime behavior and any existing data impact unverified. No code or data changed.
+
+## PMS-REL-003 — Unified Action “Approvals” source key is ambiguous
+
+- **Severity:** Medium (data-contract / migration risk; not a confirmed runtime defect).
+- **Evidence:** `Governance.gs` maps `assertUnifiedActionSource_()` source key `Approvals` to `Change_Approvals / Change_Approval_ID`. Separately, `CONTROLS_REGISTRY_CONFIG` exposes a general `Approvals` register backed by the `Approvals` sheet and `Approval_ID`.
+- **Impact:** A UI label or future canonical rename that treats both approval concepts as one may misroute Unified Action source references, break historical links, or confuse reporting.
+- **Recommendation:** Introduce distinct canonical source keys (for example, `CHANGE_APPROVAL_STAGE` and `PROJECT_APPROVAL_RECORD`) with explicit legacy mapping. Preserve existing `Approvals` semantics for historical Unified Actions until all stored rows and callers are migrated.
+- **Verification:** Create one record in each approval table and confirm the source selector, source resolver, ownership checks, and reporting distinguish them; confirm legacy `Approvals` source rows still resolve to Change_Approvals.
+- **Status:** Static source finding; TEST verification pending.
+
