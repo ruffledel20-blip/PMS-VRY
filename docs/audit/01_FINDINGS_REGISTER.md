@@ -363,3 +363,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, create two Modules in one Project and attempt mismatched Activity/Module combinations for Inspection and NCR. Confirm rejection; test valid and partial-reference cases.
 - **Status:** Static source finding; TEST verification pending.
 
+
+## PMS-DATA-009 — Team Workload server validation does not enforce the UI's allocation bounds or enum options
+
+- **Severity:** Medium (data-contract consistency; runtime impact not yet tested).
+- **Area:** Team Workload / numeric and controlled-vocabulary validation.
+- **Location:** `Code.gs`, `apiSaveTeamWorkloadAssignment()`; `index.html` and `Presentation.html`, Team Workload form.
+- **Observation:** Both UI templates define Workload Allocation as a whole-number input with `min=0`, `max=200`, and display an over-allocation metric above 100%. The server save path uses a generic non-negative numeric parser and does not visibly enforce integer-only input or the UI maximum of 200. The server also trims `Assignment_Status` without visibly restricting it to the UI values `Active`, `Planned`, `On Hold`, and `Completed`.
+- **Potential impact:** Requests that bypass the browser can persist fractional allocations, values above 200, or unrecognized assignment statuses, creating inconsistent utilization and filtering/report behavior. This is a contract gap, not evidence that invalid records currently exist.
+- **Recommendation:** Preserve the intentional over-allocation capability. Confirm whether the approved rule is integer 0–200; if so, enforce that rule server-side. Validate Assignment_Status against a dedicated enum and define legacy-value handling. Keep the over-allocation rollup behavior.
+- **Verification:** In TEST, submit values 0, 100, 200, 201, fractional values, booleans, blanks, and unknown status strings through the API; confirm the accepted/rejected results and utilization rollups.
+- **Status:** UI/server contract mismatch confirmed statically; TEST verification and historical data profiling pending.
+
