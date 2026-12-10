@@ -503,3 +503,25 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Validate success payloads only for successful results; separately validate and preserve the common failure envelope. In the idempotency path, distinguish known pre-mutation business rejection from exceptions where the mutation outcome is genuinely uncertain. Preserve indeterminate blocking for uncertain outcomes.
 - **Verification:** Inventory return shapes for all schema-covered endpoints. Test valid success, returned legacy failure, thrown error, malformed response, and keyed mutation replay/reconciliation in an isolated TEST project. Confirm original controlled error codes/messages reach the client.
 - **Status:** Confirmed static control-flow mismatch; affected endpoint frequency and runtime impact not yet established. See [34 — API Failure Envelope and Idempotency Boundary Review](34_API_FAILURE_ENVELOPE_AND_IDEMPOTENCY_BOUNDARY_REVIEW.md).
+
+
+## PMS-API-004 — PMO digest email dispatch has no visible duplicate-send protection
+
+- **Severity:** Medium (operational side-effect / retry risk).
+- **Area:** API reliability / PMO digest dispatch.
+- **Location:** `Code.gs`, `apiDispatchPmoDigestEmail()`.
+- **Observation:** The endpoint sends the email through MailApp/GmailApp before writing the audit event. If audit persistence fails, it still returns success with an audit warning. No durable dispatch request ID, content fingerprint, or send-state journal is visible in the function.
+- **Potential impact:** If the email provider accepts a message but the Apps Script execution or client response is lost, a caller retry can send a duplicate digest. Audit logging occurs after sending and does not prevent duplicate delivery.
+- **Proposed remediation:** Define a dispatch identity and durable Prepared/Sent/Failed/Unknown lifecycle before implementing retry protection. Scope it to actor, recipients, project/portfolio, digest period, and content fingerprint. An ambiguous provider outcome must require reconciliation rather than automatic resend. Do not promise exactly-once email delivery.
+- **Verification:** Use a controlled TEST recipient or mail sink. Simulate failure before send, after provider acceptance, and during audit persistence; verify same dispatch ID cannot silently send twice.
+- **Status:** Confirmed static absence of visible duplicate-send protection; runtime retry behavior not tested.
+
+## PMS-API-005 — Mutation exception inventory contains endpoints that are not unprotected mutations
+
+- **Severity:** Low (audit classification correction).
+- **Area:** API contract / idempotency inventory.
+- **Observation:** Follow-up inspection established that `apiApplyApprovedChangeSet()` has domain-level replay protection through a locked, fingerprinted Change Set Journal; `apiToggleUserStatus()` accepts an explicit Boolean `setActive` target rather than flipping state; and `apiSaveProjectWbsDepth()` currently returns a fixed-depth compatibility response without a visible write.
+- **Potential impact:** Treating these endpoints as ordinary non-idempotent mutations could lead to unnecessary or behavior-changing refactors.
+- **Proposed remediation:** Classify by actual behavior, not endpoint name. Preserve the Change Set Journal. Treat user status as an explicit set-state command and retain compatibility until callers are migrated. Treat project WBS depth as a compatibility/no-op endpoint until callers are retired.
+- **Verification:** TEST repeat calls and inspect audit/timestamp side effects; trace all frontend and indirect callers before any rename or removal.
+- **Status:** Confirmed static classification correction; runtime behavior and caller retries not tested.
