@@ -38,6 +38,35 @@ This register separates observed source patterns from confirmed runtime defects.
 - **Verification:** Automated manifest-to-configuration comparison; test migration on a disposable copy; verify parent-child relationships and record counts before and after.
 - **Status:** Open; do not enable fresh initialization or migrate production data.
 
+
+
+## PMS-DB-003 — Read-only hierarchy audit can miss duplicate or missing execution-node IDs
+
+**Severity:** Medium  
+**Status:** Confirmed static diagnostic weakness; runtime execution remains blocked by the manifest approval gate.
+
+### Evidence
+
+In `DatabaseSchemaAudit.gs`, the hierarchy audit builds `Map` indexes for Modules, Activities, and Tasks using `Main_WBS_ID`, `Activity_ID`, and `Sub_Activity_ID`. These map constructions silently overwrite earlier rows with duplicate keys. The subsequent relationship checks validate parent existence and project ownership, but do not independently reject blank or duplicate IDs in each hierarchy table.
+
+The progress calculation path in `ExecutionHierarchyProgress.gs` does perform explicit nonblank/duplicate ID checks through `assertUnique()`. The read-only schema audit does not currently apply equivalent checks.
+
+### Impact
+
+Once the manifest gate is corrected, the read-only audit could report hierarchy data as matching even when duplicate or blank execution-node IDs exist. This weakens its usefulness as a pre-migration diagnostic and could conceal ambiguous parent references.
+
+### Recommended correction
+
+Add explicit uniqueness and nonblank-ID validation for:
+- Modules: `Main_WBS_ID`
+- Activities: `Activity_ID`
+- Tasks: `Sub_Activity_ID`
+- Sub-Tasks: `Task_ID`
+
+Also verify that every hierarchy row references an existing Project, and report all duplicate IDs and missing IDs as diagnostics rather than stopping at the first issue. Keep this diagnostic strictly read-only; it must not authorize initialization or migration.
+
+**Acceptance tests:** duplicate each ID type, blank each ID type, create a missing Project reference, create a cross-project parent reference, and confirm the audit reports each defect without modifying any spreadsheet.
+
 ## PMS-DATA-001 — Fresh database reset lacks a test-environment-only guard
 
 - **Severity:** High (preliminary)
