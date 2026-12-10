@@ -68,13 +68,9 @@ The first-column field is shown only as an ID candidate based on its name and po
 
 ## 3. Manifest versus runtime configuration
 
-The following 3 manifest table(s) do not have a matching `DB_CONFIG.TABS` entry under the same key and sheet name:
+Three manifest tables do not have matching `DB_CONFIG.TABS` entries: `PMO_Snapshots`, `Client_Presentations`, and `Escalations`. Follow-up tracing found that these are intentionally handled by dedicated phase-specific code paths in `Code.gs`, with literal fallback sheet names, dedicated headers, lazy sheet-creation/read helpers, and explicit inclusion in the blank-template builder. They are therefore not currently proven to be orphaned or unreachable.
 
-- `PMO_SNAPSHOTS`: manifest sheet `PMO_Snapshots`; DB_CONFIG entry: missing.
-- `CLIENT_PRESENTATIONS`: manifest sheet `Client_Presentations`; DB_CONFIG entry: missing.
-- `ESCALATIONS`: manifest sheet `Escalations`; DB_CONFIG entry: missing.
-
-This is a source-level alignment gap requiring investigation. It is not yet proof that these tables are unreachable: code may use literal sheet names or another access path. Trace all reads, writes, reports, exports, and setup routines before classifying any table as obsolete or adding configuration.
+This remains a registry design distinction: 44 tables use the central `DB_CONFIG.TABS` registry, while these 3 use dedicated phase-specific resolvers. Keep this as an explicit exception in the canonical schema contract, or consolidate the registry only after proving behavior parity. Do not add them blindly or classify them as unused.
 
 No DB_CONFIG key was absent from the manifest in the inspected comparison.
 
