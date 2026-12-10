@@ -128,3 +128,11 @@ The Phase 16–21 review added:
 - **PMS-OPS-001:** Scheduled digest dispatch is not visibly recorded in audit history.
 
 These are static findings. TEST verification is pending; no application code or runtime configuration was changed.
+
+
+### Field semantics and data-type profiling (continued)
+
+- Document 36 profiles high-impact identity, hierarchy, numeric, date/time, money, percentage, enum, JSON, and cross-module reference contracts.
+- Keep observed behavior separate from proposed target rules. The profile does not authorize schema changes.
+- Business decisions still required include workload allocation limits, procurement units/rounding, project currency policy, hierarchy weights, progress scale, date boundary semantics, and table-specific registry statuses.
+- Continue with field-by-field writer/reader/form/report/export tracing for all 47 tables; do not approve the canonical dictionary based on header names alone.
