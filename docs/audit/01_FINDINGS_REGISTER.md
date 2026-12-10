@@ -189,3 +189,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Build a table-specific semantic field map and complete reader/writer/API/UI/report/formula dependency inventory. Migrate each field by business meaning, not by text replacement. Preserve existing IDs and use explicit compatibility mapping until TEST migration is verified.
 - **Verification:** TEST fixtures must include linked Project/Module/Activity/Task/Sub-Task, Quality Acceptance, EV evidence, and related records. Compare all IDs, parent links, counts, and cross-module references before and after migration.
 - **Status:** Confirmed static naming collision; no migration performed.
+
+
+## PMS-NAME-002 — Server API names and record-type tokens do not match the entity they operate on
+
+- **Severity:** High (migration risk)
+- **Area:** API contract / hierarchy naming
+- **Location:** `Code.gs`, hierarchy save and archive functions.
+- **Observation:** `apiSaveMainWbs()` creates a Module; `apiSaveSubActivity()` creates a Task; and `apiSaveTask()` creates a Sub-Task. Likewise, `apiArchiveExecutionRecord()` maps the legacy type token `SUB_ACTIVITY` to Task storage and `TASK` to Sub-Task storage.
+- **Potential impact:** Developers, UI callers, tests, and integrations can confuse entity levels. A careless rename or argument mapping can write a child record to the wrong table or break existing callers.
+- **Proposed remediation:** Introduce canonical API names and canonical entity-type values (Project, Module, Activity, Task, Sub-Task) with an explicit compatibility adapter for old names during migration. Update all client callers, server routes, menus, tests, and documentation in a staged sequence. Do not remove legacy endpoints until all callers are migrated and verified.
+- **Verification:** Automated caller inventory; tests that prove each canonical endpoint writes only to its intended table, generates the correct ID field, enforces the immediate parent, and returns the correct entity key.
+- **Status:** Confirmed static naming inconsistency; no API names or code changed.
