@@ -102,3 +102,8 @@ All new work remains documentation-only on `audit/repository-review`. No applica
 - [27 — Governance, Change Control, Document Control, and Quality Workflow Review](27_GOVERNANCE_DOCUMENT_QUALITY_WORKFLOW_REVIEW.md)
 
 The governance review confirmed strong project-user identity checks, ordered approval stages, immutable approval decisions, baseline-linked change control, document evidence validation, revision/transmittal audit, quality workflow state machines, execution ancestry checks, and progress rollback safeguards. It also recorded **PMS-DOC-002**: a rejected document revision has no visible correction/resubmission path in the inspected server/UI workflow. The intended business policy must be confirmed before any change is proposed.
+
+
+- [28 — Versioned API Gateway and Request/Response Contract Review](28_VERSIONED_API_GATEWAY_CONTRACT_REVIEW.md)
+
+The API review confirmed that all 107 allowlisted endpoints have declared request schemas, and the gateway includes response validation, idempotency integration, and structured versioned errors. It also identified **PMS-API-001**: duplicate object-schema declarations silently override earlier definitions, removing a lowercase `status` alias from the effective Change Approval contract. No application code was modified.
