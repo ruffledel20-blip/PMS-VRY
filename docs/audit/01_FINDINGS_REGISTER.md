@@ -201,3 +201,37 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Introduce canonical API names and canonical entity-type values (Project, Module, Activity, Task, Sub-Task) with an explicit compatibility adapter for old names during migration. Update all client callers, server routes, menus, tests, and documentation in a staged sequence. Do not remove legacy endpoints until all callers are migrated and verified.
 - **Verification:** Automated caller inventory; tests that prove each canonical endpoint writes only to its intended table, generates the correct ID field, enforces the immediate parent, and returns the correct entity key.
 - **Status:** Confirmed static naming inconsistency; no API names or code changed.
+
+
+## PMS-DATA-003 — Hierarchy API schema does not enforce execution Status enum values
+
+- **Severity:** Medium
+- **Area:** Data validation / execution hierarchy
+- **Location:** `Security.gs` API V2 object schemas for `apiSaveMainWbs`, `apiSaveActivity`, `apiSaveSubActivity`, and `apiSaveTask`.
+- **Observation:** The hierarchy `Status` fields are declared as strings with optional empty values. The contract does not enumerate allowed values or map stable stored keys to display labels. UI select options exist, but UI options alone are not a server-side validation boundary.
+- **Potential impact:** Direct API requests or future clients may submit inconsistent status strings unless deeper business logic rejects them. Exact runtime acceptance must be verified.
+- **Proposed remediation:** Define an execution-status enum catalogue and enforce it server-side at the API/business boundary. Keep workflow-specific statuses separate from Change, Meeting, Quality, and Approval statuses. Use canonical stored keys with explicit UI labels and legacy-value mappings.
+- **Verification:** Test every allowed value and invalid casing/spelling/value against every hierarchy save endpoint in TEST; confirm historical legacy values remain readable.
+- **Status:** Confirmed schema-contract gap; deeper validation and runtime behavior not fully verified.
+
+## PMS-DATA-004 — API field schemas do not fully express semantic type constraints
+
+- **Severity:** Medium
+- **Area:** Data integrity / API contracts
+- **Location:** `Security.gs` API V2 object schemas; multiple date, numeric, currency, percentage, and identifier fields.
+- **Observation:** Many fields are declared only as broad primitive types (for example `number` or `string`). The contracts do not consistently express integer versus decimal, range, precision, unit, date-only versus timestamp, timezone, supported currency codes, or enum membership. Some deeper functions perform additional checks, so this is not proof that every field currently accepts invalid data.
+- **Potential impact:** Validation rules can differ across endpoints and storage paths; clients may send inconsistent units/formats, and future maintainers cannot infer the full data contract from the schema.
+- **Proposed remediation:** Build a canonical typed data dictionary and reusable strict parsers/validators. Define semantic types and constraints for every field; validate at API boundaries and preserve deeper business-rule validation.
+- **Verification:** Contract tests for each semantic type, including null/blank behavior, boundaries, invalid formats, precision, timezone, and legacy sheet encodings.
+- **Status:** Confirmed documentation/API-contract completeness gap; field-by-field runtime acceptance still to be tested.
+
+## PMS-DATA-005 — Workflow status vocabularies are distributed and require per-workflow canonical catalogues
+
+- **Severity:** Medium
+- **Area:** Controlled vocabulary / workflow consistency
+- **Location:** `Governance.gs`, `EVM.gs`, `Code.gs`, `index.html`, `Presentation.html`.
+- **Observation:** Multiple independent workflows use distinct status sets. Some are explicitly validated state machines; execution hierarchy API schemas currently expose status as a generic string. UI display labels and stored keys also differ in forms such as `In Progress` versus `InProgress`.
+- **Potential impact:** Inconsistent spelling/casing, invalid state transitions, filter/report mismatches, and incompatibility when new clients or integrations are introduced.
+- **Proposed remediation:** Define a separate canonical enum catalogue and transition matrix for each workflow. Separate stored enum keys from display labels and provide explicit mappings for legacy values. Never collapse distinct workflow state machines into one global list.
+- **Verification:** Compare every UI option and server-side status write/read/transition; test valid and invalid transitions and historical data compatibility in TEST.
+- **Status:** Confirmed distributed vocabulary and schema inconsistency; complete value inventory remains in progress.
