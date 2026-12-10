@@ -97,3 +97,17 @@ These are static design observations, not a successful runtime security test.
 7. Keep import/reset/backup endpoints TEST-only and separately guarded; idempotency is not a substitute for environment isolation.
 
 **No API endpoint was invoked and no application code, spreadsheet, property, or deployment was changed.**
+
+
+## 5. Focused follow-up classification
+
+A focused read-only inspection of selected endpoint implementations is recorded in [35 — API Mutation Retry Semantics — Focused Follow-up](35_API_MUTATION_RETRY_SEMANTICS_REVIEW.md).
+
+The earlier exception queue needs these corrections:
+- `apiApplyApprovedChangeSet` has domain-level replay protection through a locked, fingerprinted Change Set Journal.
+- `apiToggleUserStatus` takes an explicit Boolean `setActive` target; it does not flip the current state. Repeating the target does not invert the account state, although timestamp, audit, and revocation side effects require TEST verification.
+- `apiSaveProjectWbsDepth` currently returns a fixed-depth compatibility response and has no visible write.
+- `apiDispatchPmoDigestEmail` sends email before audit persistence and has no visible durable duplicate-send guard. This is tracked as **PMS-API-004**.
+- `apiCreateUser` checks identity uniqueness and performs compensation, but a retry after an ambiguous successful response is not shown to replay the original success result.
+
+These are source-level classifications only. No endpoint was invoked.
