@@ -399,3 +399,48 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, dispatch Change Approval with uppercase `Status` and lowercase `status`; verify both supported forms behave consistently after schema consolidation. Test Change Request supporting-document aliases and ensure response contracts remain unchanged.
 - **Status:** Duplicate keys and effective alias loss confirmed statically; TEST verification pending.
 
+
+
+## PMS-SEC-001 — Portfolio-wide PMO snapshots are not restricted to global viewers
+
+- **Severity:** Medium (cross-project confidentiality; static access-control concern).
+- **Area:** PMO snapshots / project authorization.
+- **Location:** `Code.gs`, `apiGetSnapshotsAndTemplatesData()`, saved-row filter around lines 8515–8517.
+- **Observation:** The endpoint builds a set of assigned Project IDs, but includes any saved snapshot with a blank Project_ID or `PORTFOLIO` unconditionally. The privileged-role gate includes Project Directors, Project Managers, and Assistant Project Managers as well as Administrators; the portfolio-snapshot exception does not require `ctx.isGlobalViewer`.
+- **Potential impact:** A privileged user assigned only to selected projects may receive portfolio-wide aggregate budget, committed cost, actual cost, variance, escalation, overdue, and alert metrics. No live snapshot data was accessed and no runtime exposure was reproduced.
+- **Recommendation:** Require global portfolio-view authority for `PORTFOLIO` snapshots. Hide or reject blank Project_ID rows unless a documented legacy rule requires otherwise. Project-scoped users should receive only snapshots for Projects in their authorized set.
+- **Verification:** In TEST, create portfolio snapshots and Project A/B snapshots. Verify global viewer, A-only manager, and A+B manager each receive only authorized rows.
+- **Status:** Confirmed static authorization-filter gap; runtime verification pending.
+
+## PMS-ESC-001 — Escalation enums are not enforced server-side
+
+- **Severity:** Medium (workflow/data consistency).
+- **Area:** Escalation controlled vocabulary.
+- **Location:** `Code.gs`, `apiUpsertEscalationItem()`; `index.html`, Escalation form.
+- **Observation:** The UI offers fixed Source_Type values `MANUAL | BUDGET | SCHEDULE | RESOURCE | PROCUREMENT`, Severity values `CRITICAL | HIGH | MEDIUM`, and Status values `OPEN | ACKNOWLEDGED | IN_ESCALATION | RESOLVED`. The server uppercases/trims values but does not visibly enforce these sets. Any unknown status is counted as open because only RESOLVED is excluded.
+- **Potential impact:** Direct API requests can persist unrecognized values, causing inconsistent counts, filters, and reporting. No invalid live records have been established.
+- **Recommendation:** Define and enforce an Escalation-specific enum/state machine. Keep it separate from other workflow status vocabularies.
+- **Verification:** TEST every allowed value plus blank/unknown values through the API; verify state counts and rejection behavior.
+- **Status:** Confirmed static validation gap; TEST verification pending.
+
+## PMS-DATA-010 — Digest trigger configuration silently coerces invalid fields
+
+- **Severity:** Medium (configuration correctness / API contract).
+- **Area:** Scheduled PMO digest.
+- **Location:** `Code.gs`, `readPhase17Config_()` and `apiSaveDigestTriggerConfig()`; `Security.gs`, request schema.
+- **Observation:** The save path uses `Boolean(p.enabled)`, defaults every frequency other than exact `DAILY` to `WEEKLY`, and converts/clamps `hourOfDay` with `Number()`. The gateway schema accepts a generic object and does not declare nested field types or frequency enum. For example, a non-empty string `"false"` is truthy.
+- **Potential impact:** Malformed direct API values can unexpectedly enable or alter a scheduled trigger. No incorrect installed trigger has been established.
+- **Recommendation:** Define strict nested fields: boolean enabled, `DAILY | WEEKLY`, integer hour 0–23, validated recipient list, and explicit portfolio/project scope. Reject invalid values; preserve current lock, trigger protection, and rollback.
+- **Verification:** TEST boolean/string boolean, invalid frequency, hours -1/0/23/24/fractional, malformed recipients, and unauthorized project scope. Confirm rejected requests do not change properties or triggers.
+- **Status:** Confirmed static contract weakness; TEST verification pending.
+
+## PMS-OPS-001 — Scheduled digest dispatch is not visibly recorded in audit history
+
+- **Severity:** Low to Medium (governance traceability).
+- **Area:** Scheduled PMO digest.
+- **Location:** `Code.gs`, `runScheduledPmoDigestTrigger_()` and `getPhase17History_()`.
+- **Observation:** Manual `apiDispatchPmoDigestEmail()` writes a `SEND_PMO_DIGEST` audit event. The scheduled path calls `MailApp.sendEmail()` directly and does not visibly write a matching dispatch event, while the history reader searches the audit log for `SEND_PMO_DIGEST`.
+- **Potential impact:** Scheduled sends may not appear in digest history or the governance audit trail.
+- **Recommendation:** Record a distinct scheduled-send event with trigger identity, scope, recipients, timestamp, outcome, and error; do not store the digest body.
+- **Verification:** TEST successful and failed scheduled sends and confirm one auditable event per attempt without duplicate sends on retry.
+- **Status:** Confirmed static traceability gap; TEST verification pending.
