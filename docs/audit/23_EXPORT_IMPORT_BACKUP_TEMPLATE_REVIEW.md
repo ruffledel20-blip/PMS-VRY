@@ -64,6 +64,14 @@ Columns are formed from the first-seen union of object keys across returned rows
 
 **Recommendation:** Define dataset-specific ordered headers and an export schema version. Keep human-readable CSV download compatibility while offering a separately versioned interchange format if needed.
 
+### 7. A second report-export endpoint has a separate dataset contract
+
+`apiGetProjectModuleReportData()` is a distinct export path used for project-module reports. It has an explicit module-key map, requires the corresponding module's `export` permission, filters records by the module's project ownership field, and removes the internal `_rowIndex` property. Team Workload correctly uses `Assigned_Project_ID`; the other mapped report datasets use `Project_ID`. Project Progress has an additional submitter filter for Project Team Members.
+
+This endpoint returns the remaining row fields without a dataset-specific field allowlist. It also has a different response shape and module coverage from `apiExportScopedDatasetCsv()`. The two paths should be documented as separate consumers of one canonical export contract, not assumed to be interchangeable.
+
+**Recommendation:** Consolidate export metadata (dataset key, permission module, project key, canonical entity, ordered fields, sensitivity classification, schema version) into a shared read-only registry. Migrate callers only after parity tests prove that existing reports and downloads retain their expected fields and access rules.
+
 ## Canonical hierarchy implications
 
 The schedule export uses legacy storage table names and export record types such as `MAIN_WBS`, `ACTIVITIES`, `SUB_ACTIVITIES`, and `TASKS`. Those are legacy storage/API labels, not the canonical entity names. The canonical export contract should identify the entities as:
