@@ -130,3 +130,8 @@ The bootstrap review recorded **PMS-SETUP-002**: the fresh-database Administrato
 - [33 — API Response Contract and Idempotency Review](33_API_RESPONSE_CONTRACT_AND_IDEMPOTENCY_REVIEW.md)
 
 The API contract review confirmed request-schema coverage for all 107 private allowlisted endpoints, but found eight endpoints without endpoint-specific response schemas (**PMS-API-002**). It also inventoried the nine mutation-shaped endpoints outside the 60-endpoint durable-idempotency list for explicit policy classification; these are not automatically defects because some operations have domain-level replay protection or intentionally non-idempotent external side effects. No API calls were executed.
+
+
+- [34 — API Failure Envelope and Idempotency Boundary Review](34_API_FAILURE_ENVELOPE_AND_IDEMPOTENCY_BOUNDARY_REVIEW.md)
+
+The follow-up API control-flow review recorded **PMS-API-003**: response validation for schema-covered endpoints requires a success-shaped payload before the gateway reaches its legacy failure-envelope normalization branch. In the keyed mutation path, a returned legacy failure object can also enter the indeterminate-outcome recovery path. This is a confirmed static control-flow mismatch with conditional runtime impact; endpoint return-shape frequency remains to be inventoried and tested. No API endpoint was invoked and no application code or live data was changed.
