@@ -353,3 +353,13 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** Create one record in each approval table and confirm the source selector, source resolver, ownership checks, and reporting distinguish them; confirm legacy `Approvals` source rows still resolve to Change_Approvals.
 - **Status:** Static source finding; TEST verification pending.
 
+
+## PMS-REL-004 — Quality Inspection and NCR Activity/Module ancestry is not cross-checked
+
+- **Severity:** Medium (data-integrity risk; not a confirmed incident).
+- **Evidence:** `apiSaveQualityInspection()` and `apiCreateQualityNcr()` validate optional Activity_ID using `assertGovernanceActiveExecutionReference_()` and optional WBS_ID using `assertGovernanceWbsReference_()` independently. The Activity helper validates its own Module ancestry but does not compare that Module ID with the separately supplied WBS_ID. NCR can also carry an optional Inspection_ID without visibly deriving and enforcing Activity/Module consistency from the Inspection.
+- **Potential impact:** A record may refer to an Activity under one Module and a WBS_ID for another Module in the same Project, weakening cross-module traceability and report correctness.
+- **Recommendation:** Resolve Activity ancestry and require any supplied WBS_ID to match. Define and enforce whether NCR execution references must match its linked Inspection.
+- **Verification:** In TEST, create two Modules in one Project and attempt mismatched Activity/Module combinations for Inspection and NCR. Confirm rejection; test valid and partial-reference cases.
+- **Status:** Static source finding; TEST verification pending.
+
