@@ -479,3 +479,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Recommendation:** Parameterize and TEST-gate the utility; log only approved non-sensitive fields and aggregate counts. Classify as a diagnostic candidate, not safe-to-delete, until editor instructions and operator runbooks are checked.
 - **Verification:** Run only against a disposable TEST copy; prove invalid/missing Project IDs fail closed and logs contain only approved summary fields.
 - **Status:** Confirmed static behavior; no diagnostic executed.
+
+
+## PMS-API-002 — Eight allowlisted endpoints have no declared response schema
+
+- **Severity:** Medium (API contract consistency and regression detection).
+- **Area:** Versioned API gateway response validation.
+- **Location:** `Security.gs`, `API_V2_RESPONSE_SCHEMAS_` and `validateApiV2Response_()`.
+- **Observation:** The validator returns true when no endpoint response schema exists. Static comparison found eight private allowlisted endpoints without a declared response schema: `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWeeklyReport`, and `apiLoginWithGoogleCredential`.
+- **Potential impact:** These endpoints receive generic gateway wrapping but lack endpoint-specific success-payload shape/type validation.
+- **Recommendation:** Add response contracts or explicit reviewed exemptions with reasons. Keep authentication secrets and tokens out of responses.
+- **Verification:** Static test that every allowlisted endpoint has a response contract or exemption; unit tests for missing fields and incorrect types.
+- **Status:** Confirmed static coverage gap; runtime impact not tested.
