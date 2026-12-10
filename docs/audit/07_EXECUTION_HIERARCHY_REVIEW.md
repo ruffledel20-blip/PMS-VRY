@@ -56,3 +56,23 @@ Do not change the manifest to authoritative merely to make the audit run. First 
 ## 5. No action required from the user yet
 
 This pass was source-only. It did not require access to Google Drive, Google Sheets, Apps Script, or Script Properties. Continue the remaining static review before asking for a dedicated TEST project and spreadsheet. No source code was changed.
+
+## 6. Naming direction — user preference
+
+The user prefers updating the database sheet/tab names to match the execution hierarchy. The proposed target names are:
+
+| Business level | Current tab | Target tab |
+|---|---|---|
+| Project | `Projects` | `Projects` |
+| Module | `Main_WBS` | `Modules` |
+| Activity | `Activities_Schedule` | `Activities` |
+| Task | `Sub_Activities` | `Tasks` |
+| Sub-Task | `Tasks` | `Sub_Tasks` |
+
+This is a **target naming decision for planning**, not authorization to rename any live spreadsheet tabs or modify application code.
+
+### Compatibility approach
+
+For the initial migration design, preserve existing record values and existing ID column names unless a separate, fully traced ID-column migration is justified and explicitly approved. In particular, the current Task records use `Sub_Activity_ID`, and current Sub-Task records use `Task_ID`; those names are legacy terminology but changing them would expand the scope across application code, integrations, and historical data.
+
+Before any rename, inventory every reference to the five tab names across server-side code, HTML/client code, schema manifest, initializers, tests, formulas, and any connected spreadsheet workflows. Design and test the migration on a separate TEST spreadsheet first, with a verified backup and rollback plan. Production remains untouched absent explicit approval.
