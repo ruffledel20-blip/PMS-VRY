@@ -194,3 +194,7 @@ No application code, spreadsheet, Script Properties, triggers, or deployment was
 ## 9. Status vocabulary follow-up
 
 Document [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md) records exact UI dropdown values and report aliases for Project Controls and operational records. It identifies PMS-DATA-011: the inspected shared save paths do not visibly enforce per-field server enum contracts. The document also distinguishes similarly named fields with different business meanings.
+## 10. EVM reconciliation field semantics
+
+Document 39 traces the EVM baseline, evidence, Actual Cost, period-control, approval, and calculation paths. Add explicit contracts for `Declared_EV_Evidence_Count` and `Declared_Actual_Cost_Count` as strict non-negative integers; blank values must not silently become zero and booleans must be rejected. Money amounts require strict decimal parsing, currency matching, and documented rounding/tolerance. `Currency_Code` requires a versioned supported-code allowlist, not only a three-letter regex. Date fields such as `Evidence_Date`, `Cost_Date`, `Period_Start`, `Period_End`, and `As_Of_Date` are date-only values. Existing coercion findings remain **PMS-EVM-001** and **PMS-EVM-002**; do not duplicate them.
+
