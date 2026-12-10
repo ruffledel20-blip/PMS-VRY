@@ -143,3 +143,11 @@ These are static findings. TEST verification is pending; no application code or 
 - Document 37 records exact UI option strings, reporting aliases, and the server-side enum enforcement gap (PMS-DATA-011).
 - Before implementation, compare historical TEST values with UI options and report aliases; define per-table enum keys, labels, legacy aliases, and transition rules.
 - Do not merge distinct status workflows or use UI dropdowns as the only validation layer.
+
+
+### Quality metadata and severity contract
+
+- Document 38 records the NCR Severity UI/server mismatch as PMS-DATA-012.
+- Confirm the approved severity vocabulary and inspect historical values and all report/filter consumers before adding server-side validation.
+- Keep Inspection_Type and Action_Type as free text unless their business owners approve controlled vocabularies.
+- Implement and verify only in TEST, preserving existing Quality workflow state machines and evidence controls.
