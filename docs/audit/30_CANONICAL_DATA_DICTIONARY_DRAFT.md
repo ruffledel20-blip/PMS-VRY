@@ -1196,3 +1196,8 @@ Before implementation, the user/business owner must approve:
 Document [36 — Field Semantics and Data-Type Contract Profile](36_FIELD_SEMANTICS_AND_DATA_TYPE_CONTRACT_PROFILE.md) extends this structural inventory with table-aware identity mappings, numeric/date/money/percentage/enum/JSON contracts, cross-module relationships, and explicit unresolved business decisions. It distinguishes observed source behavior from proposed canonical rules and does not approve schema changes.
 
 The field profile is still prioritized rather than exhaustive across all 47 tables. In particular, workload allocation, procurement units/rounding, project currency policy, hierarchy weights, progress scale, and per-table status vocabularies require business confirmation or deeper source/data profiling.
+
+
+## 12. Status vocabulary profile
+
+See [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md) for exact UI option strings, server/report compatibility comparisons, and the table-specific enum validation gap tracked as PMS-DATA-011. The profile preserves the distinction between Deliverables General_Status and Approval_Status, general Approvals and Change_Approvals, and Project_Assignments versus Team_Workload Assignment_Status.
