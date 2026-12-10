@@ -305,3 +305,16 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define semantic numeric types per field and use explicit parsers. Preserve numeric-string compatibility only where required by form inputs; reject booleans and invalid lexical forms. Enforce integer/range/precision/unit rules per field.
 - **Verification:** TEST contract tests for numeric primitives, numeric strings, booleans, blank/whitespace, fractional values, negative values, upper bounds, and decimal precision.
 - **Status:** Coercive validator behavior confirmed statically; end-to-end acceptance and data impact not yet runtime-tested.
+
+
+## PMS-NAME-003 — Quality Acceptance and EVM use legacy hierarchy fields with shifted entity meanings
+
+- **Severity:** Medium (cross-module migration and data-contract risk)
+- **Area:** Quality Acceptance / EVM / execution hierarchy naming
+- **Location:** `DatabaseSchemaManifest.gs`, `QUALITY_ACCEPTANCE` and `EVM_EARNED_VALUE_EVIDENCE`; `EVM.gs`, `evmValidateEvidenceReferences_()` and EV Evidence save/review paths.
+- **Observation:** Both tables persist `Activity_ID`, `Sub_Activity_ID`, `Task_ID`, and `WBS_ID`. In the current storage model, `Sub_Activity_ID` identifies a Task, `Task_ID` identifies a Sub-Task, and `WBS_ID` identifies a Module through `Main_WBS_ID`. The names therefore do not match the canonical Project → Module → Activity → Task → Sub-Task vocabulary.
+- **Positive control observed:** EVM validation resolves these references against the appropriate tables and checks project ownership, archived state, ancestry consistency, and (where available) the execution-parent resolver. Source Quality Acceptance references are revalidated during EV Evidence submission and approval.
+- **Potential impact:** A global rename or broad search-and-replace could silently redirect evidence to the wrong hierarchy level, break Quality Acceptance links, or corrupt EVM source attribution.
+- **Proposed remediation:** Use a table-specific field mapping and explicit legacy adapters. Canonical interface fields should be `Module_ID`, `Activity_ID`, `Task_ID`, and `Sub_Task_ID`; map them to existing stored fields without changing historical data until a TEST migration is verified. Preserve all existing ownership, ancestry, archive, and approval checks.
+- **Verification:** TEST records at each hierarchy level; accepted Quality Acceptance linked to EV Evidence; negative tests for wrong project, mismatched ancestry, archived nodes, and invalid source acceptance; EVM calculation parity and migration rollback.
+- **Status:** Static field mapping and EVM validation behavior confirmed; live spreadsheet and runtime behavior not tested. No code or data changed.
