@@ -158,3 +158,8 @@ The status audit now records exact UI options and report aliases for Project Con
 - [38 — Quality Metadata and Severity Contract Review](38_QUALITY_METADATA_AND_SEVERITY_CONTRACT_REVIEW.md)
 
 The Quality review identified **PMS-DATA-012**: the NCR form restricts severity to Minor, Major, and Critical, but the inspected server save path accepts generic text. Inspection type and Quality Action type remain free-text fields; they should not be converted into enums without business confirmation. No application code or data was changed.
+
+
+- [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CALENDAR_AND_EVM_RECONCILIATION_REVIEW.md)
+
+The Schedule/EVM trace confirms immutable hash-checked calendar versions, versioned project assignments, cycle-checked dependencies, project-scoped baseline snapshots, and independently reconciled EVM period controls. It also turns the existing EVM numeric and currency findings into explicit dictionary fields and TEST acceptance cases. Calendar effective-date timezone remains a business decision. No application code or data was changed.
