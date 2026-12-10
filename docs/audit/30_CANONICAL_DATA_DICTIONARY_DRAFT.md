@@ -1189,3 +1189,10 @@ Before implementation, the user/business owner must approve:
 6. Compatibility duration and final retirement conditions for legacy APIs/fields.
 
 **No application source, spreadsheet, live data, Script Property, trigger, or deployment was changed.**
+
+
+## 11. Prioritized field-semantic profile
+
+Document [36 — Field Semantics and Data-Type Contract Profile](36_FIELD_SEMANTICS_AND_DATA_TYPE_CONTRACT_PROFILE.md) extends this structural inventory with table-aware identity mappings, numeric/date/money/percentage/enum/JSON contracts, cross-module relationships, and explicit unresolved business decisions. It distinguishes observed source behavior from proposed canonical rules and does not approve schema changes.
+
+The field profile is still prioritized rather than exhaustive across all 47 tables. In particular, workload allocation, procurement units/rounding, project currency policy, hierarchy weights, progress scale, and per-table status vocabularies require business confirmation or deeper source/data profiling.
