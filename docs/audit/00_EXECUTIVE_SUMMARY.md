@@ -107,3 +107,10 @@ The governance review confirmed strong project-user identity checks, ordered app
 - [28 — Versioned API Gateway and Request/Response Contract Review](28_VERSIONED_API_GATEWAY_CONTRACT_REVIEW.md)
 
 The API review confirmed that all 107 allowlisted endpoints have declared request schemas, and the gateway includes response validation, idempotency integration, and structured versioned errors. It also identified **PMS-API-001**: duplicate object-schema declarations silently override earlier definitions, removing a lowercase `status` alias from the effective Change Approval contract. No application code was modified.
+
+
+- [29 — PMO Digest, Escalation, Snapshot, and Readiness Review](29_PMO_DIGEST_ESCALATION_SNAPSHOT_READINESS_REVIEW.md)
+
+The Phase 16–21 review recorded four additional static findings: **PMS-SEC-001** (portfolio-wide PMO snapshots are not restricted to global viewers), **PMS-ESC-001** (Escalation status/severity/source enums are not enforced server-side), **PMS-DATA-010** (scheduled digest trigger configuration silently coerces invalid fields), and **PMS-OPS-001** (scheduled digest dispatch is not visibly recorded in audit history). The same review confirmed useful existing controls for project-scoped escalation reads, locked and rollback-protected escalation/snapshot writes, Administrator-only trigger configuration, trigger identity checks, and manual digest audit logging.
+
+The built-in QA smoke runner is not a comprehensive test suite: it uses the configured spreadsheet and current Apps Script identity, and does not cover the full write/rollback paths or authorization matrix. No smoke tests were executed as part of this static review. No source code, spreadsheet records, Script Properties, triggers, or deployments were changed.
