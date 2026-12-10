@@ -293,3 +293,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Define entity-specific adapter mappings and date/status semantics. Do not rename storage headers to fit generic adapter assumptions. Distinguish forecast, planned, submission, approval, expiry, and actual dates.
 - **Verification:** TEST fixtures for each entity and status/date combination; compare endpoint results with known source rows; preserve permission/project-scope behavior.
 - **Status:** Confirmed static mismatch; runtime impact pending TEST verification.
+
+
+## PMS-DATA-008 — Numeric API validation relies on JavaScript coercion
+
+- **Severity:** Medium (data integrity; runtime scope not fully tested)
+- **Area:** Input validation / semantic data types
+- **Location:** `Security.gs`, `validateApiV2Request_()`; `Code.gs`, `nullableNonNegativeNumber_()` and `normalizeExecutionChildPayload_()`.
+- **Observation:** Numeric validation uses `Number(value)` / `Number.isFinite(Number(value))`. JavaScript converts booleans to numbers (true→1, false→0), so the numeric type check can accept a boolean as a number. Several execution fields also use generic non-negative numeric checks even where the business meaning may require integers (e.g. sequence/count/day-duration fields).
+- **Potential impact:** Unexpected values may be silently stored or calculated as 0/1; fractional values may be accepted for fields that should be whole-number quantities. End-to-end impact depends on route and deeper validation.
+- **Proposed remediation:** Define semantic numeric types per field and use explicit parsers. Preserve numeric-string compatibility only where required by form inputs; reject booleans and invalid lexical forms. Enforce integer/range/precision/unit rules per field.
+- **Verification:** TEST contract tests for numeric primitives, numeric strings, booleans, blank/whitespace, fractional values, negative values, upper bounds, and decimal precision.
+- **Status:** Coercive validator behavior confirmed statically; end-to-end acceptance and data impact not yet runtime-tested.
