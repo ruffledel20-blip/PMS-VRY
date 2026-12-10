@@ -79,3 +79,20 @@ This is static source inspection only. No live spreadsheet records, Apps Script 
 - Counts, IDs, ownership, and report outputs reconcile before and after migration.
 
 No application code, spreadsheet data, or production configuration was changed during this review.
+
+
+## 7. Save-time Module-reference validation gap (static finding)
+
+The shared `apiSaveProjectControlRecord()` path calls `changeSetValidateProjectReferences_('risk', pid, cleanRecord)` for registry records whenever either `Main_WBS_ID` or `Related_Main_WBS_ID` is supplied. The validator always checks `Main_WBS_ID`, but checks `Related_Main_WBS_ID` only when its domain argument is exactly `risk`.
+
+Because the shared registry configuration includes Risks, Issues, and Permits, the current call causes:
+- Risk `Related_Main_WBS_ID`: checked against the Module table and project owner.
+- Issue `Related_Main_WBS_ID`: not checked by this validator on this save path.
+- Permit `Related_Main_WBS_ID`: not checked by this validator on this save path.
+- Milestone/Deliverable `Main_WBS_ID`: checked by the common path.
+
+**Potential impact:** An Issue or Permit could be saved with a Module reference that is missing or belongs to another Project, unless another validation path rejects it. The inspected generic save function did not show an equivalent table-specific check for those two fields. This is not yet runtime-reproduced and does not establish that bad records currently exist.
+
+**Recommended correction:** Make reference validation entity/table-aware. Validate `Related_Main_WBS_ID` for Risks, Issues, and Permits, and `Main_WBS_ID` for Milestones and Deliverables, all against the Module primary ID and same-project ownership. Do not pass every record through the Risk domain as a shortcut.
+
+**Required TEST cases:** For each of Risks, Issues, and Permits, submit (1) a valid same-project Module ID, (2) a missing Module ID, (3) a Module ID owned by another Project, and (4) a blank optional Module reference. Confirm valid/blank cases follow the intended policy and missing/cross-project references are rejected before any write. Confirm audit log and record state remain unchanged for rejected requests.
