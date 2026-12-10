@@ -249,17 +249,16 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Status:** Confirmed API naming inconsistency; no access-control bypass established; no lifecycle operation executed.
 
 
-## PMS-DB-004 — Manifest and runtime table configuration are not fully aligned
+## PMS-DB-004 — Three manifest tables use dedicated phase-specific resolvers rather than DB_CONFIG
 
-- **Severity:** Medium (preliminary)
+- **Severity:** Low (documentation/registry consistency)
 - **Area:** Database schema / table registry
-- **Location:** `DatabaseSchemaManifest.gs` and `Database.gs`, `DB_CONFIG.TABS`.
-- **Observation:** The manifest declares 47 tables, while `DB_CONFIG.TABS` declares 44. Three manifest entries have no matching configuration key: `PMO_SNAPSHOTS / PMO_Snapshots`, `CLIENT_PRESENTATIONS / Client_Presentations`, and `ESCALATIONS / Escalations`. No DB_CONFIG key was absent from the manifest in the inspected comparison.
-- **Potential impact:** Generic table access, initialization, schema checks, and application workflows may use different table registries. Some code may still access these sheets by literal name, so this comparison alone does not prove the tables are inaccessible or unused.
-- **Proposed remediation:** Trace all direct and indirect reads/writes, reports, exports, setup routines, and lifecycle operations for the three tables. Decide whether each is active, legacy, or planned; then align the manifest and runtime registry intentionally.
-- **Verification:** Add automated manifest-to-DB_CONFIG parity tests and per-table read/write contract tests in TEST.
-- **Status:** Confirmed static registry mismatch; runtime impact and reachability not yet established.
-
+- **Location:** `DatabaseSchemaManifest.gs`, `Database.gs`, and phase-specific helpers in `Code.gs`.
+- **Observation:** The manifest declares 47 tables and `DB_CONFIG.TABS` declares 44. `PMO_Snapshots`, `Client_Presentations`, and `Escalations` are not in the central registry. Follow-up tracing found dedicated phase-specific resolvers, explicit header definitions, lazy sheet creation/read paths, and explicit inclusion in the blank-template builder.
+- **Potential impact:** A future maintainer may assume all manifest tables are accessed through `DB_CONFIG.TABS`; generic registry-driven utilities may not automatically include these phase-specific tables.
+- **Proposed remediation:** Document these as explicit registry exceptions or consolidate them only after confirming equivalent behavior for reads, writes, audit, backup/import/export, schema checks, and template creation.
+- **Verification:** TEST contract tests for all three tables and parity checks that distinguish central-registry tables from dedicated phase-specific tables.
+- **Status:** Explained static difference; no orphaned-table defect established.
 ## PMS-DATA-006 — Database manifest is a header inventory, not a complete typed data dictionary
 
 - **Severity:** Medium
