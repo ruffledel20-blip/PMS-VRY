@@ -1201,3 +1201,8 @@ The field profile is still prioritized rather than exhaustive across all 47 tabl
 ## 12. Status vocabulary profile
 
 See [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md) for exact UI option strings, server/report compatibility comparisons, and the table-specific enum validation gap tracked as PMS-DATA-011. The profile preserves the distinction between Deliverables General_Status and Approval_Status, general Approvals and Change_Approvals, and Project_Assignments versus Team_Workload Assignment_Status.
+
+
+## 13. Quality metadata and severity contract
+
+See [38 — Quality Metadata and Severity Contract Review](38_QUALITY_METADATA_AND_SEVERITY_CONTRACT_REVIEW.md). The observed NCR Severity UI values are `Minor`, `Major`, and `Critical`, while the inspected server save path currently accepts generic text. Treat the intended vocabulary as provisional until the business owner confirms it and historical values/readers are inventoried. `Inspection_Type` and `Action_Type` are required free-text fields in the inspected form and server paths; do not infer controlled enums from their placeholders. Track the server-side validation gap as **PMS-DATA-012**.
