@@ -148,3 +148,8 @@ The follow-up also confirmed `apiCreateDatabaseTemplateCopy` is non-idempotent a
 - [36 — Field Semantics and Data-Type Contract Profile](36_FIELD_SEMANTICS_AND_DATA_TYPE_CONTRACT_PROFILE.md)
 
 The canonical dictionary work now includes a prioritized field-semantic profile covering identity, hierarchy references, numeric values, dates/timestamps, money, percentages, status vocabularies, JSON structures, and cross-module references. It separates observed implementation behavior from proposed target contracts and lists business decisions still required. No schema or application code was changed.
+
+
+- [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md)
+
+The status audit now records exact UI options and report aliases for Project Controls and operational records. **PMS-DATA-011** tracks the lack of visible per-field server enum enforcement in inspected save paths. Similar field names with different meanings remain separate; historical values must be mapped before any validation change.
