@@ -56,3 +56,19 @@ This review does not change source code, call APIs, access spreadsheets, or insp
 - Do not implement retry wrappers until the business semantics and UI behavior are confirmed.
 
 **Safety:** This was a read-only static review. No source code, spreadsheet data, Script Properties, triggers, deployment, or production configuration was changed.
+
+
+## 6. Additional endpoint and caller census
+
+A subsequent source pass confirmed:
+- `apiCreateDatabaseTemplateCopy()` creates a new Google spreadsheet, copies header rows, and writes an audit event. If audit persistence fails, it trashes the newly created template as compensation. A repeated successful call creates another template; it is an intentionally non-idempotent artifact-creation operation, like backup-copy creation.
+- `apiUpdateUser()` is a locked Administrator-only profile update with identity checks, session/credential/assignment snapshots, and rollback logic. It is a state-update operation, not a flip-toggle. The inspected function does not establish replay of the original success response; repeated requests can repeat update/audit timestamps. Do not add a generic idempotency layer without checking client retry behavior and its credential/session side effects.
+- Raw endpoint-name occurrence counts in `index.html` and `Presentation.html` show references to `apiDispatchPmoDigestEmail`, `apiToggleUserStatus`, and `apiUpdateUser` in both templates, and `apiCreateDatabaseTemplateCopy` in `index.html`. These are search counts, not a completed call-graph proof; caller contexts and indirect event paths still need review.
+- No `apiSaveProjectWbsDepth` reference was found in either inspected HTML template. This does not rule out editor, trigger, external, or other indirect callers.
+
+| Endpoint | Updated classification |
+|---|---|
+| `apiCreateDatabaseTemplateCopy` | Intentionally non-idempotent file creation; duplicate click/retry can create another template. |
+| `apiUpdateUser` | Locked state update with rollback and identity checks; no original-response replay established. |
+
+The nine-endpoint exception inventory is now partially resolved, not closed. Runtime retry behavior and full caller tracing remain outstanding.
