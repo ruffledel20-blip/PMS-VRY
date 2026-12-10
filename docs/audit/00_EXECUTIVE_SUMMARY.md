@@ -125,3 +125,8 @@ The draft dictionary inventories all 47 tables and their ordered manifest header
 - [32 — Bootstrap, Initializer, and Diagnostic Safety Review](32_BOOTSTRAP_INITIALIZER_AND_DIAGNOSTIC_SAFETY_REVIEW.md)
 
 The bootstrap review recorded **PMS-SETUP-002**: the fresh-database Administrator bootstrap updates `PM_ADMIN_EMAILS` through Script Properties of the executing Apps Script project, not the target spreadsheet. Running it from the wrong script project could therefore alter that project's trusted-administrator allowlist. It also recorded **PMS-SETUP-003**: the TEST initializer lacks an independent production spreadsheet deny-list and explicit TEST Script ID/environment gate; the current non-authoritative manifest blocks the initializer before it can run. **PMS-DIAG-001** notes that the legacy WBS diagnostic hard-codes a Project ID and logs a full sample row. The duplicate `initializeFirstAdministrator` global and read-only schema-audit dependency on fresh-init approval were reaffirmed. No bootstrap, diagnostic, or live configuration was executed or changed.
+
+
+- [33 — API Response Contract and Idempotency Review](33_API_RESPONSE_CONTRACT_AND_IDEMPOTENCY_REVIEW.md)
+
+The API contract review confirmed request-schema coverage for all 107 private allowlisted endpoints, but found eight endpoints without endpoint-specific response schemas (**PMS-API-002**). It also inventoried the nine mutation-shaped endpoints outside the 60-endpoint durable-idempotency list for explicit policy classification; these are not automatically defects because some operations have domain-level replay protection or intentionally non-idempotent external side effects. No API calls were executed.
