@@ -153,3 +153,8 @@ The canonical dictionary work now includes a prioritized field-semantic profile 
 - [37 — Project Controls and Operational Status Vocabulary Review](37_PROJECT_CONTROLS_STATUS_VOCABULARY_REVIEW.md)
 
 The status audit now records exact UI options and report aliases for Project Controls and operational records. **PMS-DATA-011** tracks the lack of visible per-field server enum enforcement in inspected save paths. Similar field names with different meanings remain separate; historical values must be mapped before any validation change.
+
+
+- [38 — Quality Metadata and Severity Contract Review](38_QUALITY_METADATA_AND_SEVERITY_CONTRACT_REVIEW.md)
+
+The Quality review identified **PMS-DATA-012**: the NCR form restricts severity to Minor, Major, and Critical, but the inspected server save path accepts generic text. Inspection type and Quality Action type remain free-text fields; they should not be converted into enums without business confirmation. No application code or data was changed.
