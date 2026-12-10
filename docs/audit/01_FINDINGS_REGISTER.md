@@ -375,3 +375,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, submit values 0, 100, 200, 201, fractional values, booleans, blanks, and unknown status strings through the API; confirm the accepted/rejected results and utilization rollups.
 - **Status:** UI/server contract mismatch confirmed statically; TEST verification and historical data profiling pending.
 
+
+## PMS-DOC-002 — Rejected document revision has no visible correction/resubmission path
+
+- **Severity:** Medium (workflow continuity; business policy confirmation required).
+- **Area:** Document Control / revision lifecycle.
+- **Location:** `Governance.gs`, `apiCreateDocumentRevision()`, `apiSubmitDocumentRevisionForReview()`, `apiRejectDocumentRevision()`; `index.html`, Document Control form/actions.
+- **Observation:** A new revision can be created only when the latest existing revision is Approved. A rejected revision remains the latest revision, so the next sequential revision cannot be created. The inspected server endpoints and main UI expose create, submit, approve, and reject operations, but no edit/resubmit action for an existing rejected revision.
+- **Potential impact:** If the intended business process is to correct and resubmit rejected content, the document number may become stuck in the normal UI workflow after rejection. This may instead be intentional policy requiring a controlled Administrator intervention; business intent is not yet confirmed.
+- **Recommendation:** Ask the Document Control owner to define the rejected-revision path. Possible policies are controlled editing/resubmission of the same revision, or allowing the next sequential revision to supersede a rejected revision while preserving the latest approved predecessor. Do not change the rule until approved; retain all revision and transmittal audit history.
+- **Verification:** In TEST, create, submit, reject, and attempt the next revision using only supported UI actions. Confirm the approved business policy and verify that document evidence continues to reference only Approved revisions.
+- **Status:** Static server/UI workflow gap confirmed; business policy and TEST verification pending.
+
