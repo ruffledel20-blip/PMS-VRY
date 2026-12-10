@@ -136,3 +136,10 @@ These are static findings. TEST verification is pending; no application code or 
 - Keep observed behavior separate from proposed target rules. The profile does not authorize schema changes.
 - Business decisions still required include workload allocation limits, procurement units/rounding, project currency policy, hierarchy weights, progress scale, date boundary semantics, and table-specific registry statuses.
 - Continue with field-by-field writer/reader/form/report/export tracing for all 47 tables; do not approve the canonical dictionary based on header names alone.
+
+
+### Controlled vocabulary enforcement and compatibility
+
+- Document 37 records exact UI option strings, reporting aliases, and the server-side enum enforcement gap (PMS-DATA-011).
+- Before implementation, compare historical TEST values with UI options and report aliases; define per-table enum keys, labels, legacy aliases, and transition rules.
+- Do not merge distinct status workflows or use UI dropdowns as the only validation layer.
