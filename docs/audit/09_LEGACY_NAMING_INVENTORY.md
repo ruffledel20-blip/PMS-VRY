@@ -52,3 +52,19 @@ Build a structured cross-reference matrix with one row per old identifier/string
 - Regression tests and rollback behavior.
 
 **No source code or data was modified by this scan.**
+
+
+## 5. Server API naming collisions confirmed
+
+Static tracing of the hierarchy save/archive functions confirms the entity mismatch is present in callable API names, not only in sheet headers:
+
+| Existing function / token | Actual entity operated on | Canonical direction |
+|---|---|---|
+| `apiSaveMainWbs()` | Module | `apiSaveModule()` |
+| `apiSaveActivity()` | Activity | `apiSaveActivity()` |
+| `apiSaveSubActivity()` | Task | `apiSaveTask()` |
+| `apiSaveTask()` | Sub-Task | `apiSaveSubTask()` |
+| Archive token `SUB_ACTIVITY` | Task | `TASK` |
+| Archive token `TASK` | Sub-Task | `SUB_TASK` |
+
+These are target naming directions only. Existing frontend calls may depend on the current function names. A safe transition should add canonical endpoints or adapters, migrate and test all callers, then retire old names only after a complete reference check and explicit approval.
