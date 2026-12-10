@@ -270,3 +270,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Proposed remediation:** Build a canonical field-level data dictionary and controlled-vocabulary catalogue. Keep stored keys separate from display labels, define strict semantic parsers and relationship constraints, and preserve deeper business rules.
 - **Verification:** Contract tests for every field and enum, including required/null/blank behavior, boundaries, decimal precision, units, date/timezone formats, foreign-key ownership, and legacy compatibility.
 - **Status:** Confirmed documentation/contract completeness gap; field-by-field runtime acceptance remains unverified.
+
+
+## PMS-DATA-007 — Workflow status values are distributed across separate state machines
+
+- **Severity:** Medium
+- **Area:** Controlled vocabulary / workflow validation
+- **Location:** `Governance.gs`, `EVM.gs`, `Code.gs`, and hierarchy API schemas in `Security.gs`.
+- **Observation:** Static inspection confirms distinct project, change request, change approval, meeting, unified action, Quality Action, Quality NCR, document, and EVM status vocabularies. Some have explicit transition maps; others have create/review writes but need more complete transition tracing. Hierarchy API schemas currently accept generic string `Status` values.
+- **Potential impact:** A global status rename or shared enum could break valid transitions, historical reporting, filters, or integrations. Display labels may differ from stored keys.
+- **Proposed remediation:** Maintain a separate canonical enum and transition contract per workflow. Record stable stored keys, display labels, defaults, legacy aliases, terminal states, and actor/evidence requirements. Keep read compatibility separate from write acceptance.
+- **Verification:** Exhaustive writer/reader/UI/report inventory and per-workflow transition tests on TEST data.
+- **Status:** Confirmed distributed vocabularies and partial server-side state machines; exhaustive enum inventory remains in progress.
