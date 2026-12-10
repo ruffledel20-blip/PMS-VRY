@@ -387,3 +387,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, create, submit, reject, and attempt the next revision using only supported UI actions. Confirm the approved business policy and verify that document evidence continues to reference only Approved revisions.
 - **Status:** Static server/UI workflow gap confirmed; business policy and TEST verification pending.
 
+
+## PMS-API-001 — Duplicate API object-schema keys silently override supported request fields
+
+- **Severity:** Medium (versioned API compatibility and contract maintainability).
+- **Area:** API gateway / request validation.
+- **Location:** `Security.gs`, `API_V2_OBJECT_SCHEMAS_`.
+- **Observation:** The object literal declares `apiSaveChangeRequest` twice and `apiRecordChangeApproval` twice. JavaScript silently retains only the later property. The effective later `apiRecordChangeApproval` schema omits the lowercase `status` alias declared by the earlier schema, although the endpoint implementation accepts both `Status` and `status`. The current main UI sends uppercase `Status`, so current UI breakage has not been established.
+- **Potential impact:** Versioned API callers using the documented/previously declared lowercase alias can be rejected before the endpoint runs. Duplicate definitions also make future schema edits prone to silent loss of fields.
+- **Recommendation:** Consolidate each endpoint into one schema definition containing all intended fields and aliases. Add a zero-cost static test that rejects duplicate top-level keys in request, object, and response schema objects.
+- **Verification:** In TEST, dispatch Change Approval with uppercase `Status` and lowercase `status`; verify both supported forms behave consistently after schema consolidation. Test Change Request supporting-document aliases and ensure response contracts remain unchanged.
+- **Status:** Duplicate keys and effective alias loss confirmed statically; TEST verification pending.
+
