@@ -1,0 +1,83 @@
+# PMS-VRY Preliminary Repository Audit
+
+**Repository:** `ruffledel20-blip/PMS-VRY`  
+**Reviewed ref:** `main`  
+**Review branch:** `audit/repository-review`  
+**Review type:** Read-only static source inspection  
+**Status:** Preliminary findings; runtime verification remains outstanding
+
+## Purpose
+
+This document records the initial inspection and establishes a safe modernization plan. It is not a certification that the application is secure, correct, or production-ready.
+
+## Scope inspected
+
+The initial review examined the repository tree and the following source files:
+
+- `Code.gs`
+- `Database.gs`
+- `Security.gs`
+- `Governance.gs`
+- `ChangeSet.gs`
+- `EVM.gs`
+- `ExecutionHierarchyProgress.gs`
+- `DatabaseSchemaManifest.gs`
+- `DatabaseSchemaAudit.gs`
+- `FreshDatabaseInitializer.gs`
+- `FreshDatabaseAdminBootstrap.gs`
+- `InitialSetup.gs`
+- `WbsDiagnostic.gs`
+- `index.html`
+- `Presentation.html`
+- `ClientDeck.html`
+
+The review also inspected the repository branch list, workflow directory, and root-level file inventory.
+
+## Initial repository observations
+
+- The repository default branch is `main`.
+- At the time of inspection, only `main` existed and it was not protected.
+- No GitHub Actions workflow files were found in the inspected repository tree.
+- No `appsscript.json` or `clasp` deployment configuration was found in the inspected root inventory.
+- The application has a substantial Google Apps Script backend and HTML frontend.
+- The frontend files are large, and a static comparison found extensive overlap in function names between `index.html` and `Presentation.html`.
+- `Presentation.html` was not identified as the current `doGet` entry-point template during the inspected source review. This is not sufficient evidence to delete it.
+
+## Priority preliminary findings
+
+| ID | Severity | Finding | Required next step |
+|---|---|---|---|
+| PMS-APP-001 | High | Presentation-related request paths call a helper that uses `SpreadsheetApp.getActiveSpreadsheet()`, although the database layer notes that web-app execution may not have an active spreadsheet context. | Verify all affected routes in a separate test deployment; use the configured database accessor if confirmed. |
+| PMS-DB-001 | High | The read-only schema audit invokes a validator that rejects the manifest while it is explicitly non-authoritative and storage alignment is pending. | Separate diagnostic validation from permission to initialize a fresh database. |
+| PMS-DB-002 | High | The manifest's intended hierarchy mapping and the actual table definitions/configuration are not yet aligned. The existing validator does not appear to prove all mappings agree. | Define and test an exact schema contract before enabling initialization. |
+| PMS-DATA-001 | High | The fresh-database reset routine clears records from the configured spreadsheet; its safeguards do not by themselves prove the target is a non-production database. | Enforce an explicit environment guard and production-target deny rule. |
+| PMS-DATA-002 | High | The database import/replace workflow can replace tabs in the configured database. | Apply environment and target-identity safeguards before any test execution. |
+| PMS-SETUP-001 | Medium | Two global functions share the name `initializeFirstAdministrator` in different Apps Script files. | Rename the operations distinctly and document safe invocation. |
+| PMS-DOC-001 | Medium | The schema manifest references canonical documentation that was not present in the inspected tree. | Add and maintain canonical schema documentation. |
+| PMS-UI-001 | Medium | The main HTML interface is large and has frontend duplication/organization concerns. | Map UI dependencies and workflows before incremental component refactoring. |
+| PMS-UI-002 | Medium | The inspected HTML entry point lacks a viewport declaration and document language declaration. | Verify current rendering, then add responsive and accessibility metadata. |
+| PMS-CLEAN-001 | Medium | Diagnostic and presentation files may be candidates for cleanup, but indirect Apps Script and HTML references have not been fully traced. | Perform dependency and runtime verification before removal. |
+
+Severity labels are preliminary and must be confirmed during deeper review.
+
+## Existing strengths to preserve
+
+The inspected code includes security and reliability mechanisms such as role and project access checks, password hashing, session expiration/revocation, audit logging, locking, backup/rollback patterns, and idempotency controls. These should be reviewed and retained where correct rather than replaced wholesale.
+
+The presentation generator also contains a deterministic fallback path. Any external AI integration must remain disabled unless explicitly approved and proven to comply with the zero-cost policy.
+
+## Important limitations
+
+This inspection did not execute the Apps Script project, connect to its spreadsheets, inspect Script Properties, run the application as each user role, or perform live deployment tests. It did not prove that every function is reachable or unreachable. Static source review alone cannot certify security or runtime behavior.
+
+## Immediate safety position
+
+- No production Apps Script deployment was changed.
+- No production spreadsheet was accessed or modified by this audit.
+- No source code was deleted or rewritten.
+- The audit work is being recorded on `audit/repository-review`, separate from `main`.
+- No branch protection, Actions, billing, or external services have been enabled as part of this initial branch creation.
+
+## Acceptance standard
+
+A finding may be closed only when the root cause is understood, a safe fix is reviewed, regression tests pass in an isolated test environment, and the evidence is recorded. No production deployment occurs without the user's explicit approval.
