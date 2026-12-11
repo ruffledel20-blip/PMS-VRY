@@ -222,3 +222,15 @@ Document 46 adds **PMS-SEC-004** for the public `runPMSecurityMigration()` wrapp
 - Preserve Admin-only Audit_Logs visibility and the existing API_Request_Ledger / Change_Set_Journal exact-schema, locking, fingerprint, read-back, and indeterminate/reconciliation controls.
 - Complete System_Settings and Script Properties reader/writer/sensitivity inventory; only the explicitly allowlisted `enable_financial_module` setting was seen in the reviewed bootstrap response path.
 - No maintenance function has been invoked. Do not run or remove any entry point until the public-function inventory and isolated TEST environment are verified.
+
+
+### Core hierarchy ID and parent-contract review
+
+Document 47 traces Module, Activity, Task, and Sub-Task save/update operations and their immediate-parent relationships. Preserve the existing ScriptLock, duplicate-aware ID lookup, Project ownership, archive/reparent checks, dependency handling, audit/read-back, and progress rollback controls.
+
+- Keep current ID meanings table-specific: `Main_WBS_ID` identifies Module, `Sub_Activity_ID` identifies Task, and `Task_ID` identifies Sub-Task in execution storage.
+- Use canonical API adapters and explicit table-aware ID/FK mappings; never globally rename fields or regenerate IDs.
+- Extend PMS-DB-003 so the read-only schema audit checks every hierarchy ID for nonblank/uniqueness, verifies every Module Project_ID against Projects, and reports all ancestry defects without mutation.
+- Keep the pure progress calculator's uniqueness and ancestry checks; do not treat it as a substitute for whole-database diagnostics.
+- Existing data-type and vocabulary findings PMS-DATA-003/PMS-DATA-008 remain separate; do not silently change Status or numeric coercion while changing names.
+- Stage any schema migration on TEST, preserve IDs, and reconcile all Quality/EVM/dependency/baseline/report/export references before cutover.
