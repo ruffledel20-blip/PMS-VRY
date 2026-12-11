@@ -159,3 +159,8 @@ Later offline tests (Node built-ins only) should verify:
 Current implementation: Daily Progress Log UI/API links only Module and Activity. Team Members can submit/edit their own logs but cannot apply them to schedule. Approved synchronization requires a leaf Activity and is rejected when active Tasks or direct Sub-Tasks exist. Task/Sub-Task save APIs require privileged WBS roles. The system therefore has no direct Team Member submission path for child execution progress in the reviewed UI/server contract.
 
 **Owner decision:** Should Team Members report against Task/Sub-Task records, or should only privileged managers update child progress? If child reporting is required, define execution node type/ID, parent ancestry, assignment identity, evidence, approval and rollup behavior. Do not change permissions or schema until approved. See Document 62.
+
+
+## 12. Quality/EVM owner decision — H-DEC-12
+
+Quality Inspection and Quality NCR currently accept Activity_ID and WBS_ID, not Task/Sub-Task IDs. Quality Acceptance and EVM Evidence support Task/Sub-Task execution references. Decide whether Inspection/NCR should remain Activity/Module-scoped or support direct child execution nodes. If child support is required, define exact execution node type/ID and ancestry contract. See Document 63. This policy decision is separate from PMS-REL-004 (existing Inspection/NCR ancestry mismatch) and PMS-REL-005 (Quality Acceptance WBS/node mismatch).
