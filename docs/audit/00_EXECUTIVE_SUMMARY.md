@@ -271,3 +271,8 @@ Document 62 traces Gantt and Daily Progress Log hierarchy behavior. Gantt quick-
 ## Latest continuation checkpoint — Document 63
 
 Document 63 traces Quality Acceptance and EVM Evidence across Activity, Task and Sub-Task nodes. It confirms leaf-only accepted quantity behavior and EVM ancestry checks. New PMS-REL-005 records a missing Quality Acceptance WBS_ID-to-node-Module equality check; EVM later rejects mismatched source acceptances. No live mismatch was observed. Existing PMS-REL-004 remains for Inspection/NCR ancestry. H-DEC-12 asks whether Inspection/NCR should support child execution nodes.
+
+
+## Latest continuation checkpoint — Document 64
+
+Document 64 maps Project_Assignments lifecycle and identity matching. Assignment history is preserved; deactivation does not delete history, and reactivation requires explicit reassignment. PMS-SEC-003 is expanded: several authentication/scope/mutation paths use User_ID OR email, while Governance uses populated User_ID as authoritative. Conflicting IDs/emails can cause cross-principal attribution or mutation. PMS-AUDIT-002 remains for exact assignment-row before/after audit evidence. No live assignment data was inspected or changed.
