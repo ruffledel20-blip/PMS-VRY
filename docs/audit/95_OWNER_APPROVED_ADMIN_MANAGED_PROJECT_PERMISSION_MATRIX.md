@@ -279,3 +279,10 @@ Document 100 records the exact existing 27 module keys, seven generic action key
 The final module/action catalogue must be derived from endpoint and UI callers. A module may not support every generic action; unsupported toggles must not be displayed and the server must reject unsupported grants. Portfolio is an aggregate derived from per-Project grants, not an ordinary user's global permission. Global Administrator-only functions remain outside the Project permission table. Existing role-seed/bootstrap functions must not be run to create the new matrix.
 
 The exact vocabulary, alias rules, page mapping fields and migration constraints are in Document 100. No source or data change is authorized.
+
+
+## 14. Frontend page-context requirement (Document 101)
+
+Document 101 confirms that both dashboard templates use a global role-derived `APP_STATE.ctx.pageAccess` map for navigation and Project tabs. The target design replaces this with a Project-specific effective permission summary loaded after selecting a Project. Switching Projects must clear the prior permission/data context, and composite pages must render only individually authorized sections. Every server endpoint remains independently enforced; client visibility is never authorization.
+
+The two templates have different tab maps: index.html contains 21 label/key entries; Presentation.html contains 16 and omits five governance/quality tab mappings. Preserve both until their deployment/use is verified. Do not force parity or delete template content based only on this static comparison. See Document 101 for the exact maps and regression tests.
