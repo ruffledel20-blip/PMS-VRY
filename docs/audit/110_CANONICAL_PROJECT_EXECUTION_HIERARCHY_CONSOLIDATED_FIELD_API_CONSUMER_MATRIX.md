@@ -153,14 +153,14 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 
 | Entity | Archive/restore API | Hard-delete API | Principal safeguards | Remaining target requirement |
 |---|---|---|---|---|
-| Project | apiArchiveProject | separate guarded path | Child records retained, archive state and status overlay, audit | Separate Projects.archive / restore capabilities |
-| Module | apiSetWbsRecordArchived(main) | apiDeleteWbsRecord(main) | Active descendants, Module-linked cross-module refs, lock, audit, rollback | Include every future typed execution reference |
-| Activity | apiSetWbsRecordArchived(activity) | apiDeleteWbsRecord(activity) | Active Task/Sub Task descendants, Progress, Quality, EVM, dependency and action refs | Include H-DEC-11/12 typed node references |
-| Task | apiArchiveExecutionRecord(SUB_ACTIVITY) | guarded references / no shared hard-delete route | Active Sub Tasks, Progress, Quality, Acceptance, NCR, EVM, dependency/action refs | Include future typed references and historical rows |
-| Sub Task | apiArchiveExecutionRecord(TASK) | guarded references / no shared hard-delete route | Progress, Quality, Acceptance, NCR, EVM, dependency/action refs; restore validates ancestry | Include future typed references and historical rows |
+| Project | apiArchiveProject | separate guarded path | Child records retained, archive state and status overlay, audit | Reversible archive/restore requires Projects.Can_Delete; hard delete is Administrator-only |
+| Module | apiSetWbsRecordArchived(main) | apiDeleteWbsRecord(main) | Active descendants, Module-linked cross-module refs, lock, audit, rollback | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only; include every future typed reference |
+| Activity | apiSetWbsRecordArchived(activity) | apiDeleteWbsRecord(activity) | Active Task/Sub Task descendants, Progress, Quality, EVM, dependency and action refs | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only; include H-DEC-11/12 typed references |
+| Task | apiArchiveExecutionRecord(SUB_ACTIVITY) | guarded references / no shared hard-delete route | Active Sub Tasks, Progress, Quality, Acceptance, NCR, EVM, dependency/action refs | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only |
+| Sub Task | apiArchiveExecutionRecord(TASK) | guarded references / no shared hard-delete route | Progress, Quality, Acceptance, NCR, EVM, dependency/action refs; restore validates ancestry | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only |
 
-- Archive and restore are separate capabilities; ordinary Edit is insufficient.
-- Hard delete remains separate and strongly guarded.
+- Archive and restore are separate server actions but use the owner-approved `Can_Delete` grant for the relevant Project module; ordinary Edit is insufficient. This preserves Document 95's seven-Boolean permission record without silently adding new permission columns.
+- Hard delete is not granted by `Can_Delete`; it is reserved to the trusted global Administrator and remains strongly guarded. API action names may remain `archive` and `restore`, but both resolve to the same reversible lifecycle grant.
 - Unknown, duplicate, conflicting or foreign Project references must block destructive actions.
 - archiveFlag must be a strict Boolean at the API boundary (PMS-DATA-020); string coercion is not a substitute.
 - Preserve historical references and audit lineage.
@@ -212,7 +212,7 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 
 | Finding | Priority | Current disposition |
 |---|---|---|
-| WBS-R-010 | P0 | Fixed-role/legacy permission gates remain; replace with P0-D-04 resolver |
+| WBS-R-010 | P0 | Fixed-role/legacy permission gates remain; Project archive uses Projects.edit and WBS archive/restore use legacy Edit/role gates; map reversible lifecycle to P0-D-04 Can_Delete and hard delete to trusted Administrator only |
 | WBS-R-011 | P0 | Sub Task assignment identity must resolve User_ID + active Project Assignment; both templates submit email only |
 | WBS-R-012 | P1 | Child save and dependency save are separate transactions |
 | WBS-R-013 | P1 | Sequence coercion/fractions and undefined ordering contract |
