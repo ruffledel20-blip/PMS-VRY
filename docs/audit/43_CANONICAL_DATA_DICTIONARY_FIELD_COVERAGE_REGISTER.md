@@ -251,3 +251,28 @@ Document 55 profiles the Project → Module → Activity → Task → Sub-Task i
 Document 56 completes the source-backed field/state mapping for API_Request_Ledger (13 ordered fields) and Change_Set_Journal (17 ordered fields). It confirms API ledger states IN_PROGRESS, COMPLETED, RESET_INVALIDATED, INDETERMINATE; 90-day retention; 40,000-character response cap; cleanup batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned. Change Set execution states are Prepared, Committed, Rolled_Back, Rollback_Failed; separate Administrator outcomes are CONFIRM_COMMITTED and CONFIRM_ROLLED_BACK.
 
 A static schema-validation asymmetry is now registered as PMS-LEDGER-001 candidate: API ledger requires exact ordered headers; Change Set journal checks required-header presence only. It may be an intentional compatibility choice; generic record mapping, initializer/migration, import/backup/restore and legacy extra-column expectations must be traced before any correction. No live database schema was inspected.
+
+
+## 12. Latest holistic reconciliation — Document 57
+
+Document 57 resolves the earlier schema-order question: Change Set Journal's presence-based validator is consistent with the additive migration helper, which appends missing columns and preserves legacy physical order. Do not force exact ordered headers for that legacy table without an approved migration. The refined PMS-LEDGER-001 is a confirmed source-level duplicate-header validation gap: generic table reading overwrites duplicate object properties while ID lookup selects the first physical occurrence. No live duplicate or runtime corruption was observed.
+
+Document 57 also maps reset/import treatment: reset snapshots and clears Change Set Journal with operational tables and restores on failure; API Request Ledger is separately preserved with completed responses invalidated. Import excludes API Request Ledger but includes Change Set Journal in the ordinary configured-table import loop. Whether that transaction journal should be imported with associated business and approval records remains unresolved.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57; exact source contracts and migration/read/write behavior documented.
+- PMS-LEDGER-001: refined to duplicate physical header validation gap; source-level only, no live corruption reproduced.
+- Core hierarchy: Document 55; full source-line writer/reader trace remains next.
+- Canonical schema authority: unresolved; manifest still non-authoritative and references absent JSON source.
+- Static tests: specification only; runner not implemented and tests not run.
+- TEST environment: separate Apps Script project and spreadsheet remain unverified.
+- Scope: documentation-only; no source, live spreadsheet, Script Properties, triggers, deployment, or production settings changed.
+
+### Next sequence
+1. Continue P0 hierarchy save-path, reader, parent validation, status and progress synchronization tracing.
+2. Inventory all hierarchy import/export/backup/restore/archive/delete paths and both HTML templates.
+3. Complete canonical schema authority review and missing JSON artifact decision.
+4. Decide Change Set Journal import policy after mapping associated record coverage.
+5. Implement dependency-free offline tests after source contracts stabilize; verify TEST environment before any runtime mutation.
+
+No user action is required. Keep main and production untouched.
