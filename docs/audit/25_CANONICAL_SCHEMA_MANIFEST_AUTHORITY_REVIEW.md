@@ -75,3 +75,8 @@ Without a checked-in canonical source artifact and verified parity mechanism, fu
 ## Conclusion
 
 The repository already records the user's requested canonical hierarchy and desired target tab/ID names, but it explicitly marks storage alignment pending and fresh-initialization authority false. The JSON file named as the canonical source is absent at the declared path in the reviewed branch. The next schema-design step is to establish one checked-in, versioned source of truth and a free parity check, while preserving all current storage and production data until the migration is separately approved.
+
+
+## 4. Latest source-authority verification — Document 66
+
+The repository tree contains no JSON files, and the path referenced by DatabaseSchemaManifest.gs (docs/modernization/PHASE1_5_DATABASE_SCHEMA_MANIFEST.json) is absent. The runtime manifest is explicitly non-authoritative and storage alignment is pending. Fresh initialization is blocked; DatabaseSchemaAudit also calls the fresh-init validator, so read-only diagnostics are blocked. This refines the existing authority and diagnostic coupling findings. No source change is made here.
