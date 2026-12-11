@@ -173,3 +173,8 @@ The Progress review confirms strong project/identity checks, immutable hierarchy
 - [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentation Review](41_REPOSITORY_PMO_SNAPSHOT_ESCALATION_PRESENTATION_REVIEW.md)
 
 Document 41 confirms Repository Links project/Module scoping and governed writes/deletes; records that Access_Classification is not currently enforced as an access-control boundary; strengthens the existing PMS-SEC-001 portfolio snapshot visibility concern and PMS-ESC-001 escalation enum gap; and adds PMS-SEC-002 for client presentation bearer tokens returned by a view-level management endpoint. The deterministic presentation builder remains the default unless both billable Gemini gates are explicitly enabled. No application code or data was changed.
+
+
+- [42 — Weekly Reports, Meetings, Project Approvals, and Document Control Review](42_WEEKLY_REPORTS_MEETINGS_APPROVALS_DOCUMENT_CONTROL_REVIEW.md)
+
+Document 42 adds **PMS-WKR-001** for unvalidated Weekly Report period semantics, possible duplicate/overlapping periods, and overwritten submitter/submission attribution on edits. It confirms the distinct general Project Approval and Change Approval Stage records, traces the Meeting date/attendee/agenda/minutes contract, and reconfirms PMS-DOC-002 for rejected document revisions. No application code or data was changed.
