@@ -1211,3 +1211,8 @@ See [38 — Quality Metadata and Severity Contract Review](38_QUALITY_METADATA_A
 ## 14. Schedule calendar and EVM field profile
 
 See [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CALENDAR_AND_EVM_RECONCILIATION_REVIEW.md). The dictionary must explicitly define calendar weekday numbers, hours-per-day, holidays, exceptions, timezone, effective-date timezone, immutable calendar version identity, and assignment-version semantics. For EVM, define money, supported currency, date-only period boundaries, integer declaration counts, baseline/record revisions, versioned time-phased JSON, ratio precision, and null behavior for zero denominators. Existing strict-parser and currency findings are PMS-EVM-001 and PMS-EVM-002; do not duplicate them.
+
+
+## 15. Daily Progress Log field contract
+
+See [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md). `Progress_Updates.Log_Date` is a date-only value and requires strict server-side validation as a real `YYYY-MM-DD` date (PMS-DATA-013). `Main_WBS_ID` is a legacy Module foreign key; `Activity_ID` is an Activity foreign key; both are project-scoped and immutable after creation. `Quantity_Accomplished` is a fractional non-negative quantity (UI step 0.01), but its unit inheritance and aggregation rules need business confirmation. `Reported_Progress_Pct` is a 0–100 percentage. Preserve Submitted/Approved/Rejected review semantics and reviewer-controlled schedule synchronization.
