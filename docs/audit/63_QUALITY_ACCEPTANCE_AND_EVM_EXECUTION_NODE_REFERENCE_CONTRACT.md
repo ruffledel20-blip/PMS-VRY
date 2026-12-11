@@ -56,7 +56,7 @@ Quality Actions:
 - Accepts exactly one of Activity_ID, Sub_Activity_ID (canonical Task), or Task_ID (canonical Sub-Task). Activity_ID may also be supplied as parent ancestry for a child target.
 - Child target is resolved to its parent Activity and Module; same-Project ownership, active state and denormalized ancestry are checked.
 - If Activity_ID is supplied with a child target, it must match the resolved Activity ancestry.
-- Optional WBS_ID is validated as a Module reference. The reviewed code validates it independently; a full WBS-vs-target ancestry equality check should be included in future parity tests if the business contract requires WBS_ID to match the execution node's Module.
+- Optional WBS_ID is validated as a Module reference. The reviewed code validates it independently but does not compare it to the target node's resolved Module ancestry. This is recorded as PMS-REL-005; EVM later enforces WBS/node parity when the acceptance is used as evidence.
 - Accepted_Quantity must be finite and positive.
 - Evidence documents are required and project-scoped.
 - Stores Project_ID, Activity_ID, Sub_Activity_ID, Task_ID, Execution_Node_Type, Execution_Node_ID, WBS_ID, Acceptance_Type, Accepted_Quantity, Unit, Accepted_By/At, evidence and Accepted status.
@@ -110,14 +110,17 @@ EVM actual cost records are baseline/financial source records rather than execut
 
 **Owner decision H-DEC-12:** Should Quality Inspection and NCR be allowed to reference Task/Sub-Task directly, or is Activity-level quality ownership intentional? If child-level quality is required, define exact node identity and parent ancestry before adding fields.
 
-**Existing finding PMS-REL-004:** Quality Inspection/NCR independently validate Activity and WBS references and do not consistently compare ancestry; NCR linked Inspection does not visibly inherit/match the Inspection's hierarchy. Keep this finding separate from the policy decision about child-node scope.
+**Existing finding PMS-REL-004:** Quality Inspection/NCR independently validate Activity and WBS references and do not consistently compare ancestry; NCR linked Inspection does not visibly inherit/match the Inspection's hierarchy.
+
+**New finding PMS-REL-005:** Quality Acceptance validates optional WBS_ID as a same-Project Module, but does not compare it with the resolved execution node's Module ancestry. EVM's acceptance validator later checks this equality, so an acceptance can be stored and used by progress rollup but be rejected when linked to EVM. This is a source-level inconsistency; no live mismatched record was observed.
 
 ## 7. Static acceptance tests
 
 1. Inspection/NCR reject foreign/archived Project, Activity and Module.
 2. If both Activity and WBS are supplied, enforce approved ancestry parity.
-3. NCR Inspection_ID must match same Project and, if required by policy, same Activity/WBS ancestry.
-4. Quality Acceptance requires exactly one execution node target.
+3. Quality Acceptance WBS_ID, when supplied with Activity/Task/Sub-Task, must match the execution node's resolved Module ancestry (PMS-REL-005).
+4. NCR Inspection_ID must match same Project and, if required by policy, same Activity/WBS ancestry.
+5. Quality Acceptance requires exactly one execution node target.
 5. Task/Sub-Task targets must resolve immediate parent and full ancestry.
 6. WBS_ID, if supplied, matches resolved Module ancestry under approved rule.
 7. Accepted Quantity mode rejects non-leaf Activity and non-leaf Task.
