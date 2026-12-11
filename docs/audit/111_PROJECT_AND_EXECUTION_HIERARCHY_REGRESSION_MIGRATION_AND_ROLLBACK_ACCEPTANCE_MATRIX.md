@@ -42,6 +42,16 @@ No production test or live data repair is part of this plan.
 | HIER-013 | Canonical table/ID mapping is applied to current physical data | IDs and every cross-table reference remain unchanged |
 | HIER-014 | Existing physical Tasks table is encountered during staging | Preserve it as legacy Sub_Tasks staging source; never overwrite target Tasks |
 | HIER-015 | Reparent Task or Sub Task with dependent references | Reject unless every dependency and cross-module reference is safely updated in one governed transaction |
+| HIER-PARENT-001 | New Sub Task with Task parent and matching ancestry | Accept |
+| HIER-PARENT-002 | New Sub Task with Activity parent | Reject |
+| HIER-PARENT-003 | New Sub Task with Module parent | Reject |
+| HIER-PARENT-004 | Legacy Sub Task with direct Activity/Module parent is loaded | Flag invalid; do not present as valid canonical node |
+| HIER-PARENT-005 | Invalid legacy row is processed by pure and transactional progress calculators | Both reject/quarantine consistently |
+| HIER-PARENT-006 | Quality Acceptance targets invalid direct-parent Sub Task | Reject |
+| HIER-PARENT-007 | EVM evidence targets invalid direct-parent Sub Task | Reject |
+| HIER-PARENT-008 | CPM summary processes invalid direct-parent Sub Task | Exclude from valid CPM graph and return reconciliation issue |
+| HIER-PARENT-009 | Archive/restore targets invalid direct-parent Sub Task | Block until ancestry is reconciled |
+| HIER-PARENT-010 | Export includes invalid legacy row | Preserve source values but mark invalid/quarantined; never relabel as valid canonical Sub Task |
 
 ## 4. Sequence, weight, quantity, date and duration tests
 
@@ -119,6 +129,7 @@ No production test or live data repair is part of this plan.
 | HIER-PROG-013 | Accepted Quantity method with typed Quality Acceptance | Accepted quantity keyed by node type and ID |
 | HIER-PROG-014 | Concurrent child progress update and parent roll-up | Lock/transaction produces a consistent result or safe retry |
 | HIER-PROG-015 | Roll-up write fails after one or more updates | Restore all before-images and audit state; no partial Project progress |
+| HIER-PROG-016 | Legacy direct-parent Sub Task reaches transactional recalculator | Reject/quarantine exactly as pure calculator does (WBS-R-026) |
 
 ## 6. Status and identity tests
 
@@ -162,11 +173,13 @@ No production test or live data repair is part of this plan.
 | HIER-QUAL-009 | Quality Action owner attempts own verification | Reject (PMS-QUAL-001) |
 | HIER-QUAL-010 | Quality Acceptance WBS_ID differs from execution node Module | Reject (PMS-REL-005) |
 | HIER-QUAL-011 | Quantity acceptance targets Activity/Task with active child work | Reject |
+| HIER-QUAL-012 | Quality Acceptance targets Sub Task whose Parent_Type is Activity or Module | Reject (WBS-R-026) |
 | HIER-EVM-001 | EVM evidence targets Activity, Task or Sub Task with correct ancestry | Accept |
 | HIER-EVM-002 | EVM evidence uses wrong table-aware Task/Sub Task ID field | Reject |
 | HIER-EVM-003 | Source Acceptance is missing, rejected, wrong Project or wrong node | Reject |
 | HIER-EVM-004 | Evidence uses archived node or stale baseline revision | Reject |
 | HIER-EVM-005 | EVM and Quality exports preserve canonical node type/ID and source provenance | Exact round-trip |
+| HIER-EVM-006 | EVM evidence targets Sub Task whose Parent_Type is Activity or Module | Reject (WBS-R-026) |
 
 ## 8. Dependency, CPM, baseline and calendar tests
 
@@ -186,6 +199,7 @@ No production test or live data repair is part of this plan.
 | HIER-CPM-012 | Inactive dependency in baseline | Preserve relationship and inactive state in snapshot; exclude from active CPM |
 | HIER-CPM-013 | WBS reader versus Gantt calendar metadata | Both explicitly report whether calendar was applied |
 | HIER-CPM-014 | Calendar version changes after baseline | Baseline retains original immutable calendar version/hash |
+| HIER-CPM-015 | Invalid direct-parent Sub Task appears in CPM input | Exclude from valid CPM graph and surface reconciliation issue (WBS-R-026) |
 
 ## 9. Authorization, archive, restore and hard-delete tests
 
@@ -285,7 +299,7 @@ The test design is complete only when:
 - expected results are machine-verifiable where possible;
 - negative tests prove the server rejects invalid input, not merely that the UI hides controls;
 - both HTML templates are covered;
-- each P0/P1 finding has one or more direct acceptance tests;
+- each P0/P1 finding has one or more direct acceptance tests, including WBS-R-026 cross-consumer parent enforcement;
 - migration dry-run and rollback have a reproducible disposable-spreadsheet procedure.
 
 The tests remain **NOT RUN**. WP-01 remains **OPEN** until source mapping, schema decisions, P0 remediation design, TEST isolation and the complete test implementation plan are ready.
