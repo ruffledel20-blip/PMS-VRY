@@ -321,3 +321,10 @@ Project Register UI and create/update APIs are now traced in 60_PROJECT_REGISTER
 Project reader, archive lifecycle and export scope are documented in 61_PROJECT_READER_ARCHIVE_LIFECYCLE_AND_EXPORT_SCOPE_TRACE.md. Portfolio/Register readers apply assignment/global-viewer scope and privileged archived visibility; client-deck summaries use explicit allowlists; CSV exports use scoped permissions and audit. Project archive uses Is_Archived plus Archived status overlay and restores prior status from audit. Whether archived Project metadata may be edited is an owner policy decision.
 
 **Next:** Trace Gantt quick-update, Progress Log, Quality/EVM references, Project_Assignments lifecycle and import/backup/restore. No code or runtime changes.
+
+
+## Latest roadmap checkpoint — Document 62
+
+Gantt and Daily Progress Log contracts are documented in 62_GANTT_AND_DAILY_PROGRESS_LOG_HIERARCHY_CONTRACT.md. Gantt quick-update is Activity-only; Progress Logs link to Module/Activity only and sync only to leaf Activities. Active Tasks/Sub-Tasks block Activity sync. Task/Sub-Task updates require privileged WBS roles, leaving Team Member child-progress reporting as an owner decision (H-DEC-11). Do not change permissions or schema until decided.
+
+**Next:** Trace Quality/EVM hierarchy references, assignment lifecycle, then import/backup/restore and remaining reports/exports.
