@@ -174,3 +174,8 @@ Continue P0 static review with:
 ## 9. Safety
 
 No application source, spreadsheet data, Script Properties, triggers, or deployments were changed. This document does not authorize identity migration, permission-matrix repair, assignment rewriting, schema changes, deployment, or production access. All implementation and acceptance tests remain TEST-only until separately approved. Zero-cost tooling is required.
+
+
+## Assignment identity source trace — Document 64
+
+Document 64 expands the identity-resolution finding across Security.gs, Code.gs and Governance.gs. Several general authorization and assignment mutation paths match User_ID OR email; Governance owner resolution uses User_ID-authoritative matching. Conflicting populated User_ID/email fields can therefore produce cross-principal attribution. The canonical remediation direction remains User_ID authoritative, with email fallback only for blank legacy IDs and unique resolution. No live assignment data was inspected. Assignment lifecycle preserves historical rows; permanent user deletion is blocked when assignment history exists. PMS-AUDIT-002 remains for immutable per-row assignment event evidence.
