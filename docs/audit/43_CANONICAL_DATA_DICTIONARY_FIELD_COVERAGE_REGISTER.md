@@ -319,3 +319,10 @@ New finding PMS-REL-005: Quality Acceptance validates an optional WBS_ID as a sa
 Document 64 maps Project_Assignments readers, lifecycle writers, legacy backfill, and audit attribution. It confirms that assignments are treated as lifecycle history: removed assignments are deactivated, user reactivation requires explicit reassignment, and permanent user deletion is blocked while assignment history exists. It expands PMS-SEC-003: Security authentication context, getUserAssignedProjectIds_, syncUserProjectAssignments_, apiUpdateUser and apiDeactivateUser use User_ID OR email matching, while Governance owner resolution treats populated User_ID as authoritative and uses email only when User_ID is blank. Conflicting populated identity fields can therefore be attributed to multiple users in some paths. No live mismatched row was inspected.
 
 Document 64 also reinforces PMS-AUDIT-002: assignment audit events do not reliably preserve every exact Assignment_ID and before/after lifecycle state with stable actor identity. Project_Role vs Assigned_Role semantics remain unresolved; do not merge them.
+
+
+## 20. Hierarchy archive/delete and database transfer contract — Document 65
+
+Document 65 maps Module/Activity/Task/Sub-Task archive, restore and delete guards; Start Fresh reset; backup and import coverage; and technical ledger preservation/invalidation. It records PMS-DATA-020: apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord rely on JavaScript truthiness for archiveFlag instead of requiring Boolean. UI callers currently pass Boolean values; malformed string "false" would still archive. This is a confirmed source-level validation gap, not a runtime reproduction. Strict Boolean boundary tests are required.
+
+Document 65 confirms Change_Set_Journal is cleared by Start Fresh and imported through ordinary configured-table import, while API_Request_Ledger is separately preserved and completed replay responses invalidated. TEST-only guards for reset/import remain open under PMS-DATA-001/002.
