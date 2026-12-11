@@ -586,3 +586,8 @@ First-pass matrix completed for Team_Workload, API_Request_Ledger, Change_Set_Jo
 ## WP-01 first-pass caller matrix reconciliation — Document 92
 
 Documents 86–91 now map principal writer/reader/API/UI callers across all 47 manifest tables, complementing field profiles in Documents 54 and 79–84. Document 92 reconciles exact table/field counts and clarifies that exhaustive per-field source-line mapping, indirect callers, API response schemas, permissions, sensitivity/retention, compatibility and offline test contracts remain incomplete. The canonical JSON source is not ready to be drafted. Continue WP-01 with exhaustive dependency mapping and semantic completion. No source/data changed.
+
+
+## WP-01 identity/security exact source-location mapping — Document 93
+
+Document 93 adds first-pass source line ranges for Users, Auth_Credentials, Auth_Sessions, Role_Permissions, Project_Assignments, Audit_Logs and System_Settings across Security.gs, Code.gs, Database.gs, Governance.gs, bootstrap and both HTML templates. It explicitly maps the owner-approved Assigned_Role versus current global-role authorization divergence (PMS-SEC-008), User_ID/email matching (PMS-SEC-003), role-field synchronization (PMS-DATA-021) and Script Properties. Line ranges must be refreshed before implementation. Indirect callers, all endpoint permission consumers, audit payload sensitivity and complete property inventory remain open. No source/data changed.
