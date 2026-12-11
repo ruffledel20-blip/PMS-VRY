@@ -596,3 +596,17 @@ Document 93 adds first-pass source line ranges for Users, Auth_Credentials, Auth
 ## PMS-SEC-008 recommended resolution — Document 94
 
 Recommended two-level authorization: the global Users role is the maximum permission ceiling; each Project's Project_Assignments.Assigned_Role supplies the Project-specific role grant; effective Project permissions are the intersection of both role policies. Project_Role remains descriptive only. Preserve trusted global Administrator authority as a separate audited override. Require unique active assignment resolution by immutable User_ID, fail closed for missing/unknown/ambiguous roles, remove global-role synchronization into both assignment fields, and migrate legacy assignments only through read-only inventory and approved TEST mapping. Document 94 records design and acceptance tests. No source/data change; recommendation is pending owner review. Endpoint/page census and PMS-SEC-003/PMS-SEC-007 remediation remain prerequisites.
+
+
+## P0-D-04 — Administrator-managed Project permission matrix (owner-approved)
+
+The owner approved the revised authorization architecture in Document 95:
+- Only trusted Administrator has a Global Role.
+- Ordinary users receive explicit, individually configurable module/action permissions for each Project assignment.
+- The Administrator can toggle View/Create/Edit/Delete/Approve/Import/Export independently where applicable.
+- Project_Role is descriptive only. Legacy Assigned_Role, Users.Role_Name and Role_Permissions do not grant ordinary-user access in the target state.
+- Missing/ambiguous grants deny access. Global administration/audit/platform settings remain Administrator-only; portfolio, composite, Project-less and public/share-token endpoints require separate scope classification.
+
+The earlier role-intersection recommendation in Document 94 is superseded. Static source review shows the current runtime remains role-driven; no application code or data has changed. Document 95 records the target table design, caller-remediation requirements, audit model, acceptance tests and gates.
+
+**Next:** Complete the exhaustive permission endpoint/page/caller census, resolve PMS-SEC-003 and PMS-SEC-007, finish module/action and page mappings, specify the new table in the canonical dictionary, and verify TEST isolation/backup/restore. Source changes require separate implementation approval. No TEST writes or production changes are authorized.
