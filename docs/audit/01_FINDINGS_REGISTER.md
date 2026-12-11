@@ -740,3 +740,8 @@ undefined
 This section supersedes the earlier candidate wording immediately above that suggested exact-order Change Set Journal validation should be adopted. Document 57 shows that the presence-based check is consistent with an additive migration helper that appends missing fields while preserving legacy column order. Exact-order enforcement is not recommended without a versioned migration and compatibility review.
 
 The refined PMS-LEDGER-001 concerns duplicate physical header names: the additive helper does not reject duplicates; getTableRecords_ maps later duplicates over earlier object properties; ID lookup uses the first physical occurrence. This is a confirmed source-level validation gap but not evidence of live duplicate headers or runtime corruption. Document 57 records reset/import treatment. Document 58 adds no new independent hierarchy defect and strengthens existing naming/data-contract findings.
+
+
+## UI/progress reader checkpoint — Document 59
+
+Document 59 records the static caller comparison for index.html and Presentation.html, the child form's record-then-dependency save boundary, the missing Assigned_To_User_ID payload despite server/schema support, the Activity edit-mode template difference, and the progress engine's five methods and compatibility path. These remain owner-decision/test items, not confirmed defects. No source code was changed and no browser/runtime test was run.
