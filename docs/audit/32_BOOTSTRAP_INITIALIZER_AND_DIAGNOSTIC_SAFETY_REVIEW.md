@@ -97,3 +97,8 @@ The public `ClientDeck.html` template declares language and viewport metadata. I
 6. Restrict diagnostic logs and decide the future of `WbsDiagnostic.gs) only after editor/runbook reference checks.
 
 **No source code, spreadsheet data, Script Properties, trusted-admin allowlists, triggers, or deployments were changed or inspected for live values during this review.**
+
+
+## Follow-up — public migration wrapper guard
+
+The later P0 maintenance-entry review found that `Database.gs` exposes `runPMSecurityMigration()` as a public Apps Script function. It calls the private migration implementation but is not in `PMS_API_ALLOWLIST_`, is not wrapped by `installApiAuthenticationGuards_()`, and does not itself enforce editor identity or a TEST target. This extends the maintenance-entry risk beyond the fresh-database initializer. See **PMS-SEC-004** and [46 — P0 Maintenance Entry Points, System Settings, and Technical Ledger Review](46_P0_MAINTENANCE_ENTRYPOINTS_AND_TECHNICAL_LEDGER_REVIEW.md). No function was invoked; deployment reachability remains unverified.
