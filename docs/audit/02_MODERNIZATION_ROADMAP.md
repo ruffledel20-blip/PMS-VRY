@@ -556,3 +556,8 @@ First-pass source/caller matrix completed for Users, Auth_Credentials, Auth_Sess
 - PMS-SEC-003 User_ID/email OR matching; PMS-DATA-021 Project_Role overwrite; PMS-SEC-005/006/007 auth schema/session/permission uniqueness; PMS-AUDIT-002/003; PMS-SETTINGS-001. P0-D-03 remains owner-resolved by Document 72; PMS-SEC-008 records the implementation mismatch separately.
 
 Next caller-matrix work: Project and five-level execution hierarchy, including both HTML templates, progress, Quality, EVM, schedule, archive/restore, reports and exports. No source or data changed.
+
+
+## WP-01 Project and execution hierarchy caller matrix — Document 87
+
+First-pass writer/reader/UI caller matrix completed for Project, Module, Activity, Task and Sub-Task across Code.gs, Database.gs, ExecutionHierarchyProgress.gs, Governance.gs, EVM.gs, ChangeSet.gs, Security.gs, index.html and Presentation.html. It maps save/archive/restore/delete, progress, Quality, EVM, schedule/CPM, baseline, Project Controls, reports and CSV exports. Existing H-DEC-11/H-DEC-12 gaps and PMS-REL-006, PMS-REL-004/005, PMS-SCH-001, PMS-NAME-001/002, PMS-DB-002/003, PMS-DATA-017/020/021 and PMS-SEC-008 are reaffirmed; no duplicate finding added. Exact per-field caller census, bulk/import/migration/restore and report dependencies remain incomplete. No source/data changed.
