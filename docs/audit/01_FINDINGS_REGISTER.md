@@ -813,3 +813,26 @@ Document 66 recommends one source of truth (prefer versioned JSON plus generated
 ## Owner decision disposition — H-DEC-11 and H-DEC-12 (Document 67)
 
 The user approved H-DEC-11 and H-DEC-12 as business policies. H-DEC-11 establishes child-level progress reporting at the lowest applicable execution node with controlled parent roll-up and Activity-level legacy compatibility; the precise aggregation formula remains governed by configured progress method and field semantics. H-DEC-12 establishes direct Activity/Task/Sub-Task references for Quality Inspection and NCR with same-Project, full-ancestry and linked-record parity validation. This makes PMS-REL-004 ancestry parity an approved required remediation. Exact schema/API changes, data migration and source edits are still pending separate design and implementation approval. No code changed. See Document 67.
+
+
+## PMS-DATA-021 — Project_Role is overwritten with application access role
+
+**Severity:** Medium (project team role data integrity; may affect project accountability and reporting).  
+**Area:** Project_Assignments / user administration / project team data.  
+**Evidence:** The owner-confirmed definition in Document 72 states that Assigned_Role is the application module/function access role and Project_Role is the person's role within the Project. In Code.gs, apiCreateProject creates the creator assignment with both fields set from ctx.role. syncUserProjectAssignments_ derives one normalized global user role and writes it into both fields for new and existing active assignments. apiUpdateUser also synchronizes both fields from the user's global role for active assignments.  
+**Impact:** Creating a Project or changing a user's global application role can populate or overwrite Project_Role with an application permission role. Project team roles can therefore be lost or misrepresented. No live assignment rows were inspected.  
+**Required remediation:** Keep Assigned_Role tied to the approved application access-role vocabulary and Role_Permissions model. Capture and preserve Project_Role independently per Project. Do not infer it from global Role_Name/Role_ID. Existing rows require read-only inventory and explicit mappings; do not bulk-rewrite. Add independent field update, authorization, display and audit tests.  
+**Status:** Confirmed source-level semantic conflict with owner-approved decision; no runtime data correction or code change made.
+
+## PMS-REL-006 — Approved Task/Sub-Task Team Member progress reporting is not represented in the Progress Log contract
+
+**Severity:** High (approved execution-progress workflow is incomplete for lower-level work).  
+**Area:** Progress / execution hierarchy / Team Member workflow.  
+**Evidence:** Document 67 approved H-DEC-11: Team Members report at the lowest applicable execution node (Sub-Task, otherwise Task, otherwise Activity), with controlled parent roll-up and Activity-level historical compatibility. The current Progress Log UI/API remains Activity-only: payloads include Module and Activity scope, no Task/Sub-Task node reference; Team Members may submit/edit their own logs but cannot apply them; Activity schedule application rejects an Activity with active lower-level children. Task/Sub-Task save endpoints require privileged WBS roles and do not provide the approved Team Member child-progress submission workflow.  
+**Impact:** The current Team Member workflow cannot fulfill the approved policy for Activities broken down into Tasks/Sub-Tasks. Users are directed to update child records but lack a corresponding governed Team Member progress-submission path.  
+**Required remediation:** Design a versioned execution-node progress contract with Activity/Task/Sub-Task node type and ID, full ancestry validation, lowest-applicable-node enforcement, assigned-user scope, approval/evidence separation, configured progress method and no-double-counting roll-up. Preserve legacy Activity logs. Do not invent an aggregation formula or change source/data until the field contract, TEST design and explicit approval are complete.  
+**Status:** Confirmed implementation gap against approved owner policy; source and UI static only, no runtime test.
+
+## Owner decision reconciliation — P0-D-03 (Document 72)
+
+P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is the application module/function access role; Project_Role is the person's role within the Project. The fields must be independently stored, validated, changed, displayed and audited. Project_Role must never grant application access; Assigned_Role must not be used as the person's Project function. See Documents 72 and 73. This semantic decision does not authorize data migration or source-code changes.
