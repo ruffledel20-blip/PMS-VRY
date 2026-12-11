@@ -331,3 +331,8 @@ Document 65 confirms Change_Set_Journal is cleared by Start Fresh and imported t
 ## 21. Canonical schema authority and diagnostic safety — Document 66
 
 Document 66 confirms the referenced canonical JSON manifest is absent and the runtime manifest remains explicitly non-authoritative with storage alignment PENDING. Fresh initialization is blocked as intended. The read-only schema audit also invokes the fresh-initialization validator and is therefore blocked, reinforcing PMS-DB-001. The repository has no JSON files, package.json or offline test runner. Select one canonical source, separate structural diagnostics from fresh-init authorization, and only then implement Node built-in static tests. No source or runtime change.
+
+
+## Owner decision disposition — Document 67
+
+H-DEC-11 and H-DEC-12 are APPROVED at the business-policy level. The dictionary must now profile child-level progress references and Quality Inspection/NCR execution-node references, including canonical node type/ID, Project and parent ancestry, null/legacy behavior, status, quantity/unit, reporting date, evidence and actor/reviewer fields. The data dictionary must not invent a progress formula; it must reference the Project's configured progress method and approved weight/quantity semantics. Existing Activity-level records and legacy ID aliases remain supported. Exact schema/API and migration remain pending separate design approval. See Document 67.
