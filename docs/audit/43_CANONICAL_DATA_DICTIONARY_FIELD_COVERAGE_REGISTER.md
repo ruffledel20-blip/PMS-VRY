@@ -244,3 +244,10 @@ Document 54 is still a partial profile. Exact Change_Set_Journal field mapping, 
 ## 10. P0 core hierarchy field contract — Document 55
 
 Document 55 profiles the Project → Module → Activity → Task → Sub-Task identity and ancestry fields, descriptive/assignment fields, schedule/dependency fields, quantities/weights/progress, date-only fields, and separate status vocabularies. It consolidates owner decisions for Sequence, weights, quantities/units, duration, progress method, statuses (including historical Activity Closed), dates, responsible-person identity, Module nesting, and blank/null semantics. These remain decisions, not approved field definitions. The document preserves the current table-aware ID collisions and the requirement to keep legacy adapters until all callers are migrated.
+
+
+## 11. Exact technical-ledger mapping — Document 56
+
+Document 56 completes the source-backed field/state mapping for API_Request_Ledger (13 ordered fields) and Change_Set_Journal (17 ordered fields). It confirms API ledger states IN_PROGRESS, COMPLETED, RESET_INVALIDATED, INDETERMINATE; 90-day retention; 40,000-character response cap; cleanup batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned. Change Set execution states are Prepared, Committed, Rolled_Back, Rollback_Failed; separate Administrator outcomes are CONFIRM_COMMITTED and CONFIRM_ROLLED_BACK.
+
+A static schema-validation asymmetry is now registered as PMS-LEDGER-001 candidate: API ledger requires exact ordered headers; Change Set journal checks required-header presence only. It may be an intentional compatibility choice; generic record mapping, initializer/migration, import/backup/restore and legacy extra-column expectations must be traced before any correction. No live database schema was inspected.
