@@ -543,3 +543,16 @@ Completed first semantic profiles for Milestones, Deliverables, Permits, Risks, 
 ## WP-01 first-pass field-profile coverage — Document 85
 
 The manifest count has been recomputed from the current runtime projection: 47 table definitions and 771 declared headers. Draft semantic profiles now account for all 47 tables/771 headers across Documents 54 and 79–84. This is inventory/profile coverage, not semantic completion: per-field writer/reader/caller mapping, UI/API/report/export/import usage, security classification, null/default/precision/timezone rules, compatibility adapters and tests remain incomplete. No field is Approved or Ready for TEST contract. The next WP-01 task is a complete table-by-table writer/reader/caller matrix before canonical JSON source drafting.
+
+
+## WP-01 identity/security caller matrix — Document 86
+
+First-pass source/caller matrix completed for Users, Auth_Credentials, Auth_Sessions, Role_Permissions, Project_Assignments, Audit_Logs and System_Settings across Security.gs, Code.gs, Database.gs, Governance.gs, bootstrap/setup files and both HTML templates.
+
+### New finding
+- **PMS-SEC-008 — High:** owner-approved Assigned_Role semantics are not used by the current authorization resolver. Security.gs derives permissions from Users.Role_Name/Role_ID and checks Project_Assignments only for membership. Code.gs/Database.gs write Assigned_Role and Project_Role together from the global user role. A Project-scoped authorization resolver using Assigned_Role and existing role ceilings is required; no implementation is authorized yet.
+
+### Existing findings reaffirmed
+- PMS-SEC-003 User_ID/email OR matching; PMS-DATA-021 Project_Role overwrite; PMS-SEC-005/006/007 auth schema/session/permission uniqueness; PMS-AUDIT-002/003; PMS-SETTINGS-001. P0-D-03 remains owner-resolved by Document 72; PMS-SEC-008 records the implementation mismatch separately.
+
+Next caller-matrix work: Project and five-level execution hierarchy, including both HTML templates, progress, Quality, EVM, schedule, archive/restore, reports and exports. No source or data changed.
