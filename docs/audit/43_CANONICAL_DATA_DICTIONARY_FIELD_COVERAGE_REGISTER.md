@@ -283,3 +283,10 @@ No user action is required. Keep main and production untouched.
 Document 58 maps the four execution save APIs to their current physical tables and IDs: apiSaveMainWbs → Module / Main_WBS / Main_WBS_ID; apiSaveActivity → Activity / Activities_Schedule / Activity_ID; apiSaveSubActivity → Task / Sub_Activities / Sub_Activity_ID; apiSaveTask → Sub-Task / Tasks / Task_ID. It records immediate-parent checks, denormalized ancestry, archive/reparent restrictions, dependency handling, and save/rollback boundaries. Existing legacy endpoint and field names must remain behind explicit adapters; no global rename is safe.
 
 The trace strengthens existing naming, numeric, status and date findings but opens no new independent defect. Next source work is UI caller tracing in both HTML templates and progress-engine readers/writers.
+
+
+## 14. UI caller and progress-engine trace — Document 59
+
+Document 59 compares both HTML templates and maps UI calls to the Project WBS/schedule endpoint, Module/Activity save APIs, Task/Sub-Task save APIs, archive API, and execution dependency API. Most compared helper bodies are identical; Presentation.html has one additional onActivityMainWbsChange call during Activity edit mode. The shared child form saves the record first and the dependency separately, and warns on partial success. It sends Sequence as blank and sends Assigned_To_Email but not Assigned_To_User_ID. The pure progress calculator and persistence engine are traced, including five methods, Reported_* preservation, leaf/parent calculations, and the legacy Activity-only fallback.
+
+Open decisions: Assigned_To_User_ID UI behavior, planned-progress input visibility, accepted-quantity UI display at execution leaves, the one template edit-mode difference, and Sequence semantics. These are not classified as defects without owner policy and browser/TEST evidence.
