@@ -591,3 +591,8 @@ Documents 86–91 now map principal writer/reader/API/UI callers across all 47 m
 ## WP-01 identity/security exact source-location mapping — Document 93
 
 Document 93 adds first-pass source line ranges for Users, Auth_Credentials, Auth_Sessions, Role_Permissions, Project_Assignments, Audit_Logs and System_Settings across Security.gs, Code.gs, Database.gs, Governance.gs, bootstrap and both HTML templates. It explicitly maps the owner-approved Assigned_Role versus current global-role authorization divergence (PMS-SEC-008), User_ID/email matching (PMS-SEC-003), role-field synchronization (PMS-DATA-021) and Script Properties. Line ranges must be refreshed before implementation. Indirect callers, all endpoint permission consumers, audit payload sensitivity and complete property inventory remain open. No source/data changed.
+
+
+## PMS-SEC-008 recommended resolution — Document 94
+
+Recommended two-level authorization: the global Users role is the maximum permission ceiling; each Project's Project_Assignments.Assigned_Role supplies the Project-specific role grant; effective Project permissions are the intersection of both role policies. Project_Role remains descriptive only. Preserve trusted global Administrator authority as a separate audited override. Require unique active assignment resolution by immutable User_ID, fail closed for missing/unknown/ambiguous roles, remove global-role synchronization into both assignment fields, and migrate legacy assignments only through read-only inventory and approved TEST mapping. Document 94 records design and acceptance tests. No source/data change; recommendation is pending owner review. Endpoint/page census and PMS-SEC-003/PMS-SEC-007 remediation remain prerequisites.
