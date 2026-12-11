@@ -234,3 +234,24 @@ Document 47 traces Module, Activity, Task, and Sub-Task save/update operations a
 - Keep the pure progress calculator's uniqueness and ancestry checks; do not treat it as a substitute for whole-database diagnostics.
 - Existing data-type and vocabulary findings PMS-DATA-003/PMS-DATA-008 remain separate; do not silently change Status or numeric coercion while changing names.
 - Stage any schema migration on TEST, preserve IDs, and reconcile all Quality/EVM/dependency/baseline/report/export references before cutover.
+
+### P0 Project and execution save-path validation parity
+
+Document 50 traces the Project, Module, Activity, Task, and Sub-Task save paths against their field contracts. It confirms existing positive controls (permission checks, Project ownership, immediate-parent validation, archive/reparent safeguards, dependency checks, locks, audit, progress recalculation, and compensation) that must be preserved.
+
+New static findings:
+- **PMS-DATA-014:** Task/Sub-Task shared numeric normalizer accepts booleans and whitespace through JavaScript Number coercion; Sequence is not strict integer.
+- **PMS-DATA-015:** Module, Activity, Task, and Sub-Task Status values are not consistently enumerated in server save paths.
+- **PMS-DATA-016:** Project and hierarchy date-only fields do not consistently pass a strict real-date-only validator.
+- **PMS-DATA-017:** Module Sequence uses permissive Number/fallback coercion.
+- **PMS-DATA-018:** Project WBS depth, Currency, Progress_Method, Project_Health, Priority, and monetary precision need stronger semantic contracts.
+
+Next actions:
+1. Complete owner decisions for weights, quantities, duration, sequence, currencies, project catalogs, date policy, and entity-specific statuses.
+2. Define field-specific parsers and per-entity enum registries as contract targets only; do not implement before approval and TEST readiness.
+3. Add offline static checks and isolated TEST negative/positive fixtures.
+4. Preserve the existing authorization, hierarchy, dependency, archive, audit, progress, and rollback safeguards.
+5. Do not change historical values until a compatibility inventory and TEST migration plan are approved.
+
+No source, spreadsheet, Script Properties, trigger, or deployment was modified during this review.
+
