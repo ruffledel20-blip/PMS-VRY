@@ -217,3 +217,10 @@ Static tests must inspect source or pure fixtures only. They must not import App
 5. Then implement the offline static tests and provide beginner-friendly instructions to run them locally.
 
 No user action is required at this static-review stage. No application or database change is authorized. Production remains untouched; no TEST mutation occurs until a separate TEST Script ID and spreadsheet ID are verified and explicit approval is obtained.
+
+
+## 15. Exact technical-ledger source mapping — Document 56
+
+Document 56 now maps every API_Request_Ledger field and every Change_Set_Journal field against the actual source writers/readers and records the exact state machines, retry boundaries, retention, and reconciliation semantics. The API ledger states are IN_PROGRESS, COMPLETED, RESET_INVALIDATED, INDETERMINATE; retention is 90 days, response cap 40,000 characters, cleanup batch 20, and only expired COMPLETED/RESET_INVALIDATED rows are pruned. Change Set states are Prepared, Committed, Rolled_Back, Rollback_Failed; Administrator dispositions are CONFIRM_COMMITTED and CONFIRM_ROLLED_BACK. These vocabularies must remain separate.
+
+Document 56 also records a new static contract inconsistency candidate PMS-LEDGER-001: ChangeSet.gs checks for presence of the 17 required journal headers but does not enforce exact order or reject extra/duplicate headers, while Security.gs enforces exact ordered 13-column API ledger parity. This is not yet a confirmed runtime defect; generic record mapping, initializer/migration, backup/import/restore, and legacy extension expectations must be traced before deciding whether exact order is required. No live sheet was inspected.
