@@ -192,3 +192,8 @@ A separate Apps Script TEST suite must later verify runtime behavior against a d
 ## 8. Safety conclusion
 
 This review defines the P0 hierarchy contract direction and identifies which semantics remain undecided. It does not authorize changing tabs, headers, IDs, API names, status values, or production data. Existing locks, permission checks, duplicate-aware writes, ancestry validation, archive protections, audit events, and compensating rollback must be preserved.
+
+
+## 11. Canonical schema source authority and diagnostics — Document 66
+
+Document 66 confirms the expected JSON source manifest is absent and the runtime manifest is non-authoritative. Fresh initialization must remain blocked until hierarchy storage alignment is approved. The read-only diagnostic must be able to report a draft/non-authoritative schema without invoking any initialization path. One canonical source of truth must be chosen; tests should compare generated runtime projection against that source. No test runner or package manifest currently exists.
