@@ -1,0 +1,106 @@
+# 49 — Holistic Roadmap Reconciliation and Next-Phase Gate
+
+**Review branch:** `audit/repository-review`  
+**Review type:** Roadmap reconciliation after P0 identity, maintenance, hierarchy, and schema-contract reviews  
+**Application/database changes:** None  
+**Status:** Planning checkpoint; no implementation or deployment approval.
+
+## 1. Original objective retained
+
+Modernize PMS-VRY into a secure, maintainable, reliable, and user-friendly project management application while preserving existing workflows, business rules, records, permissions, auditability, and rollback behavior. The project must remain zero-cost. The owner is a programming beginner and must receive exact, explained, step-by-step instructions whenever personal action is required.
+
+Canonical business vocabulary remains:
+
+**Project → Module → Activity → Task → Sub-Task**
+
+The canonical vocabulary applies across database tables/headers/IDs, Apps Script code, API contracts, UI, reports, statuses, types, tests, exports, and documentation. Legacy aliases remain table-aware until migration is approved and verified.
+
+## 2. Current evidence-based state
+
+### Completed as repository review artifacts
+
+- Static inventory of the repository, API surface, database manifest, UI/API caller relationships, permissions, hierarchy, EVM, quality, governance, export/import, and maintenance entry points.
+- 47 existing audit documents through document 47; document 48 adds manifest reconciliation and a P0 hierarchy field-contract profile; this document is checkpoint 49.
+- Canonical manifest coverage: 47 tables and 771 declared headers.
+- Central `DB_CONFIG.TABS` registry: 44 entries. Three phase-specific tables (`PMO_Snapshots`, `Client_Presentations`, `Escalations`) have dedicated handling and must remain explicitly accounted for.
+- The runtime manifest references a JSON source file absent from its declared path in the reviewed branch.
+- Runtime manifest currently marks fresh-initialization authority false and hierarchy storage alignment pending.
+- Current storage-to-canonical hierarchy map documented; legacy identity collisions and cross-module references identified.
+- P0 hierarchy field families and proposed validation contracts profiled in document 48; business decisions remain open for weights, progress scale, duration units, quantities, currencies, blanks, and some statuses.
+- Read-only repository diagnostics and static tests are specified; they have not been implemented or run as a passing suite.
+
+### Findings still open
+
+The findings register remains authoritative for individual findings and evidence. Key P0/P1 examples include:
+
+- Read-only schema audit coupled to fresh-initialization authorization (PMS-DB-001).
+- Current hierarchy storage not aligned to canonical target (PMS-DB-002).
+- Incomplete duplicate/blank hierarchy ID and Project-FK diagnostics (PMS-DB-003).
+- Fresh database reset/import not independently restricted to TEST (PMS-DATA-001/002).
+- Setup/migration entry-point and Script Properties safety concerns (PMS-SETUP-001/002/003; PMS-SEC-004 is deployment-reachability-dependent and unverified).
+- Project assignment identity matching and audit detail concerns (PMS-SEC-003; PMS-AUDIT-002, static findings requiring live/TEST validation).
+- Canonical manifest source gap (PMS-DOC-001).
+- Legacy entity naming/API tokens (PMS-NAME-001/002).
+- Field semantic, numeric coercion, date, status, and cross-module contract gaps documented in the register.
+
+Do not interpret a static finding as a reproduced production incident. No Apps Script runtime, live spreadsheet, Script Properties, Google account triggers, deployed web app, or production data has been tested in this review.
+
+## 3. Roadmap reconciliation
+
+| Workstream | Status | Exit criteria / next action |
+|---|---|---|
+| Repository and architecture audit | Substantially inventoried; static only | Resolve remaining indirect callers and runtime-only unknowns in isolated TEST. |
+| Canonical schema authority | Open / P0 | Choose one checked-in versioned source; generate or verify runtime projection; include all 47 tables and three phase-specific tables. |
+| P0 identity/security/assignment contracts | Partially profiled | Complete per-field semantics, owner decisions, negative tests, and TEST verification. |
+| P0 Project/execution hierarchy contracts | Profiled in draft | Confirm field decisions; build static schema/ID/parent checks; later validate with TEST fixtures. |
+| Read-only diagnostics | Design required | Separate diagnostics from fresh-init authorization; report every defect without mutation. |
+| TEST environment | Not verified | Identify separate Apps Script project and spreadsheet; verify IDs, access, Script Properties, deployment model, and production deny-list. |
+| Free static automation | Specified, not implemented | Build dependency-free repository checks; run locally/CI only after reviewing cost and permissions. |
+| TEST migration and regression | Not started | Dry run, verified backup/restore, staging, row/reference reconciliation, workflow regression, explicit approval. |
+| Backend refactor/API canonicalization | Not started | Preserve legacy wrappers; small changes after contract and tests. |
+| UI/UX modernization | Not started | Confirm authoritative templates; modernize workflow by workflow after backend contracts. |
+| Cleanup/dependency modernization | Not started | Prove direct and indirect dependencies; remove only verified-unused items. |
+| Production release | Not authorized | Separate release review, rollback, cost/quota check, and explicit user approval. |
+
+## 4. Dependency-correct next sequence
+
+1. **Finish schema authority design.** Decide the single canonical artifact format and its relationship to `DatabaseSchemaManifest.gs`. Account for the 44 central registry tables plus the three phase-specific tables without silently omitting either set.
+2. **Complete P0 field dictionary.** Finish Project, Module, Activity, Task, and Sub-Task semantics, then identity/security/assignment and audit fields. Record owner decisions rather than guessing.
+3. **Define offline static test suite.** Use only built-in tooling initially; no paid services, third-party dependencies, credentials, or live spreadsheet access. Tests compare schema sources, detect duplicate/missing IDs in fixtures, validate parent relationships, and check API contract references.
+4. **Implement read-only diagnostics only after test design.** Diagnostics must never call initialization, reset, import, migration, or deployment paths.
+5. **Verify isolated TEST environment.** User action will be guided step by step. No production IDs, secrets, data, or Script Properties should be copied into TEST.
+6. **Run TEST backup/restore and data diagnostics.** No migration until backup restoration is proven and dry-run output is reviewed.
+7. **Obtain explicit approval for a bounded TEST migration.** Preserve original tables, IDs, legacy fields, and compatibility adapters until reconciliation and regression pass.
+8. **Modernize backend/API and UI incrementally.** Use the canonical contracts and test suite; do not combine large unrelated refactors.
+9. **Cleanup and release.** Remove only proven-unused code/assets; separately review free quotas/dependencies and require explicit production deployment approval.
+
+## 5. Free automated-check design
+
+Initial repository checks should use a locally available Node.js runtime with Node built-in modules only (or an equivalent built-in Python standard-library checker if the owner environment requires it). Do not add a package manager dependency just to validate JSON and source inventories.
+
+The first test suite should be deterministic and offline:
+- canonical JSON parses and required version/fields exist;
+- runtime manifest parity with canonical JSON;
+- no duplicate table keys, sheet names, or per-table headers;
+- all DB_CONFIG tables accounted for and all phase-specific exceptions documented;
+- hierarchy identity mapping and aliases are table-scoped;
+- required primary IDs and foreign keys are declared;
+- API endpoint schemas and canonical/legacy adapters are accounted for;
+- negative fixtures cover blank/duplicate IDs, missing Project, wrong parent type, cross-project ancestry, archived parent, dependency cycle, and unsafe reparent;
+- test code does not import or invoke Apps Script write/migration/deployment functions.
+
+Do not enable GitHub Actions or any external CI service until its free-tier limits, account requirements, and repository permissions are checked. A local test run is sufficient for the first proof of concept.
+
+## 6. Holistic risk and scope controls
+
+- Keep `main` unchanged; do not merge or push application code as part of the audit.
+- Do not rename tabs or columns, regenerate IDs, repair records, alter Script Properties, run migrations, reset/import databases, or deploy.
+- Preserve current role ceilings, project assignment checks, locks, audit records, idempotency, archive/restore guards, parent/ancestry validation, and compensating rollback.
+- Preserve both HTML templates and all indirect Apps Script entry points until reachability is proven.
+- Do not treat the canonical tab mapping as an already-approved migration.
+- Keep billable Gemini generation disabled.
+- If new evidence changes a prior finding, update the findings register and linked review documents rather than creating contradictory duplicate findings.
+
+## 7. User action
+
+No action is required for this static review checkpoint. Before any TEST verification, the user will be guided through confirming the separate TEST Apps Script project and spreadsheet, with expected screen results and recovery steps. Production remains untouched and production deployment remains a separate approval.
