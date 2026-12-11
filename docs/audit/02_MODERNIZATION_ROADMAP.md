@@ -168,3 +168,12 @@ These are static findings. TEST verification is pending; no application code or 
 - Validate `Log_Date` as a real date-only value at the server boundary (PMS-DATA-013).
 - Confirm whether Quantity_Accomplished inherits the selected Activity unit and define aggregation/report semantics before adding quantity reconciliation.
 - Preserve the review-before-schedule-sync rule and all rollback controls during API/schema modernization.
+
+
+### Repository, PMO snapshots, escalations, and client presentations
+
+- Preserve Repository registry project/Module scoping, permission checks, audit/rollback, and governed deletion. Define strict HTTP(S) URL validation and decide whether Access_Classification is descriptive or enforceable.
+- Close PMS-SEC-001 by restricting PORTFOLIO/blank legacy snapshots to global portfolio viewers; TEST role matrix must include project-only users.
+- Close PMS-ESC-001 with a dedicated escalation enum/state machine and transition tests.
+- Resolve PMS-SEC-002 by deciding who may retrieve client presentation bearer tokens; separate deck metadata view from share-link management if required.
+- Keep both Gemini Script Property gates unset/false under the zero-cost rule; deterministic local deck generation remains the default.
