@@ -261,3 +261,8 @@ Document 60 traces Project Register UI fields to apiCreateProject/apiUpdateProje
 ## Latest continuation checkpoint — Document 61
 
 Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-deck summary and CSV/report readers. It confirms project assignment scoping, privileged archived visibility, archive status overlay and audit-based restore. Client-deck data remains allowlist-only. An owner decision is recorded for whether privileged users may edit archived Projects; no defect is claimed. PMS-DATA-019 remains the timestamp precision inconsistency from Document 60.
+
+
+## Latest continuation checkpoint — Document 62
+
+Document 62 traces Gantt and Daily Progress Log hierarchy behavior. Gantt quick-update is Activity-only. Progress Logs link only to Module/Activity; Team Members may submit their own logs but cannot apply them. Approved schedule synchronization requires a leaf Activity and is blocked when active Tasks or direct Sub-Tasks exist. Task/Sub-Task save APIs require privileged WBS roles. H-DEC-11 is added: decide how Team Members report progress against child execution records. No code or permissions were changed.
