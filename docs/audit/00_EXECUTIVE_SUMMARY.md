@@ -293,3 +293,8 @@ Document 66 verifies that the runtime manifest references an absent JSON file/pa
 H-DEC-11 and H-DEC-12 are APPROVED business policies. Team Members report at the lowest applicable execution level and parent progress rolls up under the approved method/quantity/weighting contract without double-counting; historical Activity Progress Logs remain supported. Quality Inspection and NCR may target Activity, Task or Sub-Task with strict Project/ancestry parity; historical Activity-level records remain supported and Quality Action workflow is unchanged.
 
 Approval is not implementation authorization. Exact field/API contracts, formula, migration, source edits and deployments remain pending. See Document 67.
+
+
+## Project governance update — Document 68 (11 December 2026)
+
+The user delegated professional project-management judgment and routine technical decision-making to the assistant. The assistant is to resolve technical questions using importance, logic, rationale, risk, security, maintainability, compatibility, zero-cost constraints and established industry practice; document decisions and avoid burdening the user with routine technical choices. Mandatory approval gates remain: paid services/costs, production changes/deployment, destructive or irreversible actions, database/schema migrations, protected-branch governance changes, external/billable AI, and material business/legal/regulatory/financial/role/retention policy where intent cannot safely be inferred. Existing source-code and TEST-mutation approval gates remain. See Document 68.
