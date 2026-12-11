@@ -207,8 +207,8 @@ No production test or live data repair is part of this plan.
 |---|---|---|
 | HIER-SEC-001 | User has WBS_Schedule.view only | Read permitted; writes denied |
 | HIER-SEC-002 | User has create but not edit | Create permitted; update denied |
-| HIER-SEC-003 | User has edit but not archive | Ordinary edit permitted; archive denied |
-| HIER-SEC-004 | User has archive but not restore | Archive permitted; restore denied |
+| HIER-SEC-003 | User has edit but not Can_Delete | Ordinary edit permitted; archive and restore denied |
+| HIER-SEC-004 | User has Can_Delete for the selected Project module | Reversible archive and restore permitted; hard delete remains Administrator-only |
 | HIER-SEC-005 | Missing permission row or duplicate permission rows | Deny |
 | HIER-SEC-006 | Inactive/revoked Project Assignment | Deny all ordinary Project actions |
 | HIER-SEC-007 | Project_Role or Assigned_Role says Administrator but no trusted global admin | No global bypass |
@@ -218,7 +218,8 @@ No production test or live data repair is part of this plan.
 | HIER-SEC-011 | Archive Task with active Sub Tasks or references | Reject |
 | HIER-SEC-012 | Archive Sub Task with active dependency/evidence references | Reject |
 | HIER-SEC-013 | Restore with missing/archived/foreign parent | Reject |
-| HIER-SEC-014 | Hard delete with current or historical references | Reject |
+| HIER-SEC-014 | Non-Administrator attempts hard delete, even with Can_Delete | Deny; Can_Delete authorizes reversible archive/restore only |
+| HIER-SEC-017 | Trusted Administrator attempts hard delete with current or historical references | Reject; Administrator status does not bypass reference-integrity safeguards |
 | HIER-SEC-015 | archiveFlag is string/object/number rather than Boolean | Reject (PMS-DATA-020) |
 | HIER-SEC-016 | Rollback after archive/delete failure | Restore exact before-image and audit evidence; verify readback |
 
