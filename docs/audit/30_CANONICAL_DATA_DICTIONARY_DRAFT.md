@@ -1216,3 +1216,14 @@ See [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CA
 ## 15. Daily Progress Log field contract
 
 See [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md). `Progress_Updates.Log_Date` is a date-only value and requires strict server-side validation as a real `YYYY-MM-DD` date (PMS-DATA-013). `Main_WBS_ID` is a legacy Module foreign key; `Activity_ID` is an Activity foreign key; both are project-scoped and immutable after creation. `Quantity_Accomplished` is a fractional non-negative quantity (UI step 0.01), but its unit inheritance and aggregation rules need business confirmation. `Reported_Progress_Pct` is a 0–100 percentage. Preserve Submitted/Approved/Rejected review semantics and reviewer-controlled schedule synchronization.
+
+
+## 16. Repository, PMO Snapshot, Escalation, and Client Presentation contracts
+
+See [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentation Review](41_REPOSITORY_PMO_SNAPSHOT_ESCALATION_PRESENTATION_REVIEW.md).
+
+- Repository_Links.Related_Main_WBS_ID is a legacy Module foreign key. Repository_URL is a validated HTTP(S) URI. Cloud_Storage_Provider and Access_Classification are controlled vocabularies; whether Access_Classification enforces application visibility is an owner decision, not an established control.
+- PMO_Snapshots money values require a documented currency basis before cross-project/portfolio aggregation; snapshot counts are non-negative integers. PORTFOLIO/blank Project_ID rows are restricted by PMS-SEC-001 to global viewers.
+- Escalations.Source_Type, Severity, and Status form an independent workflow vocabulary/state machine (PMS-ESC-001); do not reuse another module's Status enum.
+- Client_Presentations.Share_Token is a bearer secret. Deck_JSON and Selected_WBS_JSON are versioned JSON contracts. Public deck responses must continue excluding raw metrics and speaker notes. PMS-SEC-002 requires an explicit share-token access policy.
+- Gemini generation must remain behind both explicit Script Property gates and disabled by default under the zero-cost requirement.
