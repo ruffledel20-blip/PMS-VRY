@@ -645,3 +645,8 @@ The census is still first-pass: exact endpoint table readers/writers and Project
 Document 100 inventories the exact 27 runtime module keys, seven generic action keys, seven legacy role values and 25 page-access keys. It confirms that page keys and module keys are not one-to-one, so the new Administrator permission UI requires a canonical page-to-module/action map. It also specifies the migration treatment for role-derived permission/page maps and warns not to run the legacy Role_Permissions seed/bootstrap functions as part of the new permission migration.
 
 The next technical task is to complete the endpoint-specific module/action applicability and page mapping from source callers, then reconcile the canonical dictionary. No source/data changed.
+
+
+## Dashboard page and tab authorization map — Document 101
+
+Document 101 compares both dashboard templates. index.html contains 21 page-tab label/key entries; Presentation.html contains 16 and omits five Change Management/Action Register/Meetings/Document Control/Quality Management mappings. Both use a global role-derived `APP_STATE.ctx.pageAccess` map for navigation and selected Project tabs. The target requires a Project-specific permission summary, clearing stale context on Project switch, and independently authorizing composite page sections. Confirm template purpose and deployment use before aligning or removing anything.
