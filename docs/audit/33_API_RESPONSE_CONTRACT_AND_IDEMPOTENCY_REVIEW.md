@@ -114,3 +114,8 @@ These are source-level classifications only. No endpoint was invoked.
 
 
 The focused review was extended to `apiCreateDatabaseTemplateCopy` and `apiUpdateUser`: template-copy creation is intentionally non-idempotent artifact creation; user update is a locked state update with rollback and identity checks, but original-response replay is not established. Raw references to selected endpoints occur in both `index.html` and `Presentation.html`; occurrence counts are not a completed caller trace. See document 35.
+
+
+## 7. Contract parity and mutation retry follow-up
+
+Document [44 — API Gateway Contract Parity and Mutation Retry Policy Census](44_API_GATEWAY_CONTRACT_PARITY_AND_MUTATION_RETRY_POLICY_CENSUS.md) reconciles the inspected gateway's request schema, response schema, and durable idempotency allowlist counts. It identifies the explicit login/logout response-schema policy question, retains PMS-API-002 as the owner of missing response contracts, and records free static parity tests. It also consolidates the nine bespoke mutation retry classifications from document 35. No endpoint was invoked and no code was changed.
