@@ -239,3 +239,8 @@ Key contracts carried forward:
 - Change_Set_Journal retains approval provenance, before-image checks, persisted after-image verification, and independent Administrator reconciliation.
 
 Document 54 is still a partial profile. Exact Change_Set_Journal field mapping, complete settings inventory, exact ledger state-transition census, all readers/writers, and TEST acceptance evidence remain open. No fields are Approved or Ready for TEST contract by that document.
+
+
+## 10. P0 core hierarchy field contract — Document 55
+
+Document 55 profiles the Project → Module → Activity → Task → Sub-Task identity and ancestry fields, descriptive/assignment fields, schedule/dependency fields, quantities/weights/progress, date-only fields, and separate status vocabularies. It consolidates owner decisions for Sequence, weights, quantities/units, duration, progress method, statuses (including historical Activity Closed), dates, responsible-person identity, Module nesting, and blank/null semantics. These remain decisions, not approved field definitions. The document preserves the current table-aware ID collisions and the requirement to keep legacy adapters until all callers are migrated.
