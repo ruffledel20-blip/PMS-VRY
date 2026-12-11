@@ -733,3 +733,4 @@ The static test suite is a specification only: no test runner was added, no test
 **Classification:** Static contract inconsistency / candidate; not yet a confirmed runtime defect.
 
 **Required next evidence:** Trace generic record-object mapping, initializer/migration, backup/export/import/restore and any intentional extension-column compatibility. Then decide whether both technical ledgers must enforce exact ordered parity and add offline negative tests. Do not change schema or source before that review and TEST approval.
+undefined
