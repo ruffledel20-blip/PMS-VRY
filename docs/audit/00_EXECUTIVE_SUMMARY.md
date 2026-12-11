@@ -178,3 +178,12 @@ Document 41 confirms Repository Links project/Module scoping and governed writes
 - [42 — Weekly Reports, Meetings, Project Approvals, and Document Control Review](42_WEEKLY_REPORTS_MEETINGS_APPROVALS_DOCUMENT_CONTROL_REVIEW.md)
 
 Document 42 adds **PMS-WKR-001** for unvalidated Weekly Report period semantics, possible duplicate/overlapping periods, and overwritten submitter/submission attribution on edits. It confirms the distinct general Project Approval and Change Approval Stage records, traces the Meeting date/attendee/agenda/minutes contract, and reconfirms PMS-DOC-002 for rejected document revisions. No application code or data was changed.
+
+
+- [43 — Canonical Data Dictionary Field-Coverage Register and Completion Plan](43_CANONICAL_DATA_DICTIONARY_FIELD_COVERAGE_REGISTER.md)
+
+Document 43 reconciles all 47 manifest tables and 771 declared headers into a field-level completion register. It makes clear that manifest inventory is not semantic validation and sets evidence, owner-decision, and TEST readiness gates. No application code or data was changed.
+
+- [44 — API Gateway Contract Parity and Mutation Retry Policy Census](44_API_GATEWAY_CONTRACT_PARITY_AND_MUTATION_RETRY_POLICY_CENSUS.md)
+
+Document 44 records 109 request-schema entries, 100 response-schema entries, and 60 durable idempotency-eligible mutation endpoints in the inspected gateway. It reconciles response-schema exceptions, the nine bespoke mutation classifications, and free static parity tests. No endpoint was invoked and no application code or data was changed.
