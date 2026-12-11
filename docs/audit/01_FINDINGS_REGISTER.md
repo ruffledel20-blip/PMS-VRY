@@ -711,3 +711,12 @@ Document 52, `52_PROJECT_EXECUTION_STATUS_VOCABULARY_AND_READER_TRACE.md`, exten
 - One reader treats `Closed` as ineligible for Activity selection even though the visible Activity form does not offer `Closed`; prevalence in historical data is unknown.
 
 No new independent finding is opened. Runtime data was not inspected and no source code was changed.
+
+
+## Task/Sub-Task form and test-design evidence — Document 53
+
+Document 53, `53_TASK_SUBTASK_FORM_INVENTORY_AND_STATIC_TEST_SPECIFICATION.md`, completes the initial dynamic form inventory in both HTML templates and defines a proposed Node.js built-in-only offline static test suite. It records the shared Task/Sub-Task controls, parent mapping, edit-mode population, legacy compatibility behavior, and the record-save-then-dependency-update partial-success boundary.
+
+**Open data-contract decision:** The shared form sends `Sequence: ''` for both Task and Sub-Task and exposes no Sequence input. This is not classified as a defect until the owner decides whether Sequence is optional, system-generated, derived, or user-managed. If user-managed, its integer and ordering semantics must be specified first.
+
+The static test suite is a specification only: no test runner was added, no tests were executed, and no passing result is claimed. This adds evidence and an open decision to the data dictionary; it does not create a new confirmed finding.
