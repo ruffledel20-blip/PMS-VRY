@@ -745,3 +745,16 @@ The refined PMS-LEDGER-001 concerns duplicate physical header names: the additiv
 ## UI/progress reader checkpoint — Document 59
 
 Document 59 records the static caller comparison for index.html and Presentation.html, the child form's record-then-dependency save boundary, the missing Assigned_To_User_ID payload despite server/schema support, the Activity edit-mode template difference, and the progress engine's five methods and compatibility path. These remain owner-decision/test items, not confirmed defects. No source code was changed and no browser/runtime test was run.
+
+
+## PMS-DATA-019 — Project creation timestamp precision inconsistency
+
+**Title:** Project creation writes date-only strings into timestamp-semantic creation/assignment fields.
+
+**Evidence:** Code.gs apiCreateProject computes date-only nowDate and timestamp nowTs. It writes Project.Created_At, creator Project_Assignments.Assigned_At and Assignment_Date using nowDate; Updated_At and Last_Updated use nowTs. Other Project_Assignments writers and legacy migration use getNowTimestamp_() for Assigned_At/Assignment_Date. Database.gs formatDatabaseCellValue_ classifies headers ending _At as timestamps and explicitly classifies Assignment_Date as a timestamp.
+
+**Impact:** Project creation loses time-of-day precision for creation/assignment attribution and creates inconsistent field representations across assignment creation paths. Sorting, elapsed-time reporting and audit chronology may be less precise.
+
+**Classification:** Confirmed source-level type inconsistency; no live rows inspected and no runtime failure reproduced.
+
+**Required action:** Confirm timestamp semantics and whether Assigned_At/Assignment_Date are distinct fields. Correct only after TEST validation and explicit approval. Preserve historical date-only rows without inventing a time.
