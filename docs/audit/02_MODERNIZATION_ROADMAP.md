@@ -255,3 +255,12 @@ Next actions:
 
 No source, spreadsheet, Script Properties, trigger, or deployment was modified during this review.
 
+
+
+## Latest audit progress — Document 51
+
+**Completed:** Project/Module/Activity UI-to-server validation parity review. The review confirms that visible HTML constraints are not an authoritative server contract, documents the Project and hierarchy form choices, and maps the gaps to existing PMS-DATA-014 through PMS-DATA-018 rather than creating duplicate findings.
+
+**Still pending:** Complete Task/Sub-Task dynamic form and edit-mode inventory in both HTML templates; trace all hierarchy status readers; complete the canonical field/enum dictionary; specify dependency-free offline static checks; verify an isolated TEST Apps Script project and spreadsheet.
+
+**No implementation authorization implied:** Application source, live spreadsheet data, Script Properties, triggers, and deployments remain untouched. Runtime verification and migration remain blocked until an isolated TEST environment is verified and the owner explicitly approves the relevant changes.
