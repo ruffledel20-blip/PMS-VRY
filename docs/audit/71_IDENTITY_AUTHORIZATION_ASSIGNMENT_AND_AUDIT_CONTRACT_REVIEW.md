@@ -97,7 +97,7 @@ A row with a populated User_ID that belongs to one user but an email belonging t
 
 **Recommended contract:** populated User_ID is authoritative. Email fallback is permitted only when User_ID is blank and the email resolves to exactly one Users row. If both are populated but resolve to different users, fail closed and require data repair. Apply the same resolver to readers, writers, deactivation, deletion, reporting and migration adapters.
 
-**Owner/business item:** the meaning and lifecycle distinction between Project_Role and Assigned_Role remains unresolved (P0-D-03). Do not continue treating the two fields as interchangeable without a documented decision.
+**Owner decision:** P0-D-03 is RESOLVED by the owner clarification recorded in Document 72. `Assigned_Role` is the application module/function access role; `Project_Role` is the person's role within the Project. Keep them separate, use Assigned_Role (or its explicitly approved authoritative access-role source) for authorization, and never use Project_Role as an authorization fallback. See Document 72 for implementation consequences and change boundaries.
 
 ### 4.2 PMS-SEC-005 — authentication entry points can create or alter auth-table structure
 
@@ -188,3 +188,10 @@ Before any runtime or data migration work, add offline tests (Node.js built-ins 
 - No source-code, spreadsheet, Script Properties, deployment, branch protection or production change was made.
 
 **Next review:** Project register and five-level execution hierarchy field coverage, including Project ownership, project assignments, Module/Activity/Task/Sub-Task relationships and their shared identity references.
+
+
+## 9. Owner clarification recorded after this review
+
+The project owner confirmed that `Assigned_Role` is the role permission used for access to application modules and functions, while `Project_Role` is the person's role within the Project. This resolves P0-D-03. The fields must be validated, displayed, changed and audited independently. The earlier finding that assignment synchronization writes both fields from the user's global role remains a source-level behavior requiring a future TEST-only correction plan; this decision does not authorize a code or data change.
+
+Authoritative decision record: [Document 72 — Owner Decision: Project_Role and Assigned_Role Semantic Separation](72_OWNER_DECISION_PROJECT_ROLE_AND_ASSIGNED_ROLE_SEMANTICS.md).
