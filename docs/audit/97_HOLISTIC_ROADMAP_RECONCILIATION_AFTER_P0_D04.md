@@ -115,3 +115,20 @@ Continue WP-01 with the exhaustive endpoint-level authorization census: API allo
 ## 9. Safety statement
 
 This checkpoint is a project-management and documentation reconciliation only. It authorizes no code or data mutation. The review branch remains documentation-only, `main` remains unchanged, production remains untouched, and runtime/live-data status remains NOT VERIFIED.
+
+
+## 10. Additional authorization census checkpoint — Documents 98–99
+
+Since this reconciliation was first written:
+- Document 98 verified the private API dispatcher and schema inventory: 107 allowlisted endpoints; all 107 have request schema entries; eight allowlisted endpoints have no endpoint-specific response schema (PMS-API-002); both dashboard templates route scanned API calls through apiDispatchV2.
+- Document 99 matched all 107 private allowlist names to source function definitions and traced shared authorization helpers for EVM, WBS, database transfer, calendar assignment and Change Set application/reconciliation.
+- Document 95 now includes the endpoint-derived target rules: Project creation is trusted Administrator-only; portfolio access is derived per Project; composite data sections are authorized independently; browser bootstrap/session context is minimized; global administration and database transfer are Administrator-only.
+- PMS-API-003 remains separate from PMS-API-002 and must retain its failure-envelope/idempotency analysis.
+
+Latest comparison after Document 99 and roadmap updates:
+- Review branch ahead of main by 333 commits, behind by 0.
+- 100 changed files; all under docs/audit.
+- No application source files changed; main remains unchanged.
+- No live spreadsheet, permission row, Script Property, trigger or deployment changed or executed.
+
+The endpoint census is not complete: exact per-endpoint table reads/writes and Project filters, dynamic registry paths, trigger/menu/editor routes, public share-token flows and page-to-module/action mapping remain open. Continue these before implementation. Runtime and live-data status remains NOT VERIFIED.
