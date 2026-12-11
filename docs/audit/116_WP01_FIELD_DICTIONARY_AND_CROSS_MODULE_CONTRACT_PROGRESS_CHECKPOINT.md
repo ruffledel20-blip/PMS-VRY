@@ -14,10 +14,10 @@
 
 Completed:
 - Expanded the core hierarchy dictionary from grouped descriptions to a field-by-field draft covering 157 headers across Projects, Modules, Activities, Tasks and Sub Tasks (Document 114).
-- Mapped the hierarchy reference fields and target typed-node contracts across Schedule Dependencies, Progress, Quality Inspections/NCR/Acceptance, EVM Evidence, Unified Actions, Project Baselines and Module-level registries (Document 115).
+- Mapped hierarchy reference fields and target typed-node contracts across Schedule Dependencies, Progress, Quality Inspections/NCR/Acceptance, EVM Evidence, Unified Actions, Project Baselines, Module-level registries, Audit_Logs, Change Set JSON, Client Presentation snapshots and API idempotency responses (Document 115).
 - Reconciled the Sub Task parent invariant across the transactional progress recalculator, Quality Acceptance, EVM, CPM, pure progress calculator, API writer and both templates; added WBS-R-026.
 - Aligned archive/restore action mapping with the owner-approved seven-field permission matrix: reversible archive/restore uses Can_Delete for the relevant Project module; permanent hard delete remains trusted global Administrator-only.
-- Expanded the regression matrix with WBS-R-026 parent-consistency tests and Can_Delete lifecycle permission tests.
+- Expanded the regression matrix with WBS-R-026 parent-consistency tests, Can_Delete lifecycle permission tests, and audit/Change Set/Client Deck/API ledger JSON-reference tests.
 
 All new documents and updates were saved to the audit branch and fetched back for verification. No application source was modified.
 
