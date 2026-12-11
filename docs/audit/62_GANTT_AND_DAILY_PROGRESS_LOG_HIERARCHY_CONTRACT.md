@@ -117,3 +117,12 @@ Before deciding, confirm whether assigned Team Members should report directly ag
 5. Finalize owner decisions and implement the free offline static test suite.
 
 No user action is required now. No application source, spreadsheet, Script Properties, triggers, deployments or production settings changed.
+
+
+## Approved owner decisions — H-DEC-11 and H-DEC-12 (Document 67)
+
+H-DEC-11 is APPROVED: Team Members may report at the lowest applicable execution level (Sub-Task when present; otherwise Task; otherwise Activity). Parent progress is calculated by controlled roll-up under the Project's approved progress method, quantity and weighting contract. Never double-count parent and child progress. Preserve existing Activity-level Progress Logs. Submission, approval and calculated progress remain separate; no automatic completion status on submission.
+
+H-DEC-12 is APPROVED: Quality Inspections and NCRs may directly target exactly one Activity, Task or Sub-Task. Resolve and validate complete parent ancestry and Project ownership; linked NCR/Inspection references must be compatible. Quality Actions remain linked to NCR and retain their current workflow. Existing Activity-level records remain supported.
+
+Exact schemas, APIs, formulas, compatibility migration and source edits remain pending design and separate approval. See Document 67.
