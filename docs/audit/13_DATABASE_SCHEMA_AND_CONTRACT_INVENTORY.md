@@ -145,3 +145,8 @@ No source application code, live spreadsheet, Script Properties, deployment, tri
 ### Progress_Updates follow-up
 
 Document [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md) traces the Progress Log write/review path. It confirms project and hierarchy ownership, immutable Module/Activity scope, submitter restrictions, reviewer-controlled schedule synchronization, audit/read-back/rollback controls, and identifies PMS-DATA-013 for missing strict server-side date-only validation. Quantity unit inheritance remains unresolved.
+
+
+### Repository, PMO snapshot, escalation, and client presentation follow-up
+
+Document [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentation Review](41_REPOSITORY_PMO_SNAPSHOT_ESCALATION_PRESENTATION_REVIEW.md) records field semantics and caller/permission traces. It confirms the known PMO portfolio snapshot visibility and escalation enum findings, adds PMS-SEC-002 for share-token exposure from a view-level options endpoint, and identifies owner decisions for Repository Access_Classification semantics and snapshot currency basis. No runtime or live-data verification was performed.
