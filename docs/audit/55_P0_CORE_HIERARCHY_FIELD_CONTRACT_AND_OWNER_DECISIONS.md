@@ -164,3 +164,10 @@ Current implementation: Daily Progress Log UI/API links only Module and Activity
 ## 12. Quality/EVM owner decision — H-DEC-12
 
 Quality Inspection and Quality NCR currently accept Activity_ID and WBS_ID, not Task/Sub-Task IDs. Quality Acceptance and EVM Evidence support Task/Sub-Task execution references. Decide whether Inspection/NCR should remain Activity/Module-scoped or support direct child execution nodes. If child support is required, define exact execution node type/ID and ancestry contract. See Document 63. This policy decision is separate from PMS-REL-004 (existing Inspection/NCR ancestry mismatch) and PMS-REL-005 (Quality Acceptance WBS/node mismatch).
+
+
+## Owner decision status update — 11 December 2026 (Document 67)
+
+H-DEC-11 and H-DEC-12 are now APPROVED as business policies. H-DEC-11: Team Members report against the lowest applicable execution node (Sub-Task, Task where no Sub-Tasks, or Activity where no Tasks); parent progress is derived through the approved progress method/weights/quantities and never double-counted. Historical Activity-level Progress Logs remain supported. H-DEC-12: Quality Inspection and NCR may each reference exactly one Activity, Task or Sub-Task; server resolves full ancestry and enforces same-Project and linked Inspection/NCR parity. Quality Actions remain NCR-linked with existing workflow. See Document 67.
+
+This approval does not approve a specific aggregation formula, table/API columns, migration, source edits, TEST data mutation or deployment. Those require canonical field contracts and separate implementation approval.
