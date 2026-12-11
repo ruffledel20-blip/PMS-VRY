@@ -187,3 +187,12 @@ These are static findings. TEST verification is pending; no application code or 
 - Reconfirm PMS-DOC-002: rejected latest document revisions have no visible correction/resubmission path and block creation of the next revision. Obtain a document-control policy decision before changing the revision lifecycle.
 - Verify Google Drive file access separately; a stored `Drive_File_ID` is not proof of file existence or recipient authorization.
 - Preserve the existing governance project scoping, identity checks, lock/audit helpers, immutable approvals, evidence validation, and deletion protections.
+
+
+### Canonical data dictionary completion and API retry contract
+
+- Use document 43 as the completion register for all 47 manifest tables and 771 declared headers. A header list alone is not a typed dictionary; complete every field's business definition, semantic type, blank/null/default policy, validation, relationship, permissions, readers/writers, legacy alias, and tests.
+- Complete P0 identity/security and hierarchy contracts before operational schema migration. Keep unresolved business choices explicit; do not infer units, currency, timezone, uniqueness, or workflow rules from UI placeholders.
+- Use document 44 to add free static parity tests for request/response schemas, endpoint allowlist, nested schemas, and mutation retry policy coverage. Resolve the documented PMS-API-002 and PMS-API-003 boundaries before gateway changes.
+- Durable idempotency is opt-in for 60 allowlisted mutation endpoints; callers without a key remain on the legacy path. Trace callers and preserve the nine bespoke exception classifications. Do not add generic retries to email dispatch, copy creation, user administration, import, or domain-journal operations.
+- Keep all tests local/free and verify a separate TEST Apps Script project and spreadsheet before source changes. No production deployment or destructive operation without explicit approval.
