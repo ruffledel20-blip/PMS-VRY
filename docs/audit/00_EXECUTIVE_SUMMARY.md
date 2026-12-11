@@ -276,3 +276,8 @@ Document 63 traces Quality Acceptance and EVM Evidence across Activity, Task and
 ## Latest continuation checkpoint — Document 64
 
 Document 64 maps Project_Assignments lifecycle and identity matching. Assignment history is preserved; deactivation does not delete history, and reactivation requires explicit reassignment. PMS-SEC-003 is expanded: several authentication/scope/mutation paths use User_ID OR email, while Governance uses populated User_ID as authoritative. Conflicting IDs/emails can cause cross-principal attribution or mutation. PMS-AUDIT-002 remains for exact assignment-row before/after audit evidence. No live assignment data was inspected or changed.
+
+
+## Latest continuation checkpoint — Document 65
+
+Document 65 traces archive/restore/delete across the hierarchy and database backup/reset/import. It records PMS-DATA-020: three archive APIs do not enforce a strict Boolean archiveFlag; a nonempty string "false" is truthy and selects archive behavior. Current UI callers send Booleans. No runtime action was executed. Start Fresh/import remain blocked by unverified TEST-only guards (PMS-DATA-001/002); Change_Set_Journal is included in import but cleared by reset, while API Request Ledger is separately preserved and invalidated.
