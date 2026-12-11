@@ -576,3 +576,8 @@ First-pass caller matrix completed for Progress_Updates, Quality_Inspections, Qu
 ## WP-01 Project Controls / Reporting / PMO caller matrix — Document 90
 
 First-pass caller matrix completed for the shared Project Controls registry (Milestones, Deliverables, Permits, Risks, Issues, Repository_Links), Weekly Reports, Meetings, Document Register, Procurement, Financial Monitoring, PMO Snapshots, Escalations, Client Presentations, CSV/report export, backup and import. Existing findings PMS-SEC-001/002, PMS-ESC-001, PMS-REPORT-001, PMS-DATA-001/002/010, PMS-OPS-001, PMS-WKR-001 and PMS-DOC-002 are reaffirmed; no new finding added. Exact per-field generic registry config, all report/export/import/backup/restore callers, triggers and Script Properties inventory remain incomplete. No source/data changed.
+
+
+## WP-01 Workload / technical ledgers / configuration caller matrix — Document 91
+
+First-pass matrix completed for Team_Workload, API_Request_Ledger, Change_Set_Journal, System_Settings, Script Properties, setup/bootstrap/migration/reset/import/backup, and PMO digest triggers. It maps workload read/write/delete, idempotency reservation/replay/indeterminate/expiry, Change Set journal/reconciliation, configuration exposure and maintenance entrypoints. Existing PMS-LEDGER-001, PMS-SETTINGS-001, PMS-SETUP-001/002/003, PMS-SEC-004, PMS-DATA-001/002/009/010, PMS-OPS-001 and PMS-API-002 remain open; no new finding added. Live Script Properties/triggers and TEST/production identities remain NOT VERIFIED. No source/data changed.
