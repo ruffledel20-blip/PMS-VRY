@@ -513,3 +513,8 @@ Document 78 defines the dependency-ordered implementation program WP-00 through 
 ## WP-01 field dictionary progress — Document 79
 
 Completed the first consolidated field-semantic profile for seven identity/security tables: Users, Auth_Credentials, Auth_Sessions, Role_Permissions, Project_Assignments, Audit_Logs and System_Settings. Document 79 reconciles Documents 54, 71 and 72, and supersedes the earlier provisional P0-D-03 wording: Assigned_Role is application authorization; Project_Role is project-scoped function. P0-D-01/User_ID precedence remains the target contract but is not yet implemented across all source paths. Role vocabularies, Assignment_Date semantics, audit retention/redaction, settings/Script Properties and several field-level readers/writers remain unresolved. These tables are profiled, not Approved or Ready for TEST contract. No code or data changed.
+
+
+## WP-01 Project and execution hierarchy dictionary progress — Document 80
+
+Completed a first field-semantic profile for Projects, Modules (current Main_WBS), Activities, Tasks (current Sub_Activities) and Sub-Tasks (current Tasks), covering 157 declared fields across five tables. Document 80 consolidates Documents 55, 58, 60 and 73, preserves the table-specific legacy ID mapping, and records H-DEC-11/H-DEC-12 as approved. Sequence, weights, quantity/unit, duration, Progress_Method, entity-specific statuses, date policy, responsible-person identity and Module nesting remain unresolved business/contract items. Field coverage and reader/writer mapping are still partial; no field is Approved or Ready for TEST contract. No source or data changed.
