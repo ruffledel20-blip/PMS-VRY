@@ -198,3 +198,8 @@ Document [37 — Project Controls and Operational Status Vocabulary Review](37_P
 
 Document 39 traces the EVM baseline, evidence, Actual Cost, period-control, approval, and calculation paths. Add explicit contracts for `Declared_EV_Evidence_Count` and `Declared_Actual_Cost_Count` as strict non-negative integers; blank values must not silently become zero and booleans must be rejected. Money amounts require strict decimal parsing, currency matching, and documented rounding/tolerance. `Currency_Code` requires a versioned supported-code allowlist, not only a three-letter regex. Date fields such as `Evidence_Date`, `Cost_Date`, `Period_Start`, `Period_End`, and `As_Of_Date` are date-only values. Existing coercion findings remain **PMS-EVM-001** and **PMS-EVM-002**; do not duplicate them.
 
+
+
+## 11. Project creation timestamp semantic finding — PMS-DATA-019
+
+Document 60 identifies that apiCreateProject writes date-only values to Project.Created_At and creator Project_Assignments.Assigned_At/Assignment_Date, while other writers use getNowTimestamp_() and Database.gs treats Assignment_Date as a timestamp. This is a source-level type inconsistency; no live data was inspected. Preserve historical dates without inventing times during any future migration.
