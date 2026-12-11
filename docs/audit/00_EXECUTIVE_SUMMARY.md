@@ -317,3 +317,8 @@ Document 100 inventories the legacy authorization vocabulary (27 modules, seven 
 ## Frontend page authorization checkpoint — Document 101
 
 Both dashboard templates currently use a global role-derived pageAccess map. Document 101 records their exact tab mappings and confirms that the new model must load Project-specific permission summaries, clear stale context on Project switch, and independently gate composite sections. The templates differ in tab coverage and must be preserved until deployment/use is verified.
+
+
+## Workspace UI action mapping — Document 102
+
+Document 102 maps the primary Project tabs to their API loaders and actions. It confirms that the new permission model must update both global page visibility and the permission objects returned to individual module UIs. Composite pages and exports require independent per-Project/module/action checks. No code has been changed.
