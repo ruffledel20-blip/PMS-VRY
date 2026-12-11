@@ -9,7 +9,8 @@
 **Cross-module reference dictionary:** Document 115
 **Shared hierarchy resolver contract:** Document 117
 **P0-D-04 permission resolver contract:** Document 118
-**Canonical API contract:** Document 119  
+**Canonical API contract:** Document 119
+**Controlled TEST implementation sequence:** Document 120  
 **Status:** Core and reference field dictionaries drafted; WP-01 remains OPEN; no execution readiness  
 **Safety:** Documentation-only checkpoint. No live spreadsheet, application runtime, Script Property, trigger, deployment, TEST or production setting was accessed or changed.
 
@@ -22,6 +23,7 @@ Completed:
 - Defined a shared strict execution-hierarchy resolver contract and consumer adoption map (Document 117); implementation remains outstanding.
 - Defined the P0-D-04 hierarchy permission/action mapping, including Can_Delete for reversible archive/restore and Administrator-only hard delete (Document 118); implementation remains outstanding.
 - Defined canonical hierarchy mutation, dependency, read, Progress, Quality, EVM and lifecycle API contracts, including strict request/response schemas and legacy adapters (Document 119); implementation remains outstanding.
+- Prepared the phased controlled TEST implementation sequence and entry/exit gates (Document 120); no source or TEST operation is authorized/performed.
 - Aligned archive/restore action mapping with the owner-approved seven-field permission matrix: reversible archive/restore uses Can_Delete for the relevant Project module; permanent hard delete remains trusted global Administrator-only.
 - Expanded the regression matrix with WBS-R-026 parent-consistency tests, Can_Delete lifecycle permission tests, and audit/Change Set/Client Deck/API ledger JSON-reference tests.
 
@@ -38,6 +40,7 @@ All new documents and updates were saved to the audit branch and fetched back fo
 | Shared strict hierarchy resolver contract | Drafted; not implemented or tested |
 | P0-D-04 hierarchy permission resolver contract | Drafted; not implemented or tested |
 | Canonical hierarchy API request/response contract | Drafted; not implemented or tested |
+| Controlled TEST implementation sequence and gates | Drafted; TEST isolation and execution authorization outstanding |
 | API allowlist and request/response gaps | Mapped |
 | Both HTML template payload parity | Mapped for shared hierarchy workflows |
 | Archive/restore/delete and Can_Delete mapping | Target recommendation documented |
