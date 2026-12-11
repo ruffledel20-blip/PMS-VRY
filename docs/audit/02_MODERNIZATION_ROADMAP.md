@@ -528,3 +528,8 @@ Completed a first semantic profile for eight tables: Schedule_Dependencies, Proj
 ## WP-01 Quality Management and EVM dictionary progress — Document 82
 
 Completed a first field-semantic profile for nine Quality/EVM tables: Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance, EVM_Cost_Baselines, EVM_Earned_Value_Evidence, EVM_Actual_Costs, EVM_Period_Controls and EVM_Period_Snapshots. Document 82 records H-DEC-12 child-node requirements, current legacy execution-node mappings, quality verification independence, accepted quantity evidence, EVM baseline/period/source-ledger controls and currency/ratio contracts. PMS-REL-004/005, PMS-QUAL-001, PMS-DATA-012 and PMS-EVM-001/002 remain open. No field is Approved or Ready for TEST contract; no source or data changed.
+
+
+## WP-01 Progress, Workload, Reporting, Meetings and Documents dictionary progress — Document 83
+
+Completed first semantic profiles for Progress_Updates, Team_Workload, Weekly_Reports, Meetings and Document_Register. Document 83 records the H-DEC-11/PMS-REL-006 child-progress gap, Progress Log date validation, workload percentage/identity distinction, weekly reporting period and attribution contract, Meeting state/JSON contract, and Document Register revision/Drive ID semantics. PMS-DATA-009/013, PMS-WKR-001 and PMS-DOC-002 remain open. No field is Approved or Ready for TEST contract; no source or data changed.
