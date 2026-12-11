@@ -209,3 +209,16 @@ Document 45 completes a focused static pass over authentication, credentials, se
 - Confirm whether ordinary logout must be audited. This remains a policy question, not a confirmed finding.
 - Keep `ensureHybridAuthTables_()` lazy schema creation under explicit schema policy; do not use authentication as an implicit production repair mechanism.
 - Do not rewrite assignment rows, change permission policy, alter Script Properties, or modify the audit schema until an isolated TEST Apps Script project and spreadsheet are verified and the user approves the implementation plan.
+
+
+### P0 maintenance entry points and technical ledgers
+
+Document 46 adds **PMS-SEC-004** for the public `runPMSecurityMigration()` wrapper. It is not in the private API allowlist, has no editor-identity check or enforced TEST target guard, and calls a migration that writes to the configured database. Its actual browser reachability depends on deployment access/execution identity, which remains unverified.
+
+- Resolve PMS-SEC-004 before any migration or deployment. Remove the public wrapper or enforce editor-only identity plus independently verified TEST Script ID, TEST spreadsheet ID, and production deny-list.
+- Inventory every public global Apps Script function. Classify each as approved browser RPC, editor-only operation, trigger-only handler, or private helper. Never rely on comments or function names for access control.
+- Add enforced TEST-target checks to `runPMPhase4IdempotencyMigration_()` and all other schema/data migration entry points.
+- Preserve the scheduled digest trigger's trigger-UID validation.
+- Preserve Admin-only Audit_Logs visibility and the existing API_Request_Ledger / Change_Set_Journal exact-schema, locking, fingerprint, read-back, and indeterminate/reconciliation controls.
+- Complete System_Settings and Script Properties reader/writer/sensitivity inventory; only the explicitly allowlisted `enable_financial_module` setting was seen in the reviewed bootstrap response path.
+- No maintenance function has been invoked. Do not run or remove any entry point until the public-function inventory and isolated TEST environment are verified.
