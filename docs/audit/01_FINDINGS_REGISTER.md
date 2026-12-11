@@ -768,3 +768,16 @@ Document 61 records Project reader/export scope and archive behavior. The Projec
 ## Progress reporting policy checkpoint — Document 62
 
 Document 62 records the current Activity-only Daily Progress Log model and the leaf-Activity synchronization guard. Team Members can submit logs but cannot apply them; child Tasks/Sub-Tasks are edited through privileged WBS APIs. H-DEC-11 requires owner direction on whether Team Members should report progress against child execution nodes. This is not yet classified as a defect because the intended operating policy is unknown.
+
+
+## PMS-REL-005 — Quality Acceptance WBS reference may not match execution-node ancestry
+
+**Title:** Quality Acceptance independently validates WBS_ID and execution node but does not compare their Module ancestry.
+
+**Evidence:** Governance.gs `apiRecordQualityAcceptance` resolves Activity/Task/Sub-Task ownership and ancestry, and separately calls `assertGovernanceWbsReference_` for a supplied WBS_ID. The reviewed writer does not compare the supplied WBS_ID to the resolved execution node's Main_WBS_ID. EVM.gs `evmValidateEvidenceReferences_` later requires WBS_ID to match execution node Module ancestry when the acceptance is used as an EVM source.
+
+**Impact:** A Quality Acceptance can be stored and consumed by Accepted Quantity-Based Accomplishment progress rollup with an inconsistent WBS_ID, but later fail EVM source-acceptance validation. This creates inconsistent cross-module relationships and a latent reconciliation failure.
+
+**Classification:** Confirmed source-level validation gap; no live mismatched acceptance or runtime failure observed.
+
+**Required action:** Add a parity assertion in the Quality Acceptance contract when WBS_ID is supplied, after confirming legacy data expectations. Add negative tests for Activity, Task and Sub-Task each paired with a different same-Project Module. No source change until TEST and explicit approval.
