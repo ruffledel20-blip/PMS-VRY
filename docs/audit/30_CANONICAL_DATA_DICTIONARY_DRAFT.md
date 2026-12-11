@@ -1238,3 +1238,12 @@ See [42 — Weekly Reports, Meetings, Project Approvals, and Document Control Re
 - Meetings.Meeting_Date is a strict date-only value. Meeting attendees are currently text entries in JSON (names/emails), not necessarily project-user identities. Agenda_JSON and Decisions_JSON are JSON objects. No time-of-day/timezone field is stored.
 - General `Approvals.Approval_ID` and `Change_Approvals.Change_Approval_ID` are distinct record identities and purposes. Do not merge them; use explicit canonical relationship keys.
 - Document_Register.Drive_File_ID is an external Google Drive file identifier, not a Document_Record_ID and not proof of file access. Document revision rejection behavior remains governed by PMS-DOC-002.
+
+
+## 18. Dictionary completion register
+
+Document [43 — Canonical Data Dictionary Field-Coverage Register and Completion Plan](43_CANONICAL_DATA_DICTIONARY_FIELD_COVERAGE_REGISTER.md) is the authoritative work register for completing the field-level semantics across the 47 manifest tables and 771 declared headers. The manifest proves header inventory only; every field still requires definition, semantic type, blank/null/default policy, range/precision/unit/currency/timezone/enum contract, relationships, permissions, writer/reader/export map, compatibility alias, and acceptance tests. The register records domain group, coverage state, decision gates, and P0/P1/P2 completion order. It does not approve migration.
+
+## 19. API gateway and mutation retry policy
+
+Document [44 — API Gateway Contract Parity and Mutation Retry Policy Census](44_API_GATEWAY_CONTRACT_PARITY_AND_MUTATION_RETRY_POLICY_CENSUS.md) records the current static counts and explicit exception policy. Request and response schemas are not a substitute for field-specific semantic validation. Durable idempotency is opt-in and must not be confused with universal exactly-once execution. Keep bespoke domain replay, artifact creation, email, user administration, and destructive import behavior separate.
