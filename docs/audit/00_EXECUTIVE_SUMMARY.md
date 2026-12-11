@@ -256,3 +256,8 @@ These details add owner decisions but no confirmed new defect. Next is Project s
 ## Latest continuation checkpoint — Document 60
 
 Document 60 traces Project Register UI fields to apiCreateProject/apiUpdateProject and the creator Project_Assignment write. It records PMS-DATA-019: Project creation uses date-only values for Project.Created_At and creator assignment Assigned_At/Assignment_Date, while other assignment writers use timestamps and Database.gs treats Assignment_Date as timestamp. Project_Manager remains descriptive text, distinct from User_ID-based assignment identity. No live data was inspected and no source was changed.
+
+
+## Latest continuation checkpoint — Document 61
+
+Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-deck summary and CSV/report readers. It confirms project assignment scoping, privileged archived visibility, archive status overlay and audit-based restore. Client-deck data remains allowlist-only. An owner decision is recorded for whether privileged users may edit archived Projects; no defect is claimed. PMS-DATA-019 remains the timestamp precision inconsistency from Document 60.
