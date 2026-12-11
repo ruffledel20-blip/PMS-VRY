@@ -316,3 +316,30 @@ Document 62 traces Gantt quick-update and Daily Progress Log. Gantt quick-update
 5. Implement free offline static tests after contracts stabilize; verify TEST identity before runtime mutation.
 
 No user action is required. Keep main and production untouched.
+
+
+## 17. Latest holistic reconciliation — Document 63
+
+Document 63 maps Quality and EVM references across Project → Module → Activity → Task → Sub-Task. Quality Acceptance supports Activity/Task/Sub-Task and enforces leaf targets in Accepted Quantity mode; EVM Evidence supports the same execution nodes and revalidates ancestry and accepted-source parity at submission/review. Inspection/NCR remain Activity/Module-scoped, with existing PMS-REL-004 ancestry concerns.
+
+**New PMS-REL-005:** Quality Acceptance independently validates WBS_ID and execution-node ancestry but does not compare the supplied WBS_ID to the node's resolved Module. EVM later requires equality when using the acceptance, creating a source-level inconsistency. No live mismatched record was observed.
+
+**Owner decision H-DEC-12:** Should Inspection/NCR support Task/Sub-Task directly, or remain Activity/Module-level? Keep this separate from existing ancestry validation defects.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57.
+- Project lifecycle/readers: Documents 60–61; PMS-DATA-019 recorded.
+- Execution hierarchy and UI/progress: Documents 55, 58–62; H-DEC-11 remains open.
+- Quality/EVM: Document 63; PMS-REL-004 and new PMS-REL-005 recorded; H-DEC-12 remains open.
+- Canonical schema authority: unresolved; manifest remains non-authoritative and references absent JSON source.
+- Static tests: specifications only; no runner implemented or run.
+- TEST environment: separate Apps Script project and spreadsheet unverified.
+- Safety: documentation-only; no source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+### Next sequence
+1. Trace Project_Assignments lifecycle, identity resolver and audit attribution.
+2. Trace import/backup/restore and archive/delete across hierarchy and Quality/EVM references.
+3. Complete canonical schema authority and remaining field decisions.
+4. Implement the free offline static tests; verify TEST identity before runtime validation.
+
+No user action is required. Keep main and production untouched.
