@@ -298,3 +298,12 @@ Approval is not implementation authorization. Exact field/API contracts, formula
 ## Project governance update — Document 68 (11 December 2026)
 
 The user delegated professional project-management judgment and routine technical decision-making to the assistant. The assistant is to resolve technical questions using importance, logic, rationale, risk, security, maintainability, compatibility, zero-cost constraints and established industry practice; document decisions and avoid burdening the user with routine technical choices. Mandatory approval gates remain: paid services/costs, production changes/deployment, destructive or irreversible actions, database/schema migrations, protected-branch governance changes, external/billable AI, and material business/legal/regulatory/financial/role/retention policy where intent cannot safely be inferred. Existing source-code and TEST-mutation approval gates remain. See Document 68.
+
+
+## Latest authorization architecture checkpoint — 11 December 2026
+
+The owner-approved target authorization model is now documented in Document 95 (P0-D-04): only trusted Administrator has a Global Role; ordinary users receive individually configured module/action permissions per Project assignment; Project_Role is descriptive only. The earlier role-intersection proposal in Document 94 is superseded.
+
+Documents 96, 98 and 99 provide first-pass authorization caller, API dispatcher/schema and 107-endpoint classification reviews. They confirm the current runtime remains role-driven and is not yet migrated. Project creation, global administration, database transfer, portfolio aggregation, composite responses and session/bootstrap data have explicit target scope rules. PMS-API-002's eight missing response schemas are confirmed; PMS-API-003 remains a separate failure-envelope/idempotency issue.
+
+The review branch remains documentation-only. No source, spreadsheet, live permission, Script Property, trigger, TEST or production setting has been changed. TEST isolation and runtime validation remain NOT VERIFIED.
