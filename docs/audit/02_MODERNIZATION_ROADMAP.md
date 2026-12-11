@@ -399,3 +399,30 @@ PMS-SEC-003, PMS-AUDIT-002, PMS-DB-001/002/003, PMS-NAME-001/002/003, PMS-DATA-0
 
 ### Next workstream
 Continue with Schedule Dependencies, Project Calendars, Project Baselines and change-controlled schedule relationships. Before any source implementation, complete the field-level dictionary and verify a separate TEST environment, backup/restore and offline regression suite.
+
+
+## Schedule / CPM checkpoint — Document 74
+
+**Completed:** Second static source reconciliation of schedule dependencies, CPM, Project Calendars, schedule baselines and EVM cost-baseline interfaces.
+
+### New finding
+- **PMS-SCH-001 — High:** CPM currently schedules Activity, Task and Sub-Task nodes concurrently as independent nodes. Parent relationships are metadata only; the graph does not enforce the canonical lowest-applicable executable-leaf rule or derive parent summary schedule outputs from descendants. Runtime impact is NOT VERIFIED.
+
+### Existing controls to preserve
+- Project-scoped dependency authorization before ID resolution.
+- Dependency self-link/cycle/duplicate checks; FS/SS/FF/SF and whole working-day lag/lead.
+- Legacy and normalized dependency source precedence.
+- Immutable hash-checked calendar versions and compare-and-set assignment history.
+- Explicit unassigned calendar behavior.
+- Project-scoped schedule snapshots with calendar basis.
+- Separate EVM cost baseline revisions, approval and Change Request controls.
+
+### Remaining schedule contract questions
+- Project/calendar timezone semantics for calendar assignment Effective_From.
+- Whether archived hierarchy rows belong in schedule baseline snapshots.
+- Approved Project schedule anchor date for calendar mapping.
+- Explicit dependency behavior when a dependency references a summary parent.
+- Child overlap and summary date/duration roll-up rules.
+
+### Next workstream
+Review Governance, Change Requests, Change Approvals, Unified Actions and application of approved changes to schedule and financial baselines. Before implementation, define the executable-leaf CPM model and TEST it against legacy Activity-only schedules.
