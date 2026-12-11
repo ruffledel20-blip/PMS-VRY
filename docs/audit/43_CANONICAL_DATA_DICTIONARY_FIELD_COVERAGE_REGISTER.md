@@ -276,3 +276,10 @@ Document 57 also maps reset/import treatment: reset snapshots and clears Change 
 5. Implement dependency-free offline tests after source contracts stabilize; verify TEST environment before any runtime mutation.
 
 No user action is required. Keep main and production untouched.
+
+
+## 13. P0 hierarchy save API and ancestry source trace — Document 58
+
+Document 58 maps the four execution save APIs to their current physical tables and IDs: apiSaveMainWbs → Module / Main_WBS / Main_WBS_ID; apiSaveActivity → Activity / Activities_Schedule / Activity_ID; apiSaveSubActivity → Task / Sub_Activities / Sub_Activity_ID; apiSaveTask → Sub-Task / Tasks / Task_ID. It records immediate-parent checks, denormalized ancestry, archive/reparent restrictions, dependency handling, and save/rollback boundaries. Existing legacy endpoint and field names must remain behind explicit adapters; no global rename is safe.
+
+The trace strengthens existing naming, numeric, status and date findings but opens no new independent defect. Next source work is UI caller tracing in both HTML templates and progress-engine readers/writers.
