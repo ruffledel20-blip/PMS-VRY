@@ -2,7 +2,7 @@
 
 **Branch:** `audit/repository-review`  
 **Work package:** WP-01 — Project and Execution Hierarchy  
-**Source basis:** Documents 30, 31, 36, 43, 55, 67-69, 72, 80, 87, 88, 92, 95, 97, 102-109, 112, 114-118 and source files on `audit/repository-review`  
+**Source basis:** Documents 30, 31, 36, 43, 55, 67-69, 72, 80, 87, 88, 92, 95, 97, 102-109, 112, 114-119 and source files on `audit/repository-review`  
 **Status:** Consolidated working matrix; not yet exhaustive/approved for implementation; WP-01 remains OPEN  
 **Review type:** Cross-source field, writer, reader, API, UI, permission, archive, report, export, diagnostic and migration reconciliation  
 **Safety:** Documentation only. No source, schema, live data, Script Properties, triggers, deployments, TEST or production settings were changed or executed.
@@ -121,6 +121,8 @@ Do not force every registry record to reference a Task or Sub Task. Module-level
 ## 6. API and UI contract matrix
 
 ### 6.1 Main hierarchy API endpoints
+
+The target request/response contracts and compatibility rules are specified in Document 119.
 
 | API | Current role | Contract status |
 |---|---|---|
