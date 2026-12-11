@@ -354,3 +354,12 @@ Hierarchy archive/delete and database transfer controls are documented in 65_HIE
 ## Latest roadmap checkpoint — Document 66
 
 Canonical schema authority and diagnostic safety are documented in 66_CANONICAL_SCHEMA_AUTHORITY_AND_DIAGNOSTIC_SAFETY_GATE.md. The runtime manifest references an absent JSON artifact, remains non-authoritative, and storage alignment is pending. Fresh initialization is correctly blocked, but read-only schema audit is also blocked by the same validator. Resolve one canonical source of truth and separate diagnostic structure checks from fresh-init authorization before implementing static tests.
+
+
+## Owner decisions approved — Document 67
+
+H-DEC-11: APPROVED. Progress reporting supports the lowest applicable Activity/Task/Sub-Task level with controlled parent roll-up and historical Activity-level compatibility. The actual aggregation formula must follow the approved project progress method and quantity/weighting field contracts; do not assume simple average.
+
+H-DEC-12: APPROVED. Quality Inspection and NCR support exactly one Activity/Task/Sub-Task execution target with full parent ancestry, same-Project validation and linked-record parity. Quality Action workflow remains unchanged; legacy Activity records remain supported.
+
+Field/API design, aliases, migration, tests and implementation approval remain outstanding. See Document 67.
