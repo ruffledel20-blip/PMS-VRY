@@ -326,3 +326,8 @@ Document 64 also reinforces PMS-AUDIT-002: assignment audit events do not reliab
 Document 65 maps Module/Activity/Task/Sub-Task archive, restore and delete guards; Start Fresh reset; backup and import coverage; and technical ledger preservation/invalidation. It records PMS-DATA-020: apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord rely on JavaScript truthiness for archiveFlag instead of requiring Boolean. UI callers currently pass Boolean values; malformed string "false" would still archive. This is a confirmed source-level validation gap, not a runtime reproduction. Strict Boolean boundary tests are required.
 
 Document 65 confirms Change_Set_Journal is cleared by Start Fresh and imported through ordinary configured-table import, while API_Request_Ledger is separately preserved and completed replay responses invalidated. TEST-only guards for reset/import remain open under PMS-DATA-001/002.
+
+
+## 21. Canonical schema authority and diagnostic safety — Document 66
+
+Document 66 confirms the referenced canonical JSON manifest is absent and the runtime manifest remains explicitly non-authoritative with storage alignment PENDING. Fresh initialization is blocked as intended. The read-only schema audit also invokes the fresh-initialization validator and is therefore blocked, reinforcing PMS-DB-001. The repository has no JSON files, package.json or offline test runner. Select one canonical source, separate structural diagnostics from fresh-init authorization, and only then implement Node built-in static tests. No source or runtime change.
