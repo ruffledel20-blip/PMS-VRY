@@ -293,3 +293,10 @@ No source, spreadsheet, Script Properties, trigger, or deployment was modified d
 - Production deployment: not authorized.
 
 **Next:** Consolidate unresolved business decisions and complete P0 canonical dictionary coverage; then create the local static test runner without dependencies. Verify isolated TEST environment before any runtime validation. No production or live spreadsheet actions.
+
+
+## Latest roadmap checkpoint — Document 58
+
+The P0 execution save API and ancestry source trace is documented in 58_P0_EXECUTION_HIERARCHY_SAVE_API_AND_PARENT_ANCESTRY_TRACE.md. The current storage/API map is confirmed for Module, Activity, Task and Sub-Task; strict parent-chain and same-Project checks, archive/reparent restrictions, dependency ownership and compensation paths are recorded. This is source-level evidence only. No new independent defect was opened; previously registered naming, numeric, status and date issues are strengthened.
+
+**Next:** Trace both HTML templates to their API callers, then progress-engine readers/writers and Project save path. Continue through reports, exports, archive/restore/delete and import/backup before implementing static tests. Canonical schema authority remains unresolved; no TEST runtime or production changes.
