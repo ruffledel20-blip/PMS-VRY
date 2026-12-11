@@ -266,3 +266,8 @@ Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-dec
 ## Latest continuation checkpoint — Document 62
 
 Document 62 traces Gantt and Daily Progress Log hierarchy behavior. Gantt quick-update is Activity-only. Progress Logs link only to Module/Activity; Team Members may submit their own logs but cannot apply them. Approved schedule synchronization requires a leaf Activity and is blocked when active Tasks or direct Sub-Tasks exist. Task/Sub-Task save APIs require privileged WBS roles. H-DEC-11 is added: decide how Team Members report progress against child execution records. No code or permissions were changed.
+
+
+## Latest continuation checkpoint — Document 63
+
+Document 63 traces Quality Acceptance and EVM Evidence across Activity, Task and Sub-Task nodes. It confirms leaf-only accepted quantity behavior and EVM ancestry checks. New PMS-REL-005 records a missing Quality Acceptance WBS_ID-to-node-Module equality check; EVM later rejects mismatched source acceptances. No live mismatch was observed. Existing PMS-REL-004 remains for Inspection/NCR ancestry. H-DEC-12 asks whether Inspection/NCR should support child execution nodes.
