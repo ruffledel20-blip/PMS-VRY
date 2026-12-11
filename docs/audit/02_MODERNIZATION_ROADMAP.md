@@ -177,3 +177,13 @@ These are static findings. TEST verification is pending; no application code or 
 - Close PMS-ESC-001 with a dedicated escalation enum/state machine and transition tests.
 - Resolve PMS-SEC-002 by deciding who may retrieve client presentation bearer tokens; separate deck metadata view from share-link management if required.
 - Keep both Gemini Script Property gates unset/false under the zero-cost rule; deterministic local deck generation remains the default.
+
+
+### Weekly Reports, Meetings, Project Approvals, and Document Control
+
+- Document 42 records **PMS-WKR-001**: Weekly Report week/period fields are free text, server requires only one, duplicate/overlap rules are not visible, and edits replace submitter/time attribution. Decide period key, uniqueness scope, and revision/attribution semantics before implementation.
+- Meetings use strict date-only values and a Scheduled → Held → Closed / Cancelled state machine; minutes are required for Held/Closed and cancellation reason for Cancelled. Decide whether attendee entries remain display text or must resolve to project users, and whether meeting time/timezone is required.
+- Keep general `Approvals / Approval_ID` separate from `Change_Approvals / Change_Approval_ID`. Introduce explicit canonical source keys in a future adapter; preserve legacy Unified Action source mapping (PMS-REL-003).
+- Reconfirm PMS-DOC-002: rejected latest document revisions have no visible correction/resubmission path and block creation of the next revision. Obtain a document-control policy decision before changing the revision lifecycle.
+- Verify Google Drive file access separately; a stored `Drive_File_ID` is not proof of file existence or recipient authorization.
+- Preserve the existing governance project scoping, identity checks, lock/audit helpers, immutable approvals, evidence validation, and deletion protections.
