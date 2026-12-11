@@ -307,3 +307,10 @@ The P0 execution save API and ancestry source trace is documented in 58_P0_EXECU
 The UI caller parity and progress-engine source trace is documented in 59_EXECUTION_HIERARCHY_UI_CALLER_PARITY_AND_PROGRESS_ENGINE_TRACE.md. Both HTML templates call the same hierarchy APIs; one Activity edit-mode behavior difference remains to verify. The child form performs separate record and dependency writes with a partial-success warning, sends blank Sequence, and currently uses email assignment without sending Assigned_To_User_ID. The progress engine preserves reported input, derives parent values, supports five methods, and retains an Activity-only compatibility path.
 
 **Next:** Map Project save/UI, then Gantt quick-update, Progress Log, report/export, Quality/EVM hierarchy readers and import/restore/archive/delete paths. Continue static only; no TEST runtime or production change.
+
+
+## Latest roadmap checkpoint — Document 60
+
+Project Register UI and create/update APIs are now traced in 60_PROJECT_REGISTER_SAVE_API_AND_CREATION_TIMESTAMP_CONTRACT.md. A new source-level finding PMS-DATA-019 records date-only values written to timestamp-semantic Project.Created_At and creator Project_Assignments.Assigned_At/Assignment_Date. Project_Manager is descriptive text; authorization comes from the separate Project_Assignment User_ID/email relationship. No runtime or production change.
+
+**Next:** Trace Project readers/exports/archive/restore and assignment lifecycle consumers, then Gantt, Progress Log, Quality and EVM hierarchy references. Keep work read-only until canonical schema authority and TEST environment are verified.
