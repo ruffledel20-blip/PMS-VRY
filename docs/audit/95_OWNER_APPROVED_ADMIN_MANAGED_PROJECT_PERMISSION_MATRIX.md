@@ -286,3 +286,10 @@ The exact vocabulary, alias rules, page mapping fields and migration constraints
 Document 101 confirms that both dashboard templates use a global role-derived `APP_STATE.ctx.pageAccess` map for navigation and Project tabs. The target design replaces this with a Project-specific effective permission summary loaded after selecting a Project. Switching Projects must clear the prior permission/data context, and composite pages must render only individually authorized sections. Every server endpoint remains independently enforced; client visibility is never authorization.
 
 The two templates have different tab maps: index.html contains 21 label/key entries; Presentation.html contains 16 and omits five governance/quality tab mappings. Preserve both until their deployment/use is verified. Do not force parity or delete template content based only on this static comparison. See Document 101 for the exact maps and regression tests.
+
+
+## 15. Workspace tab-to-API action contract (Document 102)
+
+Document 102 maps principal workspace tabs to their data-loader endpoints, mutation endpoints and current UI permission sources. It confirms that the global role-derived `ctx.permissions` and `ctx.pageAccess` are used alongside endpoint-returned permission objects in registry, progress, workload and procurement/financial UI state. All must be replaced with server-projected grants for the selected Project.
+
+Composite Project Overview, Governance/Quality and Procurement/Financial responses require independent authorization for each module section. The same Procurement/Financial loader must not require both permissions before returning either dataset; each permitted section must be filtered separately. Export controls must reflect the exact source module's export grant. The old Role & Access Admin panel must be replaced with the Administrator-managed Project permission matrix. Full form/button and endpoint parity remains in progress; see Document 102.
