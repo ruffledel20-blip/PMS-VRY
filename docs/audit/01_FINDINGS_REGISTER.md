@@ -836,3 +836,14 @@ The user approved H-DEC-11 and H-DEC-12 as business policies. H-DEC-11 establish
 ## Owner decision reconciliation — P0-D-03 (Document 72)
 
 P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is the application module/function access role; Project_Role is the person's role within the Project. The fields must be independently stored, validated, changed, displayed and audited. Project_Role must never grant application access; Assigned_Role must not be used as the person's Project function. See Documents 72 and 73. This semantic decision does not authorize data migration or source-code changes.
+
+
+## PMS-SCH-001 — Execution CPM schedules parent and descendant nodes independently
+
+**Severity:** High (schedule integrity; actual project impact not runtime-verified).  
+**Area:** WBS Schedule / CPM / Gantt / baseline comparison.  
+**Evidence:** The canonical manifest defines Activity, Task and Sub-Task as alternative executable leaf levels, with Task under Activity and Sub-Task under Task. Code.gs `buildAppsScriptExecutionCpmSummary_()` adds all active Activities, Tasks and Sub-Tasks to the CPM input as separate nodes. It resolves parent ancestry and stores parent type/ID as metadata, but does not create parent-child schedule constraints or derive summary parent dates/durations from descendants. `buildAppsScriptCpmSummary_()` calculates the network from explicit dependency records and legacy Activity predecessor fields only.  
+**Impact:** When a parent has active lower-level children and both parent and child rows have durations, summary work and detailed work can be treated as independent parallel schedule nodes. This can distort project duration, critical path, float and Gantt date mapping. Actual data impact is unknown because no live schedule or runtime calculation was inspected.  
+**Required remediation:** Define two layers: executable-leaf CPM graph and summary hierarchy roll-up. Activity is executable only when it has no active Tasks; Task only when it has no active Sub-Tasks; Sub-Task is the lowest executable level. Derive summary schedule outputs from children under explicit overlap/dependency rules. Define handling of dependencies that target summary nodes, preserve legacy Activity links through adapters, and use typed node references (entity type + ID + Project_ID). Reconcile Gantt, baseline comparison, project controls, reports and exports.  
+**Verification:** TEST cases for each leaf level, mixed-depth hierarchies, sibling overlap, all dependency types, summary-node dependency handling, legacy links, calendar mapping and baseline comparison.  
+**Status:** Confirmed source-level algorithm/contract gap; runtime impact and live schedule scope NOT VERIFIED.
