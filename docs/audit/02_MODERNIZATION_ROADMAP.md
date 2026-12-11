@@ -455,3 +455,30 @@ Review Governance, Change Requests, Change Approvals, Unified Actions and applic
 
 ### Next workstream
 Review Quality Management and EVM end-to-end: H-DEC-12 execution-node references, inspection/NCR ancestry, Quality Actions and acceptance evidence, EVM evidence/actual-cost source ledgers, period controls and baseline linkage. Then complete import/export, reporting and cross-module reference reconciliation before implementation planning.
+
+
+## Quality Management / EVM checkpoint — Document 76
+
+**Completed:** Static review of Inspection, NCR, Quality Action, Quality Acceptance, EVM cost baseline, EV evidence, Actual Cost, period controls and cumulative EVM calculation.
+
+### New finding
+- **PMS-QUAL-001 — High:** Quality Action owner or NCR raiser is not excluded from independent verification/closure. Resolve stable User_ID and enforce separation at verification time.
+
+### Approved policy gap retained
+- **PMS-REL-004:** H-DEC-12 requires direct Activity/Task/Sub-Task Inspection and NCR references with full ancestry and linked Inspection/NCR parity. Current save paths remain Activity/WBS scoped; implementation is still pending.
+- **PMS-REL-005:** Quality Acceptance's supplied WBS_ID is independently checked but not compared with execution-node Module ancestry.
+
+### EVM controls to preserve
+- Separate submit/review for EV evidence, Actual Cost and period controls; submitter self-approval blocks.
+- Approved document, Project, execution ancestry, baseline, currency and period checks.
+- Source ledger uniqueness and period-control reconciliation before cumulative EVM calculation.
+- Immutable EVM baseline fingerprint and separate schedule/cost revision families.
+
+### Existing findings retained
+- PMS-EVM-001 strict numeric parsing; PMS-EVM-002 ISO 4217 currency membership; PMS-REL-004/005/006; PMS-GOV-001; PMS-SCH-001; PMS-DATA-021.
+
+### Holistic status after Documents 71–76
+Static review coverage now includes identity/security, Project and execution hierarchy, schedule/CPM/calendar/baseline, Change Management/governance, Quality Management and EVM. The remaining static work is import/export/backup/restore, reports/dashboards, digest/snapshot/escalation, and the complete cross-module dependency map. The canonical dictionary, TEST environment, backup/restore proof, offline regression suite and explicit implementation approvals remain hard gates. No source, live data or production settings changed.
+
+### Next workstream
+Review import/export, backup/restore, reports, dashboards, digest/snapshot/escalation and remaining cross-module references. Then consolidate a prioritized implementation plan with dependencies, TEST gates, regression coverage and rollback strategy.
