@@ -105,7 +105,7 @@ Manifest fields: `Assignment_ID`, `User_ID`, `User_Email`, `Project_ID`, `Projec
 | `Assignment_Status` | Lifecycle enum, separate from Is_Active. | Observed blank status is treated as active for legacy compatibility; unknown/non-active values fail closed. |
 | `Is_Active` | Boolean operational flag; explicit false prevents active access. | Test missing, blank, false, inconsistent status, and reactivation. |
 | `Assigned_By`, `Assigned_At` | Original assignment creator and creation timestamp; do not overwrite on later transitions. | Preserve as immutable attribution. |
-| `Assignment_Date` | Date-only candidate; confirm actual writer and whether it differs from Assigned_At. | Semantic distinction unresolved. |
+| `Assignment_Date` | Timestamp-semantic in the reviewed formatter and most writers; determine whether it is distinct from `Assigned_At`. | Project creation is an outlier and writes date-only; see PMS-DATA-019 / Document 60. |
 | `Last_Updated` | Timestamp of most recent assignment-row update. | No Updated_By field was visible; actor attribution gap is recorded in PMS-AUDIT-002. |
 
 **Required resolver rule:** If User_ID is populated, match by User_ID only and verify any populated email agrees with the resolved user. If User_ID is blank, email fallback is allowed only for one uniquely resolved active user. Any mismatch or ambiguity fails closed and is reported for controlled repair; never auto-rewrite a live assignment.
@@ -184,7 +184,7 @@ Required semantic families:
 | P0-D-01 | User_ID vs email precedence | Required contract: User_ID authoritative; email fallback only for blank legacy User_ID | Ready for TEST contract only after shared resolver/caller census |
 | P0-D-02 | Assignment_Status blank legacy behavior | Observed blank treated active; unknown values fail closed | Decide whether legacy blank support has a retirement date |
 | P0-D-03 | Project_Role vs Assigned_Role | Distinct pending meanings | Trace every reader/writer before any alias decision |
-| P0-D-04 | Assignment_Date vs Assigned_At | Date-only versus timestamp distinction unresolved | Trace source writers and reports |
+| P0-D-04 | Assignment_Date vs Assigned_At | Both are timestamp-semantic in most reviewed writers/reader; whether they represent distinct events remains unresolved | Trace all source writers/readers and reports; preserve historical date-only Project-create rows |
 | P0-D-05 | Logout audit event | Policy unresolved; session Revoked_At is written | Owner policy decision |
 | P0-D-06 | Audit retention and size/redaction limits | Incomplete | Define policy and verify every writer/reader/export |
 | P0-D-07 | System_Settings key catalog | Incomplete | Complete repository and Script Properties inventory |
@@ -238,3 +238,8 @@ Reset treats Change Set Journal as an operational table with snapshot/rollback; 
 Document 60 refines the earlier provisional statement in Section 7. Assignment_Date should not be treated as date-only based on its name alone: Database.gs formatDatabaseCellValue_ explicitly formats it as a timestamp, and assignment creation/synchronization/migration paths commonly use getNowTimestamp_(). The Project creation path is the outlier: apiCreateProject writes date-only nowDate into Project.Created_At, Project_Assignments.Assigned_At and Project_Assignments.Assignment_Date while using timestamp nowTs for Updated_At and Last_Updated.
 
 Therefore P0-D-04 is refined: Assignment_Date and Assigned_At are currently timestamp-semantic in most reviewed paths; whether they represent distinct timestamp events or duplicate legacy attributes remains unresolved. The Project creation writer is recorded as PMS-DATA-019. Do not overwrite existing date-only historical values with invented timestamps.
+
+
+## 18. Superseding clarification — Assignment_Date and Assigned_At (Document 60)
+
+This clarification supersedes the earlier provisional classification of Assignment_Date as a date-only candidate. The Database.gs formatter explicitly treats Assignment_Date as a timestamp, and most assignment creation/migration paths use getNowTimestamp_() for both Assigned_At and Assignment_Date. Their semantic distinction remains unresolved. apiCreateProject is the known outlier that writes date-only values into both fields, and Project.Created_At; see PMS-DATA-019 in Document 60. Do not infer or manufacture time values for existing rows.
