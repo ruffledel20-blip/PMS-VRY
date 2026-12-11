@@ -307,3 +307,8 @@ The owner-approved target authorization model is now documented in Document 95 (
 Documents 96, 98 and 99 provide first-pass authorization caller, API dispatcher/schema and 107-endpoint classification reviews. They confirm the current runtime remains role-driven and is not yet migrated. Project creation, global administration, database transfer, portfolio aggregation, composite responses and session/bootstrap data have explicit target scope rules. PMS-API-002's eight missing response schemas are confirmed; PMS-API-003 remains a separate failure-envelope/idempotency issue.
 
 The review branch remains documentation-only. No source, spreadsheet, live permission, Script Property, trigger, TEST or production setting has been changed. TEST isolation and runtime validation remain NOT VERIFIED.
+
+
+## Authorization vocabulary checkpoint — Document 100
+
+Document 100 inventories the legacy authorization vocabulary (27 modules, seven generic actions, seven fixed roles and 25 page keys) and establishes that page access must be mapped explicitly to Project module/action grants. Legacy role-permission seed/bootstrap routines must not be used to create the new permission model. The exact target and migration safeguards remain in Document 95.
