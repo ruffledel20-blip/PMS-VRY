@@ -300,3 +300,10 @@ No source, spreadsheet, Script Properties, trigger, or deployment was modified d
 The P0 execution save API and ancestry source trace is documented in 58_P0_EXECUTION_HIERARCHY_SAVE_API_AND_PARENT_ANCESTRY_TRACE.md. The current storage/API map is confirmed for Module, Activity, Task and Sub-Task; strict parent-chain and same-Project checks, archive/reparent restrictions, dependency ownership and compensation paths are recorded. This is source-level evidence only. No new independent defect was opened; previously registered naming, numeric, status and date issues are strengthened.
 
 **Next:** Trace both HTML templates to their API callers, then progress-engine readers/writers and Project save path. Continue through reports, exports, archive/restore/delete and import/backup before implementing static tests. Canonical schema authority remains unresolved; no TEST runtime or production changes.
+
+
+## Latest roadmap checkpoint — Document 59
+
+The UI caller parity and progress-engine source trace is documented in 59_EXECUTION_HIERARCHY_UI_CALLER_PARITY_AND_PROGRESS_ENGINE_TRACE.md. Both HTML templates call the same hierarchy APIs; one Activity edit-mode behavior difference remains to verify. The child form performs separate record and dependency writes with a partial-success warning, sends blank Sequence, and currently uses email assignment without sending Assigned_To_User_ID. The progress engine preserves reported input, derives parent values, supports five methods, and retains an Activity-only compatibility path.
+
+**Next:** Map Project save/UI, then Gantt quick-update, Progress Log, report/export, Quality/EVM hierarchy readers and import/restore/archive/delete paths. Continue static only; no TEST runtime or production change.
