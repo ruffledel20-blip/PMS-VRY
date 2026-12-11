@@ -243,3 +243,10 @@ Therefore P0-D-04 is refined: Assignment_Date and Assigned_At are currently time
 ## 18. Superseding clarification — Assignment_Date and Assigned_At (Document 60)
 
 This clarification supersedes the earlier provisional classification of Assignment_Date as a date-only candidate. The Database.gs formatter explicitly treats Assignment_Date as a timestamp, and most assignment creation/migration paths use getNowTimestamp_() for both Assigned_At and Assignment_Date. Their semantic distinction remains unresolved. apiCreateProject is the known outlier that writes date-only values into both fields, and Project.Created_At; see PMS-DATA-019 in Document 60. Do not infer or manufacture time values for existing rows.
+
+
+## 19. Project assignment resolver refinement — Document 64
+
+The earlier assignment profile is expanded by Document 64. The canonical target remains: populated User_ID is authoritative; email fallback only when User_ID is blank and uniquely resolved. This is not yet implemented across all paths. Security.gs buildAuthenticatedUserContext_ and Code.gs getUserAssignedProjectIds_, syncUserProjectAssignments_, apiUpdateUser and apiDeactivateUser still use OR matching. Governance.assertGovernanceProjectUser_ uses the safer User_ID-authoritative pattern. PMS-SEC-003 must cover all these readers and writers, not only the initial assignment resolver.
+
+P0-D-03 remains unresolved: Project_Role and Assigned_Role are both written from the user's normalized role in current sync paths, but the separate business meanings and readers have not been fully reconciled.
