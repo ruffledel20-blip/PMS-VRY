@@ -27,7 +27,7 @@ It also traces the client presentation generator, reference-name directory and l
 - `DatabaseSchemaAudit.gs:10-12` — `auditPmsDatabaseSchemaReadOnly_` immediately calls `validateFreshDatabaseManifest_`.
 - `FreshDatabaseInitializer.gs:10-34` — `validateFreshDatabaseManifest_` throws unless the manifest is authoritative, storage alignment is ALIGNED and canonical target mapping is complete.
 
-**Finding WBS-R-024 — P1**
+**Finding WBS-R-024 — P2**
 The read-only schema audit is coupled to the fresh-initialization approval gate. With the current non-authoritative/PENDING manifest, the audit cannot reach its header or hierarchy checks. This creates a circular readiness dependency: the audit intended to inspect a database cannot run until the canonical manifest is already approved for fresh initialization.
 
 **Recommendation**
@@ -46,10 +46,10 @@ The hierarchy diagnostic builds Maps from Module, Activity and Task IDs and chec
 - every dependency and cross-module reference;
 - invalid or inconsistent Sequence, status, date, weight and quantity contracts.
 
-**Finding WBS-R-024 — continued**
-Once decoupled from the initialization gate, the hierarchy diagnostic must be extended to detect the above conditions and return a fail-closed result. It must include archived rows in identity uniqueness checks and validate every Project_ID against the Projects table. It must not claim hierarchy data integrity based only on parent lookups.
+**Existing finding PMS-DB-003 — reaffirmed, not duplicated**
+The blank/duplicate-ID weakness is already recorded in PMS-DB-003 and Document 55. This pass additionally confirms that the diagnostic does not verify every hierarchy Project_ID against the Projects table or report an archived parent with an active child. Extend the existing PMS-DB-003 remediation and its acceptance tests to cover those cases. The diagnostic must include archived rows in identity uniqueness checks and validate every Project_ID against exactly one Projects row. Do not create a second finding for the same duplicate-ID diagnostic weakness.
 
-This is a diagnostic specification gap; no live data was read and no conclusion is made about whether current spreadsheet rows contain these defects.
+No live data was read and no conclusion is made about whether current spreadsheet rows contain these defects.
 
 ### 2.3 Target selection must be TEST-bound
 
@@ -155,8 +155,9 @@ Required target behavior:
 ## 7. Findings
 
 New findings:
-- **WBS-R-024 (P1):** read-only schema audit is blocked by the fresh-initialization authority gate and, once enabled, its hierarchy diagnostic does not detect blank/duplicate IDs, missing Project parents or archived-parent inconsistencies.
+- **WBS-R-024 (P2):** read-only schema audit is blocked by the fresh-initialization authority gate; decouple its structural draft-manifest validation from the fresh-initialization approval gate.
 - **WBS-R-025 (P2):** explicit spreadsheet ID allows the read-only audit to target an owner-owned non-TEST database; ordinary audit must be TEST-bound.
+- **PMS-DB-003 (existing):** extend the existing hierarchy diagnostic gap to cover Project foreign-key existence and archived-parent/active-child checks; do not duplicate its blank/duplicate-ID finding.
 
 Existing findings reaffirmed:
 - **PMS-SCH-001:** CPM summary/leaf and invalid legacy parent compatibility must be reconciled.
