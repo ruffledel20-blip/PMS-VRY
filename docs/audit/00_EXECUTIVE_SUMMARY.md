@@ -237,3 +237,10 @@ A static schema-validation inconsistency candidate, PMS-LEDGER-001, is recorded:
 The earlier wording that implied exact-order Change Set Journal validation should be implemented is superseded by Document 57. The current presence-based check is consistent with the additive migration strategy that appends missing headers while preserving legacy order. The confirmed source-level gap is the lack of duplicate physical-header rejection in the additive helper and generic record mapper. Later duplicate headers overwrite object properties, while ID lookup uses the first occurrence. This remains a latent integrity risk; no live duplicate or corruption was observed. Exact-order enforcement is not recommended without a versioned migration and compatibility review.
 
 Document 57 further records that API Request Ledger is excluded from ordinary import and separately invalidated, whereas Change Set Journal currently participates in the ordinary configured-table import. Review import policy before changing this behavior.
+
+
+## Latest continuation checkpoint — Document 58
+
+Document 58 maps the execution save APIs and ancestry: Module saves to Main_WBS/Main_WBS_ID; Activity to Activities_Schedule/Activity_ID; Task to Sub_Activities/Sub_Activity_ID; Sub-Task to Tasks/Task_ID. It records immediate-parent and same-Project validation, ancestry fields, archive/reparent restrictions, dependency ownership, and compensation boundaries. Legacy API/field names must be migrated through explicit adapters, not global replacement. No new independent defect was opened; existing naming, numeric, status and date findings were strengthened.
+
+The next step is UI caller tracing across index.html and Presentation.html, then progress-engine and report/export readers. Technical ledger migration and duplicate-header review are documented in Documents 56–57. The project remains in read-only audit; no application source, spreadsheet, Script Properties, triggers, deployment, or production settings changed.
