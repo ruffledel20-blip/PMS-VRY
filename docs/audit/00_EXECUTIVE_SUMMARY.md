@@ -281,3 +281,8 @@ Document 64 maps Project_Assignments lifecycle and identity matching. Assignment
 ## Latest continuation checkpoint — Document 65
 
 Document 65 traces archive/restore/delete across the hierarchy and database backup/reset/import. It records PMS-DATA-020: three archive APIs do not enforce a strict Boolean archiveFlag; a nonempty string "false" is truthy and selects archive behavior. Current UI callers send Booleans. No runtime action was executed. Start Fresh/import remain blocked by unverified TEST-only guards (PMS-DATA-001/002); Change_Set_Journal is included in import but cleared by reset, while API Request Ledger is separately preserved and invalidated.
+
+
+## Latest continuation checkpoint — Document 66
+
+Document 66 verifies that the runtime manifest references an absent JSON file/path and remains explicitly non-authoritative with storage alignment pending. Fresh initialization is blocked as intended, but the read-only schema audit also calls the fresh-init validator and is blocked. This refines PMS-DOC-001 and PMS-DB-001. The next prerequisite is one canonical schema source and separation of read-only diagnostics from initialization authorization; the offline test runner remains unimplemented.
