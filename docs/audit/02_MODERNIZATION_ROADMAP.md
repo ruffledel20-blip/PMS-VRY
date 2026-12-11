@@ -624,3 +624,10 @@ This is not an exhaustive endpoint call graph. Dynamic module/action dispatch, A
 Document 97 rechecks the overall modernization objective, all workstreams, owner decisions, open findings, dependencies and safety gates after P0-D-04. The project remains in static audit/design: the authorization target is approved but not implemented; the exhaustive caller census, canonical field contracts, identity/duplicate diagnostics and TEST isolation remain prerequisites. The hierarchy, schedule/CPM, progress/Quality, EVM/Governance, frontend, data-safety, deployment and cleanup workstreams remain active and must not be lost while authorization is addressed.
 
 The latest branch comparison is recorded in Document 97. All review-branch changes remain confined to docs/audit; main and application source remain unchanged. The immediate next task is the exhaustive endpoint-level authorization census. No source/data mutation or deployment is authorized.
+
+
+## API dispatcher and contract census — Document 98
+
+Document 98 verifies the central `PMS_API_ALLOWLIST_`, request/response schema maps, dispatch authentication checks and frontend RPC proxies. The private allowlist contains 107 endpoint names; all 107 have request schema entries (with password login and logout as two additional explicit dispatcher request-schema exceptions). The response schema map contains 100 entries, including the separate public client-deck token endpoint; eight private allowlisted endpoints remain without response schemas, confirming PMS-API-002. Both dashboard templates route their scanned API calls through `apiDispatchV2` and the scanned names are covered by the allowlist or explicit dispatcher exceptions.
+
+This does not mean centralized Project authorization is complete: endpoints still contain role-derived permission maps, custom role gates and direct data access. Continue the endpoint-by-endpoint scope/data-flow register. Preserve the distinct PMS-API-003 failure-envelope/idempotency issue. No source changes or runtime tests occurred.
