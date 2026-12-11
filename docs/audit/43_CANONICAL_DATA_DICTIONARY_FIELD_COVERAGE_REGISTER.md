@@ -191,3 +191,22 @@ The dictionary is not complete until:
 - No production migration, source deployment, destructive reset/import, or paid service is used without explicit approval; zero-cost remains mandatory.
 
 **Safety:** This document is a read-only planning artifact. It does not authorize application changes, tab/header renaming, data migration, Script Property edits, triggers, deployment, or production access.
+
+
+## 9. P0 identity and assignment contract additions (document 45)
+
+The following identity semantics must be added to the field-level dictionary before the P0 contract can be marked ready:
+
+| Table / fields | Required canonical meaning | Observed compatibility / risk | Acceptance evidence |
+|---|---|---|---|
+| `Users.User_ID` | Canonical stable principal identifier; opaque string; unique and nonblank for every authenticated user | Authentication already requires unique User_ID and email match in the inspected paths | Duplicate/missing User_ID rejection; account update and login tests |
+| `Users.Email` | Normalized Google identity email where present; unique among registered accounts; password-only non-Administrator users may use blank email subject to account rules | Legacy assignment rows may use email-only identity | Case/whitespace normalization, duplicate email, email change, Google identity binding |
+| `Auth_Credentials.User_ID` | One optional password credential per User_ID; FK to Users | Username and User_ID uniqueness are checked in creation/login paths | Duplicate credential rows, inactive credential, reset, lockout and user deletion tests |
+| `Auth_Sessions.User_ID`, `Token_Hash`, `Session_ID` | Session belongs to one User_ID; opaque session ID; token hash only, never raw bearer token | Session lookup rejects duplicate token hash/session ID and checks expiry/revocation | Duplicate identity, expiry, revocation, account deactivation and reset tests |
+| `Project_Assignments.User_ID`, `User_Email`, `Project_ID` | User_ID is authoritative principal FK; Project_ID references Projects; email is a legacy/display alias, not a second independent principal | Current resolver uses User_ID OR email; PMS-SEC-003 | Matching, blank-ID legacy fallback, mismatched ID/email fail-closed and no cross-account inheritance |
+| `Project_Assignments.Assignment_Status`, `Is_Active` | Separate lifecycle key and operational flag; define allowed transition set and blank legacy behavior | Blank status is treated as active for compatibility; unknown statuses fail closed | Active/inactive/legacy/unknown and reactivation-without-auto-restore tests |
+| `Role_Permissions.Role_Name`, `Module_Name` | Composite configuration identity; one row per normalized role/module pair | Runtime builder overwrites duplicate pairs by row order; initializer validates duplicates | Duplicate pair rejection and role-ceiling matrix tests |
+| `Project_Assignments.Assigned_By`, `Assigned_At`, `Last_Updated` | Original assigner/time must be distinct from later transition actor/time | No Updated_By field or per-assignment transition event was visible; PMS-AUDIT-002 | Actor-attributed add/change/revoke event, rollback and audit export tests |
+| `Audit_Logs.Previous_Value`, `Updated_Value`, `Reason_For_Change` | Durable before/after and reason with sensitive-field redaction and bounded size | User-level audit events do not include assignment row snapshots; logout audit policy unresolved | Assignment history reconstruction, redaction, retention and export tests |
+
+These are field-contract requirements, not approved schema changes. Preserve the existing sheet headers and values until TEST mapping and migration decisions are approved.
