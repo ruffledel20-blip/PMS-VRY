@@ -139,15 +139,15 @@ Administrator reconciliation is separately constrained to:
 - Reconciliation disposition vocabulary: CONFIRM_COMMITTED, CONFIRM_ROLLED_BACK.
 - The two systems have different scope keys, fingerprints, locking boundaries, and retry rules.
 
-### 4.2 New finding candidate — PMS-LEDGER-001
+### 4.2 Refined finding — PMS-LEDGER-001
 
-**Title:** Change Set Journal schema assertion is presence-based, unlike exact-order API ledger validation.
+**Title:** Generic table access does not reject duplicate physical header names.
 
-**Evidence:** `changeSetAssertJournalSchema_()` checks that every required header appears somewhere in the header row. It does not reject duplicate required header names, changed column order, or additional columns. The API ledger validator requires exactly 13 headers in exact order.
+**Evidence:** Document 57 traces `ensureSheetAndHeaders`, `getTableRecords_`, `updateRecordById_`, and `insertRecordWithProvidedId_`. The additive migration appends missing fields without reordering existing headers; the Change Set Journal presence-based schema assertion is consistent with that legacy compatibility strategy. However, the additive helper does not reject duplicate existing headers. The generic reader maps headers into object properties, so a later duplicate overwrites an earlier value, while ID lookup uses the first occurrence.
 
-**Risk:** A duplicated header can make record-object mapping ambiguous; reordered or extra columns may be accepted by the Change Set assertion even though the manifest declares a fixed 17-field order. Actual runtime behavior depends on the shared record reader/writer and live sheet layout; no live schema was inspected.
+**Risk:** A duplicated identity or state header can cause ambiguous record lookup, before-image checks, or journal after-image verification. No live duplicate header or runtime corruption was observed.
 
-**Disposition:** Static contract inconsistency; do not change immediately. First inspect generic record mapping, initializer/migration, backup/import/restore, and any legacy extension expectations. Then decide whether exact ordered parity is the intended contract and test it in an isolated TEST environment.
+**Disposition:** Confirmed source-level validation gap; no runtime defect reproduced. Do not force exact order on the Change Set Journal. Add a shared duplicate/blank-header guard after compatibility inventory and test valid reordered legacy headers separately from duplicate headers.
 
 ### 4.3 Required offline tests
 
@@ -177,3 +177,10 @@ Administrator reconciliation is separately constrained to:
 5. Implement dependency-free Node tests after contract coverage is sufficient.
 
 No user action is required. No application source, spreadsheet data, Script Properties, triggers, deployment, or production configuration was changed. No runtime mutation or paid service was used.
+
+
+## 6. Migration and generic record-mapping refinement — Document 57
+
+Document 57 explains why the Change Set Journal schema validator is presence-based: the existing security migration uses an additive helper that appends missing headers while preserving the physical order of legacy columns. This is compatibility behavior and must not be replaced with exact-order enforcement without an approved migration. The actual source-level gap is that the additive helper and generic table reader do not reject duplicate physical header names. The reader's later duplicate overwrites an earlier object property, while ID lookup uses the first occurrence. PMS-LEDGER-001 is therefore refined to a duplicate-header integrity gap; no live duplicate or runtime corruption was observed.
+
+Document 57 also records that reset snapshots/clears/restores Change Set Journal rows, while the API Request Ledger is separately preserved and completed replay responses are invalidated. Import excludes the API ledger but currently includes Change Set Journal through the ordinary configured-table loop. Whether importing a Change Set Journal with all associated records is the desired policy remains open.
