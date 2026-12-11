@@ -273,3 +273,23 @@ No source, spreadsheet, Script Properties, trigger, or deployment was modified d
 **Next:** Complete Task/Sub-Task dynamic form and edit-mode inventory in both HTML templates; finish the canonical field/status dictionary and owner decision register; specify dependency-free offline static checks; verify the isolated TEST Apps Script project and spreadsheet.
 
 **Safety:** This remains static source review. No application source, spreadsheet, Script Properties, triggers, or deployments were changed or invoked.
+
+
+## Latest audit progress — Document 53 and holistic checkpoint
+
+**Completed:** Task/Sub-Task dynamic form inventory in both `index.html` and `Presentation.html`; parent mapping and edit-mode population traced; sequence field behavior recorded; a dependency-free, Node built-in-only offline static-test specification drafted.
+
+**New decision required:** The shared Task/Sub-Task form sends an empty Sequence value and offers no Sequence control. Decide whether Sequence is optional, system-generated, derived from row order, or user-managed before defining validation or changing UI behavior.
+
+**Static test suite:** Design only; not implemented or run. Proposed tests cover canonical schema authority, hierarchy mappings, dictionary coverage, API request/response parity, validation policy, UI caller parity, safety guardrails, and finding traceability. Local Node setup should be explained to the user only when the test files are ready.
+
+**Roadmap state:**
+- Static source review: substantially inventoried; still static, not runtime verification.
+- Canonical schema authority and complete P0 dictionary: in progress; not approved.
+- Free offline static test harness: specified, not implemented.
+- TEST Apps Script project/spreadsheet: not yet verified.
+- TEST backup/restore and runtime regression: not started.
+- API/backend refactor, UI modernization, cleanup, migration: not started and not authorized.
+- Production deployment: not authorized.
+
+**Next:** Consolidate unresolved business decisions and complete P0 canonical dictionary coverage; then create the local static test runner without dependencies. Verify isolated TEST environment before any runtime validation. No production or live spreadsheet actions.
