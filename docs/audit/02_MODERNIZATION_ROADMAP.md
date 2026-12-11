@@ -264,3 +264,12 @@ No source, spreadsheet, Script Properties, trigger, or deployment was modified d
 **Still pending:** Complete Task/Sub-Task dynamic form and edit-mode inventory in both HTML templates; trace all hierarchy status readers; complete the canonical field/enum dictionary; specify dependency-free offline static checks; verify an isolated TEST Apps Script project and spreadsheet.
 
 **No implementation authorization implied:** Application source, live spreadsheet data, Script Properties, triggers, and deployments remain untouched. Runtime verification and migration remain blocked until an isolated TEST environment is verified and the owner explicitly approves the relevant changes.
+
+
+## Latest audit progress — Document 52
+
+**Completed:** Initial Project/execution status vocabulary and reader trace. It identifies the Project status allowlist, Module/Activity save behavior, downstream Daily Progress Log eligibility, progress-driven Activity status updates, and display/export consumers. It also flags the compatibility question around the legacy `Closed` Activity status. These observations extend PMS-DATA-015; no new finding was duplicated.
+
+**Next:** Complete Task/Sub-Task dynamic form and edit-mode inventory in both HTML templates; finish the canonical field/status dictionary and owner decision register; specify dependency-free offline static checks; verify the isolated TEST Apps Script project and spreadsheet.
+
+**Safety:** This remains static source review. No application source, spreadsheet, Script Properties, triggers, or deployments were changed or invoked.
