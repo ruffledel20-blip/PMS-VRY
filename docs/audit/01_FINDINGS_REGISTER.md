@@ -628,3 +628,59 @@ Also verify that every hierarchy row references an existing Project, and report 
 ### PMS-DB-003 follow-up evidence — Project foreign-key and Sub-Task ID coverage
 
 The focused hierarchy review also confirmed that `DatabaseSchemaAudit.gs` does not load the Projects table while checking hierarchy ancestry. It therefore does not independently prove that every Module has a nonblank `Project_ID` referencing an existing Project. The Sub-Task check validates its Task parent and ancestry but does not independently reject a blank/duplicate Sub-Task primary `Task_ID`. Keep these within PMS-DB-003 rather than creating duplicate findings. The progress calculator's uniqueness checks apply only to the project-scoped rows passed to it and do not replace a whole-database diagnostic. See [47 — Core Execution Hierarchy ID and Parent Contract Review](47_CORE_EXECUTION_HIERARCHY_ID_AND_PARENT_CONTRACT_REVIEW.md).
+
+## PMS-DATA-014 — Execution child numeric normalizer accepts coercible booleans and whitespace
+
+- **Severity:** Medium
+- **Area:** Hierarchy data validation
+- **Location:** `Code.gs`, `normalizeExecutionChildPayload_()`, used by current Task and Sub-Task save paths.
+- **Observation:** Numeric fields are converted with `Number(value)`; the optional-field skip checks only `undefined` and the exact empty string. Boolean values therefore convert to 0/1 and whitespace-only strings convert to 0. Sequence is also treated as a generic nonnegative number rather than a strict integer.
+- **Potential impact:** Invalid API payload types may be persisted as legitimate numeric values; integer semantics can be violated.
+- **Proposed remediation:** Use field-specific strict integer/decimal parsers. Reject booleans, whitespace-only values, fractions for integer fields, NaN/Infinity, and out-of-range values. Do not set quantity precision or weight limits without owner decisions.
+- **Verification:** TEST negative cases for booleans, whitespace, fractions, boundaries, and valid zero/positive values.
+- **Status:** Confirmed static validation weakness; no runtime or live data test.
+
+## PMS-DATA-015 — Module, Activity, Task, and Sub-Task status fields lack save-path enum enforcement
+
+- **Severity:** Medium
+- **Area:** Hierarchy workflow validation
+- **Location:** `Code.gs`, `apiSaveMainWbs()`, `apiSaveActivity()`, `apiSaveSubActivity()`, `apiSaveTask()`.
+- **Observation:** These save paths store trimmed caller-supplied Status text with a default. The reviewed functions do not invoke entity-specific allowed-value validators. Project_Status is separately validated.
+- **Potential impact:** Direct API callers can potentially store status values not offered by the current UI; downstream workflow/report behavior may be inconsistent.
+- **Proposed remediation:** Define separate versioned status vocabularies and transition rules for each entity. Preserve legacy aliases and historical readability. Do not merge unrelated workflow state machines.
+- **Verification:** TEST each allowed key, legacy alias, unknown key, casing variation, and transition.
+- **Status:** Confirmed static save-path gap; runtime acceptance not tested.
+
+## PMS-DATA-016 — Project and hierarchy date-only values are not consistently validated at save boundaries
+
+- **Severity:** Medium
+- **Area:** Data integrity / schedule
+- **Location:** Project and hierarchy create/update save paths in `Code.gs`.
+- **Observation:** The reviewed paths commonly trim and store date fields as strings. A shared strict real `YYYY-MM-DD` validator is not consistently applied to all persisted date-only fields.
+- **Potential impact:** Malformed, impossible, locale-formatted, or timestamp values may enter date-only columns and be interpreted inconsistently by scheduling and reports.
+- **Proposed remediation:** Use one strict date-only parser and keep timestamps separate. Confirm date ordering, blank semantics, and timezone policy before adding cross-field constraints.
+- **Verification:** TEST leap days, impossible dates, malformed strings, timestamps, blanks, and valid dates.
+- **Status:** Confirmed static validation gap; no live data examined.
+
+## PMS-DATA-017 — Module Sequence accepts permissive numeric fallback
+
+- **Severity:** Medium
+- **Area:** Hierarchy ordering
+- **Location:** `Code.gs`, `apiSaveMainWbs()`, `Sequence: Number(payload.Sequence) || 0`.
+- **Observation:** Sequence is not parsed as a strict nonnegative integer. Coercible values and fractions can be accepted; invalid/falsy values collapse to zero.
+- **Potential impact:** Ambiguous or duplicate ordering values can be stored.
+- **Proposed remediation:** Define integer range, blank/default policy, and uniqueness scope, then validate at the server boundary while preserving historical values.
+- **Verification:** TEST booleans, whitespace, fractions, negative values, blank, duplicate sequence, and valid integers.
+- **Status:** Confirmed static validation weakness.
+
+## PMS-DATA-018 — Project configuration and descriptive fields have incomplete semantic validation
+
+- **Severity:** Medium
+- **Area:** Project data contract
+- **Location:** `Code.gs`, `apiCreateProject()` and `apiUpdateProject()`.
+- **Observation:** Project creation coerces/clamps WBS_Hierarchy_Depth rather than requiring a strict integer; Currency is stored as trimmed text with default USD; Progress_Method, Project_Health, and Priority are not all checked against field-specific enumerations in the reviewed save paths. Monetary fields are nonnegative but field-specific precision/rounding is not established there.
+- **Potential impact:** Unsupported currency identifiers, unrecognized configuration values, and inconsistent numeric representations may be stored.
+- **Proposed remediation:** Add strict integer parsing, a versioned local currency allowlist, separate approved catalogues for each controlled field, and explicit money precision/rounding rules. No network or paid dependency.
+- **Verification:** TEST supported/unsupported values, numeric boundaries, blank/default behavior, and historical compatibility.
+- **Status:** Confirmed static contract gaps; business decisions remain open.
+
