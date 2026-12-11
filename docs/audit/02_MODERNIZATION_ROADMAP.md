@@ -368,3 +368,34 @@ Field/API design, aliases, migration, tests and implementation approval remain o
 ## Delegated project-management authority — Document 68
 
 The user has delegated professional project-management judgment and routine technical decisions. The assistant should independently select and document technically sound, secure, maintainable, compatible and zero-cost options using evidence and industry practice; maintain the roadmap and decision register; and ask the user only for genuinely owner-level decisions or mandatory approvals. This does not waive approval for paid services, production changes/deployments, destructive actions, database/schema migrations, protected-branch governance changes, external/billable AI or material business/legal/regulatory/financial/role/retention policy. Existing source-code and TEST-mutation gates remain. See Document 68.
+
+
+## Latest holistic reconciliation — Documents 71–73
+
+**Checkpoint:** 11 December 2026  
+**Review branch:** `audit/repository-review`  
+**Scope completed:** Identity/security first pass and Project Register/five-level execution hierarchy first pass.
+
+### Confirmed owner decision
+- **P0-D-03 — RESOLVED:** Assigned_Role is the application module/function access role; Project_Role is the person's role within the Project. Keep them independent. Document 72 is authoritative.
+
+### New findings added to the central register
+- **PMS-SEC-005:** Authentication entry points can create/append auth-table schema.
+- **PMS-SEC-006:** Session context does not re-check User_ID uniqueness.
+- **PMS-SEC-007:** Duplicate Role_Name/Module_Name permission rows are not rejected.
+- **PMS-AUDIT-003:** Audit snapshots lack centralized redaction/size policy.
+- **PMS-SETTINGS-001:** System_Settings is an untyped key/value store.
+- **PMS-DATA-021:** Assignment synchronization overwrites Project_Role with application access role.
+- **PMS-REL-006:** Approved Task/Sub-Task Team Member progress reporting is not represented in the current Activity-only Progress Log contract.
+
+### Existing issues retained
+PMS-SEC-003, PMS-AUDIT-002, PMS-DB-001/002/003, PMS-NAME-001/002/003, PMS-DATA-003/008/014–020, PMS-REL-004/005 remain open. H-DEC-11 and H-DEC-12 remain approved business policies; implementation and migration are still gated. No existing finding is closed merely because it is documented.
+
+### Current evidence limitations
+- All conclusions are static repository inspection.
+- Live spreadsheet data, duplicate IDs/headers, assignment role values, deployment access, Script Properties, triggers, and TEST Apps Script/spreadsheet separation remain unverified.
+- No application source, live database, deployment, Script Properties or production settings were changed.
+- No paid services or external AI were enabled.
+
+### Next workstream
+Continue with Schedule Dependencies, Project Calendars, Project Baselines and change-controlled schedule relationships. Before any source implementation, complete the field-level dictionary and verify a separate TEST environment, backup/restore and offline regression suite.
