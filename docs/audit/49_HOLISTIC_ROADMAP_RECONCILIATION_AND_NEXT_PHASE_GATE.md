@@ -135,3 +135,26 @@ The P0 identity/security and technical ledger field profile is now recorded in 5
 6. Verify TEST project/spreadsheet identity before any runtime mutation; obtain explicit approval before any TEST migration or source change.
 
 No user action is required now. Continue read-only review on audit/repository-review; keep main and production untouched.
+
+
+## 10. Latest holistic reconciliation — Document 55
+
+Document 55 adds the P0 core hierarchy field contract and owner-decision register. It consolidates the current identity/parent map and profiles descriptive fields, assignment references, schedules/dependencies, numeric fields, progress, and entity-specific statuses across Project → Module → Activity → Task → Sub-Task. It records unresolved decisions without inventing policy, especially Sequence semantics, weight normalization, quantity/unit precision, duration basis, progress methods, historical Activity Closed, date-only rules, responsible-person identity, Module nesting, and blank/null semantics.
+
+### Updated state
+- P0 identity/security/technical ledger profile: Document 54, partial and draft.
+- P0 hierarchy field profile: Document 55, partial and draft.
+- Canonical schema authority: unresolved; runtime manifest has 47 tables / 771 headers, is non-authoritative, and references an absent JSON source path.
+- Business decisions: explicitly registered; no unresolved item has been treated as approved.
+- Static tests: specification only; no runner implemented or run.
+- TEST environment: separate Apps Script project and spreadsheet not yet verified.
+- Repository scope: documentation-only; no app source, live spreadsheet, Script Properties, triggers, deployments, or production settings changed.
+
+### Next sequence
+1. Complete exact API_Request_Ledger and Change_Set_Journal field/state mapping from source.
+2. Continue table-by-table source-line mapping for P0 hierarchy writers/readers, reports, exports, import/restore, and both HTML templates.
+3. Resolve canonical schema authority and absent JSON source path before building parity tests.
+4. Complete remaining owner decisions only when source evidence cannot settle them.
+5. Implement and locally run dependency-free static tests after contracts are stable; then verify TEST environment before any runtime mutation.
+
+No user action is required at this stage. Keep all work on audit/repository-review; main and production remain untouched.
