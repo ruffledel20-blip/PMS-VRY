@@ -189,3 +189,26 @@ No user action is required now. Keep main and production untouched.
 Document 57 traced the additive schema migration and shared record mapper. The Change Set Journal's presence-based schema validation is consistent with preserving legacy column order; exact-order enforcement would risk breaking additive upgrades. The refined PMS-LEDGER-001 concerns duplicate physical headers: the shared reader overwrites duplicate object keys while ID lookup uses the first physical occurrence. This is a source-level validation gap, not evidence of existing live data corruption.
 
 Reset separately preserves the API Request Ledger and invalidates completed replay responses while treating Change Set Journal as an operational table. Import excludes the API ledger but currently includes Change Set Journal with configured tables; the desired transaction-journal import policy remains open. The review remains documentation-only; no source, spreadsheet, Script Properties, triggers, deployment, or production settings changed.
+
+
+## 12. Latest holistic reconciliation — Document 58
+
+Document 58 completes a first source trace of Project execution save APIs and parent ancestry for Module, Activity, Task, and Sub-Task. It confirms current physical mapping and legacy identifiers, strict immediate-parent rules, same-Project ancestry, archive/reparent protections, dependency ownership, and compensation behavior. It strengthens the existing canonical naming/data-contract findings but does not open a new independent defect. Project save and full UI/report/progress caller census remain open.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57; exact state/field and migration behavior mapped.
+- Core hierarchy: Documents 55 and 58; save API and ancestry path mapped for Module through Sub-Task; UI callers, progress engine, reports/exports/import/restore/archive/delete still open.
+- PMS-LEDGER-001: duplicate physical header validation gap, source-level only; Change Set presence validation retained as additive legacy compatibility.
+- Canonical schema authority: unresolved; manifest remains non-authoritative and references absent JSON source.
+- Static tests: specification only; runner not implemented and tests not run.
+- TEST Apps Script project and spreadsheet: not verified.
+- Scope: documentation-only; no application source, live spreadsheet, Script Properties, triggers, deployments, or production settings changed.
+
+### Next sequence
+1. Trace UI callers in index.html and Presentation.html for each save API and dependency API, including edit-mode field population and save ordering.
+2. Trace progress engine readers/writers and Project save path.
+3. Trace reports, exports, archive/restore/delete, backup/import, and Quality/EVM cross-module references.
+4. Resolve canonical schema authority and missing JSON source artifact.
+5. Implement the dependency-free offline static test suite after source contracts stabilize; verify TEST identity before runtime actions.
+
+No user action is required now. Keep main and production untouched.
