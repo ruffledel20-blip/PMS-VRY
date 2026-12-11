@@ -60,3 +60,8 @@ At the time this document was written:
 - A separate test Apps Script project and spreadsheet have not been verified.
 
 Do not deploy or modify production until these gaps are resolved.
+
+
+## Database transfer and archive guard checkpoint — Document 65
+
+Document 65 records the lifecycle reference guards and transfer boundaries. Do not invoke Start Fresh or Import against production or an unverified target. Both remain gated by PMS-DATA-001/002: verified TEST Script ID, spreadsheet ID, explicit TEST environment and production deny-list are required before runtime testing. Archive endpoints also need strict Boolean validation (PMS-DATA-020) before a source change is approved.
