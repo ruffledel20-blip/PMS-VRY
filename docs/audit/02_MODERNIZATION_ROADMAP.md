@@ -160,3 +160,11 @@ These are static findings. TEST verification is pending; no application code or 
 - Add strict parsers for calendar numeric fields and EVM money/count fields; implement a versioned supported-currency list without a paid or runtime network dependency.
 - Preserve existing EVM approval, reconciliation, source-link, and snapshot-provenance safeguards during any refactor.
 - Complete the isolated TEST acceptance checklist before considering schema or API changes.
+
+
+### Daily Progress Log data contract
+
+- Document 40 records the Progress Log lifecycle and existing safeguards, including submitter identity, immutable hierarchy scope, reviewer authorization, controlled schedule synchronization, audit, and rollback.
+- Validate `Log_Date` as a real date-only value at the server boundary (PMS-DATA-013).
+- Confirm whether Quantity_Accomplished inherits the selected Activity unit and define aggregation/report semantics before adding quantity reconciliation.
+- Preserve the review-before-schedule-sync rule and all rollback controls during API/schema modernization.
