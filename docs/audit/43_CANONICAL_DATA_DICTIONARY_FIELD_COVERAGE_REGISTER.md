@@ -300,3 +300,8 @@ Document 60 maps Project Register UI fields and create/update APIs, confirms Pro
 ## 16. Project reader/archive/export trace — Document 61
 
 Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-deck summary, portfolio CSV, module report and scoped CSV readers. It records Project archive as an Is_Archived flag plus an Archived Project_Status overlay, with restore status recovered from the prior archive audit or legacy Active fallback. Project_Manager remains descriptive; assignment identity uses Project_Assignments User_ID/email. The Project Register UI shows Edit for archived rows when privileged users include them, and apiUpdateProject does not visibly reject archived records. This is an owner policy decision, not a confirmed defect. Preserve client-deck allowlist and broader permission-gated Project Register/CSV exposure as separate contracts.
+
+
+## 17. Gantt and Daily Progress Log hierarchy contract — Document 62
+
+Document 62 maps Gantt and Progress Log APIs and both UI callers. Gantt quick-update remains Activity-only. Progress Logs accept Module_ID/Activity_ID scope only, Team Member submissions are own-log only, and applying an approved log to schedule requires a leaf Activity. Active Tasks or direct Sub-Tasks block Activity synchronization. Task/Sub-Task mutation paths require privileged WBS roles, so the current workflow does not provide a direct Team Member progress submission path for child execution records. This is an owner policy decision, not a confirmed defect. Potential designs are recorded in Document 62; do not broaden permissions or alter the Progress Log schema without approval.
