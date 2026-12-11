@@ -801,3 +801,10 @@ Document 64 also reinforces PMS-AUDIT-002: assignment changes lack durable per-r
 **Classification:** Confirmed source-level input validation gap.
 
 **Required action:** Require Boolean true/false and reject strings, numbers, null and undefined at all three server boundaries. Add offline tests. No code change until TEST and explicit approval.
+
+
+## Canonical manifest source authority clarification — Document 66
+
+Document 66 verifies that the runtime comment references docs/modernization/PHASE1_5_DATABASE_SCHEMA_MANIFEST.json, but the referenced path and all JSON files are absent from the current branch tree. DatabaseSchemaManifest.gs is explicitly non-authoritative for fresh initialization and has hierarchy storageAlignmentStatus=PENDING. FreshDatabaseInitializer correctly blocks fresh initialization, but DatabaseSchemaAudit also calls the same validator and therefore cannot run its read-only comparison while the manifest is pending. This refines existing PMS-DOC-001 (missing source artifact) and PMS-DB-001 (diagnostic/initializer coupling). The required fix is to separate structural diagnostic validation from fresh-initialization authorization; diagnostics must never authorize writes.
+
+Document 66 recommends one source of truth (prefer versioned JSON plus generated runtime projection, pending owner approval), no dual manual authority, and no offline test runner until source authority is chosen. No source or runtime changes were made.
