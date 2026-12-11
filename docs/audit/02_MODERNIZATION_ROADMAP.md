@@ -533,3 +533,8 @@ Completed a first field-semantic profile for nine Quality/EVM tables: Quality_In
 ## WP-01 Progress, Workload, Reporting, Meetings and Documents dictionary progress — Document 83
 
 Completed first semantic profiles for Progress_Updates, Team_Workload, Weekly_Reports, Meetings and Document_Register. Document 83 records the H-DEC-11/PMS-REL-006 child-progress gap, Progress Log date validation, workload percentage/identity distinction, weekly reporting period and attribution contract, Meeting state/JSON contract, and Document Register revision/Drive ID semantics. PMS-DATA-009/013, PMS-WKR-001 and PMS-DOC-002 remain open. No field is Approved or Ready for TEST contract; no source or data changed.
+
+
+## WP-01 Project Controls, Finance, Procurement and PMO dictionary progress — Document 84
+
+Completed first semantic profiles for Milestones, Deliverables, Permits, Risks, Issues, Repository_Links, Procurement_Logistics, Financial_Monitoring, PMO_Snapshots, Client_Presentations and Escalations. Document 84 records Module reference aliases, separate workflow vocabularies, money/currency inheritance risks, PMO snapshot currency limitations, bearer Share_Token sensitivity and existing PMS-SEC-001/002, PMS-ESC-001 and PMS-REPORT-001. No new finding was added. All profiles remain drafts; no field is Approved or Ready for TEST contract. No source or data changed.
