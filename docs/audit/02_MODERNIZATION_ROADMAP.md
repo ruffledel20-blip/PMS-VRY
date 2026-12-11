@@ -538,3 +538,8 @@ Completed first semantic profiles for Progress_Updates, Team_Workload, Weekly_Re
 ## WP-01 Project Controls, Finance, Procurement and PMO dictionary progress — Document 84
 
 Completed first semantic profiles for Milestones, Deliverables, Permits, Risks, Issues, Repository_Links, Procurement_Logistics, Financial_Monitoring, PMO_Snapshots, Client_Presentations and Escalations. Document 84 records Module reference aliases, separate workflow vocabularies, money/currency inheritance risks, PMO snapshot currency limitations, bearer Share_Token sensitivity and existing PMS-SEC-001/002, PMS-ESC-001 and PMS-REPORT-001. No new finding was added. All profiles remain drafts; no field is Approved or Ready for TEST contract. No source or data changed.
+
+
+## WP-01 first-pass field-profile coverage — Document 85
+
+The manifest count has been recomputed from the current runtime projection: 47 table definitions and 771 declared headers. Draft semantic profiles now account for all 47 tables/771 headers across Documents 54 and 79–84. This is inventory/profile coverage, not semantic completion: per-field writer/reader/caller mapping, UI/API/report/export/import usage, security classification, null/default/precision/timezone rules, compatibility adapters and tests remain incomplete. No field is Approved or Ready for TEST contract. The next WP-01 task is a complete table-by-table writer/reader/caller matrix before canonical JSON source drafting.
