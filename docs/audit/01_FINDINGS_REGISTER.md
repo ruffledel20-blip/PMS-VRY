@@ -867,3 +867,13 @@ P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is t
 **Impact:** A Quality Action owner may verify their own corrective work, or an NCR raiser may close their own NCR, weakening independent quality verification.  
 **Required remediation:** Resolve owner/raiser and verifier to stable User_ID values; prevent self-verification/self-closure; define any Administrator exception with explicit reason and audit; add tests for same/different actor, delegation, changed email, duplicate identities and missing User_ID.  
 **Status:** Confirmed static source-level control gap; live records and runtime impact NOT VERIFIED. No code changed.
+
+
+## PMS-SEC-008 — Assigned_Role is not used by the authorization resolver
+
+**Severity:** High (authorization contract mismatch).  
+**Area:** Identity / Project assignment / RBAC.  
+**Evidence:** Owner-approved Document 72 defines Project_Assignments.Assigned_Role as the application role used to determine module/function access. Security.gs buildAuthenticatedUserContext_ instead derives the effective permission map from Users.Role_Name/Role_ID; assertProjectAssignment_ checks Project membership only and does not evaluate the matching assignment's Assigned_Role. Code.gs syncUserProjectAssignments_ and apiUpdateUser write both Assigned_Role and Project_Role from the global Users role; Database.gs migration backfills both from Project_Role or Users.Role_Name. No consumer of Assigned_Role as an authorization input was found in the reviewed source/templates.  
+**Impact:** Assignment-level access roles may not control module/function access as the owner defined. If Projects are intended to carry different application roles, the current resolver may apply one global role across all assigned Projects; editing Users.Role_Name may also overwrite both assignment fields. Live exposure is NOT VERIFIED.  
+**Required remediation:** Resolve Project-scoped requests through the unique active assignment's Assigned_Role, then apply existing Role_Permissions and hard-coded role ceilings. Keep trusted Administrator as explicit global exception. Stop synchronizing Project_Role from Users.Role_Name. Enforce User_ID-authoritative identity and fail closed on missing/duplicate/unknown assignment or role. Inventory all authorization callers and test role isolation across Projects A/B.  
+**Status:** Confirmed static mismatch with owner-approved semantics; no code/data changed.
