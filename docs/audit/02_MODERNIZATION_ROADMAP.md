@@ -571,3 +571,8 @@ First-pass caller matrix completed for Schedule_Dependencies, Project_Baselines,
 ## WP-01 Quality / Progress / EVM caller matrix — Document 89
 
 First-pass caller matrix completed for Progress_Updates, Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance and all five EVM tables. It maps save/review/verify/approve/calculate/read functions, index.html and Presentation.html callers, API allowlist/request/response schemas and source-ledger/report consumers. H-DEC-11/H-DEC-12 gaps, PMS-REL-004/005/006, PMS-QUAL-001, PMS-DATA-012/013, PMS-EVM-001/002 and PMS-API-002 remain open; no new finding added. Document evidence, report/export and import/backup/restore caller maps remain incomplete. No source/data changed.
+
+
+## WP-01 Project Controls / Reporting / PMO caller matrix — Document 90
+
+First-pass caller matrix completed for the shared Project Controls registry (Milestones, Deliverables, Permits, Risks, Issues, Repository_Links), Weekly Reports, Meetings, Document Register, Procurement, Financial Monitoring, PMO Snapshots, Escalations, Client Presentations, CSV/report export, backup and import. Existing findings PMS-SEC-001/002, PMS-ESC-001, PMS-REPORT-001, PMS-DATA-001/002/010, PMS-OPS-001, PMS-WKR-001 and PMS-DOC-002 are reaffirmed; no new finding added. Exact per-field generic registry config, all report/export/import/backup/restore callers, triggers and Script Properties inventory remain incomplete. No source/data changed.
