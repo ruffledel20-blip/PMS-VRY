@@ -104,3 +104,10 @@ Do not enable GitHub Actions or any external CI service until its free-tier limi
 ## 7. User action
 
 No action is required for this static review checkpoint. Before any TEST verification, the user will be guided through confirming the separate TEST Apps Script project and spreadsheet, with expected screen results and recovery steps. Production remains untouched and production deployment remains a separate approval.
+
+
+## 8. Latest holistic reconciliation — Document 53
+
+The latest review has completed the Task/Sub-Task dynamic form inventory in both HTML templates and specified (but not implemented) a dependency-free offline static-test suite. The shared form uses Activity as the Task parent and Task as the Sub-Task parent, preserves legacy field aliases, and repopulates existing values in edit mode. The form submits an empty Sequence value and has no Sequence control; this remains an owner decision rather than an assumed defect.
+
+The immediate roadmap is unchanged in safety order: complete canonical schema authority and P0 field dictionary; record business decisions; implement and locally run the offline static suite; verify isolated TEST Apps Script and spreadsheet; then seek explicit approval for any TEST migration or source changes. No app source, spreadsheet, Script Properties, triggers, deployment, or production configuration has been changed. Static tests have not yet been implemented or run.
