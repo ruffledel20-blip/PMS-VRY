@@ -569,3 +569,14 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, validate leap days, impossible dates, malformed strings, timestamps, blank/omitted values, and downstream report/synchronization behavior.
 - **Status:** Confirmed static absence of visible strict date validation; runtime and historical data not inspected.
 
+
+
+## PMS-SEC-002 — Client presentation bearer tokens are returned by a view-level options endpoint
+
+- **Severity:** Low–Medium (least-privilege / share-link confidentiality).
+- **Area:** Client presentation access control.
+- **Evidence:** `apiGetPresentationScopeOptions()` requires a privileged management role and `Projects:view`, then returns `shareToken` and `shareUrl` for every non-archived deck in the project. Deck generation itself requires `Projects:edit`.
+- **Potential impact:** A privileged user who can view the project but lacks presentation-publish/edit authority can retrieve bearer tokens and redistribute public deck links. Whether this is an authorization defect depends on intended project-manager policy.
+- **Recommendation:** Confirm intended share-link management policy. Prefer returning deck metadata to view-only users and returning tokens/URLs only to users with explicit presentation-management or project-edit permission. Consider audited revoke/rotate behavior if required.
+- **Verification:** In TEST, compare view-only and edit/publish users; verify returned fields, archived deck handling, token uniqueness, and revocation behavior.
+- **Status:** Confirmed static response-field exposure; policy decision and runtime verification pending.
