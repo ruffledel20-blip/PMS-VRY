@@ -788,3 +788,16 @@ Document 62 records the current Activity-only Daily Progress Log model and the l
 Document 64 expands PMS-SEC-003 across Security.gs and Code.gs: buildAuthenticatedUserContext_, getUserAssignedProjectIds_, syncUserProjectAssignments_, apiUpdateUser and apiDeactivateUser use User_ID OR email matching; Governance owner resolution uses populated User_ID as authoritative and email fallback only when blank. This inconsistency can attribute or mutate an assignment across principals when fields conflict. No live mismatched record was observed.
 
 Document 64 also reinforces PMS-AUDIT-002: assignment changes lack durable per-row before/after evidence keyed by Assignment_ID and stable actor User_ID. Assignment lifecycle itself preserves history and blocks hard deletion when assignment history exists.
+
+
+## PMS-DATA-020 — Archive endpoints do not enforce Boolean archiveFlag
+
+**Title:** Project, WBS and execution archive APIs rely on JavaScript truthiness rather than a strict Boolean contract.
+
+**Evidence:** Code.gs apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord branch on archiveFlag without checking typeof archiveFlag === 'boolean'. A nonempty string such as "false" is truthy and selects archive behavior rather than restore. Reviewed UI callers pass Boolean values, but server RPC input is not strictly typed.
+
+**Impact:** A malformed/legacy caller can archive a record when it intended to restore, affecting visibility and subsequent workflow. No runtime call or record mutation was performed.
+
+**Classification:** Confirmed source-level input validation gap.
+
+**Required action:** Require Boolean true/false and reject strings, numbers, null and undefined at all three server boundaries. Add offline tests. No code change until TEST and explicit approval.
