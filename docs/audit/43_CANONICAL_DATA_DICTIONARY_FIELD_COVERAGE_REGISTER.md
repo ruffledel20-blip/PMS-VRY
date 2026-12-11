@@ -336,3 +336,30 @@ Document 66 confirms the referenced canonical JSON manifest is absent and the ru
 ## Owner decision disposition — Document 67
 
 H-DEC-11 and H-DEC-12 are APPROVED at the business-policy level. The dictionary must now profile child-level progress references and Quality Inspection/NCR execution-node references, including canonical node type/ID, Project and parent ancestry, null/legacy behavior, status, quantity/unit, reporting date, evidence and actor/reviewer fields. The data dictionary must not invent a progress formula; it must reference the Project's configured progress method and approved weight/quantity semantics. Existing Activity-level records and legacy ID aliases remain supported. Exact schema/API and migration remain pending separate design approval. See Document 67.
+
+
+## 10. First-pass field profile reconciliation — Documents 79–84
+
+The first semantic profile has now been drafted for all 47 manifest tables and 771 declared headers. The profile documents are working drafts, not approved contracts or migration instructions.
+
+| Profile group | Tables | Declared fields | Profile reference |
+|---|---:|---:|---|
+| Identity/security | 7 | 64 | [79 — Identity and Security Field Dictionary Pass 1](79_IDENTITY_AND_SECURITY_FIELD_DICTIONARY_RECONCILIATION_PASS_1.md) |
+| Technical ledgers | 2 | 30 | [54 — P0 Identity, Authorization, Audit, and Technical Ledger Field Contract](54_P0_IDENTITY_SECURITY_AND_TECHNICAL_LEDGER_FIELD_CONTRACT.md); exact ledger details in Documents 56–57 |
+| Project and execution hierarchy | 5 | 157 | [80 — Project and Execution Hierarchy Field Dictionary Pass 1](80_PROJECT_AND_EXECUTION_HIERARCHY_FIELD_DICTIONARY_PASS_1.md) |
+| Schedule and governance | 8 | 107 | [81 — Schedule, Baseline and Governance Field Dictionary Pass 1](81_SCHEDULE_BASELINE_AND_GOVERNANCE_FIELD_DICTIONARY_PASS_1.md) |
+| Quality and EVM | 9 | 163 | [82 — Quality and EVM Field Dictionary Pass 1](82_QUALITY_AND_EVM_FIELD_DICTIONARY_PASS_1.md) |
+| Progress, workload, reports, meetings and documents | 5 | 102 | [83 — Progress, Workload, Reporting, Meetings and Document Field Dictionary Pass 1](83_PROGRESS_WORKLOAD_REPORTING_MEETINGS_AND_DOCUMENT_FIELD_DICTIONARY_PASS_1.md) |
+| Project Controls, finance, procurement and PMO | 11 | 148 | [84 — Project Controls, Finance, Procurement and PMO Field Dictionary Pass 1](84_PROJECT_CONTROLS_FINANCE_PROCUREMENT_AND_PMO_FIELD_DICTIONARY_PASS_1.md) |
+| **Total** | **47** | **771** | **Manifest inventory reconciled** |
+
+### Coverage interpretation
+- All declared manifest headers are accounted for in a first-pass semantic profile or referenced technical-ledger profile.
+- The field profiles use candidate types, required invariants and explicit unresolved labels where source/business evidence is incomplete.
+- This does **not** mean all fields are complete: writers/readers, UI callers, report/export/import paths, field sensitivity, retention, null/default rules and tests still require reconciliation.
+- No field is marked Approved or Ready for TEST contract by Documents 79–84.
+- The runtime manifest remains non-authoritative for fresh initialization; storage alignment remains PENDING.
+- Document 72 supersedes the older unresolved P0-D-03 wording in Document 54. H-DEC-11/H-DEC-12 are approved per Document 67; historical snapshots are not rewritten.
+
+### Next WP-01 activity
+Build the table-by-table writer/reader/caller matrix across Database.gs, Code.gs, Governance.gs, EVM.gs, Security.gs, ChangeSet.gs, both HTML templates, triggers, reports, exports, imports and setup/maintenance functions. Resolve or explicitly defer every field's source of truth, API/UI representation, validation, sensitivity, relationship, compatibility adapter and acceptance test. Only after this matrix and unresolved decisions are complete should the canonical JSON source be drafted for review.
