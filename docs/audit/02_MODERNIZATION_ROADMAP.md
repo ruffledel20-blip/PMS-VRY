@@ -561,3 +561,8 @@ Next caller-matrix work: Project and five-level execution hierarchy, including b
 ## WP-01 Project and execution hierarchy caller matrix — Document 87
 
 First-pass writer/reader/UI caller matrix completed for Project, Module, Activity, Task and Sub-Task across Code.gs, Database.gs, ExecutionHierarchyProgress.gs, Governance.gs, EVM.gs, ChangeSet.gs, Security.gs, index.html and Presentation.html. It maps save/archive/restore/delete, progress, Quality, EVM, schedule/CPM, baseline, Project Controls, reports and CSV exports. Existing H-DEC-11/H-DEC-12 gaps and PMS-REL-006, PMS-REL-004/005, PMS-SCH-001, PMS-NAME-001/002, PMS-DB-002/003, PMS-DATA-017/020/021 and PMS-SEC-008 are reaffirmed; no duplicate finding added. Exact per-field caller census, bulk/import/migration/restore and report dependencies remain incomplete. No source/data changed.
+
+
+## WP-01 Schedule/Governance/Change Set caller matrix — Document 88
+
+First-pass caller matrix completed for Schedule_Dependencies, Project_Baselines, Project_Calendars, Project_Calendar_Assignments, Change_Requests, Change_Approvals, Unified_Actions, general Approvals and Change_Set_Journal. It maps calendar normalization/versioning/assignment, dependency/Gantt/baseline paths, Change Request approval stages, Change Set prepare/apply/commit/rollback/reconciliation, and UI/API entry points. PMS-GOV-001, PMS-REL-003, PMS-SEC-008, PMS-SCH-001 and PMS-LEDGER-001 remain open; no new finding added. Per-field report/export/import/backup/restore and trigger caller census remains incomplete. No source/data changed.
