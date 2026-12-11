@@ -638,3 +638,10 @@ This does not mean centralized Project authorization is complete: endpoints stil
 Document 99 matches all 107 private API allowlist names to function definitions and traces major authorization helpers across Code.gs, Governance.gs, EVM.gs, ChangeSet.gs, Database.gs and Security.gs. It records the key target rules: Project creation is trusted Administrator-only because no Project assignment exists yet; portfolio/summary access is derived from each Project's assignment and module grants; composite endpoint sections are authorized independently; browser session/bootstrap context is minimized; global administration and database transfer remain Administrator-only. It also maps helper-delegated EVM, WBS, calendar, Change Set and database-transfer authorization.
 
 The census is still first-pass: exact endpoint table readers/writers and Project filters, dynamic permission registry paths, and trigger/menu/editor/public route callers remain open. Document 95 now includes these additional target rules. No application source or data changed.
+
+
+## Legacy role/module/page vocabulary — Document 100
+
+Document 100 inventories the exact 27 runtime module keys, seven generic action keys, seven legacy role values and 25 page-access keys. It confirms that page keys and module keys are not one-to-one, so the new Administrator permission UI requires a canonical page-to-module/action map. It also specifies the migration treatment for role-derived permission/page maps and warns not to run the legacy Role_Permissions seed/bootstrap functions as part of the new permission migration.
+
+The next technical task is to complete the endpoint-specific module/action applicability and page mapping from source callers, then reconcile the canonical dictionary. No source/data changed.
