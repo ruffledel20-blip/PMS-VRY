@@ -1247,3 +1247,8 @@ Document [43 — Canonical Data Dictionary Field-Coverage Register and Completio
 ## 19. API gateway and mutation retry policy
 
 Document [44 — API Gateway Contract Parity and Mutation Retry Policy Census](44_API_GATEWAY_CONTRACT_PARITY_AND_MUTATION_RETRY_POLICY_CENSUS.md) records the current static counts and explicit exception policy. Request and response schemas are not a substitute for field-specific semantic validation. Durable idempotency is opt-in and must not be confused with universal exactly-once execution. Keep bespoke domain replay, artifact creation, email, user administration, and destructive import behavior separate.
+
+
+## 20. Project Register and creation timestamp contract — Document 60
+
+Document 60 maps Project Register UI fields to apiCreateProject/apiUpdateProject and records a new source-level finding PMS-DATA-019. apiCreateProject uses date-only nowDate for Projects.Created_At and Project_Assignments.Assigned_At/Assignment_Date, while Updated_At/Last_Updated are timestamps. Other assignment writers and legacy migration use getNowTimestamp_() for Assigned_At and Assignment_Date. Database.gs explicitly formats Assignment_Date as a timestamp. This is inconsistent precision for timestamp-semantic fields; no live rows were inspected. Do not invent historical time values during any future repair.
