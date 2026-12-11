@@ -428,3 +428,19 @@ This refines PMS-DOC-001 and PMS-DB-001. The required architecture is one canoni
 5. Verify TEST Script ID/spreadsheet ID and environment guards before any runtime action.
 
 No user action is required. Keep main and production untouched.
+
+
+## Latest holistic reconciliation — Document 67: H-DEC-11/H-DEC-12 approved
+
+The user approved both outstanding hierarchy policy decisions. H-DEC-11: Team Members report at the lowest applicable execution level (Sub-Task, otherwise Task, otherwise Activity); parent progress is derived through controlled roll-up using the Project's approved progress method/weights/quantities, without double-counting. Historical Activity-level Progress Logs remain supported. Submission, approval and calculated progress remain separate.
+
+H-DEC-12: Quality Inspection and NCR may directly reference exactly one Activity, Task or Sub-Task. Server must resolve full ancestry, enforce same-Project ownership, reject archived/missing/duplicate/foreign references, and require linked NCR/Inspection ancestry parity. Quality Action remains linked to NCR and retains its workflow. Historical Activity-level quality records remain supported.
+
+**Approval boundary:** Business policies approved; exact field/API schemas, aggregation formula, compatibility migration and application source edits are not approved. Canonical dictionary, impact inventory, tests and TEST safeguards come first. See Document 67.
+
+### Updated phase status
+- H-DEC-11: APPROVED policy; child-level Progress Log/API design pending.
+- H-DEC-12: APPROVED policy; child-level Inspection/NCR schema/API design pending.
+- PMS-REL-004: ancestry parity is now an approved required contract; remediation remains pending.
+- PMS-REL-005: Quality Acceptance WBS/node parity remains separate.
+- No application source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
