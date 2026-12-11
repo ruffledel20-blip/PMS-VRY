@@ -230,3 +230,10 @@ Repository review remains documentation-only. The canonical runtime manifest is 
 Document 56 now maps the exact API Request Ledger and Change Set Journal fields, state machines, and recovery boundaries from Security.gs and ChangeSet.gs. API ledger states are IN_PROGRESS, COMPLETED, RESET_INVALIDATED, INDETERMINATE (90-day retention, 40,000-character response cap, cleanup batch 20). Change Set states are Prepared, Committed, Rolled_Back, Rollback_Failed, with separate Administrator dispositions CONFIRM_COMMITTED and CONFIRM_ROLLED_BACK. Their semantics must not be merged.
 
 A static schema-validation inconsistency candidate, PMS-LEDGER-001, is recorded: Change Set journal validation checks required-header presence, whereas API ledger validation enforces exact ordered headers. Further tracing is required before classifying it as a defect or changing code. The review remains documentation-only; no app source, live spreadsheet, Script Properties, triggers, deployment, or production settings changed. Static tests remain unimplemented and unrun; TEST environment remains unverified.
+
+
+## PMS-LEDGER-001 clarification — Document 57
+
+The earlier wording that implied exact-order Change Set Journal validation should be implemented is superseded by Document 57. The current presence-based check is consistent with the additive migration strategy that appends missing headers while preserving legacy order. The confirmed source-level gap is the lack of duplicate physical-header rejection in the additive helper and generic record mapper. Later duplicate headers overwrite object properties, while ID lookup uses the first occurrence. This remains a latent integrity risk; no live duplicate or corruption was observed. Exact-order enforcement is not recommended without a versioned migration and compatibility review.
+
+Document 57 further records that API Request Ledger is excluded from ordinary import and separately invalidated, whereas Change Set Journal currently participates in the ordinary configured-table import. Review import policy before changing this behavior.
