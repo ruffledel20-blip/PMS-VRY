@@ -610,3 +610,10 @@ The owner approved the revised authorization architecture in Document 95:
 The earlier role-intersection recommendation in Document 94 is superseded. Static source review shows the current runtime remains role-driven; no application code or data has changed. Document 95 records the target table design, caller-remediation requirements, audit model, acceptance tests and gates.
 
 **Next:** Complete the exhaustive permission endpoint/page/caller census, resolve PMS-SEC-003 and PMS-SEC-007, finish module/action and page mappings, specify the new table in the canonical dictionary, and verify TEST isolation/backup/restore. Source changes require separate implementation approval. No TEST writes or production changes are authorized.
+
+
+## Authorization caller census — Document 96
+
+Document 96 completes a first static pass across Security.gs, Code.gs, Governance.gs, EVM.gs, ChangeSet.gs, index.html, Presentation.html and ClientDeck.html. It confirms the current runtime remains role-derived and identifies direct permission-map readers, page-map readers, custom role gates, Project-less/portfolio/composite endpoints and public share-token boundaries. The new owner-approved target in Document 95 requires a Project-specific permission context and centralized backend enforcement; both HTML templates must be considered.
+
+This is not an exhaustive endpoint call graph. Dynamic module/action dispatch, API allowlist/schema exposure, all trigger/menu/editor functions, report/export/import/backup/restore paths, page-to-module mappings and exact per-endpoint table filters remain to be mapped. Continue the endpoint-level census before any source change. PMS-SEC-003, PMS-SEC-007, PMS-DATA-021 and PMS-AUDIT-002 remain prerequisites. No source or data changed.
