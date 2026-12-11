@@ -6,7 +6,8 @@
 **Current regression/migration acceptance matrix:** Document 111  
 **Latest enforcement finding:** Document 112  
 **Core field dictionary:** Document 114  
-**Cross-module reference dictionary:** Document 115  
+**Cross-module reference dictionary:** Document 115
+**Shared hierarchy resolver contract:** Document 117  
 **Status:** Core and reference field dictionaries drafted; WP-01 remains OPEN; no execution readiness  
 **Safety:** Documentation-only checkpoint. No live spreadsheet, application runtime, Script Property, trigger, deployment, TEST or production setting was accessed or changed.
 
@@ -16,6 +17,7 @@ Completed:
 - Expanded the core hierarchy dictionary from grouped descriptions to a field-by-field draft covering 157 headers across Projects, Modules, Activities, Tasks and Sub Tasks (Document 114).
 - Mapped hierarchy reference fields and target typed-node contracts across Schedule Dependencies, Progress, Quality Inspections/NCR/Acceptance, EVM Evidence, Unified Actions, Project Baselines, Module-level registries, Audit_Logs, Change Set JSON, Client Presentation snapshots and API idempotency responses (Document 115).
 - Reconciled the Sub Task parent invariant across the transactional progress recalculator, Quality Acceptance, EVM, CPM, pure progress calculator, API writer and both templates; added WBS-R-026.
+- Defined a shared strict execution-hierarchy resolver contract and consumer adoption map (Document 117); implementation remains outstanding.
 - Aligned archive/restore action mapping with the owner-approved seven-field permission matrix: reversible archive/restore uses Can_Delete for the relevant Project module; permanent hard delete remains trusted global Administrator-only.
 - Expanded the regression matrix with WBS-R-026 parent-consistency tests, Can_Delete lifecycle permission tests, and audit/Change Set/Client Deck/API ledger JSON-reference tests.
 
@@ -29,6 +31,7 @@ All new documents and updates were saved to the audit branch and fetched back fo
 | Core hierarchy physical-to-canonical mapping | Drafted |
 | Core hierarchy field-by-field dictionary | Drafted (157 fields) |
 | Cross-module hierarchy reference dictionary | Drafted for principal dependent tables/fields |
+| Shared strict hierarchy resolver contract | Drafted; not implemented or tested |
 | API allowlist and request/response gaps | Mapped |
 | Both HTML template payload parity | Mapped for shared hierarchy workflows |
 | Archive/restore/delete and Can_Delete mapping | Target recommendation documented |
