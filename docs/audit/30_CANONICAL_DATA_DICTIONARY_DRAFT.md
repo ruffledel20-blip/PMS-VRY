@@ -1227,3 +1227,14 @@ See [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentatio
 - Escalations.Source_Type, Severity, and Status form an independent workflow vocabulary/state machine (PMS-ESC-001); do not reuse another module's Status enum.
 - Client_Presentations.Share_Token is a bearer secret. Deck_JSON and Selected_WBS_JSON are versioned JSON contracts. Public deck responses must continue excluding raw metrics and speaker notes. PMS-SEC-002 requires an explicit share-token access policy.
 - Gemini generation must remain behind both explicit Script Property gates and disabled by default under the zero-cost requirement.
+
+
+## 17. Weekly Reports, Meetings, Project Approvals, and Document Control
+
+See [42 — Weekly Reports, Meetings, Project Approvals, and Document Control Review](42_WEEKLY_REPORTS_MEETINGS_APPROVALS_DOCUMENT_CONTROL_REVIEW.md).
+
+- Weekly_Reports.Reporting_Week is currently free text; define an approved week-year key. Reporting_Period is currently free text; define strict date-only start/end semantics and whether both values must agree. Define duplicate/overlap and Project-versus-Module uniqueness rules (PMS-WKR-001).
+- Weekly_Reports.Submitted_By and Submission_Date are overwritten on every edit. Decide whether these fields represent original submission or last update; keep audit metadata distinct.
+- Meetings.Meeting_Date is a strict date-only value. Meeting attendees are currently text entries in JSON (names/emails), not necessarily project-user identities. Agenda_JSON and Decisions_JSON are JSON objects. No time-of-day/timezone field is stored.
+- General `Approvals.Approval_ID` and `Change_Approvals.Change_Approval_ID` are distinct record identities and purposes. Do not merge them; use explicit canonical relationship keys.
+- Document_Register.Drive_File_ID is an external Google Drive file identifier, not a Document_Record_ID and not proof of file access. Document revision rejection behavior remains governed by PMS-DOC-002.
