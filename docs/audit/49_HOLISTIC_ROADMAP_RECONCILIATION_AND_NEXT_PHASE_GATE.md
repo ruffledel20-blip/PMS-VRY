@@ -288,3 +288,31 @@ Document 61 traces Project Register, Portfolio, Overview, WBS/schedule, client d
 5. Resolve canonical schema authority, then implement free offline static tests.
 
 No user action is required. Keep main and production untouched.
+
+
+## 16. Latest holistic reconciliation — Document 62
+
+Document 62 traces Gantt quick-update and Daily Progress Log. Gantt quick-update updates Activity only. Progress Logs accept Module/Activity scope only; Team Members may submit/edit their own logs but cannot apply directly. Applying an approved log requires a leaf Activity; active Tasks or direct Sub-Tasks block synchronization. Task/Sub-Task save APIs require privileged WBS roles. Therefore the intended Team Member reporting workflow for child execution records is not represented by the current Progress Log contract.
+
+**Owner decision H-DEC-11:** Should Team Members report directly against Task/Sub-Task execution nodes, or should only privileged managers update child progress? If child reporting is required, define node type/ID, ancestry, assignment identity, evidence and approval behavior before designing an endpoint or schema change.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57; field/state and migration contracts mapped.
+- Project lifecycle: Documents 60–61; create/update timestamps, readers, archive and exports traced.
+- Execution hierarchy: Documents 55, 58–59; field contracts, save APIs, UI callers and progress engine traced.
+- Gantt/Progress Log: Document 62; Activity-only and leaf-only behavior traced; H-DEC-11 open.
+- PMS-LEDGER-001: duplicate physical header validation gap; source-level only.
+- PMS-DATA-019: Project creation timestamp precision inconsistency; source-level only.
+- Canonical schema authority: unresolved; manifest remains non-authoritative and references absent JSON source.
+- Static tests: specification only; no runner implemented or executed.
+- TEST environment: separate Apps Script project and spreadsheet remain unverified.
+- Safety: documentation-only; no source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+### Next sequence
+1. Trace Quality and EVM execution-node references and accepted quantity application.
+2. Complete Project_Assignments lifecycle and actor attribution review.
+3. Trace remaining cross-module readers and import/backup/restore/archive/delete paths.
+4. Resolve canonical schema authority and outstanding owner decisions.
+5. Implement free offline static tests after contracts stabilize; verify TEST identity before runtime mutation.
+
+No user action is required. Keep main and production untouched.
