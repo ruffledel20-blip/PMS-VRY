@@ -58,3 +58,8 @@ Hard delete versus archive should remain a separate policy decision. Do not expa
 ## 5. Status
 
 Static review found substantial existing protections and inconsistent lifecycle naming. No archive, restore, delete, or data operation was executed. Further caller tracing and TEST verification are required before implementation.
+
+
+## Archive Boolean validation refinement — Document 65
+
+Document 65 confirms archiveFlag is used via JavaScript truthiness in apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord. The UI sends Boolean values, but the server boundary does not reject nonempty strings such as "false". PMS-DATA-020 is added. Recommended fix is strict Boolean validation, not coercion; no code has been changed.
