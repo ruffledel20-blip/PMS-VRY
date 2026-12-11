@@ -566,3 +566,8 @@ First-pass writer/reader/UI caller matrix completed for Project, Module, Activit
 ## WP-01 Schedule/Governance/Change Set caller matrix — Document 88
 
 First-pass caller matrix completed for Schedule_Dependencies, Project_Baselines, Project_Calendars, Project_Calendar_Assignments, Change_Requests, Change_Approvals, Unified_Actions, general Approvals and Change_Set_Journal. It maps calendar normalization/versioning/assignment, dependency/Gantt/baseline paths, Change Request approval stages, Change Set prepare/apply/commit/rollback/reconciliation, and UI/API entry points. PMS-GOV-001, PMS-REL-003, PMS-SEC-008, PMS-SCH-001 and PMS-LEDGER-001 remain open; no new finding added. Per-field report/export/import/backup/restore and trigger caller census remains incomplete. No source/data changed.
+
+
+## WP-01 Quality / Progress / EVM caller matrix — Document 89
+
+First-pass caller matrix completed for Progress_Updates, Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance and all five EVM tables. It maps save/review/verify/approve/calculate/read functions, index.html and Presentation.html callers, API allowlist/request/response schemas and source-ledger/report consumers. H-DEC-11/H-DEC-12 gaps, PMS-REL-004/005/006, PMS-QUAL-001, PMS-DATA-012/013, PMS-EVM-001/002 and PMS-API-002 remain open; no new finding added. Document evidence, report/export and import/backup/restore caller maps remain incomplete. No source/data changed.
