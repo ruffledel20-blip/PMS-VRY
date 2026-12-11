@@ -349,3 +349,8 @@ Project_Assignments lifecycle, identity resolution, legacy backfill and audit at
 Hierarchy archive/delete and database transfer controls are documented in 65_HIERARCHY_ARCHIVE_DELETE_AND_DATABASE_TRANSFER_SAFETY_TRACE.md. It maps reference-aware archive, ancestry-checked restore, cross-module delete preflight, backup/reset/import and technical ledger handling. PMS-DATA-020 records strict Boolean validation gaps in three archive endpoints. PMS-DATA-001/002 still require TEST-only guards before reset/import. No runtime actions or code changes.
 
 **Next:** Resolve canonical manifest authority, finish cross-module readers, implement offline tests, then verify the TEST environment before runtime testing.
+
+
+## Latest roadmap checkpoint — Document 66
+
+Canonical schema authority and diagnostic safety are documented in 66_CANONICAL_SCHEMA_AUTHORITY_AND_DIAGNOSTIC_SAFETY_GATE.md. The runtime manifest references an absent JSON artifact, remains non-authoritative, and storage alignment is pending. Fresh initialization is correctly blocked, but read-only schema audit is also blocked by the same validator. Resolve one canonical source of truth and separate diagnostic structure checks from fresh-init authorization before implementing static tests.
