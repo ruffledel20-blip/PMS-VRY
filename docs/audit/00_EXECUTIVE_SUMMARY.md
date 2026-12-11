@@ -187,3 +187,8 @@ Document 43 reconciles all 47 manifest tables and 771 declared headers into a fi
 - [44 — API Gateway Contract Parity and Mutation Retry Policy Census](44_API_GATEWAY_CONTRACT_PARITY_AND_MUTATION_RETRY_POLICY_CENSUS.md)
 
 Document 44 records 109 request-schema entries, 100 response-schema entries, and 60 durable idempotency-eligible mutation endpoints in the inspected gateway. It reconciles response-schema exceptions, the nine bespoke mutation classifications, and free static parity tests. No endpoint was invoked and no application code or data was changed.
+
+
+- [45 — P0 Identity, Authorization, Project Assignment, and Audit Contract Review](45_P0_IDENTITY_AUTHORIZATION_ASSIGNMENT_AUDIT_REVIEW.md)
+
+The P0 identity review confirmed substantial existing controls for Google/password authentication, session expiry and revocation, trusted Administrator identity, role permission ceilings, project scoping, locked user administration, and rollback. It also recorded **PMS-SEC-003**: assignment authorization/synchronization matches either User_ID or email, so a conflicting populated User_ID/email pair could cause cross-account project-scope inheritance if such a row exists. **PMS-AUDIT-002** records that user-level audit events describe assignment changes without persisting exact assignment before/after images or a per-transition actor. These are static findings; no live assignment rows or audit records were inspected. No application source, spreadsheet, Script Property, trigger, or deployment was changed.
