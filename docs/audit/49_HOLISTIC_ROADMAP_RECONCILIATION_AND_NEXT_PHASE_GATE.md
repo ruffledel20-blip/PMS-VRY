@@ -235,3 +235,30 @@ Document 59 completes a first UI caller and progress-engine trace. Both HTML tem
 4. Complete owner decision register and then implement the free offline static suite.
 
 No user action is required. Keep main and production untouched.
+
+
+## 14. Latest holistic reconciliation — Document 60
+
+Document 60 completes the first Project Register UI/server save trace. Both HTML templates create/update through apiCreateProject/apiUpdateProject; Project_Status is server-allowlisted, while Progress_Method, Currency, Project_Health and Priority require additional semantic contracts. Project_Manager is descriptive text and is not the authorization identity; apiCreateProject separately creates a creator Project_Assignment with User_ID/email.
+
+New finding PMS-DATA-019: apiCreateProject writes date-only nowDate into Project.Created_At and Project_Assignments.Assigned_At/Assignment_Date, while other assignment writers/migration use getNowTimestamp_(); Database.gs explicitly treats Assignment_Date as a timestamp. This is a source-level type inconsistency; no live rows were inspected. Do not invent historical times.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57; field/state and migration contracts mapped.
+- Execution hierarchy: Documents 55, 58, 59; field contract, save APIs, UI callers and progress engine mapped at static level.
+- Project Register: Document 60; UI/server create/update and creator assignment traced.
+- PMS-LEDGER-001: duplicate physical header validation gap; source-level, no live corruption observed.
+- PMS-DATA-019: Project creation timestamp precision inconsistency; source-level, no live rows inspected.
+- Canonical schema authority: unresolved; manifest remains non-authoritative and references absent JSON source.
+- Static tests: specification only; no runner implemented or run.
+- TEST environment: separate Apps Script project and spreadsheet remain unverified.
+- Scope: documentation-only; no application source, spreadsheet, Script Properties, triggers, deployments or production settings changed.
+
+### Next sequence
+1. Trace Project-level readers, archive/restore, exports and reports; trace all Project_Assignments writers/readers and audit identity fields.
+2. Trace Gantt quick-update, Progress Log, Quality and EVM hierarchy readers.
+3. Trace import/backup/restore coverage and canonical schema authority.
+4. Complete field contracts and owner decisions, then implement dependency-free offline tests.
+5. Verify separate TEST environment and obtain explicit approval before runtime mutation.
+
+No user action is required. Keep main and production untouched.
