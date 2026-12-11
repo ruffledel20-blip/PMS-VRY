@@ -152,3 +152,10 @@ Later offline tests (Node built-ins only) should verify:
 6. Verify separate TEST Script ID and spreadsheet ID before runtime testing. Obtain explicit approval before any TEST mutation or application source change.
 
 **No user action is required now.** This remains a read-only review artifact. Keep `main`, production, spreadsheet records, Script Properties, triggers, and deployments untouched. Zero-cost remains mandatory.
+
+
+## 11. Team Member child-progress reporting — H-DEC-11
+
+Current implementation: Daily Progress Log UI/API links only Module and Activity. Team Members can submit/edit their own logs but cannot apply them to schedule. Approved synchronization requires a leaf Activity and is rejected when active Tasks or direct Sub-Tasks exist. Task/Sub-Task save APIs require privileged WBS roles. The system therefore has no direct Team Member submission path for child execution progress in the reviewed UI/server contract.
+
+**Owner decision:** Should Team Members report against Task/Sub-Task records, or should only privileged managers update child progress? If child reporting is required, define execution node type/ID, parent ancestry, assignment identity, evidence, approval and rollup behavior. Do not change permissions or schema until approved. See Document 62.
