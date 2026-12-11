@@ -212,3 +212,26 @@ Document 58 completes a first source trace of Project execution save APIs and pa
 5. Implement the dependency-free offline static test suite after source contracts stabilize; verify TEST identity before runtime actions.
 
 No user action is required now. Keep main and production untouched.
+
+
+## 13. Latest holistic reconciliation — Document 59
+
+Document 59 completes a first UI caller and progress-engine trace. Both HTML templates use the same load and save APIs and their compared helper functions are identical except for one additional Presentation.html call to onActivityMainWbsChange during Activity edit mode. Task/Sub-Task UI performs a two-call save (record, then dependency), sends Sequence blank, and currently sends Assigned_To_Email but not Assigned_To_User_ID. Partial-success warning is present and must be preserved. The progress engine preserves Reported_* inputs, derives parent progress, supports five methods, and retains the Activity-only fallback when no active Task/Sub-Task rows exist.
+
+### Updated phase status
+- Technical ledgers: Documents 54, 56, 57; field/state and migration contracts mapped.
+- Hierarchy save APIs/ancestry: Document 58; Module through Sub-Task save/parent trace.
+- UI/progress: Document 59; main caller parity and progress-engine trace completed at static level. Full report/export/Gantt quick-update/Progress Log/Quality/EVM reader census remains open.
+- Open decisions: Sequence, child assignment identity UI, planned-progress input, accepted-quantity leaf presentation, Activity edit-mode template difference, plus existing field semantics decisions.
+- Canonical schema authority: unresolved; manifest remains non-authoritative and references absent JSON source.
+- Static tests: specification only; no runner implemented or executed.
+- TEST Apps Script project and spreadsheet: not verified.
+- Safety: documentation-only; no app source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+### Next sequence
+1. Trace Project save API and Project UI fields.
+2. Trace hierarchy readers in Gantt quick-update, Progress Log, reports/exports, Quality and EVM.
+3. Trace import/backup/restore/archive/delete coverage and canonical manifest authority.
+4. Complete owner decision register and then implement the free offline static suite.
+
+No user action is required. Keep main and production untouched.
