@@ -224,3 +224,18 @@ The canonical dictionary must keep identity and foreign-key meanings table-aware
 - The pure progress calculator's checks apply to the rows supplied for one Project; the whole-database schema audit must independently inspect all hierarchy rows and report every violation.
 
 These refinements are requirements for the dictionary and diagnostic acceptance tests, not permission to rename current headers or migrate stored IDs.
+
+
+## 9. P0 identity/security and technical ledger field profile — Document 54
+
+Document 54 advances the first P0 group beyond table-level inventory. It profiles principal identity, credentials, sessions, role permissions, project assignments, audit evidence, system settings, API idempotency, and Change Set transaction journal semantics. It records observed behavior separately from required invariants and unresolved owner policy.
+
+Key contracts carried forward:
+- User_ID is authoritative when populated; email fallback is permitted only for a genuinely blank legacy User_ID and a uniquely resolved active user. Conflicts fail closed.
+- Password salts/hashes, session token hashes, and bearer tokens are sensitive and must not leak into client payloads, logs, or generic audit values.
+- Role/module permission rows require composite uniqueness and remain bounded by the server authorization ceiling.
+- Assignment lifecycle status and Is_Active remain distinct; original assignment attribution is not overwritten by later changes.
+- API_Request_Ledger retains lock, scoped idempotency, payload fingerprint, persisted reservation/completion checks, and IN_PROGRESS/indeterminate replay blocking.
+- Change_Set_Journal retains approval provenance, before-image checks, persisted after-image verification, and independent Administrator reconciliation.
+
+Document 54 is still a partial profile. Exact Change_Set_Journal field mapping, complete settings inventory, exact ledger state-transition census, all readers/writers, and TEST acceptance evidence remain open. No fields are Approved or Ready for TEST contract by that document.
