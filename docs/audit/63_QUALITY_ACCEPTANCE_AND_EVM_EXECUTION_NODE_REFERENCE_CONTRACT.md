@@ -140,3 +140,8 @@ EVM actual cost records are baseline/financial source records rather than execut
 5. Implement free offline static tests after contract stabilization; no runtime mutation before TEST verification and explicit approval.
 
 No user action is required. No source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+
+## Owner decision status update — H-DEC-12 (Document 67)
+
+H-DEC-12 is APPROVED. Quality Inspection and NCR may target exactly one Activity, Task or Sub-Task, with full ancestry and same-Project validation. Linked NCR/Inspection ancestry must agree. Existing Activity-level records remain supported; Quality Action remains NCR-linked with its existing workflow. This converts PMS-REL-004 ancestry parity into an approved remediation requirement. Exact schema/API and migration design remain pending; no source changes authorized. See Document 67.
