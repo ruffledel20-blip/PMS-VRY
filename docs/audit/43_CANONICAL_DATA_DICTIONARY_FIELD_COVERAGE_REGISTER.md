@@ -290,3 +290,8 @@ The trace strengthens existing naming, numeric, status and date findings but ope
 Document 59 compares both HTML templates and maps UI calls to the Project WBS/schedule endpoint, Module/Activity save APIs, Task/Sub-Task save APIs, archive API, and execution dependency API. Most compared helper bodies are identical; Presentation.html has one additional onActivityMainWbsChange call during Activity edit mode. The shared child form saves the record first and the dependency separately, and warns on partial success. It sends Sequence as blank and sends Assigned_To_Email but not Assigned_To_User_ID. The pure progress calculator and persistence engine are traced, including five methods, Reported_* preservation, leaf/parent calculations, and the legacy Activity-only fallback.
 
 Open decisions: Assigned_To_User_ID UI behavior, planned-progress input visibility, accepted-quantity UI display at execution leaves, the one template edit-mode difference, and Sequence semantics. These are not classified as defects without owner policy and browser/TEST evidence.
+
+
+## 15. Project Register and timestamp contract — Document 60
+
+Document 60 maps Project Register UI fields and create/update APIs, confirms Project_Status server allowlist and creator Project_Assignment behavior, and records PMS-DATA-019. The Project creation path writes date-only values into Project.Created_At, Project_Assignments.Assigned_At and Assignment_Date, unlike other assignment writers/migration that use timestamps. Database.gs explicitly treats Assignment_Date as timestamp. The dictionary must classify these fields as timestamp-semantic while preserving the unresolved question of whether Assigned_At and Assignment_Date are distinct concepts.
