@@ -631,3 +631,10 @@ The latest branch comparison is recorded in Document 97. All review-branch chang
 Document 98 verifies the central `PMS_API_ALLOWLIST_`, request/response schema maps, dispatch authentication checks and frontend RPC proxies. The private allowlist contains 107 endpoint names; all 107 have request schema entries (with password login and logout as two additional explicit dispatcher request-schema exceptions). The response schema map contains 100 entries, including the separate public client-deck token endpoint; eight private allowlisted endpoints remain without response schemas, confirming PMS-API-002. Both dashboard templates route their scanned API calls through `apiDispatchV2` and the scanned names are covered by the allowlist or explicit dispatcher exceptions.
 
 This does not mean centralized Project authorization is complete: endpoints still contain role-derived permission maps, custom role gates and direct data access. Continue the endpoint-by-endpoint scope/data-flow register. Preserve the distinct PMS-API-003 failure-envelope/idempotency issue. No source changes or runtime tests occurred.
+
+
+## Private API endpoint classification — Document 99
+
+Document 99 matches all 107 private API allowlist names to function definitions and traces major authorization helpers across Code.gs, Governance.gs, EVM.gs, ChangeSet.gs, Database.gs and Security.gs. It records the key target rules: Project creation is trusted Administrator-only because no Project assignment exists yet; portfolio/summary access is derived from each Project's assignment and module grants; composite endpoint sections are authorized independently; browser session/bootstrap context is minimized; global administration and database transfer remain Administrator-only. It also maps helper-delegated EVM, WBS, calendar, Change Set and database-transfer authorization.
+
+The census is still first-pass: exact endpoint table readers/writers and Project filters, dynamic permission registry paths, and trigger/menu/editor/public route callers remain open. Document 95 now includes these additional target rules. No application source or data changed.
