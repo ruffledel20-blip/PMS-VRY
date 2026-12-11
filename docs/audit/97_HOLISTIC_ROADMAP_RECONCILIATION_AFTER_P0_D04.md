@@ -146,3 +146,10 @@ Document 95 now references this vocabulary contract. Final action applicability,
 Document 101 maps the page/tab navigation in both HTML templates. index.html has 21 label/key mappings; Presentation.html has 16, omitting five governance/quality tab mappings. Both consume a global role-derived `APP_STATE.ctx.pageAccess` map for page visibility and Project tabs. The approved target requires a Project-specific permission summary and clearing stale permission/data context on Project switch. Template differences must be understood before any alignment or cleanup.
 
 The overall permission design now has exact legacy vocabulary and a first-pass frontend page map, but endpoint-to-page-to-module/action parity and data-source filtering remain open. No source or runtime changes occurred.
+
+
+## 13. Workspace endpoint/action mapping checkpoint — Document 102
+
+Document 102 maps the main workspace tabs to their current loader and mutation endpoints and identifies UI permission state sources. It confirms that legacy global role/page maps remain in use, while registry, progress, workload and procurement/financial components also consume endpoint-returned permission objects. The target must replace all these with selected-Project grant projections.
+
+Composite responses must be independently section-authorized; in particular Project Overview, Governance/Quality and Procurement/Financial cannot expose data based on one broad page/module permission. Export controls must reflect the exact module's export grant. Full form/button/endpoint parity remains open. No source changes were made.
