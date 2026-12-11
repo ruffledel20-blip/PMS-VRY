@@ -251,3 +251,8 @@ The next step is UI caller tracing across index.html and Presentation.html, then
 Document 59 maps the two HTML templates to their execution hierarchy server APIs and the progress engine. Compared UI helpers are mostly identical; Presentation.html has one extra Activity edit-mode refresh call. The shared Task/Sub-Task form saves the record and dependency separately, warns on partial success, sends blank Sequence, and currently submits Assigned_To_Email without Assigned_To_User_ID. The progress engine preserves Reported_* input values, calculates parent progress using five configured methods, and retains a legacy Activity-only fallback.
 
 These details add owner decisions but no confirmed new defect. Next is Project save/UI mapping and cross-module reader tracing. No application source, spreadsheet, Script Properties, triggers, deployment, or production configuration changed.
+
+
+## Latest continuation checkpoint — Document 60
+
+Document 60 traces Project Register UI fields to apiCreateProject/apiUpdateProject and the creator Project_Assignment write. It records PMS-DATA-019: Project creation uses date-only values for Project.Created_At and creator assignment Assigned_At/Assignment_Date, while other assignment writers use timestamps and Database.gs treats Assignment_Date as timestamp. Project_Manager remains descriptive text, distinct from User_ID-based assignment identity. No live data was inspected and no source was changed.
