@@ -580,3 +580,14 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Recommendation:** Confirm intended share-link management policy. Prefer returning deck metadata to view-only users and returning tokens/URLs only to users with explicit presentation-management or project-edit permission. Consider audited revoke/rotate behavior if required.
 - **Verification:** In TEST, compare view-only and edit/publish users; verify returned fields, archived deck handling, token uniqueness, and revocation behavior.
 - **Status:** Confirmed static response-field exposure; policy decision and runtime verification pending.
+
+
+## PMS-WKR-001 — Weekly Report period and submission attribution are not consistently enforced
+
+- **Severity:** Medium (reporting integrity; static finding).
+- **Area:** Weekly Reports / period data contract / audit attribution.
+- **Evidence:** `apiSaveWeeklyReport()` requires only one of `Reporting_Week` or `Reporting_Period` to be nonblank and stores both as strings. The UI uses free-text inputs. The inspected server path does not visibly validate the period syntax, reconcile week/year with the date range, reject duplicate/overlapping periods, or define one-report-per-project/Module/week uniqueness. Every update also replaces `Submitted_By` with the current editor and resets `Submission_Date`.
+- **Potential impact:** Inconsistent weekly grouping, duplicate reports, unreliable dashboards/exports, and loss of original submission attribution after edits.
+- **Recommendation:** Define the canonical week key and validated date-only period, decide whether uniqueness is scoped by Project alone or Project + Module, and distinguish original submission identity/time from last-updated identity/time. Preserve the existing report narrative fields and legacy Module mapping.
+- **Verification:** TEST valid/invalid week labels, date ranges, ISO week-year boundaries, duplicates/overlaps, project-wide versus Module-scoped reports, edits by a different authorized user, and dashboard/export behavior.
+- **Status:** Confirmed static validation/attribution behavior; business policy, runtime, and historical-data verification pending.
