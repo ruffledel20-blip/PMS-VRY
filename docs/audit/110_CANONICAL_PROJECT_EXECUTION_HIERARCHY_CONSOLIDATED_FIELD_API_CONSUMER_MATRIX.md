@@ -114,7 +114,7 @@ Do not force every registry record to reference a Task or Sub Task. Module-level
 - Calendar versions and definitions are immutable and hash-verified.
 - Baseline snapshots retain calendar ID, version, assignment version and definition hash.
 - WBS reader currently reports calendarApplied=false while Gantt reader separately applies calendar mapping (WBS-R-019).
-- Baseline snapshot includes hierarchy rows; archived-row inclusion policy requires explicit decision and tests.
+- Baseline snapshot currently includes all Project hierarchy rows (including archived rows) but only active dependencies. **Recommended baseline contract:** retain all hierarchy rows with their archive state and include all dependency rows with their active/inactive state in the immutable snapshot; CPM uses active rows only. This preserves a complete point-in-time audit while keeping the active schedule graph clean. Verify snapshot size and reader behavior in TEST before adopting.
 - Duration target contract: integer working days, inclusive date range, assigned Project Calendar; zero reserved for zero-duration markers; lag/lead signed whole working days.
 - No silent default calendar.
 
@@ -162,6 +162,7 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 - Archive and restore are separate capabilities; ordinary Edit is insufficient.
 - Hard delete remains separate and strongly guarded.
 - Unknown, duplicate, conflicting or foreign Project references must block destructive actions.
+- archiveFlag must be a strict Boolean at the API boundary (PMS-DATA-020); string coercion is not a substitute.
 - Preserve historical references and audit lineage.
 
 ## 8. Reports, exports, imports, backup and client-facing consumers
