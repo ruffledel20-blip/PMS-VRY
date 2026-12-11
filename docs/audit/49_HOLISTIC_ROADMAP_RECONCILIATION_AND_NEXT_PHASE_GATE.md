@@ -262,3 +262,29 @@ New finding PMS-DATA-019: apiCreateProject writes date-only nowDate into Project
 5. Verify separate TEST environment and obtain explicit approval before runtime mutation.
 
 No user action is required. Keep main and production untouched.
+
+
+## 15. Latest holistic reconciliation — Document 61
+
+Document 61 traces Project Register, Portfolio, Overview, WBS/schedule, client deck, reports and CSV export readers. It confirms assignment/global-viewer scoping, privileged archived visibility, Project_ID uniqueness checks, and explicit client-deck Project allowlisting. Project archive sets Is_Archived plus Project_Status Archived; restore recovers the prior status from audit, with a legacy Active fallback. Project_Manager is descriptive, not authorization identity.
+
+**Open owner policy:** Project Register exposes Edit for archived rows to privileged users, while apiUpdateProject does not visibly reject archived records. Decide whether archived Project metadata is editable; no defect is claimed until policy is set.
+
+### Updated phase status
+- Project creation and timestamps: Document 60; PMS-DATA-019 recorded for date-only values written to timestamp-semantic fields.
+- Project readers/archive/export: Document 61; initial reader and exposure map completed.
+- Execution hierarchy: Documents 55, 58, 59; save, UI and progress source trace completed; Gantt/Progress Log/Quality/EVM readers still open.
+- Technical ledgers: Documents 54, 56, 57; exact state/migration mapping and PMS-LEDGER-001 duplicate-header gap recorded.
+- Canonical schema authority: unresolved; runtime manifest remains non-authoritative and references absent JSON source.
+- Static tests: specifications only; no runner implemented or executed.
+- TEST environment: separate Apps Script project and spreadsheet not verified.
+- Safety: documentation-only; no source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+### Next sequence
+1. Trace Gantt quick-update and Progress Log writers/readers for Activity, Task and Sub-Task.
+2. Trace Quality/EVM execution-node references and accepted quantity behavior.
+3. Complete Project_Assignments lifecycle and audit attribution trace.
+4. Trace import/backup/restore behavior for Project and hierarchy tables.
+5. Resolve canonical schema authority, then implement free offline static tests.
+
+No user action is required. Keep main and production untouched.
