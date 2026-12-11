@@ -734,3 +734,9 @@ The static test suite is a specification only: no test runner was added, no test
 
 **Required next evidence:** Trace generic record-object mapping, initializer/migration, backup/export/import/restore and any intentional extension-column compatibility. Then decide whether both technical ledgers must enforce exact ordered parity and add offline negative tests. Do not change schema or source before that review and TEST approval.
 undefined
+
+## PMS-LEDGER-001 superseding clarification — Documents 57–58
+
+This section supersedes the earlier candidate wording immediately above that suggested exact-order Change Set Journal validation should be adopted. Document 57 shows that the presence-based check is consistent with an additive migration helper that appends missing fields while preserving legacy column order. Exact-order enforcement is not recommended without a versioned migration and compatibility review.
+
+The refined PMS-LEDGER-001 concerns duplicate physical header names: the additive helper does not reject duplicates; getTableRecords_ maps later duplicates over earlier object properties; ID lookup uses the first physical occurrence. This is a confirmed source-level validation gap but not evidence of live duplicate headers or runtime corruption. Document 57 records reset/import treatment. Document 58 adds no new independent hierarchy defect and strengthens existing naming/data-contract findings.
