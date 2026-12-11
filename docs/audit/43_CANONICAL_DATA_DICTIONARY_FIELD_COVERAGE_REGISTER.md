@@ -1,0 +1,193 @@
+# 43 — Canonical Data Dictionary Field-Coverage Register and Completion Plan
+
+## 1. Purpose and status
+
+This document converts the 47-table runtime manifest inventory into a controlled completion register for the canonical data dictionary. It is a coverage plan, not a claim that every field has already been semantically validated.
+
+- **Canonical hierarchy:** Project → Module → Activity → Task → Sub-Task.
+- **Source:** `DatabaseSchemaManifest.gs` on `audit/repository-review`.
+- **Manifest coverage:** 47 tables, 771 declared headers.
+- **Current storage:** unchanged legacy tabs and IDs.
+- **Approval status:** draft; no schema, validation, or migration approval.
+- **Method limitation:** a manifest header establishes a field's existence and spelling, not its meaning, type, nullability, constraints, units, writer/reader behavior, or security classification. Each field still requires source and business evidence.
+
+## 2. Completion states
+
+Every field in the dictionary must eventually carry:
+1. Table and entity owner.
+2. Exact current storage key and canonical target key (or explicit decision to retain).
+3. Business definition and source-of-truth owner.
+4. Semantic type and API wire type.
+5. Required/optional, nullable, omitted, blank, zero, and default behavior.
+6. Range, precision, scale, unit, currency, timezone, or enum domain where applicable.
+7. Primary/foreign/polymorphic relationship, expected target entity, project ownership, and ancestry.
+8. Writers, readers, UI forms, reports, exports, integrations, and trigger references.
+9. Permission and data-sensitivity classification.
+10. Legacy aliases, compatibility mapping, migration rule, and acceptance tests.
+
+Use these status labels:
+- **Inventoried:** header is present in the manifest.
+- **Partially profiled:** field family or some business rules are documented, but per-field evidence is incomplete.
+- **Decision required:** business semantics cannot be inferred safely.
+- **Ready for TEST contract:** complete enough to implement and test in an isolated TEST copy; not production approval.
+- **Approved:** explicit business/technical approval recorded for the named version.
+
+No field is marked Approved by this document.
+
+## 3. Table coverage register
+
+
+### Identity and security
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Users` | `USERS` | 11 | Partially profiled: identity/RBAC/session safeguards; finish field-level sensitivity, lifecycle, uniqueness, and retention. |
+| `Auth_Credentials` | `AUTH_CREDENTIALS` | 10 | Partially profiled: identity/RBAC/session safeguards; finish field-level sensitivity, lifecycle, uniqueness, and retention. |
+| `Auth_Sessions` | `AUTH_SESSIONS` | 9 | Partially profiled: identity/RBAC/session safeguards; finish field-level sensitivity, lifecycle, uniqueness, and retention. |
+| `Role_Permissions` | `ROLE_PERMISSIONS` | 10 | Partially profiled: identity/RBAC/session safeguards; finish field-level sensitivity, lifecycle, uniqueness, and retention. |
+| `Project_Assignments` | `PROJECT_ASSIGNMENTS` | 12 | Partially profiled: identity/RBAC/session safeguards; finish field-level sensitivity, lifecycle, uniqueness, and retention. |
+| `Audit_Logs` | `AUDIT_LOGS` | 10 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `System_Settings` | `SYSTEM_SETTINGS` | 2 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+
+### Project and execution hierarchy
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Projects` | `PROJECTS` | 27 | Partially profiled: hierarchy IDs, ancestry, progress, dates, numeric coercion, and legacy mappings; finish per-field type/scale/null and caller map. |
+| `Main_WBS` | `MAIN_WBS` | 31 | Partially profiled: hierarchy IDs, ancestry, progress, dates, numeric coercion, and legacy mappings; finish per-field type/scale/null and caller map. |
+| `Activities_Schedule` | `ACTIVITIES` | 35 | Partially profiled: hierarchy IDs, ancestry, progress, dates, numeric coercion, and legacy mappings; finish per-field type/scale/null and caller map. |
+| `Sub_Activities` | `SUB_ACTIVITIES` | 30 | Partially profiled: hierarchy IDs, ancestry, progress, dates, numeric coercion, and legacy mappings; finish per-field type/scale/null and caller map. |
+| `Tasks` | `TASKS` | 34 | Partially profiled: hierarchy IDs, ancestry, progress, dates, numeric coercion, and legacy mappings; finish per-field type/scale/null and caller map. |
+| `Schedule_Dependencies` | `DEPENDENCIES` | 12 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Project_Baselines` | `BASELINES` | 8 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Project_Calendars` | `PROJECT_CALENDARS` | 8 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Project_Calendar_Assignments` | `PROJECT_CALENDAR_ASSIGNMENTS` | 11 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+
+### Governance and document control
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Change_Requests` | `CHANGE_REQUESTS` | 19 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+| `Change_Approvals` | `CHANGE_APPROVALS` | 15 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+| `Unified_Actions` | `UNIFIED_ACTIONS` | 20 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+| `Meetings` | `MEETINGS` | 20 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+| `Document_Register` | `DOCUMENT_REGISTER` | 26 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+| `Approvals` | `APPROVALS` | 14 | Partially profiled: workflow/identity relationships; finish per-field permissions, revision/transition rules, retention, attachments, and source-key adapters. |
+
+### Quality and earned value
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Quality_Inspections` | `QUALITY_INSPECTIONS` | 14 | Partially profiled: hierarchy/evidence links and status families; finish exact enums, cross-link ancestry, quantity/unit, and evidence ownership. |
+| `Quality_NCR` | `QUALITY_NCR` | 16 | Partially profiled: hierarchy/evidence links and status families; finish exact enums, cross-link ancestry, quantity/unit, and evidence ownership. |
+| `Quality_Actions` | `QUALITY_ACTIONS` | 13 | Partially profiled: hierarchy/evidence links and status families; finish exact enums, cross-link ancestry, quantity/unit, and evidence ownership. |
+| `Quality_Acceptance` | `QUALITY_ACCEPTANCE` | 15 | Partially profiled: hierarchy/evidence links and status families; finish exact enums, cross-link ancestry, quantity/unit, and evidence ownership. |
+| `EVM_Cost_Baselines` | `EVM_COST_BASELINES` | 16 | Partially profiled: baseline/evidence/cost/reconciliation contracts; finish per-field precision, blank policy, currency, and complete API/read/export map. |
+| `EVM_Earned_Value_Evidence` | `EVM_EARNED_VALUE_EVIDENCE` | 21 | Partially profiled: baseline/evidence/cost/reconciliation contracts; finish per-field precision, blank policy, currency, and complete API/read/export map. |
+| `EVM_Actual_Costs` | `EVM_ACTUAL_COSTS` | 18 | Partially profiled: baseline/evidence/cost/reconciliation contracts; finish per-field precision, blank policy, currency, and complete API/read/export map. |
+| `EVM_Period_Snapshots` | `EVM_PERIOD_SNAPSHOTS` | 28 | Partially profiled: baseline/evidence/cost/reconciliation contracts; finish per-field precision, blank policy, currency, and complete API/read/export map. |
+| `EVM_Period_Controls` | `EVM_PERIOD_CONTROLS` | 22 | Partially profiled: baseline/evidence/cost/reconciliation contracts; finish per-field precision, blank policy, currency, and complete API/read/export map. |
+
+### Operational project controls
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Progress_Updates` | `PROGRESS_UPDATES` | 12 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Milestones` | `MILESTONES` | 11 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Deliverables` | `DELIVERABLES` | 13 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Permits` | `PERMITS` | 16 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Risks` | `RISKS` | 20 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Issues` | `ISSUES` | 14 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Repository_Links` | `REPOSITORY` | 10 | Partially profiled: security/data exposure and external references; finish field-level classification, URL/token/currency/enum rules. |
+| `Weekly_Reports` | `WEEKLY_REPORTS` | 25 | Partially profiled; PMS-WKR-001: period key/date range, uniqueness scope, and original-submission attribution require owner decision. |
+| `Team_Workload` | `TEAM_WORKLOAD` | 19 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Procurement_Logistics` | `PROCUREMENT` | 12 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+| `Financial_Monitoring` | `FINANCIAL` | 15 | Inventoried only; complete field definitions, writers/readers, constraints, permissions, and tests. |
+
+### PMO and presentation
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `PMO_Snapshots` | `PMO_SNAPSHOTS` | 13 | Partially profiled: security/data exposure and external references; finish field-level classification, URL/token/currency/enum rules. |
+| `Client_Presentations` | `CLIENT_PRESENTATIONS` | 13 | Partially profiled: security/data exposure and external references; finish field-level classification, URL/token/currency/enum rules. |
+| `Escalations` | `ESCALATIONS` | 11 | Partially profiled: security/data exposure and external references; finish field-level classification, URL/token/currency/enum rules. |
+
+### Technical control ledgers
+
+| Current table | Manifest key | Fields | Initial coverage / evidence still required |
+|---|---|---:|---|
+| `Change_Set_Journal` | `CHANGE_SET_JOURNAL` | 17 | Partially profiled: technical replay/reconciliation state; finish lifecycle invariants, retention/expiry, payload fingerprint, and recovery tests. |
+| `API_Request_Ledger` | `API_REQUEST_LEDGER` | 13 | Partially profiled: technical replay/reconciliation state; finish lifecycle invariants, retention/expiry, payload fingerprint, and recovery tests. |
+
+## 4. Field families requiring explicit contracts
+
+| Field family | Required per-field decisions | Known project-specific constraints / related records |
+|---|---|---|
+| IDs and foreign keys | Opaque string format, uniqueness scope, nullability, expected entity, same-Project rule, ancestry, archive behavior, deletion behavior | Hierarchy ID collision mapping in docs 30/36; do not globally rename `Main_WBS_ID`, `Sub_Activity_ID`, `Task_ID`, or `WBS_ID`. |
+| Dates and timestamps | Date-only versus instant, accepted API format, storage conversion, project/script timezone, blank/default, chronology | Progress Log `Log_Date` finding PMS-DATA-013; Weekly Report period PMS-WKR-001; calendar effective-date timezone decision. |
+| Integers and sequences | Whole-number rule, min/max, zero/one-based, uniqueness scope, overflow, blank semantics | EVM declared counts must be strict nonnegative integers; revisions/stage order/version need scoped uniqueness. |
+| Decimal quantities and weights | Unit, scale, precision, rounding, range, fractional support, aggregation basis | Progress quantity unit inheritance unresolved; procurement quantity/cost; hierarchy weights and duration semantics need owner decisions. |
+| Money | Currency source, supported currency codes, minor-unit scale, rounding, negative/zero/blank semantics, totals reconciliation | EVM currency allowlist and strict parsing; Project, Finance, Procurement, PMO snapshot currency basis unresolved. |
+| Percentages | 0–100 versus 0–1 storage, scale, fractional support, bounds, aggregation | Team Workload UI allows 0–200; hierarchy progress uses 0–100 checks in inspected paths. |
+| Enums and state machines | Stored keys, display labels, aliases, transition graph, terminal states, actor permission | Keep Project, Change Request, Change Approval, Meeting, Document, Quality, EVM, Escalation, and operational statuses separate. |
+| Booleans and flags | Actual Boolean API value, legacy Sheet encoding, missing/default behavior | Translate TRUE/FALSE legacy storage at adapters; reject Boolean-to-number coercion. |
+| JSON structures | Object/array shape, schema version, required keys, size limits, unknown keys, empty/null semantics, reference validation | Calendar, baseline, change impact, attendee/agenda/decision, evidence-ID, deck, and request/response JSON each need separate schemas. |
+| External identifiers and URLs | Provider, owner, access scope, URI parsing, credential/token sensitivity, expiry/revocation | Drive_File_ID is not Document_Record_ID; Repository_URL requires strict HTTP(S) validation; Share_Token is a bearer secret. |
+| Audit and attribution | Actor identity source, immutable versus last-updated fields, timestamp semantics, retention | Weekly Report update overwrites Submitted_By/Submission_Date; distinguish created/submitted/updated/reviewed/approved actors. |
+| Sensitive/security fields | Confidentiality class, access policy, masking, retention, never-return-to-client rule | Password hashes/salts, session token hashes, bearer share tokens, audit values, client deck data. |
+
+## 5. Business decisions blocking final contract approval
+
+The following are explicit decision gates, not assumptions to be filled by code:
+
+1. Weekly Reports: canonical week/year key; validated date range; uniqueness scope (Project or Project + Module); overlapping period policy; whether edits preserve original submission attribution or create a revision.
+2. Team Workload: whether 0–200 is intentional; integer versus fractional allocation; over-allocation policy; identity mapping Employee_ID versus User_ID.
+3. Procurement: quantity unit/fractional support; Unit_Cost and Total_Cost precision; whether totals include tax/freight/discount.
+4. Financial Monitoring and PMO snapshots: Project base currency versus mixed currency; portfolio aggregation normalization.
+5. Project money: supported ISO currency codes and decimal-scale/rounding policy.
+6. Hierarchy weights: units, normalization, child-to-parent sum constraints.
+7. Duration: working days versus calendar days; integer versus fractional durations.
+8. Progress: stored scale for every table; relationship between calculated and reported progress.
+9. Calendar assignments: whether Effective_From is interpreted in script timezone or the calendar's IANA timezone.
+10. Meeting: attendee names/emails as descriptive text or registered project users; whether time-of-day, duration, and timezone are required.
+11. Document Control: correction/resubmission route for rejected revisions; Drive file ownership and recipient-access policy.
+12. Repository Access_Classification: descriptive metadata or enforceable visibility boundary.
+13. Operational status vocabularies: exact allowed keys and transition rules for Milestones, Deliverables, Permits, Risks, Issues, Procurement, Finance, and Team Workload.
+14. Empty/null semantics: distinguish omitted, null, empty string, zero, false, and empty JSON object/array per field.
+
+## 6. Evidence collection sequence
+
+For each table, use this order:
+1. Read manifest headers and database accessor/table resolver.
+2. Find every server writer and identify normalization/validation.
+3. Find every server reader, report aggregation, export, backup/import/template use, and delete/reference guard.
+4. Trace UI forms and client payload construction.
+5. Inspect request/response schemas and permission module/action.
+6. Identify triggers, scheduled jobs, public routes, editor-only functions, and external integrations.
+7. Reconcile existing stored-value compatibility and blank/Date object behavior without reading or modifying production data.
+8. Write semantic type and relationship contract, unresolved decisions, and field-specific acceptance tests.
+9. Cross-check the canonical hierarchy and all approved naming conventions.
+10. Mark Ready for TEST contract only after evidence is complete.
+
+## 7. Prioritized completion order
+
+1. **P0 — Identity, authorization, and technical control:** Users, Auth_Credentials, Auth_Sessions, Role_Permissions, Project_Assignments, Audit_Logs, System_Settings, API_Request_Ledger, Change_Set_Journal. Reason: these contracts protect every other module and retries.
+2. **P0 — Core hierarchy and schedule:** Projects, Main_WBS, Activities_Schedule, Sub_Activities, Tasks, Schedule_Dependencies, Project_Baselines, Project_Calendars, Project_Calendar_Assignments. Reason: canonical hierarchy and migration keys.
+3. **P1 — Governance and documents:** Change_Requests, Change_Approvals, Approvals, Unified_Actions, Meetings, Document_Register. Reason: approvals, audit evidence, and cross-module references.
+4. **P1 — Quality and EVM:** Quality tables and all EVM tables. Reason: acceptance evidence, financial integrity, and calculations.
+5. **P2 — Operational project controls:** Progress_Updates, Weekly_Reports, Milestones, Deliverables, Permits, Risks, Issues, Repository_Links, Team_Workload, Procurement_Logistics, Financial_Monitoring. Reason: report and financial semantics.
+6. **P2 — PMO and client-facing:** PMO_Snapshots, Client_Presentations, Escalations. Reason: portfolio aggregation, bearer-token security, and presentation data minimization.
+
+## 8. Acceptance and completion gates
+
+The dictionary is not complete until:
+- All 771 declared headers have one field-level entry or an explicit documented exclusion/alias decision.
+- Every primary and foreign key has a table-aware entity mapping.
+- Every date, timestamp, numeric, money, percentage, enum, Boolean, JSON, URL, and external ID has a semantic type and blank/null rule.
+- Every mutating field has a writer and authorization map; every derived/report field has reader and aggregation map.
+- Every legacy field/key has a compatibility alias or a documented retirement plan.
+- Every unresolved business decision is recorded and approved by the owner.
+- A separate TEST spreadsheet and Apps Script project are verified, backed up, and isolated before any contract implementation.
+- No production migration, source deployment, destructive reset/import, or paid service is used without explicit approval; zero-cost remains mandatory.
+
+**Safety:** This document is a read-only planning artifact. It does not authorize application changes, tab/header renaming, data migration, Script Property edits, triggers, deployment, or production access.
