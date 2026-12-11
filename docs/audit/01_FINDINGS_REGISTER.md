@@ -877,3 +877,16 @@ P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is t
 **Impact:** Assignment-level access roles may not control module/function access as the owner defined. If Projects are intended to carry different application roles, the current resolver may apply one global role across all assigned Projects; editing Users.Role_Name may also overwrite both assignment fields. Live exposure is NOT VERIFIED.  
 **Required remediation:** Resolve Project-scoped requests through the unique active assignment's Assigned_Role, then apply existing Role_Permissions and hard-coded role ceilings. Keep trusted Administrator as explicit global exception. Stop synchronizing Project_Role from Users.Role_Name. Enforce User_ID-authoritative identity and fail closed on missing/duplicate/unknown assignment or role. Inventory all authorization callers and test role isolation across Projects A/B.  
 **Status:** Confirmed static mismatch with owner-approved semantics; no code/data changed.
+
+
+## PMS-SEC-008 — revised owner-approved target (Document 95)
+
+The owner has superseded the earlier role-intersection recommendation in Document 94. **Only Administrator has a Global Role.** Ordinary users receive no global application permission grant. Their module/action access is explicitly toggled by a trusted Administrator for each active Project assignment.
+
+The target design introduces a draft `Project_Assignment_Permissions` table with one row per Assignment_ID + Module_Name and explicit View/Create/Edit/Delete/Approve/Import/Export Boolean grants. Missing/ambiguous grants deny access. `Project_Role` remains descriptive only. Legacy `Users.Role_Name`, `Assigned_Role` and `Role_Permissions` are not to grant ordinary-user access after controlled migration; preserve and inventory them during transition. Global administration, audit and platform settings remain Administrator-only. Portfolio/composite/public endpoints require explicit scope classification.
+
+Static source review confirms that the current code is still role-driven: `buildAuthenticatedUserContext_`, `getEffectiveRolePermissions_`, `getRolePageAccess_`, `assertPageAccess_`, `assertPermission_`, direct `ctx.permissions` consumers and custom role gates must be reconciled. `syncUserProjectAssignments_` currently copies the global role into both assignment role fields. No implementation has occurred.
+
+**Required remediation:** Follow Document 95. Complete exhaustive endpoint/page/direct-permission/custom-role caller census; classify Project-scoped, global, portfolio, composite, Project-less and public/share-token routes; resolve PMS-SEC-003 identity matching; diagnose PMS-SEC-007 duplicates; design and test the additive permission table; then migrate only in a verified TEST environment after explicit implementation approval. Production remains separately gated.
+
+**Status:** Target architecture owner-approved; implementation and data migration not authorized. Actual live exposure remains NOT VERIFIED.
