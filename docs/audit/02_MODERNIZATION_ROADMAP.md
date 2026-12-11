@@ -196,3 +196,16 @@ These are static findings. TEST verification is pending; no application code or 
 - Use document 44 to add free static parity tests for request/response schemas, endpoint allowlist, nested schemas, and mutation retry policy coverage. Resolve the documented PMS-API-002 and PMS-API-003 boundaries before gateway changes.
 - Durable idempotency is opt-in for 60 allowlisted mutation endpoints; callers without a key remain on the legacy path. Trace callers and preserve the nine bespoke exception classifications. Do not add generic retries to email dispatch, copy creation, user administration, import, or domain-journal operations.
 - Keep all tests local/free and verify a separate TEST Apps Script project and spreadsheet before source changes. No production deployment or destructive operation without explicit approval.
+
+
+### P0 identity, project assignment, and audit contracts
+
+Document 45 completes a focused static pass over authentication, credentials, sessions, role ceilings, project assignments, user administration, and audit attribution.
+
+- Resolve **PMS-SEC-003** before relying on normalized project assignments as an authorization source: populated `User_ID` must be authoritative; email fallback is only for legacy rows with blank User_ID; conflicting pairs fail closed.
+- Resolve **PMS-AUDIT-002** by defining durable actor-attributed before/after evidence for every assignment lifecycle change. Keep original assignment creator separate from later updater/actor.
+- Preserve the existing trusted-Administrator allowlist, salted password hashing, hashed session tokens, session expiry/revocation, role-policy ceiling, project assignment checks, user-operation locks, read-back verification, rollback, and last-Administrator safeguards.
+- Test duplicate role/module permission pairs and decide whether runtime permission evaluation must reject them rather than relying only on the owner-run initializer.
+- Confirm whether ordinary logout must be audited. This remains a policy question, not a confirmed finding.
+- Keep `ensureHybridAuthTables_()` lazy schema creation under explicit schema policy; do not use authentication as an implicit production repair mechanism.
+- Do not rewrite assignment rows, change permission policy, alter Script Properties, or modify the audit schema until an isolated TEST Apps Script project and spreadsheet are verified and the user approves the implementation plan.
