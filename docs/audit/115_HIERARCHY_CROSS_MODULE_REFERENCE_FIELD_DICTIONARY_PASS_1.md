@@ -202,6 +202,38 @@ Existing implementation already enforces exactly one Activity/Task/Sub Task refe
 
 **Target addition:** `Source_Entity_Type` (ACTIVITY/TASK/SUB_TASK) paired with `Source_Entity_ID`. If Task/Sub Task actions are supported, archive/delete guards must resolve the exact source type and ID. Keep Activity compatibility.
 
+### 3.8 Audit_Logs — 10 current fields
+
+| Current field | Canonical target field | Logical type | Current source behavior / target rule |
+|---|---|---|---|
+| Audit_ID | Audit_ID | Opaque primary ID | Immutable. |
+| Timestamp | Timestamp | Timestamp | Server-generated instant; current name differs from Created_At convention. |
+| User_Email | Actor_Email snapshot + Actor_User_ID | Actor identity | Preserve historical email; add stable actor User_ID to new records. |
+| User_Name | Actor_Display_Name | Display text | Preserve as historical snapshot. |
+| Action | Action | Controlled event key | Preserve exact historical action; new actions use stable event keys. |
+| Module_Name | Source_Module | Controlled module key | Current domain label such as WBS_Schedule; not necessarily physical table. |
+| Record_ID | Entity_ID | Opaque ID | Current untyped record ID; cannot safely infer entity type from ID alone. |
+| Previous_Value | Previous_Value_JSON | Immutable JSON snapshot | Preserve exactly; do not rewrite historical source field names or IDs. |
+| Updated_Value | Updated_Value_JSON | Immutable JSON snapshot | Preserve exactly; do not rewrite historical source field names or IDs. |
+| Reason_For_Change | Reason_For_Change | Text | Preserve exact audit reason. |
+
+**Target audit contract:** new hierarchy audit events should include `Project_ID`, `Entity_Type`, `Entity_ID`, typed parent/ancestry snapshot, `Actor_User_ID`, actor email/display snapshots, stable action key, timestamp and reason. Historical Audit_Logs rows remain immutable. If a historical WBS_Schedule row cannot be uniquely typed from its action and before/after snapshot, retain it as historical/untyped; do not guess.
+
+### 3.9 Change Set, Change Request, API ledger and presentation JSON
+
+| Table / field | Current meaning | Hierarchy migration rule |
+|---|---|---|
+| Change_Set_Journal.Operations_JSON | Prepared Change Set operations include domain, recordId, action and before image | Domain is the type discriminator. Current domain map supports scope→Main_WBS, schedule→Activities_Schedule, quality→Quality_Inspections and other non-hierarchy tables. It does not currently support Task/Sub Task domains. Preserve old journal JSON exactly; new canonical domains must use stable entity keys and typed IDs. |
+| Change_Requests.Impact_Assessment_JSON | Structured scope/schedule/cost/resources/risk/documents/quality impact summaries | Current schema requires each area to contain affected Boolean and summary text; no direct execution-node ID is defined. Do not hide node references in free-form summary text. |
+| Change_Requests.Source_Baseline_ID / Approved_Baseline_ID | Baseline provenance | Preserve exact baseline IDs and revision numbers. |
+| API_Request_Ledger.Response_JSON | Idempotent API response snapshot | Preserve as an immutable replay response for its retention period; do not globally rewrite legacy IDs or response field names. Version new response contracts. |
+| Client_Presentations.Selected_WBS_JSON | Selected Module IDs for client deck scope | Map each value to canonical Module_ID; preserve deck snapshots and share-token semantics. |
+| Client_Presentations.Deck_JSON | Generated slide deck and raw Module/Activity summary snapshot | Historical presentation snapshot; do not regenerate or silently inject Task/Sub Task detail during migration. |
+| EVM_Period_Snapshots.Earned_Value_Evidence_IDs_JSON | EVM evidence record IDs | Preserve typed evidence references and verify each evidence record's Project/baseline scope. |
+| EVM_Period_Snapshots.Actual_Cost_Record_IDs_JSON | EVM actual-cost record IDs | Preserve exact cost record references; no execution-node inference. |
+
+**Change Set scope restriction:** current Change Set adapter does not include Task or Sub Task domains. Keep that restriction unless a separately approved workflow defines Task/Sub Task Change Set operations, permission checks, expected revisions, baseline impact and rollback semantics.
+
 ## 4. Module-level registry and operational reference fields
 
 The following current fields are intentionally Module-level, not generic execution-node references:
