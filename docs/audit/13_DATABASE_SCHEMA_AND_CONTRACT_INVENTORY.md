@@ -140,3 +140,8 @@ Every referenced ID must resolve to the correct entity type and the same Project
 ## 9. Safety boundary
 
 No source application code, live spreadsheet, Script Properties, deployment, trigger, or production data was changed or accessed as part of this static inventory. No table was renamed, created, deleted, or migrated.
+
+
+### Progress_Updates follow-up
+
+Document [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md) traces the Progress Log write/review path. It confirms project and hierarchy ownership, immutable Module/Activity scope, submitter restrictions, reviewer-controlled schedule synchronization, audit/read-back/rollback controls, and identifies PMS-DATA-013 for missing strict server-side date-only validation. Quantity unit inheritance remains unresolved.
