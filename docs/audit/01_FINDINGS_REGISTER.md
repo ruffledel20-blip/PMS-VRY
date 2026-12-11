@@ -720,3 +720,16 @@ Document 53, `53_TASK_SUBTASK_FORM_INVENTORY_AND_STATIC_TEST_SPECIFICATION.md`, 
 **Open data-contract decision:** The shared form sends `Sequence: ''` for both Task and Sub-Task and exposes no Sequence input. This is not classified as a defect until the owner decides whether Sequence is optional, system-generated, derived, or user-managed. If user-managed, its integer and ordering semantics must be specified first.
 
 The static test suite is a specification only: no test runner was added, no tests were executed, and no passing result is claimed. This adds evidence and an open decision to the data dictionary; it does not create a new confirmed finding.
+
+
+## Technical ledger schema-validation candidate — PMS-LEDGER-001
+
+**Title:** Change Set Journal header validation is presence-based while API Request Ledger validation is exact-order based.
+
+**Evidence:** Document 56 maps the source in ChangeSet.gs and Security.gs. Change Set Journal schema assertion requires all 17 named headers to appear, but does not enforce exact order or reject extra/duplicate names. API Request Ledger validation requires exactly 13 headers in exact order. The runtime manifest declares exact ordered headers for both tables.
+
+**Potential impact:** A reordered, duplicated, or extended Change Set Journal header row may pass the Change Set schema assertion even though object mapping and writer behavior may depend on the shared table reader. This could create ambiguity or silently mis-map fields, but no live sheet or runtime failure was observed.
+
+**Classification:** Static contract inconsistency / candidate; not yet a confirmed runtime defect.
+
+**Required next evidence:** Trace generic record-object mapping, initializer/migration, backup/export/import/restore and any intentional extension-column compatibility. Then decide whether both technical ledgers must enforce exact ordered parity and add offline negative tests. Do not change schema or source before that review and TEST approval.
