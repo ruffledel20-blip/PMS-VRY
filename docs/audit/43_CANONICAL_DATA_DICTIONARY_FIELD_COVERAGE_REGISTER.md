@@ -363,3 +363,29 @@ The first semantic profile has now been drafted for all 47 manifest tables and 7
 
 ### Next WP-01 activity
 Build the table-by-table writer/reader/caller matrix across Database.gs, Code.gs, Governance.gs, EVM.gs, Security.gs, ChangeSet.gs, both HTML templates, triggers, reports, exports, imports and setup/maintenance functions. Resolve or explicitly defer every field's source of truth, API/UI representation, validation, sensitivity, relationship, compatibility adapter and acceptance test. Only after this matrix and unresolved decisions are complete should the canonical JSON source be drafted for review.
+
+
+## 11. First-pass writer/reader/caller matrix reconciliation — Documents 86–91
+
+A first-pass caller matrix is now documented across all 47 manifest tables and their principal source/UI/API paths:
+
+| Matrix domain | Tables covered | Matrix document |
+|---|---:|---|
+| Identity/security | 7 | [86 — Identity and Security Caller Matrix](86_IDENTITY_SECURITY_WRITER_READER_AND_AUTHORIZATION_CALLER_MATRIX.md) |
+| Project and five-level hierarchy | 5 | [87 — Project and Execution Hierarchy Caller Matrix](87_PROJECT_AND_EXECUTION_HIERARCHY_CALLER_MATRIX_PASS_1.md) |
+| Schedule and governance | 8 | [88 — Schedule/Governance/Change Set Caller Matrix](88_SCHEDULE_GOVERNANCE_AND_CHANGE_SET_CALLER_MATRIX_PASS_1.md) |
+| Progress, Quality and EVM | 10 | [89 — Quality/Progress/EVM Caller Matrix](89_QUALITY_PROGRESS_AND_EVM_CALLER_MATRIX_PASS_1.md) |
+| Project Controls, reports, finance and PMO | 14 | [90 — Project Controls/Reporting/PMO Caller Matrix](90_PROJECT_CONTROLS_REPORTING_AND_PMO_CALLER_MATRIX_PASS_1.md) |
+| Workload and technical ledgers | 3 | [91 — Workload/Idempotency/System Configuration Caller Matrix](91_WORKLOAD_IDEMPOTENCY_AND_SYSTEM_CONFIGURATION_CALLER_MATRIX.md) |
+| **Total** | **47** | **First-pass matrix coverage** |
+
+### Coverage limits
+- These are principal caller maps, not a completed per-field, line-by-line call graph.
+- Indirect HTML/template, trigger, menu, editor, import/export/backup/restore, formula, integration and report consumers still require exhaustive mapping.
+- Every field still needs an exact source of truth, writer/reader, API/UI contract, permissions, validation, sensitivity/retention, compatibility mapping and test identifier.
+- No field is Approved or Ready for TEST contract solely because a caller appears in these documents.
+- Both HTML templates have overlapping but non-identical call paths; parity must be proven, not assumed.
+- Live spreadsheet schema/data, Script Properties, triggers and deployed runtime remain NOT VERIFIED.
+
+### WP-01 next step
+Complete the exhaustive field-level dependency map and test matrix. Reconcile all writer/reader locations, indirect callers and API request/response schemas; then define strict semantic validation, legacy adapters and offline tests. Only after that review should the JSON source schema be drafted for approval. The generated runtime projection must remain a build artifact.
