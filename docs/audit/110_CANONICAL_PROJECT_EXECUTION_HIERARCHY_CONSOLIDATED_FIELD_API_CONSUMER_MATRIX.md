@@ -60,7 +60,7 @@ Canonical business hierarchy:
 - Module writer must enforce Project ownership, immutable ID, Module name/code rules and canonical sequence/status/date/weight contracts.
 - Activity writer must enforce one active same-Project Module parent, immutable ID, dependency and reparent constraints.
 - Task writer must enforce one active same-Project Activity parent and derive Module ancestry.
-- Sub Task writer must enforce one active same-Project Task parent and derive Activity/Module ancestry. It must reject direct Module or Activity parents.
+- Sub Task writer must enforce one active same-Project Task parent and derive Activity/Module ancestry. It must reject direct Module or Activity parents. One shared strict hierarchy resolver must enforce this same rule in progress recalculation, Quality Acceptance, EVM, CPM, archive/restore and exports; legacy invalid rows are quarantined (WBS-R-026).
 - All writers must use the approved Project Assignment permission resolver and independent business workflow constraints; fixed-role helpers must not confer authorization.
 - All writer updates preserve existing values when a field is omitted and clear only nullable fields when explicitly requested.
 - Every mutation retains lock, audit, readback, progress recalculation and guarded compensation.
@@ -107,7 +107,7 @@ Do not force every registry record to reference a Task or Sub Task. Module-level
 - Current dependency writer resolves one matching Activity/Task/Sub Task ID within Project and rejects ambiguity, self-links, cycles and duplicates.
 - Canonical dependencies must persist typed predecessor/successor entity type and ID.
 - CPM currently treats Activity, Task and Sub Task as independent CPM nodes without complete summary/leaf semantics (PMS-SCH-001).
-- CPM must use one strict hierarchy validator; legacy direct-parent Sub Tasks may be quarantined but must not be accepted as valid canonical nodes.
+- CPM and the transactional progress recalculator must use the same strict hierarchy validator as the pure calculator. Quality Acceptance and EVM evidence must also reject Sub Tasks with direct Module/Activity parents, even if denormalized ancestry fields match (WBS-R-026). Legacy direct-parent Sub Tasks are quarantined, not accepted as valid canonical nodes.
 - Activity legacy predecessor columns are compatibility inputs only; normalized Schedule_Dependencies is the single canonical relationship source.
 
 ### 5.3 Calendar and baseline
@@ -228,6 +228,7 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 | WBS-R-023 | P2 | Core hierarchy readers lack explicit response schema validation |
 | WBS-R-024 | P2 | Read-only schema audit blocked by fresh-initialization authority gate |
 | WBS-R-025 | P2 | Explicit audit spreadsheet ID can target non-TEST database |
+| WBS-R-026 | P1 | Sub Task immediate-parent rule differs across progress, Quality Acceptance, EVM and CPM consumers |
 | PMS-DB-003 | Existing | Diagnostic duplicate/blank ID gap; extend with Project FK and archived-parent checks |
 | PMS-REL-004 | Existing | Quality Inspection/NCR typed node and linked ancestry parity |
 | PMS-REL-005 | Existing | Quality Acceptance WBS must match execution-node Module ancestry |
