@@ -398,3 +398,33 @@ PMS-DATA-001/002 remain open: Start Fresh and import lack verified TEST-only tar
 4. Verify TEST Script ID/spreadsheet ID and environment guards before any runtime test; obtain explicit approval before mutation.
 
 No user action is required. Keep main and production untouched.
+
+
+## 20. Latest holistic reconciliation — Document 66
+
+Document 66 verifies the canonical schema source gap and diagnostic safety coupling. DatabaseSchemaManifest.gs describes itself as a runtime projection of docs/modernization/PHASE1_5_DATABASE_SCHEMA_MANIFEST.json, but that file/path and all JSON files are absent from the repository tree. The runtime manifest is explicitly non-authoritative and hierarchy storage alignment remains PENDING. Fresh initialization is correctly blocked; however DatabaseSchemaAudit calls the same fresh-init validator, so read-only schema diagnostics are also blocked.
+
+This refines PMS-DOC-001 and PMS-DB-001. The required architecture is one canonical source of truth and separate structural diagnostic validation versus fresh-initialization authorization. The manifest contains headers but not the complete semantic data dictionary. No test runner or package manifest exists; Documents 53 and 56–65 remain specifications only.
+
+### Updated phase status
+- Canonical schema authority: unresolved; Document 66 records absent JSON source and required owner choice.
+- Diagnostic safety: PMS-DB-001; read-only audit blocked by fresh-init authority check.
+- P0 data dictionary: 47 tables / 771 headers; field semantics and reader/writer coverage remain partial.
+- Technical ledgers: Documents 54, 56–57; PMS-LEDGER-001.
+- Project lifecycle: Documents 60–61; PMS-DATA-019.
+- Execution hierarchy/UI/progress: Documents 55, 58–62; H-DEC-11.
+- Quality/EVM: Document 63; PMS-REL-004/005, H-DEC-12.
+- Assignment lifecycle: Document 64; PMS-SEC-003, PMS-AUDIT-002.
+- Archive/transfer: Document 65; PMS-DATA-001/002, PMS-DATA-020.
+- Static tests: no runner implemented or run.
+- TEST environment: separate Script ID and spreadsheet unverified.
+- Safety: documentation-only; no app source, schema, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+### Next sequence
+1. Continue table-by-table manifest/header and semantic dictionary reconciliation, with full caller inventory.
+2. Prepare a single versioned canonical source manifest and generated runtime projection proposal for owner approval.
+3. Separate read-only diagnostic validation from fresh initialization authorization in the design, but do not change code yet.
+4. Implement free offline Node tests after source authority and owner decisions are stable.
+5. Verify TEST Script ID/spreadsheet ID and environment guards before any runtime action.
+
+No user action is required. Keep main and production untouched.
