@@ -139,3 +139,10 @@ The endpoint census is not complete: exact per-endpoint table reads/writes and P
 Document 100 completes the first exact vocabulary inventory for the legacy authorization model: 27 modules, seven generic actions, seven fixed role labels and 25 page-access keys. It confirms the page/module key sets differ, so the new UI requires an explicit canonical page-to-module/action map. Legacy role ceilings, role-derived permission maps, role-derived page maps and Role_Permissions seed/bootstrap functions must be migrated/retired deliberately, not globally replaced or executed.
 
 Document 95 now references this vocabulary contract. Final action applicability, per-endpoint source/table mapping and page mapping remain open. No source code or live data changed.
+
+
+## 12. Frontend page authorization checkpoint — Document 101
+
+Document 101 maps the page/tab navigation in both HTML templates. index.html has 21 label/key mappings; Presentation.html has 16, omitting five governance/quality tab mappings. Both consume a global role-derived `APP_STATE.ctx.pageAccess` map for page visibility and Project tabs. The approved target requires a Project-specific permission summary and clearing stale permission/data context on Project switch. Template differences must be understood before any alignment or cleanup.
+
+The overall permission design now has exact legacy vocabulary and a first-pass frontend page map, but endpoint-to-page-to-module/action parity and data-source filtering remain open. No source or runtime changes occurred.
