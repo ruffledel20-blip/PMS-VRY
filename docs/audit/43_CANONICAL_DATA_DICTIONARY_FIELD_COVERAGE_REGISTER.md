@@ -295,3 +295,8 @@ Open decisions: Assigned_To_User_ID UI behavior, planned-progress input visibili
 ## 15. Project Register and timestamp contract — Document 60
 
 Document 60 maps Project Register UI fields and create/update APIs, confirms Project_Status server allowlist and creator Project_Assignment behavior, and records PMS-DATA-019. The Project creation path writes date-only values into Project.Created_At, Project_Assignments.Assigned_At and Assignment_Date, unlike other assignment writers/migration that use timestamps. Database.gs explicitly treats Assignment_Date as timestamp. The dictionary must classify these fields as timestamp-semantic while preserving the unresolved question of whether Assigned_At and Assignment_Date are distinct concepts.
+
+
+## 16. Project reader/archive/export trace — Document 61
+
+Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-deck summary, portfolio CSV, module report and scoped CSV readers. It records Project archive as an Is_Archived flag plus an Archived Project_Status overlay, with restore status recovered from the prior archive audit or legacy Active fallback. Project_Manager remains descriptive; assignment identity uses Project_Assignments User_ID/email. The Project Register UI shows Edit for archived rows when privileged users include them, and apiUpdateProject does not visibly reject archived records. This is an owner policy decision, not a confirmed defect. Preserve client-deck allowlist and broader permission-gated Project Register/CSV exposure as separate contracts.
