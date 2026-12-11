@@ -847,3 +847,13 @@ P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is t
 **Required remediation:** Define two layers: executable-leaf CPM graph and summary hierarchy roll-up. Activity is executable only when it has no active Tasks; Task only when it has no active Sub-Tasks; Sub-Task is the lowest executable level. Derive summary schedule outputs from children under explicit overlap/dependency rules. Define handling of dependencies that target summary nodes, preserve legacy Activity links through adapters, and use typed node references (entity type + ID + Project_ID). Reconcile Gantt, baseline comparison, project controls, reports and exports.  
 **Verification:** TEST cases for each leaf level, mixed-depth hierarchies, sibling overlap, all dependency types, summary-node dependency handling, legacy links, calendar mapping and baseline comparison.  
 **Status:** Confirmed source-level algorithm/contract gap; runtime impact and live schedule scope NOT VERIFIED.
+
+
+## PMS-GOV-001 — Change Request requester can be assigned as a stage approver
+
+**Severity:** High (governance independence / segregation of duties).  
+**Area:** Change Management / Approvals / authorization.  
+**Evidence:** Governance.gs `apiRecordChangeApproval()` validates the assigned user, role, Project assignment and authenticated decision actor, but does not compare `Assigned_To` with the parent Change Request's `Requested_By`. The assigned user can therefore record an approval-stage decision even when they are the requester. `governanceApprovalSummary_()` checks completion and decision attribution but not requester/approver independence. `apiTransitionChangeRequest()` prevents the requester from performing the final Approved/Rejected transition, but that does not prevent requester self-approval of a required stage followed by another person's final transition.  
+**Impact:** A requester can approve their own change at the stage level, weakening segregation of duties even if another person performs the final transition.  
+**Required remediation:** Compare stable requester and approver User_ID values when assigning and deciding stages; reject self-assignment and self-decision; preserve administrator skip-with-reason semantics; add tests for delegation, duplicate identities, wrong role and independent approvers. Keep Project_Role separate from application authorization.  
+**Status:** Confirmed static source-level control gap; live records and runtime impact NOT VERIFIED. No code changed.
