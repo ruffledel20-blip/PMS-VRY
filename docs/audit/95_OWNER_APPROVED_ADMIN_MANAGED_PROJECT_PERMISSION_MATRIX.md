@@ -256,3 +256,17 @@ Retain the existing session authentication, token hashing, expiry, revocation an
 | Production data/schema/deployment changes | Not authorized |
 
 No user action is required at this audit stage. The next task is to complete the permission census and turn the draft table/module/page design into a fully evidenced contract.
+
+
+## 12. Additional target rules adopted after endpoint census (Document 99)
+
+The first-pass endpoint census confirms that certain operations have no Project assignment context or span multiple Projects. Under the owner-approved model and delegated project-management authority, the following target rules are adopted:
+
+1. **Project creation is trusted Administrator-only.** A new Project has no existing Project_Assignment against which an ordinary user's Project permission can be checked. The Administrator creates the Project, then explicitly creates/activates the desired Project assignments and configures each user's permissions. No ordinary-user global Projects.create permission is introduced.
+2. **Portfolio access is derived, not global.** An ordinary user's portfolio/register/summary is the aggregate of Projects to which they have an active assignment and the specific module grants they hold in each Project. There is no ordinary-user global Portfolio permission. Project A grants never carry into Project B.
+3. **Composite endpoint responses are section-authorized.** Every returned module section and source table must be authorized for the relevant Project. Missing module permission means the section is omitted or explicitly unavailable; one broad Projects.view check does not authorize all other module data.
+4. **Session/bootstrap context is minimized.** The browser receives only sanitized identity/session information, permitted Project membership and a Project-specific effective permission summary for the selected Project. Do not expose a global ordinary-user permission map, unrestricted user directory, credential, session token, or sensitive server context.
+5. **Global administration is not grantable in the Project matrix.** User administration, global audit, trusted-admin allowlist, security/platform configuration, database backup/template/import/reset and permission management remain trusted Administrator-only.
+6. **Existing workflow controls remain independent.** Owner restrictions, self-approval prevention, Quality verification, evidence, ancestry, archive state, Change Set journal and EVM controls are not removed merely because a module action is granted.
+
+These are target architecture decisions only. They do not authorize source edits, permission-table creation, TEST writes, production changes or deployment. Exact module/page applicability and data-source mapping remain subject to the endpoint census and canonical dictionary.
