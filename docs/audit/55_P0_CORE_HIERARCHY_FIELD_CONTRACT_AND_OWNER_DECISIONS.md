@@ -171,3 +171,8 @@ Quality Inspection and Quality NCR currently accept Activity_ID and WBS_ID, not 
 H-DEC-11 and H-DEC-12 are now APPROVED as business policies. H-DEC-11: Team Members report against the lowest applicable execution node (Sub-Task, Task where no Sub-Tasks, or Activity where no Tasks); parent progress is derived through the approved progress method/weights/quantities and never double-counted. Historical Activity-level Progress Logs remain supported. H-DEC-12: Quality Inspection and NCR may each reference exactly one Activity, Task or Sub-Task; server resolves full ancestry and enforces same-Project and linked Inspection/NCR parity. Quality Actions remain NCR-linked with existing workflow. See Document 67.
 
 This approval does not approve a specific aggregation formula, table/API columns, migration, source edits, TEST data mutation or deployment. Those require canonical field contracts and separate implementation approval.
+
+
+## Governance authority update — Document 68
+
+Routine technical decisions in the canonical data dictionary and hierarchy contracts are delegated to the assistant as project manager/technical decision-maker. The assistant should recommend and record field types, naming, validation, null semantics, safe defaults, API patterns, compatibility design and test criteria based on evidence and established practice. Do not ask the user to resolve ordinary technical details. Escalate only material business-policy choices or mandatory approval gates. No schema or source change is authorized merely by this delegation; existing approval gates for migrations, source changes, TEST mutation and production actions remain. See Document 68.
