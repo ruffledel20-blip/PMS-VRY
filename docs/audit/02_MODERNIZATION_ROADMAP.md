@@ -581,3 +581,8 @@ First-pass caller matrix completed for the shared Project Controls registry (Mil
 ## WP-01 Workload / technical ledgers / configuration caller matrix — Document 91
 
 First-pass matrix completed for Team_Workload, API_Request_Ledger, Change_Set_Journal, System_Settings, Script Properties, setup/bootstrap/migration/reset/import/backup, and PMO digest triggers. It maps workload read/write/delete, idempotency reservation/replay/indeterminate/expiry, Change Set journal/reconciliation, configuration exposure and maintenance entrypoints. Existing PMS-LEDGER-001, PMS-SETTINGS-001, PMS-SETUP-001/002/003, PMS-SEC-004, PMS-DATA-001/002/009/010, PMS-OPS-001 and PMS-API-002 remain open; no new finding added. Live Script Properties/triggers and TEST/production identities remain NOT VERIFIED. No source/data changed.
+
+
+## WP-01 first-pass caller matrix reconciliation — Document 92
+
+Documents 86–91 now map principal writer/reader/API/UI callers across all 47 manifest tables, complementing field profiles in Documents 54 and 79–84. Document 92 reconciles exact table/field counts and clarifies that exhaustive per-field source-line mapping, indirect callers, API response schemas, permissions, sensitivity/retention, compatibility and offline test contracts remain incomplete. The canonical JSON source is not ready to be drafted. Continue WP-01 with exhaustive dependency mapping and semantic completion. No source/data changed.
