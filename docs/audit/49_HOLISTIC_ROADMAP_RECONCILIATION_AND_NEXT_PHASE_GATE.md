@@ -182,3 +182,10 @@ A new static contract inconsistency candidate PMS-LEDGER-001 is documented: the 
 5. Verify TEST script and spreadsheet identity before any runtime mutation; obtain explicit approval first.
 
 No user action is required now. Keep main and production untouched.
+
+
+## Latest continuation checkpoint — Document 57
+
+Document 57 traced the additive schema migration and shared record mapper. The Change Set Journal's presence-based schema validation is consistent with preserving legacy column order; exact-order enforcement would risk breaking additive upgrades. The refined PMS-LEDGER-001 concerns duplicate physical headers: the shared reader overwrites duplicate object keys while ID lookup uses the first physical occurrence. This is a source-level validation gap, not evidence of existing live data corruption.
+
+Reset separately preserves the API Request Ledger and invalidates completed replay responses while treating Change Set Journal as an operational table. Import excludes the API ledger but currently includes Change Set Journal with configured tables; the desired transaction-journal import policy remains open. The review remains documentation-only; no source, spreadsheet, Script Properties, triggers, deployment, or production settings changed.
