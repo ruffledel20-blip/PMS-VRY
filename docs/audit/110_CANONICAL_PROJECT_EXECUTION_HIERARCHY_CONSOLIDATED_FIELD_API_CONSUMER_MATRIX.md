@@ -159,7 +159,7 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 | Task | apiArchiveExecutionRecord(SUB_ACTIVITY) | guarded references / no shared hard-delete route | Active Sub Tasks, Progress, Quality, Acceptance, NCR, EVM, dependency/action refs | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only |
 | Sub Task | apiArchiveExecutionRecord(TASK) | guarded references / no shared hard-delete route | Progress, Quality, Acceptance, NCR, EVM, dependency/action refs; restore validates ancestry | Reversible archive/restore requires WBS_Schedule.Can_Delete; hard delete is Administrator-only |
 
-- Archive and restore are separate server actions but use the owner-approved `Can_Delete` grant for the relevant Project module; ordinary Edit is insufficient. This preserves Document 95's seven-Boolean permission record without silently adding new permission columns.
+- Archive and restore are separate server actions but use the owner-approved `Can_Delete` grant for the relevant Project module; ordinary Edit is insufficient. In ordinary-user permission UI, label this grant `Archive/Restore` so users do not mistake it for permanent deletion. This preserves Document 95's seven-Boolean permission record without silently adding new permission columns.
 - Hard delete is not granted by `Can_Delete`; it is reserved to the trusted global Administrator and remains strongly guarded. API action names may remain `archive` and `restore`, but both resolve to the same reversible lifecycle grant.
 - Unknown, duplicate, conflicting or foreign Project references must block destructive actions.
 - archiveFlag must be a strict Boolean at the API boundary (PMS-DATA-020); string coercion is not a substitute.
