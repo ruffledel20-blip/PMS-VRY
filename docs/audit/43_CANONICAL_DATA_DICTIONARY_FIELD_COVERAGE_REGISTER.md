@@ -210,3 +210,17 @@ The following identity semantics must be added to the field-level dictionary bef
 | `Audit_Logs.Previous_Value`, `Updated_Value`, `Reason_For_Change` | Durable before/after and reason with sensitive-field redaction and bounded size | User-level audit events do not include assignment row snapshots; logout audit policy unresolved | Assignment history reconstruction, redaction, retention and export tests |
 
 These are field-contract requirements, not approved schema changes. Preserve the existing sheet headers and values until TEST mapping and migration decisions are approved.
+
+
+### Hierarchy ID and relationship contract refinement (document 47)
+
+The canonical dictionary must keep identity and foreign-key meanings table-aware:
+
+- `Main_WBS.Main_WBS_ID` is the current Module primary key; `Main_WBS_ID` in other tables is a Module foreign key.
+- `Sub_Activities.Sub_Activity_ID` is the current Task primary key; `Sub_Activity_ID` in `Tasks`, Quality, Quality Acceptance, EVM, and other tables may be a Task foreign key.
+- `Tasks.Task_ID` is the current Sub-Task primary key; `Task_ID` in other modules may be a Sub-Task foreign key.
+- Sub-Task requires one immediate Task parent, represented by legacy `Parent_Type=SUB_ACTIVITY` and `Parent_ID=Sub_Activity_ID`, plus consistent Module and Activity ancestry.
+- Every hierarchy record must have a nonblank Project_ID referencing an existing Project. Every primary ID must be nonblank and unique within its table, including archived rows.
+- The pure progress calculator's checks apply to the rows supplied for one Project; the whole-database schema audit must independently inspect all hierarchy rows and report every violation.
+
+These refinements are requirements for the dictionary and diagnostic acceptance tests, not permission to rename current headers or migrate stored IDs.
