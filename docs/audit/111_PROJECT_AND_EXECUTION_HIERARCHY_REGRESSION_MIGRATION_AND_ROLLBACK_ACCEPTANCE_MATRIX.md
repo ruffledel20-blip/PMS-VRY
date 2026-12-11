@@ -2,7 +2,7 @@
 
 **Branch:** `audit/repository-review`  
 **Work package:** WP-01 — Project and Execution Hierarchy  
-**Basis:** Consolidated matrix Document 110; owner decisions 67/95; delegated technical authority 68; technical recommendations 108  
+**Basis:** Consolidated matrix Document 110; shared strict resolver contract Document 117; owner decisions 67/95; delegated technical authority 68; technical recommendations 108  
 **Status:** Test design only; not executed; WP-01 remains OPEN  
 **Safety:** No source code, Apps Script runtime, spreadsheet, live rows, TEST data, Script Properties, triggers or deployment was changed or accessed.
 
@@ -14,7 +14,7 @@ All tests below are proposed test cases. None has been executed. Passing a stati
 
 ## 2. Test layers and execution order
 
-1. **Pure/offline unit tests:** canonical ID mapping, validators, parent resolution, progress calculation, status transitions, UOM conversion, calendar calculations, typed dependency graph and migration transforms.
+1. **Pure/offline unit tests:** canonical ID mapping, validators, shared strict resolver (Document 117), parent resolution, progress calculation, status transitions, UOM conversion, calendar calculations, typed dependency graph and migration transforms.
 2. **Mocked API contract tests:** request/response schemas, authorization resolver, transaction orchestration, idempotency and error contracts.
 3. **Disposable spreadsheet integration tests:** real Sheets serialization, Date objects, Boolean storage, header order, row readback, locks, rollback and backup/restore.
 4. **Verified TEST application tests:** both HTML templates, all pages, API calls, UI permissions, drawers, responsive behavior and end-to-end workflows.
