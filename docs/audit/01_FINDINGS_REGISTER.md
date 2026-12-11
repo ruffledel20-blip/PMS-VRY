@@ -557,3 +557,15 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Verification:** In TEST, test all allowed values and invalid direct API values, then inspect historical compatibility and every severity consumer. No invalid value was submitted during this audit.
 - **Status:** Confirmed static absence of visible per-field enum enforcement in the inspected save function; runtime and historical-data verification pending.
 
+
+
+## PMS-DATA-013 — Progress Log date is not visibly validated as a real date-only value
+
+- **Severity:** Medium (data integrity and reporting risk).
+- **Area:** Progress / date semantic contract / API validation.
+- **Evidence:** The Daily Progress Log UI uses a required HTML date input, but `apiSaveProgressLog()` accepts `payload.Log_Date` through generic string normalization and does not visibly parse and validate a real `YYYY-MM-DD` date.
+- **Potential impact:** Direct API callers or future integrations may store malformed or impossible dates, affecting chronology, reporting, and Activity actual-date synchronization.
+- **Recommendation:** Define `Log_Date` as a strict date-only value and validate real `YYYY-MM-DD` dates server-side. Preserve default-to-today only when the field is genuinely omitted if that behavior is confirmed. Do not impose future/past restrictions without business approval.
+- **Verification:** In TEST, validate leap days, impossible dates, malformed strings, timestamps, blank/omitted values, and downstream report/synchronization behavior.
+- **Status:** Confirmed static absence of visible strict date validation; runtime and historical data not inspected.
+
