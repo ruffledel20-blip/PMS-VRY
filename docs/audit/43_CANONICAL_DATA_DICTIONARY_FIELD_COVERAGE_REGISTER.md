@@ -305,3 +305,10 @@ Document 61 maps Project Register, Portfolio, Overview, WBS/schedule, client-dec
 ## 17. Gantt and Daily Progress Log hierarchy contract — Document 62
 
 Document 62 maps Gantt and Progress Log APIs and both UI callers. Gantt quick-update remains Activity-only. Progress Logs accept Module_ID/Activity_ID scope only, Team Member submissions are own-log only, and applying an approved log to schedule requires a leaf Activity. Active Tasks or direct Sub-Tasks block Activity synchronization. Task/Sub-Task mutation paths require privileged WBS roles, so the current workflow does not provide a direct Team Member progress submission path for child execution records. This is an owner policy decision, not a confirmed defect. Potential designs are recorded in Document 62; do not broaden permissions or alter the Progress Log schema without approval.
+
+
+## 18. Quality/EVM execution-node contract — Document 63
+
+Document 63 maps Quality Inspection/NCR, Quality Action, Quality Acceptance and EVM Earned Value Evidence to the canonical execution hierarchy. Quality Inspection/NCR remain Activity/Module-scoped; Quality Acceptance supports Activity, Task (legacy Sub_Activity_ID) and Sub-Task (legacy Task_ID) with leaf-only enforcement for Accepted Quantity mode; EVM Evidence supports the same node types and revalidates ancestry at submission and review.
+
+New finding PMS-REL-005: Quality Acceptance validates an optional WBS_ID as a same-Project Module but does not compare it with the target execution node's resolved Module ancestry. EVM later enforces this parity when the acceptance is used as a source, so a stored acceptance can feed progress rollup but fail EVM linking. Source-level only; no live mismatch observed. Existing PMS-REL-004 remains for Inspection/NCR ancestry. Owner decision H-DEC-12 concerns whether Inspection/NCR should support Task/Sub-Task directly.
