@@ -314,3 +314,10 @@ The UI caller parity and progress-engine source trace is documented in 59_EXECUT
 Project Register UI and create/update APIs are now traced in 60_PROJECT_REGISTER_SAVE_API_AND_CREATION_TIMESTAMP_CONTRACT.md. A new source-level finding PMS-DATA-019 records date-only values written to timestamp-semantic Project.Created_At and creator Project_Assignments.Assigned_At/Assignment_Date. Project_Manager is descriptive text; authorization comes from the separate Project_Assignment User_ID/email relationship. No runtime or production change.
 
 **Next:** Trace Project readers/exports/archive/restore and assignment lifecycle consumers, then Gantt, Progress Log, Quality and EVM hierarchy references. Keep work read-only until canonical schema authority and TEST environment are verified.
+
+
+## Latest roadmap checkpoint — Document 61
+
+Project reader, archive lifecycle and export scope are documented in 61_PROJECT_READER_ARCHIVE_LIFECYCLE_AND_EXPORT_SCOPE_TRACE.md. Portfolio/Register readers apply assignment/global-viewer scope and privileged archived visibility; client-deck summaries use explicit allowlists; CSV exports use scoped permissions and audit. Project archive uses Is_Archived plus Archived status overlay and restores prior status from audit. Whether archived Project metadata may be edited is an owner policy decision.
+
+**Next:** Trace Gantt quick-update, Progress Log, Quality/EVM references, Project_Assignments lifecycle and import/backup/restore. No code or runtime changes.
