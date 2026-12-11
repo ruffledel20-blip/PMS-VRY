@@ -444,3 +444,13 @@ H-DEC-12: Quality Inspection and NCR may directly reference exactly one Activity
 - PMS-REL-004: ancestry parity is now an approved required contract; remediation remains pending.
 - PMS-REL-005: Quality Acceptance WBS/node parity remains separate.
 - No application source, spreadsheet, Script Properties, triggers, deployment or production settings changed.
+
+
+## Holistic governance update — Document 68
+
+The user has delegated professional project-management judgment and routine technical decisions to the assistant. The assistant should decide routine technical matters independently using evidence, importance, logic, risk, maintainability, security, compatibility, zero-cost constraints and established industry practices. It should maintain the decision register, explain material consequences plainly and avoid asking the user to resolve routine implementation details. Only genuinely owner-level choices and mandatory approval gates should be escalated.
+
+This delegation does not authorize paid services, production deployment/configuration/data changes, destructive or irreversible actions, database/schema migrations, protected-branch governance changes, external/billable AI, or material business/legal/regulatory/financial/role/retention policy changes without required explicit approval. Existing source-code and TEST mutation approval gates remain. Document 68 is the governing rule. No application source or live data changed.
+
+### Project-management operating rule
+At each major milestone, phase transition or lengthy review, reconcile the full roadmap, decisions, dependencies, findings, risks, tests and next actions; update audit records; report completed/pending/blocked work; and identify whether user action is genuinely required.
