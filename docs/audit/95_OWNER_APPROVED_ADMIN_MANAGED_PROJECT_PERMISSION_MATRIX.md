@@ -270,3 +270,12 @@ The first-pass endpoint census confirms that certain operations have no Project 
 6. **Existing workflow controls remain independent.** Owner restrictions, self-approval prevention, Quality verification, evidence, ancestry, archive state, Change Set journal and EVM controls are not removed merely because a module action is granted.
 
 These are target architecture decisions only. They do not authorize source edits, permission-table creation, TEST writes, production changes or deployment. Exact module/page applicability and data-source mapping remain subject to the endpoint census and canonical dictionary.
+
+
+## 13. Legacy module and page vocabulary contract (Document 100)
+
+Document 100 records the exact existing 27 module keys, seven generic action keys, seven legacy role labels and 25 page-access keys. The target matrix must not assume a one-to-one page/module mapping: for example, Project_Register, Users_Permissions and Project_Overview are page keys, while WBS_Structure, Schedule_Activities and Dependencies are module keys without identical page keys.
+
+The final module/action catalogue must be derived from endpoint and UI callers. A module may not support every generic action; unsupported toggles must not be displayed and the server must reject unsupported grants. Portfolio is an aggregate derived from per-Project grants, not an ordinary user's global permission. Global Administrator-only functions remain outside the Project permission table. Existing role-seed/bootstrap functions must not be run to create the new matrix.
+
+The exact vocabulary, alias rules, page mapping fields and migration constraints are in Document 100. No source or data change is authorized.
