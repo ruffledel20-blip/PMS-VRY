@@ -518,3 +518,8 @@ Completed the first consolidated field-semantic profile for seven identity/secur
 ## WP-01 Project and execution hierarchy dictionary progress — Document 80
 
 Completed a first field-semantic profile for Projects, Modules (current Main_WBS), Activities, Tasks (current Sub_Activities) and Sub-Tasks (current Tasks), covering 157 declared fields across five tables. Document 80 consolidates Documents 55, 58, 60 and 73, preserves the table-specific legacy ID mapping, and records H-DEC-11/H-DEC-12 as approved. Sequence, weights, quantity/unit, duration, Progress_Method, entity-specific statuses, date policy, responsible-person identity and Module nesting remain unresolved business/contract items. Field coverage and reader/writer mapping are still partial; no field is Approved or Ready for TEST contract. No source or data changed.
+
+
+## WP-01 schedule and governance dictionary progress — Document 81
+
+Completed a first semantic profile for eight tables: Schedule_Dependencies, Project_Baselines, Project_Calendars, Project_Calendar_Assignments, Change_Requests, Change_Approvals, Unified_Actions and general Approvals. Document 81 defines typed reference requirements, revision/status/date semantics, immutable calendar/baseline contracts and the distinction between general Approvals and Change Approval stages. PMS-GOV-001 and PMS-REL-003 remain open. Calendar effective-date timezone, archived schedule snapshot scope, summary dependency behavior, general approval authority/date semantics and Change Request impact-to-baseline rules remain unresolved. No field is Approved or Ready for TEST contract; no source or data changed.
