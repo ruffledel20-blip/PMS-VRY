@@ -2,7 +2,7 @@
 
 **Branch:** `audit/repository-review`  
 **Work package:** WP-01 — Project and Execution Hierarchy  
-**Source basis:** Documents 30, 31, 36, 43, 55, 67-69, 72, 80, 87, 88, 92, 95, 97, 102-109 and source files on `audit/repository-review`  
+**Source basis:** Documents 30, 31, 36, 43, 55, 67-69, 72, 80, 87, 88, 92, 95, 97, 102-109, 112, 114-117 and source files on `audit/repository-review`  
 **Status:** Consolidated working matrix; not yet exhaustive/approved for implementation; WP-01 remains OPEN  
 **Review type:** Cross-source field, writer, reader, API, UI, permission, archive, report, export, diagnostic and migration reconciliation  
 **Safety:** Documentation only. No source, schema, live data, Script Properties, triggers, deployments, TEST or production settings were changed or executed.
@@ -61,7 +61,7 @@ Canonical business hierarchy:
 - Activity writer must enforce one active same-Project Module parent, immutable ID, dependency and reparent constraints.
 - Task writer must enforce one active same-Project Activity parent and derive Module ancestry.
 - Sub Task writer must enforce one active same-Project Task parent and derive Activity/Module ancestry. It must reject direct Module or Activity parents. One shared strict hierarchy resolver must enforce this same rule in progress recalculation, Quality Acceptance, EVM, CPM, archive/restore and exports; legacy invalid rows are quarantined (WBS-R-026).
-- All writers must use the approved Project Assignment permission resolver and independent business workflow constraints; fixed-role helpers must not confer authorization.
+- All writers must use the approved Project Assignment permission resolver and independent business workflow constraints; fixed-role helpers must not confer authorization. All execution-node readers/writers use the shared strict resolver contract in Document 117.
 - All writer updates preserve existing values when a field is omitted and clear only nullable fields when explicitly requested.
 - Every mutation retains lock, audit, readback, progress recalculation and guarded compensation.
 
@@ -107,7 +107,7 @@ Do not force every registry record to reference a Task or Sub Task. Module-level
 - Current dependency writer resolves one matching Activity/Task/Sub Task ID within Project and rejects ambiguity, self-links, cycles and duplicates.
 - Canonical dependencies must persist typed predecessor/successor entity type and ID.
 - CPM currently treats Activity, Task and Sub Task as independent CPM nodes without complete summary/leaf semantics (PMS-SCH-001).
-- CPM and the transactional progress recalculator must use the same strict hierarchy validator as the pure calculator. Quality Acceptance and EVM evidence must also reject Sub Tasks with direct Module/Activity parents, even if denormalized ancestry fields match (WBS-R-026). Legacy direct-parent Sub Tasks are quarantined, not accepted as valid canonical nodes.
+- CPM, transactional progress recalculation, the pure calculator, Quality Acceptance and EVM evidence must use the same strict resolver defined in Document 117. All must reject Sub Tasks with direct Module/Activity parents, even if denormalized ancestry fields match (WBS-R-026). Legacy direct-parent Sub Tasks are quarantined, not accepted as valid canonical nodes.
 - Activity legacy predecessor columns are compatibility inputs only; normalized Schedule_Dependencies is the single canonical relationship source.
 
 ### 5.3 Calendar and baseline
