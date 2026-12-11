@@ -363,3 +363,8 @@ H-DEC-11: APPROVED. Progress reporting supports the lowest applicable Activity/T
 H-DEC-12: APPROVED. Quality Inspection and NCR support exactly one Activity/Task/Sub-Task execution target with full parent ancestry, same-Project validation and linked-record parity. Quality Action workflow remains unchanged; legacy Activity records remain supported.
 
 Field/API design, aliases, migration, tests and implementation approval remain outstanding. See Document 67.
+
+
+## Delegated project-management authority — Document 68
+
+The user has delegated professional project-management judgment and routine technical decisions. The assistant should independently select and document technically sound, secure, maintainable, compatible and zero-cost options using evidence and industry practice; maintain the roadmap and decision register; and ask the user only for genuinely owner-level decisions or mandatory approvals. This does not waive approval for paid services, production changes/deployments, destructive actions, database/schema migrations, protected-branch governance changes, external/billable AI or material business/legal/regulatory/financial/role/retention policy. Existing source-code and TEST-mutation gates remain. See Document 68.
