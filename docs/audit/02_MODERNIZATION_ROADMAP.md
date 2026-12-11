@@ -482,3 +482,22 @@ Static review coverage now includes identity/security, Project and execution hie
 
 ### Next workstream
 Review import/export, backup/restore, reports, dashboards, digest/snapshot/escalation and remaining cross-module references. Then consolidate a prioritized implementation plan with dependencies, TEST gates, regression coverage and rollback strategy.
+
+
+## Import / Export / Reporting / PMO operations checkpoint — Document 77
+
+**Completed:** Revalidated backup, template, import, CSV export, module report export, executive/portfolio controls, PMO digest, trigger, escalation and snapshot paths against Documents 23, 29, 41, 65 and current source on the audit branch.
+
+### Existing findings reaffirmed; no duplicate finding added
+- **PMS-DATA-001/002:** Start Fresh and import still lack independently verified TEST-only destination/script/environment guards.
+- **PMS-SEC-001:** Portfolio PMO snapshots are included for privileged non-global viewers; require explicit global-viewer authority.
+- **PMS-DATA-010 / PMS-OPS-001:** Digest trigger config uses permissive coercion; scheduled dispatch lacks a visible durable dispatch audit event.
+- **PMS-ESC-001:** Escalation enums are not enforced server-side.
+- **PMS-REPORT-001:** Schedule Risk/Cross Module Work readers expect generic fields that do not fully match manifest fields.
+- Export contracts still lack stable per-dataset field allowlists, ordered headers and schema versions; import still lacks semantic validation and a user-visible dry-run preview.
+
+### Holistic review status — Documents 71–77
+Static reviews now cover identity/security, project and execution hierarchy, schedule/CPM/calendar/baseline, governance/change approval/change sets, Quality/EVM, import/export/backup, reports/dashboards, digest, escalation and snapshots. The audit remains static: no runtime execution, live spreadsheet data, Script Properties, triggers, TEST deployment or production configuration has been inspected or changed.
+
+### Next phase recommendation
+Move from ad hoc source review to a prioritized implementation program. Sequence: (1) canonical dictionary and table/ID mapping; (2) verify TEST project/spreadsheet isolation and backup/restore; (3) dependency-free offline tests; (4) remediate identity, authorization and self-verification; (5) implement H-DEC-11/H-DEC-12 execution-node workflows and CPM summary/leaf model; (6) strict field contracts and ledger/report/export parity; (7) TEST regression and staged release plan. No source edits, migration, production deployment or merge are authorized by this roadmap update.
