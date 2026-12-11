@@ -244,3 +244,10 @@ Document 57 further records that API Request Ledger is excluded from ordinary im
 Document 58 maps the execution save APIs and ancestry: Module saves to Main_WBS/Main_WBS_ID; Activity to Activities_Schedule/Activity_ID; Task to Sub_Activities/Sub_Activity_ID; Sub-Task to Tasks/Task_ID. It records immediate-parent and same-Project validation, ancestry fields, archive/reparent restrictions, dependency ownership, and compensation boundaries. Legacy API/field names must be migrated through explicit adapters, not global replacement. No new independent defect was opened; existing naming, numeric, status and date findings were strengthened.
 
 The next step is UI caller tracing across index.html and Presentation.html, then progress-engine and report/export readers. Technical ledger migration and duplicate-header review are documented in Documents 56–57. The project remains in read-only audit; no application source, spreadsheet, Script Properties, triggers, deployment, or production settings changed.
+
+
+## Latest continuation checkpoint — Document 59
+
+Document 59 maps the two HTML templates to their execution hierarchy server APIs and the progress engine. Compared UI helpers are mostly identical; Presentation.html has one extra Activity edit-mode refresh call. The shared Task/Sub-Task form saves the record and dependency separately, warns on partial success, sends blank Sequence, and currently submits Assigned_To_Email without Assigned_To_User_ID. The progress engine preserves Reported_* input values, calculates parent progress using five configured methods, and retains a legacy Activity-only fallback.
+
+These details add owner decisions but no confirmed new defect. Next is Project save/UI mapping and cross-module reader tracing. No application source, spreadsheet, Script Properties, triggers, deployment, or production configuration changed.
