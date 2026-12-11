@@ -617,3 +617,10 @@ The earlier role-intersection recommendation in Document 94 is superseded. Stati
 Document 96 completes a first static pass across Security.gs, Code.gs, Governance.gs, EVM.gs, ChangeSet.gs, index.html, Presentation.html and ClientDeck.html. It confirms the current runtime remains role-derived and identifies direct permission-map readers, page-map readers, custom role gates, Project-less/portfolio/composite endpoints and public share-token boundaries. The new owner-approved target in Document 95 requires a Project-specific permission context and centralized backend enforcement; both HTML templates must be considered.
 
 This is not an exhaustive endpoint call graph. Dynamic module/action dispatch, API allowlist/schema exposure, all trigger/menu/editor functions, report/export/import/backup/restore paths, page-to-module mappings and exact per-endpoint table filters remain to be mapped. Continue the endpoint-level census before any source change. PMS-SEC-003, PMS-SEC-007, PMS-DATA-021 and PMS-AUDIT-002 remain prerequisites. No source or data changed.
+
+
+## Holistic roadmap reconciliation — Document 97
+
+Document 97 rechecks the overall modernization objective, all workstreams, owner decisions, open findings, dependencies and safety gates after P0-D-04. The project remains in static audit/design: the authorization target is approved but not implemented; the exhaustive caller census, canonical field contracts, identity/duplicate diagnostics and TEST isolation remain prerequisites. The hierarchy, schedule/CPM, progress/Quality, EVM/Governance, frontend, data-safety, deployment and cleanup workstreams remain active and must not be lost while authorization is addressed.
+
+The latest branch comparison is recorded in Document 97. All review-branch changes remain confined to docs/audit; main and application source remain unchanged. The immediate next task is the exhaustive endpoint-level authorization census. No source/data mutation or deployment is authorized.
