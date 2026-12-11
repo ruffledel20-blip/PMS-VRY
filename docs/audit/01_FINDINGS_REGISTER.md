@@ -591,3 +591,24 @@ Also verify that every hierarchy row references an existing Project, and report 
 - **Recommendation:** Define the canonical week key and validated date-only period, decide whether uniqueness is scoped by Project alone or Project + Module, and distinguish original submission identity/time from last-updated identity/time. Preserve the existing report narrative fields and legacy Module mapping.
 - **Verification:** TEST valid/invalid week labels, date ranges, ISO week-year boundaries, duplicates/overlaps, project-wide versus Module-scoped reports, edits by a different authorized user, and dashboard/export behavior.
 - **Status:** Confirmed static validation/attribution behavior; business policy, runtime, and historical-data verification pending.
+
+
+## PMS-SEC-003 — Project assignment identity uses an ambiguous User_ID-or-email match
+
+- **Severity:** High (potential cross-account project-scope inheritance; affected stored rows not inspected).
+- **Area:** Authentication / Project_Assignments / authorization.
+- **Evidence:** `buildAuthenticatedUserContext_()` in `Security.gs` includes an assignment when either `User_Email` matches the authenticated user's email or a nonblank `User_ID` matches the user ID. `getUserAssignedProjectIds_()` and `syncUserProjectAssignments_()` in `Code.gs` use the same OR-style identity match. The central permission check trusts the resulting assigned project ID list.
+- **Potential impact:** A conflicting row whose nonblank `User_ID` belongs to one account but whose `User_Email` matches another account can be treated as an assignment for both identities. Email-based synchronization can also select/update an active row whose populated `User_ID` points to a different account. This is conditional on such a row existing; live assignment data was not inspected.
+- **Recommendation:** Treat `User_ID` as authoritative whenever populated. Permit email fallback only for legacy rows with genuinely blank `User_ID`, and only when the email resolves to exactly one active user. If populated identity fields disagree, fail closed and surface a data-repair conflict; do not silently adopt or rewrite the row. Use one shared resolver across authentication, synchronization, administration, migration, and reporting.
+- **Verification:** TEST matching ID/email, blank-ID legacy email-only rows, mismatched populated ID/email, duplicate emails/IDs, duplicate active user/project rows, email changes, deactivation/reactivation, and assignment-history preservation. Confirm no mismatched row grants access or is rewritten.
+- **Status:** Confirmed static identity-resolution ambiguity; actual data exposure and runtime impact remain unverified. See [45 — P0 Identity, Authorization, Project Assignment, and Audit Contract Review](45_P0_IDENTITY_AUTHORIZATION_ASSIGNMENT_AUDIT_REVIEW.md).
+
+## PMS-AUDIT-002 — User administration audit events do not capture the assignment changes they describe
+
+- **Severity:** Medium (auditability / access-history reconstruction).
+- **Area:** User administration / Project_Assignments / Audit_Logs.
+- **Evidence:** User creation, update, and deactivation write user-level audit events whose before/after values are user profiles. Update/deactivation reasons mention project assignment changes, but the event payload does not contain exact assignment IDs and before/after states. `Project_Assignments` has `Assigned_By`, `Assigned_At`, and `Last_Updated`, but no `Updated_By`; the inspected assignment lifecycle updates do not create a separate actor-attributed event for each changed Assignment_ID.
+- **Potential impact:** The audit proves a user-administration operation occurred but cannot reliably reconstruct which Project_ID assignments were added or revoked, their previous states, or the actor responsible for each transition.
+- **Recommendation:** Define an append-only assignment event/audit contract keyed by `Assignment_ID`, with actor, timestamp, action, Project_ID, prior/new lifecycle state, reason, and operation correlation. Preserve `Assigned_By` as original creator rather than overwriting it.
+- **Verification:** In TEST, create a user with multiple projects, add/remove assignments, change email/role, deactivate/reactivate, and force rollback. Verify committed transitions are attributable and rolled-back transitions leave no false committed event.
+- **Status:** Confirmed static gap between assignment mutations and user-level audit payloads; runtime audit completeness and retention policy remain unverified. See [45 — P0 Identity, Authorization, Project Assignment, and Audit Contract Review](45_P0_IDENTITY_AUTHORIZATION_ASSIGNMENT_AUDIT_REVIEW.md).
