@@ -158,3 +158,27 @@ Document 55 adds the P0 core hierarchy field contract and owner-decision registe
 5. Implement and locally run dependency-free static tests after contracts are stable; then verify TEST environment before any runtime mutation.
 
 No user action is required at this stage. Keep all work on audit/repository-review; main and production remain untouched.
+
+
+## 11. Latest holistic reconciliation — Document 56
+
+Document 56 completes the exact source mapping for the API Request Ledger and Change Set Journal. The API ledger has four observed states (IN_PROGRESS, COMPLETED, RESET_INVALIDATED, INDETERMINATE), 90-day retention, a 40,000-character response cap, and cleanup of at most 20 expired COMPLETED/RESET_INVALIDATED rows per invocation. The Change Set journal has four execution states (Prepared, Committed, Rolled_Back, Rollback_Failed) and two separate Administrator dispositions (CONFIRM_COMMITTED, CONFIRM_ROLLED_BACK). Their lock, fingerprint, retry, and recovery semantics are distinct and must remain distinct.
+
+A new static contract inconsistency candidate PMS-LEDGER-001 is documented: the Change Set schema assertion is presence-based, unlike the API ledger's exact ordered header validation. It is not yet confirmed as a runtime defect. Generic record mapping, schema initialization/migration, backup/import/restore and legacy extension expectations remain to be traced.
+
+### Updated phase status
+- P0 identity/security/technical ledger: Documents 54 and 56; detailed mapping drafted, broader settings and identity caller inventory still open.
+- P0 core hierarchy: Document 55; detailed source-level writer/reader mapping still open.
+- Canonical schema authority: unresolved; runtime manifest remains non-authoritative and references absent JSON source.
+- Static tests: specifications exist; runner not implemented and tests not run.
+- TEST Apps Script project and spreadsheet: not verified.
+- Scope: documentation-only. No app source, spreadsheet, Script Properties, triggers, deployment, or production settings changed.
+
+### Next sequence
+1. Trace generic table record mapping and initializer/migration/import/backup/restore behavior for Change_Set_Journal to adjudicate PMS-LEDGER-001.
+2. Complete source-line mapping for Project → Module → Activity → Task → Sub-Task save APIs, readers, reports, exports, archive/restore/delete, and both HTML templates.
+3. Resolve the canonical schema authority and absent JSON artifact before implementing schema parity tests.
+4. Finish remaining owner decisions from source evidence, then implement the dependency-free offline Node test suite.
+5. Verify TEST script and spreadsheet identity before any runtime mutation; obtain explicit approval first.
+
+No user action is required now. Keep main and production untouched.
