@@ -163,3 +163,8 @@ The Quality review identified **PMS-DATA-012**: the NCR form restricts severity 
 - [39 — Schedule Calendar and EVM Reconciliation Deep Review](39_SCHEDULE_CALENDAR_AND_EVM_RECONCILIATION_REVIEW.md)
 
 The Schedule/EVM trace confirms immutable hash-checked calendar versions, versioned project assignments, cycle-checked dependencies, project-scoped baseline snapshots, and independently reconciled EVM period controls. It also turns the existing EVM numeric and currency findings into explicit dictionary fields and TEST acceptance cases. Calendar effective-date timezone remains a business decision. No application code or data was changed.
+
+
+- [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md)
+
+The Progress review confirms strong project/identity checks, immutable hierarchy scope, review gates, controlled schedule synchronization, audit logging, locking, read-back verification, and rollback. It identifies **PMS-DATA-013**: the server does not visibly validate `Log_Date` as a real date-only value even though the UI uses a date input. Quantity unit inheritance remains a business decision. No application code or data was changed.
