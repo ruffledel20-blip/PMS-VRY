@@ -781,3 +781,10 @@ Document 62 records the current Activity-only Daily Progress Log model and the l
 **Classification:** Confirmed source-level validation gap; no live mismatched acceptance or runtime failure observed.
 
 **Required action:** Add a parity assertion in the Quality Acceptance contract when WBS_ID is supplied, after confirming legacy data expectations. Add negative tests for Activity, Task and Sub-Task each paired with a different same-Project Module. No source change until TEST and explicit approval.
+
+
+## Project assignment identity/lifecycle expansion — Document 64
+
+Document 64 expands PMS-SEC-003 across Security.gs and Code.gs: buildAuthenticatedUserContext_, getUserAssignedProjectIds_, syncUserProjectAssignments_, apiUpdateUser and apiDeactivateUser use User_ID OR email matching; Governance owner resolution uses populated User_ID as authoritative and email fallback only when blank. This inconsistency can attribute or mutate an assignment across principals when fields conflict. No live mismatched record was observed.
+
+Document 64 also reinforces PMS-AUDIT-002: assignment changes lack durable per-row before/after evidence keyed by Assignment_ID and stable actor User_ID. Assignment lifecycle itself preserves history and blocks hard deletion when assignment history exists.
