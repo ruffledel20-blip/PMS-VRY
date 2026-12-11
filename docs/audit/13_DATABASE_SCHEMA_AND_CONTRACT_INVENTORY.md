@@ -150,3 +150,8 @@ Document [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_
 ### Repository, PMO snapshot, escalation, and client presentation follow-up
 
 Document [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentation Review](41_REPOSITORY_PMO_SNAPSHOT_ESCALATION_PRESENTATION_REVIEW.md) records field semantics and caller/permission traces. It confirms the known PMO portfolio snapshot visibility and escalation enum findings, adds PMS-SEC-002 for share-token exposure from a view-level options endpoint, and identifies owner decisions for Repository Access_Classification semantics and snapshot currency basis. No runtime or live-data verification was performed.
+
+
+## Weekly Reports, Meetings, Project Approvals, and Document Control follow-up
+
+Document [42 — Weekly Reports, Meetings, Project Approvals, and Document Control Review](42_WEEKLY_REPORTS_MEETINGS_APPROVALS_DOCUMENT_CONTROL_REVIEW.md) records the Weekly Reports period/attribution finding PMS-WKR-001, the Meeting date-only and attendee/JSON contracts, the separate general Project Approval and Change Approval Stage identities, and the Document Control rejection dead-end already tracked as PMS-DOC-002. It also records the need to verify external Drive permissions separately from stored Drive_File_ID values. No runtime or live-data verification was performed.
