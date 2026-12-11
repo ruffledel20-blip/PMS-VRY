@@ -335,3 +335,10 @@ Gantt and Daily Progress Log contracts are documented in 62_GANTT_AND_DAILY_PROG
 Quality/EVM execution-node reference behavior is documented in 63_QUALITY_ACCEPTANCE_AND_EVM_EXECUTION_NODE_REFERENCE_CONTRACT.md. Quality Acceptance supports Activity, Task and Sub-Task; EVM Evidence validates the same node hierarchy. PMS-REL-005 records that Quality Acceptance does not compare a supplied WBS_ID with the target node's resolved Module ancestry, although EVM later requires it. Existing PMS-REL-004 remains for Inspection/NCR. H-DEC-12 concerns child-level Inspection/NCR scope.
 
 **Next:** Trace Project_Assignments lifecycle and audit attribution, then import/backup/restore and archive/delete cross-references.
+
+
+## Latest roadmap checkpoint — Document 64
+
+Project_Assignments lifecycle, identity resolution, legacy backfill and audit attribution are documented in 64_PROJECT_ASSIGNMENT_LIFECYCLE_IDENTITY_AND_AUDIT_TRACE.md. Assignment rows are preserved as history; deactivation revokes active rows and reactivation requires explicit reassignment. PMS-SEC-003 is expanded across auth, scope, sync, profile update and deactivation paths because several use User_ID OR email; Governance uses User_ID-authoritative matching. PMS-AUDIT-002 remains for per-assignment immutable before/after audit attribution.
+
+**Next:** Complete archive/delete and import/backup/restore cross-reference coverage, then canonical schema authority and static tests.
