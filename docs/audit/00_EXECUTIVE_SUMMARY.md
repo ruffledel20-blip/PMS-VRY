@@ -286,3 +286,10 @@ Document 65 traces archive/restore/delete across the hierarchy and database back
 ## Latest continuation checkpoint — Document 66
 
 Document 66 verifies that the runtime manifest references an absent JSON file/path and remains explicitly non-authoritative with storage alignment pending. Fresh initialization is blocked as intended, but the read-only schema audit also calls the fresh-init validator and is blocked. This refines PMS-DOC-001 and PMS-DB-001. The next prerequisite is one canonical schema source and separation of read-only diagnostics from initialization authorization; the offline test runner remains unimplemented.
+
+
+## Owner decisions approved — Document 67
+
+H-DEC-11 and H-DEC-12 are APPROVED business policies. Team Members report at the lowest applicable execution level and parent progress rolls up under the approved method/quantity/weighting contract without double-counting; historical Activity Progress Logs remain supported. Quality Inspection and NCR may target Activity, Task or Sub-Task with strict Project/ancestry parity; historical Activity-level records remain supported and Quality Action workflow is unchanged.
+
+Approval is not implementation authorization. Exact field/API contracts, formula, migration, source edits and deployments remain pending. See Document 67.
