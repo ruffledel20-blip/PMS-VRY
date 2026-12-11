@@ -104,3 +104,24 @@ Before any source change:
 5. Present implementation scope and risks for separate approval before modifying application source.
 
 No application source, spreadsheet, Script Properties, triggers, deployment or production configuration changed as part of recording these decisions.
+
+
+## 8. P0-D-04 — Administrator-managed Project permission matrix
+
+**Decision authority:** Explicit owner approval in the project conversation, 11 December 2026  
+**Related finding:** PMS-SEC-008  
+**Authoritative design:** Document 95
+
+The owner approved:
+1. Only Administrator has a Global Role.
+2. Ordinary users do not receive fixed role-permission packages as their authorization source.
+3. A trusted Administrator manually configures each ordinary user's module access and supported actions for each Project assignment.
+4. The initial action vocabulary is View, Create, Edit, Delete, Approve, Import and Export, applied only where relevant to a module.
+5. Missing or ambiguous grants deny access. Project assignment alone grants no module access.
+6. Project_Role remains descriptive and never grants access.
+7. Legacy Assigned_Role, Users.Role_Name and Role_Permissions are retained for read-only inventory/compatibility during transition, but are not the target runtime authorization source for ordinary users.
+8. Global administration, global audit and platform configuration remain Administrator-only; Portfolio, composite, Project-less and public/share-token routes must be explicitly classified.
+
+This decision supersedes the earlier Document 94 role-intersection proposal. The target table, UI, backend enforcement, audit and migration design are in Document 95.
+
+**Approval boundary:** Business/authorization target is approved. Exact field contract, source changes, TEST data migration, TEST deployment and production release remain separate gates. No code, live data, Script Properties or deployment was changed by this decision.
