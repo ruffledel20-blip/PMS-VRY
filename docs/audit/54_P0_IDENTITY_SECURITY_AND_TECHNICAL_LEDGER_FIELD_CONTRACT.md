@@ -231,3 +231,10 @@ Document 56 also records a new static contract inconsistency candidate PMS-LEDGE
 Document 57 traces the additive migration and generic record mapping. Change Set Journal presence-based validation is consistent with the legacy migration helper, which appends missing headers without reordering existing columns. The actual integrity gap is duplicate physical headers: the generic reader silently overwrites duplicate object properties, while ID lookup selects the first physical occurrence. PMS-LEDGER-001 is refined accordingly. No live duplicate or runtime corruption was observed.
 
 Reset treats Change Set Journal as an operational table with snapshot/rollback; API Request Ledger is separately preserved and completed replay responses are invalidated. Import excludes API Request Ledger but currently imports Change Set Journal through the ordinary configured-table path. Import policy for transaction journals remains an open owner/architecture decision.
+
+
+## 17. Assignment_Date and Project creation timestamp correction — Document 60
+
+Document 60 refines the earlier provisional statement in Section 7. Assignment_Date should not be treated as date-only based on its name alone: Database.gs formatDatabaseCellValue_ explicitly formats it as a timestamp, and assignment creation/synchronization/migration paths commonly use getNowTimestamp_(). The Project creation path is the outlier: apiCreateProject writes date-only nowDate into Project.Created_At, Project_Assignments.Assigned_At and Project_Assignments.Assignment_Date while using timestamp nowTs for Updated_At and Last_Updated.
+
+Therefore P0-D-04 is refined: Assignment_Date and Assigned_At are currently timestamp-semantic in most reviewed paths; whether they represent distinct timestamp events or duplicate legacy attributes remains unresolved. The Project creation writer is recorded as PMS-DATA-019. Do not overwrite existing date-only historical values with invented timestamps.
