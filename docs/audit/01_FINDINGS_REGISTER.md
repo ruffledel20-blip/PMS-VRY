@@ -684,3 +684,16 @@ The focused hierarchy review also confirmed that `DatabaseSchemaAudit.gs` does n
 - **Verification:** TEST supported/unsupported values, numeric boundaries, blank/default behavior, and historical compatibility.
 - **Status:** Confirmed static contract gaps; business decisions remain open.
 
+
+
+## UI-to-server parity evidence — Document 51
+
+Document 51, `51_PROJECT_EXECUTION_UI_SERVER_VALIDATION_PARITY_REVIEW.md`, compares the visible Project, Module, and Activity form controls with the API object schemas and previously reviewed save paths. It adds UI evidence and acceptance direction to existing findings; it does **not** open a duplicate finding:
+
+- **PMS-DATA-014:** Task/Sub-Task and hierarchy numeric coercion remains a server-side concern; HTML number inputs and their step settings are not a substitute for strict field parsers.
+- **PMS-DATA-015:** Module and Activity forms expose Not Started, In Progress, Completed, and Delayed, while their API schema Status fields remain generic strings. Task and Sub-Task options still require complete dynamic-form inventory and owner confirmation.
+- **PMS-DATA-016:** Project and hierarchy date inputs submit strings; strict real date-only validation must be enforced server-side.
+- **PMS-DATA-017:** Module Sequence is represented in the API schema as a broad number; server coercion/default behavior remains insufficient for an integer contract.
+- **PMS-DATA-018:** Project Currency is free text in the UI, while project configuration needs an approved supported-code and semantic validation contract.
+
+The HTML `required`, `step`, `min`, `max`, and select-option constraints are client-side only. Direct API calls must be tested independently. No runtime defect was reproduced and no source code was changed.
