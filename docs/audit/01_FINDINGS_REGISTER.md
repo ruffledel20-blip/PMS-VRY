@@ -763,3 +763,8 @@ Document 59 records the static caller comparison for index.html and Presentation
 ## Project reader and archive policy checkpoint — Document 61
 
 Document 61 records Project reader/export scope and archive behavior. The Project Register Edit action remains available for archived rows shown to privileged users, and apiUpdateProject has no visible archived-state guard. This is an unresolved lifecycle policy decision, not a confirmed defect. Client-deck summary is explicitly allowlisted; portfolio CSV export is broader but permission-gated and audited. No source or runtime changes were made.
+
+
+## Progress reporting policy checkpoint — Document 62
+
+Document 62 records the current Activity-only Daily Progress Log model and the leaf-Activity synchronization guard. Team Members can submit logs but cannot apply them; child Tasks/Sub-Tasks are edited through privileged WBS APIs. H-DEC-11 requires owner direction on whether Team Members should report progress against child execution nodes. This is not yet classified as a defect because the intended operating policy is unknown.
