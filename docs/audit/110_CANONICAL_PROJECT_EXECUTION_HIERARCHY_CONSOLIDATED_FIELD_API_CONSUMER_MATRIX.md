@@ -232,6 +232,9 @@ WBS-R-022 records incomplete request ID validation/unknown-key handling. WBS-R-0
 | PMS-REL-004 | Existing | Quality Inspection/NCR typed node and linked ancestry parity |
 | PMS-REL-005 | Existing | Quality Acceptance WBS must match execution-node Module ancestry |
 | PMS-REL-006 | Existing | Progress Logs remain Activity-only despite approved lowest-node policy |
+| PMS-DATA-013 | Existing | Progress Log date-only and quantity/unit semantics; prerequisite for H-DEC-11 child reporting |
+| PMS-DATA-020 | Existing | archiveFlag must be strict Boolean at lifecycle endpoints |
+| PMS-QUAL-001 | Existing | Quality Action owner/NCR raiser must not self-verify |
 | PMS-SCH-001 | Existing | CPM parent/descendant summary versus executable leaf semantics |
 | PMS-NAME-001/002 | Existing | Legacy table/field/API/type tokens require explicit adapters |
 
