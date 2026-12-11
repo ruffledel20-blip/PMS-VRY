@@ -243,6 +243,13 @@ No production test or live data repair is part of this plan.
 | HIER-API-014 | Backup copy restore rehearsal | Exact tab/header/row recovery verified |
 | HIER-API-015 | Generic database import with invalid hierarchy links | Import is not accepted as canonical migration; semantic dry-run blocks invalid records |
 | HIER-API-016 | Canonical migration export/import round-trip | IDs, relationships, dependencies, evidence and audit history preserved |
+| HIER-AUD-001 | New hierarchy audit event is written | Project_ID, Entity_Type, Entity_ID, typed ancestry, Actor_User_ID, action, timestamp and reason are present |
+| HIER-AUD-002 | Historical Audit_Logs row cannot be uniquely typed | Preserve exact historical row and JSON; do not guess or rewrite IDs |
+| HIER-CS-001 | Change Set operation targets a current supported domain | Domain resolves to exact table/ID mapping; Project and revision checks pass |
+| HIER-CS-002 | Change Set attempts Task/Sub Task domain before explicit support | Reject; current Change Set domain map does not include those entities |
+| HIER-CS-003 | Change Set operation replay/rollback | Preserve Operations_JSON, before-image hash, audit and rollback evidence exactly |
+| HIER-DECK-001 | Client presentation selected WBS values migrate | Every Selected_WBS_JSON ID resolves to canonical Module_ID; deck snapshot remains unchanged |
+| HIER-LEDGER-001 | Idempotent API response is replayed across schema transition | Preserve stored legacy response during retention; new request contracts are versioned |
 
 ## 11. Diagnostics, setup and trigger tests
 
