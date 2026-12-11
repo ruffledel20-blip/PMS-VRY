@@ -312,3 +312,10 @@ Document 62 maps Gantt and Progress Log APIs and both UI callers. Gantt quick-up
 Document 63 maps Quality Inspection/NCR, Quality Action, Quality Acceptance and EVM Earned Value Evidence to the canonical execution hierarchy. Quality Inspection/NCR remain Activity/Module-scoped; Quality Acceptance supports Activity, Task (legacy Sub_Activity_ID) and Sub-Task (legacy Task_ID) with leaf-only enforcement for Accepted Quantity mode; EVM Evidence supports the same node types and revalidates ancestry at submission and review.
 
 New finding PMS-REL-005: Quality Acceptance validates an optional WBS_ID as a same-Project Module but does not compare it with the target execution node's resolved Module ancestry. EVM later enforces this parity when the acceptance is used as a source, so a stored acceptance can feed progress rollup but fail EVM linking. Source-level only; no live mismatch observed. Existing PMS-REL-004 remains for Inspection/NCR ancestry. Owner decision H-DEC-12 concerns whether Inspection/NCR should support Task/Sub-Task directly.
+
+
+## 19. Project assignment lifecycle and identity trace — Document 64
+
+Document 64 maps Project_Assignments readers, lifecycle writers, legacy backfill, and audit attribution. It confirms that assignments are treated as lifecycle history: removed assignments are deactivated, user reactivation requires explicit reassignment, and permanent user deletion is blocked while assignment history exists. It expands PMS-SEC-003: Security authentication context, getUserAssignedProjectIds_, syncUserProjectAssignments_, apiUpdateUser and apiDeactivateUser use User_ID OR email matching, while Governance owner resolution treats populated User_ID as authoritative and uses email only when User_ID is blank. Conflicting populated identity fields can therefore be attributed to multiple users in some paths. No live mismatched row was inspected.
+
+Document 64 also reinforces PMS-AUDIT-002: assignment audit events do not reliably preserve every exact Assignment_ID and before/after lifecycle state with stable actor identity. Project_Role vs Assigned_Role semantics remain unresolved; do not merge them.
