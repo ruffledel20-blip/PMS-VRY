@@ -426,3 +426,32 @@ Continue with Schedule Dependencies, Project Calendars, Project Baselines and ch
 
 ### Next workstream
 Review Governance, Change Requests, Change Approvals, Unified Actions and application of approved changes to schedule and financial baselines. Before implementation, define the executable-leaf CPM model and TEST it against legacy Activity-only schedules.
+
+
+## Governance / Change Management checkpoint — Document 75
+
+**Completed:** Static lifecycle review of Change Requests, ordered approval stages, Unified Actions, schedule-baseline provenance, approved Change Set execution, transaction journal, compensation and Administrator reconciliation, plus EVM cost-baseline linkage.
+
+### New finding
+- **PMS-GOV-001 — High:** the Change Request requester can be assigned as a required approval-stage approver and approve that stage. The final-transition requester block does not prevent stage-level self-approval. Require stable User_ID separation at assignment and decision time.
+
+### Existing findings retained
+- **PMS-REL-003:** legacy Unified Action source key `Approvals` resolves to Change_Approvals.Change_Approval_ID; future canonical source keys must distinguish general approval records from Change Approval stages.
+- **PMS-LEDGER-001:** duplicate header ambiguity remains relevant to exact journal-schema validation and record mapping.
+- **PMS-SCH-001:** schedule baseline/CPM hierarchy semantics remain open.
+- EVM cost baseline and schedule Project_Baselines remain separate revision families linked through Change Requests.
+
+### Positive controls to preserve
+- Ordered approval stages, assigned-user and role checks, Project assignment validation, immutable decisions, Administrator skip reason, requester final-decision block.
+- Approved Change Request and latest consecutive schedule baseline provenance checks.
+- Change Set fingerprint, before-image hash, ScriptLock, expected record revision, exact journal/audit read-back, reverse-order compensation, replay protection and Administrator reconciliation.
+- Separate EVM cost-baseline approval/revision controls.
+
+### Holistic status after Documents 71–75
+- Static reviews completed: identity/security; Project and five-level hierarchy; schedule/CPM/calendar/baseline; governance/change approval/change-set application.
+- No source changes, live spreadsheet inspection, runtime tests, TEST deployment verification, Script Properties inspection or production mutation performed.
+- The canonical field-level dictionary, storage alignment, isolated TEST environment, backup/restore, offline regression suite and explicit implementation approvals remain gates.
+- Owner decisions H-DEC-11/H-DEC-12 and P0-D-03 remain approved/resolved as recorded; no new owner decision is required for PMS-GOV-001.
+
+### Next workstream
+Review Quality Management and EVM end-to-end: H-DEC-12 execution-node references, inspection/NCR ancestry, Quality Actions and acceptance evidence, EVM evidence/actual-cost source ledgers, period controls and baseline linkage. Then complete import/export, reporting and cross-module reference reconciliation before implementation planning.
