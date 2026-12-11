@@ -168,3 +168,8 @@ The Schedule/EVM trace confirms immutable hash-checked calendar versions, versio
 - [40 — Daily Progress Log Data and Approval Contract Review](40_DAILY_PROGRESS_LOG_DATA_AND_APPROVAL_REVIEW.md)
 
 The Progress review confirms strong project/identity checks, immutable hierarchy scope, review gates, controlled schedule synchronization, audit logging, locking, read-back verification, and rollback. It identifies **PMS-DATA-013**: the server does not visibly validate `Log_Date` as a real date-only value even though the UI uses a date input. Quantity unit inheritance remains a business decision. No application code or data was changed.
+
+
+- [41 — Repository Links, PMO Snapshots, Escalations, and Client Presentation Review](41_REPOSITORY_PMO_SNAPSHOT_ESCALATION_PRESENTATION_REVIEW.md)
+
+Document 41 confirms Repository Links project/Module scoping and governed writes/deletes; records that Access_Classification is not currently enforced as an access-control boundary; strengthens the existing PMS-SEC-001 portfolio snapshot visibility concern and PMS-ESC-001 escalation enum gap; and adds PMS-SEC-002 for client presentation bearer tokens returned by a view-level management endpoint. The deterministic presentation builder remains the default unless both billable Gemini gates are explicitly enabled. No application code or data was changed.
