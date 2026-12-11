@@ -2,7 +2,7 @@
 
 **Branch:** `audit/repository-review`  
 **Work package:** WP-01 — Project and Execution Hierarchy  
-**Basis:** Consolidated matrix Document 110; shared strict resolver contract Document 117; permission resolver contract Document 118; owner decisions 67/95; delegated technical authority 68; technical recommendations 108  
+**Basis:** Consolidated matrix Document 110; canonical API contract Document 119; shared strict resolver contract Document 117; permission resolver contract Document 118; owner decisions 67/95; delegated technical authority 68; technical recommendations 108  
 **Status:** Test design only; not executed; WP-01 remains OPEN  
 **Safety:** No source code, Apps Script runtime, spreadsheet, live rows, TEST data, Script Properties, triggers or deployment was changed or accessed.
 
