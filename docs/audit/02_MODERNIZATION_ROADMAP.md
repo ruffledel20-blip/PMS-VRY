@@ -342,3 +342,10 @@ Quality/EVM execution-node reference behavior is documented in 63_QUALITY_ACCEPT
 Project_Assignments lifecycle, identity resolution, legacy backfill and audit attribution are documented in 64_PROJECT_ASSIGNMENT_LIFECYCLE_IDENTITY_AND_AUDIT_TRACE.md. Assignment rows are preserved as history; deactivation revokes active rows and reactivation requires explicit reassignment. PMS-SEC-003 is expanded across auth, scope, sync, profile update and deactivation paths because several use User_ID OR email; Governance uses User_ID-authoritative matching. PMS-AUDIT-002 remains for per-assignment immutable before/after audit attribution.
 
 **Next:** Complete archive/delete and import/backup/restore cross-reference coverage, then canonical schema authority and static tests.
+
+
+## Latest roadmap checkpoint — Document 65
+
+Hierarchy archive/delete and database transfer controls are documented in 65_HIERARCHY_ARCHIVE_DELETE_AND_DATABASE_TRANSFER_SAFETY_TRACE.md. It maps reference-aware archive, ancestry-checked restore, cross-module delete preflight, backup/reset/import and technical ledger handling. PMS-DATA-020 records strict Boolean validation gaps in three archive endpoints. PMS-DATA-001/002 still require TEST-only guards before reset/import. No runtime actions or code changes.
+
+**Next:** Resolve canonical manifest authority, finish cross-module readers, implement offline tests, then verify the TEST environment before runtime testing.
