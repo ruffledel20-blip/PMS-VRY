@@ -501,3 +501,10 @@ Static reviews now cover identity/security, project and execution hierarchy, sch
 
 ### Next phase recommendation
 Move from ad hoc source review to a prioritized implementation program. Sequence: (1) canonical dictionary and table/ID mapping; (2) verify TEST project/spreadsheet isolation and backup/restore; (3) dependency-free offline tests; (4) remediate identity, authorization and self-verification; (5) implement H-DEC-11/H-DEC-12 execution-node workflows and CPM summary/leaf model; (6) strict field contracts and ledger/report/export parity; (7) TEST regression and staged release plan. No source edits, migration, production deployment or merge are authorized by this roadmap update.
+
+
+## Prioritized implementation program — Document 78
+
+Document 78 defines the dependency-ordered implementation program WP-00 through WP-10. The next work package is WP-01: complete the canonical field-level dictionary using Documents 30 and 43, beginning with identity/security and Project/five-level hierarchy. The 47-table/771-header inventory is not yet a complete semantic contract. WP-02 JSON source/generator follows only when field coverage is sufficient. WP-03 TEST project/spreadsheet verification and restore proof remain prerequisites to runtime mutation. P0 identity/security, approved H-DEC-11/H-DEC-12 hierarchy workflows, CPM leaf/summary model, strict data contracts, reporting parity, UI modernization and release gates follow in dependency order.
+
+**No implementation authorization:** Document 78 is a planning baseline only. No source edits, live data/schema changes, TEST writes, production deployment, merge, paid services or external billable AI are authorized by this update. Explicit approval gates remain in force.
