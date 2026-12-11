@@ -857,3 +857,13 @@ P0-D-03 is **RESOLVED** by the project owner's clarification: Assigned_Role is t
 **Impact:** A requester can approve their own change at the stage level, weakening segregation of duties even if another person performs the final transition.  
 **Required remediation:** Compare stable requester and approver User_ID values when assigning and deciding stages; reject self-assignment and self-decision; preserve administrator skip-with-reason semantics; add tests for delegation, duplicate identities, wrong role and independent approvers. Keep Project_Role separate from application authorization.  
 **Status:** Confirmed static source-level control gap; live records and runtime impact NOT VERIFIED. No code changed.
+
+
+## PMS-QUAL-001 — Quality Action owner or NCR raiser is not excluded from verification/closure
+
+**Severity:** High (quality assurance independence / segregation of duties).  
+**Area:** Quality Management / corrective action / NCR closure.  
+**Evidence:** Governance.gs `apiVerifyQualityAction()` checks Quality_Management approve permission, Project assignment, ReadyForVerification state, approved evidence and a passed verification result, but does not compare the authenticated verifier with the Quality Action Owner_User_ID/Owner_Email. `apiTransitionQualityNcr()` requires approve permission, passed verification and approved closure evidence, but does not compare the verifier with the NCR Raised_By. Both paths record the current actor as Verified_By. EVM review endpoints explicitly prevent submitter self-approval, while these quality verification paths do not show equivalent independence checks.  
+**Impact:** A Quality Action owner may verify their own corrective work, or an NCR raiser may close their own NCR, weakening independent quality verification.  
+**Required remediation:** Resolve owner/raiser and verifier to stable User_ID values; prevent self-verification/self-closure; define any Administrator exception with explicit reason and audit; add tests for same/different actor, delegation, changed email, duplicate identities and missing User_ID.  
+**Status:** Confirmed static source-level control gap; live records and runtime impact NOT VERIFIED. No code changed.
