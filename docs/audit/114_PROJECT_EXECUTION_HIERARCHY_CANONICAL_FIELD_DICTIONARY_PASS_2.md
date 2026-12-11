@@ -54,7 +54,7 @@ The manifest describes declared source headers, not necessarily live spreadsheet
 
 | Current physical field | Canonical target field | Working logical type | Requiredness / identity | Current source behavior and target rule |
 |---|---|---|---|---|
-| `Project_ID` | `Project_ID` | Opaque primary ID (string) | Required; caller-supplied ID may be accepted after duplicate/format validation, otherwise server-generated; immutable | Current create path accepts a supplied Project_ID or generates one when blank; duplicate ID is rejected; never changes on update. |
+| `Project_ID` | `Project_ID` | Opaque primary ID (string) | Required; caller-supplied ID may be accepted after duplicate validation, otherwise server-generated; immutable | Current create path accepts a supplied Project_ID or generates one when blank; duplicate ID is rejected; never changes on update. |
 | `Project_Name` | `Project_Name` | String/text (length and sensitivity to be specified) | Required; nonblank | Current create path requires nonblank; enforce trimmed length and uniqueness contract. |
 | `Client` | `Client` | String/text (length and sensitivity to be specified) | Optional/conditional; exact create/update clear behavior must follow H-DEC-10 | Current text; whether this becomes a controlled Client_ID remains unresolved. |
 | `Project_Description` | `Project_Description` | String/text (length and sensitivity to be specified) | Optional/conditional; exact create/update clear behavior must follow H-DEC-10 | Exact field-specific writer, reader, mutability and sensitivity must be finalized in the full 771-field dictionary. |
