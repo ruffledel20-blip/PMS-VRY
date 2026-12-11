@@ -650,3 +650,8 @@ The next technical task is to complete the endpoint-specific module/action appli
 ## Dashboard page and tab authorization map — Document 101
 
 Document 101 compares both dashboard templates. index.html contains 21 page-tab label/key entries; Presentation.html contains 16 and omits five Change Management/Action Register/Meetings/Document Control/Quality Management mappings. Both use a global role-derived `APP_STATE.ctx.pageAccess` map for navigation and selected Project tabs. The target requires a Project-specific permission summary, clearing stale context on Project switch, and independently authorizing composite page sections. Confirm template purpose and deployment use before aligning or removing anything.
+
+
+## Workspace tab-to-API and UI action map — Document 102
+
+Document 102 maps principal Project workspace tabs to their API loaders, mutation endpoints and current UI permission sources. It identifies legacy global role/page permission usage, endpoint-returned permission objects and fixed-role UI helpers. It also defines independent section authorization for Project Overview, Governance/Quality and Procurement/Financial composite responses, plus exact export action visibility. Continue full form/button/endpoint mapping before implementation.
