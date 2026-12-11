@@ -758,3 +758,8 @@ Document 59 records the static caller comparison for index.html and Presentation
 **Classification:** Confirmed source-level type inconsistency; no live rows inspected and no runtime failure reproduced.
 
 **Required action:** Confirm timestamp semantics and whether Assigned_At/Assignment_Date are distinct fields. Correct only after TEST validation and explicit approval. Preserve historical date-only rows without inventing a time.
+
+
+## Project reader and archive policy checkpoint — Document 61
+
+Document 61 records Project reader/export scope and archive behavior. The Project Register Edit action remains available for archived rows shown to privileged users, and apiUpdateProject has no visible archived-state guard. This is an unresolved lifecycle policy decision, not a confirmed defect. Client-deck summary is explicitly allowlisted; portfolio CSV export is broader but permission-gated and audited. No source or runtime changes were made.
