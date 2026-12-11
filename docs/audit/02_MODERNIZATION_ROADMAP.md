@@ -328,3 +328,10 @@ Project reader, archive lifecycle and export scope are documented in 61_PROJECT_
 Gantt and Daily Progress Log contracts are documented in 62_GANTT_AND_DAILY_PROGRESS_LOG_HIERARCHY_CONTRACT.md. Gantt quick-update is Activity-only; Progress Logs link to Module/Activity only and sync only to leaf Activities. Active Tasks/Sub-Tasks block Activity sync. Task/Sub-Task updates require privileged WBS roles, leaving Team Member child-progress reporting as an owner decision (H-DEC-11). Do not change permissions or schema until decided.
 
 **Next:** Trace Quality/EVM hierarchy references, assignment lifecycle, then import/backup/restore and remaining reports/exports.
+
+
+## Latest roadmap checkpoint — Document 63
+
+Quality/EVM execution-node reference behavior is documented in 63_QUALITY_ACCEPTANCE_AND_EVM_EXECUTION_NODE_REFERENCE_CONTRACT.md. Quality Acceptance supports Activity, Task and Sub-Task; EVM Evidence validates the same node hierarchy. PMS-REL-005 records that Quality Acceptance does not compare a supplied WBS_ID with the target node's resolved Module ancestry, although EVM later requires it. Existing PMS-REL-004 remains for Inspection/NCR. H-DEC-12 concerns child-level Inspection/NCR scope.
+
+**Next:** Trace Project_Assignments lifecycle and audit attribution, then import/backup/restore and archive/delete cross-references.
