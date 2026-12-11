@@ -202,3 +202,10 @@ The maintenance-entry review recorded **PMS-SEC-004**: the public `runPMSecurity
 - [47 — Core Execution Hierarchy ID and Parent Contract Review](47_CORE_EXECUTION_HIERARCHY_ID_AND_PARENT_CONTRACT_REVIEW.md)
 
 The hierarchy pass traced all four save paths and the shared parent resolver. It confirmed lock-protected writes, duplicate-aware ID lookup, Project ownership checks, immediate-parent/ancestry validation, archive restrictions, reparent safeguards, audit/read-back, and progress rollback. The pure progress calculator independently rejects missing/duplicate IDs in its supplied rows. The read-only schema audit does not yet apply those checks: its Map indexes can overwrite duplicate IDs, it does not require a nonblank Sub-Task ID, and it does not verify every Module Project_ID against an existing Project. These extend existing **PMS-DB-003**; no new save-path defect was established in this static pass. No source or data was changed.
+
+
+## Latest continuation checkpoint — Documents 51–53
+
+The latest audit additions cover Project/Module/Activity UI-to-server validation parity (Document 51), Project and execution status reader compatibility (Document 52), and Task/Sub-Task dynamic form inventory plus a zero-cost offline static-test specification (Document 53). These are documentation-only updates on `audit/repository-review`; application source remains unchanged.
+
+A new owner decision is recorded: Task and Sub-Task forms currently submit an empty Sequence value and provide no Sequence control. Do not change this until the intended ordering semantics are confirmed. The proposed static test suite uses Node.js built-in modules only, but it has not been implemented or run. TEST environment verification and explicit approval remain prerequisites for runtime work.
