@@ -697,3 +697,17 @@ Document 51, `51_PROJECT_EXECUTION_UI_SERVER_VALIDATION_PARITY_REVIEW.md`, compa
 - **PMS-DATA-018:** Project Currency is free text in the UI, while project configuration needs an approved supported-code and semantic validation contract.
 
 The HTML `required`, `step`, `min`, `max`, and select-option constraints are client-side only. Direct API calls must be tested independently. No runtime defect was reproduced and no source code was changed.
+
+
+## Hierarchy status reader trace — Document 52
+
+Document 52, `52_PROJECT_EXECUTION_STATUS_VOCABULARY_AND_READER_TRACE.md`, extends PMS-DATA-015 with downstream compatibility evidence:
+
+- Project status has an explicit server allowlist; keep this distinct from execution-node statuses.
+- Module and Activity forms offer `Not Started`, `In Progress`, `Completed`, and `Delayed`, while reviewed save paths normalize/default text without equivalent entity-specific allowlist enforcement.
+- Task and Sub-Task use a shared dynamically rendered status control; its full option and edit-mode inventory remains pending.
+- Daily Progress Log eligibility permits Activity `Not Started` or `In Progress` and excludes `Completed` and `Closed`.
+- Progress synchronization can set Activity status to `Completed` at 100% or `In Progress` above zero. This system-generated transition must be preserved.
+- One reader treats `Closed` as ineligible for Activity selection even though the visible Activity form does not offer `Closed`; prevalence in historical data is unknown.
+
+No new independent finding is opened. Runtime data was not inspected and no source code was changed.
