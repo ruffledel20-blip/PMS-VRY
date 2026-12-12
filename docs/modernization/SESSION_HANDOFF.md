@@ -80,7 +80,7 @@ The audit register contains findings from prior source inspections. They must be
 
 - Added `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` after tracing `apiSaveActivity`, dependency normalization, and Activity consumers in `Code.gs`, `index.html` and `Presentation.html`.
 - Confirmed required active same-project Module parent; same-project active predecessor checks; update-time self/cycle checks; progress input preservation; default FS/zero lag; integer lag including negative lead; and separate ownership of legacy Activity predecessor fields vs CPM Dependencies records.
-- Added findings `PMS-SCH-015` to `PMS-SCH-017`: dual dependency representation, incomplete explicit date/status/boolean/lag bounds, and unresolved Activity weight semantics.
+- Added findings `PMS-SCH-015` to `PMS-SCH-018`: dual dependency representation, incomplete explicit date/status/boolean/lag bounds, unresolved Activity weight semantics, and a shared polymorphic Dependencies table whose relationship class and endpoint types are not explicit.
 
 ## Core execution field audit update
 
@@ -96,7 +96,7 @@ The audit register contains findings from prior source inspections. They must be
 
 ## Exact next actions
 
-1. **Continue core-table field audit:** trace Activity fields through imports, Change Sets, CPM calculators, reports/exports and UI; inspect upstream date validation, status domains, boolean coercion and historical predecessor reconciliation.
+1. **Continue dependency contract audit:** inventory every Dependencies table writer/import/report, classify Activity CPM versus execution-hierarchy edges, and specify explicit relationship class and typed endpoint fields plus graph-scoped cycle checks.
 2. **Validate table-specific field types and requiredness:** use each endpoint's schema, writer, reader and validators. Do not treat a same-named API field declaration as proof for every table. Replace provisional type/requiredness matches with evidence-backed table-specific definitions.
 3. **Complete core-table field semantics:** finish Project, Module, Activity, Task and Sub-Task field descriptions, nullability, defaults, ranges, enum/status domains, ownership and derived-field rules. Explicitly disposition Module metadata `WBS_Level`, `WBS_Type`, and `Parent_WBS_ID`.
 4. **Complete ancillary-table relationship census:** inspect every `Main_WBS_ID`, `WBS_ID`, `Related_Main_WBS_ID`, `Activity_ID`, `Sub_Activity_ID`, `Task_ID`, `Source_Record_ID`, and JSON-embedded ID reference. Confirm project-wide vs Module-scoped optionality for progress, milestones, deliverables, reports, risks, issues, finance, procurement, workload, quality and EVM.
