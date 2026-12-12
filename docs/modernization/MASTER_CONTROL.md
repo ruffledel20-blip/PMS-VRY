@@ -115,3 +115,5 @@ If a chat statement conflicts with these records, stop and reconcile the discrep
 ## 8. External services and zero-cost enforcement
 
 The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs and additional operating costs. Client presentation generation has a deterministic local builder; the optional Gemini content-generation path requires both `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`. Under this programme, `PMS_ALLOW_BILLABLE_GEMINI_USAGE` must remain disabled. Do not enable a billable external API or other paid service without a separately approved change to the binding zero-cost policy.
+
+- `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` — document, weekly report, financial, procurement and workload field semantics, optional Module scope and reporting/export behavior.
