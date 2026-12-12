@@ -122,3 +122,26 @@ The API V2 object schemas are endpoint-specific. The following optional-referenc
 The first-pass field dictionary used same-named API schema declarations as provisional matches. This can misattribute a `required: true` declaration from one endpoint to a same-named field used by another endpoint. Selected entries in `FIELD_DICTIONARY_BASELINE.csv` have now been corrected to the actual endpoint-specific `allowEmpty` declarations and writer conditions. For shared Project Controls fields with no endpoint-specific object schema, API schema requiredness remains UNCONFIRMED even where writer-level optionality is verified.
 
 This is recorded separately as **PMS-SCH-025**. Continue binding every API type/requiredness declaration to its actual endpoint and keep conditional requiredness in the semantic rule rather than flattening it into a global field-name match.
+
+
+## User identity and project-calendar reference audit
+
+### User identity relationships
+
+- Auth_Credentials.User_ID references Users.User_ID. Password credentials are optional at the user level for Google-only accounts, but each credential row belongs to exactly one user and the writer prevents more than one credential per user.
+- Auth_Sessions.User_ID is the account identity used by password-session handling; user role/email changes revoke sessions by User_ID.
+- Project_Assignments.User_ID references Users.User_ID. New assignment rows carry both User_ID and User_Email; legacy rows may have a blank User_ID and use User_Email fallback. The writer enforces at most one active assignment per user and Project.
+- Unified_Actions.Owner_User_ID and Quality_Actions.Owner_User_ID are derived from Owner_Email after exactly one active user and one active assignment to the same Project are verified.
+- Tasks.Assigned_To_User_ID is an optional User reference on the logical Sub-Task table. apiSaveTask currently persists the supplied User_ID/Email without same-Project active-user validation. User deletion later blocks while the record references the account. This write-time gap is recorded as PMS-GOV-004; preserve unassigned records and historical assignees pending controlled reconciliation.
+- Team_Workload.Employee_ID is a separate workload employee identifier sourced from the workload directory, not a Users.User_ID. Do not merge the two identity domains without a documented crosswalk.
+- Users.Role_ID mirrors the canonical role name; the manifest has no separate Roles table. It is not currently a foreign key to a role entity.
+
+### Project calendar relationships
+
+- Project_Calendar_Assignments.Calendar_ID + Calendar_Version is a composite reference to Project_Calendars.Calendar_ID + Version. The assignment does not store Calendar_Version_ID. The writer requires exactly one matching immutable catalog version and verifies the definition hash.
+- Project_Calendar_Assignments.Supersedes_Assignment_ID is a self-reference to Calendar_Assignment_ID. The first assignment has no predecessor; each subsequent assignment must supersede the immediately previous same-Project assignment with consecutive Assignment_Version.
+- Calendar definitions and assignment history are immutable/versioned records. Preserve both chains during canonical migration; do not replace the composite reference with a guessed Calendar_Version_ID mapping.
+
+### Evidence boundary
+
+These relationships are verified from source writers/readers and validation helpers. The Sub-Task assignee validation gap remains open. No live user or calendar data was inspected, and no records were changed.
