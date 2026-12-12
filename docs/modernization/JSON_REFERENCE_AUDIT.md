@@ -50,3 +50,20 @@ Client presentation generation uses a deterministic local slide-deck builder unl
 4. Preserve immutable historical snapshots and audit records; version new canonical snapshot contracts and keep backward-compatible readers.
 5. For EVM source ID arrays, approve whether they are authoritative provenance; if retained as such, validate both arrays against the correct project, baseline revision and control-period ledger.
 6. Keep billable external AI usage disabled under the zero-cost policy.
+
+
+## EVM period snapshot provenance — deeper source verification
+
+The current calculation writer builds both JSON arrays from the approved cumulative source rows for the selected Project, approved cost-baseline ID/revision and cumulative control periods:
+
+- `Earned_Value_Evidence_IDs_JSON` is generated from the non-rejected Earned Value evidence rows after each cumulative period's independent control is approved and the evidence count and total reconcile.
+- `Actual_Cost_Record_IDs_JSON` is generated from the non-rejected Actual Cost rows after each cumulative period's independent control is approved and the cost count and total reconcile.
+- Duplicate source-ledger IDs are checked before calculation. The calculation stores both arrays alongside the calculated values.
+
+The latest-snapshot reader does not provide equivalent provenance verification. It parses the Earned Value array and checks only that it is an array; it does not verify uniqueness, record existence, Project/baseline/revision/period membership or exact set equality. It does not parse the Actual Cost array at all. It validates the snapshot's baseline-period dates and recomputes derived metrics from the stored aggregate amounts, but it does not re-read the source ledgers or independently reconcile the stored ID arrays. It then reports Earned Value source completeness and describes the Actual Cost source as reconciled.
+
+**Recommended canonical treatment (design required; not yet an approved schema decision):** treat both arrays as immutable provenance manifests identifying exactly which source rows contributed to the snapshot. They should not replace the ledgers or period controls as the financial source of truth. A canonical reader should verify each array is unique and matches the exact approved cumulative source set for the snapshot's Project, baseline revision and period range, and reconcile the source counts/totals with approved period controls. Preserve historical snapshots unchanged; missing, malformed or mismatched historical arrays must be classified for review rather than reconstructed silently.
+
+## Import preflight coverage for embedded references
+
+The full spreadsheet import must preflight active JSON references before replacing any target rows. At minimum this includes all nine document-evidence ID arrays and `Client_Presentations.Selected_WBS_JSON`, with Project ownership and active-record checks. It must also validate the typed `Unified_Actions.Source_Module + Source_Record_ID` pair. Immutable `Deck_JSON`, `Project_Baselines.Snapshot_JSON`, `Change_Set_Journal` payloads and `API_Request_Ledger.Response_JSON` must be preserved as historical evidence; validate their required envelope/JSON syntax where specified, but do not globally rewrite embedded keys or IDs. Ambiguous references must fail preflight and be reported before any destination write.
