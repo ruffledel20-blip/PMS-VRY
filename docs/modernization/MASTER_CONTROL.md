@@ -74,13 +74,14 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (nine groups currently registered).
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (ten groups currently registered).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
 - `CORE_EXECUTION_FIELD_AUDIT.md` — source-backed Project/Module/Activity/Task/Sub-Task save-contract review; partial evidence, not an approved schema.
 - `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` — Activity field, validation, shared dependency graph ownership, typed endpoint and consumer review.
 - `ANCILLARY_MODULE_REFERENCE_AUDIT.md` — source-backed Module optionality, project-wide versus Module-scoped ancillary records, spreadsheet import integrity and Quality NCR relationship review.
+- `JSON_REFERENCE_AUDIT.md` — active JSON-embedded document/Module/source references, immutable baseline/presentation snapshots, EVM provenance arrays and zero-cost external AI controls.
 - `FIELD_DICTIONARY_BASELINE.csv` — all 771 manifest header fields with provisional API type matches, hierarchy mappings and explicit unclassified status; not yet an approved final dictionary.
 - `SOURCE_INVENTORY.csv` — source-file inventory and legacy-reference scan counts.
 - `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
@@ -103,3 +104,8 @@ For project control, use this order:
 5. `SESSION_HANDOFF.md` for the exact continuation point.
 
 If a chat statement conflicts with these records, stop and reconcile the discrepancy; do not silently override a binding decision.
+
+
+## 8. External services and zero-cost enforcement
+
+The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs and additional operating costs. Client presentation generation has a deterministic local builder; the optional Gemini content-generation path requires both `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`. Under this programme, `PMS_ALLOW_BILLABLE_GEMINI_USAGE` must remain disabled. Do not enable a billable external API or other paid service without a separately approved change to the binding zero-cost policy.
