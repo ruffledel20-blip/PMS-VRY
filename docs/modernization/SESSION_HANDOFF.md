@@ -510,3 +510,20 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 12. **Post-write verification and rollback:** read back every table, compare row counts and deterministic hashes, rerun PK/FK/hierarchy/calendar/schedule/JSON/journal validation, verify audit entries and API ledger state; if any check fails, restore the complete backup and verify the restored hashes before reporting rollback success.
 
 No import, migration, database binding change or production operation is authorized by this audit.
+## WP-01 / WP-02 targeted impact review checkpoint — 2026-12-12
+
+- Completed targeted impact review without restarting WP-01 or WP-02. The review maps identity, ownership, import target, project-scope and configurable-permission effects from WP-03/WP-04 findings.
+- Preserved binding decisions DEC-001, DEC-008 and DEC-009: canonical Project→Module→Activity→Task→Sub-Task hierarchy; trusted Administrator retains global authority; other module/action permissions remain Administrator-configurable without immutable role ceilings; project scope and genuine system safeguards remain independent.
+- WP-01 impacts: Project_Assignments User_ID/User_Email pair consistency; Sub-Task internal/external assignee model and same-Project active-user validation; Progress Log actual recorder versus reported submitter/delegation; typed schedule endpoints; calendar version history; and import ancestry/relationship preflight.
+- WP-02 impacts: configurable module permissions must not replace record-level ownership checks, Project membership, approval-stage assignment/segregation, trusted Administrator authority or TEST-target isolation. Database import remains Administrator-only and must additionally require explicit isolated TEST target; an ordinary Import permission cannot bypass the environment guard.
+- Removed stale cross-references to PMS-SEC-006, which is not present in the authoritative Master Audit Register. The write-time Sub-Task assignee validation issue remains PMS-GOV-004; the separate internal/external representation issue remains PMS-SCH-027. No finding was invented to fill the missing ID.
+- Updated XWP-008 to include WP-01/WP-02 impact, refreshed WP-01/WP-02 status notes and created WP01_WP02_TARGETED_IMPACT_REVIEW.md. Both work packages remain AUDITING pending final permission matrix/backend acceptance and canonical hierarchy/data-integrity closure.
+- Current verified counts: 51 audit findings, 58 component dependencies, 115 relationship entries, 14 cross-work-package groups, 771 field dictionary rows and 26 acceptance scenarios. No register IDs are duplicated.
+- No application source, database schema, spreadsheet, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Complete remaining table/field/FK semantics for document, reporting, financial and procurement ledgers, including optional Module scope and JSON-embedded references; do not infer requiredness from field names.
+2. Reconcile all 47 manifest tables against the relationship and field dictionaries, identify any remaining unmapped primary/foreign keys and close unresolved legacy value classifications.
+3. After the full census and design contracts are closed, prepare the canonical JSON schema and final data dictionary. Keep DatabaseSchemaManifest.gs non-authoritative until explicit parity approval.
+4. Keep WP-04 implementation NOT_STARTED until WP-03 design closure and TEST-only import/migration controls are approved. No import, migration, database binding change or production operation is authorized.
