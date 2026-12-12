@@ -67,3 +67,10 @@ The latest-snapshot reader does not provide equivalent provenance verification. 
 ## Import preflight coverage for embedded references
 
 The full spreadsheet import must preflight active JSON references before replacing any target rows. At minimum this includes all nine document-evidence ID arrays and `Client_Presentations.Selected_WBS_JSON`, with Project ownership and active-record checks. It must also validate the typed `Unified_Actions.Source_Module + Source_Record_ID` pair. Immutable `Deck_JSON`, `Project_Baselines.Snapshot_JSON`, `Change_Set_Journal` payloads and `API_Request_Ledger.Response_JSON` must be preserved as historical evidence; validate their required envelope/JSON syntax where specified, but do not globally rewrite embedded keys or IDs. Ambiguous references must fail preflight and be reported before any destination write.
+
+
+## Import and report/export consumer reconciliation
+
+The report/export review confirms that project report rows are selected by Project_ID (or Assigned_Project_ID for Team Workload) and preserve stored fields; CSV export similarly passes JSON columns through as serialized values and applies project scope, export authorization and audit logging. These readers do not rewrite historical JSON payloads.
+
+The full spreadsheet import copies JSON columns unchanged after matching tab and header checks, but performs no row-level validation of document evidence arrays, selected Module IDs, source-record links, baseline snapshot references or EVM provenance arrays before target replacement. The existing backup, rollback and source-stability safeguards remain valuable; PMS-MIG-002 requires a complete read-only preflight for all typed references and JSON lists before any target write. No import was executed.
