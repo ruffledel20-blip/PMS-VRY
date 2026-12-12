@@ -40,3 +40,4 @@ DEP-042,normalizeExecutionChildPayload_,Task and Sub-Task schema,Shared validati
 DEP-043,apiSaveActivity,Activity and Dependencies,Schedule relationship ownership,Legacy Activity predecessor fields must remain distinct from independently managed CPM dependency rows and history,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-044,apiSaveActivity,Activity validation,Input contract,Canonical date boolean status weight and dependency-lag validation requires centralized explicit rules,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-045,Activity progress engine,Activity weight,Progress semantics,Activity weight range and unit must be determined per configured progress method,OPEN,VERIFIED_CURRENT_SOURCE
+DEP-046,Dependencies table,Schedule and execution relationship model,Typed relationship contract,Current shared table uses polymorphic node IDs and Remarks discriminator; canonical schema must define relationship class endpoint types and cycle graph scope,OPEN,VERIFIED_CURRENT_SOURCE
