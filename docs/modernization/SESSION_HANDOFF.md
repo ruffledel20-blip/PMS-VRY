@@ -3,7 +3,7 @@
 **Last updated:** 2026-12-12  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
-**Current phase:** Establish programme control baseline; then resume structured source audit.  
+**Current phase:** WP-03 source audit — typed dependency endpoint identity, EVM snapshot provenance, import preflight and remaining field/relationship semantics.  
 **Production status:** Untouched; no production action authorized.
 
 ## Governing references
@@ -186,3 +186,28 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Confirmed the immutable schedule baseline snapshot (schemaVersion 3) includes Module, Activity, Task, Sub-Task and active dependency rows; preserve old snapshots and introduce a versioned canonical snapshot reader rather than rewriting approved history.
 - Document-evidence JSON lists use a shared Project-scoped validation path, and document deletion parses these lists and blocks referenced document deletion.
 - Current verified counts: 41 audit findings, 48 component dependencies, 52 relationship rows and 10 cross-work-package groups.
+
+
+## Typed endpoint, provenance and import audit checkpoint — 2026-12-12
+
+- Verified the current branch head before this handoff update: `6da43c38d1a401c4fd79f1ddbebca034eb9398ec`. All source inspections and control-document updates in this tranche were made on `modernization/control-baseline`; `main` was not modified.
+- Reconciled the current dependency writer contract: Activity CPM writer accepts Activity→Activity; execution dependency writer accepts Activity/Task/Sub-Task predecessors with Task/Sub-Task successors. It explicitly rejects Activity successors in the execution writer. This is the source-accepted edge set, not yet an approved canonical restriction matrix.
+- Confirmed the execution CPM adapter combines Activity, Task and Sub-Task into a unified graph. Preserve this behavior unless a new requirement justifies change; canonical identity must be typed and cycle/duplicate/archive/delete/UI consumers must resolve typed endpoints.
+- Added **PMS-SCH-023**: `findExecutionScheduleNode_()` uses `Array.find()` within each entity table and does not reject duplicate primary IDs within that same table. This is a confirmed source-level ambiguity; the full database import also lacks row-level uniqueness preflight.
+- Refined the EVM provenance audit: the calculation writer generates both EV and Actual Cost ID arrays from approved cumulative source rows after independent period-control count/total reconciliation. The latest snapshot reader checks only that the EV array is array-shaped, does not verify its members, and does not parse the Actual Cost ID array. Recommended treatment is immutable source provenance manifests reconciled to the exact Project/baseline revision/cumulative period source sets; financial values remain governed by source ledgers and approved controls. This recommendation is design-required, not a user-approved schema decision.
+- Confirmed Change Sets are a constrained transactional workflow, not a general importer. Dependency fields and workflow-controlled Quality references remain outside its generic field allowlists; optional Risk Module association is validated against same-Project active Module ownership.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`, `JSON_REFERENCE_AUDIT.md`, `ANCILLARY_MODULE_REFERENCE_AUDIT.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv` and `WORK_PACKAGE_STATUS.md`.
+- Verified current counts: **42 audit findings**, **49 component dependencies**, **52 relationship rows**, **10 cross-work-package dependency groups**; 771 field baseline remains in place. These counts represent inventory/finding records, not resolved defects.
+- No application source, database, spreadsheet, database binding, TEST data or production data was changed. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Continue remaining ancillary and embedded-reference reconciliation across all writers, readers, validation, archive/delete paths, reports, exports, UI projections and tests. Reconcile every relationship against the 47-table manifest.
+2. Complete the canonical unified schedule graph contract: typed relationship class and endpoint types; permitted predecessor/successor combinations; table-local and cross-table identity rules; typed duplicate keys; cycle validation; archive/restore/delete semantics; CPM/Gantt/export behavior; and historical classification. Keep unclassifiable rows in reconciliation.
+3. Complete EVM snapshot provenance design and versioned-reader requirements. Preserve schemaVersion 3 schedule baseline snapshots and all approved historical snapshots unchanged; canonical future snapshots require an explicit versioned contract.
+4. Specify full spreadsheet-import read-only preflight: per-table primary-key uniqueness, Project ownership, every FK and ancestry, typed schedule endpoints/graph, active JSON references, and immutable snapshot/journal preservation. Preflight must finish before any destination write; retain existing Administrator, backup, source-stability and rollback safeguards.
+5. Continue table-specific type, nullability, requiredness, default, range, enum, ownership and derived-field definitions across all 771 fields. Keep unsupported assumptions marked UNCONFIRMED.
+6. Once WP-03 contracts are sufficiently reconciled, perform targeted WP-01 and WP-02 impact reviews. Do not restart either work package.
+7. Only after audit/design closure, prepare the canonical JSON schema and final dictionary, then reconcile runtime manifest and initializer contracts.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
