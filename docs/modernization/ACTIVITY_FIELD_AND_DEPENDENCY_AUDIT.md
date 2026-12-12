@@ -116,3 +116,14 @@ Canonical endpoint resolution must require exactly one match within the declared
 - Both frontend dependency tables render the dependency collection without a relationship-class filter.
 - Archive/delete checks use raw endpoint IDs. Canonical readers must filter and resolve by relationship class, endpoint type, endpoint ID and Project_ID.
 - The current 12-column Schedule_Dependencies manifest has no relationship-class or endpoint-type columns. No source evidence supports silently deriving these fields for ambiguous historical rows.
+
+
+## Fourth-pass graph identity and consumer reconciliation
+
+The current source-accepted edge matrix is Activity→Activity for the Activity CPM editor and Activity/Task/Sub-Task→Task/Sub-Task for the execution dependency editor. The two workflows remain in one unified Project CPM graph. The UI predecessor selector labels node types but submits only the raw ID; the server infers type. The canonical design must transmit and store the node type with each endpoint.
+
+The current normalized dependency table is authoritative for a successor once any row exists, including inactive history; the legacy Activity.Predecessor_ID field must not be resurrected. The Activity editor owns one legacy Activity CPM link; the execution editor owns one primary predecessor per Task/Sub-Task. Both preserve separately managed links.
+
+The CPM engine includes all active dependency rows regardless of Remarks, while Remarks is used by the writers/edit forms to identify workflow ownership. Archive/delete paths compare raw IDs; Change Set Activity deletion blocks on inactive historical references, while archive guards block only active edges. The migration must preserve this distinction until a single canonical archive/delete policy is approved.
+
+The typed graph contract and proposed edge matrix are recorded in SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md. Existing schemaVersion 3 baseline snapshots remain immutable; typed dependency endpoints belong in a new approved snapshot version.
