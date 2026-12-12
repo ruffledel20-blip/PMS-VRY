@@ -386,3 +386,21 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO, Change Request, Quality Acceptance and Activity actor-field checkpoint — 2026-12-12
+
+- Completed the next actor-field tranche. `PMO_Snapshots.Captured_By` is an event actor identity that may be an authenticated email, safe active-user email or literal `system`; `Change_Requests.Requested_By/Decision_By` and `Quality_Acceptance.Accepted_By` are authenticated email snapshots.
+- Confirmed `Activities.Created_By_Email` is stamped from the authenticated actor and preserved on update; the Team Member schedule edit guard checks it first. `Updated_By_Email` is the last-editor email snapshot. Legacy fallback fields `Owner_Email`, `Assigned_To_Email` and `Created_By` are referenced by the guard but are not in the current canonical Activity header inventory; they must not be silently reintroduced into the canonical schema.
+- Added these fields to the relationship register and field dictionary with table-specific event/ownership semantics. Relationship register now contains **113 unique source-field entries**; field dictionary remains **771 rows**.
+- No new finding was required; these semantics extend the existing actor-provenance and activity ownership contracts. Current counts remain **50 audit findings**, **57 component dependencies**, **13 cross-work-package groups** and **22 acceptance scenarios**.
+- No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
+
+## Exact next actions
+
+1. Complete EVM period-snapshot provenance for both source ID arrays, including duplicate IDs, Project ownership, baseline revision and period membership.
+2. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+3. Specify full import preflight in pre-write order: primary keys, active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+4. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
