@@ -1,0 +1,84 @@
+# PMS-VRY Comprehensive Modernization Programme
+
+**Programme ID:** PMS-VRY-MODERNIZATION  
+**Control baseline:** 1.0 (initial)  
+**Repository:** https://github.com/ruffledel20-blip/PMS-VRY  
+**Baseline branch:** `modernization/control-baseline`  
+**Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
+**Status:** CONTROL BASELINE ESTABLISHED — AUDIT IN PROGRESS
+
+## 1. Purpose and authority
+
+This programme governs one comprehensive refactor of PMS-VRY. The repository's modernization control documents are the durable record of scope, decisions, findings, dependencies, status, acceptance criteria and handoffs. Chat conversation is not the authoritative project record.
+
+The live application, production database and deployment configuration are outside the authority of this audit. No production mutation, migration, deployment or database binding change is authorized by this baseline.
+
+## 2. Governing architecture
+
+The complete application is to align to:
+
+| Logical entity | Canonical storage tab | Canonical primary ID |
+|---|---|---|
+| Project | Projects | Project_ID |
+| Module | Modules | Module_ID |
+| Activity | Activities | Activity_ID |
+| Task | Tasks | Task_ID |
+| Sub-Task | Sub_Tasks | Sub_Task_ID |
+
+This is a whole-project refactor, not a cosmetic table rename. It covers physical tabs, headers, IDs, foreign keys, backend names and contracts, validation, permissions, hierarchy resolution, progress, archive/restore, deletion, reporting, exports, dashboards, EVM/CPM integration boundaries, UI, configuration, tags, strings, numeric fields, documentation, data dictionary and tests.
+
+Legacy names are migration-source identifiers, not the final architecture. Existing data, history and IDs are to be preserved wherever possible. No global find/replace and no silent normalization of ambiguous records.
+
+## 3. Programme work packages
+
+1. **WP-01 Architecture and hierarchy:** canonical hierarchy, naming, relationships, cross-component rules and closure of known hierarchy inconsistencies.
+2. **WP-02 Security and permissions:** Administrator-managed configurable module/action permissions, independent project scoping, trusted Administrator protections and permission audit trail.
+3. **WP-03 Database schema and data dictionary:** canonical physical schema, headers, IDs, foreign keys, field definitions, manifest and schema audit.
+4. **WP-04 Data migration and reconciliation:** full legacy inventory, collision-safe staging, mapping, preservation, exception handling, TEST validation and rollback.
+5. **WP-05 Backend and business workflows:** CRUD, hierarchy validation, progress, quality, approvals, archive/restore, deletion and governance.
+6. **WP-06 Reporting, exports and integrations:** reports, dashboards, CSV exports, EVM, CPM and downstream data contracts.
+7. **WP-07 Frontend and user experience:** navigation, permission-aware UI, tables, filters, forms, validation and button-triggered drawers/popups for applicable entry/update workflows.
+8. **WP-08 Testing and deployment readiness:** automated/manual regression, security, migration, data integrity, operational readiness and deployment gates.
+
+## 4. Mandatory constraints
+
+- **Zero-cost policy:** no paid service, subscription, license, paid API or additional operating cost.
+- **Production safety:** production database and production binding remain untouched until explicit user authorization.
+- **Environment sequence:** controlled TEST validation before production.
+- **Data preservation:** preserve historical records and identifiers wherever possible; classify ambiguous records for review.
+- **No silent repair:** no implicit remapping, status rewriting or normalization of uncertain legacy data.
+- **Traceability:** every finding, decision, implementation and test result must be traceable.
+- **No unsupported completion claims:** discussion or recommendation is not implementation; implementation is not verification.
+
+## 5. Programme workflow
+
+Every finding receives a stable ID and is recorded in `MASTER_AUDIT_REGISTER.csv`. Every affected component and relationship is recorded in `DEPENDENCY_REGISTER.csv`. Decisions are recorded in `DECISION_LOG.md`. Work package status and gates are maintained in `WORK_PACKAGE_STATUS.md`. The exact next action and session context are maintained in `SESSION_HANDOFF.md`.
+
+Allowed statuses:
+`NOT_STARTED`, `AUDITING`, `OPEN`, `DESIGN_REQUIRED`, `READY_FOR_IMPLEMENTATION`, `IN_IMPLEMENTATION`, `TESTING`, `VERIFIED`, `BLOCKED`, `DEFERRED`.
+
+A finding may be `VERIFIED` only with implementation and test evidence. A work package may close only when its acceptance criteria and dependencies are satisfied.
+
+## 6. Completion gates
+
+- **Gate 1 — Audit completeness:** source, schema, backend, security, UI, reporting, integration, migration and operational dependencies inventoried.
+- **Gate 2 — Architecture/design closure:** canonical schema, permissions, migration strategy and cross-component contracts reconciled.
+- **Gate 3 — Implementation readiness:** findings classified, dependencies resolved, sequence and acceptance tests approved.
+- **Gate 4 — Controlled implementation:** changes applied only in an authorized environment with auditable change records.
+- **Gate 5 — Verification:** functional, security, migration, reporting, integration and regression tests pass.
+- **Gate 6 — Deployment readiness:** production migration, rollback, authorization, deployment and operational procedures reviewed.
+
+## 7. Current baseline limitations
+
+This is an initial control baseline, not a claim that the repository audit is complete. Existing findings in the audit register are carried forward from prior source inspections and are marked for current-source revalidation where appropriate. The canonical JSON schema and complete legacy-to-canonical mapping must not be fabricated from incomplete inventory. No live database inventory has been performed as part of this baseline.
+
+## 8. Source of truth and precedence
+
+For project control, use this order:
+1. Current approved canonical decisions in `DECISION_LOG.md`.
+2. `MASTER_CONTROL.md` for scope, architecture, constraints and gates.
+3. `MASTER_AUDIT_REGISTER.csv` and `DEPENDENCY_REGISTER.csv` for findings and dependencies.
+4. `WORK_PACKAGE_STATUS.md` for current progress.
+5. `SESSION_HANDOFF.md` for the exact continuation point.
+
+If a chat statement conflicts with these records, stop and reconcile the discrepancy; do not silently override a binding decision.
