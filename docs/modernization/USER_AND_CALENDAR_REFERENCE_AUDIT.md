@@ -18,7 +18,7 @@
 
 - The current UI handler handleSaveExecutionChild_ submits Assigned_To_Email as free text and does not send Assigned_To_User_ID.
 - The backend apiSaveTask accepts both Assigned_To_User_ID and Assigned_To_Email, normalizes/persists them, but does not validate the User_ID, active state, same-Project assignment or ID/email consistency.
-- Existing source findings PMS-GOV-004 and PMS-SEC-006 cover the missing internal-user validation and security/assignment checks. PMS-SCH-027 records the separate canonical data-model issue: the field must distinguish an internal User from an external contact.
+- Existing source findings PMS-GOV-004 cover the missing internal-user validation and security/assignment checks. PMS-SCH-027 records the separate canonical data-model issue: the field must distinguish an internal User from an external contact.
 - A blank assignee remains valid. Existing free-text email values must not be silently converted into User foreign keys.
 
 ### Canonical design requirements
@@ -50,7 +50,7 @@
 
 - PMS-SCH-026 — Project Calendar Assignment history integrity; DEP-059; acceptance test TST-REF-009.
 - PMS-SCH-027 — Sub-Task assignee internal-versus-external representation; DEP-060; acceptance test TST-REF-010.
-- PMS-GOV-004, PMS-SEC-005 and PMS-SEC-006 remain separate related findings and are not replaced by these WP-03 schema findings.
+- PMS-GOV-004 and PMS-SEC-005 remain separate related findings and are not replaced by these WP-03 schema findings.
 - XWP-012 carries the cross-package identity, assignment, calendar-version and migration requirements.
 
 ## 4. Evidence boundary
