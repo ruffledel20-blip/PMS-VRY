@@ -90,3 +90,29 @@ The physical table name in the current runtime is **`Schedule_Dependencies`** (`
 3. Define permitted endpoint combinations and validate graph traversal against typed node identities. Cycle detection, duplicate checks, archive/restore, deletion, CPM summaries, Gantt rendering, exports and migration must use the approved typed graph contract.
 4. Preserve `Remarks` as explanatory/audit text only; it must not remain the authoritative discriminator.
 5. Do not rewrite historical rows until their relationship class is supported by corroborating source evidence. Conflicting or unclassifiable rows go to reconciliation.
+
+
+## Third-pass endpoint matrix and identity-integrity audit
+
+### Writer-accepted endpoint combinations
+
+Current source establishes the following writer behavior; this is a source-backed compatibility inventory, not yet an approved restriction matrix:
+
+- The Activity schedule editor accepts an Activity predecessor for an Activity successor.
+- `apiSaveExecutionDependency()` resolves predecessor and successor against Activity, Task and Sub-Task tables. It explicitly rejects an Activity successor, so the execution dependency editor accepts Task or Sub-Task successors. It does not otherwise restrict predecessor type; Activity, Task or Sub-Task predecessors are accepted when the node resolver finds them.
+- The combined source-accepted edge set is therefore Activity→Activity and Activity/Task/Sub-Task→Task/Sub-Task. The code does not define a narrower cross-level allowlist.
+- Both writers call the same project-wide cycle checker. The execution CPM adapter intentionally combines Activity, Task and Sub-Task nodes. The canonical design should retain a unified graph unless a new product requirement justifies changing that behavior, but represent endpoints as typed identities and explicitly approve the allowed edge matrix.
+- Relationship ownership remains split between the Activity editor's legacy single-predecessor link and the execution hierarchy editor's managed predecessor link. UI readers use exact Remarks text to identify the latter; Remarks must become descriptive metadata, not the canonical relationship discriminator.
+
+### Additional endpoint identity finding — PMS-SCH-023
+
+`findExecutionScheduleNode_()` searches each of the three hierarchy tables using `Array.find()`. It rejects a raw ID that appears in more than one entity table, but it does not count matches within a table. If an entity table contains duplicate primary IDs, the resolver returns the first row rather than rejecting the ambiguous endpoint. This is a confirmed source-level gap. Its operational exposure is heightened by the existing full-spreadsheet import path, which does not preflight row-level primary-key uniqueness.
+
+Canonical endpoint resolution must require exactly one match within the declared node type and project. Import preflight must detect duplicate IDs per entity table before any target rows are replaced. The cross-table raw-ID collision check should remain until all consumers use typed identities; it is not a substitute for table-local uniqueness.
+
+### Consumer implications reaffirmed
+
+- Gantt Activity dependency projection filters on raw Successor_ID and can misclassify a colliding Task/Sub-Task ID as an Activity successor.
+- Both frontend dependency tables render the dependency collection without a relationship-class filter.
+- Archive/delete checks use raw endpoint IDs. Canonical readers must filter and resolve by relationship class, endpoint type, endpoint ID and Project_ID.
+- The current 12-column Schedule_Dependencies manifest has no relationship-class or endpoint-type columns. No source evidence supports silently deriving these fields for ambiguous historical rows.
