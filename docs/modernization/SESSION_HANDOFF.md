@@ -154,3 +154,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Do not create the approved canonical JSON or alter runtime manifest until the full census and design closure are complete.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
+
+
+## JSON reference and CPM topology checkpoint — 2026-12-12
+
+- Rechecked the execution CPM adapter in `Code.gs`: `buildAppsScriptExecutionCpmSummary_()` intentionally combines Activity, Task and Sub-Task nodes and passes all active project dependency rows into a unified CPM calculation. The audit has therefore been corrected: do not assume separate graphs are required. The unresolved requirement is to explicitly define the intended unified graph topology, allowed cross-level edge combinations and typed endpoint identity.
+- Revised PMS-SCH-019 through PMS-SCH-021 to reflect this source evidence and avoid asserting that unified graph traversal is itself a defect.
+- Classified all JSON fields in the 47-table manifest. Created `JSON_REFERENCE_AUDIT.md` covering active document evidence arrays, selected Module IDs, immutable schedule baselines and client decks, EVM period source-ID arrays, and journal/ledger payloads.
+- Added PMS-SCH-022: EVM period snapshots store EV evidence and actual-cost ID arrays, but the latest-snapshot reader parses only the EV array and does not reconcile either stored ID list member-by-member with the source ledgers. The EVM calculation separately reconciles ledger counts/totals with approved period controls; the design must define whether the stored arrays are authoritative provenance or informational metadata.
+- Confirmed client presentation generation uses a deterministic local builder unless both external-generation and billable-usage Script Properties are explicitly enabled. Under the binding zero-cost policy, `PMS_ALLOW_BILLABLE_GEMINI_USAGE` must remain disabled.
+- Added DEP-052 and XWP-010; listed `JSON_REFERENCE_AUDIT.md` and zero-cost external AI enforcement in `MASTER_CONTROL.md`.
+- Current counts: 41 audit findings, 48 component dependencies, 37 relationship rows and 10 cross-work-package groups. No application code, spreadsheet, database binding or production data was changed.
+
+## Exact next actions
+
+1. **Complete remaining ancillary and embedded-reference reconciliation:** inspect every `Source_Record_ID`, evidence JSON, baseline/deck snapshot, report/export consumer and import path against the table-specific dictionary.
+2. **Define unified schedule graph contract:** explicitly decide allowed Activity/Task/Sub-Task predecessor/successor combinations, endpoint typing, duplicate identity and cycle validation; preserve the current unified CPM behavior if that remains the approved model.
+3. **Define EVM snapshot provenance:** determine whether the stored EV and Actual Cost ID arrays are authoritative evidence; if so, reconcile both arrays to source ledgers, Project_ID, baseline revision and control period.
+4. **Specify database-import preflight:** validate unique IDs, project ownership, all FKs, hierarchy ancestry, typed schedule edges and JSON references before target rows are replaced.
+5. Continue table-specific field semantics and consumer reconciliation across all 771 fields; no canonical schema approval until complete.
+6. Keep billable external AI usage disabled. No paid service or operating cost is authorized.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
