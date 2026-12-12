@@ -81,6 +81,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `CORE_EXECUTION_FIELD_AUDIT.md` — source-backed Project/Module/Activity/Task/Sub-Task save-contract review; partial evidence, not an approved schema.
 - `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` — Activity field, validation, shared dependency graph ownership, typed endpoint and consumer review.
 - `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md` — unified typed CPM graph, relationship classes, endpoint matrix, consumers, migration and baseline snapshot requirements.
+- `DATABASE_IMPORT_PREFLIGHT_AUDIT.md` — TEST-target isolation, current import endpoint safeguards/gaps and deterministic read-only import validation order.
 - `ANCILLARY_MODULE_REFERENCE_AUDIT.md` — source-backed Module optionality, project-wide versus Module-scoped ancillary records, spreadsheet import integrity and Quality NCR relationship review.
 - `JSON_REFERENCE_AUDIT.md` — active JSON-embedded document/Module/source references, immutable baseline/presentation snapshots, EVM provenance arrays and zero-cost external AI controls.
 - `CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md` — Change Set journal, affected-record transaction pointers, API idempotency ledger and actor identity semantics.
