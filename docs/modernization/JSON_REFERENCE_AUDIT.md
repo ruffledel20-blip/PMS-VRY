@@ -74,3 +74,18 @@ The full spreadsheet import must preflight active JSON references before replaci
 The report/export review confirms that project report rows are selected by Project_ID (or Assigned_Project_ID for Team Workload) and preserve stored fields; CSV export similarly passes JSON columns through as serialized values and applies project scope, export authorization and audit logging. These readers do not rewrite historical JSON payloads.
 
 The full spreadsheet import copies JSON columns unchanged after matching tab and header checks, but performs no row-level validation of document evidence arrays, selected Module IDs, source-record links, baseline snapshot references or EVM provenance arrays before target replacement. The existing backup, rollback and source-stability safeguards remain valuable; PMS-MIG-002 requires a complete read-only preflight for all typed references and JSON lists before any target write. No import was executed.
+
+
+## EVM Period Snapshot source-array lifecycle and reader validation
+
+The source lifecycle is now verified more precisely:
+
+1. `apiCalculateEvmPeriod` selects earned-value evidence and actual-cost rows for the same Project, Cost_Baseline_ID and Baseline_Revision across the cumulative approved Control_Period set. It requires one approved control per period and reconciles source counts and totals before producing the snapshot.
+2. The snapshot stores `Earned_Value_Evidence_IDs_JSON` and `Actual_Cost_Record_IDs_JSON` as exact source-ID arrays. The writer checks nonblank/duplicate IDs within the selected baseline-scoped source set.
+3. Source ledgers are frozen after approval: review endpoints accept only Submitted records, and new source records are rejected for a period whose control is already Approved. This protects a calculated snapshot from ordinary post-approval edits, but does not replace import/manual-data integrity checks.
+4. `buildLatestApprovedEvmPeriodForProject_` parses and returns the earned-value ID array but does not parse or return `Actual_Cost_Record_IDs_JSON`. It does not reconcile each ID in either array against the source ledger or verify global table-level uniqueness, Project ownership, baseline revision and cumulative period membership at read time.
+5. The actual-cost source status is derived from the approved controls and stored snapshot values; it is not a fresh reader-side validation of the stored actual-cost ID array.
+
+**Canonical treatment:** keep both arrays as immutable provenance manifests, not live recalculation inputs. Validate their JSON array shape, uniqueness and exact source-row membership at snapshot read and import preflight. Every ID must resolve to one globally unique source record in the same Project, cost baseline, baseline revision and cumulative control period set. Malformed, duplicate, missing, foreign or wrong-period IDs must fail closed or be quarantined for review. Never reconstruct or rewrite historical arrays from current ledgers.
+
+This refines **PMS-SCH-022 / DEP-052 / XWP-010**. No live EVM calculation or source record was modified.
