@@ -310,7 +310,7 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Verified the Change Set journal also enforces unique Change_Set_ID readback, same-Project journal ownership, request-to-journal uniqueness, immutable request fingerprint, before-image attestation, and read-after-write verification. Preserve these controls.
 - Confirmed an actor identity semantic mismatch: Security.gs dispatchIdempotentMutationV2_ stores API_Request_Ledger.Actor_ID as authenticated User_ID when available, falling back to normalized email; ChangeSet.gs stores Change_Set_Journal.Actor_ID as normalized email. Both share the same field name but are not the same data type/foreign-key contract. Reconciled actor identity must be a typed stable user reference plus email snapshot; legacy values require exact unique matching or exception review.
 - Added 12 source-backed Change Set journal and affected-record relationships; updated the field dictionary for journal/request IDs, transaction pointers and actor provenance. Added PMS-SCH-028, DEP-058, XWP-013 and acceptance tests TST-REF-006/TST-REF-007. These are open design/audit items, not implementation fixes.
-- Updated counts: 50 audit findings, 56 component dependencies, 101 relationship rows, 13 cross-work-package groups, 771 field dictionary rows and 20 acceptance test scenarios. No IDs were intentionally reused.
+- Updated counts: 50 audit findings, 56 component dependencies, 101 relationship rows, 14 cross-work-package groups, 771 field dictionary rows and 20 acceptance test scenarios. No IDs were intentionally reused.
 - No application source, database, spreadsheet, binding, TEST data or production data was modified.
 
 ## Exact next actions
@@ -416,7 +416,7 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Auth_Sessions.User_ID remains the stable account reference. Username is populated for PASSWORD sessions, Identity_Email is populated for GOOGLE_OAUTH sessions, and Auth_Method identifies PASSWORD or GOOGLE_OAUTH. Audit_Logs.User_Email may contain username:<name> for password authentication or an email for Google authentication; it is an actor identity label, not a guaranteed email/FK.
 - Unified_Actions.Owner_Email and Quality_Actions.Owner_Email are validated email lookup values for exactly one active same-Project User and must agree with Owner_User_ID; Owner_User_ID remains the stable FK. Quality_Inspections.Inspector is free text, not a User reference.
 - Updated field dictionary semantics for these fields and corrected Delegated_From; added the two validated Owner_Email relationships. Extended XWP-013. No new finding was added because the Progress Log ownership control gap is already recorded as PMS-SEC-007 / DEP-061 / TST-REF-011.
-- Current reconciled counts: 50 audit findings, 57 component dependencies, 115 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 23 acceptance test scenarios. Relationship source-field keys and field-dictionary table-field keys are unique.
+- Current reconciled counts: 50 audit findings, 57 component dependencies, 115 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 24 acceptance test scenarios. Relationship source-field keys and field-dictionary table-field keys are unique.
 - No runtime source, schema, database, binding, TEST data or production data was modified.
 
 ## Exact next actions
@@ -433,7 +433,7 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Confirmed approved source rows are frozen by the review/period-close guards: review endpoints accept only Submitted rows and new source records are blocked for an Approved control period. This protects ordinary workflow immutability but does not replace import/manual-data validation.
 - Confirmed `buildLatestApprovedEvmPeriodForProject_` parses and returns the earned-value ID array only; it does not parse or return `Actual_Cost_Record_IDs_JSON`, nor reconcile every ID against source records, global table uniqueness, Project, baseline revision and period membership.
 - Refined **PMS-SCH-022 / DEP-052 / XWP-010**: both arrays should remain immutable provenance manifests, not live recalculation inputs. Added field dictionary and relationship mappings for both arrays and **TST-REF-012** for valid, malformed, duplicate, missing, cross-Project, wrong-baseline and wrong-period cases.
-- Current counts: **50 audit findings**, **57 component dependencies**, **115 relationship entries**, **13 cross-work-package groups**, **771 field rows** and **23 acceptance scenarios**.
+- Current counts: **50 audit findings**, **57 component dependencies**, **115 relationship entries**, **13 cross-work-package groups**, **771 field rows** and **24 acceptance scenarios**.
 - No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
 
 ## Exact next actions
@@ -458,5 +458,28 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 1. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
 3. Specify full import preflight in pre-write order: primary keys, all active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
 4. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## Unified schedule dependency graph contract audit — 2026-12-12
+
+- Completed source trace across apiSaveActivity, apiSaveExecutionDependency, findExecutionScheduleNode_, wouldCreateDependencyCycle_, buildAppsScriptExecutionCpmSummary_, buildAppsScriptCpmSummary_, legacy predecessor backfill, archive/delete guards, Change Set deletion, both UI dependency projections and Project_Baselines snapshots.
+- Confirmed the current physical tab is Schedule_Dependencies with 12 manifest headers. It stores raw Predecessor_ID and Successor_ID but no Relationship_Class or endpoint node types. Current Remarks markers are Linked via WBS & Schedule, Linked via Execution Hierarchy and Migrated from legacy Schedule Activity predecessor field.
+- Confirmed the CPM engine deliberately uses one unified Project graph containing Activity, Task and Sub-Task nodes. The Activity editor writes Activity→Activity edges only. The execution editor accepts Activity/Task/Sub-Task predecessors and Task/Sub-Task successors; Activity successors are rejected by that endpoint. The UI labels predecessor types but submits only the raw ID.
+- Confirmed both writers use a shared raw-ID cycle checker across all active Project edges. The unified graph behavior should be preserved, but node identity and traversal must become typed (node type + ID). The execution resolver rejects cross-table ID collisions but uses Array.find within each table, so same-table duplicate IDs can still resolve to the first row (PMS-SCH-023).
+- Confirmed Activity form owns one legacy single-predecessor CPM link and preserves separately managed CPM edges; execution form owns one primary predecessor link per Task/Sub-Task and preserves other managed relationships. Schedule_Dependencies becomes authoritative for a successor once any normalized row exists, even if inactive; the legacy Activity predecessor must not be resurrected.
+- Confirmed CPM/Gantt readers consume all active dependency rows regardless of Remarks; dependency tables in index.html and Presentation.html display raw endpoint IDs without node type or relationship class. Activity archive, execution archive and Change Set Activity deletion compare raw IDs; Change Set deletion also treats inactive rows as historical references. Project_Baselines schemaVersion 3 stores untyped active dependency rows.
+- Confirmed legacy backfill deduplicates on Project_ID + raw endpoint pair without relationship class or typed identity; activityById object construction can overwrite duplicate Activity_ID rows. These are migration risks, not proof of existing live-data corruption.
+- Recorded the current source-accepted edge matrix as a compatibility baseline: ACTIVITY_CPM = Activity→Activity; EXECUTION_SCHEDULE = Activity/Task/Sub-Task→Task/Sub-Task. No Module endpoints and no Task/Sub-Task→Activity successor edges. This is a design proposal to formalize, not a runtime implementation.
+- Canonical recommendation: keep one unified graph; add Relationship_Class, Predecessor_Node_Type, Predecessor_Node_ID, Successor_Node_Type and Successor_Node_ID; enforce table-local unique IDs and unique active typed endpoint pairs; use typed cycle traversal; treat Remarks as descriptive only. Keep inactive history; classify legacy rows from corroborating writer/Activity evidence, with blank/conflicting rows flagged for review. Introduce typed dependency representation in the next approved baseline snapshot version while preserving schemaVersion 3 snapshots unchanged.
+- Updated PMS-SCH-018/019/020/021/023, DEP-046/047/048/049/053, the field dictionary and relationship semantics; added XWP-014 and TST-SCH-003. No new audit finding was required because the existing findings cover the confirmed issues.
+- Current counts: 50 audit findings, 57 component dependencies, 115 relationship entries, 14 cross-work-package groups, 771 field dictionary rows and 24 acceptance scenarios. No register IDs are reused.
+- No runtime source, database, schema manifest, spreadsheet, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Complete the read-only import integrity preflight specification in deterministic pre-write order, including all primary keys, typed FKs, hierarchy, same-Project ownership, user identity pairs, calendar history, typed schedule edges, JSON source references and immutable journal/snapshot preservation.
+2. Reconcile the typed schedule graph recommendation with WP-01/WP-02/WP-04/WP-05/WP-06/WP-08 before canonical schema approval.
+3. Complete the remaining table/field semantics and cross-work-package impact reviews; then prepare the canonical JSON schema and final data dictionary.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
