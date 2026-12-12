@@ -47,4 +47,4 @@ DEP-049,Database.gs legacy predecessor backfill,Canonical dependency migration,T
 DEP-050,apiImportDatabaseFromGoogleSheet,Canonical schema and migration validation,Import integrity,Spreadsheet import currently checks tab coverage and headers but not row-level keys foreign keys hierarchy or typed dependency integrity,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-051,apiCreateQualityNcr,Quality_Inspections and execution ancestry,Governance relationship integrity,Linked Inspection_ID and supplied Activity_ID/WBS_ID are checked independently without confirming they describe the same execution scope,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-052,EVM_Period_Snapshots JSON provenance,EVM earned-value and actual-cost source ledgers,Snapshot identity references,Stored source ID arrays require explicit semantics and reconciliation against the project/baseline/period ledgers,OPEN,VERIFIED_CURRENT_SOURCE
-
+DEP-053,findExecutionScheduleNode_,Schedule_Dependencies endpoint validation,Node identity uniqueness,Endpoint lookup uses Array.find per hierarchy table and misses duplicate IDs within a table; bulk import currently lacks row-level unique-key validation,OPEN,VERIFIED_CURRENT_SOURCE
