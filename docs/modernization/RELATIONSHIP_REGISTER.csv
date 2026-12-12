@@ -23,14 +23,16 @@ EVM_Earned_Value_Evidence,Activity_ID,Activities,Activity_ID,EXECUTION_NODE_OR_A
 EVM_Earned_Value_Evidence,Sub_Activity_ID,Sub_Activities,Sub_Activity_ID,EXECUTION_NODE,OPTIONAL,Legacy field represents canonical Task,EVM evidence validator
 EVM_Earned_Value_Evidence,Task_ID,Tasks,Task_ID,EXECUTION_NODE,OPTIONAL,Legacy field represents canonical Sub-Task,EVM evidence validator
 EVM_Earned_Value_Evidence,WBS_ID,Main_WBS,Main_WBS_ID,ANCESTRY,OPTIONAL,Module derived from selected node and must be consistent,EVM evidence validator
-Progress_Updates,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONALITY_REVIEW,Confirm Module-level vs project-level progress and Activity granularity,Code.gs and Database.gs roll-up/reference checks
-Progress_Updates,Activity_ID,Activities,Activity_ID,REPORTING_SCOPE,OPTIONALITY_REVIEW,Confirm supported progress granularity,Database.gs hierarchy roll-up
-Milestones,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONALITY_REVIEW,Confirm Module-scoped vs project-wide milestone,UI and deletion reference checks
-Deliverables,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONALITY_REVIEW,Confirm Module-scoped vs project-wide deliverable,UI and deletion reference checks
-Risks,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module and not necessarily owner/parent,UI metadata and deletion checks
-Issues,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module and not necessarily owner/parent,UI metadata and deletion checks
-Weekly_Reports,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONALITY_REVIEW,Confirm Module-scoped vs project-wide weekly report,Report assembly and deletion checks
-Financial,Main_WBS_ID,Main_WBS,Main_WBS_ID,COST_ALLOCATION,OPTIONALITY_REVIEW,Confirm Module allocation and project-wide cost support,Deletion reference checks
-Procurement,Main_WBS_ID,Main_WBS,Main_WBS_ID,WORK_ALLOCATION,OPTIONALITY_REVIEW,Confirm Module allocation and project-wide procurement support,Deletion reference checks
-Team_Workload,Main_WBS_ID,Main_WBS,Main_WBS_ID,WORK_ALLOCATION,OPTIONALITY_REVIEW,Confirm Module allocation and assignment semantics,Deletion reference checks
-Risks/Issues/Permits/Repository/Approvals,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONALITY_REVIEW,Code.gs checks additional related-module consumers; confirm each table's schema,Reference-check implementation
+Progress_Updates,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONAL,Project-wide log when Module and Activity are blank; Module-scoped when supplied; supplied Module must be active and in the same Project,Code.gs apiSaveProgressLog; Project_ID is required
+Progress_Updates,Activity_ID,Activities,Activity_ID,REPORTING_SCOPE,OPTIONAL_WITH_MODULE_REQUIRED,If Activity_ID is supplied Main_WBS_ID is required and must equal the Activity parent Module; Activity must be active and in same Project,Code.gs apiSaveProgressLog
+Milestones,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONAL,Project-wide milestone when blank; Module-scoped when supplied; supplied Module must be active and in same Project,Code.gs apiSaveProjectControlRecord and changeSetValidateProjectReferences_
+Deliverables,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONAL,Project-wide deliverable when blank; Module-scoped when supplied; supplied Module must be active and in same Project,Code.gs apiSaveProjectControlRecord and changeSetValidateProjectReferences_
+Risks,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module association; Project_ID remains record owner and Related Module is not parent/owner,Code.gs apiSaveProjectControlRecord
+Issues,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module association; Project_ID remains record owner and Related Module is not parent/owner,Code.gs apiSaveProjectControlRecord
+Weekly_Reports,Main_WBS_ID,Main_WBS,Main_WBS_ID,REPORTING_SCOPE,OPTIONAL,Project-wide weekly report when blank; Module-scoped when supplied; supplied Module must be active and in same Project,Code.gs apiSaveWeeklyReport
+Financial_Monitoring,Main_WBS_ID,Main_WBS,Main_WBS_ID,COST_ALLOCATION,OPTIONAL,Project-level cost item when blank; Module allocation when supplied; supplied Module must be active and in same Project,Code.gs apiSaveFinancialItem and changeSetValidateProjectReferences_
+Procurement_Logistics,Main_WBS_ID,Main_WBS,Main_WBS_ID,WORK_ALLOCATION,OPTIONAL,Project-level procurement item when blank; Module allocation when supplied; supplied Module must be active and in same Project,Code.gs apiSaveProcurementItem and changeSetValidateProjectReferences_
+Team_Workload,Main_WBS_ID,Main_WBS,Main_WBS_ID,WORK_ALLOCATION,OPTIONAL,Assignment is owned by required Assigned_Project_ID; Module is optional allocation scope and if supplied must be active and in that Project,Code.gs apiSaveTeamWorkloadAssignment
+Permits,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module association; Project_ID remains record owner,Code.gs apiSaveProjectControlRecord
+Repository_Links,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module association; Project_ID remains record owner,Code.gs apiSaveProjectControlRecord
+Approvals,Related_Main_WBS_ID,Main_WBS,Main_WBS_ID,RELATED_REFERENCE,OPTIONAL,Optional related Module association; Project_ID remains record owner,Code.gs apiSaveProjectControlRecord
