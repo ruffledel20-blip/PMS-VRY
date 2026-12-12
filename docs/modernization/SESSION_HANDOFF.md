@@ -323,3 +323,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. After the complete field/FK census and contract closure, produce the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## User-assignment and calendar-history integrity reconciliation — 2026-12-12
+
+- Reconciled the latest Change Set/audit actor checkpoint before editing. Preserved **PMS-SCH-026** for the API_Request_Ledger versus Change_Set_Journal Actor_ID semantic mismatch and **PMS-GOV-004 / DEP-057 / TST-REF-004** for Sub-Task assignee validation. Removed a duplicate secondary assignee finding rather than maintaining two findings for the same issue.
+- Added **PMS-SEC-005** for the separate Project_Assignments authorization issue: `getUserAssignedProjectIds_()`, `syncUserProjectAssignments_()` and `buildAuthenticatedUserContext_()` OR-match User_ID and User_Email. A row with User A's ID and User B's email can grant Project scope to both accounts. Canonical access must use User_ID and reject mismatched pairs; email-only fallback is permitted only for uniquely resolved legacy rows.
+- Added **PMS-SCH-027 / DEP-059** for Project_Calendar_Assignments history integrity. The writer passes a Project-filtered history set to a validator that also has a global ID uniqueness check; the reader validates the Calendar_ID plus Calendar_Version catalog reference only for the latest assignment. Canonical validation must check every historical assignment, every immutable catalog version, global assignment ID uniqueness and the same-Project supersession chain.
+- The Sub-Task assignee issue remains under the existing **PMS-GOV-004** and **DEP-057**. The current UI captures free-text Assigned_To_Email; backend persists optional Assigned_To_User_ID/Email without active same-Project User validation. Preserve the unresolved internal-versus-external assignee distinction; do not infer or rewrite historical email values.
+- Extended the relationship register with identity, role-enum, assignment, credential/session, approval, meeting, calendar and actor-snapshot semantics. Updated the field dictionary with endpoint/source-backed relationship targets and semantics. Relationship register now has 101 unique source-field entries; field dictionary remains 771 rows.
+- Strengthened **XWP-012** for User identity and calendar version relationships and **XWP-008** import preflight. Extended **TST-REF-005** to validate all historical calendar references and added **TST-REF-008** for User_ID/User_Email consistency and legacy fallback.
+- Verified current counts after reconciliation: **48 audit findings**, **55 component dependencies**, **101 relationship entries**, **13 cross-work-package groups**, 771 field rows and 19 acceptance test scenarios.
+- No runtime source, database, spreadsheet, database binding, TEST data or production data was changed.
+
+## Exact next actions
+
+1. Continue actor/audit field semantics across Created_By, Updated_By, Submitted_By, Approved_By, Verified_By, Decision_By, Delegated_From, User_Email and related fields; distinguish stable User_ID, normalized email snapshot, external person and free-text history.
+2. Complete EVM period-snapshot provenance for both source ID arrays, including duplicate IDs, Project ownership, baseline revision and period membership.
+3. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+4. Specify full import preflight in pre-write order: primary keys, all active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+5. Reconcile WP-01/WP-02 impacts and the cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
