@@ -416,7 +416,7 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Auth_Sessions.User_ID remains the stable account reference. Username is populated for PASSWORD sessions, Identity_Email is populated for GOOGLE_OAUTH sessions, and Auth_Method identifies PASSWORD or GOOGLE_OAUTH. Audit_Logs.User_Email may contain username:<name> for password authentication or an email for Google authentication; it is an actor identity label, not a guaranteed email/FK.
 - Unified_Actions.Owner_Email and Quality_Actions.Owner_Email are validated email lookup values for exactly one active same-Project User and must agree with Owner_User_ID; Owner_User_ID remains the stable FK. Quality_Inspections.Inspector is free text, not a User reference.
 - Updated field dictionary semantics for these fields and corrected Delegated_From; added the two validated Owner_Email relationships. Extended XWP-013. No new finding was added because the Progress Log ownership control gap is already recorded as PMS-SEC-007 / DEP-061 / TST-REF-011.
-- Current reconciled counts: 50 audit findings, 57 component dependencies, 110 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 22 acceptance test scenarios. Relationship source-field keys and field-dictionary table-field keys are unique.
+- Current reconciled counts: 50 audit findings, 57 component dependencies, 115 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 22 acceptance test scenarios. Relationship source-field keys and field-dictionary table-field keys are unique.
 - No runtime source, schema, database, binding, TEST data or production data was modified.
 
 ## Exact next actions
@@ -443,5 +443,23 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 1. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
 2. Specify full import preflight in pre-write order: primary keys, active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
 3. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Remaining actor-field classification closure — 2026-12-12
+
+- Completed the remaining actor-like fields still marked UNCLASSIFIED in the 771-field baseline: Auth_Credentials.Username is a normalized lowercase unique password-login identifier linked through User_ID, while Audit_Logs.User_Name is a historical display actor snapshot from Full_Name (or identity-label fallback). Neither is a Users foreign key.
+- Confirmed all actor-like fields selected for this source pass now have a source-backed classification; fields still marked PARTIAL_EVIDENCE are not automatically promoted and remain subject to table-specific writer/reader review.
+- Updated ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md and FIELD_DICTIONARY_BASELINE.csv. The relationship register currently contains 115 unique source-field entries after the previously added validated Owner_Email mappings and concurrent progress/identity mappings.
+- Current verified counts: 50 audit findings, 57 component dependencies, 115 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 22 acceptance test scenarios.
+- No runtime source, database, schema, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Complete EVM period-snapshot provenance for Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON, including duplicate IDs, Project ownership, baseline revision and period membership.
+2. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+3. Specify full import preflight in pre-write order: primary keys, all active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+4. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
