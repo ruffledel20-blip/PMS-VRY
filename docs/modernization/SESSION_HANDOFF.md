@@ -367,3 +367,22 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. After the complete field/FK census and contract closure, produce the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## Progress Log ownership and actor-field checkpoint — 2026-12-12
+
+- Added **PMS-SEC-007** to the audit register: Progress Log Team Member edit authorization uses Submitted_By_Email or an email parsed from Submitted_By. Team Member writes stamp the authenticated identity; non-Team-Member writes may supply a submitter value without validating an active same-Project User or explicit delegation.
+- Added **DEP-061** and **TST-REF-011** for submitter ownership and delegated authoring. Extended XWP-012 to include this authorization dependency. Historical Full_Name/email display strings remain unchanged.
+- Added Progress_Updates Submitted_By, Submitted_By_Email and Approved_By semantics to the relationship register. Also classified Weekly_Reports.Submitted_By, Project_Baselines.Approved_By, Audit_Logs.User_Email and Escalations.Owner_Email. Updated the field dictionary for traced actor email snapshots, display actor values, free-text person labels and Team_Workload.Employee_ID.
+- Corrected the calendar finding cross-reference to **PMS-SCH-026**; Sub-Task assignee representation remains **PMS-SCH-027** and its write-time validation remains **PMS-GOV-004**.
+- Current verified counts: **50 audit findings**, **57 component dependencies**, **108 relationship entries**, **13 cross-work-package groups**, **771 field rows** and **22 acceptance scenarios**.
+- No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
+
+## Exact next actions
+
+1. Complete remaining actor/audit semantics for PMO snapshots, Change Requests, Quality Acceptance and legacy Created_By_Email/Updated_By_Email fields; verify each against the exact writer before classifying.
+2. Complete EVM period-snapshot provenance for both source ID arrays, including duplicate IDs, Project ownership, baseline revision and period membership.
+3. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+4. Specify full import preflight in pre-write order: primary keys, active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+5. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
