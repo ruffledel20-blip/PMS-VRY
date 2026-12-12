@@ -233,3 +233,27 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Reconcile all findings and dependencies across WP-01/WP-02/WP-03 and update cross-work-package closure conditions before architecture approval.
 
 No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
+
+
+## Cross-ledger relationship and report/import reconciliation checkpoint — 2026-12-12
+
+- Resumed from the embedded-reference mapping checkpoint and verified the source branch head reviewed for this tranche: ec050c24f62cc0e71aa357fdb3a90676ac958d4a. The control-document update sequence was then verified through branch head 435135cad9ab290c217c1184358c206ea17e355a before this handoff update.
+- Reconciled the 47-table manifest's ID-like field candidates against actual writers, validators, readers and deletion guards. Added 13 source-backed relationships to RELATIONSHIP_REGISTER.csv, including EVM cost-baseline links, Source_Acceptance_ID, Source_Financial_ID, Change Request baseline references, Change Approval ownership, Quality Action-to-NCR and document revision supersession.
+- Updated the corresponding table-specific field dictionary entries without changing unrelated unconfirmed fields. Candidate field-name matches remain unconfirmed until source semantics are established.
+- Added PMS-SCH-024 for cross-ledger relationship census completeness, DEP-055 and XWP-011. Preserved the pre-existing PMS-SCH-023 dependency-endpoint uniqueness finding and DEP-053/DEP-054 entries.
+- Reconciled report/export behavior: project report data filters by Project_ID or Assigned_Project_ID for Team Workload; CSV exports preserve serialized JSON fields and use project scope/export authorization/audit logging. These endpoints do not rewrite historical JSON payloads.
+- Reconfirmed spreadsheet import replaces rows after Administrator, coverage/header, source-stability and backup/rollback checks, but still lacks row-level cross-ledger FK, hierarchy, JSON and typed dependency preflight. No import was run.
+- Verified source behavior: EVM Actual Cost source links enforce same-Project ownership and matching Cost_Category; active source uniqueness is enforced per baseline revision; category changes and deletion are blocked while linked. EVM acceptance links are validated against Quality Acceptance and execution ancestry. Revised EVM baselines require an approved cost-impacting Change Request and supersede the immediately previous approved baseline. Quality Actions require a same-Project NCR; document revisions link to the prior approved same-document revision.
+- Verified counts after this tranche: 43 audit findings, 51 component dependencies, 65 relationship rows, 11 cross-work-package groups, 771 field dictionary rows and 14 acceptance test scenarios. Audit and dependency IDs are unique. These remain audit/design records, not resolved implementation defects.
+- No application source, spreadsheet, database binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Continue the remaining ID/FK census across user/role/assignment, calendar, change-set provenance and other non-hierarchy fields. Verify each candidate against writer, reader, validation and delete/archive paths before adding it as a relationship.
+2. Continue table-specific field semantics across the 771-field baseline, including requiredness and status domains; keep unconfirmed entries explicitly unconfirmed.
+3. Complete the EVM period-snapshot provenance disposition: decide in design whether both stored EV and Actual Cost ID arrays are authoritative provenance; if so, reconcile each array member to its source ledger, Project, baseline revision and period.
+4. Complete the unified Schedule_Dependencies graph contract: typed endpoint identity, allowed Activity/Task/Sub-Task combinations, duplicate identity, cycle validation, archive/delete semantics, UI/CPM projections and historical row classification.
+5. Complete database-import preflight design covering unique IDs, project ownership, all active FKs, hierarchy ancestry, typed schedule edges and JSON references before target writes; preserve Administrator authorization, source stability, backup and rollback.
+6. Only after the full field/FK census and design closure, produce the approved canonical JSON schema and final data dictionary. Do not alter runtime manifest or initializer before then.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
