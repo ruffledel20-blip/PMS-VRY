@@ -65,13 +65,11 @@ The audit register contains findings from prior source inspections. They must be
 
 ## Exact next actions
 
-1. Complete the initial control documents on this branch and verify every created path.
-2. Reconcile current branch/root file inventory and establish an auditable source inventory.
-3. Complete WP-03 schema census: enumerate all tabs, header arrays, ID/FK fields, auxiliary tables and initialization dependencies in `Database.gs`, `DatabaseSchemaManifest.gs`, `FreshDatabaseInitializer.gs` and `DatabaseSchemaAudit.gs`.
-4. Build complete legacy-to-canonical mapping and identify every field/table collision before writing the canonical JSON schema.
-5. Expand dependency census across backend, security, governance, reporting, integrations, UI, tests and documentation.
-6. Update the audit/dependency registers and status files after each verified audit tranche.
+1. **WP-03 field-level data dictionary census:** process the 47 tables and every header in `SCHEMA_INVENTORY.csv`. For each field, record logical entity, canonical field name, data type, meaning, required/nullable behavior, validation, default, ownership/scope, primary/foreign-key role and evidence. Use actual backend/UI/validation consumers; mark unresolved semantics as `UNCONFIRMED` rather than guessing.
+2. **Foreign-key and consumer mapping:** classify every legacy identifier/reference found by the 16-file source scan. Record the source file/function, field, referenced entity, parent rule, migration action and test coverage. Distinguish schedule-only WBS/Activity dependencies from execution hierarchy references.
+3. **Cross-work-package dependency reconciliation:** expand the register to cover all relevant API endpoints, reports, UI components, initialization/migration routines and tests; add any repository files discovered beyond the current 16-file root scan.
+4. **Schema audit design:** specify how read-only inventory/audit can inspect a target and report pending/drifted schema independently of the fresh-database initialization authorization gate, without writing or binding any database.
+5. **Canonical schema deliverables:** only after steps 1–4 are complete, prepare the canonical JSON schema and data dictionary; then reconcile the runtime manifest and initializer contracts.
+6. Update the audit register, dependency register, work-package status and this handoff with evidence after each completed tranche.
 
-## Continuation instruction
-
-Resume from this handoff and the repository control documents. Do not repeat completed work, reopen binding decisions without contradictory evidence, or claim unverified implementation. Continue one defined audit tranche at a time and update the registers. No production changes.
+Do not change runtime schema, run a migration, bind a database or touch production while completing these audit/design tasks.
