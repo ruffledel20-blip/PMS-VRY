@@ -277,3 +277,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Reconcile WP-01 and WP-02 impact reviews after WP-03 contracts are sufficiently complete. Do not restart either package.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## User identity and project-calendar reference checkpoint — 2026-12-12
+
+- Continued the non-hierarchy ID/FK census across user identity, project assignment and calendar tables.
+- Added eight source-backed relationship mappings: Auth_Credentials.User_ID, Auth_Sessions.User_ID, Project_Assignments.User_ID, Tasks.Assigned_To_User_ID, Unified_Actions.Owner_User_ID, Quality_Actions.Owner_User_ID, the composite Project_Calendar_Assignments.Calendar_ID + Calendar_Version reference, and Project_Calendar_Assignments.Supersedes_Assignment_ID.
+- Confirmed Team_Workload.Employee_ID is a distinct workload employee identifier, not Users.User_ID. Users.Role_ID mirrors Role_Name; no separate Roles table exists in the manifest.
+- Confirmed calendar assignments reference immutable catalog versions by Calendar_ID + Version, not Calendar_Version_ID. Supersedes_Assignment_ID forms a consecutive same-Project assignment history chain.
+- Identified a write-time validation gap: apiSaveTask accepts Assigned_To_User_ID/Assigned_To_Email without verifying active user identity or active assignment to the same Project. Existing user-deletion protection only blocks permanent deletion after the reference exists. Added PMS-GOV-004, DEP-057, XWP-012 and acceptance tests TST-REF-004/TST-REF-005. No runtime code was changed.
+- Preserved the pre-existing PMS-SCH-025 field-dictionary evidence-attribution finding and DEP-056 endpoint-specific field contract dependency; did not overwrite their identifiers.
+- Verified updated control counts: 45 audit findings, 53 component dependencies, 73 relationship rows, 12 cross-work-package groups, 771 field dictionary rows and 16 acceptance test scenarios. The dependency register IDs are now unique after assigning the new finding DEP-057.
+- No application source, spreadsheet, database binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Continue Change Set and audit provenance relationships: trace Change_Set_ID and Change_Request_ID fields across all manifest tables, the Change Set Journal and request lifecycle; distinguish transaction provenance from true business FKs.
+2. Complete Auth_Sessions and API_Request_Ledger actor/session identity semantics, including whether Actor_ID stores a User_ID, email or opaque actor key. Do not infer from the field name.
+3. Complete the remaining field census for Project_Calendar composite keys, user-role identity, assignment history and all remaining non-hierarchy ID fields; retain unconfirmed classifications until writer/reader evidence is complete.
+4. Reconcile the Sub-Task assignee validation requirement with the canonical user/project assignment contract and include the finding in WP-01/WP-02 impact review. No implementation until the audit/design gate.
+5. Continue EVM snapshot provenance, typed Schedule_Dependencies graph and import-preflight design as previously recorded.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
