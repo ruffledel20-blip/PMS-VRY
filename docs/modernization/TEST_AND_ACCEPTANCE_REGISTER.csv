@@ -1,0 +1,12 @@
+test_id,work_package,scenario,expected_result,evidence_required,status
+"TST-SCH-001","WP-03","Manifest contains all approved canonical tabs exactly once","No missing or duplicate tab keys/names","Manifest validation report","NOT_STARTED"
+"TST-SCH-002","WP-03","Runtime DB_CONFIG and canonical manifest agree","Every runtime key resolves to approved canonical tab and header set","Automated parity test","NOT_STARTED"
+"TST-MIG-001","WP-04","Legacy Tasks and Sub_Activities collision migration","Both entity populations preserved in distinct canonical targets","Source/target row counts, IDs, hashes and reconciliation","NOT_STARTED"
+"TST-MIG-002","WP-04","Foreign-key remapping","Every migrated reference resolves to the correct canonical parent","Referential integrity report","NOT_STARTED"
+"TST-HIE-001","WP-01","Create/update/import/restore/progress/acceptance/EVM hierarchy checks","Only immediate canonical parent relationships accepted","Automated negative and positive tests","NOT_STARTED"
+"TST-SEC-001","WP-02","Administrator grants and revokes supported module actions","Backend grants/revocations take effect without source changes","Permission matrix and endpoint tests","NOT_STARTED"
+"TST-SEC-002","WP-02","Non-Administrator accesses unassigned project despite module grant","Access denied by independent project scope","Authorization test evidence","NOT_STARTED"
+"TST-REP-001","WP-06","Report and export permissions","Canonical configured permissions control access","Report/export endpoint tests","NOT_STARTED"
+"TST-AUD-001","WP-05","API Request Ledger and Change Set Journal write/read","Schema and read-after-write verification remain intact","End-to-end audit evidence","NOT_STARTED"
+"TST-UI-001","WP-07","Drawer-based create/update workflows","Forms validate, save, cancel and respect permissions","UI regression evidence","NOT_STARTED"
+"TST-DEP-001","WP-08","TEST migration rollback rehearsal","TEST returns to pre-migration state without data loss","Rollback rehearsal report","NOT_STARTED"
