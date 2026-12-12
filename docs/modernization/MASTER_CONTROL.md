@@ -74,12 +74,13 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages.
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (nine groups currently registered).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
 - `CORE_EXECUTION_FIELD_AUDIT.md` — source-backed Project/Module/Activity/Task/Sub-Task save-contract review; partial evidence, not an approved schema.
-- `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` — Activity field, validation and CPM dependency ownership review.
+- `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` — Activity field, validation, shared dependency graph ownership, typed endpoint and consumer review.
+- `ANCILLARY_MODULE_REFERENCE_AUDIT.md` — source-backed Module optionality, project-wide versus Module-scoped ancillary records, spreadsheet import integrity and Quality NCR relationship review.
 - `FIELD_DICTIONARY_BASELINE.csv` — all 771 manifest header fields with provisional API type matches, hierarchy mappings and explicit unclassified status; not yet an approved final dictionary.
 - `SOURCE_INVENTORY.csv` — source-file inventory and legacy-reference scan counts.
 - `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
