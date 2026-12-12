@@ -63,6 +63,17 @@ The audit register contains findings from prior source inspections. They must be
 - Reconfirmed `DatabaseSchemaAudit.gs` calls `validateFreshDatabaseManifest_()` before performing its read-only audit. This blocks the audit while the manifest is pending/non-authoritative.
 - The source comment in `DatabaseSchemaManifest.gs` still references `docs/modernization/PHASE1_5_DATABASE_SCHEMA_MANIFEST.json`; that exact canonical JSON file is not yet present on this branch.
 
+## WP-03 field and relationship census progress
+
+- Created `HIERARCHY_FIELD_REFERENCE_MAP.csv` with candidate canonical field mappings and evidence for core hierarchy, quality acceptance, EVM evidence, progress, milestones, deliverables, risks, issues, weekly reports, financial, procurement, workload and schedule dependency references.
+- Created `RELATIONSHIP_REGISTER.csv` with immediate hierarchy relationships, denormalized ancestry, polymorphic legacy parent fields, schedule dependencies and ancillary Module links.
+- Confirmed canonical Task is legacy `Sub_Activities` (`Sub_Activity_ID`→`Task_ID`); canonical Sub-Task is legacy `Tasks` (`Task_ID`→`Sub_Task_ID`). The `Tasks.Sub_Activity_ID` legacy field is the immediate Task parent for valid Sub-Tasks.
+- Confirmed `apiSaveTask` rejects direct Module/Activity parents and requires legacy `Parent_Type=SUB_ACTIVITY`; however `resolveExecutionParent_` accepts MAIN_WBS, ACTIVITY and SUB_ACTIVITY, and UI render helpers still recognize legacy direct-parent records. This remains a consistency/reconciliation issue, not proof the ordinary save endpoint accepts invalid new rows.
+- Confirmed Quality Acceptance `Sub_Activity_ID` identifies logical Task, `Task_ID` identifies logical Sub-Task, and `Execution_Node_Type` writes legacy labels `SUB_ACTIVITY` / `TASK`. Canonical enum mapping must be `TASK` / `SUB_TASK` respectively, while preserving Activity.
+- Confirmed EVM evidence uses the same legacy node field mapping; its validator can resolve legacy direct parent types through the permissive resolver, so strict canonical parent validation is required.
+- Confirmed Module metadata `WBS_Level`, `WBS_Type`, `Parent_WBS_ID` needs disposition: current save writes level 1/type Module and clears Parent_WBS_ID; no active consumer for Parent_WBS_ID was found in the scanned source. Historical data still must be inspected before removal.
+- Ancillary Module references are not all equivalent: progress, milestones, deliverables, weekly reports, financial/procurement and team workload may be Module-scoped or project-wide; related Module links on risks/issues are optional associations. Requiredness and cardinality remain open.
+
 ## Exact next actions
 
 1. **WP-03 field-level data dictionary census:** process the 47 tables and every header in `SCHEMA_INVENTORY.csv`. For each field, record logical entity, canonical field name, data type, meaning, required/nullable behavior, validation, default, ownership/scope, primary/foreign-key role and evidence. Use actual backend/UI/validation consumers; mark unresolved semantics as `UNCONFIRMED` rather than guessing.
