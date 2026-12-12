@@ -1,0 +1,72 @@
+# Document, Reporting, Financial, Procurement and Workload Ledger Audit
+
+**Work package:** WP-03 with WP-02/WP-05/WP-08 dependencies  
+**Review date:** 2026-12-12  
+**Evidence status:** Current-source review; no live ledger rows inspected  
+**Status:** Source-backed field semantics classified; unresolved domains remain open
+
+## 1. Document Register
+
+- Document_Register is Project-scoped; the manifest has no Module_ID field.
+- Document_Record_ID is generated with the DOC prefix. Project_ID is required. Document_Number groups revisions within Project; Revision is generated as the next integer. A new revision is blocked until the latest revision is Approved. Supersedes_Document_Record_ID points to the latest approved same-Project/same-number revision.
+- Document_Type is required trimmed text with no fixed enum. Status values written by dedicated endpoints are Draft, UnderReview, Approved and Rejected. Expiry_Date uses governanceDate_ canonical date parsing.
+- Transmittal_Number defaults to TR-<Document_Record_ID> and must be unique within Project. Receipt can only be acknowledged by the authenticated recipient, who must be an active same-Project user; acknowledgement is immutable.
+- Submitted_By, Reviewed_By, Approved_By, Created_By and transmittal actor fields are historical authenticated email snapshots, not User_ID foreign keys.
+- Drive_File_ID is required nonblank text only. apiCreateDocumentRevision does not verify that the Drive file exists or is accessible. assertGovernanceDocumentEvidence_ validates Document_Record_ID uniqueness, same-Project ownership and Approved status, but not the underlying file. This is PMS-DOC-001 / DEP-063.
+- apiSubmitDocumentRevisionForReview stamps Submitted_By. apiApproveDocumentRevision and apiRejectDocumentRevision require Document_Control.Approve, Project assignment and UnderReview status, but do not compare ctx.email with Submitted_By. A submitter who also has Approve can decide their own revision. This is PMS-GOV-005 / DEP-064.
+- Document deletion is blocked by Change Request, Unified Action, Quality Inspection/NCR/Action/Acceptance, EVM evidence/period-control JSON and document supersession references. Malformed evidence JSON also blocks deletion.
+
+## 2. Weekly Reports
+
+- Report_ID is generated (WKR prefix); Project_ID is required.
+- Reporting_Week or Reporting_Period must be supplied; both are trimmed strings with no strict week/date format validation.
+- Main_WBS_ID is optional. When present, it must resolve to an active Module in the same Project; blank means Project-wide report.
+- Overall_Planned_Progress and Overall_Actual_Progress are blank or 0–100 and default from Project progress on create; omitted update fields preserve current values.
+- Project_Status is copied from the Project. Responsible_Team_Lead is a free-text person label, defaulted from Project Manager or authenticated user's Full_Name. Submitted_By is a Full_Name+email display snapshot; Submission_Date is system-generated.
+- Narrative fields remain free text; do not impose global enum/status normalization.
+
+## 3. Financial Monitoring
+
+- Financial_ID is generated (FIN prefix); Project_ID is required.
+- Main_WBS_ID is optional; if supplied, the Module must be active and belong to the same Project. Blank means Project-level cost.
+- Cost_Category is required trimmed text, not a fixed enum. EVM Actual Cost links must match Financial_ID, Project and Cost_Category. A non-Rejected EVM link prevents category changes.
+- Budget_Amount, Committed_Amount and Actual_Spend are optional nonnegative numeric amounts. There is no row-level currency field in Financial_Monitoring.
+- Financial_Status defaults to On Track but is not constrained to a fixed enum. Line_Item_Description and Remarks are free text.
+- Generic apiSaveFinancialItem does not stamp row-level Updated_By/Updated_At or Record_Revision; ChangeSet clean-payload writes Record_Revision, Change_Set_ID, Change_Request_ID, Updated_By and Updated_At.
+- apiDeleteFinancialItem invokes changeSetValidateDeleteSafety_('cost'). Deletion is blocked while any EVM_Actual_Costs row references Source_Financial_ID; missing or inconsistent Project ownership is treated as ambiguous and blocks. This is stricter than category-change protection, which applies to non-Rejected EVM actual-cost rows.
+
+## 4. Procurement and Logistics
+
+- Procurement_ID is generated (PRC prefix); Project_ID is required.
+- Main_WBS_ID is optional; if supplied, the Module must be active and belong to the same Project. Blank means Project-level procurement.
+- Item_Description is required. PO_Or_Reference and Vendor_Or_Carrier are free-text values; no vendor entity FK is present.
+- Quantity, Unit_Cost and Total_Cost are optional nonnegative numeric values. If Total_Cost is omitted and Quantity plus Unit_Cost exist, the writer derives the product to two decimals. A supplied Total_Cost is accepted without reconciling it to Quantity×Unit_Cost.
+- Expected_Delivery_Date is trimmed text without strict date parsing. Delivery_Status defaults to Pending but is not a fixed enum. Remarks is free text.
+- apiDeleteProcurementItem checks delete permission, active Project and same-Project ownership, then performs audited deletion with rollback. No direct Procurement_ID FK consumer was found in the current manifest/source census; do not invent one. If a future ledger adds a reference, its delete guard must be added with it.
+
+## 5. Team Workload
+
+- Assignment_ID is generated (WASG prefix). Assigned_Project_ID is required and is the project owner for report/export scope.
+- Main_WBS_ID is optional; if supplied, the Module must be active and belong to Assigned_Project_ID.
+- Employee_ID is a workload employee identifier, distinct from Users.User_ID. Employee_Name is required; no User identity crosswalk is enforced.
+- Workload_Allocation_Pct is nonnegative but has no individual 100% cap. Do not add a cap without an approved business rule; aggregate over-allocation is calculated separately.
+- Assignment_Start_Date and Assignment_End_Date are trimmed strings without strict date parsing. Assignment_Status defaults to Active but is not a fixed enum.
+- Generic apiSaveTeamWorkloadAssignment does not stamp row-level Updated_By/Updated_At or Record_Revision; ChangeSet clean-payload stamps transaction revision/provenance fields.
+- apiDeleteTeamWorkloadAssignment checks Team_Workload.Delete, active Project and Assigned_Project_ID ownership, then performs audited deletion with rollback. No downstream table FK to Assignment_ID was identified in the current relationship census.
+
+## 6. Project Baselines and report/export scope
+
+- Project_Baselines are Project-scoped immutable snapshots with no Module_ID field. Baseline_ID is generated; Revision_Number is sequential per Project; Approved_By is a Full_Name+email display snapshot; Snapshot_JSON uses schemaVersion 3.
+- apiGetProjectModuleReportData filters by Project_ID (or Assigned_Project_ID for Team Workload); its moduleKey selects an application report dataset, not a WBS Module_ID.
+- apiExportScopedDatasetCsv is Project-scoped and has no Module_ID filter. Optional Module allocation in Weekly Reports, Financial, Procurement and Workload is stored metadata for current report/export endpoints, not a Module-level reporting filter.
+- Module deletion preflight checks Financial, Procurement and Team Workload Module references. These optional Module allocations are integrity references even though the rows are Project-scoped when the Module field is blank.
+
+## 7. Related controls
+
+- PMS-DOC-001 / DEP-063 / TST-DOC-001 — Drive file identity/access validation.
+- PMS-GOV-005 / DEP-064 / TST-GOV-002 — Document submitter/reviewer independence.
+- XWP-015 — Document Control file identity and approval independence across permission, schema, governance and test work packages.
+
+## 8. Evidence boundary
+
+All classifications derive from current source writers, validators, delete guards, reporting/export endpoints and manifest fields. No live Document_Register, Weekly_Reports, Financial_Monitoring, Procurement_Logistics, Team_Workload or Project_Baselines rows were inspected. No code, schema, spreadsheet, database binding or production data was modified.
