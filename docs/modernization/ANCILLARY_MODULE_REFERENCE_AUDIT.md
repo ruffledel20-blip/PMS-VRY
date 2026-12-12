@@ -56,3 +56,16 @@ The preflight does **not** validate row-level primary-key uniqueness, Project ow
 5. For Quality, resolve one authoritative execution ancestry and compare every separately supplied Activity/Module reference against it.
 6. For spreadsheet imports, run complete row-level integrity validation before replacing any target rows. Ambiguous historical data must be reported for reconciliation, not silently repaired.
 7. Reconfirm all these contracts against TEST data and actual UI payloads before final schema approval.
+
+
+## Change Set versus database import boundary
+
+A source review of `ChangeSet.gs` confirms that Change Sets are a constrained transactional workflow, not a general hierarchy or database importer:
+
+- Domain operations use fixed table/ID/project mappings and per-domain editable-field allowlists.
+- Generic Activity updates are limited to descriptive fields; predecessor and dependency fields are explicitly blocked.
+- Quality updates cannot set Activity/Module ancestry or evidence-document JSON through the generic path; those remain with dedicated quality workflows.
+- Risk updates may include the optional `Related_Main_WBS_ID`, and `changeSetValidateProjectReferences_()` validates that supplied Module belongs to the same Project and is active.
+- Before-images, revision checks, audit events, read-after-write verification and rollback journal controls are part of the transactional Change Set contract and must be preserved.
+
+Accordingly, the bulk Google Sheets import remains the relevant whole-database import path for row-level schema and referential-integrity preflight. Do not broaden Change Set into a generic FK editor as part of this audit.
