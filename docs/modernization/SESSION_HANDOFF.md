@@ -299,3 +299,27 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Continue EVM snapshot provenance, typed Schedule_Dependencies graph and import-preflight design as previously recorded.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Change Set and audit actor provenance checkpoint — 2026-12-12
+
+- Continued from the user/calendar reference checkpoint and inspected the Change Set execution adapter, transaction coordinator, reconciliation verifier, API idempotency dispatcher, authentication context and manifest headers.
+- Verified Change Set journal contract: Change_Set_ID is a unique transaction key; each journal row has one Project_ID, one approved same-Project Change_Request_ID and an Actor_ID containing the normalized authenticated email. Reconciliation writes Reconciled_By as normalized trusted Administrator email.
+- Verified Change Set execution allows at most one journal transaction per Change Request, requires the Change Request to be approved with complete approval stages, and checks its source/target baseline identities and revisions against the latest consecutive approved Project baselines.
+- Verified five business tables carry Change_Set_ID and Change_Request_ID (Main_WBS, Activities_Schedule, Risks, Team_Workload, Financial_Monitoring). The Change Set envelope writes the current transaction IDs on affected records and the reconciliation verifier checks them. These columns represent the latest transaction pointer, not complete history: later updates replace the pointer; the journal Operations_JSON, before-image hash and audit events retain transaction evidence.
+- Verified the Change Set journal also enforces unique Change_Set_ID readback, same-Project journal ownership, request-to-journal uniqueness, immutable request fingerprint, before-image attestation, and read-after-write verification. Preserve these controls.
+- Confirmed an actor identity semantic mismatch: Security.gs dispatchIdempotentMutationV2_ stores API_Request_Ledger.Actor_ID as authenticated User_ID when available, falling back to normalized email; ChangeSet.gs stores Change_Set_Journal.Actor_ID as normalized email. Both share the same field name but are not the same data type/foreign-key contract. Reconciled actor identity must be a typed stable user reference plus email snapshot; legacy values require exact unique matching or exception review.
+- Added 12 source-backed Change Set journal and affected-record relationships; updated the field dictionary for journal/request IDs, transaction pointers and actor provenance. Added PMS-SCH-026, DEP-058, XWP-013 and acceptance tests TST-REF-006/TST-REF-007. These are open design/audit items, not implementation fixes.
+- Updated counts: 46 audit findings, 54 component dependencies, 85 relationship rows, 13 cross-work-package groups, 771 field dictionary rows and 18 acceptance test scenarios. No IDs were intentionally reused.
+- No application source, database, spreadsheet, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Continue actor/audit field semantics across Created_By, Updated_By, Submitted_By, Approved_By, Verified_By, Decision_By, Delegated_From, User_Email and similar fields. Determine which are stable User_ID references, normalized email snapshots, external person names or free-text historical labels; do not infer from suffixes.
+2. Complete the EVM period-snapshot provenance review for Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON, including duplicate IDs, same-Project ownership, baseline revision and period membership; decide active-source reference versus immutable calculation snapshot.
+3. Complete the unified Schedule_Dependencies graph contract, including endpoint type, allowed edge matrix, table-local uniqueness, typed duplicate identity, cycle scope, archive/delete behavior and migration classification.
+4. Specify the full database-import integrity preflight in pre-write order: primary-key uniqueness, all active typed FKs, Project ownership, hierarchy ancestry, optional Module consistency, schedule edges, JSON references, immutable snapshots, and journal/ledger preservation. Preserve Administrator authorization, source-stability check, backup and rollback.
+5. Reconcile PMS-SCH-026 with WP-02 actor/permission identity, WP-04 historical classification/import, WP-05 audit writers, and WP-08 acceptance coverage before canonical schema approval.
+6. After the complete field/FK census and contract closure, produce the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
