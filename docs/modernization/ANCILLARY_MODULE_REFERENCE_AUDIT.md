@@ -108,3 +108,17 @@ These are source-level contracts. Their target canonical field names, exact stor
 - apiGetProjectModuleReportData filters report rows by Project_ID, or Assigned_Project_ID for Team Workload, and returns the stored fields without _rowIndex. It does not apply a Module filter; the report contract is project-level and optional Module associations remain attributes for downstream presentation/filtering.
 - apiExportScopedDatasetCsv exports project-scoped Schedule, Progress, Weekly Reports, Quality and EVM rows; Team Workload uses Assigned_Project_ID. It preserves JSON-valued columns as their stored serialized values rather than parsing or rewriting historical payloads. Export authorization and audit logging are present.
 - apiImportDatabaseFromGoogleSheet copies matching tables after tab/header checks and source-stability validation, with Administrator authorization, backup and rollback. It does not validate the newly mapped cross-ledger references or JSON arrays row-by-row before replacing target rows. This remains within PMS-MIG-002 and XWP-008/XWP-011; no import was run.
+
+
+## Endpoint-specific API schema reconciliation
+
+The API V2 object schemas are endpoint-specific. The following optional-reference declarations were verified directly against `Security.gs` and the corresponding writer functions:
+
+- `apiSaveProgressLog`: `Main_WBS_ID` and `Activity_ID` allow empty values. The writer supports Project-wide and Module-only logs; when Activity_ID is supplied, a matching Module is conditionally required.
+- `apiSaveWeeklyReport`, `apiSaveTeamWorkloadAssignment`, `apiSaveProcurementItem` and `apiSaveFinancialItem`: `Main_WBS_ID` allows empty values and is validated only when supplied.
+- `apiSaveQualityInspection`: Activity_ID and WBS_ID allow empty values and are independently validated when supplied.
+- `apiCreateQualityNcr`: Inspection_ID, Activity_ID and WBS_ID allow empty values; standalone NCR creation is currently accepted.
+
+The first-pass field dictionary used same-named API schema declarations as provisional matches. This can misattribute a `required: true` declaration from one endpoint to a same-named field used by another endpoint. Selected entries in `FIELD_DICTIONARY_BASELINE.csv` have now been corrected to the actual endpoint-specific `allowEmpty` declarations and writer conditions. For shared Project Controls fields with no endpoint-specific object schema, API schema requiredness remains UNCONFIRMED even where writer-level optionality is verified.
+
+This is recorded separately as **PMS-SCH-025**. Continue binding every API type/requiredness declaration to its actual endpoint and keep conditional requiredness in the semantic rule rather than flattening it into a global field-name match.
