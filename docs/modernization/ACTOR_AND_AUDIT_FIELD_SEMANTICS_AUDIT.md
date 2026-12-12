@@ -1,0 +1,66 @@
+# Actor and Audit Field Semantics Audit
+
+**Work package:** WP-03 with WP-01/WP-02/WP-04/WP-05/WP-08 dependencies  
+**Review date:** 2026-12-12  
+**Evidence status:** Current-source review; no live records inspected  
+**Status:** Source semantics classified; historical values remain unverified
+
+## 1. Governing rule
+
+Actor/audit fields are table- and workflow-specific. A field ending in _By or _Email is not automatically a Users foreign key. The canonical schema must distinguish stable User_ID references, immutable email snapshots, display labels, login identity labels, external contact metadata and free-text person labels.
+
+## 2. Verified table-specific classifications
+
+| Table / field | Current source behavior | Canonical interpretation |
+|---|---|---|
+| Auth_Sessions.User_ID | Set from the authenticated Users row for both password and Google OAuth sessions | Stable Users.User_ID reference |
+| Auth_Sessions.Username | Populated for PASSWORD sessions; blank for GOOGLE_OAUTH | Password login-name snapshot, not a User FK |
+| Auth_Sessions.Identity_Email | Blank for PASSWORD sessions; populated with verified Google email for GOOGLE_OAUTH | Conditional external identity-email snapshot |
+| Auth_Sessions.Auth_Method | PASSWORD or GOOGLE_OAUTH | Required authentication-method enum |
+| Audit_Logs.User_Email | writeAuditLog_ stores ctx.email or fallback; password login uses username:<name>, Google login uses email | Actor identity label, not guaranteed to be an email or Users.Email FK |
+| PMO_Snapshots.Captured_By | Authenticated context email, active-user email fallback or literal system | Event attribution snapshot; not a User FK |
+| Change_Requests.Requested_By | Stamped from ctx.email at request creation | Historical requester email snapshot |
+| Change_Requests.Decision_By | Stamped from authenticated transition actor | Historical decision email snapshot |
+| Quality_Acceptance.Accepted_By | Stamped from ctx.email at acceptance | Historical acceptance email snapshot |
+| Activities_Schedule.Created_By_Email | Lowercased authenticated email on create; preserved on update; used in Team Member edit-ownership comparison | Creation-time email/ownership snapshot; not a stable User_ID FK |
+| Activities_Schedule.Updated_By_Email | Lowercased authenticated email on ordinary Activity create/update | Last-editor email snapshot |
+| Activities_Schedule.Updated_By | Stamped by Change Set clean-payload writer; ordinary apiSaveActivity writes Updated_By_Email instead | Change Set actor email snapshot; separate from Updated_By_Email |
+| Change_Approvals.Assigned_To | Must resolve to one active User with one active same-Project assignment and required role | Validated current approver email reference; User_ID should be canonical |
+| Change_Approvals.Decision_By | Authenticated ctx.email for Approved/Rejected/Skipped | Historical decision email snapshot |
+| Change_Approvals.Delegated_From | Previous Assigned_To email on reassignment; for initial delegation non-Admin must identify self, while Admin may supply value | Historical previous/delegating-assignee email snapshot; not the current assignee FK |
+| Unified_Actions.Owner_Email | Resolves to exactly one active same-Project User and is checked against Owner_User_ID | Validated email lookup/snapshot; Owner_User_ID is stable FK |
+| Quality_Actions.Owner_Email | Resolves to exactly one active same-Project User and is checked against Owner_User_ID | Validated email lookup/snapshot; Owner_User_ID is stable FK |
+| Quality_Inspections.Inspector | Trimmed caller-supplied text; no User lookup | Free-text person/organization label |
+| Progress_Updates.Submitted_By | Team Member path stamps Full_Name plus email; non-Team-Member path accepts caller text | Display attribution, not a User FK |
+| Progress_Updates.Submitted_By_Email | Team Member path stamps authenticated email; non-Team-Member path accepts caller value and it is used for edit ownership | Unvalidated submitter email/ownership candidate; PMS-SEC-007 |
+| Progress_Updates.Approved_By | Approved path stamps Full_Name plus email; other paths may preserve or accept a display value | Conditional display actor snapshot, not a User FK |
+| Weekly_Reports.Submitted_By | Writer stamps Full_Name plus email | Display actor snapshot |
+| Project_Baselines.Approved_By | Baseline writer stamps Full_Name plus email | Display actor snapshot |
+| EVM evidence / actual costs Submitted_By and Approved_By | evmRequireActor_ requires normalized authenticated email; submit/review writes it | Historical actor email snapshots |
+| Project_Calendar_Assignments.Assigned_By | Authenticated email at assignment event | Historical actor email snapshot |
+| Project_Assignments.Assigned_By | Authenticated email at assignment event; legacy migration may use a migration marker | Historical actor email snapshot / migration provenance |
+| Escalations.Owner_Email | Caller-supplied email or actor fallback without same-Project User resolution | Unvalidated contact metadata, not a User FK |
+| Task / Sub-Task Assigned_To_Email | UI currently submits free text; backend does not distinguish internal User from external contact | Explicit internal/external assignee contract required; PMS-SCH-027 |
+
+## 3. Identity and provenance design rules
+
+1. User_ID is the canonical stable account identity. Email fields are not substitutes for User_ID where a user relationship is intended.
+2. Preserve event-time email snapshots even if the underlying User is later renamed, deactivated or deleted. Do not cascade-update historical actor fields.
+3. Preserve display attribution strings such as Full_Name plus email as display snapshots; do not parse them into User foreign keys during migration.
+4. Keep login identity separate from account identity: Auth_Sessions.User_ID is authoritative; Username and Identity_Email describe the authentication method used for the session.
+5. Keep actual recorder/decision actor separate from a reported submitter or on-behalf-of subject. Progress Log delegation must be explicit and validated; preserve the current PMS-SEC-007 finding.
+6. Keep current email references that are validated to a same-Project User (for example Change_Approvals.Assigned_To and action Owner_Email) separate from free-text contacts (for example Escalations.Owner_Email and Inspector).
+7. Treat Activities_Schedule.Created_By_Email, Updated_By_Email and Updated_By as distinct audit fields because they are written by different workflows.
+8. Treat Change_Approvals.Delegated_From as previous-assignee history, not as the current assignee or the authenticated actor by definition.
+9. Classify legacy or ambiguous values only through deterministic source evidence; preserve unknown values for controlled review.
+
+## 4. Existing related findings and tests
+
+- PMS-SEC-005: Project_Assignments User_ID/User_Email consistency and authorization OR-match.
+- PMS-SEC-007 / DEP-061 / TST-REF-011: Progress Log submitter ownership and delegated authoring.
+- PMS-SCH-027 / DEP-060 / TST-REF-010: internal versus external Sub-Task assignee representation.
+- PMS-SCH-028 / DEP-058 / TST-REF-007: API idempotency versus Change Set actor identity and transaction provenance.
+
+## 5. Evidence boundary and remaining work
+
+The classifications above are based on source writers, authentication context, schema headers and UI payloads. Historical spreadsheet values were not inspected. The field dictionary is source-classified only; legacy value distribution, malformed email strings, display-label variants and account lifecycle effects still require read-only TEST inventory and migration classification. No source code, runtime schema, database, binding or deployment was changed.
