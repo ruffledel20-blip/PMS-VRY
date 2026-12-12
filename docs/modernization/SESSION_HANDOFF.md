@@ -106,3 +106,27 @@ The audit register contains findings from prior source inspections. They must be
 8. Only after the above is complete, produce the approved canonical JSON schema and final data dictionary, then reconcile runtime manifest/initializer contracts.
 
 No runtime schema changes, migration, database binding or production changes are authorized during this audit.
+
+
+## Dependency audit checkpoint — 2026-12-12
+
+- Revalidated current branch head before this tranche: `64bccd4026e5d08ab493b4eb50be824b7d7bf02f`; current source files were fetched from `modernization/control-baseline`.
+- Clarified physical table identity: runtime key `DB_CONFIG.TABS.DEPENDENCIES` maps to **`Schedule_Dependencies`**. The manifest defines 12 columns and contains no relationship-class or endpoint-node-type columns.
+- Confirmed two current writers: `apiSaveActivity()` creates Activity CPM links with a free-text Remarks marker; `apiSaveExecutionDependency()` creates execution hierarchy links with a different free-text Remarks marker.
+- Confirmed `wouldCreateDependencyCycle_()` is shared by both writers and traverses all active dependency rows for a Project without relationship-class or endpoint-type filtering.
+- Confirmed the Activity predecessor backfill in `Database.gs` deduplicates by Project_ID + raw Predecessor_ID + raw Successor_ID, without checking relationship class.
+- Confirmed Activity archive/Change Set deletion, execution archive, Gantt projection and dependency UI include raw-ID consumers that do not consistently filter relationship class and typed endpoints.
+- No separate import-specific dependency writer was identified in the inspected root source files during this pass; import workflow coverage remains OPEN pending complete API/import inventory.
+- Updated `MASTER_AUDIT_REGISTER.csv` with PMS-SCH-019 through PMS-SCH-021; updated `DEPENDENCY_REGISTER.csv` with DEP-047 through DEP-049; corrected the two Schedule_Dependencies endpoint rows in `RELATIONSHIP_REGISTER.csv`; expanded `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`.
+- Current register counts after this tranche: 38 audit findings, 45 component dependencies, 35 relationship rows. Findings are identified, not resolved; no runtime code or database was changed.
+
+## Exact next actions
+
+1. **Continue ancillary Module-reference census:** trace schema, writers, readers, validation and UI for Progress_Updates, Milestones, Deliverables, Weekly_Reports, Risks, Issues, Permits, Repository_Links, Approvals, Financial_Monitoring, Procurement_Logistics and Team_Workload. Establish which records are project-wide versus Module-scoped, and whether Module_ID is optional, required or merely descriptive.
+2. **Complete import/change-set reference audit:** identify all import endpoints and payload contracts, verify whether hierarchy and schedule references can be imported, and document which validation is applied. Change Set generic updates currently allow only descriptive/administrative fields for several domains; verify every path rather than assuming Change Set is a general importer.
+3. **Complete typed dependency design contract:** define relationship class, endpoint node types, allowed combinations, graph-scoped cycle checks, typed duplicate identity, migration classification, archive/delete semantics, UI/CPM projections and tests.
+4. **Validate table-specific field types and requiredness** across all 771 fields using actual endpoint schemas, writers, readers and validators.
+5. **Complete core-table field semantics** and reconcile every relationship to backend, UI, reporting, initialization and test consumers.
+6. Only after audit/design closure, produce approved canonical JSON schema and final data dictionary, then reconcile runtime manifest/initializer contracts.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
