@@ -543,8 +543,8 @@ No import, migration, database binding change or production operation is authori
 
 ## Exact next actions
 
-1. Continue remaining financial/procurement/reporting field and cross-reference semantics, including any source links and delete/archive protections not yet classified.
-2. Complete the remaining table/field/FK census across all manifest tables; distinguish database FKs from external Drive IDs, actor snapshots and free-text labels.
+1. Complete the remaining table/field/FK census across project baselines, milestones, deliverables, risks/issues, meetings, notifications and other not-yet-closed manifest ledgers; distinguish database FKs from external resources, actor snapshots and free-text labels.
+2. Reconcile every remaining delete/archive guard with the relationship register and import preflight, preserving inactive/history references.
 3. Reconcile Document Control file validation and submitter/reviewer segregation into the canonical governance contract and acceptance matrix before implementation.
 4. After the full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until explicit parity approval.
 5. WP-04 remains NOT_STARTED; import rehearsal remains TEST-only and unimplemented. No import, migration, database binding change or production operation is authorized.
