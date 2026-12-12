@@ -84,6 +84,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `JSON_REFERENCE_AUDIT.md` — active JSON-embedded document/Module/source references, immutable baseline/presentation snapshots, EVM provenance arrays and zero-cost external AI controls.
 - `CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md` — Change Set journal, affected-record transaction pointers, API idempotency ledger and actor identity semantics.
 - `USER_AND_CALENDAR_REFERENCE_AUDIT.md` — internal/external Sub-Task assignee identity, Project Calendar Assignment history and historical catalog-version integrity.
+- `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` — table-specific actor IDs, email snapshots, display labels, authentication identity and audit-field ownership.
 - `FIELD_DICTIONARY_BASELINE.csv` — all 771 manifest header fields with provisional API type matches, hierarchy mappings and explicit unclassified status; not yet an approved final dictionary.
 - `SOURCE_INVENTORY.csv` — source-file inventory and legacy-reference scan counts.
 - `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
