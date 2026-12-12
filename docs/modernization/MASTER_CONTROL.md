@@ -77,6 +77,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
+- `FIELD_DICTIONARY_BASELINE.csv` — all 771 manifest header fields with provisional API type matches, hierarchy mappings and explicit unclassified status; not yet an approved final dictionary.
 - `SOURCE_INVENTORY.csv` — source-file inventory and legacy-reference scan counts.
 - `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
 - `MIGRATION_PLAN.md` — migration preconditions, collision handling and staged approach.
