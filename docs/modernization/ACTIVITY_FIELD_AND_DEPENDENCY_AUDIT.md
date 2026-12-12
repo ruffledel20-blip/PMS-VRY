@@ -54,3 +54,39 @@ Both use `Predecessor_ID` and `Successor_ID` without explicit predecessor/succes
 - Verify whether date validation is performed by upstream UI/other mutation paths and whether imported records use the same constraints.
 - Confirm status domains by workflow and project configuration.
 - Inspect historical `Predecessor_ID` rows against active/inactive Dependencies records before choosing a canonical migration rule.
+
+
+## Second-pass dependency consumer and graph audit
+
+The physical table name in the current runtime is **`Schedule_Dependencies`** (`DB_CONFIG.TABS.DEPENDENCIES`), not a sheet literally named `Dependencies`. Its 12 manifest headers include `Dependency_ID`, `Project_ID`, `Predecessor_ID`, `Successor_ID`, `Dependency_Type`, `Lag_Or_Lead_Days`, `Is_Active`, audit fields and `Remarks`; there are no endpoint node-type or relationship-class columns.
+
+### Confirmed writers and backfill
+
+- `apiSaveActivity()` writes Activity CPM rows with `Remarks = 'Linked via WBS & Schedule'`; it manages the Activity form's single predecessor link and preserves separately managed CPM links.
+- `apiSaveExecutionDependency()` writes execution-hierarchy links with `Remarks = 'Linked via Execution Hierarchy'`; its endpoint resolver searches Activity, Task and Sub-Task records and rejects a raw ID found in multiple hierarchy tables. Activity successors are explicitly rejected by this endpoint.
+- The legacy predecessor backfill in `Database.gs` scans Activity `Predecessor_ID` values and considers a row already present when an active record matches Project_ID + Predecessor_ID + Successor_ID. It does not verify the `Remarks` class or typed endpoint identity before suppressing insertion.
+- No separate import-specific dependency writer was identified in the inspected root source files during this pass. Import coverage remains open until the full API/allowlist and any externally invoked import workflow are reconciled; absence from this scan is not proof that no import path exists.
+
+### Confirmed readers and consumers
+
+- `apiGetProjectWbsAndSchedule()` returns every active project row from `Schedule_Dependencies` to the CPM summary adapter.
+- Activity Gantt rendering filters dependency rows by raw `Successor_ID = Activity_ID`, without checking relationship class or endpoint type.
+- The dependency table UI in both `index.html` and `Presentation.html` renders the supplied dependency collection without a relationship-class filter.
+- Activity archive and Change Set Activity deletion inspect all rows whose raw predecessor or successor ID matches the Activity ID. Execution archive also inspects all rows matching the raw execution record ID.
+- Change Set deletion treats all matching dependency rows as schedule dependency references to an Activity; it does not resolve typed endpoint identity.
+
+### New findings
+
+**PMS-SCH-019 — Cycle detection crosses relationship graphs.** `wouldCreateDependencyCycle_()` loads every active dependency row in the Project and builds one adjacency graph from raw IDs. It is called by both `apiSaveActivity()` and `apiSaveExecutionDependency()`. Therefore Activity CPM and execution-hierarchy relationships can affect each other's cycle checks. Canonical design must scope graph traversal to relationship class and typed endpoint pairs.
+
+**PMS-SCH-020 — Consumers do not consistently resolve typed endpoints.** Archive/delete checks, CPM projections and UI dependency rendering can interpret raw IDs from one relationship class as belonging to another. All such consumers must filter by relationship class and resolve endpoint node type; historical inactive references still need to remain traceable.
+
+**PMS-SCH-021 — Legacy backfill deduplicates on untyped pairs.** The Database.gs Activity predecessor backfill may treat a matching execution-hierarchy row as an existing Activity CPM row if project and raw endpoint IDs match. Migration/backfill deduplication must include verified relationship class and endpoint types; ambiguous legacy pairs require review.
+
+### Design requirements added
+
+1. Canonical relationship identity must include `Project_ID`, `Relationship_Class`, `Predecessor_Node_Type`, `Predecessor_Node_ID`, `Successor_Node_Type`, and `Successor_Node_ID` (or use separate strongly typed relationship tables).
+2. Define allowed endpoint combinations independently for Activity CPM and execution-hierarchy schedule links.
+3. Cycle detection, duplicate checks, archive/restore, deletion, CPM summaries, Gantt rendering, exports and migration must use typed relationship identities.
+4. Preserve `Remarks` as explanatory/audit text only; it must not remain the authoritative discriminator.
+5. Do not rewrite historical rows until their relationship class is supported by corroborating source evidence. Conflicting or unclassifiable rows go to reconciliation.
