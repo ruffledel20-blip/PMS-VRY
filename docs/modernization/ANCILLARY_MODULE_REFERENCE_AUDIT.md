@@ -69,3 +69,20 @@ A source review of `ChangeSet.gs` confirms that Change Sets are a constrained tr
 - Before-images, revision checks, audit events, read-after-write verification and rollback journal controls are part of the transactional Change Set contract and must be preserved.
 
 Accordingly, the bulk Google Sheets import remains the relevant whole-database import path for row-level schema and referential-integrity preflight. Do not broaden Change Set into a generic FK editor as part of this audit.
+
+
+## Reader, report, presentation and export consumer census
+
+The following read paths were traced in current source. These observations establish how optional Module scope is consumed; they do not convert the fields into mandatory relationships.
+
+- `apiGetProjectOverviewData()` aggregates deliverables, risks and issues at Project scope. Its weekly narrative panel selects the latest report per Module using `Main_WBS_ID`; a project-wide weekly report with a blank Module is deliberately not duplicated beneath every Module.
+- `apiGetProgressAndWeeklyReports()` reads progress logs and weekly reports by `Project_ID`. Team Member visibility is additionally restricted to the submitting user. It returns the Module and Activity references as stored; it is not a repair or FK-validation path.
+- `apiGetProjectControlRegistry()` returns Project-owned control records and a separate list of active same-Project Modules for optional association.
+- `apiGetTeamWorkloadData()` scopes assignments by `Assigned_Project_ID`; it returns optional `Main_WBS_ID` as allocation scope. It does not redefine the assignment owner as the Module.
+- `apiGetProcurementFinancialData()` scopes financial and procurement records by `Project_ID` and supplies active Module choices. Project-wide rows remain valid when the Module field is blank.
+- `apiGetProjectModuleReportData()` selects a functional dataset and filters records by Project owner (or `Assigned_Project_ID` for workload). The `moduleKey` parameter identifies the report dataset, not a WBS Module filter; records retain their optional Module association in the exported payload.
+- `apiExportScopedDatasetCsv()` exports the selected dataset by Project owner. Schedule export includes Modules, Activities, Tasks, Sub-Tasks, Schedule_Dependencies, baselines, calendar assignments, milestones and deliverables. Progress, weekly, quality and EVM exports retain all rows belonging to the Project, including optional Module/Activity references. These are scoped data exports, not row-level FK preflight.
+- `apiGetProjectReferenceNames()` checks uniqueness of Project, Module and Activity IDs before constructing name maps. It does not make those read paths a substitute for complete import-time table-local uniqueness validation.
+- Client presentation generation validates every selected Module ID against the requested Project before writing `Selected_WBS_JSON`. WBS-focused content filters Activity, deliverable, milestone and related-risk records by the selected Module; overall content remains Project-wide. The generated `Deck_JSON` is a historical presentation snapshot.
+
+Across these paths, Project ownership remains the primary record scope and Module fields remain optional associations where the writer contract allows them. Readers generally project the stored relationship; they do not validate every FK on every read. The canonical import preflight and dedicated write validators must therefore remain the integrity gates.
