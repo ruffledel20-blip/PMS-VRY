@@ -49,7 +49,7 @@
 ## 3. Findings and tests
 
 - PMS-SCH-026 — Project Calendar Assignment history integrity; DEP-059; acceptance test TST-REF-009.
-- PMS-SCH-027 — Sub-Task assignee internal-versus-external representation; DEP-060; acceptance test TST-REF-009.
+- PMS-SCH-027 — Sub-Task assignee internal-versus-external representation; DEP-060; acceptance test TST-REF-010.
 - PMS-GOV-004, PMS-SEC-005 and PMS-SEC-006 remain separate related findings and are not replaced by these WP-03 schema findings.
 - XWP-012 carries the cross-package identity, assignment, calendar-version and migration requirements.
 
