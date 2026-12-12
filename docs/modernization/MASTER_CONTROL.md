@@ -52,7 +52,7 @@ Legacy names are migration-source identifiers, not the final architecture. Exist
 
 ## 5. Programme workflow
 
-Every finding receives a stable ID and is recorded in `MASTER_AUDIT_REGISTER.csv`. Every affected component and relationship is recorded in `DEPENDENCY_REGISTER.csv`. Decisions are recorded in `DECISION_LOG.md`. Work package status and gates are maintained in `WORK_PACKAGE_STATUS.md`. The exact next action and session context are maintained in `SESSION_HANDOFF.md`.
+Every finding receives a stable ID and is recorded in `MASTER_AUDIT_REGISTER.csv`. Every affected component and relationship is recorded in `DEPENDENCY_REGISTER.csv`. Decisions are recorded in `DECISION_LOG.md`. Work package status and gates are maintained in `WORK_PACKAGE_STATUS.md`. The exact next action and session context are maintained in `SESSION_HANDOFF.md`. The schema inventory is maintained in `SCHEMA_INVENTORY.csv`; entity-level migration mapping in `LEGACY_TO_CANONICAL_MAPPING.csv`; test criteria in `TEST_AND_ACCEPTANCE_REGISTER.csv`.
 
 Allowed statuses:
 `NOT_STARTED`, `AUDITING`, `OPEN`, `DESIGN_REQUIRED`, `READY_FOR_IMPLEMENTATION`, `IN_IMPLEMENTATION`, `TESTING`, `VERIFIED`, `BLOCKED`, `DEFERRED`.
@@ -68,11 +68,24 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - **Gate 5 — Verification:** functional, security, migration, reporting, integration and regression tests pass.
 - **Gate 6 — Deployment readiness:** production migration, rollback, authorization, deployment and operational procedures reviewed.
 
-## 7. Current baseline limitations
+## 7. Controlled programme artifacts
+
+- `MASTER_CONTROL.md` — scope, architecture, constraints and gates.
+- `DECISION_LOG.md` — binding decisions.
+- `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
+- `DEPENDENCY_REGISTER.csv` — cross-component dependencies.
+- `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
+- `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
+- `MIGRATION_PLAN.md` — migration preconditions, collision handling and staged approach.
+- `TEST_AND_ACCEPTANCE_REGISTER.csv` — acceptance test scenarios and evidence requirements.
+- `WORK_PACKAGE_STATUS.md` — work package progress and gate assessment.
+- `SESSION_HANDOFF.md` — exact continuation checkpoint.
+
+## 8. Current baseline limitations
 
 This is an initial control baseline, not a claim that the repository audit is complete. Existing findings in the audit register are carried forward from prior source inspections and are marked for current-source revalidation where appropriate. The canonical JSON schema and complete legacy-to-canonical mapping must not be fabricated from incomplete inventory. No live database inventory has been performed as part of this baseline.
 
-## 8. Source of truth and precedence
+## 9. Source of truth and precedence
 
 For project control, use this order:
 1. Current approved canonical decisions in `DECISION_LOG.md`.
