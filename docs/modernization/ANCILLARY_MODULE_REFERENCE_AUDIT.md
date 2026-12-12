@@ -1,0 +1,58 @@
+# Ancillary Module-Reference Audit
+
+**Scope:** Module references on progress, milestones, deliverables, weekly reports, risks, issues, permits, repository links, approvals, financial monitoring, procurement, workload, Quality and EVM records.  
+**Status:** Source-backed relationship review; not final canonical schema approval.  
+**Safety:** Read-only repository inspection. No runtime code, database or binding changes.
+
+## Canonical interpretation
+
+The logical relationship target is `Modules.Module_ID`. Current runtime source still stores the legacy `Main_WBS` table and `Main_WBS_ID` field. `Related_Main_WBS_ID` is a related-record association, not a parent or ownership key. `WBS_ID` is used by Quality/EVM records as a Module ancestry reference.
+
+A Module reference must not be made universally mandatory across ancillary records. Several workflows explicitly support project-wide records with no Module association.
+
+## Table-by-table findings
+
+| Current table | Current field | Scope and validation evidence |
+|---|---|---|
+| `Progress_Updates` | `Main_WBS_ID` | Optional. Blank Module and Activity permits project-level log; supplied Module must belong to the Project and be active. |
+| `Progress_Updates` | `Activity_ID` | Optional. If supplied, Module is also required and must equal the Activity's Module; Activity must be active and same-Project. |
+| `Milestones` | `Main_WBS_ID` | Optional. Generic Project Controls writer validates supplied Module as active and same-Project. |
+| `Deliverables` | `Main_WBS_ID` | Optional. Generic Project Controls writer validates supplied Module as active and same-Project. |
+| `Weekly_Reports` | `Main_WBS_ID` | Optional. Project-wide report when blank; supplied Module is validated as active and same-Project. |
+| `Risks`, `Issues`, `Permits`, `Repository_Links`, `Approvals` | `Related_Main_WBS_ID` | Optional related Module association. Project_ID remains the record owner; supplied related Module is validated as active and same-Project. |
+| `Financial_Monitoring` | `Main_WBS_ID` | Optional allocation scope. Project-level item when blank; supplied Module is validated as active and same-Project. |
+| `Procurement_Logistics` | `Main_WBS_ID` | Optional allocation scope. Project-level item when blank; supplied Module is validated as active and same-Project. |
+| `Team_Workload` | `Main_WBS_ID` | Optional Module allocation. The assignment's owner is `Assigned_Project_ID`; supplied Module must be active and belong to that assigned Project. |
+| `Quality_Inspections` | `Activity_ID`, `WBS_ID` | Both optional in the manifest/API. Each is validated independently; current writer does not compare WBS_ID with the Module derived from Activity_ID. See PMS-GOV-001. |
+| `Quality_NCR` | `Inspection_ID`, `Activity_ID`, `WBS_ID` | All optional. Project ownership of linked Inspection and individual Activity/Module references is checked, but the three references are not reconciled against one another. See PMS-GOV-003. |
+| `Quality_Acceptance` | `WBS_ID` plus execution-node fields | Optional Module ancestry; selected Activity/Task/Sub-Task identity must resolve consistently. See PMS-GOV-002 and hierarchy findings. |
+| `EVM_Earned_Value_Evidence` | `WBS_ID` plus execution-node fields | Optional Module ancestry; validator compares supplied Module with the selected execution node's derived ancestry. |
+
+## Confirmed writer contracts
+
+- `apiSaveProgressLog()` writes both Module and Activity fields. Activity selection requires a Module match; Module-only and project-wide logs are supported. Scope is immutable after creation.
+- `apiSaveWeeklyReport()` accepts an optional Module and validates it when supplied.
+- `apiSaveProjectControlRecord()` is the shared writer for Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals. It stamps Project_ID from the authorized endpoint and validates any supplied `Main_WBS_ID` or `Related_Main_WBS_ID` before writing.
+- `apiSaveTeamWorkloadAssignment()` stamps `Assigned_Project_ID` from the authorized endpoint; Module allocation is optional and validated against that project.
+- `apiSaveProcurementItem()` and `apiSaveFinancialItem()` accept optional Module allocation and reject dangling, cross-project or archived Module references.
+- Manifest table headers confirm the ancillary fields but do not themselves establish requiredness; the writer/UI evidence above is the basis for the optionality findings.
+
+## Import path found
+
+`apiImportDatabaseFromGoogleSheet()` is a full database spreadsheet import, not a narrow record-level import. It is Administrator-gated, checks required tab coverage and exact header equality, captures a backup and rollback snapshots, and guards against source changes during planning. It then replaces rows across matching database tabs.
+
+The preflight does **not** validate row-level primary-key uniqueness, Project ownership, foreign keys, hierarchy ancestry, Module reference consistency or typed dependency graph integrity before target rows are replaced. This is recorded as **PMS-MIG-002**. The existing backup, rollback, source-stability and Administrator controls are valuable and must be preserved; add a read-only integrity preflight before writes.
+
+## Additional governance finding
+
+`apiCreateQualityNcr()` validates a supplied Inspection_ID belongs to the Project and separately validates optional Activity_ID and WBS_ID. It does not compare those references with the linked Inspection or with each other. This is recorded as **PMS-GOV-003**. The canonical contract should define whether an NCR may be standalone; when linked to an Inspection, its Activity and Module ancestry must agree with that Inspection.
+
+## Design rules carried forward
+
+1. Keep `Project_ID` (or `Assigned_Project_ID` for workload) as the record ownership/scope field.
+2. Preserve optional Module association for the ancillary tables identified above; do not convert it into a mandatory parent relationship.
+3. Canonicalize `Main_WBS_ID` to `Module_ID` and `Related_Main_WBS_ID` to `Related_Module_ID` only where the field retains its current meaning.
+4. For progress logs, preserve the conditional rule: Activity implies an explicit matching Module.
+5. For Quality, resolve one authoritative execution ancestry and compare every separately supplied Activity/Module reference against it.
+6. For spreadsheet imports, run complete row-level integrity validation before replacing any target rows. Ambiguous historical data must be reported for reconciliation, not silently repaired.
+7. Reconfirm all these contracts against TEST data and actual UI payloads before final schema approval.
