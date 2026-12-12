@@ -77,16 +77,16 @@ The physical table name in the current runtime is **`Schedule_Dependencies`** (`
 
 ### New findings
 
-**PMS-SCH-019 — Cycle detection crosses relationship graphs.** `wouldCreateDependencyCycle_()` loads every active dependency row in the Project and builds one adjacency graph from raw IDs. It is called by both `apiSaveActivity()` and `apiSaveExecutionDependency()`. Therefore Activity CPM and execution-hierarchy relationships can affect each other's cycle checks. Canonical design must scope graph traversal to relationship class and typed endpoint pairs.
+**PMS-SCH-019 — The intended schedule graph topology must be explicit.** `buildAppsScriptExecutionCpmSummary_()` deliberately combines Activity, Task and Sub-Task nodes and passes all active dependency rows into one CPM calculation. This is evidence that a unified cross-level project schedule graph may be intentional; it would be incorrect to split the graph without an architecture decision. However, `wouldCreateDependencyCycle_()` also traverses every active row using raw IDs and cannot enforce typed endpoint or allowed-edge rules. The canonical design must state whether this unified graph is intended and validate its topology using typed nodes.
 
-**PMS-SCH-020 — Consumers do not consistently resolve typed endpoints.** Archive/delete checks, CPM projections and UI dependency rendering can interpret raw IDs from one relationship class as belonging to another. All such consumers must filter by relationship class and resolve endpoint node type; historical inactive references still need to remain traceable.
+**PMS-SCH-020 — Consumers rely on untyped raw endpoint IDs.** Archive/delete checks, Gantt projections and other consumers compare raw predecessor/successor IDs. This works only if IDs remain globally unique across Activity, Task and Sub-Task records and the relationship semantics remain consistent. The table itself does not store endpoint types, so imported or historical ID collisions cannot be safely resolved. Add typed endpoint identity without breaking an approved unified graph.
 
-**PMS-SCH-021 — Legacy backfill deduplicates on untyped pairs.** The Database.gs Activity predecessor backfill may treat a matching execution-hierarchy row as an existing Activity CPM row if project and raw endpoint IDs match. Migration/backfill deduplication must include verified relationship class and endpoint types; ambiguous legacy pairs require review.
+**PMS-SCH-021 — Legacy backfill deduplicates on untyped pairs.** The Database.gs Activity predecessor backfill matches active rows by Project_ID and raw endpoint pair. Its impact depends on historical/imported ID collisions or inconsistent relationship markers; no live data inventory has been performed. Canonical backfill must use typed endpoint identity and the approved graph contract, with ambiguous legacy pairs routed to review.
 
 ### Design requirements added
 
 1. Canonical relationship identity must include `Project_ID`, `Relationship_Class`, `Predecessor_Node_Type`, `Predecessor_Node_ID`, `Successor_Node_Type`, and `Successor_Node_ID` (or use separate strongly typed relationship tables).
-2. Define allowed endpoint combinations independently for Activity CPM and execution-hierarchy schedule links.
-3. Cycle detection, duplicate checks, archive/restore, deletion, CPM summaries, Gantt rendering, exports and migration must use typed relationship identities.
+2. Explicitly decide whether Activity CPM and execution-hierarchy links form one unified project schedule graph. Current execution CPM source suggests a unified graph; do not split it without approval.
+3. Define permitted endpoint combinations and validate graph traversal against typed node identities. Cycle detection, duplicate checks, archive/restore, deletion, CPM summaries, Gantt rendering, exports and migration must use the approved typed graph contract.
 4. Preserve `Remarks` as explanatory/audit text only; it must not remain the authoritative discriminator.
 5. Do not rewrite historical rows until their relationship class is supported by corroborating source evidence. Conflicting or unclassifiable rows go to reconciliation.
