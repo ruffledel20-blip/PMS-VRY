@@ -1,0 +1,6 @@
+legacy_entity,legacy_tab,legacy_primary_id,canonical_entity,canonical_tab,canonical_primary_id,field_mapping_status,reference_mapping_status,migration_note
+"Project","Projects","Project_ID","Project","Projects","Project_ID","PRIMARY_ID_CONFIRMED","FK_INVENTORY_PENDING","Physical name and primary ID already canonical."
+"Module","Main_WBS","Main_WBS_ID","Module","Modules","Module_ID","PRIMARY_ID_RENAME_REQUIRED","FK_INVENTORY_PENDING","All module foreign keys and WBS-specific fields require controlled mapping."
+"Activity","Activities_Schedule","Activity_ID","Activity","Activities","Activity_ID","PRIMARY_ID_CONFIRMED","FK_INVENTORY_PENDING","Physical table rename required; activity key retained."
+"Task","Sub_Activities","Sub_Activity_ID","Task","Tasks","Task_ID","PRIMARY_ID_RENAME_REQUIRED","FK_INVENTORY_PENDING","Legacy Task identity is Sub_Activity_ID; map to canonical Task_ID without regenerating values."
+"Sub-Task","Tasks","Task_ID","Sub-Task","Sub_Tasks","Sub_Task_ID","PRIMARY_ID_RENAME_REQUIRED","FK_INVENTORY_PENDING","Existing Tasks tab is Sub-Task source; collision with canonical Tasks target requires staging."
