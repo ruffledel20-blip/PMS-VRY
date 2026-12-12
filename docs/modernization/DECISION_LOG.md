@@ -1,0 +1,37 @@
+# PMS-VRY Modernization Decision Log
+
+This file records binding programme decisions. New decisions must have a stable ID, date, rationale, scope and status. Do not reopen a binding decision without contradictory evidence or a material new constraint.
+
+| Decision ID | Decision | Rationale / application | Status |
+|---|---|---|---|
+| DEC-001 | Full-project hierarchy and naming refactor to Project → Module → Activity → Task → Sub-Task | Applies to database tabs/headers/IDs/FKs, backend, UI, permissions, reporting, integrations, docs and tests. | BINDING |
+| DEC-002 | Canonical storage targets are Projects/Project_ID, Modules/Module_ID, Activities/Activity_ID, Tasks/Task_ID, Sub_Tasks/Sub_Task_ID | Legacy physical names are migration sources only. | BINDING |
+| DEC-003 | Canonical JSON schema/data dictionary and dependency inventory precede runtime schema changes | Prevents partial or conflicting renames. | BINDING |
+| DEC-004 | Migration must be staged and collision-safe | Legacy `Tasks` currently represents logical Sub-Tasks while canonical `Tasks` must represent legacy `Sub_Activities`; direct rename risks collision/data loss. | BINDING |
+| DEC-005 | Preserve historical data and IDs wherever possible | Ambiguous/invalid legacy rows are classified for review; no silent repair or normalization. | BINDING |
+| DEC-006 | TEST validation before production; production remains untouched until explicit authorization | No live migration, production binding or deployment as part of audit/preparation. | BINDING |
+| DEC-007 | Zero-cost policy | No paid services, subscriptions, licenses, APIs or additional operating costs. | BINDING |
+| DEC-008 | Only trusted Administrator has Global Role/authority | Other role permissions are configurable by Administrator; project scope remains independently enforced for non-Administrators. | BINDING |
+| DEC-009 | Administrator-configurable module/action permissions, not immutable role ceilings | Supported actions include View/Create/Edit/Delete/Approve/Import/Export as applicable; preserve genuine system safeguards and audit changes. | BINDING |
+| DEC-010 | Applicable entry/update workflows should use button-triggered drawers/popups | Applies to modules, activities, tasks, progress, milestones, deliverables and similar forms; avoid permanently visible static entry panels where a drawer is suitable. | BINDING |
+| DEC-011 | Preserve workflow-specific historical statuses | Do not globally normalize status values across different workflows. | BINDING |
+| DEC-012 | Audit and change records must remain traceable | API Request Ledger and Change Set Journal safeguards are to be retained and tested. | BINDING |
+
+## Decision authority
+
+- **Already agreed:** binding; do not ask again.
+- **Technical recommendation:** document and proceed within binding constraints unless a material trade-off requires user approval.
+- **User authorization required:** stop before the action. Production migration/deployment and any other irreversible production action require explicit authorization.
+
+## New decision template
+
+| Field | Required content |
+|---|---|
+| Decision ID | DEC-NNN |
+| Date | YYYY-MM-DD |
+| Decision | Exact decision statement |
+| Rationale | Why it is required |
+| Scope | Affected work packages/components |
+| Alternatives | Material alternatives considered |
+| Approval | User / technical within existing authority |
+| Status | PROPOSED / BINDING / SUPERSEDED |
