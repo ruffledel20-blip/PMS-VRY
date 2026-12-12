@@ -7,7 +7,7 @@
 |---|---|---|---|
 | WP-01 | Architecture and hierarchy | AUDITING | All hierarchy rules and consuming workflows inventoried; known inconsistencies resolved in design and accepted tests defined. |
 | WP-02 | Security and permissions | AUDITING | Configurable matrix design, backend enforcement, page access, project scope, Administrator safeguards and audit trail fully specified and testable. |
-| WP-03 | Database schema and data dictionary | AUDITING | Full canonical schema, field dictionary, IDs/FKs, manifest and parity checks documented. Initial 47-table inventory, 16-file source scan, 771-field dictionary baseline, hierarchy field map and 28-entry relationship register created; field semantics and full FK census remain open. |
+| WP-03 | Database schema and data dictionary | AUDITING | Full canonical schema, field dictionary, IDs/FKs, manifest and parity checks documented. Initial 47-table inventory, 16-file source scan, 771-field dictionary baseline, hierarchy field map and 35-entry relationship register created; field semantics and full FK census remain open. Targeted WP-01/WP-02 impact reviews are required after WP-03 schema contracts are sufficiently reconciled. |
 | WP-04 | Data migration and reconciliation | NOT_STARTED | Complete legacy inventory/mapping, collision-safe staged migration, reconciliation and rollback validated in TEST. |
 | WP-05 | Backend and business workflows | AUDITING | All backend operations mapped to canonical entities, permissions and shared validation contracts. |
 | WP-06 | Reporting, exports and integrations | AUDITING | All reports/exports/integrations mapped and their canonical data contracts specified. |
@@ -18,12 +18,16 @@
 
 | Gate | Status | Notes |
 |---|---|---|
-| Gate 1 — Audit completeness | OPEN | Prior findings exist, but full current-source inventory is not yet complete. |
+| Gate 1 — Audit completeness | OPEN | Prior findings exist; current-source semantic review and cross-work-package dependency reconciliation remain incomplete. |
 | Gate 2 — Architecture/design closure | NOT_STARTED | Canonical schema JSON and full dependency reconciliation outstanding. |
 | Gate 3 — Implementation readiness | NOT_STARTED | Cannot begin until audit/design dependencies are closed. |
 | Gate 4 — Controlled implementation | NOT_STARTED | No implementation authorized by this baseline. |
 | Gate 5 — Verification | NOT_STARTED | No new implementation verification. |
 | Gate 6 — Deployment readiness | NOT_STARTED | Production remains protected. |
+
+## Cross-work-package control
+
+`CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` is now a required control artifact. WP-01 and WP-02 remain in AUDITING status; neither is restarted nor considered closed. WP-03 continues, and its schema/relationship findings must trigger targeted impact reviews in the affected work packages before architecture closure.
 
 ## Progress reporting rules
 
