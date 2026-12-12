@@ -309,8 +309,8 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 - Verified five business tables carry Change_Set_ID and Change_Request_ID (Main_WBS, Activities_Schedule, Risks, Team_Workload, Financial_Monitoring). The Change Set envelope writes the current transaction IDs on affected records and the reconciliation verifier checks them. These columns represent the latest transaction pointer, not complete history: later updates replace the pointer; the journal Operations_JSON, before-image hash and audit events retain transaction evidence.
 - Verified the Change Set journal also enforces unique Change_Set_ID readback, same-Project journal ownership, request-to-journal uniqueness, immutable request fingerprint, before-image attestation, and read-after-write verification. Preserve these controls.
 - Confirmed an actor identity semantic mismatch: Security.gs dispatchIdempotentMutationV2_ stores API_Request_Ledger.Actor_ID as authenticated User_ID when available, falling back to normalized email; ChangeSet.gs stores Change_Set_Journal.Actor_ID as normalized email. Both share the same field name but are not the same data type/foreign-key contract. Reconciled actor identity must be a typed stable user reference plus email snapshot; legacy values require exact unique matching or exception review.
-- Added 12 source-backed Change Set journal and affected-record relationships; updated the field dictionary for journal/request IDs, transaction pointers and actor provenance. Added PMS-SCH-026, DEP-058, XWP-013 and acceptance tests TST-REF-006/TST-REF-007. These are open design/audit items, not implementation fixes.
-- Updated counts: 46 audit findings, 54 component dependencies, 85 relationship rows, 13 cross-work-package groups, 771 field dictionary rows and 18 acceptance test scenarios. No IDs were intentionally reused.
+- Added 12 source-backed Change Set journal and affected-record relationships; updated the field dictionary for journal/request IDs, transaction pointers and actor provenance. Added PMS-SCH-028, DEP-058, XWP-013 and acceptance tests TST-REF-006/TST-REF-007. These are open design/audit items, not implementation fixes.
+- Updated counts: 50 audit findings, 56 component dependencies, 101 relationship rows, 13 cross-work-package groups, 771 field dictionary rows and 20 acceptance test scenarios. No IDs were intentionally reused.
 - No application source, database, spreadsheet, binding, TEST data or production data was modified.
 
 ## Exact next actions
@@ -319,7 +319,7 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 2. Complete the EVM period-snapshot provenance review for Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON, including duplicate IDs, same-Project ownership, baseline revision and period membership; decide active-source reference versus immutable calculation snapshot.
 3. Complete the unified Schedule_Dependencies graph contract, including endpoint type, allowed edge matrix, table-local uniqueness, typed duplicate identity, cycle scope, archive/delete behavior and migration classification.
 4. Specify the full database-import integrity preflight in pre-write order: primary-key uniqueness, all active typed FKs, Project ownership, hierarchy ancestry, optional Module consistency, schedule edges, JSON references, immutable snapshots, and journal/ledger preservation. Preserve Administrator authorization, source-stability check, backup and rollback.
-5. Reconcile PMS-SCH-026 with WP-02 actor/permission identity, WP-04 historical classification/import, WP-05 audit writers, and WP-08 acceptance coverage before canonical schema approval.
+5. Reconcile PMS-SCH-028 with WP-02 actor/permission identity, WP-04 historical classification/import, WP-05 audit writers, and WP-08 acceptance coverage before canonical schema approval.
 6. After the complete field/FK census and contract closure, produce the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
@@ -343,5 +343,27 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
 4. Specify full import preflight in pre-write order: primary keys, all active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
 5. Reconcile WP-01/WP-02 impacts and the cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Calendar-history and assignee-identity cross-register reconciliation — 2026-12-12
+
+- A follow-on source review and cross-register check surfaced two additional current-source contracts already referenced in relationship/field metadata but not yet represented by matching master audit IDs. Preserved existing findings PMS-SEC-005 and PMS-SEC-006, and existing DEP-059.
+- Restored the intended audit ID cross-references: PMS-SCH-026 now records Project Calendar Assignment history integrity; PMS-SCH-027 records the Sub-Task internal-versus-external assignee representation contract; the Change Set/Actor identity finding is PMS-SCH-028. This avoids reusing the calendar finding ID for the actor finding.
+- Calendar source verification: validateProjectCalendarAssignmentHistory_ checks consecutive per-Project assignment versions and supersession. The assignment writer passes only the selected Project's rows, so global Calendar_Assignment_ID collisions can be missed during write. The reader validates IDs globally but resolves catalog version/hash only for the latest assignment; historical assignment references are not individually verified. Recorded PMS-SCH-026 and retained DEP-059.
+- Assignee source verification: index.html handleSaveExecutionChild_ currently submits Assigned_To_Email as free text and does not send Assigned_To_User_ID. apiSaveTask accepts both fields but does not resolve internal Users or distinguish external contacts. Recorded PMS-SCH-027 and DEP-060, while preserving PMS-GOV-004, PMS-SEC-006 and DEP-057.
+- Updated XWP-012 to include internal/external assignee identity and historical calendar catalog validation. Added TST-REF-008 and TST-REF-009. Updated the field dictionary for actor attribution and both Sub-Task assignee fields.
+- Reconciled counts from the live branch files: 50 master audit findings, 56 component dependencies, 101 relationship rows, 13 cross-work-package groups, 771 field dictionary rows and 20 acceptance scenarios. Audit/dependency/cross-work-package/test IDs are unique; relationship and field dictionary first-column repeats are expected because they are table/field keys, not finding IDs.
+- No runtime source, schema, spreadsheet, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Continue actor/audit field semantics across Created_By, Updated_By, Submitted_By, Approved_By, Verified_By, Decision_By, Delegated_From, Assigned_By, User_Email and similar fields. Classify stable User_ID references, normalized email snapshots, external person names and free-text historical labels separately.
+2. Complete EVM period-snapshot provenance for Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON, including duplicates, same-Project ownership, baseline revision and period membership.
+3. Complete the unified Schedule_Dependencies graph contract: typed endpoints, allowed edge matrix, table-local uniqueness, typed duplicate identity, cycle scope, archive/delete behavior and migration classification.
+4. Specify the full database-import integrity preflight in pre-write order, including primary keys, active typed FKs, Project ownership, hierarchy, optional Module consistency, schedule edges, JSON references, immutable snapshots, and journal/ledger preservation.
+5. Reconcile PMS-SCH-026, PMS-SCH-027 and PMS-SCH-028 with WP-01/WP-02/WP-04/WP-05/WP-07/WP-08 before canonical schema approval.
+6. After the complete field/FK census and contract closure, produce the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
