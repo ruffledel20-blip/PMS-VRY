@@ -428,3 +428,20 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## EVM Period Snapshot source-provenance checkpoint — 2026-12-12
+
+- Completed the source lifecycle review for EVM period snapshots. `apiCalculateEvmPeriod` builds both source ID arrays from accepted earned-value evidence and actual-cost records across cumulative approved periods after checking Project, baseline revision, period controls, counts and totals.
+- Confirmed approved source rows are frozen by the review/period-close guards: review endpoints accept only Submitted rows and new source records are blocked for an Approved control period. This protects ordinary workflow immutability but does not replace import/manual-data validation.
+- Confirmed `buildLatestApprovedEvmPeriodForProject_` parses and returns the earned-value ID array only; it does not parse or return `Actual_Cost_Record_IDs_JSON`, nor reconcile every ID against source records, global table uniqueness, Project, baseline revision and period membership.
+- Refined **PMS-SCH-022 / DEP-052 / XWP-010**: both arrays should remain immutable provenance manifests, not live recalculation inputs. Added field dictionary and relationship mappings for both arrays and **TST-REF-012** for valid, malformed, duplicate, missing, cross-Project, wrong-baseline and wrong-period cases.
+- Current counts: **50 audit findings**, **57 component dependencies**, **115 relationship entries**, **13 cross-work-package groups**, **771 field rows** and **23 acceptance scenarios**.
+- No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
+
+## Exact next actions
+
+1. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+2. Specify full import preflight in pre-write order: primary keys, active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+3. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
