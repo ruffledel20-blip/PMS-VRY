@@ -171,3 +171,12 @@ These relationships are verified from source writers/readers and validation help
 - `Progress_Updates.Submitted_By_Email` is used as the Team Member edit-ownership key. Team Member writes stamp the authenticated email, but non-Team-Member writes may supply a value without resolving an active same-Project User or an explicit delegation. The UI also exposes the `Submitted_By` display field.
 - This is **PMS-SEC-007**. Canonical design must separate authenticated author, submitter User_ID and display snapshot. Default to the authenticated actor; if delegated submission is supported, require an explicit permission and validate the delegatee as an active same-Project User. Preserve historical strings and do not infer User_IDs from them.
 - Other actor-like fields remain table-specific: EVM and most workflow `*_By` values are event-time email snapshots; Weekly Reports and Project Baselines use Full_Name plus email display strings; Audit_Logs.User_Email may contain a `username:<name>` marker. Responsible_Person/Risk_Owner fields are free-text labels, Escalations.Owner_Email is contact metadata, and Team_Workload.Employee_ID is distinct from Users.User_ID.
+
+
+## Remaining actor fields: PMO snapshots, Change Requests and Quality Acceptance
+
+- `PMO_Snapshots.Captured_By` is populated from the authenticated user email when available, otherwise the safe active-user email or the literal `system`. It is an event identity snapshot, not a live User FK.
+- `Change_Requests.Requested_By` and `Decision_By` are stamped from the authenticated actor email at creation and transition. They are historical requester/decision attribution; they must not cascade on account deletion.
+- `Quality_Acceptance.Accepted_By` is stamped from the authenticated actor email at acceptance. Preserve it as immutable event attribution.
+- `Activities.Created_By_Email` is stamped from the authenticated email and preserved on update. The Team Member schedule edit guard checks it first as the creator/owner identity; `Updated_By_Email` is the last-editor snapshot. Legacy fallback fields `Owner_Email`, `Assigned_To_Email` and `Created_By` are not in the current canonical Activity header inventory and must not be silently reintroduced as canonical fields.
+- These distinctions are now reflected in the field dictionary and relationship register. Stable User_ID, event-time email snapshot, display name/email string and free-text person label remain separate categories.
