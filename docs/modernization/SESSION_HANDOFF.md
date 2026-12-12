@@ -130,3 +130,27 @@ No runtime schema changes, migration, database binding or production changes are
 6. Only after audit/design closure, produce approved canonical JSON schema and final data dictionary, then reconcile runtime manifest/initializer contracts.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
+
+
+## Ancillary Module-reference and import audit checkpoint — 2026-12-12
+
+- Revalidated ancillary table headers from `DatabaseSchemaManifest.gs` and source writer contracts in `Code.gs`, including `apiSaveProgressLog`, `apiSaveWeeklyReport`, `apiSaveProjectControlRecord`, `apiSaveTeamWorkloadAssignment`, `apiSaveProcurementItem` and `apiSaveFinancialItem`.
+- Confirmed Module references are optional on Milestones, Deliverables, Weekly_Reports, Financial_Monitoring, Procurement_Logistics and Team_Workload. Project-wide records are supported when the optional Module is blank. Team_Workload ownership is `Assigned_Project_ID`; Module is an optional allocation scope.
+- Confirmed `Progress_Updates` allows project-wide or Module-only logs; when Activity_ID is supplied, Main_WBS_ID is required and must match the Activity's Module.
+- Confirmed Related_Main_WBS_ID on Risks, Issues, Permits, Repository_Links and Approvals is an optional related Module association, not record ownership or parentage.
+- Confirmed Quality Inspection and NCR Activity/Module references are optional and individually project-validated; cross-reference consistency gaps remain recorded in PMS-GOV-001 and PMS-GOV-003.
+- Identified `apiImportDatabaseFromGoogleSheet()` as an Administrator-gated full-database spreadsheet import. It checks table coverage and exact headers, creates a backup and rollback snapshots, and checks source stability; it does not perform row-level primary-key, FK, hierarchy, Module ancestry or typed dependency validation before replacing rows.
+- Created `ANCILLARY_MODULE_REFERENCE_AUDIT.md`; refined `RELATIONSHIP_REGISTER.csv`; added PMS-MIG-002 and PMS-GOV-003; added DEP-050 and DEP-051; added XWP-008 and XWP-009; listed the new audit artifact in `MASTER_CONTROL.md`.
+- Current counts after this tranche: 40 audit findings, 47 component dependencies, 37 relationship rows and 9 cross-work-package dependency groups. These are open findings/records, not completed fixes.
+- No runtime source, spreadsheet, database binding or production data was changed.
+
+## Exact next actions
+
+1. **Finish ancillary relationship census:** verify every Module and Activity reference in remaining workflow endpoints, report builders, deletion/archive checks, exports and JSON payloads; reconcile all relationships against the 47-table manifest.
+2. **Specify database-import preflight:** define duplicate-ID checks, required owner checks, FK/ancestry checks, typed Schedule_Dependencies classification, schema compatibility and exception reporting before any target writes. Preserve Administrator authorization, backup, source-stability and rollback safeguards.
+3. **Complete Quality/NCR ancestry contract:** decide in design whether NCRs may be standalone; when linked to an Inspection, require all supplied Activity/Module references to agree with Inspection-derived ancestry.
+4. **Complete typed dependency contract and historical classification**, then update tests and acceptance criteria.
+5. Continue table-specific field semantics and consumer reconciliation across all 771 fields.
+6. Do not create the approved canonical JSON or alter runtime manifest until the full census and design closure are complete.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
