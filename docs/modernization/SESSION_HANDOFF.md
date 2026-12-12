@@ -257,3 +257,23 @@ No runtime source, database, spreadsheet, binding, TEST data or production data 
 6. Only after the full field/FK census and design closure, produce the approved canonical JSON schema and final data dictionary. Do not alter runtime manifest or initializer before then.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Endpoint-specific field-schema reconciliation checkpoint — 2026-12-12
+
+- Re-read the latest repository handoff and reconciled the cross-ledger tranche already recorded there: 13 new relationships, PMS-SCH-024, DEP-055 and XWP-011. Preserved those existing IDs and the 65-row relationship register.
+- Verified that API V2 object schemas are endpoint-specific. For Progress Logs, Weekly Reports, Team Workload, Procurement, Financial Monitoring, Quality Inspections and Quality NCRs, the actual endpoint schemas allow empty values for the optional Module/Activity/Inspection references described in the ancillary audit.
+- Identified a field-dictionary attribution weakness: same-named declarations from unrelated endpoints can be mistaken for table-specific API requiredness. Corrected selected entries in `FIELD_DICTIONARY_BASELINE.csv` using the actual endpoint schemas and writers; shared Project Controls fields without endpoint-specific schema declarations remain UNCONFIRMED for API requiredness.
+- Added **PMS-SCH-025** and **DEP-056** for endpoint-specific schema evidence attribution. This is separate from the pre-existing PMS-SCH-024 cross-ledger relationship census.
+- Verified the field dictionary still contains 771 data rows. The latest control baseline contains 65 relationship rows and 11 cross-work-package groups; current audit/dependency counts after this update are 44 findings and 52 component dependencies.
+- No application source, database, spreadsheet, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Continue the 771-field audit by binding each provisional API type/requiredness declaration to its actual endpoint schema and writer; keep unsupported table-specific semantics UNCONFIRMED.
+2. Continue the remaining non-hierarchy ID/FK census across user/role/assignment, calendar, Change Set provenance and other tables, checking writer, reader, validator and delete/archive behavior.
+3. Complete EVM period-snapshot provenance and the unified Schedule_Dependencies graph contract, including typed identity, allowed edges, duplicate checks, cycle behavior and historical classification.
+4. Complete database-import preflight design for all active FKs, project ownership, hierarchy, typed schedule links and JSON references before destination writes.
+5. Reconcile WP-01 and WP-02 impact reviews after WP-03 contracts are sufficiently complete. Do not restart either package.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
