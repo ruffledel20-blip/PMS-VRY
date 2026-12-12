@@ -17,6 +17,8 @@ Actor/audit fields are table- and workflow-specific. A field ending in _By or _E
 | Auth_Sessions.Username | Populated for PASSWORD sessions; blank for GOOGLE_OAUTH | Password login-name snapshot, not a User FK |
 | Auth_Sessions.Identity_Email | Blank for PASSWORD sessions; populated with verified Google email for GOOGLE_OAUTH | Conditional external identity-email snapshot |
 | Auth_Sessions.Auth_Method | PASSWORD or GOOGLE_OAUTH | Required authentication-method enum |
+| Auth_Credentials.Username | Normalized lowercase password-login identifier, unique in Auth_Credentials and linked to User_ID | Login identifier, not a Users FK |
+| Audit_Logs.User_Name | Authenticated Full_Name, falling back to actor identity label | Historical display actor snapshot, not a User FK |
 | Audit_Logs.User_Email | writeAuditLog_ stores ctx.email or fallback; password login uses username:<name>, Google login uses email | Actor identity label, not guaranteed to be an email or Users.Email FK |
 | PMO_Snapshots.Captured_By | Authenticated context email, active-user email fallback or literal system | Event attribution snapshot; not a User FK |
 | Change_Requests.Requested_By | Stamped from ctx.email at request creation | Historical requester email snapshot |
