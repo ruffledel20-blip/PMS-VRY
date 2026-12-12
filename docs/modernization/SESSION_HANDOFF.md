@@ -404,3 +404,27 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Actor and audit-field semantics tranche — 2026-12-12
+
+- Completed source checks for the remaining actor fields called out in the prior handoff: PMO snapshot capture, Change Request requester/decision, Quality Acceptance acceptance, Activity legacy email audit columns and adjacent user/delegation identity fields.
+- PMO_Snapshots.Captured_By is written from authenticated context email, active-user email fallback or literal system; it is event attribution, not a Users FK.
+- Change_Requests.Requested_By and Decision_By are written from authenticated ctx.email/transition.actor; Quality_Acceptance.Accepted_By is written from authenticated ctx.email. All are historical actor email snapshots, not active User foreign keys.
+- Activities_Schedule.Created_By_Email is set from lowercased authenticated email on creation and preserved on update; Updated_By_Email is set on every ordinary Activity save. Team Member edit checks compare Created_By_Email but do not turn it into a stable User_ID FK. Change Set updates separately stamp Updated_By with the transaction actor email. The three fields are distinct writer-specific audit semantics.
+- Change_Approvals.Delegated_From stores the previous assignee email on reassignment; on initial delegation, non-Administrator must identify self, while Administrator may provide the value. It is a delegation-history email snapshot, not the current Assigned_To FK.
+- Auth_Sessions.User_ID remains the stable account reference. Username is populated for PASSWORD sessions, Identity_Email is populated for GOOGLE_OAUTH sessions, and Auth_Method identifies PASSWORD or GOOGLE_OAUTH. Audit_Logs.User_Email may contain username:<name> for password authentication or an email for Google authentication; it is an actor identity label, not a guaranteed email/FK.
+- Unified_Actions.Owner_Email and Quality_Actions.Owner_Email are validated email lookup values for exactly one active same-Project User and must agree with Owner_User_ID; Owner_User_ID remains the stable FK. Quality_Inspections.Inspector is free text, not a User reference.
+- Updated field dictionary semantics for these fields and corrected Delegated_From; added the two validated Owner_Email relationships. Extended XWP-013. No new finding was added because the Progress Log ownership control gap is already recorded as PMS-SEC-007 / DEP-061 / TST-REF-011.
+- Current reconciled counts: 50 audit findings, 57 component dependencies, 110 relationship entries, 13 cross-work-package groups, 771 field dictionary rows and 22 acceptance test scenarios. Relationship source-field keys and field-dictionary table-field keys are unique.
+- No runtime source, schema, database, binding, TEST data or production data was modified.
+
+## Exact next actions
+
+1. Complete the remaining source-backed actor-field census for any unclassified identity/audit fields not covered by this tranche; preserve free-text labels and historical identity snapshots without treating them as FKs.
+2. Complete EVM period-snapshot provenance for Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON, including duplicate IDs, Project ownership, baseline revision and period membership.
+3. Complete the unified Schedule_Dependencies graph contract: relationship class, typed endpoints, allowed edge matrix, table-local uniqueness, cycle scope, archive/delete behavior and historical classification.
+4. Specify full import preflight in pre-write order: primary keys, all active typed FKs, Project ownership, hierarchy, user identity pairs, calendar composite history, schedule edges, JSON references and immutable snapshot/journal preservation.
+5. Reconcile WP-01/WP-02 impacts and cross-work-package closure conditions before canonical schema approval.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
