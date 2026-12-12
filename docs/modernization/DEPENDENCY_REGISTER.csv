@@ -1,0 +1,18 @@
+dependency_id,source_component,target_component,dependency_type,impact_of_refactor,status,evidence_status
+DEP-001,Database.gs,DatabaseSchemaManifest.gs,Schema authority,Runtime tab/header/ID mapping must match canonical manifest,OPEN,CARRIED_FORWARD
+DEP-002,DatabaseSchemaManifest.gs,FreshDatabaseInitializer.gs,Initialization contract,Initializer validates exact manifest tabs and headers; canonical schema must be finalized first,OPEN,CARRIED_FORWARD
+DEP-003,DatabaseSchemaManifest.gs,DatabaseSchemaAudit.gs,Audit contract,Read-only audit must inspect drift independently of initialization authorization,OPEN,CARRIED_FORWARD
+DEP-004,Legacy Main_WBS,Canonical Modules,Table and ID mapping,Legacy Main_WBS_ID maps to canonical Module_ID with all references reconciled,OPEN,CARRIED_FORWARD
+DEP-005,Legacy Activities_Schedule,Canonical Activities,Table and ID mapping,Legacy Activity_ID retained while references and naming are canonicalized,OPEN,CARRIED_FORWARD
+DEP-006,Legacy Sub_Activities,Canonical Tasks,Physical table collision,Legacy Sub_Activity_ID maps to canonical Task_ID; legacy Tasks tab must not be overwritten,OPEN,CARRIED_FORWARD
+DEP-007,Legacy Tasks,Canonical Sub_Tasks,Physical table collision,Legacy Task_ID maps to canonical Sub_Task_ID; preserve values and remap all references,OPEN,CARRIED_FORWARD
+DEP-008,Security.gs,Code.gs,Authorization contract,Backend endpoints must use configured grants plus independent scope/system invariants,OPEN,CARRIED_FORWARD
+DEP-009,Security.gs,index.html,Page access contract,Navigation/page visibility derives from configured View permissions,OPEN,CARRIED_FORWARD
+DEP-010,Code.gs,ExecutionHierarchyProgress.gs,Hierarchy contract,Save/update/progress/roll-up must share strict immediate-parent validation,OPEN,CARRIED_FORWARD
+DEP-011,Governance.gs,Code.gs,Hierarchy and ownership contract,Quality/approval/governance references must resolve through canonical ancestry,OPEN,CARRIED_FORWARD
+DEP-012,EVM.gs,Code.gs,Execution/schedule contract,EVM evidence must use canonical execution references while preserving schedule baseline boundaries,OPEN,CARRIED_FORWARD
+DEP-013,ChangeSet.gs,Code.gs,Deletion and archive contract,Generic and dedicated delete/archive paths must share reference-integrity validation,OPEN,CARRIED_FORWARD
+DEP-014,Code.gs,Reporting/export UI,Reporting contract,Report/export field names and permission identifiers must match canonical schema and permission matrix,OPEN,CARRIED_FORWARD
+DEP-015,Presentation.html,index.html,Frontend contract,UI forms/tables/filters/navigation must consume canonical entity and field names,OPEN,CARRIED_FORWARD
+DEP-016,API Request Ledger,Change Set Journal,Audit contract,Ledger/journal schema and read-after-write verification must survive migration and refactor,OPEN,CARRIED_FORWARD
+DEP-017,Migration/reconciliation,TEST database,Environment contract,Migration is rehearsed and reconciled in isolated TEST before production authorization,NOT_STARTED,CARRIED_FORWARD
