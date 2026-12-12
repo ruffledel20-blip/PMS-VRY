@@ -78,11 +78,12 @@ The audit register contains findings from prior source inspections. They must be
 
 ## Exact next actions
 
-1. **WP-03 field-level data dictionary census:** process the 47 tables and every header in `SCHEMA_INVENTORY.csv`. For each field, record logical entity, canonical field name, data type, meaning, required/nullable behavior, validation, default, ownership/scope, primary/foreign-key role and evidence. Use actual backend/UI/validation consumers; mark unresolved semantics as `UNCONFIRMED` rather than guessing.
-2. **Foreign-key and consumer mapping:** classify every legacy identifier/reference found by the 16-file source scan. Record the source file/function, field, referenced entity, parent rule, migration action and test coverage. Distinguish schedule-only WBS/Activity dependencies from execution hierarchy references.
-3. **Cross-work-package dependency reconciliation:** expand the register to cover all relevant API endpoints, reports, UI components, initialization/migration routines and tests; add any repository files discovered beyond the current 16-file root scan.
-4. **Schema audit design:** specify how read-only inventory/audit can inspect a target and report pending/drifted schema independently of the fresh-database initialization authorization gate, without writing or binding any database.
-5. **Canonical schema deliverables:** only after steps 1–4 are complete, prepare the canonical JSON schema and data dictionary; then reconcile the runtime manifest and initializer contracts.
-6. Update the audit register, dependency register, work-package status and this handoff with evidence after each completed tranche.
+1. **Validate table-specific field types and requiredness:** use each endpoint's schema, writer, reader and validators. Do not treat a same-named API field declaration as proof for every table. Replace provisional type/requiredness matches with evidence-backed table-specific definitions.
+2. **Complete core-table field semantics:** finish Project, Module, Activity, Task and Sub-Task field descriptions, nullability, defaults, ranges, enum/status domains, ownership and derived-field rules. Explicitly disposition Module metadata `WBS_Level`, `WBS_Type`, and `Parent_WBS_ID`.
+3. **Complete ancillary-table relationship census:** inspect every `Main_WBS_ID`, `WBS_ID`, `Related_Main_WBS_ID`, `Activity_ID`, `Sub_Activity_ID`, `Task_ID`, `Source_Record_ID`, and JSON-embedded ID reference. Confirm project-wide vs Module-scoped optionality for progress, milestones, deliverables, reports, risks, issues, finance, procurement, workload, quality and EVM.
+4. **Inspect all remaining schema fields:** classify each of the 771 fields as key, FK, denormalized ancestry, business value, enum, audit metadata, JSON payload, configuration or deprecated/unused candidate; cite actual writer/reader/validator evidence.
+5. **Complete dependency reconciliation:** link each relationship and field to every backend endpoint, UI component, report/export, initialization routine and test that consumes it.
+6. **Schema audit design:** document read-only schema inspection independent of fresh-initialization approval; no writes, binding changes or production access.
+7. Only after the above is complete, produce the approved canonical JSON schema and final data dictionary, then reconcile runtime manifest/initializer contracts.
 
-Do not change runtime schema, run a migration, bind a database or touch production while completing these audit/design tasks.
+No runtime schema changes, migration, database binding or production changes are authorized during this audit.
