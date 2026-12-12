@@ -37,6 +37,17 @@ This distinction must survive canonicalization. Do not collapse all CPM dependen
 - **WP-03:** dictionary must distinguish user inputs, derived values, audit metadata and legacy compatibility fields. Date strings in API payloads do not by themselves prove physical storage type.
 - **WP-05/WP-06:** reporting and CPM calculations must identify the authoritative active dependency rows and avoid double-counting the legacy Activity fields.
 
+## Shared Dependencies table: additional structural finding
+
+The current Dependencies storage table is shared by at least two workflows:
+
+- Activity/CPM links, marked by `Remarks = Linked via WBS & Schedule` or managed through the CPM workflow.
+- Execution hierarchy schedule links, marked by `Remarks = Linked via Execution Hierarchy`.
+
+Both use `Predecessor_ID` and `Successor_ID` without explicit predecessor/successor node-type columns. `findExecutionScheduleNode_()` resolves a node by searching Activity, Task and Sub-Task tables and rejects an ID that appears in more than one table. The common cycle checker reads all active dependency rows in the Project, regardless of relationship class. This is workable only while IDs are globally unambiguous and relationship ownership remains reliably distinguishable. The `Remarks` discriminator is descriptive text, not a robust typed relationship contract.
+
+**PMS-SCH-018 — Shared polymorphic Dependencies table.** Canonical schema should add explicit relationship class and endpoint node types (or separate typed relationship entities), define permitted endpoint combinations, and scope cycle detection to the appropriate dependency graph. Migration must classify existing rows using verified ownership evidence; do not infer relationship class solely from arbitrary Remarks text where records conflict or are blank.
+
 ## Remaining checks
 
 - Trace every Activity field through all imports, Change Set operations, CPM calculators, reports/exports and UI forms.
