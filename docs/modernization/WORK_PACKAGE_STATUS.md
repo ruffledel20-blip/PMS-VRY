@@ -7,7 +7,7 @@
 |---|---|---|---|
 | WP-01 | Architecture and hierarchy | AUDITING | All hierarchy rules and consuming workflows inventoried; known inconsistencies resolved in design and accepted tests defined. |
 | WP-02 | Security and permissions | AUDITING | Configurable matrix design, backend enforcement, page access, project scope, Administrator safeguards and audit trail fully specified and testable. |
-| WP-03 | Database schema and data dictionary | AUDITING | Full canonical schema, field dictionary, IDs/FKs, manifest and parity checks documented. |
+| WP-03 | Database schema and data dictionary | AUDITING | Full canonical schema, field dictionary, IDs/FKs, manifest and parity checks documented. Initial 47-table inventory created; field/FK census remains open. |
 | WP-04 | Data migration and reconciliation | NOT_STARTED | Complete legacy inventory/mapping, collision-safe staged migration, reconciliation and rollback validated in TEST. |
 | WP-05 | Backend and business workflows | AUDITING | All backend operations mapped to canonical entities, permissions and shared validation contracts. |
 | WP-06 | Reporting, exports and integrations | AUDITING | All reports/exports/integrations mapped and their canonical data contracts specified. |
