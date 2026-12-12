@@ -61,7 +61,7 @@ The same field name Actor_ID therefore stores different representations in the t
 
 ## 6. Confirmed findings and controls
 
-- PMS-SCH-026: same-named Actor_ID fields have incompatible identity semantics; canonical actor identity and provenance contract remains open.
+- PMS-SCH-028: same-named Actor_ID fields have incompatible identity semantics; canonical actor identity and provenance contract remains open.
 - DEP-058: cross-component dependency for actor and transaction provenance.
 - XWP-013: links WP-03 to permissions, migration, backend and testing.
 - TST-REF-006: Change Set journal/request and affected-record provenance.
