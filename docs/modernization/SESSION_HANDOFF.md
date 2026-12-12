@@ -211,3 +211,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 7. Only after audit/design closure, prepare the canonical JSON schema and final dictionary, then reconcile runtime manifest and initializer contracts.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
+
+
+## Ancillary reader and export census checkpoint — 2026-12-12
+
+- Traced Project overview, progress/weekly report, Project Controls registry, Team Workload, Procurement/Financial, Project reference-name, client presentation, project module report and scoped CSV export consumers.
+- Confirmed project-level weekly reports with blank Module are intentionally not duplicated in per-Module narrative panels; project-wide records remain visible in Project-level datasets.
+- Confirmed Team Workload is owned by `Assigned_Project_ID`; Module is optional allocation scope. Procurement and Financial records are owned by `Project_ID`; Module is optional allocation scope.
+- Confirmed report/export endpoints select Project-owned rows (or Assigned_Project_ID for workload) and expose optional Module/Activity references. The `moduleKey` in `apiGetProjectModuleReportData()` selects a functional dataset, not an individual WBS Module.
+- Confirmed client presentation generation validates selected Module IDs against the requested Project before storing `Selected_WBS_JSON`; WBS-focused fact packets filter by selected Module while overall decks remain Project-wide.
+- Added the reader/export consumer section to `ANCILLARY_MODULE_REFERENCE_AUDIT.md` and DEP-054 to `DEPENDENCY_REGISTER.csv`. Updated WP-03 dependency count to 50.
+- A targeted import-function scan across Code.gs, Database.gs, Governance.gs, EVM.gs, ChangeSet.gs, Security.gs and FreshDatabaseInitializer.gs found the full Google Sheets import endpoint as the only named API import path in those files. Change Set is a constrained transactional workflow, not a general importer.
+- No new defect was inferred from the read-path behavior: Project ownership and optional Module scoping are consistent with the established writer contracts. Read paths are not FK preflight and must not be treated as such.
+
+## Exact next actions
+
+1. Continue table-specific field semantic reconciliation across all 771 fields, prioritizing ancillary FK/nullability and any JSON-embedded active references not yet matched to every writer and consumer.
+2. Complete the unified typed schedule graph contract and its allowed edge matrix; add table-local uniqueness and typed endpoint identity to acceptance tests.
+3. Complete EVM snapshot provenance and canonical snapshot-version contracts, preserving schemaVersion 3 and all historical approved snapshots unchanged.
+4. Specify import preflight end-to-end and trace each validation step to the pre-write phase; include active JSON references and immutable snapshot/journal handling.
+5. Reconcile all findings and dependencies across WP-01/WP-02/WP-03 and update cross-work-package closure conditions before architecture approval.
+
+No runtime source, database, spreadsheet, binding, TEST data or production data was changed.
