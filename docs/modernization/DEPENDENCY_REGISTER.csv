@@ -37,3 +37,6 @@ DEP-039,apiCreateProject,Project schema,Field semantics,Project defaults and num
 DEP-040,apiSaveMainWbs,Module schema,Field semantics,WBS metadata constants and Module weight/progress/duration rules require canonical disposition,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-041,apiSaveActivity,Activity schema,Relationship and validation,Activity requires one active same-project Module and predecessor Activity references must remain schedule-only,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-042,normalizeExecutionChildPayload_,Task and Sub-Task schema,Shared validation,Task and Sub-Task share required-name numeric and progress bounds but still require workflow-specific date/status/weight definitions,OPEN,VERIFIED_CURRENT_SOURCE
+DEP-043,apiSaveActivity,Activity and Dependencies,Schedule relationship ownership,Legacy Activity predecessor fields must remain distinct from independently managed CPM dependency rows and history,OPEN,VERIFIED_CURRENT_SOURCE
+DEP-044,apiSaveActivity,Activity validation,Input contract,Canonical date boolean status weight and dependency-lag validation requires centralized explicit rules,OPEN,VERIFIED_CURRENT_SOURCE
+DEP-045,Activity progress engine,Activity weight,Progress semantics,Activity weight range and unit must be determined per configured progress method,OPEN,VERIFIED_CURRENT_SOURCE
