@@ -176,3 +176,13 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Keep billable external AI usage disabled. No paid service or operating cost is authorized.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized during this audit.
+
+
+## Embedded-reference relationship mapping checkpoint — 2026-12-12
+
+- Expanded `RELATIONSHIP_REGISTER.csv` from 37 to 52 rows to include nine document-evidence JSON lists, typed Unified Action source references, selected Module IDs in client presentations, immutable baseline/deck snapshots and both EVM period source-ID arrays.
+- Confirmed `Source_Module + Source_Record_ID` is an explicit typed pair, resolved through an allowlisted source-table map and required to match exactly one active same-Project record.
+- Confirmed selected WBS/Module IDs in client presentations are checked against the requested Project before storage.
+- Confirmed the immutable schedule baseline snapshot (schemaVersion 3) includes Module, Activity, Task, Sub-Task and active dependency rows; preserve old snapshots and introduce a versioned canonical snapshot reader rather than rewriting approved history.
+- Document-evidence JSON lists use a shared Project-scoped validation path, and document deletion parses these lists and blocks referenced document deletion.
+- Current verified counts: 41 audit findings, 48 component dependencies, 52 relationship rows and 10 cross-work-package groups.
