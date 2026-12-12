@@ -86,3 +86,25 @@ The following read paths were traced in current source. These observations estab
 - Client presentation generation validates every selected Module ID against the requested Project before writing `Selected_WBS_JSON`. WBS-focused content filters Activity, deliverable, milestone and related-risk records by the selected Module; overall content remains Project-wide. The generated `Deck_JSON` is a historical presentation snapshot.
 
 Across these paths, Project ownership remains the primary record scope and Module fields remain optional associations where the writer contract allows them. Readers generally project the stored relationship; they do not validate every FK on every read. The canonical import preflight and dedicated write validators must therefore remain the integrity gates.
+
+
+## Cross-ledger relationship reconciliation
+
+A further source-backed pass traced cross-module references that are not Module-scope fields. The following active relationships are now represented in the relationship register and field dictionary:
+
+- EVM earned-value evidence and actual-cost transactions reference the approved EVM cost baseline and revision.
+- EVM earned-value evidence may reference a Quality Acceptance record; when supplied, the source acceptance and execution ancestry are validated, and duplicate non-rejected links are prevented within a baseline revision.
+- EVM Actual Cost may reference a Financial Monitoring item; the item must belong to the same Project and have a matching Cost_Category. Duplicate non-rejected source links are prevented per baseline revision. Category changes and deletion are blocked while linked.
+- Revised EVM cost baselines reference an approved cost-impacting Change Request and supersede the immediately previous approved baseline. The initial baseline is the explicit exception.
+- EVM period controls and calculated snapshots are tied to a cost baseline and revision.
+- Change Requests retain source and approved Project_Baselines references; Change Approval stages belong to a Change Request.
+- Quality Actions require an NCR from the same Project.
+- Document revisions form a same-Project, same-document-number supersession chain; deletion checks the self-reference.
+
+These are source-level contracts. Their target canonical field names, exact storage types and migration behavior still require final schema approval and TEST validation.
+
+## Report, export and import consumer review
+
+- apiGetProjectModuleReportData filters report rows by Project_ID, or Assigned_Project_ID for Team Workload, and returns the stored fields without _rowIndex. It does not apply a Module filter; the report contract is project-level and optional Module associations remain attributes for downstream presentation/filtering.
+- apiExportScopedDatasetCsv exports project-scoped Schedule, Progress, Weekly Reports, Quality and EVM rows; Team Workload uses Assigned_Project_ID. It preserves JSON-valued columns as their stored serialized values rather than parsing or rewriting historical payloads. Export authorization and audit logging are present.
+- apiImportDatabaseFromGoogleSheet copies matching tables after tab/header checks and source-stability validation, with Administrator authorization, backup and rollback. It does not validate the newly mapped cross-ledger references or JSON arrays row-by-row before replacing target rows. This remains within PMS-MIG-002 and XWP-008/XWP-011; no import was run.
