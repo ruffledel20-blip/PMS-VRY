@@ -1,0 +1,45 @@
+# Core Execution Field and Contract Audit — Source Review
+
+**Review scope:** source-level review of Project, Module, Activity, Task and Sub-Task save/update contracts.  
+**Status:** PARTIAL SOURCE EVIDENCE — NOT AN APPROVED DATA DICTIONARY.  
+**Source branch:** `modernization/control-baseline`.  
+**Safety:** read-only source inspection only; no runtime, database, migration or production changes.
+
+## 1. Confirmed table-specific behavior
+
+| Logical entity | Current source endpoint / storage | Confirmed behavior | Still unresolved |
+|---|---|---|---|
+| Project | `apiCreateProject`, `apiUpdateProject`; `Projects / Project_ID` | Project_Name is required on create. Contract_Value and Approved_Budget accept blank or non-negative numeric values. Overall_Planned_Progress and Overall_Actual_Progress accept blank or 0–100. Defaults include Project_Category=General, Currency=USD, Progress_Method=Approved Activity Weights, Project_Status=Planning, Project_Health=On Track, Priority=Medium. Is_Archived is initialized FALSE. | Exact date parsing/storage contract; allowed status/health/priority domains; WBS_Hierarchy_Depth semantics; whether Project_Team is scalar or structured; field-level nullability for historical records. |
+| Module | `apiSaveMainWbs`; `Main_WBS / Main_WBS_ID` | Project_ID and Module_Name are required. Module Code is required and unique among active Modules in the project. WBS_Level is always written as 1; WBS_Type as Module; Parent_WBS_ID is cleared. Sequence is coerced to a number with fallback 0. WBS_Weight accepts blank or non-negative number. Planned_Progress and Actual_Progress accept blank or 0–100. Baseline/actual duration accepts blank or non-negative number and is calculated from the corresponding date pair when omitted and both dates are present. | Canonical Module_ID generation/format; Module_Code uniqueness across archived/history; date validation and date inclusivity; weight semantics/range; whether legacy WBS metadata has historical values that must be preserved. |
+| Activity | `apiSaveActivity`; `Activities_Schedule / Activity_ID` | Project_ID and Activity_Name are required. Main_WBS_ID is mandatory; the referenced Module must belong to the same project and be active. Predecessor references are same-project active Activities and self/cycle checks apply. | Complete per-field type/range/requiredness; canonical Activity.Module_ID mapping; dependency storage duplication between Predecessor_ID and Schedule_Dependencies; exact date/status/weight domains. |
+| Task | `apiSaveSubActivity`; `Sub_Activities / Sub_Activity_ID` | Logical Task must resolve an immediate Activity parent through `resolveExecutionParent_('ACTIVITY', ...)`. The shared child normalizer requires Name; Sequence, Target_Quantity, Actual_Quantity, Weight, Baseline_Duration and Actual_Duration are optional non-negative numbers; Planned_Progress and Actual_Progress are optional 0–100 values. Baseline duration is derived when omitted and both baseline dates exist. Status defaults to Not Started on create. | Canonical Task_ID generation/format; whether Task weight is optional or required by each progress method; date validation; allowed status domain; uniqueness rules for Task Code. |
+| Sub-Task | `apiSaveTask`; `Tasks / Task_ID` | Logical Sub-Task requires an immediate Task parent: Parent_Type must be SUB_ACTIVITY in the legacy contract. Direct Module/Activity parents are rejected. The same child normalizer applies. Assigned_To_User_ID and Assigned_To_Email are optional fields passed through the save contract. | Canonical Sub_Task_ID generation/format; canonical parent FK field; assignment consistency and whether User_ID/email must resolve; date/status/code constraints; legacy direct-parent exception handling. |
+
+## 2. Cross-cutting field rules evidenced in source
+
+- The common execution-child normalizer requires a non-empty Name.
+- Sequence, Target_Quantity, Actual_Quantity, Weight, Baseline_Duration and Actual_Duration are accepted as optional non-negative numbers. The shared normalizer does not impose an upper bound on Weight.
+- Planned_Progress and Actual_Progress are accepted as optional numbers in the inclusive range 0–100.
+- Baseline_Duration is derived only when it is omitted and both baseline dates are present. Actual_Duration is resolved by the Module save endpoint from actual dates; the child normalizer itself does not validate date strings.
+- Project creation writes Created_At as a date-only value and Updated_At as a timestamp. The same-named fields should not be assigned one storage format solely because their suffixes resemble each other.
+- Project update deliberately excludes Project_ID, WBS_Hierarchy_Depth, Is_Archived, Created_At and Updated_At from caller-editable fields; Updated_At is system-managed.
+- The current storage names and field names are legacy-source contracts. This review does not authorize a direct rename or establish the final canonical field names.
+
+## 3. Design issues requiring disposition
+
+1. **Project hierarchy depth:** Project creation clamps WBS_Hierarchy_Depth to 1–3 (default 2), while the agreed execution model has Project → Module → Activity → Task → Sub-Task. The meaning of this field must be clarified before retaining, renaming or removing it. Do not silently change its stored values.
+2. **Module metadata:** WBS_Level=1 and WBS_Type=Module are constants written by the current save endpoint; Parent_WBS_ID is cleared. Historical values still require TEST/backup inventory before retirement.
+3. **Weight semantics:** the shared execution normalizer enforces non-negative values but no upper bound. Do not assume weights are percentages or that 0–100 is the correct domain; determine each progress method's rules and preserve method-specific semantics.
+4. **Date semantics:** current endpoints pass many date fields as trimmed strings and derive durations in selected paths. A canonical date-only format, validation, timezone policy and finish-date inclusivity rule must be specified consistently.
+5. **Status domains:** save endpoints preserve supplied status strings with defaults; the complete status domain is workflow-specific and must be inventoried rather than globally normalized.
+
+## 4. Impact on other work packages
+
+- WP-01: immediate parent rules and execution field semantics must match save, restore, progress, quality, EVM and UI behavior.
+- WP-02: resource/action authorization must remain separate from entity storage names; the permission module keys (for example WBS_Schedule and Schedule_Activities) need an explicit canonical resource mapping.
+- WP-04: the legacy Tasks sheet collision remains a staging/mapping concern; no physical rename is safe before a complete inventory.
+- WP-05/WP-06: progress, quality, EVM, reporting and schedule dependencies must consume the same canonical identifiers and preserve the distinction between execution hierarchy and Activity-based CPM.
+
+## 5. Next review
+
+Continue table-specific validation for Activity field rules, then reconcile field-level types/requiredness for all core entities against every reader/writer/validator. Mark unsupported claims UNCONFIRMED in the baseline dictionary. Proceed to ancillary relationship census only after core parent/ownership contracts are stable.
