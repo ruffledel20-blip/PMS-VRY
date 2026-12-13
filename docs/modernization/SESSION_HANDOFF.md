@@ -861,3 +861,18 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after full source census and design closure, prepare canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## Audit and Project metadata field-review checkpoint — 2026-12-13
+
+- Reviewed 11 previously unclassified fields using Security.gs writeAuditLog_, Database.gs insertRecordWithGeneratedId_ / getNowTimestamp_, and Code.gs Project create/update/archive writers.
+- Classified Audit_Logs Audit_ID, Timestamp, Action, Record_ID, Previous_Value, Updated_Value and Reason_For_Change; classified Projects WBS_Hierarchy_Depth, Is_Archived, Created_At and Updated_At. Field types, requiredness and evidence references are recorded in FIELD_DICTIONARY_BASELINE.csv. These are source contracts only, not verification of historical stored values or uniqueness constraints.
+- Updated EVM_AND_PMO_REPORTING_AUDIT.md section 17, WORK_PACKAGE_STATUS.md and MASTER_CONTROL.md. The 771-field dictionary now has **79 unclassified fields**; register totals remain 69 findings, 76 dependencies, 119 relationships, 31 cross-WP groups and 44 acceptance scenarios.
+- No live database rows were inspected. No application code, runtime schema, TEST or production data was changed.
+
+## Next actions
+
+1. Continue field-by-field source review of the remaining 79 unclassified fields, grouping by table and tracing writers, readers, validators, defaults and consumers.
+2. Continue the 47-table FK/consumer census and reconcile every proposed relationship to source-backed writer/reader evidence.
+3. Continue security findings PMS-SEC-009/PMS-SEC-010 against DEC-008/009 and trusted global Administrator authority; continue PMS-SCH-022 EV/AC source-array and import preflight design.
+4. Obtain explicit authorization before any separate read-only historical PMO_Snapshots/Audit_Logs evidence collection. No live data access is authorized by the design alone.
+5. Preserve all existing zero-cost, historical-data, TEST-first and production-authorization controls. No runtime schema or production changes.
