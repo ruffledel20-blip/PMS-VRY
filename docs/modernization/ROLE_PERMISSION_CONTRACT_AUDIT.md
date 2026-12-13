@@ -76,7 +76,7 @@ The following is the recommended fail-closed design. It is a technical proposal 
 
 - Retain the existing seven action fields.
 - Add `Can_Archive` and `Can_Restore` for DEC-013.
-- Any further action such as `dispatch`, `publish` or bearer-token management must be explicitly reconciled with the canonical action vocabulary and resource matrix before implementation. Do not silently create resource-specific one-off flags.
+- The PMO resource matrix proposes only one additional common action verb: `dispatch` for manual digest email sending. Deck generation uses `create`; bearer-token operations are separated into a `Client_Presentation_Tokens` resource using existing View/Edit/Archive actions. Add `Can_Dispatch` only if that resource/action matrix is approved; do not add generic `publish` or `manage_links` verbs without a source-backed need.
 - Unsupported actions for a resource resolve to DENY; the UI should display only applicable actions while preserving the canonical schema contract.
 
 ### Seed and migration
@@ -106,7 +106,7 @@ The following is the recommended fail-closed design. It is a technical proposal 
 ## 5. Design decisions still required
 
 The following remain open for the next design pass:
-- Approve the proposed resource keys in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` and decide whether the additional verbs `dispatch`, `publish` and token management become canonical action fields or are modeled as a separately protected capability.
+- Approve the proposed resource keys in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` and decide whether to add the single proposed `dispatch` action field; token management is proposed as a separate resource using existing View/Edit/Archive actions.
 - Review the proposed initial Archive/Restore role mapping; it is not approved.
 - Define how an administrator may grant a permission to a role/resource where no current row exists, while preserving uniqueness and audit history.
 - Define the exact fail-closed presentation for duplicate/unknown rows so administrators can remediate them without granting access.
