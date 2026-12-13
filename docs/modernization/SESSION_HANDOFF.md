@@ -1236,3 +1236,20 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 3. Continue validating Documents 139–150 candidate findings: PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
+
+## API response-schema coverage adjudication — 2026-12-13
+
+- Re-read governing control documents and resumed from the historical API response-contract checkpoint.
+- Revalidated historical PMS-API-002 in current Security.gs: 107 private allowlisted endpoints; 109 request schemas (two dispatcher exceptions); 100 response schemas including one public tokenized endpoint; eight private allowlisted endpoints lack endpoint-specific response schemas. The validator returns true for a missing schema.
+- Inspected return shapes for all eight endpoints. Password reset/deletion endpoints return success markers; Change Set journal reconciliation returns success/reconciled/idempotent/changeSetId/status; Google login returns token/expiry/user on success and legacy success:false/error on failure. Adding its response schema before correcting failure normalization would trigger the existing validate-before-normalize behavior.
+- Added PMS-API-002, DEP-085, XWP-036 and TST-API-001. The test remains NOT_STARTED. Historical PMS-API-003 remains conditional: no currently reachable private mutation with a schema-covered legacy failure return was identified in the source census.
+- No endpoint was invoked. No source code, Script Properties, spreadsheet, TEST or production resource was changed. DEC-001 through DEC-012 remain unchanged.
+- Current totals: 74 findings, 81 dependencies, 119 relationships, 36 cross-WP groups, 49 acceptance scenarios and 771 dictionary rows (561 verified, 205 partial, 5 unclassified). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
+
+## Exact next actions
+
+1. Continue historical API findings: revalidate duplicate API object-schema keys (PMS-API-001) and classify whether the existing effective schema still loses supported aliases; compare against PMS-SCH-025 and field-level schema evidence before adding any duplicate finding.
+2. Continue historical digest duplicate-send safeguard (PMS-API-004), archive Boolean validation, workflow enum enforcement, numeric coercion and workload bounds.
+3. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
