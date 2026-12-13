@@ -7,7 +7,7 @@
 
 ## 1. Reporting field-contract mismatch — PMS-REP-003
 
-The active reporting APIs resolve the physical tabs through `DB_CONFIG.TABS`, so they read the current `Milestones` and `Deliverables` tables. Their projection definitions nevertheless use stale/legacy field names:
+The active reporting APIs resolve the physical tabs through `DB_CONFIG.TABS`, so they read the current `Milestones`, `Deliverables` and `Permits` tables. Their projection definitions nevertheless use stale/legacy field names:
 
 | Reporting projection | Current manifest/UI field | Stale API field |
 |---|---|---|
@@ -18,14 +18,16 @@ The active reporting APIs resolve the physical tabs through `DB_CONFIG.TABS`, so
 | Deliverable status | `General_Status` plus `Approval_Status` | `Status` then `Approval_Status` |
 | Deliverable dates | `Internal_Submission_Date`, `Client_Submission_Date`, `Actual_Submission_Date` | `Due_Date`, `Target_Date`, `Submission_Date`, `End_Date` |
 | Deliverable owner | `Responsible_Person` | `Owner`, `Assignee`, `Lead` |
+| Permit status | `Permit_Status` | `Status` (then `Approval_Status`) |
+| Permit dates | `Expected_Approval_Date`, `Expiration_Date`, `Submission_Date`, `Validity_Start_Date` | `Target_Date`, `Expiry_Date`, `Due_Date`, `Application_Deadline` |
 
 Evidence:
 - `Code.gs apiGetScheduleRiskData` defines stale date/status/title fields for both registries (around lines 7593–7690).
 - `Code.gs apiGetCrossModuleWorkData` repeats the stale status/date/title/owner projections (around lines 8630–8785).
 - Both APIs are called from `index.html` and `Presentation.html`; schedule-risk output also feeds the unified PMO digest and related report surfaces.
-- The actual current columns are in `DatabaseSchemaManifest.gs` Milestones/Deliverables definitions and `index.html REGISTRY_SCHEMAS`.
+- The actual current columns are in `DatabaseSchemaManifest.gs` Milestones/Deliverables/Permits definitions and `index.html REGISTRY_SCHEMAS`.
 
-Impact: records can appear with fallback titles/statuses, be counted as missing target dates, or be omitted from overdue/due-soon classifications even when the current manifest date/status fields are populated. The same mismatch affects both UI clients and digest consumers.
+Impact: records can appear with fallback titles/statuses, be counted as missing target dates, or be omitted from overdue/due-soon classifications even when current manifest date/status fields are populated across all three registries. The same mismatch affects both UI clients and digest consumers.
 
 Required design: use the field dictionary as the report projection contract; define date precedence per registry (for example Forecast_Date for milestone forecast and the intended deliverable submission date), status completion semantics and title/owner mapping. Do not infer a new business date from a similarly named legacy field. Add current-field fixtures to both UI and digest tests.
 
