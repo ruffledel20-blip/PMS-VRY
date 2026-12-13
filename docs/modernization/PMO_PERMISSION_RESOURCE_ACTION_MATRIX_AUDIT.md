@@ -42,7 +42,7 @@ The following is the recommended design direction for DEC-008/009 reconciliation
 |---|---|---|---|
 | `PMO_Alerts` | Alert-threshold and schedule-risk reads | `view` | Project assignment; View grants for every source module actually read; consistent active/archived Project scope. |
 | `PMO_Digest` | Build/read digest and digest history/status | `view` | Project assignment and source-module View grants; redact recipients and configuration for non-trusted Administrators. |
-| `PMO_Digest` | Manual email dispatch | `dispatch` (or a separately approved send capability) | Explicit grant, Project scope, recipient validation, durable duplicate-send protection and audit. `Projects.view` alone must not authorize sending. |
+| `PMO_Digest` | Manual email dispatch | `dispatch` (the one proposed additional common action verb) | Explicit grant, Project scope, recipient validation, durable duplicate-send protection and audit. `Projects.view` alone must not authorize sending. |
 | `PMO_Digest_Trigger` | Configure/enable/disable scheduled triggers | Trusted-Administrator-only system operation | Keep outside ordinary project role grants; preserve trigger identity validation, Script Property/trigger rollback and audit. |
 | `PMO_Escalations` | Read escalation records/candidates | `view` | Project assignment and source-module View grants where candidate data is derived. |
 | `PMO_Escalations` | Create or update escalation | `create` / `edit` according to whether the record exists | Project assignment, same-Project source references, lifecycle/status validation and audit. |
@@ -51,8 +51,9 @@ The following is the recommended design direction for DEC-008/009 reconciliation
 | `PMO_Cross_Module_Work` | Cross-module work aggregation | `view` | Keep every source-module View check and Project assignment; a PMO grant must not bypass source permissions. |
 | `System_Readiness` | System readiness / connected spreadsheet diagnostics | Trusted-Administrator-only by default; optionally a redacted `view` capability after data-classification review | Do not expose spreadsheet identifiers, binding details or system internals to ordinary project roles by default. |
 | `Client_Presentations` | Non-sensitive deck metadata and scope options | `view` | Project assignment; never return bearer tokens or share URLs from ordinary View. |
-| `Client_Presentations` | Generate/publish a deck | `create` (or an explicitly defined publish action if the canonical action vocabulary is extended) | Project assignment; source-module View checks; deterministic zero-cost builder only. |
-| `Client_Presentation_Tokens` | Retrieve, rotate, revoke or archive bearer links | Separate trusted-Administrator or explicitly granted sensitive token-management capability | Never conflate token disclosure with deck View; audit all token lifecycle events; invalidate old tokens on rotation/revocation. |
+| `Client_Presentations` | Generate/publish a new deck | `create` | Project assignment; source-module View checks; deterministic zero-cost builder only. |
+| `Client_Presentation_Tokens` | Retrieve a bearer link | `view` on the separate token resource | Never expose token fields through ordinary Client_Presentations.view; keep Project assignment and actor audit. |
+| `Client_Presentation_Tokens` | Rotate or revoke a bearer link | `edit` to rotate; `archive` to revoke/disable | Audit each token lifecycle event; invalidate old tokens on rotation/revocation; public lookup must reject revoked tokens. |
 
 ### Design rules
 
