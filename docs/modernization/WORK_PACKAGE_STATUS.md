@@ -285,3 +285,7 @@ Current branch census: 79 findings, 86 component dependencies, 119 relationships
 ## Team Workload identity reconciliation — 2026-12-13
 
 Historical PMS-WKR-002 is confirmed from current source. Directory, reference-name and cross-project consumers use inconsistent employee keys; Employee_Name fallback can merge same-name people and conflicting Employee_ID values can split one person. Added DEP-091, XWP-042 and TST-WKR-001 (NOT_STARTED). Use an immutable internal/external resource identity, keep Employee_Name display-only and suppress totals for ambiguous identities. Do not map legacy Employee_ID to Users.User_ID without explicit crosswalk.
+
+## Verified register census after Team Workload identity reconciliation — 2026-12-13
+
+Current branch census: 80 findings, 87 component dependencies, 119 relationships, 42 cross-work-package groups, 55 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-006 and TST-WKR-001 remain NOT_STARTED. No test execution or implementation is claimed.
