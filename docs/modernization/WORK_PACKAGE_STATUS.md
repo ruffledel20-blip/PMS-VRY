@@ -164,3 +164,7 @@ Eight calendar fields were source-reviewed and classified: immutable normalized 
 ## Schedule dependency field dictionary checkpoint — 2026-12-13
 
 Three fields (Dependency_ID, Created_At and Updated_At) were source-reviewed across current Activity and execution dependency writers plus the legacy migration path. Created SCHEDULE_DEPENDENCY_IDENTITY_FIELD_AUDIT.md. The physical table has multiple writers; scoped duplicate checks do not establish global ID uniqueness. Typed endpoint identity and allowed edge rules remain open. Dictionary remains 771 rows with 34 UNCLASSIFIED fields. No live data or runtime changes.
+
+## Unified_Actions field dictionary checkpoint — 2026-12-13
+
+Source-reviewed Unified_Actions writer, transition API, source resolver, project-filtered read API, approved-document evidence validator and document deletion guard. Updated 16 dictionary rows, including six formerly UNCLASSIFIED fields. Created UNIFIED_ACTIONS_FIELD_AND_CONSUMER_AUDIT.md. Status workflow is closed and terminal at Completed/Cancelled; polymorphic source references must resolve exactly once within the same Project; evidence references require unique Approved same-Project documents. Historical JSON conformance and global ID uniqueness remain unverified. Dictionary: 771 rows, 544 source-reviewed, 199 partial-evidence, 28 unclassified. No live data or runtime changes.
