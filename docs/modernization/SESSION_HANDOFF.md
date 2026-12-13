@@ -961,3 +961,21 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Continue DEC-008/009 security action/page-gate reconciliation.
 5. Do not access historical PMO_Snapshots/Audit_Logs rows without explicit read-only review authorization.
 6. No runtime schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## Execution field dictionary continuation checkpoint — 2026-12-13
+
+- Classified 13 additional fields: six each for Sub_Activities and Tasks (`Is_Archived`, `Created_At`, `Updated_At`, `Reported_Planned_Progress`, `Reported_Actual_Progress`, `Progress_Input_Initialized`) and Quality_Acceptance.`Accepted_At`.
+- Evidence: Code.gs apiSaveSubActivity/apiSaveTask/apiArchiveExecutionRecord/normalizeExecutionChildPayload_/preserveExecutionFields_; ExecutionHierarchyProgress.gs calculateExecutionHierarchyProgress_; Governance.gs apiRecordQualityAcceptance.
+- Reported progress inputs are optional finite 0–100 values. Progress_Input_Initialized is set TRUE by the writers and selects Reported_* inputs over legacy fields. Actual progress may instead be derived from quantity/accepted quantity under the configured progress method.
+- Archive flags are FALSE on creation and changed through archive/restore. Created_At is generated on creation; Updated_At on save/archive/restore. Accepted_At is generated at acceptance event.
+- Updated FIELD_DICTIONARY_BASELINE.csv and CORE_EXECUTION_FIELD_AUDIT.md. Dictionary remains 771 rows; unclassified count is now 57.
+- This is source/API-contract classification only; no stored values, TEST or production data were inspected or changed.
+
+## Exact next actions
+
+1. Continue field classification in grouped source-backed tranches. Prioritize API_Request_Ledger, Escalations, Quality_Acceptance JSON provenance, System_Settings and calendar/dependency metadata. Avoid broad-name matches that do not establish table-specific behavior.
+2. Continue the 47-table FK and consumer census, including row identity uniqueness, typed relationships, archive/delete protections and reporting/export consumers.
+3. Continue PMS-SCH-022 source-array member reconciliation design and row-level import preflight.
+4. Continue DEC-008/009 security page/action gate reconciliation.
+5. No live historical PMO snapshot/audit log inspection, TEST mutation, migration, schema change, production binding or deployment without explicit authorization.
