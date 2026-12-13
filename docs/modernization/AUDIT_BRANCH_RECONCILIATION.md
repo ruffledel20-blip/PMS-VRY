@@ -1,0 +1,172 @@
+# Audit Branch Reconciliation Register
+
+**Programme:** PMS-VRY Comprehensive Modernization  
+**Authoritative destination:** `modernization/control-baseline`  
+**Historical source:** `audit/repository-review`  
+**Reconciliation date:** 2026-12-13  
+**Status:** INITIAL INVENTORY COMPLETE — SEMANTIC ADJUDICATION OPEN
+
+## 1. Purpose and branch authority
+
+The `audit/repository-review` branch is retained as the historical read-only repository audit and evidence record. Its original `audit/03_BRANCHING_AND_DEPLOYMENT.md` states that `main` is the stable production baseline, `develop` is intended for integration/test candidates, and `audit/*` branches are for audit/documentation with no automatic deployment. The audit branch must not be deleted, force-updated, blindly merged, or treated as the current programme control baseline.
+
+The `modernization/control-baseline` branch remains the sole authoritative programme-control branch for binding decisions, consolidated findings, dependencies, acceptance criteria, work-package status and session handoffs. Historical audit documents remain source evidence and must be cross-referenced rather than silently discarded.
+
+## 2. Verified branch and document census
+
+| Item | Verified result |
+|---|---|
+| Historical branch | `audit/repository-review` |
+| Historical branch tip | `280f04197e8967b16d51897aeeeeeab2e3944c8d` |
+| Control branch | `modernization/control-baseline` |
+| Control branch tip at reconciliation start | `fd2b75c1fedf7d3d9faebb31f6d81d513c975f99` |
+| Common ancestor | `4d84d10de04cf1510e248a4401ab184e139a2e79` |
+| Git comparison | Diverged; control branch 509 commits ahead and 421 commits behind the audit branch |
+| Historical audit directory | 151 numbered Markdown files, Documents 1–150 |
+| Latest historical checkpoint | Document 150 — Team Workload Identity and Cross-Project Aggregation Reconciliation |
+| Historical findings register | 68 finding headings, representing 65 unique IDs after duplicate-ID headings are collapsed |
+
+The branch divergence is substantial. It is not a safe fast-forward or simple documentation merge. The Git comparison shows the modernization control documents as additions on the control branch. No merge or cherry-pick is performed by this reconciliation.
+
+## 3. Historical findings-register crosswalk
+
+The historical `audit/01_FINDINGS_REGISTER.md` contains 68 headings and 65 unique finding IDs. Eight IDs are present in the current modernization master register by exact ID. This is only an ID-level match; it does not by itself prove that every historical detail, evidence qualification or acceptance criterion has been carried forward.
+
+### 3.1 Exact ID matches — semantic parity still to be checked
+
+| Historical ID | Historical title |
+|---|---|
+| PMS-DOC-001 | Canonical schema document is absent from inspected tree |
+| PMS-SEC-001 | Portfolio-wide PMO snapshots are not restricted to global viewers |
+| PMS-SEC-002 | Client presentation bearer tokens are returned by a view-level options endpoint |
+| PMS-SEC-003 | Project assignment identity uses an ambiguous User_ID-or-email match |
+| PMS-SEC-004 | Public schema-migration wrapper is outside the authenticated API guard |
+| PMS-SCH-001 | Execution CPM schedules parent and descendant nodes independently |
+| PMS-GOV-001 | Change Request requester can be assigned as a stage approver |
+| PMS-SEC-008 | revised owner-approved target (Document 95) |
+
+### 3.2 No exact-ID match in current master register
+
+The following historical IDs do not appear under the same ID in the current master register. They are **not automatically approved new findings**. Each must be checked for an equivalent existing finding, supersession, scope change, or still-valid uncovered defect before the master register is changed.
+
+| Historical ID | Historical title |
+|---|---|
+| PMS-APP-001 | Presentation routes depend on active spreadsheet context |
+| PMS-DB-001 | Read-only schema audit is coupled to fresh-initialization approval |
+| PMS-DB-002 | Hierarchy schema mapping is not fully aligned |
+| PMS-DB-003 | Read-only hierarchy audit can miss duplicate or missing execution-node IDs |
+| PMS-DATA-001 | Fresh database reset lacks a test-environment-only guard |
+| PMS-DATA-002 | Database replacement/import requires environment isolation |
+| PMS-SETUP-001 | Duplicate global setup function name |
+| PMS-UI-001 | Large frontend files and duplicated frontend functions |
+| PMS-UI-002 | Missing responsive/accessibility metadata |
+| PMS-CLEAN-001 | Diagnostic and legacy files need dependency verification |
+| PMS-EVM-001 | EVM numeric parsers can coerce blank or non-numeric input to zero |
+| PMS-EVM-002 | Currency validation checks three-letter shape but not ISO 4217 membership |
+| PMS-NAME-001 | Legacy hierarchy names collide across cross-module fields |
+| PMS-NAME-002 | Server API names and record-type tokens do not match the entity they operate on |
+| PMS-DATA-003 | Hierarchy API schema does not enforce execution Status enum values |
+| PMS-DATA-004 | API field schemas do not fully express semantic type constraints |
+| PMS-DATA-005 | Workflow status vocabularies are distributed and require per-workflow canonical catalogues |
+| PMS-LIFE-001 | Archive/restore API contracts use inconsistent hierarchy tokens |
+| PMS-DB-004 | Three manifest tables use dedicated phase-specific resolvers rather than DB_CONFIG |
+| PMS-DATA-006 | Database manifest is a header inventory, not a complete typed data dictionary |
+| PMS-DATA-007 | Workflow status values are distributed across separate state machines |
+| PMS-REPORT-001 | Cross-module work and schedule-risk adapters do not match declared table headers |
+| PMS-DATA-008 | Numeric API validation relies on JavaScript coercion |
+| PMS-NAME-003 | Quality Acceptance and EVM use legacy hierarchy fields with shifted entity meanings |
+| PMS-REL-001 | Cross-module references require table-specific and polymorphic relationship contracts |
+| PMS-REL-002 | Issue and Permit Module references may bypass save-time ownership validation |
+| PMS-REL-003 | Unified Action “Approvals” source key is ambiguous |
+| PMS-REL-004 | Quality Inspection and NCR Activity/Module ancestry is not cross-checked |
+| PMS-DATA-009 | Team Workload server validation does not enforce the UI's allocation bounds or enum options |
+| PMS-DOC-002 | Rejected document revision has no visible correction/resubmission path |
+| PMS-API-001 | Duplicate API object-schema keys silently override supported request fields |
+| PMS-ESC-001 | Escalation enums are not enforced server-side |
+| PMS-DATA-010 | Digest trigger configuration silently coerces invalid fields |
+| PMS-OPS-001 | Scheduled digest dispatch is not visibly recorded in audit history |
+| PMS-SETUP-002 | Fresh-database bootstrap changes the executing script project's trusted-admin allowlist |
+| PMS-SETUP-003 | TEST initializer lacks an independent production spreadsheet deny-list |
+| PMS-DIAG-001 | Legacy WBS diagnostic hard-codes a Project ID and logs a full sample record |
+| PMS-API-002 | additional census evidence (Document 98) |
+| PMS-API-003 | Response validation can intercept legacy failure envelopes before normalization |
+| PMS-API-004 | PMO digest email dispatch has no visible duplicate-send protection |
+| PMS-API-005 | Mutation exception inventory needs behavior-based classification |
+| PMS-DATA-011 | Project Controls status dropdowns are not visibly enforced by server-side per-field enum contracts |
+| PMS-DATA-012 | Quality NCR severity is not visibly enforced server-side |
+| PMS-DATA-013 | Progress Log date is not visibly validated as a real date-only value |
+| PMS-WKR-001 | Weekly Report period and submission attribution are not consistently enforced |
+| PMS-AUDIT-002 | User administration audit events do not capture the assignment changes they describe |
+| PMS-DATA-014 | Execution child numeric normalizer accepts coercible booleans and whitespace |
+| PMS-DATA-015 | Module, Activity, Task, and Sub-Task status fields lack save-path enum enforcement |
+| PMS-DATA-016 | Project and hierarchy date-only values are not consistently validated at save boundaries |
+| PMS-DATA-017 | Module Sequence accepts permissive numeric fallback |
+| PMS-DATA-018 | Project configuration and descriptive fields have incomplete semantic validation |
+| PMS-DATA-019 | Project creation timestamp precision inconsistency |
+| PMS-REL-005 | Quality Acceptance WBS reference may not match execution-node ancestry |
+| PMS-DATA-020 | Archive endpoints do not enforce Boolean archiveFlag |
+| PMS-DATA-021 | Project_Role is overwritten with application access role |
+| PMS-REL-006 | Approved Task/Sub-Task Team Member progress reporting is not represented in the Progress Log contract |
+| PMS-QUAL-001 | Quality Action owner or NCR raiser is not excluded from verification/closure |
+
+The historical register contains repeated headings for PMS-API-005, PMS-SEC-008 and PMS-API-002. These are duplicate-ID headings, not additional unique findings. The historical PMS-SEC-008 heading includes both earlier and revised permission-model material; the owner-approved DEC-008/009 model and later control baseline remain authoritative.
+
+## 4. Latest audit checkpoints 139–150
+
+| Document | Subject | Reconciliation outcome |
+|---|---|---|
+| 139 | Holistic WP-01 closure after consumer passes 134–138 | Confirms broad source-consumer coverage but WP-01 remains open; full semantic dictionary, complete consumer census, canonical schema/generator, TEST isolation and migration/rollback evidence remain open. |
+| 140 | Document Register (26 fields) | Working field contract only; PMS-DOC-001/002 referenced. |
+| 141 | Change Requests and Change Approvals (34 fields) | Working contract; existing GOV/API/permission/workflow issues refined, not a schema approval. |
+| 142 | Quality Management (58 fields) | Working contract; strict execution ancestry, evidence and workflow semantics remain open. |
+| 143 | Project Controls registry fields and mutation contracts | Four registry review; no new finding in that pass. |
+| 144 | Permits, Repository, Approvals and Unified Actions | Contract review; PMS-ACT-002 identified for Unified Action source provenance. |
+| 145 | Calendar and EVM consumer parity | Further source parity review; existing schedule, relationship, numeric and authorization issues refined. |
+| 146 | Meeting nested data and lifecycle | PMS-MTG-001 and PMS-ACT-002 recorded as source/design gaps. |
+| 147 | Escalation, PMO Snapshot and Client Presentation | PMS-ESC-001 plus PMS-COST-001 and PMS-DECK-001 recorded; zero-cost and public-link lifecycle implications require explicit reconciliation. |
+| 148 | Procurement and financial consumers | PMS-PROC-001 recorded for explicit Total_Cost mismatch against Quantity × Unit_Cost; currency/unit policy remains unresolved. |
+| 149 | Project master record and lifecycle | Project identity/lifecycle and creation/assignment target contract refined; no new finding. |
+| 150 | Team Workload identity and cross-Project aggregation | PMS-WKR-002 recorded for Employee_Name identity fallback; PMS-DATA-009 workload validation also referenced. |
+
+### 4.1 Candidate finding IDs from Documents 140–150
+
+These IDs are mentioned as new findings in the latest numbered documents and do not have exact-ID entries in the current modernization master register at this checkpoint:
+
+| Candidate ID | Origin | Subject | Required disposition |
+|---|---|---|---|
+| PMS-MTG-001 | 146 | Meeting nested JSON/narrative payloads lack bounded versioned schemas | Revalidate source and deduplicate against existing JSON/schema findings. |
+| PMS-ACT-002 | 144, 146 | Unified Action source provenance mutability | Revalidate writer paths and deduplicate against relationship/audit controls. |
+| PMS-COST-001 | 147 | Client presentation generator can opt into billable Gemini usage | Reconcile against binding zero-cost decision DEC-007; confirm current source and whether code path is reachable/configurable. |
+| PMS-DECK-001 | 147 | Public presentation bearer links lack application revocation lifecycle | Revalidate current source and map to existing security/share lifecycle findings. |
+| PMS-PROC-001 | 148 | Explicit Procurement Total_Cost not reconciled to Quantity × Unit_Cost | Revalidate source and assess business policy dependencies for currency, units and adjustments. |
+| PMS-WKR-002 | 150 | Workload aggregation uses Employee_Name as identity fallback | Revalidate all identity aggregation consumers and deduplicate against existing workload/identity findings. |
+
+PMS-DATA-009, PMS-ESC-001 and other IDs referenced by the latest documents must also be reconciled by semantics, even where they are not repeated in this candidate list.
+
+## 5. Reconciliation rules
+
+1. Do not copy historical findings into the master register solely because their IDs are absent.
+2. Revalidate each candidate against the source snapshot on the active control branch. Historical source blob SHAs and branch-specific observations are evidence, not proof of current source behavior.
+3. Match by root cause, affected component, required behavior and acceptance criteria—not by title similarity alone.
+4. Where an existing control finding covers the same root cause, preserve its stable ID and add the historical document as evidence/cross-reference.
+5. Where a historical finding is genuinely distinct and still valid, add it once to the master register with source evidence, severity, required behavior and acceptance criteria.
+6. Where superseded, mark the disposition and successor finding/decision explicitly; never erase the historical record.
+7. Reconcile all 150 documents by topic and authority. Do not assume the latest numbered document supersedes every earlier document.
+8. Preserve the owner-approved DEC-001 through DEC-012 decisions and zero-cost, data-preservation, TEST-first and production-authorization gates.
+9. No application source, manifest, spreadsheet, Script Property, Apps Script project, trigger, deployment, TEST data or production resource may be changed as part of this documentation reconciliation.
+
+## 6. Immediate next work
+
+1. Complete the semantic crosswalk for the 57 no-exact-ID-match historical findings, beginning with high-risk data safety, security, API and migration findings.
+2. Revalidate the six candidate findings from Documents 144 and 146–150 against current source and the existing control register.
+3. Reconcile Documents 139–150 against current WP-01/WP-03 status, field dictionary, relationship register and acceptance scenarios.
+4. Record accepted matches, supersessions and genuinely new findings in the master register only after the above checks.
+5. Continue the active control-baseline source audit after the reconciliation tranche. Do not restart completed work or begin implementation based on historical audit notes alone.
+
+## 7. Current disposition
+
+- Historical branch retained; no branch mutation.
+- No merge, cherry-pick, deletion or source-code change.
+- No new master finding or dependency created by this initial inventory.
+- WP-01 remains OPEN/AUDITING and not ready for implementation or migration.
+- The historical audit branch is now a formally tracked evidence source for the modernization programme, not an abandoned branch.
