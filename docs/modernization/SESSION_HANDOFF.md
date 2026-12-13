@@ -876,3 +876,22 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue security findings PMS-SEC-009/PMS-SEC-010 against DEC-008/009 and trusted global Administrator authority; continue PMS-SCH-022 EV/AC source-array and import preflight design.
 4. Obtain explicit authorization before any separate read-only historical PMO_Snapshots/Audit_Logs evidence collection. No live data access is authorized by the design alone.
 5. Preserve all existing zero-cost, historical-data, TEST-first and production-authorization controls. No runtime schema or production changes.
+
+## Security decision reconciliation checkpoint — 2026-12-13
+
+- Re-read the current identity/permission audit and master security findings. Inspected Security.gs getEffectiveRolePermissions_, seedDefaultPermissions_, initializeDefaultRolePermissions, getRolePageAccess_, buildAuthenticatedUserContext_ and assertPermission_; inspected Code.gs apiGetSnapshotsAndTemplatesData.
+- DEC-009 remains incompletely implemented: getEffectiveRolePermissions_ applies getRolePermissionCeiling_ using AND, so configured grants cannot exceed hard-coded role ceilings. Revalidated existing PMS-SEC-001/PMS-SEC-003; no duplicate finding.
+- DEC-009 page View is not the single authority: getRolePageAccess_ is a separate hard-coded role map while backend module authorization checks configured permissions. Revalidated PMS-SEC-004.
+- PMS-SEC-009 remains distinct: normal resolver and additive seed use last-row-wins duplicate maps; owner-run initializer detects duplicate pairs only after seed and does not protect normal authentication resolution.
+- DEC-008 trusted Administrator identity is derived from the trusted allowlist and isGlobalViewer; preserve it as a separate global-authority invariant. Non-Administrator configurable grants do not confer global scope.
+- PMS-SEC-010 remains verified: apiGetSnapshotsAndTemplatesData returns blank/PORTFOLIO snapshots unconditionally after privileged-role and Projects.view checks, without requiring ctx.isGlobalViewer. Project-labelled rows are filtered by visible Project IDs.
+- Updated USER_IDENTITY_AND_PERMISSION_AUDIT.md section 7, WORK_PACKAGE_STATUS.md and MASTER_CONTROL.md. No new findings were added; no runtime code, live database or TEST/production data was changed or accessed.
+
+## Next actions
+
+1. Continue the remaining 79 unclassified field reviews and 47-table FK/consumer census, source-backed only.
+2. Reconcile all hard-coded role checks and page gates against DEC-009, distinguishing genuine system safeguards from legacy permission ceilings; preserve trusted Administrator authority and independent Project scope.
+3. Define the exact PMO global snapshot read filter for PORTFOLIO/blank rows and add it to the future TEST suite; do not change runtime code in this audit phase.
+4. Continue PMS-SCH-022 EV/AC source-array member reconciliation and import row-level referential-integrity preflight design.
+5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs data review. No live rows were accessed in this pass.
+6. No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
