@@ -271,3 +271,55 @@ A future canonical snapshot definition should carry, at minimum, a scope type, s
 PMS-REP-007 / DEP-078 / XWP-029 / TST-REP-006 govern Project-versus-portfolio scope mixing. PMS-REP-008 / DEP-079 / XWP-030 / TST-REP-007 govern inconsistent portfolio contributor eligibility. PMS-REP-006 / DEP-077 / XWP-028 / TST-REP-005 continue to govern source-read state and snapshot completeness. PMS-SEC-010 / XWP-025 / TST-SEC-005 continue to govern global portfolio snapshot authorization.
 
 No live spreadsheet or historical snapshot row was inspected. No application source, runtime schema, database binding, TEST or production data was changed or accessed. This is source-backed design and classification only.
+
+## 15. Financial completeness semantics, unscoped escalations and historical evidence limits — 2026-12-13
+
+### 15.1 Financial metric semantics confirmed in source
+
+The executive roll-up calls sumNullableNonNegativeField_(rows, field) for Budget_Amount, Committed_Amount and Actual_Spend. The helper returns null when the input row set is empty, when any row value is blank/null, non-numeric, negative, or when the accumulated result is non-finite. Budget_Variance is calculated only when both Budget and Actual are non-null. The per-Project roll-up filters Financial_Monitoring rows by exact Project_ID before applying the helper.
+
+| Observed condition | Current source behavior | Required snapshot interpretation |
+|---|---|---|
+| Financial_Monitoring read succeeded and contains valid rows for the scope | Sum is returned when every value for that metric is valid | Available metric |
+| Financial_Monitoring read succeeded but contains zero rows for the scope | Sum helper returns null, not zero | NO_SOURCE_ROWS; metric unavailable unless an approved rule explicitly defines zero |
+| Ledger has rows, but a particular Project has no matching rows | Per-Project filtered set is empty; sum returns null | NO_PROJECT_FINANCIAL_ROWS; do not infer zero |
+| One or more contributing values are blank, malformed, negative or non-finite | Sum helper returns null for that metric | INVALID_OR_INCOMPLETE_VALUES; retain safe exception counts |
+| Required Financial_Monitoring source is restricted | Financial reads may be omitted by permission; this is not an empty ledger | RESTRICTED; not fully comparable under current profile |
+| Required source is missing, inaccessible or read_error | Safe reader currently collapses this into empty data | Block capture under current schema; never convert to zero |
+
+Apply these classifications independently to Budget, Committed and Actual. Variance requires comparable Budget and Actual values. Portfolio financial totals additionally require one common declared currency across the exact contributor Project set. No currency conversion is allowed under DEC-007.
+
+For High_Alerts, Financial_Monitoring and Team_Workload remain required inputs. A permission-restricted required input is not evidence of zero alerts. For Overdue_Items, Milestones, Deliverables and Permits are each required. For Open_Escalations, the Escalations ledger must be successfully read and every counted row must resolve to an in-scope Project_ID.
+
+### 15.2 Unscoped Escalation rows — PMS-REP-009
+
+Source review of apiGetEscalationsData confirms that a row with blank Project_ID is admitted when ctx.isGlobalViewer === true. The endpoint then computes counts.open across the entire admitted escalation array. A trusted global Administrator's portfolio snapshot can therefore count blank/unscoped escalation rows that cannot be matched to the snapshot contributor set. This is distinct from the broader Project-versus-portfolio aggregation mismatch in PMS-REP-007.
+
+Blank/invalid Project_ID escalation records must be excluded from scoped metric totals and surfaced as unscoped integrity exceptions; they must not be attributed to PORTFOLIO merely because the reader is global. Added PMS-REP-009, DEP-080, XWP-031 and TST-REP-008.
+
+### 15.3 Proposed immutable scope-manifest representation
+
+This is a design recommendation for the future canonical schema, not an approved runtime schema change:
+
+- Each snapshot references Scope_Type (PROJECT or PORTFOLIO), a stable Scope_Profile_ID, and an immutable Scope_Profile_Version.
+- PROJECT scope stores exactly one canonical Project_ID. PORTFOLIO scope stores a sorted, unique, explicit contributor Project_ID manifest captured from Projects at snapshot time.
+- Store the full manifest in a normalized immutable child relation (one row per Snapshot_ID + Project_ID) or an equivalently durable canonical manifest artifact. A hash alone is insufficient because it cannot reconstruct the contributor set.
+- Store Contributor_Count, Manifest_Hash_Algorithm and Manifest_Hash. Compute the hash from a documented canonical serialization of scope type, profile ID/version and sorted contributor IDs. Recompute and verify it on read/import.
+- Store the archived-eligibility rule/profile version, Projects source read state, capture timestamp and source-coverage manifest. The contributor list is frozen; later archive, restore or assignment changes must not rewrite it.
+- Proposed default profile: PORTFOLIO_ACTIVE_NON_ARCHIVED_V1, excluding a Project when Is_Archived is truthy or Project_Status normalizes to archived. This recommendation is pending programme design approval. Archived-inclusive reporting, if required, must use a separate named/versioned profile.
+- Empty contributor sets should not produce a comparable PORTFOLIO snapshot. Trusted global Administrator remains the only actor authorized to create a global portfolio snapshot under DEC-008.
+
+### 15.4 Read-only legacy snapshot reconciliation evidence model
+
+A separate report should classify each historical Snapshot_ID without changing its row. Evidence strength should be explicit:
+
+1. Direct scope proof: a contemporaneous immutable contributor manifest or equivalent capture-time source evidence tied to the Snapshot_ID. No such manifest is stored in the current 13-field PMO snapshot contract.
+2. Capture-event corroboration: a contemporaneous Audit_Logs event may corroborate actor, action, record scope label and capture time. It does not prove exact contributor membership, per-source read state, archived eligibility or metric-specific filtering.
+3. Partial historical context: contemporaneous Project lifecycle/assignment and source-ledger audit events may help explain history, but cannot establish complete reader visibility, permissions, failed reads or exact rows used by each metric unless a complete immutable capture record exists.
+4. No adequate evidence: classify as unverified; do not infer contributors from current Projects, assignments, archived flags, financial rows or the snapshot Project_ID label.
+
+Recommended report fields: Snapshot_ID, original Project_ID/scope label, Captured_At, Captured_By, legacy classification, evidence tier, evidence references, unresolved dimensions (contributors, archived policy, source read states, permissions, metric scope, currency), reviewer, review timestamp and report version. Preserve original snapshot values and actor/time metadata. Do not write classifications back into PMO_Snapshots during audit.
+
+The current source-only phase has not inspected live Audit_Logs, Projects, Escalations, Financial_Monitoring or PMO_Snapshots rows. Therefore no actual historical snapshot can yet be classified as proven; all remain unverified pending an authorized read-only data-evidence phase.
+
+No runtime code, manifest, spreadsheet, TEST or production data was changed or accessed in this pass.
