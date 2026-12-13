@@ -1925,3 +1925,24 @@ The role mapping proposal above remains unapproved. Current source supports only
 ### Next exact action
 
 Continue DEC-008/009 classification by building the canonical resource/action/page matrix from `SYSTEM_MODULES`, endpoint guards, UI consumers and trusted system operations. In particular, classify each `assertPrivilegedManagementRole_()` endpoint and each WBS role-only `canManageWbs` consumer as either (a) a genuine independent invariant, or (b) an Administrator-configurable project-scoped action. Do not expand the proposed role mapping into binding grants. Then reconcile the Role_Permissions schema/resolver/seed/UI contract and duplicate normalized role/resource rows (DEP-073) before implementation planning. Continue field type/requiredness, typed FK consumer reconciliation, EVM provenance and numeric overflow work from the earlier handoff without repeating completed audits.
+
+
+## PMO resource/action classification pass — 2026-12-14
+
+Created `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` and registered it in `MASTER_CONTROL.md`. DEP-100 now references the artifact; WP-02 status reflects the current proposal.
+
+Key conclusions:
+- Current `SYSTEM_MODULES` has 27 keys and omits dedicated PMO Alerts, Digest, Escalations, Snapshots, Cross-Module Work, System Readiness and Client Presentations resources.
+- PMO reads and mutations currently piggyback on Projects.view/edit plus `assertPrivilegedManagementRole_`. The email dispatch endpoint uses Projects.view despite sending email; recommend a dedicated dispatch capability.
+- Escalation upsert and PMO snapshot capture are writes currently authorized by Projects.edit; recommend resource-specific Create/Edit and Create actions respectively.
+- Cross-module work already performs source-module View checks; those checks must remain even after adding a dedicated PMO read grant.
+- Digest trigger configuration uses Projects.view plus `isPhase17Admin_`; preserve as a trusted-Administrator system configuration safeguard. Non-Administrator trigger status is redacted.
+- Client Presentation scope options return bearer Share_Token/shareUrl under Projects.view; ordinary deck View must not disclose bearer credentials. Separate deck metadata View from token management.
+- System Readiness returns connected spreadsheet/sheet metadata; default to trusted-Administrator-only or a separately reviewed redacted view.
+- The target resource/action matrix is a technical proposal, not approved. No new resource key, permission action, role grant or schema field has been implemented.
+
+### Current register census remains
+89 audit findings; 97 component dependencies; 122 relationship entries; 52 cross-work-package groups; 65 acceptance scenarios; 771 dictionary fields (5 UNCLASSIFIED).
+
+### Next exact action
+Reconcile the Role_Permissions data contract end-to-end: manifest headers, data dictionary field definitions, `SYSTEM_MODULES`, `PERMISSION_ACTIONS_`, role ceiling/effective resolver, additive seed behavior, Administrator matrix read/write APIs, and duplicate normalized `Role_Name + Module_Name` handling (DEP-073). Produce a single deny-by-default target contract for missing/duplicate/unknown rows and fields, with no implicit Edit-to-Archive/Restore migration. Then map every endpoint and UI action to that contract, preserving trusted Administrator and source-module/project scope safeguards. Do not change source or live permission data during this audit/design pass.
