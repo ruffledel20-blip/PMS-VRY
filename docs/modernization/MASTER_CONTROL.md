@@ -121,6 +121,7 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable/Permit reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
 - `CHANGE_SET_JOURNAL_AUDIT.md` — Change Set journal field semantics, reconciliation evidence retention and append-only attempt-history requirements.
 - `CLIENT_PRESENTATION_AUDIT.md` — PMO snapshot semantics, Client Presentation database binding, bearer-token revocation and zero-cost AI gates.
+- `ROLE_PERMISSION_PREFLIGHT_SPEC.md` — deterministic read-only preflight for missing, duplicate, unknown and malformed role/resource/action identities; no automatic repair.
 - `ROLE_PERMISSION_CONTRACT_AUDIT.md` — current Role_Permissions manifest, resolver, seed, duplicate identity, Administrator API/UI behavior and proposed deny-by-default target contract.
 - `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` — source-verified current PMO endpoint gates and proposed configurable resource/action matrix; target mapping is not yet approved.
 - `USER_IDENTITY_AND_PERMISSION_AUDIT.md` — Users, password credentials, authentication sessions, project assignment identity and Role_Permissions composite uniqueness.
