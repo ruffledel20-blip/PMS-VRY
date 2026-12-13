@@ -122,3 +122,15 @@ These examples demonstrate that finite-input validation alone is insufficient to
 Security.gs declares nested request fields such as Budget_At_Completion, Earned_Value_Amount and Actual_Cost_Amount as type number in the API v2 object schemas. However, the local `evmMoney_` helper itself converts with `Number(value)` after checking only exact empty string/null/undefined. A whitespace-only string therefore converts to numeric zero if it reaches the helper. The direct authenticated RPC wrapper path does not itself apply the API v2 request schema; this must be reconciled with the existing API mutation-boundary audit rather than treated as an isolated EVM defect. Do not duplicate an API finding before the direct-call and legacy-dispatch scope is fully adjudicated.
 
 Security source blob reviewed: `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`. No endpoint was invoked; the arithmetic examples were evaluated locally only.
+
+## 9. Project currency crosswalk and unresolved policy
+
+- Project creation stores `Currency` as the trimmed supplied string, defaulting to `USD`; the reviewed create/update paths do not enforce ISO-4217 syntax or validate it against monetary fields.
+- Project update permits `Currency` as an editable field and copies the supplied value without a currency-format validator.
+- `getConsistentProjectCurrency_` requires every visible Project to have the same nonblank currency string before portfolio financial sums are combined. It normalizes case/whitespace but does not validate the code as ISO-4217.
+- Financial_Monitoring and Procurement_Logistics have no row-level Currency_Code fields. Their records are Project-owned, but the source writer does not persist an explicit currency snapshot on each line.
+- EVM baseline Currency_Code is required and must be a three-letter A–Z code. EV evidence, Actual Cost and period controls must match the approved baseline. The reviewed EVM baseline creation/approval path does not require equality with the owning Project.Currency.
+- EVM Actual Cost Source_Financial_ID links to a Financial_Monitoring row by Project_ID and Cost_Category; Actual_Cost_Amount and Currency_Code are separately supplied EVM values, not copied from Financial_Monitoring.Actual_Spend.
+- DEC-007 prohibits paid services/APIs; the existing PMO reporting contract says mixed-currency portfolio totals are unavailable and no conversion is performed. DECISION_LOG.md contains no explicit decision that Project.Currency must equal EVM baseline Currency_Code.
+
+**Unresolved business decision:** whether Project.Currency is the authoritative currency for Financial Monitoring, Procurement and every EVM baseline, or whether EVM may legitimately use a different baseline currency with an explicit conversion/reconciliation model. Until decided, do not infer inheritance, convert amounts, combine unlike currencies or rewrite historical values. The source crosswalk is complete; policy approval remains open.
