@@ -102,6 +102,28 @@ Static source review revalidated DEC-008/009 against `Security.gs`, `Code.gs`, `
 
 Both HTML templates render Role Permissions Matrix as a read-only table. The reviewed view has no row edit controls, permission checkboxes or save action. This confirms PMS-SEC-002: the Administrator cannot maintain the binding matrix through the current page.
 
+### 8.1 Endpoint-by-endpoint PMO gate classification
+
+The current `SYSTEM_MODULES` inventory contains no dedicated `Escalations`, `PMO_Snapshots`, `PMO_Digest`, `Cross_Module_Work`, `System_Readiness` or `Client_Presentations` resource key. Several endpoints therefore use broad `Projects.view` / `Projects.edit` checks plus the fixed privileged-role allowlist instead of a resource-specific configured action.
+
+| Endpoint | Current module/action gate after role allowlist | Audit classification |
+|---|---|---|
+| `apiGetAlertThresholdsData` | `Projects.view`; also checks source-module View flags for source data | Read path; preserve per-source View checks, classify the extra privileged-role gate. |
+| `apiGetScheduleRiskData` | `Projects.view`; also checks source-module View flags | Read path; same classification as alert data. |
+| `apiBuildUnifiedPmoDigest` | `Projects.view`; composes other reporting endpoints | Read/compose path; ensure each included source remains permission-scoped. |
+| `apiDispatchPmoDigestEmail` | `Projects.view` | Side-effecting dispatch has no separate Export/dispatch action check; map to a supported configurable action or document an independent safeguard. |
+| `apiGetDigestTriggerStatus` | `Projects.view`; non-Administrators receive redacted recipient configuration | Read path; retain redaction. `apiSaveDigestTriggerConfig` separately requires trusted Administrator. |
+| `apiGetEscalationsData` | `Projects.view` | No dedicated Escalations resource/action exists in `SYSTEM_MODULES`; define explicit resource/action ownership or a documented Projects-level policy. |
+| `apiUpsertEscalationItem` | `Projects.edit` | Create/update is covered by broad Projects.edit; no dedicated Escalations Create/Edit action exists. |
+| `apiGetSnapshotsAndTemplatesData` | `Projects.view` | No dedicated PMO snapshot View key; additionally preserve PMS-SEC-010 global-snapshot scope restriction. |
+| `apiCapturePmoSnapshot` | `Projects.edit` | Snapshot creation is covered by broad Projects.edit; global capture remains trusted-Administrator-only through project-optional semantics. |
+| `apiGetCrossModuleWorkData` | `Projects.view`; also checks source-module View flags | Read path; preserve per-source View checks and classify the extra role gate. |
+| `apiGetSystemReadinessStatus` | `Projects.view` | System-readiness diagnostics have no dedicated resource key; determine whether this is a system safeguard or configurable read action. |
+| `apiGetPresentationScopeOptions` | `Projects.view` | No dedicated Client Presentation View/Manage key; also returns bearer-token material under existing DEP-084 review. |
+| `apiGenerateClientPresentation` | `Projects.edit` | Deck generation/publication is covered by broad Projects.edit; no dedicated presentation action exists. Preserve DEC-007 zero-cost gates and bearer-token protections. |
+
+The PMO guard list is therefore not one uniform action. Read, mutation, email dispatch, scheduling administration, snapshot capture and public-deck generation require separate classifications. The permission design must decide whether these are explicit resource keys or documented sub-actions under Projects; do not silently assume Projects.edit is the correct grant for every operation.
+
 ### Disposition
 
-Revalidated and expanded PMS-SEC-001/002/003/004. Added DEP-100 and XWP-051 to track the cross-component page/action gate contract; expanded TST-SEC-001. No new audit finding was created and no binding decision changed. TST-SEC-001 remains NOT_STARTED. No permission rows, accounts, assignments, endpoints, TEST data or production resources were accessed or changed.
+Revalidated and expanded PMS-SEC-001/002/003/004. Added DEP-100 and XWP-051 to track the cross-component page/action gate contract; expanded TST-SEC-001. No new audit finding was created and no binding decision changed. Added DEP-100 and XWP-051 to track the cross-component page/action gate contract; expanded TST-SEC-001. No new audit finding was created and no binding decision changed. TST-SEC-001 remains NOT_STARTED. No permission rows, accounts, assignments, endpoints, TEST data or production resources were accessed or changed.
