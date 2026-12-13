@@ -1141,3 +1141,19 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 Revalidated PMS-SCH-022 against EVM.gs and the existing TST-REF-012. The reader gap remains exactly as documented: EV array shape only; Actual Cost array not parsed; neither list's members are resolved. TST-REF-012 has been strengthened to test both arrays independently and together, including non-array/member types, blank and duplicate members, table-wide duplicate IDs across scopes, missing/orphan/foreign IDs, wrong baseline ID/revision, non-cumulative periods, non-approved rows and historical snapshot immutability. The test remains NOT_STARTED; this is acceptance-definition work, not implementation or a passing test. No new finding/dependency and no runtime/data changes.
 
 Next: continue the 47-table typed FK/consumer census and DEC-008/009 permission reconciliation. Historical PMO_Snapshots/Audit_Logs row review still requires explicit authorization.
+
+
+## Database import preflight source audit — 2026-12-13
+
+- Re-read all governing controls and current registers from branch head 29e2d64b19873e1428ee3775918f3b01ba59339d before this tranche.
+- Reviewed `apiImportDatabaseFromGoogleSheet`, `assertDatabaseImportCoverage_` and `sanitizeImportedSheetRows_` in Code.gs. The current import path checks Administrator authorization, bound-master target selection, populated-tab coverage conditions, matching-tab header parity, source-file timestamp stability, backup capture and exception rollback. It does not run complete row-level PK/FK/hierarchy/typed-edge/Project/JSON/calendar/journal preflight, require full exact manifest inventory/version parity, or perform successful-import read-back reconciliation. It also targets `getMasterSpreadsheet_()` rather than a separately gated TEST target; this remains the existing PMS-MIG-003 restriction.
+- Created `DATABASE_IMPORT_PREFLIGHT_AUDIT.md` and expanded existing TST-REF-003 with explicit 47-table inventory, table-wide key uniqueness, typed relationship/ancestry/JSON/journal checks, post-write reconciliation and rollback evidence. TST-REF-003 remains NOT_STARTED.
+- No duplicate finding was created; PMS-MIG-002 / PMS-MIG-003 / DEP-050 / DEP-062 / XWP-008 remain governing records. No code, manifest, spreadsheet, TEST or production data was changed or accessed.
+
+## Exact next actions
+
+1. Continue typed FK/consumer census table by table, with emphasis on source/target key cardinality, archive/delete behavior and reporting/export consumers.
+2. Continue DEC-008/009 permission action/page-gate reconciliation against Role_Permissions without runtime changes.
+3. Keep PMS-SCH-022/TST-REF-012 and all other acceptance tests NOT_STARTED until implemented and evidenced in isolated TEST.
+4. Obtain explicit authorization before read-only historical PMO_Snapshots/Audit_Logs row review.
+5. No runtime/schema changes, migration, database binding, TEST mutation, production changes or deployment without required authorization and programme gates.
