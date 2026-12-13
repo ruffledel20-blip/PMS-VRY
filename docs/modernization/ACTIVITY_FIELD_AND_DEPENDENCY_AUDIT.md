@@ -127,3 +127,18 @@ The current normalized dependency table is authoritative for a successor once an
 The CPM engine includes all active dependency rows regardless of Remarks, while Remarks is used by the writers/edit forms to identify workflow ownership. Archive/delete paths compare raw IDs; Change Set Activity deletion blocks on inactive historical references, while archive guards block only active edges. The migration must preserve this distinction until a single canonical archive/delete policy is approved.
 
 The typed graph contract and proposed edge matrix are recorded in SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md. Existing schemaVersion 3 baseline snapshots remain immutable; typed dependency endpoints belong in a new approved snapshot version.
+
+
+## Schedule variance availability and consumer-impact review — 2026-12-13
+
+A full root-source scan of the 16 application source files found one shared calculator and two active writers for `Activities_Schedule.Schedule_Variance_Days`:
+
+- `apiSaveActivity` calculates variance from `Baseline_Finish_Date` and `Actual_Finish_Date`, falling back to `Forecast_Finish_Date`.
+- `apiQuickUpdateGanttActivity` uses the same actual-then-forecast reference finish selection.
+- `calculateScheduleVarianceDays_` returns numeric zero when either date is blank or either parsed date is invalid; otherwise it returns the signed whole-calendar-day difference.
+- The field is rendered as a numeric day value in both `index.html` and `Presentation.html` schedule tables, and included in the hierarchical WBS export in `index.html`. Thus an unavailable calculation is presented as a genuine `0d` rather than an unavailable value.
+- Generic Change Set updates do not provide an alternate write path: `Schedule_Variance_Days` is explicitly blocked as a derived schedule field.
+
+This is distinct from PMS-SCH-016, which concerns permissive input date validation. Even if input validation is tightened, the current helper's return contract still collapses missing inputs into zero. Added PMS-SCH-032, DEP-081, XWP-032 and TST-SCH-007. The future contract must represent unavailable/invalid variance separately from genuine zero, preserve the current sign convention, and prevent presentation/export from rendering unavailable as zero. Existing stored values must not be bulk-recalculated or rewritten during migration; historical rows require separate evidence-based handling.
+
+Source scope: all 16 root `.gs`, `.html` and `.js` files were scanned for `Schedule_Variance_Days` and `calculateScheduleVarianceDays_`; the active consumers identified above were then inspected in context. This is source review only. No live Activity rows, TEST database or production data were accessed or changed.
