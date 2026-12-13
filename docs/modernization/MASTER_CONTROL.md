@@ -193,3 +193,8 @@ The EVM source review revalidated PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TS
 ## Execution field classification tranche — 2026-12-13
 
 Thirteen additional fields were classified from the actual Sub-Activity, Sub-Task and Quality Acceptance writers/readers: archive flags, creation/update timestamps, reported planned/actual progress inputs, progress-source initialization flags and acceptance event timestamp. The review traced the execution child normalizer and hierarchy progress calculator, including 0–100 validation and legacy fallback behavior. `FIELD_DICTIONARY_BASELINE.csv` remains 771 rows, now with **57 UNCLASSIFIED**. This is source-review metadata only; no stored values or runtime data were inspected or changed. The canonical type labels describe API/domain semantics, not proof of native spreadsheet cell types.
+
+
+## API idempotency ledger field classification tranche — 2026-12-13
+
+Seven `API_Request_Ledger` fields were source-reviewed against the durable idempotency state machine: endpoint name, canonical-payload SHA-256 fingerprint, serialized replay response, reservation/update/expiry timestamps and optional failure diagnostic. The audit also verified exact header parity, reservation/state after-image read-back and duplicate/missing Request_ID/Scope_Key blocking. The field dictionary remains 771 rows, with **50 UNCLASSIFIED**. No live ledger rows or stored values were inspected; no runtime/data changes.
