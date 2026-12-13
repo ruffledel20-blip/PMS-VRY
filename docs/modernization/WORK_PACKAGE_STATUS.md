@@ -160,3 +160,7 @@ A 16-file root-source scan found only a client bootstrap reader, cache configura
 ## Project calendar field dictionary checkpoint — 2026-12-13
 
 Eight calendar fields were source-reviewed and classified: immutable normalized Definition_JSON, SHA-256 Definition_Hash, generated Created_At, required Change_Reason, project-sequential Assignment_Version, Effective_From, blank-on-create Effective_To and Assigned_At. Created PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md. Existing PMS-SCH-027 remains open: the read path resolves only the latest assignment's calendar version, and the assignment writer validates ID uniqueness only within the selected Project's filtered rows. No new finding or runtime change. Dictionary remains 771 rows with 37 UNCLASSIFIED fields. No live data or TEST/production access.
+
+## Schedule dependency field dictionary checkpoint — 2026-12-13
+
+Three fields (Dependency_ID, Created_At and Updated_At) were source-reviewed across current Activity and execution dependency writers plus the legacy migration path. Created SCHEDULE_DEPENDENCY_IDENTITY_FIELD_AUDIT.md. The physical table has multiple writers; scoped duplicate checks do not establish global ID uniqueness. Typed endpoint identity and allowed edge rules remain open. Dictionary remains 771 rows with 34 UNCLASSIFIED fields. No live data or runtime changes.
