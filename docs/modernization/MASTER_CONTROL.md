@@ -123,6 +123,7 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `CLIENT_PRESENTATION_AUDIT.md` — PMO snapshot semantics, Client Presentation database binding, bearer-token revocation and zero-cost AI gates.
 - `USER_IDENTITY_AND_PERMISSION_AUDIT.md` — Users, password credentials, authentication sessions, project assignment identity and Role_Permissions composite uniqueness.
 - `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` — source-backed Quality, Progress, execution assignee, archive/delete and EVM provenance relationships; reconciles existing findings without duplication.
+- `UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md` — allowlisted polymorphic source mapping, Project/archival validation, source deletion guards, Action Register UI projection and export coverage.
 - `EVM_AND_PMO_REPORTING_AUDIT.md` — EVM baseline/evidence/actual-cost/period-control/snapshot lifecycle, Project Controls projection, PMO snapshot authorization, archive error states and auxiliary schema authority.
 - `NUMERIC_COERCION_OVERFLOW_AUDIT.md` — static source trace of Procurement/Financial numeric writers, aggregations, Executive Dashboard, PMO alerts/snapshots, EVM monetary calculations/currency links and CSV/display precision; partial audit, not a numeric policy approval.\n- `PMO_SNAPSHOT_SCHEMA_AUTHORITY_AUDIT.md` — source-backed PMO_Snapshots auxiliary header authority, initializer/import/template/readiness parity and non-destructive validation design.
 
