@@ -1288,3 +1288,19 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 ## Verified register census after API idempotency tranches — 2026-12-13
 
 Fresh branch register census: 76 audit findings, 83 component dependencies, 119 relationship entries, 38 cross-work-package dependency groups, 51 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001/002/003 remain NOT_STARTED. Latest verified active branch HEAD is to be re-fetched at the start of the next session; production remains untouched and no implementation/deployment readiness is claimed.
+
+## Archive Boolean validation audit — 2026-12-13
+
+- Revalidated archive Boolean handling across Security.gs request schemas, apiDispatchV2, legacy apiDispatch and installApiAuthenticationGuards_ direct wrappers, plus Code.gs writers and index.html UI calls.
+- apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord have Boolean argument schemas enforced by apiDispatchV2. Direct authenticated endpoint wrappers apply authentication only; legacy apiDispatch also bypasses validateApiV2Request_. Each writer uses JavaScript truthiness, so a direct authenticated string FALSE can be interpreted as true and archive a record. The normal UI call path supplies Boolean values.
+- Added PMS-API-006, DEP-088, XWP-039 and TST-API-004 (NOT_STARTED). Historical PMS-API-005 remains an open broader mutation-exception inventory; this one archive case does not close it. PMS-SCH-016 Is_Critical truthiness is a separate field-specific finding.
+- No endpoint was invoked, no archive record read/changed, no TEST or production mutation and no application source/runtime change.
+
+## Exact next actions
+
+1. Continue behavior-based classification of historical PMS-API-005 by inventorying every mutation endpoint with typed argument schemas and direct/legacy RPC entry paths. Identify which bypassed fields can alter authorization, state transitions, identity, or destructive operations; map only proven cases.
+2. Revalidate historical workflow enum enforcement against writer, reader, UI and import paths; preserve DEC-011 workflow-specific historical statuses.
+3. Continue numeric coercion and workload bounds/identity audit across writers, reporting, exports and cross-project aggregation.
+4. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+5. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+6. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
