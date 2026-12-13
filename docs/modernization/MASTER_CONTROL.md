@@ -328,15 +328,15 @@ Current authoritative registers after this tranche: 86 audit findings, 93 compon
 This checkpoint supersedes earlier historical register totals in this document. Current records on `modernization/control-baseline` show:
 
 - **88** audit findings.
-- **95** component dependencies.
+- **96** component dependencies.
 - **122** relationship entries.
-- **50** cross-work-package dependency groups.
+- **51** cross-work-package dependency groups.
 - **64** acceptance scenarios.
 - **771** field dictionary rows, with **5 UNCLASSIFIED** fields retained pending source evidence.
 - WP-01/02/03/05/06 remain **AUDITING**; WP-04/07/08 remain **NOT_STARTED**.
 - Programme remains **AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT**.
 
-The 2026-12-14 source review added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-009 for the Audit_Logs module/reason display mismatch in both HTML templates. No binding decision changed. DEC-001 through DEC-012 remain as recorded in DECISION_LOG.md.
+The 2026-12-14 source reviews added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-009 for the Audit_Logs module/reason display mismatch, and DEP-100 / XWP-051 to track DEC-008/009 page/action gate reconciliation. Existing PMS-NUM-001 / DEP-095 / TST-NUM-001 and PMS-PROC-001 / DEP-092 / TST-PROC-001 were expanded with current-source overflow evidence. No binding decision changed. DEC-001 through DEC-012 remain as recorded in DECISION_LOG.md.
 
 ### Branch preservation note
 
