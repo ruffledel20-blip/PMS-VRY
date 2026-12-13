@@ -142,3 +142,8 @@ Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012 were revalidate
 ## Execution field dictionary tranche — 2026-12-13
 
 Classified 13 additional Sub_Activities, Tasks and Quality_Acceptance fields from the actual writers, archive/restore workflow, shared input normalizer, hierarchy progress calculator and acceptance writer. Remaining unclassified dictionary fields reduced from 70 to **57** (771 total rows). The classification is source/API-contract evidence only, not stored-value or native cell-type verification. No application code, TEST data or production data was changed.
+
+
+## API idempotency field dictionary tranche — 2026-12-13
+
+Classified seven API_Request_Ledger fields from the Security.gs durable idempotency state machine. Remaining unclassified dictionary fields reduced from 57 to **50** (771 total rows). This is source-only contract review; no live ledger rows or runtime/database data were changed.
