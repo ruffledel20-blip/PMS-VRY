@@ -645,3 +645,29 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. After full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## EVM and PMO reporting audit checkpoint — 2026-12-13
+
+- Re-read MASTER_CONTROL, DECISION_LOG, WORK_PACKAGE_STATUS, SESSION_HANDOFF, the current audit/dependency/cross-WP/test registers and the prior Quality/Execution audit before continuing from the prior checkpoint.
+- Created `EVM_AND_PMO_REPORTING_AUDIT.md` after tracing `EVM.gs`, `Code.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `index.html`, `PHASE19_HEADERS_` and current control registers.
+- Verified EVM cost baseline period/BAC validation, SHA-256 immutable definition fingerprint, sequential approved baseline revisions, Change Request revision authorization, EV evidence submission/review and self-approval rejection, Actual Cost submission/review and Financial source link protection, independent EV/AC period controls, cumulative EVM calculation and immutable snapshot writer.
+- Confirmed EVM snapshot arrays remain governed by existing PMS-SCH-022/DEP-052/XWP-011; reader still parses only EV array shape, does not parse Actual Cost array and does not reconcile either array member-by-member to globally unique source records and Project/baseline/revision/period scope.
+- Added **PMS-REP-004**: Project Controls catches EVM snapshot validation errors and returns null, while UI reports the same message as a missing snapshot.
+- Added **PMS-SEC-010**: PMO PORTFOLIO snapshot is calculated from the creator's visible Project set but stored without contributor IDs; snapshot reader unconditionally exposes PORTFOLIO/blank-scope rows to all privileged management readers, allowing a manager to view aggregates outside their own Project assignment.
+- Added **PMS-REP-005**: PMO snapshot archive read helper suppresses missing/inaccessible/read errors into an empty array and endpoint returns success=true.
+- Confirmed PMO_Snapshots uses PHASE19_HEADERS_ and separate auxiliary-tab import/template/reset lists; it is not in the current 47-table DatabaseSchemaManifest inventory. Registered schema-authority reconciliation; did not silently add it to manifest.
+- Added DEP-074 through DEP-076, XWP-025 through XWP-027 and TST-SEC-005/TST-REP-003/TST-REP-004. Existing findings PMS-SCH-022, PMS-HIE-004/005, PMS-SCH-011, PMS-SCH-024, PMS-MIG-002 and PMS-REP-002 remain open and unchanged.
+- Totals now: **65 audit findings, 72 component dependencies, 119 relationship entries, 27 cross-work-package groups, 771 field dictionary rows, 40 acceptance scenarios**; 118 fields remain explicitly unclassified.
+- No application source, runtime manifest, database binding, TEST spreadsheet, production data or live EVM/PMO rows were modified or inspected. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Complete the PMO/portfolio reporting census across remaining executive dashboard, alert-threshold, schedule-risk, escalation, cross-module work, snapshot, presentation and export consumers. Reconcile every endpoint's project visibility, module permissions, missing-data semantics and configured database binding. Do not reopen already audited Client Presentation findings unless contradictory source evidence appears.
+2. Reconcile PMO_Snapshots auxiliary schema with canonical manifest/inventory, fresh database initialization, TEST import coverage, templates and reset routines; preserve existing snapshot history and do not change runtime schema.
+3. Complete the EVM field dictionary review for all 105 EVM ledger fields, including actor snapshots, lifecycle status, dates, numeric measures, revision values and JSON payloads; update only fields whose writer/reader evidence supports a precise classification.
+4. Continue the remaining PMO/portfolio and reporting table census, then reconcile all 47 manifest tables and 771 field dictionary rows with the relationship register. Preserve 118 unclassified fields until source evidence supports classification.
+5. Reconcile PMS-SEC-010 with the binding Administrator/global authority and independent Project scope model; reconcile PMS-REP-004/005 with report error-state acceptance contracts; preserve DEC-008/009 and zero-cost policy.
+6. Only after complete source census and design closure, prepare canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
