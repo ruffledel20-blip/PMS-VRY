@@ -128,3 +128,13 @@ The PMO guard list is therefore not one uniform action. Read, mutation, email di
 ### Disposition
 
 Revalidated and expanded PMS-SEC-001/002/003/004. Added DEP-100 and XWP-051 to track the cross-component page/action gate contract; expanded TST-SEC-001. No new audit finding was created and no binding decision changed. TST-SEC-001 remains NOT_STARTED. No permission rows, accounts, assignments, endpoints, TEST data or production resources were accessed or changed.
+
+## 9. Archived Project ordinary update versus restore authorization — 2026-12-14
+
+Current source confirms a separate archived-state write bypass:
+
+- `assertPermission_()` blocks non-view actions for archived Projects when the permission module is not `Projects`, but exempts the entire `Projects` module so the dedicated restore operation can proceed.
+- `apiUpdateProject()` also uses `Projects.edit` and does not independently reject archived Projects. Its allowed field list includes ordinary metadata and `Project_Status` (validated to exclude `Archived`), so archived Project metadata can still be edited.
+- `apiArchiveProject()` uses the same `Projects.edit` permission for both archive and restore. The normal update endpoint does not write `Is_Archived`, but the broad central exception permits non-lifecycle updates.
+- This is recorded separately as PMS-SEC-014 / DEP-101 / XWP-052 / TST-SEC-009. The required behavior is archived read-only for ordinary updates, with a narrow authorized restore path. Archive/restore action semantics remain part of DEC-009 permission design; do not silently change existing grants or historical data.
+- No endpoint was invoked and no Project row was read or changed. The acceptance test remains NOT_STARTED.
