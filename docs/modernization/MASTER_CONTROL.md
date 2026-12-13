@@ -293,3 +293,7 @@ PMS-DATA-009 confirms the UI's 0–200 per-assignment Workload_Allocation_Pct bo
 ## Authoritative register census after Team Workload numeric audit — 2026-12-13
 
 Fresh current-branch counts after PMS-DATA-009: **79 audit findings**, **86 component dependencies**, **119 relationship entries**, **41 cross-work-package dependency groups**, **54 acceptance scenarios** and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001 through TST-API-006 remain NOT_STARTED. This supersedes prior counts; no tests or implementation were executed.
+
+## Historical Team Workload identity reconciliation — 2026-12-13
+
+Historical PMS-WKR-002 is confirmed against current Code.gs: the directory groups by Employee_Name, while project reference names use Employee_ID and the workload roll-up, Executive Dashboard and PMO digest fall back from Employee_ID to Employee_Name. This can merge same-name people or split one person with conflicting IDs, corrupting utilization/over-allocation results. Added PMS-WKR-002, DEP-091, XWP-042 and TST-WKR-001 (NOT_STARTED). Employee_Name is display-only; define an immutable internal/external resource identity and do not infer Employee_ID equals Users.User_ID. No live identity/workload rows were read or changed.
