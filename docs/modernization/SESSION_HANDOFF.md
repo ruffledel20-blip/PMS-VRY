@@ -622,3 +622,26 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Only after full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## Quality and Execution relationship audit checkpoint — 2026-12-13
+
+- Re-read the governing controls, binding decision log, work package status, handoff and current registers before continuing from the User Identity and Permission checkpoint.
+- Created `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` after tracing current source in `Governance.gs`, `Code.gs`, `EVM.gs`, `DatabaseSchemaManifest.gs` and `index.html`.
+- Reconciled the source contracts for Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance, Progress_Updates, logical Task/Sub-Task writers, archive/restore guards, delete guards and EVM period snapshot provenance.
+- Confirmed that existing findings PMS-GOV-001/002/003, PMS-GOV-004, PMS-SEC-007, PMS-HIE-003/005/007, PMS-SCH-011/022/027 and PMS-MIG-002 already cover the observed integrity gaps. No duplicate finding was added and no finding was closed.
+- Confirmed important distinctions for canonical design: legacy `Sub_Activity_ID` is logical Task; legacy `Task_ID` is logical Sub-Task; Quality Acceptance uses exactly one execution target; Progress Log Module/Activity scope is immutable after creation; Quality Action owner is a validated same-Project User; actor email/display values remain historical snapshots; workflow status domains remain separate.
+- Confirmed archive guards preserve historical progress/quality references, block active/accepted Quality Acceptance, and block remaining EVM or active dependency references. Generic import still lacks row-level relationship preflight and remains covered by PMS-MIG-002.
+- EVM snapshot writer records both EV and Actual Cost source ID arrays; latest reader parses only the EV array and does not reconcile the stored arrays against source ledgers. This remains PMS-SCH-022.
+- Register totals remain unchanged: **62 audit findings, 69 component dependencies, 119 relationship entries, 24 cross-work-package groups, 771 field dictionary rows and 37 acceptance scenarios**; 118 fields remain explicitly unclassified. No register IDs or relationship keys were added in this tranche.
+- No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Continue the remaining EVM ledger audit: inspect every EVM writer, approval/rejection transition, source link, baseline revision, period control, snapshot reader, reporting consumer, export and archive/delete/import path. Reconcile existing PMS-SCH-022/PMS-REP-002/PMS-REP-003 and add findings only for independently evidenced gaps.
+2. Complete PMO/portfolio reporting structures and JSON payload provenance, including snapshot generation, presentation generation, read permissions, project-versus-portfolio scope and configured database binding.
+3. Reconcile all 47 manifest tables against the field dictionary and relationship register; continue classifying the 118 unclassified fields only when source evidence supports it.
+4. Reconcile PMS-SEC-009 with configurable permission design and acceptance tests, preserving DEC-008/009 and independent trusted Administrator, project-scope and record-ownership safeguards.
+5. After full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
