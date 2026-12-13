@@ -1747,3 +1747,12 @@ A distinct current-source defect was confirmed and added as **PMS-SEC-014 / DEP-
 ### Next audit action
 
 Continue the archived-Project and project lifecycle action-gate inventory across UI buttons and backend writers. Reconcile the dedicated archive/restore endpoint, project metadata update, archive visibility, and other module write guards before designing the final DEC-008/009 permission contract. No code change or TEST mutation is authorized during this audit pass.
+
+### Project lifecycle action-gate cross-check — 2026-12-14
+
+- `apiArchiveProject()` uses `Projects.edit` for both archive and restore. `PERMISSION_ACTIONS_` currently supports only view/create/edit/delete/approve/import/export; archive/restore are not distinct action keys.
+- Both `index.html` and `Presentation.html` render Edit and Archive/Restore buttons in the Project Register without checking effective Projects action flags. Backend endpoints still check `Projects.edit`, but the UI can present controls that a future configured revocation should hide or disable.
+- `apiUpdateProject()` can edit archived Project metadata because the central archived-write exception applies to all Projects-module operations, not only restore. This is the separate PMS-SEC-014 finding.
+- `normalizeProjectStatus_()` excludes Archived from ordinary status changes and `apiUpdateProject()` excludes `Is_Archived` from its allowed fields; these protections do not prevent ordinary metadata edits while archived.
+- TST-SEC-001 and TST-SEC-009 now include UI/backend action parity and lifecycle checks. Both remain NOT_STARTED.
+
