@@ -66,3 +66,18 @@ Actor/audit fields are table- and workflow-specific. A field ending in _By or _E
 ## 5. Evidence boundary and remaining work
 
 The classifications above are based on source writers, authentication context, schema headers and UI payloads. Historical spreadsheet values were not inspected. The field dictionary is source-classified only; legacy value distribution, malformed email strings, display-label variants and account lifecycle effects still require read-only TEST inventory and migration classification. No source code, runtime schema, database, binding or deployment was changed.
+
+## 6. Audit log writer-to-UI consumer reconciliation — 2026-12-14
+
+Static source review reconciled the manifest, `Security.gs` audit writer, `Code.gs` dashboard reader and both HTML audit-tab renderers.
+
+- The manifest defines the ten canonical `Audit_Logs` fields: `Audit_ID`, `Timestamp`, `User_Email`, `User_Name`, `Action`, `Module_Name`, `Record_ID`, `Previous_Value`, `Updated_Value`, and `Reason_For_Change`.
+- `writeAuditLog_()` writes `Module_Name` and `Reason_For_Change` as the canonical module/entity and human-readable reason fields. It also writes the actor snapshots, action, contextual Record_ID and optional JSON before/after images.
+- `apiGetExecutiveDashboardData()` returns the latest 100 audit rows only when `ctx.isAdmin === true`; both `index.html` and `Presentation.html` render the returned rows.
+- Both renderers currently look for `Entity` / `Table_Name` / `Module` rather than `Module_Name`, and `Summary` / `Details` / `Notes` rather than `Reason_For_Change`. The canonical writer-generated rows therefore display a dash in the Module / Entity and Summary columns even though those values are stored. Timestamp, actor, action and Record_ID are mapped.
+- The reader uses `safePhase11Records_()`, which converts missing/read errors to an empty array. This remains within the existing PMS-REP-006 read-state issue; no duplicate finding was added.
+- `Audit_Logs` still has no Project_ID field. Record_ID remains contextual and must be interpreted with Module_Name and Action, as already recorded under PMS-SCH-028. No universal FK interpretation is introduced.
+
+**Disposition:** Added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-009. This is a consumer mapping defect, not an audit-row data defect. The source fields and historical rows are not to be rewritten; both UI renderers should prefer canonical field names and may retain explicit legacy fallbacks only where justified.
+
+No historical Audit_Logs rows were read. No endpoint, live spreadsheet, permission, Script Property, TEST environment or production resource was accessed or changed. No code or data was modified.
