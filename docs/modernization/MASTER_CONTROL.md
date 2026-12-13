@@ -341,3 +341,18 @@ The 2026-12-14 source reviews added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-00
 ### Branch preservation note
 
 `audit/repository-review` remains a separate historical review branch. Its current comparison with `modernization/control-baseline` shows a divergent history and documentation-only differences under `docs/audit/`; no application source-file differences were present in that comparison. Preserve its review records and reconcile useful findings selectively. Do not merge the branch wholesale or treat it as the active programme control baseline.
+
+
+## DEC-013 — Separate lifecycle permissions
+
+Archive and Restore are distinct configurable actions, not implicit privileges of ordinary Edit.
+
+- Project lifecycle: `Projects.archive` and `Projects.restore`.
+- Hierarchy lifecycle: `WBS_Structure.archive` and `WBS_Structure.restore` for Module, Activity, Task and Sub-Task records.
+- `Edit` remains limited to ordinary field updates. An archived Project is read-only for ordinary metadata updates; the archived-Project exception in the authorization layer must be narrowed to the authorized restore path.
+- The canonical permission action vocabulary, role-permission data contract, backend guards, UI controls and acceptance tests must all expose the same lifecycle actions.
+- Existing Edit grants must not be silently copied to Archive or Restore. Any initial role mapping must be explicit, reviewed and validated in isolated TEST.
+- Preserve independent Project assignment, ownership, active-Project, hierarchy/ancestry, parent-child dependency, historical progress/quality reference and audit controls. Permission grants do not override these safeguards.
+- Archive visibility remains a separate read-access question; Restore authority does not grant blanket access to archived records.
+
+This is a binding design decision, not implementation authorization. No application source, live permission configuration, spreadsheet data, TEST or production resource is changed by recording it.
