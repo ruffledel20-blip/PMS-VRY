@@ -1814,6 +1814,6 @@ Additional reconciled points:
 1. Continue source-to-consumer reconciliation for every lifecycle button and endpoint, including both HTML templates and all WBS/execution entry points.
 2. Specify how the new `Can_Archive` and `Can_Restore` fields (or equivalent canonical action representation) fit the Role_Permissions schema, Administrator matrix, seed logic, effective resolver and API request/response contract. Do not implement or seed fields yet.
 3. Resolve role mapping explicitly: no automatic Edit-to-Archive/Restore conversion. Preserve trusted Administrator global authority and Project assignment; classify the WBS privileged-role allowlist and PMO role gates rather than assuming they are approved exceptions.
-4. Keep TST-SEC-001, TST-SEC-009 and the strict-Boolean coverage in DEP-088 / TST-API-008 NOT_STARTED pending design closure and explicit isolated TEST authorization.
+4. Keep TST-SEC-001, TST-SEC-009 and the strict-Boolean coverage in DEP-088 / TST-API-004 NOT_STARTED pending design closure and explicit isolated TEST authorization.
 
 No application source, permission rows, database values, Apps Script properties, TEST or production resources were changed. This was static source review and documentation-only control work.
