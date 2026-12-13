@@ -1464,3 +1464,11 @@ Created NUMERIC_COERCION_OVERFLOW_AUDIT.md and indexed it in MASTER_CONTROL.md. 
 2. Reconcile Project.Currency against EVM baseline Currency_Code and the implicit currency basis of Financial/Procurement records; document the required business decision without assuming conversion.
 3. Finish numeric tranche documentation/register reconciliation, then resume the typed foreign-key/consumer census relationship-by-relationship, followed by table-specific field semantics and DEC-008/009 page/action-gate checks.
 4. Preserve the five UNCLASSIFIED fields: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition.
+
+## Numeric extreme-value analysis — 2026-12-13
+
+Extended NUMERIC_COERCION_OVERFLOW_AUDIT.md with locally evaluated JavaScript IEEE-754 counterexamples. Finite non-negative operands can produce Infinity for Procurement quantity × unit cost, procurement aggregate, Financial burn percentage, EVM SPI, EVM EAC and cumulative Actual Cost. This is mathematical boundary analysis only; no Apps Script endpoint or application test was executed, and Google Sheets persistence behavior remains unverified.
+
+Additional source note: Security.gs declares nested EVM amount fields as type number in API v2 object schemas, while evmMoney_ itself converts with Number(value) and exact-empty checks; whitespace-only text converts to zero if it reaches the helper. The direct authenticated RPC wrapper does not apply the v2 request schema. Track this within the existing API mutation-boundary reconciliation; do not create a duplicate finding before full route adjudication.
+
+Numeric status remains PARTIAL. No finding or test ID was added. PMS-PROC-001 and PMS-SCH-022 remain the governing findings; TST-PROC-001 and TST-REF-012 remain NOT_STARTED. Next: complete currency inheritance/Project currency consistency analysis and define offline acceptance vectors for source precision, overflow and read-back; then resume typed FK reconciliation. The five unclassified dictionary fields remain unchanged.
