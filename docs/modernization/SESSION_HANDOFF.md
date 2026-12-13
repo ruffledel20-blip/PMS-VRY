@@ -1329,3 +1329,7 @@ Fresh current-branch census: 77 audit findings, 84 component dependencies, 119 r
 3. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
+
+## Verified register census after workflow enum audit — 2026-12-13
+
+Fresh register counts: 78 audit findings, 85 component dependencies, 119 relationship entries, 40 cross-work-package dependency groups, 53 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-005 remain NOT_STARTED. Latest branch HEAD must be re-fetched at the next session start. Production remains untouched.
