@@ -117,3 +117,17 @@ No new finding is added in this tranche because the observed defects map to exis
 ## 7. Audit limitations and next work
 
 This pass verified primary writers, key lifecycle transitions, selected archive/delete guards and the current UI payload for execution assignment and progress entry. The complete read-surface census across all reports, exports, client presentation projections and generic registry consumers remains part of the remaining 47-table reconciliation. No live database rows were inspected; legacy data cardinality and actual orphan/conflict counts remain unknown.
+
+## 8. Sub-Task assignee User_ID preservation on update — 2026-12-13
+
+Revalidated the Tasks.Assigned_To_User_ID and Tasks.Assigned_To_Email relationship across the current writer, UI payload, user-deletion guard and acceptance coverage.
+
+- index.html handleSaveExecutionChild_ submits Assigned_To_Email but not Assigned_To_User_ID. The edit form also displays only the email field; it does not retain a typed internal/external selection or stable User_ID.
+- apiSaveTask constructs a normalized payload object with an Assigned_To_User_ID property whose value is payload.Assigned_To_User_ID, even when the incoming payload omits that property. normalizeExecutionChildPayload_ therefore includes the property with undefined value.
+- The Sub-Task record initializer writes Assigned_To_User_ID as normalized.Assigned_To_User_ID || '', producing a blank value. preserveExecutionFields_ preserves a field only when the normalized object does not own that property; because the property exists, an existing User_ID is not restored. An ordinary UI edit can therefore silently clear an existing stable User FK.
+- assertUserDeletionHasNoGovernedReferences_ checks both Assigned_To_User_ID and Assigned_To_Email. That guard protects a remaining ID or email reference from hard deletion but does not prevent the writer from clearing the stable ID.
+- This is an additional concrete consequence within existing PMS-SCH-027 (internal versus external representation) and PMS-GOV-004 (same-Project user validation); no duplicate finding was added. Updated DEP-060, XWP-012 and RELATIONSHIP_REGISTER.csv. Added TST-REF-013 (NOT_STARTED) to cover UI/direct update omission, paired reassignment/unassignment, invalid users, import and deletion behavior.
+
+Required contract: preserve the existing User_ID when an ordinary update omits it; explicit reassignment or unassignment must update the ID/email pair atomically; internal users must resolve to exactly one active same-Project User/assignment; external contacts must be explicitly typed. Historical rows remain unchanged until governed reconciliation.
+
+No application code or data was changed. No test was executed.
