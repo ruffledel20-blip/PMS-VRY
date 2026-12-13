@@ -170,3 +170,40 @@ PMS-DATA-009, PMS-ESC-001 and other IDs referenced by the latest documents must 
 - No new master finding or dependency created by this initial inventory.
 - WP-01 remains OPEN/AUDITING and not ready for implementation or migration.
 - The historical audit branch is now a formally tracked evidence source for the modernization programme, not an abandoned branch.
+
+
+## 4.2 Source snapshot parity and preliminary cross-ID mapping
+
+The following nine high-impact source files have identical blob SHAs on both branches at the reviewed refs. This establishes that the historical source observations in these files are against the same code snapshot currently present on the control branch; it does not convert static findings into runtime-verified defects.
+
+| Source file | Blob SHA on both branches |
+|---|---|
+| `Code.gs` | `0531ce3706fa77fa894a5bec81caea1532874b84` |
+| `DatabaseSchemaAudit.gs` | `f87ce9e1a536449c9ce784e1159cd2482b807cd3` |
+| `FreshDatabaseInitializer.gs` | `95ee1ee04c961520d8da82ccd0a7fc253c8610ce` |
+| `DatabaseSchemaManifest.gs` | `39c38170a057ff4df22b498095b140a82f4f58dd` |
+| `Security.gs` | `f84b6c4c27f0cd1170181066627b4fd3a8723eb2` |
+| `Governance.gs` | `08079a638eb55b398ee9de947de6360ba09b8cbf` |
+| `EVM.gs` | `ec161fd25af732afbcd511bc71765d3e142ca431` |
+| `index.html` | `99db8255043f6a05628e4c6732a2efb227a7a30f` |
+| `Presentation.html` | `532129a64ec145e9335c2243fecc9a6356a529ba` |
+
+Initial semantic cross-ID candidates based on the current master-register descriptions are:
+
+| Historical finding | Candidate current control | Preliminary relationship | Status |
+|---|---|---|---|
+| PMS-DB-001 — read-only schema audit blocked by fresh-initialization validation | PMS-SCH-003 | Same diagnostic-versus-initialization gate gap | LIKELY EQUIVALENT — verify acceptance detail |
+| PMS-DB-002 — hierarchy schema mapping not aligned | PMS-SCH-001 and PMS-SCH-002 | Split coverage: runtime legacy mapping and non-authoritative manifest | PARTIALLY COVERED — retain any residual scope |
+| PMS-DATA-002 — database import lacks environment isolation | PMS-MIG-002 and PMS-MIG-003 | Split coverage: row-level import preflight and bound-master/TEST-target restriction | LIKELY EQUIVALENT — verify acceptance detail |
+| PMS-DOC-001 — canonical schema JSON absent | PMS-SCH-004 | Same absent canonical JSON source/path issue; current PMS-DOC-001 is a different Drive-file finding | LIKELY EQUIVALENT — retain correct current ID |
+| PMS-SEC-001 — portfolio PMO snapshot visibility | PMS-SEC-010 | Same portfolio-snapshot reader scope issue; current PMS-SEC-001 is a different permission-ceiling finding | LIKELY EQUIVALENT — verify reader coverage |
+| PMS-SEC-003 — Project Assignment User_ID/email OR-match | PMS-SEC-005 | Same identity-pair mismatch and cross-principal risk | LIKELY EQUIVALENT — verify full affected-call-site scope |
+| PMS-REL-004 — Inspection/NCR Activity and Module ancestry mismatch | PMS-GOV-003 | Same linked NCR/Inspection and separately supplied execution-reference parity gap | LIKELY EQUIVALENT — verify Inspection and NCR scope |
+| PMS-DECK-001 — public presentation link has no revocation lifecycle | PMS-SEC-008 | Same public bearer-token lifecycle and Project-archive revocation gap | LIKELY EQUIVALENT — verify all lifecycle consumers |
+| PMS-SEC-008 (historical Assigned_Role/authorization checkpoint) | DEC-008/009 and P0-D-04 target model | Historical authorization vocabulary/target design was superseded by owner-approved configurable Project Assignment grants; source migration remains open | SUPERSESSION CANDIDATE — reconcile to WP-02, not current PMS-SEC-008 |
+
+These are preliminary semantic mappings, not register closures. Confirm the exact required behavior and acceptance criteria before treating any as fully covered. Other historical findings remain pending, including Start Fresh TEST guard, public migration-wrapper authorization, response-schema coverage, digest safeguards, archive Boolean validation, workflow enums, workload bounds, Meeting JSON, Procurement arithmetic, Team Workload identity and other cross-module references.
+
+## 4.3 Zero-cost policy checkpoint
+
+Current `Code.gs` source contains an optional Gemini presentation-generation path. It requires both Script Properties `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`; otherwise it returns the deterministic local deck builder. When both flags are enabled, the code reads `GEMINI_API_KEY` and calls the Gemini API. This is a source-established billable-capable path, not evidence that either property is enabled or that any paid request has occurred. DEC-007 remains binding: the optional external/billable path is not authorized by this programme and must remain disabled unless the owner explicitly approves a change to the zero-cost policy. No Script Properties were accessed and no API call was made.
