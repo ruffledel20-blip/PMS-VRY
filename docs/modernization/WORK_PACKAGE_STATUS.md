@@ -228,3 +228,7 @@ Source review confirmed PMS-SEC-012: the presentation scope-options endpoint ret
 ## Historical PMO snapshot authorization crosswalk — 2026-12-13
 
 Historical PMS-SEC-001 is confirmed equivalent to current PMS-SEC-010. apiGetSnapshotsAndTemplatesData returns blank/PORTFOLIO snapshot rows to privileged management users with Projects View without requiring ctx.isGlobalViewer; Project-labelled rows remain assignment-filtered. No new finding was added. Existing PMS-SEC-010 / XWP-025 / TST-SEC-005 remain authoritative. No historical PMO_Snapshots/Audit_Logs rows were read and no implementation or TEST execution occurred.
+
+## Verified register census after historical semantic crosswalk tranches — 2026-12-13
+
+The current control registers contain 73 findings, 80 component dependencies, 119 relationship entries, 35 cross-work-package dependency groups, 48 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Newly added TST-SEC-006, TST-MIG-005 and TST-SEC-007 remain NOT_STARTED. No runtime implementation, TEST execution or deployment readiness is claimed.
