@@ -5,7 +5,7 @@
 **Scope:** Read-only audit of Milestones and Deliverables reporting projections and server-side validation for Project Controls registries.  
 **Result:** Two confirmed findings; no runtime or data changes.
 
-## 1. Reporting field-contract mismatch — PMS-REP-001
+## 1. Reporting field-contract mismatch — PMS-REP-003
 
 The active reporting APIs resolve the physical tabs through `DB_CONFIG.TABS`, so they read the current `Milestones` and `Deliverables` tables. Their projection definitions nevertheless use stale/legacy field names:
 
