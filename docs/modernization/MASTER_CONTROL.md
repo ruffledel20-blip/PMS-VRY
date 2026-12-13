@@ -118,4 +118,4 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 
 - `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` — document, weekly report, financial, procurement and workload field semantics, optional Module scope and reporting/export behavior.
 - `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md` — Project Controls identity/ownership, optional Module links, Risk scoring validation, Meetings and Project_Baselines source contracts.
-- `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
+- `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable/Permit reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
