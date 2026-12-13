@@ -1351,3 +1351,18 @@ Fresh register counts: 78 audit findings, 85 component dependencies, 119 relatio
 ## Verified register census after Team Workload numeric audit — 2026-12-13
 
 Fresh register counts: 79 audit findings, 86 component dependencies, 119 relationship entries, 41 cross-work-package dependency groups, 54 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-006 remain NOT_STARTED. Latest branch HEAD must be re-fetched at the next session start. Production remains untouched.
+
+## Historical Team Workload identity reconciliation — 2026-12-13
+
+- Retrieved historical Document 150 and revalidated PMS-WKR-002 against current Code.gs. The writer treats Employee_ID as optional free text; apiGetProjectEmployeeDirectory groups by Employee_Name; apiGetProjectReferenceNames groups by Employee_ID; apiGetTeamWorkloadData, apiGetExecutiveDashboardData and PMO threshold digest use Employee_ID-or-Employee_Name fallback. Same-name people can merge; inconsistent IDs can split one person and distort utilization/over-allocation.
+- Added PMS-WKR-002, DEP-091, XWP-042 and TST-WKR-001 (NOT_STARTED). Employee_Name remains display-only. Define immutable internal/external resource identity; do not infer Employee_ID equals Users.User_ID. Ambiguous identities must suppress person-level totals rather than be merged. Per-Project Team_Workload.view on every contributing Project remains a DEC-008/009 permission reconciliation requirement.
+- Reconciled historical PMS-DATA-009 to the current allocation-range gap (UI 0–200, backend non-negative-only); its current ID is PMS-DATA-009, supported by DEP-090/XWP-041/TST-API-006. This is separate from PMS-WKR-002 identity semantics.
+- No live workload or user rows were read; no runtime, TEST or production changes occurred.
+
+## Exact next actions
+
+1. Continue the broader historical PMS-API-005 mutation-exception inventory; classify remaining typed arguments and payload fields by actual writer behavior and side-effect risk.
+2. Revalidate historical PMS-PROC-001 and PMS-COST-001 arithmetic against Procurement and Financial writers, UI, reporting and exports; test rounding, explicit totals, quantity/unit-cost consistency, precision and overflow.
+3. Reconcile historical PMS-WKR-001 weekly report period/attribution rules and PMS-MTG-001 meeting JSON/type/size rules against current source and Document 83.
+4. Reconcile PMS-ACT-002, PMS-DECK-001 and remaining Documents 139–150; continue typed FK/consumer census and DEC-008/009 page/action reconciliation.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
