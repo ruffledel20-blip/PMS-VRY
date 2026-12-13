@@ -323,3 +323,26 @@ Recommended report fields: Snapshot_ID, original Project_ID/scope label, Capture
 The current source-only phase has not inspected live Audit_Logs, Projects, Escalations, Financial_Monitoring or PMO_Snapshots rows. Therefore no actual historical snapshot can yet be classified as proven; all remain unverified pending an authorized read-only data-evidence phase.
 
 No runtime code, manifest, spreadsheet, TEST or production data was changed or accessed in this pass.
+### 15.5 Metric-specific completeness and row validation
+
+**High_Alerts**
+- The current high-severity count includes only HIGH alerts: resource-capacity over-allocation and financial budget overruns. Medium high-burn warnings and LOW procurement items do not contribute to the persisted High_Alerts field.
+- The resource component is emitted only when Team_Workload permission is available and the active workload rows have valid employee identity and allocation values. A restricted, failed, or incomplete workload source makes the combined metric non-comparable. A successfully empty workload ledger can logically establish zero resource-overallocation alerts only if the approved profile explicitly accepts an empty assignment ledger as complete.
+- The financial component requires Financial_Monitoring coverage for every contributor Project and valid Budget_Amount and Actual_Spend on every contributing row. The current endpoint exposes incomplete/no-record coverage, but still returns a numeric high count from whatever valid rows remain. That partial count must not be persisted as a complete High_Alerts metric.
+- Procurement is not part of High_Alerts; its restricted/failed state does not affect this metric under the current seven-field definition.
+
+**Overdue_Items**
+- The current count includes records from Milestones, Deliverables and Permits whose target date is before the local current date and whose status is not in the source helper's completed set: completed, complete, done, closed, approved, issued, delivered, resolved or cancelled.
+- Each of the three modules is required. A restricted module makes the metric coverage-limited. A source row with missing/invalid target date increments dataUnavailable; because its overdue state cannot be established, the metric is not fully comparable until the row is resolved or a separately versioned incomplete-coverage profile is approved.
+- The current reader uses legacy field candidates and a generic Status field, while the manifest uses table-specific field names; this is already tracked by PMS-REP-003/TST-REP-002. Until the source projection is reconciled, the current status/date fields cannot be treated as an authoritative canonical status contract. Unknown status values are not currently recognized as completed and can therefore be treated as active.
+- A successfully read empty required module can establish zero overdue rows only when the source state is truly empty and the table/header contract has passed validation.
+
+**Open_Escalations**
+- The UI offers OPEN, ACKNOWLEDGED, IN_ESCALATION and RESOLVED. The backend writer currently uppercases but does not whitelist Status; the reader counts every value other than RESOLVED as open. Blank or unknown status values are therefore incorrectly counted as open unless rejected or classified as invalid.
+- The reader does not perform a full-table uniqueness check for Escalation_ID. The writer rejects multiple matches only when updating a specifically requested ID; duplicate IDs elsewhere can still be returned and counted more than once.
+- A comparable count requires a successfully read Escalations source, globally unique nonblank Escalation_ID values, a recognized status value, and a nonblank Project_ID belonging to the frozen contributor set. Blank, unknown, duplicate, or out-of-scope rows are exceptions and must not be counted.
+
+**Capture decision across the seven metrics**
+- Under the existing 13-field schema, any required source read failure/restriction, or any row-level defect that can change a metric's completeness, must block a fully comparable snapshot. The current schema cannot honestly encode a metric-level incomplete state or exception manifest.
+- Do not silently replace unavailable/partial metrics with zero. A future schema version may support explicitly non-comparable snapshots only if it stores per-metric state, source coverage, exception counts/references and the exact scope manifest; it must never present those values as fully comparable.
+- Extend TST-REP-005, TST-REP-006, TST-REP-007 and TST-REP-008 for these conditions. No separate finding is added here because the existing source-read, projection, scope and unscoped-row findings already anchor the defects; this section defines their acceptance semantics.
