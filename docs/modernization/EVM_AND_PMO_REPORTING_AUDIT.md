@@ -102,3 +102,68 @@ No EVM or PMO application code was changed. No spreadsheet rows, baseline, sourc
 - Updated `FIELD_DICTIONARY_BASELINE.csv` for all 105 EVM rows to `VERIFIED_SOURCE_REVIEW`. The overall dictionary remains **771 fields**, with explicitly unclassified fields reduced from 118 to **90**. The remaining 90 are outside the EVM ledgers and remain unclassified until their own source evidence is reviewed.
 - No relationship rows or audit findings were added or closed by this field-classification pass. PMS-SCH-022 remains open for full member-by-member reconciliation of both immutable EVM source ID arrays.
 - No runtime source, schema, spreadsheet, TEST or production data was changed.
+
+
+## 12. PMO source read-state and snapshot completeness contract — 2026-12-13
+
+### 12.1 Revalidated source behavior
+
+The current Code.gs source was re-fetched and the helper definitions and consumer call sites were inspected directly:
+
+| Helper | Source lines | Missing sheet | Empty sheet | Binding/read exception |
+|---|---:|---|---|---|
+| safePhase11Records_ | 6866–6878 | [] | [] | caught and returned as [] |
+| safePhase14Rows_ | 7314–7326 | [] | [] | caught and returned as [] |
+| safePhase15Rows_ | 7558–7570 | [] | [] | caught and returned as [] |
+| readPhase18RowsSafe_ | 8176–8190 | [] | [] | caught and returned as [] |
+
+The first three helpers explicitly test for a null spreadsheet or missing tab and then suppress every exception from getTableRecords_. The Phase 18 helper also returns [] for a missing sheet or fewer than two rows and suppresses every exception, including a null spreadsheet dereference. None returns a read-state or diagnostic.
+
+### 12.2 Consumer and metric consequences
+
+- **Executive dashboard — apiGetExecutiveDashboardData (6884 onward):** Projects are the base population. Workload, Financial, Procurement, Progress and Weekly Reports are separately permission-gated. A failed Projects read becomes an apparently empty project population. Failed optional ledger reads become empty collections. Financial sums generally remain null when no usable rows exist, and workload may report no_records; neither status identifies a failed read.
+- **Threshold alerts — apiGetAlertThresholdsData (7332 onward):** Projects establish visible scope. Workload, Financial and Procurement are permission-gated. Missing/erroring ledgers are indistinguishable from successfully empty ledgers. Financial coverage can say no_records; procurement coverage is reported as available whenever permission is granted, without proving the ledger was read successfully.
+- **Schedule risk — apiGetScheduleRiskData (7593 onward):** Projects establish scope; Milestones, Deliverables and Permits are independently permission-gated. Missing/erroring sources appear as no risk items. dataUnavailable counts records with missing/invalid target dates; it is not a source-read health indicator. Restricted modules are listed separately, but missing tabs and read failures are not.
+- **Escalations — apiGetEscalationsData (8196 onward):** The Project list and escalation archive use the safe readers. It then composes alert and schedule-risk results. Read failures in any of these sources can be converted into empty escalation/candidate lists, while the endpoint still returns success: true.
+- **PMO snapshot composition — computePhase19CurrentMetrics_ (8427–8494):** It calls the executive, alert, schedule-risk and escalation APIs, but does not validate their success fields, source coverage, or completeness state. Missing-function fallbacks also supply empty objects/zero-count structures. It derives budget values from executive data and counts from the other three results; empty fallback arrays/counts can therefore become persisted zero counts.
+- **Snapshot persistence — apiCapturePmoSnapshot (8535 onward):** It calls the metric composer and proceeds to append the snapshot record. There is no completeness gate or incomplete/non-comparable marker in the current 13-field record. Thus a successful endpoint response is not proof that every relevant source was successfully read.
+
+Some existing coverage fields correctly distinguish permission-restricted modules and incomplete row-level values from available data. They do not solve the transport/read-state problem: an empty array produced by a failed read is currently treated as a real empty ledger.
+
+### 12.3 Proposed typed source-read result
+
+Adopt one shared, non-mutating source reader contract for all PMO source ledgers. The result should carry at least:
+
+- sourceKey and resolved tabName;
+- state: available, empty, missing, restricted, inaccessible, or read_error;
+- rowCount only when a read completed successfully;
+- diagnosticCode / correlation reference for operational tracing, with no raw spreadsheet exception or protected data exposed to an unauthorized caller;
+- records only for available or empty results.
+
+State meanings are distinct:
+
+| State | Meaning | Data interpretation |
+|---|---|---|
+| available | Authorized source was read successfully and contains rows | Rows may be used |
+| empty | Authorized source was read successfully and contains zero data rows | A genuine zero/empty source |
+| missing | Expected tab does not exist in the resolved workbook | Schema/deployment exception; not zero |
+| restricted | Caller is not permitted to read that module, so no source read is attempted | Omitted by authorization; never represent as empty |
+| inaccessible | Master spreadsheet/binding cannot be obtained or accessed | Source unavailable; not zero |
+| read_error | Spreadsheet was obtained but tab/record retrieval failed | Source unavailable; retain safe diagnostic trace |
+
+Do not infer empty from a missing tab, inaccessible binding, caught exception, or permission denial. Do not return raw exception text in ordinary report payloads.
+
+### 12.4 Snapshot completeness and comparability rules
+
+- A snapshot may be labelled complete/comparable only when all sources designated required by the approved snapshot definition were successfully read and every included source is either available or empty.
+- missing, inaccessible or read_error on a required source must block persistence, or require a separately approved schema/version that explicitly stores an incomplete/non-comparable state and source coverage manifest. The current 13-column schema has no such completeness field; do not silently overload Notes or persist a clean-looking zero snapshot.
+- restricted is not a read failure. It must remain visible as an authorization-based coverage limitation. A snapshot with permission-omitted modules must not be described as fully comparable unless the approved snapshot definition explicitly excludes those modules and records that definition.
+- Successful empty is valid evidence of zero source rows. It must remain distinct from all failure states.
+- The required-source matrix, including whether financial/workload/procurement/progress and schedule ledgers are mandatory or optional for each snapshot type, must be fixed in the approved snapshot definition before implementation. Project scope itself is foundational: inability to read the Project register cannot produce a complete Project or portfolio snapshot.
+- Preserve existing snapshots and IDs. Any future completeness fields or schema changes require canonical schema approval, TEST migration and historical compatibility planning.
+
+### 12.5 Reconciliation and acceptance
+
+This pass confirms existing PMS-REP-006 / DEP-077 / XWP-028 / TST-REP-005; it does not create another finding. Extend TST-REP-005 to verify all six states, permission-gated sources, composed endpoint propagation, and that snapshot capture is blocked or explicitly marked incomplete when required reads fail. Keep TST-REP-004 for the separate PMO archive read and schema-authority contract, and TST-REP-003 for EVM no-data versus integrity errors.
+
+No source code was changed. No live spreadsheet, TEST database, production database or historical snapshot row was accessed. This is a source-contract audit and design disposition only.
