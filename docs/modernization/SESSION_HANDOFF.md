@@ -1659,3 +1659,27 @@ WP-01/02/03/05/06 remain `AUDITING`; WP-04/07/08 remain `NOT_STARTED`. Gate 1 re
 ### Safety boundary
 
 Static source review only. No application endpoint was invoked; no historical Audit_Logs, PMO_Snapshots, API_Request_Ledger, Users or Project_Assignments rows were read; no Script Properties, live bindings, TEST spreadsheet or production resources were accessed or changed. No application code, schema, migration, deployment or runtime test was performed. Production remains untouched and unauthorized.
+
+## Numeric integrity and EVM provenance continuation — 2026-12-14
+
+Continued the static numeric source review under PMS-PROC-001 / PMS-NUM-001 and rechecked EVM source-array provenance under PMS-SCH-022 / TST-REF-012.
+
+### New source evidence within existing findings
+
+- In `apiCalculateEvmPeriod()`, each approved Actual Cost period total is compared with its finite period-control declaration. The function then accumulates the period totals into cumulative `ac` without checking `Number.isFinite(ac)`.
+- Two or more individually finite, approved period totals can therefore produce cumulative `Infinity`. The function proceeds to calculate CPI/EAC/ETC/VAC and Cost_Variance and builds the snapshot record without a writer-side finite-result guard. The latest-snapshot reader rejects non-finite BAC/PV/EV/AC only after the write boundary.
+- No rule currently caps Actual Cost at BAC; do not invent one. The finding concerns arithmetic overflow and finite-result integrity, not a business cap.
+- Extended PMS-NUM-001, DEP-095 and TST-NUM-001. The test remains `NOT_STARTED`; no new finding/dependency was created.
+- Reconfirmed PMS-SCH-022: the snapshot writer records both cumulative EV evidence and Actual Cost ID arrays, while the latest-snapshot reader parses only the EV array and reconciles neither array member-by-member against source ledgers. This remains an immutable provenance requirement under TST-REF-012; no duplicate finding was created.
+- `evmNormalizePeriods_()` rejects an overflowing planned-value sum through its finite-BAC equality comparison; the new cumulative overflow observation is specifically the cross-period Actual Cost accumulator.
+
+### Exact next actions
+
+1. Continue Procurement numeric contract trace: verify save-time product overflow, explicit Total_Cost override semantics, project aggregate overflow and all consumer/export paths against PMS-PROC-001 / TST-PROC-001. Do not infer adjustment policy or silently reconcile historical totals.
+2. Continue the DEC-008/009 permission page and action-gate reconciliation already identified in the handoff. Do not repeat the completed permission-storage design review.
+3. Preserve the five unclassified dictionary fields. Keep EVM currency inheritance/conversion and numeric precision/bounds as unresolved policy questions; do not invent caps or currency conversion.
+4. Continue EVM source-array provenance only as part of PMS-SCH-022 / TST-REF-012; do not recalculate historical snapshots or inspect live historical rows.
+
+### Evidence and safety boundary
+
+Static source review only, using current `modernization/control-baseline` source. No endpoint was invoked; no spreadsheet rows, historical EVM snapshots, PMO_Snapshots, Audit_Logs, Script Properties, TEST bindings or production resources were accessed. No runtime test, code change, schema change, migration, deployment or production action occurred. All affected tests remain `NOT_STARTED`.
