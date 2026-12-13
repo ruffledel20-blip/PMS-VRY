@@ -1520,3 +1520,16 @@ Register census: **88 findings, 95 component dependencies, 119 relationship entr
 
 ### Next typed FK audit target
 Continue with Project_Calendar_Assignments.Calendar_ID + Calendar_Version and Supersedes_Assignment_ID. Reconcile catalog version identity/hash, historical assignment-chain validation (including non-latest rows), assignment writer/reader, project calendar consumers, archive/delete protections, template/import paths and acceptance tests under existing PMS-SCH-026. Do not reopen the already documented schema contract or mutate historical assignments.
+
+## Typed FK reconciliation checkpoint — Project Calendar assignment history — 2026-12-13
+
+Revalidated Project_Calendar_Assignments.Calendar_ID + Calendar_Version and Supersedes_Assignment_ID across Database.gs create/assign/history/read paths, Code.gs API/export and baseline snapshot consumers, Security.gs endpoint contracts, index.html and Presentation.html. Existing PMS-SCH-026 / DEP-059 / TST-REF-009 remain authoritative; no new finding was added.
+
+Confirmed: assignment writer validates the selected catalog version/hash and appends a sequential same-Project supersession row, but passes only target-Project assignments to validateProjectCalendarAssignmentHistory_. Reader passes the full table and checks global Calendar_Assignment_ID uniqueness, but validates catalog Calendar_ID+Version and hash only for the latest assignment. Earlier historical catalog references remain unverified. TST-REF-009 was expanded to explicitly cover pre-existing global duplicate IDs across Projects, all historical catalog references, hash mismatch and supersession/version sequence; it remains NOT_STARTED.
+
+Both index.html and Presentation.html expose the same calendar setup flow. The UI shows it only to ctx.isAdmin, while apiAssignProjectCalendar checks WBS_Schedule edit plus Project assignment; global calendar version creation requires trusted Administrator. This permission-gate mismatch is recorded for later DEC-008/009 reconciliation, not changed in this WP-03 pass. Corrected the calendar audit's PMS-SCH-027 typo to PMS-SCH-026; updated PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md, RELATIONSHIP_REGISTER.csv and USER_AND_CALENDAR_REFERENCE_AUDIT.md.
+
+Register census unchanged: **88 findings, 95 component dependencies, 119 relationship entries, 50 cross-WP groups, 64 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED)**. No runtime or data changes; no test execution.
+
+### Next typed FK audit target
+Continue with Project_Baselines.Snapshot_JSON and its embedded hierarchy/dependency/calendar references under PMS-SCH-029. Trace snapshot writer, approval/change-request validator, latest-baseline readers, Gantt/UI/report/export consumers, import preflight and historical immutability. Distinguish schemaVersion 3's full writer structure from the narrower approval validator; do not regenerate or rewrite historical snapshots.
