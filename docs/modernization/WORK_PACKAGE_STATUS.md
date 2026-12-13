@@ -147,3 +147,8 @@ Classified 13 additional Sub_Activities, Tasks and Quality_Acceptance fields fro
 ## API idempotency field dictionary tranche — 2026-12-13
 
 Classified seven API_Request_Ledger fields from the Security.gs durable idempotency state machine. Remaining unclassified dictionary fields reduced from 57 to **50** (771 total rows). This is source-only contract review; no live ledger rows or runtime/database data were changed.
+
+
+## Escalations field dictionary checkpoint — 2026-12-13
+
+Source review classified all 11 fields in the auxiliary Escalations table, including Project_ID/PORTFOLIO scope, generated ID behavior, unvalidated severity/source/status text, actor attribution and timestamps. The dictionary remains 771 fields and now has 39 unclassified fields. The Escalations safe reader collapses missing, empty and read-error states to an empty array; reconcile with PMS-REP-006. Blank-Project_ID global escalation rows remain within PMS-REP-009. No new finding, runtime change or live-data access occurred. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED.
