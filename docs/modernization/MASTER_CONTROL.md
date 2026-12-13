@@ -122,3 +122,4 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `CHANGE_SET_JOURNAL_AUDIT.md` — Change Set journal field semantics, reconciliation evidence retention and append-only attempt-history requirements.
 - `CLIENT_PRESENTATION_AUDIT.md` — PMO snapshot semantics, Client Presentation database binding, bearer-token revocation and zero-cost AI gates.
 - `USER_IDENTITY_AND_PERMISSION_AUDIT.md` — Users, password credentials, authentication sessions, project assignment identity and Role_Permissions composite uniqueness.
+- `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` — source-backed Quality, Progress, execution assignee, archive/delete and EVM provenance relationships; reconciles existing findings without duplication.
