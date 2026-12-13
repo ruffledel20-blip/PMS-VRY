@@ -1624,3 +1624,38 @@ No live PMO_Snapshots, Audit_Logs, Users, Project_Assignments or API_Request_Led
 
 ### Next action and authorization boundary
 Continue static source/manifest/consumer review of remaining Audit_Logs and API_Request_Ledger contracts. A separate read-only historical-evidence reconciliation of PMO_Snapshots and Audit_Logs is still not authorized; do not inspect those live rows until the user explicitly authorizes that specific read-only review.
+
+## Audit log consumer field-parity checkpoint — 2026-12-14
+
+Re-established the authoritative branch and re-read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, this handoff, MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv from `modernization/control-baseline`.
+
+### Completed static source reconciliation
+
+- Reconciled the ten-field Audit_Logs manifest schema with `Security.gs writeAuditLog_()`, `Code.gs apiGetExecutiveDashboardData()` / `safePhase11Records_()`, and the audit-tab renderers in both `index.html` and `Presentation.html`.
+- Confirmed the writer persists `Module_Name` and `Reason_For_Change`, while both renderers read `Entity` / `Table_Name` / `Module` and `Summary` / `Details` / `Notes`. Canonical writer-generated rows consequently show a dash in the module/entity and summary columns.
+- Added **PMS-REP-010**, **DEP-099**, **XWP-050** and **TST-REP-009**. The test remains `NOT_STARTED`.
+- Reconfirmed existing controls/findings: PMS-SCH-028 covers actor and contextual Record_ID semantics plus Scope_Key integrity; PMS-SEC-013 covers current-authorization bypass on completed idempotent replay; PMS-REP-006 covers safe-reader failure-state masking. These were extended by source cross-reference only; no duplicate findings were added.
+- `Audit_Logs` remains Administrator-only in the current role/page gate. Its rows have no Project_ID; Record_ID remains contextual with Module_Name/Action. Do not interpret it as a universal FK or infer project ownership from Record_ID alone.
+- `API_Request_Ledger` is a 13-field technical idempotency ledger. Current dispatcher reserves and verifies IN_PROGRESS rows, records completion/indeterminate outcomes with read-back, and blocks conflicting/in-progress retries. The completed-response branch still returns Response_JSON before current endpoint permission/Project assignment reauthorization (PMS-SEC-013). Scope_Key is matched but not recomputed from stored identity fields (PMS-SCH-028).
+- Audit_Logs and API_Request_Ledger source code, manifest and UI consumers were reviewed statically. No historical rows were inspected.
+
+### Repository branch reconciliation
+
+- Active control branch: `modernization/control-baseline`.
+- `audit/repository-review` is retained as a separate historical review branch. Its comparison with the control baseline is divergent and contains documentation-only differences under `docs/audit/`; no application source-file differences appeared in the comparison. Reconcile findings selectively; do not merge wholesale.
+
+### Current register census and programme status
+
+**88 findings; 95 component dependencies; 122 relationships; 50 cross-WP groups; 64 acceptance scenarios; 771 dictionary fields (5 UNCLASSIFIED).**
+
+WP-01/02/03/05/06 remain `AUDITING`; WP-04/07/08 remain `NOT_STARTED`. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. The programme is not ready for implementation or deployment.
+
+### Exact next actions
+
+1. Complete the remaining static API_Request_Ledger lifecycle review: failure/indeterminate recovery, expiry/pruning, reset/import preservation and request/response retention; extend PMS-SCH-028 / PMS-SEC-013 only if new evidence warrants it.
+2. Continue the numeric contract and overflow review under PMS-PROC-001 / PMS-NUM-001, keeping EVM source-array member provenance under PMS-SCH-022 / TST-REF-012. Do not invent monetary caps, currency conversion or precision rules.
+3. Continue DEC-008/009 permission page/action-gate reconciliation and retain the five unclassified dictionary fields until evidence supports classification.
+
+### Safety boundary
+
+Static source review only. No application endpoint was invoked; no historical Audit_Logs, PMO_Snapshots, API_Request_Ledger, Users or Project_Assignments rows were read; no Script Properties, live bindings, TEST spreadsheet or production resources were accessed or changed. No application code, schema, migration, deployment or runtime test was performed. Production remains untouched and unauthorized.
