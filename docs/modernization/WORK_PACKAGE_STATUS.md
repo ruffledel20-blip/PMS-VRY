@@ -156,3 +156,7 @@ Source review classified all 11 fields in the auxiliary Escalations table, inclu
 ## System_Settings field review checkpoint — 2026-12-13
 
 A 16-file root-source scan found only a client bootstrap reader, cache configuration, manifest headers and client-side consumer for System_Settings; no writer, seed routine, settings-management endpoint or table-specific validator was found. The client-visible enable_financial_module setting is string-compared to TRUE and defaults to TRUE when absent, but this does not establish the type/domain of all Setting_Value values. Both dictionary fields remain UNCLASSIFIED. Created SYSTEM_SETTINGS_FIELD_AUDIT.md. Totals remain 771 fields, 45 UNCLASSIFIED and 209 PARTIAL_EVIDENCE. No live data or runtime changes.
+
+## Project calendar field dictionary checkpoint — 2026-12-13
+
+Eight calendar fields were source-reviewed and classified: immutable normalized Definition_JSON, SHA-256 Definition_Hash, generated Created_At, required Change_Reason, project-sequential Assignment_Version, Effective_From, blank-on-create Effective_To and Assigned_At. Created PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md. Existing PMS-SCH-027 remains open: the read path resolves only the latest assignment's calendar version, and the assignment writer validates ID uniqueness only within the selected Project's filtered rows. No new finding or runtime change. Dictionary remains 771 rows with 37 UNCLASSIFIED fields. No live data or TEST/production access.
