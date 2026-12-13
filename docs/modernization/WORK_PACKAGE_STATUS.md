@@ -132,3 +132,8 @@ Five Activity fields are now source-reviewed: Unit_Of_Measure, Reported_Planned_
 - Required future behavior: valid equal dates are numeric zero; missing/invalid dates remain explicitly unavailable through save/update, Gantt quick-update, schedule views, Presentation and export. Preserve historical values.
 - Totals: 70 findings, 77 component dependencies, 119 relationships, 32 cross-work-package groups, 771 dictionary rows (70 unclassified), 45 acceptance scenarios.
 - WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. No runtime or database changes were made.
+
+
+## EVM provenance reader revalidation checkpoint — 2026-12-13
+
+Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012 were revalidated against the current EVM writer and reader. The writer stores both cumulative source ID arrays after scoped source checks; the reader validates only the EV array container shape, ignores the Actual Cost array, and does not resolve individual members. This remains an open design/implementation dependency, not a new finding. No runtime or database changes were made.
