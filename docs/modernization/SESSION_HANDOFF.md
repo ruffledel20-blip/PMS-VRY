@@ -1533,3 +1533,14 @@ Register census unchanged: **88 findings, 95 component dependencies, 119 relatio
 
 ### Next typed FK audit target
 Continue with Project_Baselines.Snapshot_JSON and its embedded hierarchy/dependency/calendar references under PMS-SCH-029. Trace snapshot writer, approval/change-request validator, latest-baseline readers, Gantt/UI/report/export consumers, import preflight and historical immutability. Distinguish schemaVersion 3's full writer structure from the narrower approval validator; do not regenerate or rewrite historical snapshots.
+
+## Typed FK reconciliation checkpoint — Project Baselines snapshot — 2026-12-13
+
+Reconciled Project_Baselines.Snapshot_JSON under PMS-SCH-029 across Code.gs buildProjectBaselineSnapshotUnderLock_, Governance.gs assertChangeApprovalBaselineSnapshot_/getApprovedProjectBaselines_/apiTransitionChangeRequest, ChangeSet.gs baseline validation, Code.gs Gantt and Project Controls/portfolio readers, index.html and Presentation.html Gantt overlay, and scoped schedule CSV export.
+
+Confirmed: schemaVersion 3 writer emits mainWbs, activities, subActivities, tasks, dependencies and scheduleCalendar, with Project-filtered rows. Approval/history validator requires only mainWbs, activities and dependencies plus calendar state and does not verify embedded row Project_ID. Gantt returns raw snapshots and UI treats missing arrays as empty; Project Controls/portfolio buildAppsScriptBaselineSummary_ requires only activities and treats missing subActivities/tasks as empty, without checking schemaVersion or embedded Project_ID. Schedule CSV exports raw Snapshot_JSON. Expanded PMS-SCH-029 / DEP-066 / XWP-017 / TST-SCH-004 and RELATIONSHIP_REGISTER.csv; added consumer trace to PROJECT_CONTROLS_AND_BASELINE_AUDIT.md. No new finding was added. TST-SCH-004 remains NOT_STARTED; historical snapshots were not changed.
+
+Register census unchanged: **88 findings, 95 component dependencies, 119 relationship entries, 50 cross-WP groups, 64 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED)**. No runtime/data/test/import/production action occurred.
+
+### Next typed FK audit target
+Continue with Change_Requests.Supporting_Document_IDs_JSON and Document_Register.Supersedes_Document_Record_ID. Reconcile evidence-ID JSON parsing, same-Project Approved document checks, duplicate/missing/malformed IDs, writer and transition paths, document deletion/revision supersession, UI entry, reports/exports and import preflight. Keep the immutable document revision chain and historical evidence intact.
