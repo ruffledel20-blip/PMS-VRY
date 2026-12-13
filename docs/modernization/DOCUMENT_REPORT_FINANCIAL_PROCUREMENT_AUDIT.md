@@ -70,3 +70,21 @@
 ## 8. Evidence boundary
 
 All classifications derive from current source writers, validators, delete guards, reporting/export endpoints and manifest fields. No live Document_Register, Weekly_Reports, Financial_Monitoring, Procurement_Logistics, Team_Workload or Project_Baselines rows were inspected. No code, schema, spreadsheet, database binding or production data was modified.
+
+## 9. Document evidence lifecycle and immutable revision-chain validation — 2026-12-13
+
+### Change Request supporting evidence
+
+assertGovernanceDocumentEvidence_ provides useful creation-time checks: array container, trimmed/coerced IDs, duplicate rejection, exactly one Document_Register match, same-Project ownership and Approved status. However, the effective v2 schema accepts both Supporting_Document_IDs_JSON and supportingDocumentIds while apiSaveChangeRequest consumes only the lower-camel property. A canonical-only payload can pass request validation and still be persisted as an empty list (PMS-API-001).
+
+The normal Change Management form does not collect or send supporting document IDs. The list projection does not display the field. apiTransitionChangeRequest does not parse/revalidate stored evidence before Submitted/Approved transitions. The shared validator does not define member-type, count, ID-length or serialized-size bounds. apiGetGovernanceData returns raw Project-scoped records, but the scoped CSV exporter has no Change Request or Document Control dataset. These UI/transition/traceability gaps are recorded under PMS-GOV-010 / DEP-097 / XWP-048 / TST-GOV-007; import preflight coverage remains under PMS-MIG-002 / TST-REF-003.
+
+The document deletion guard scans Change Request and other registered evidence JSON fields; malformed JSON fails closed, and matching references block deletion. Preserve this safeguard.
+
+### Document revision supersession chain
+
+apiCreateDocumentRevision requires the current maximum revision to be Approved and creates the next integer revision, pointing it at the selected highest-Revision Approved document in the same Project and Document_Number. This protects the normal sequential path but does not validate the full pre-existing chain for duplicate revision numbers, gaps, exact predecessor cardinality, same-Project/same-number predecessor identity or broken historical supersession links. A new revision can therefore extend an already inconsistent legacy/imported chain.
+
+The delete guard blocks deletion of any document referenced by Supersedes_Document_Record_ID, and the generic governed delete path blocks permanent deletion of Approved revisions. ChangeSet also blocks generic mutation of the revision/status/supersession fields. These safeguards preserve immutability but do not prove chain completeness. The Document Register UI does not display Supersedes_Document_Record_ID and there is no dedicated Document Control CSV export.
+
+Disposition: extend PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 for full chain validation; extend PMS-MIG-002 / TST-REF-003 for import preflight. Preserve historical rows and file IDs; classify legacy exceptions rather than repairing them silently.
