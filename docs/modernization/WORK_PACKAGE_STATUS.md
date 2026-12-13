@@ -1,4 +1,4 @@
-# PMS-VRY Work Package Status
+| WP-06 | Reporting, exports and integrations | AUDITING | Reports/exports/integrations are being reconciled to canonical contracts. Existing open items include stale schedule-risk fields (PMS-REP-003), masked EVM/PMO read states (PMS-REP-004/005/006), PMO scope/archived-Project consistency (PMS-REP-007/008/009), Client Presentation binding (PMS-SCH-031), and Audit_Logs UI field mapping (PMS-REP-010). No reporting or integration work package is closed; acceptance tests remain NOT_STARTED. |
 
 **Baseline:** 1.0  
 **Overall programme status:** AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT
@@ -390,3 +390,9 @@ Import path includes Audit_Logs in the replacement plan but excludes API_Request
 Confirmed a current authorization gap in Security.gs dispatchIdempotentMutationV2_: after authenticating the actor and locating a matching completed Scope_Key/Payload_Fingerprint, the dispatcher returns stored Response_JSON before invoking apiDispatch or the endpoint's current permission and Project-assignment checks. A still-authenticated user whose Project assignment or module/action permission was revoked after the original mutation can therefore retrieve the cached response during the ledger retention period. Added PMS-SEC-013, DEP-098, XWP-049 and TST-SEC-008. This is a source-confirmed security finding; no replay was attempted and no permission/account data was accessed or changed.
 
 Register census: 87 findings, 94 component dependencies, 122 relationships, 49 cross-work-package groups, 63 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. No implementation, TEST execution, migration or deployment.
+
+## Audit log consumer field-parity checkpoint — 2026-12-14
+
+Static source review compared the ten-field Audit_Logs manifest contract and Security.gs writeAuditLog_ with Code.gs apiGetExecutiveDashboardData and the audit-tab renderers in index.html and Presentation.html. Both templates read legacy alias names for module and summary, while the writer persists Module_Name and Reason_For_Change. Canonical audit events therefore lose the module/entity and reason display values in both interfaces. Added PMS-REP-010, DEP-099, XWP-050 and TST-REP-009 (NOT_STARTED). Existing PMS-SCH-028 continues to govern contextual Record_ID and actor semantics; PMS-REP-006 continues to govern safe-reader failure-state masking. No duplicate finding was added for either existing issue.
+
+Current register totals: 88 findings, 95 component dependencies, 122 relationship entries, 50 cross-work-package groups, 64 acceptance scenarios and 771 dictionary fields (5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Overall programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT. No tests, runtime changes, historical row reads, migration, TEST mutation or production action occurred.
