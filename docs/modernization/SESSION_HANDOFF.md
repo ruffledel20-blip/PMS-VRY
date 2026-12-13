@@ -1114,3 +1114,23 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Review remaining 14 UNCLASSIFIED fields only where table-specific writer/reader/validator evidence is available; retain UNCLASSIFIED otherwise.
 5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 6. No runtime/schema changes, migration, database binding, TEST mutation, production changes or deployment without the required authorization and gates.
+
+
+## Progress Log and Change Set revision field audit — 2026-12-13
+
+- Re-read the governing control files, binding decisions, handoff and current registers before continuing from branch head 73d45f78b064847401515393c8b057a661ed12bb.
+- Source-reviewed the `Progress_Updates` writer/reviewer in Code.gs and the structured Change Set revision adapter in ChangeSet.gs.
+- Classified nine previously unclassified dictionary fields: Progress_Updates.Log_ID (generated `LOG` ID), Approval_Status (Submitted/Approved/Rejected workflow), Notes (optional trimmed text); and Record_Revision / Updated_At on Main_WBS, Activities_Schedule and Risks.
+- The six Change Set metadata classifications remain `PARTIAL_EVIDENCE`: revision is a positive integer optimistic-concurrency token checked against the current revision and advanced on committed change; Updated_At is generated on the Change Set commit path. Creation/default semantics and ownership across every ordinary writer are not established.
+- Five fields remain UNCLASSIFIED: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition. No writer/validator evidence was sufficient to assign full semantics to these fields.
+- Dictionary remains 771 data rows: 561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE and 5 UNCLASSIFIED. These are source/API-contract classifications, not historical stored-value, native cell-type or table-wide uniqueness verification.
+- No new audit finding or dependency was created. No live data, TEST or production resource was accessed; no runtime/schema/binding changes were made.
+
+## Exact next actions
+
+1. Continue the 47-table typed FK/consumer census, prioritizing table-wide identity uniqueness, polymorphic source references, archive/delete behavior and reporting/export consumers.
+2. Continue PMS-SCH-022 EV and Actual Cost source-array member reconciliation, retaining immutable provenance and verifying every referenced member against source-ledger identity, Project and baseline scope.
+3. Reconcile DEC-008/009 permission action and page gates against configurable Role_Permissions without changing runtime code.
+4. Keep the five remaining UNCLASSIFIED fields unclassified unless table-specific writer/reader/validator evidence becomes available.
+5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+6. No runtime/schema changes, migration, database binding, TEST mutation, production changes or deployment without required authorization and programme gates.
