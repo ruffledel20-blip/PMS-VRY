@@ -100,7 +100,7 @@ No extreme-value runtime test has been executed. The source evidence establishes
 4. Verify API, UI, Executive Dashboard, PMO alerts/snapshots, EVM-linked source records and CSV parity; preserve raw source precision and historical values.
 5. Reconcile Project.Currency versus EVM baseline Currency_Code policy before defining portfolio aggregation or any conversion.
 
-Existing tests **TST-PROC-001** and **TST-REF-012** remain NOT_STARTED and should be extended only if their acceptance criteria omit a distinct case. No new finding or test ID is added in this partial pass.
+Existing tests **TST-PROC-001** and **TST-REF-012** remain NOT_STARTED and should be extended only if their acceptance criteria omit a distinct case. The confirmed Financial Monitoring/EVM derived-result finiteness gap is now recorded as **PMS-NUM-001**, with DEP-095, XWP-046 and TST-NUM-001. The existing Procurement overflow coverage remains under PMS-PROC-001 / TST-PROC-001; EVM source-array member provenance remains under PMS-SCH-022 / TST-REF-012. TST-NUM-001 is NOT_STARTED. No runtime or application test was executed.
 
 ## 8. Extreme finite-value counterexamples and request coercion
 
