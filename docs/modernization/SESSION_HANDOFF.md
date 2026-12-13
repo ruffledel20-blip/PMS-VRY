@@ -801,3 +801,24 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## PMO snapshot financial completeness and legacy evidence checkpoint — 2026-12-13
+
+- Re-read the latest control baseline, decision log, work package status, session handoff, registers and PMO reporting audit before continuing. Re-fetched Code.gs source for financial aggregation, snapshot composition/writer and escalation aggregation.
+- Verified sumNullableNonNegativeField_: an empty row set returns null; any blank/null, non-numeric, negative or non-finite amount returns null; Budget_Variance requires both Budget and Actual. Successful empty Financial_Monitoring, no matching per-Project rows and invalid financial amounts are not numeric zero and require distinct unavailable/exception classifications.
+- Verified apiGetEscalationsData admits blank-Project_ID rows for a trusted global viewer and includes them in counts.open. Added PMS-REP-009 / DEP-080 / XWP-031 / TST-REP-008. Scoped Open_Escalations must count only rows with a valid Project_ID in the frozen contributor set; blank/invalid rows belong in exception reporting.
+- Documented future scope-manifest design: retain the full sorted unique contributor Project_ID set, scope profile/version, archived eligibility, source read-state/coverage, contributor count, and a verifiable hash over canonical serialization. Hash alone is insufficient; full contributor IDs must remain retrievable. Proposed default profile PORTFOLIO_ACTIVE_NON_ARCHIVED_V1 remains a recommendation pending design approval; archived-inclusive reporting requires a distinct versioned profile.
+- Documented historical reconciliation evidence tiers. A capture audit event may corroborate actor/time/scope label but does not prove contributor membership, source read states, permission coverage or metric filtering. Current Projects/assignments cannot be used to infer historical contributors. A read-only report must preserve original snapshot rows and classify records as unverified where direct contemporaneous evidence is absent.
+- No live Audit_Logs, Projects, Escalations, Financial_Monitoring or PMO_Snapshots rows were accessed. No application code, runtime schema, TEST or production data was changed.
+- Updated EVM_AND_PMO_REPORTING_AUDIT.md section 15, master finding/dependency/cross-WP/test registers, MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md. Latest totals: 69 findings, 76 component dependencies, 119 relationships, 31 cross-WP groups, 771 dictionary rows and 44 acceptance scenarios; 90 fields remain unclassified.
+
+## Exact next actions
+
+1. Complete the proposed snapshot profile definition and immutable contributor-manifest contract, then present the archived-Project eligibility recommendation for explicit confirmation only if it remains a programme-level policy choice. Do not silently make it binding.
+2. Complete metric-specific completeness semantics for High_Alerts, Overdue_Items and Open_Escalations, including treatment of invalid/out-of-scope source rows, status domains and duplicate IDs. Confirm which source conditions block a comparable snapshot versus produce a metric-level unavailable result.
+3. Design the read-only historical snapshot reconciliation report schema and evidence collection protocol. A later authorized read-only phase may inspect contemporaneous audit/history rows; until then, do not access live historical records or infer contributor sets.
+4. Continue the remaining 90 unclassified field reviews and the 47-table FK/consumer census, evidence-backed only.
+5. Reconcile PMS-SEC-009/PMS-SEC-010 with DEC-008/009 and trusted global Administrator authority; continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
