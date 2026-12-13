@@ -1014,3 +1014,19 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Continue DEC-008/009 permission page/action reconciliation.
 5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 6. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## System_Settings field review — 2026-12-13
+
+- Scanned all 16 root application source files for System_Settings, Setting_Key, Setting_Value and the known client-visible key. Only the bootstrap reader, cache configuration, schema header declaration and client-side consumer were found; no writer, seed routine, setting-management endpoint or table-specific validator was found in the inspected root source.
+- The client exposes only `enable_financial_module`; index.html and Presentation.html compare its string form with TRUE and default it to TRUE when absent. This does not establish the type or domain of every Setting_Value.
+- Created `SYSTEM_SETTINGS_FIELD_AUDIT.md`. Both Setting_Key and Setting_Value remain UNCLASSIFIED; no dictionary row was changed and no new finding was created. The dictionary remains 771 rows with 45 UNCLASSIFIED and 209 PARTIAL_EVIDENCE rows.
+- No stored values, TEST or production data were accessed.
+
+## Exact next actions
+
+1. Continue with calendar/schedule metadata and remaining JSON-reference fields, retaining UNCLASSIFIED where the full writer contract cannot be established.
+2. Continue the 47-table typed FK/consumer census, import preflight and PMS-SCH-022 provenance design.
+3. Continue DEC-008/009 permission page/action reconciliation.
+4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
