@@ -1605,3 +1605,22 @@ Register census unchanged: 86 findings, 93 component dependencies, 119 relations
 
 ### Next typed FK audit target
 Continue the remaining PMO snapshot and audit provenance relationships in RELATIONSHIP_REGISTER.csv, starting with PMO_Snapshots.Project_ID and its source/completeness metadata, then Audit_Logs and API_Request_Ledger actor/record references. Keep the explicit authorization requirement for any historical PMO_Snapshots/Audit_Logs row review; continue static source/manifest/consumer audit only until that authorization is granted. Preserve immutable PMO snapshots and audit history; extend existing PMS-REP-006, PMS-SEC-010 and PMS-SCH-028 records rather than creating duplicates.
+
+## PMO snapshot and audit-provenance source review — 2026-12-13
+
+Static source review revalidated the PMO snapshot and audit identity relationships without reading historical rows.
+
+- PMO_Snapshots is a 13-field MANIFEST_AUXILIARY table, excluded from the 44 DB_CONFIG.TABS keys but included in initializer/import/template paths. PHASE19_HEADERS_ duplicates the manifest header contract; ensurePhase19Sheet_ does not validate exact headers on an existing populated sheet (existing PMS-SCH-002/DEP-076/XWP-027).
+- Project_ID is either a real Project_ID or PORTFOLIO sentinel. Trusted Administrator is required to capture global snapshots, but archive reads expose PORTFOLIO/blank snapshots to privileged management readers without global-viewer authorization (PMS-SEC-010). Snapshot rows do not store contributor Project IDs, scope-definition version or source-read completeness state (PMS-REP-006/007/008/009). readPhase19RowsSafe_ returns [] for missing/read-error and archive reader still returns success (PMS-REP-005).
+- PMO capture Audit_Logs event uses Module_Name=PMO_Snapshots, Action=CAPTURE_SNAPSHOT and Record_ID=Project_ID or PORTFOLIO; Updated_Value contains the complete snapshot including Snapshot_ID. Audit_Logs has no Project_ID column; User_Email is event-time text; Record_ID is contextual with Module_Name/Action, not a universal FK. Historical snapshot corroboration requires read-only parsing of Updated_Value and matching the embedded Snapshot_ID.
+- API_Request_Ledger.Actor_ID stores lowercased User_ID when available or email fallback, not a stable uniform Users FK. Project_ID is endpoint-derived and may be blank for global operations. Scope_Key hashes actor, endpoint, project and idempotency key. Existing replay lookup checks Scope_Key and Payload_Fingerprint but does not recompute the stored digest from stored identity fields. This extends PMS-SCH-028/DEP-058/XWP-013/TST-REF-007/TST-AUD-001.
+- New security finding PMS-SEC-011: a completed idempotent request is returned from Response_JSON before current Project assignment and module/action permission are rechecked. A still-authenticated actor whose access was revoked can replay a cached response during retention. Added DEP-098, XWP-049 and TST-SEC-006. Do not re-execute the mutation on replay; future remediation must reauthorize current access before returning cached content.
+- Import replaces Audit_Logs from the source plan but excludes/preserves the target API_Request_Ledger and invalidates completed responses. Migration design must explicitly disposition target/source audit histories; backup supports rollback but does not merge them.
+
+No live PMO_Snapshots, Audit_Logs, Users, Project_Assignments or API_Request_Ledger rows were read. No endpoint, account, permission, trigger or Script Property was accessed or changed. No TEST or production action occurred.
+
+### Current register census
+87 findings, 94 dependencies, 122 relationships, 49 cross-WP groups, 63 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED). Earlier inconsistent checkpoint counts are superseded by the current re-fetched register record counts.
+
+### Next action and authorization boundary
+Continue static source/manifest/consumer review of remaining Audit_Logs and API_Request_Ledger contracts. A separate read-only historical-evidence reconciliation of PMO_Snapshots and Audit_Logs is still not authorized; do not inspect those live rows until the user explicitly authorizes that specific read-only review.
