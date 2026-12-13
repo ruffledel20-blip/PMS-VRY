@@ -979,3 +979,20 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue PMS-SCH-022 source-array member reconciliation design and row-level import preflight.
 4. Continue DEC-008/009 security page/action gate reconciliation.
 5. No live historical PMO snapshot/audit log inspection, TEST mutation, migration, schema change, production binding or deployment without explicit authorization.
+
+
+## API idempotency ledger field tranche — 2026-12-13
+
+- Classified seven API_Request_Ledger fields: Endpoint, Payload_Fingerprint, Response_JSON, Created_At, Updated_At, Expires_At and Failure_Message.
+- Evidence: Security.gs getIdempotencyLedgerSheet_, dispatchIdempotentMutationV2_, pruneExpiredIdempotencyLedgerRows_ and invalidateCompletedIdempotencyReplays_.
+- Contract: endpoint string; SHA-256 canonical request fingerprint; conditionally persisted JSON response for replay; ISO-8601 UTC reservation/state/expiry timestamps; optional diagnostic failure string. Writer checks exact header order and performs reservation/transition after-image read-back.
+- Updated FIELD_DICTIONARY_BASELINE.csv and CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md. Dictionary remains 771 rows; unclassified count now **50**.
+- No live API_Request_Ledger rows or stored values were inspected. No runtime or database changes.
+
+## Exact next actions
+
+1. Continue remaining 50 unclassified fields, next prioritizing Escalations, System_Settings, Quality evidence JSON and schedule/calendar metadata.
+2. Continue 47-table FK/consumer census and reconcile exact table-specific ID uniqueness and cardinality.
+3. Continue PMS-SCH-022 source-array member validation and import preflight design.
+4. Continue DEC-008/009 permission page/action reconciliation.
+5. No live PMO historical row inspection, TEST mutation, migration, runtime/schema change or production binding without explicit authorization.
