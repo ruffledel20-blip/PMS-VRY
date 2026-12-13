@@ -1834,3 +1834,15 @@ The current schema provides one Boolean `Can_*` column per supported action. `Ro
 - The canonical manifest, field dictionary, Role_Permissions API contract, UI matrix and migration plan must be updated together before any runtime schema change. Existing role mappings must be presented for review; no automatic migration is allowed.
 
 This proposal is consistent with DEC-008/009/013 and the zero-cost constraint. It is a design specification for the next audit/design pass, not permission to edit the manifest, seed columns, alter live Role_Permissions rows or deploy code.
+
+
+### Existing source role behavior — evidence only
+
+The current `getRolePermissionCeiling_()` and WBS writer guard show the following *current implementation behavior*, not an approved future grant matrix:
+- Trusted Administrator receives the current full permission set.
+- Project Director, Project Manager and Assistant Project Manager currently have broad non-administration action ceilings; WBS lifecycle writers additionally hard-code these roles in `assertPrivilegedWbsRole_()`.
+- Management and Client are currently read-only for the listed project modules.
+- Project Team Member has module-specific limited Create/Edit permissions but no current WBS lifecycle access through the privileged-role guard.
+- Project archive currently follows the effective `Projects.edit` permission; WBS Module/Activity/Task/Sub-Task archive/restore additionally requires the hard-coded privileged WBS role.
+
+Do not copy these current role ceilings mechanically into the target lifecycle grants. They are evidence for a transparent role-mapping proposal only. The target archive and restore grants may differ by role and by direction; the Administrator must be able to configure them, subject to DEC-008 global trust and independent Project scope/ownership controls. No role mapping has yet been approved.
