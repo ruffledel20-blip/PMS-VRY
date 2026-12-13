@@ -1544,3 +1544,28 @@ Register census unchanged: **88 findings, 95 component dependencies, 119 relatio
 
 ### Next typed FK audit target
 Continue with Change_Requests.Supporting_Document_IDs_JSON and Document_Register.Supersedes_Document_Record_ID. Reconcile evidence-ID JSON parsing, same-Project Approved document checks, duplicate/missing/malformed IDs, writer and transition paths, document deletion/revision supersession, UI entry, reports/exports and import preflight. Keep the immutable document revision chain and historical evidence intact.
+
+## Typed FK reconciliation checkpoint — Change Request evidence and Document revision chain — 2026-12-13
+
+Completed the next relationship tranche for Change_Requests.Supporting_Document_IDs_JSON and Document_Register.Supersedes_Document_Record_ID.
+
+Source evidence:
+- Governance.gs assertGovernanceDocumentEvidence_ validates an array, normalizes members with governanceText_ (which String-coerces before trimming), rejects duplicate normalized IDs, requires exactly one Document_Register match, verifies same-Project ownership and Approved status, and returns IDs for JSON serialization.
+- Security.gs effective API_V2_OBJECT_SCHEMAS_.apiSaveChangeRequest accepts canonical Supporting_Document_IDs_JSON and alias supportingDocumentIds as arrays. Governance.gs apiSaveChangeRequest reads only input.supportingDocumentIds. A canonical-only caller therefore passes v2 array validation but the writer serializes an empty evidence list. This extends existing PMS-API-001 / DEP-086 / XWP-037 / TST-API-002; no duplicate API finding was created.
+- index.html Change Management create form submits Title, Rationale and Impact_Assessment_JSON only; no evidence IDs are collected or sent. The Change Requests table projection omits Supporting_Document_IDs_JSON. apiGetGovernanceData returns raw Project-scoped rows and applies Change_Management view permission, but no dedicated Change Request or Document Control CSV export key exists.
+- apiTransitionChangeRequest validates baseline and approval conditions but does not parse/revalidate the stored Supporting_Document_IDs_JSON before Submitted or Approved. The shared validator has no explicit array item-count, ID-length or serialized-size bound and does not require each member to be a string before coercion.
+- Code.gs assertDocumentRecordDeleteSafe_ scans Change Request evidence and all other registered evidence JSON fields; malformed JSON fails closed. It also checks Document_Register.Supersedes_Document_Record_ID references and rejects deletion of referenced documents. The generic governed delete path additionally blocks permanent deletion of Approved document revisions.
+- Governance.gs apiCreateDocumentRevision requires the previous latest revision to be Approved and the new Revision to equal maxRevision+1; it points the new row at the selected latest Approved Document_Record_ID. It does not validate all prior revisions for unique revision numbers, gaps, exact predecessor cardinality or a valid complete same-Project/same-Document_Number supersession chain before appending. The UI document list omits Supersedes_Document_Record_ID. ChangeSet.gs blocks generic changes to revision/status/supersession fields, preserving the dedicated workflow as the only reviewed writer.
+
+Disposition:
+- Expanded PMS-SCH-024 to cover complete historical Document revision-chain validation; updated DEP-055, XWP-011 and TST-REF-002.
+- Expanded PMS-API-001 and TST-API-002 for canonical/lower-camel supporting-document field parity and persistence.
+- Added PMS-GOV-010, DEP-097, XWP-048 and TST-GOV-007 for Change Request evidence lifecycle/UI traceability and transition revalidation.
+- Expanded TST-REF-003 for Document evidence JSON and full supersession-chain import preflight.
+- Updated RELATIONSHIP_REGISTER.csv, JSON_REFERENCE_AUDIT.md and DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md.
+- No duplicate finding was added for document revision chain because its relationship/acceptance scope is carried under PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002. Existing deletion guards and immutable Approved revision behavior are preserved.
+
+Current register census (CSV record count, excluding header): 86 findings, 93 dependencies, 119 relationships, 48 cross-WP groups, 62 acceptance scenarios, 771 dictionary rows (5 UNCLASSIFIED). Earlier inconsistent census figures in prior checkpoint notes are superseded by this re-fetched count. All tests remain NOT_STARTED. No runtime code, database, spreadsheet, import, TEST or production resource was accessed or changed.
+
+### Next typed FK audit target
+Continue with EVM_Cost_Baselines.Source_Change_Request_ID and Supersedes_Cost_Baseline_ID, then trace EVM_Earned_Value_Evidence.Source_Acceptance_ID and the linked EVM baseline/evidence/cost/period-control references. Reconcile exact-one and same-Project matching, approved Change Request semantics, revision succession, unique source use, writer/review/reader, deletion guards, API/UI, exports and import preflight. Preserve historical EVM ledgers and immutable snapshots; extend existing EVM and cross-ledger findings rather than creating duplicates.
