@@ -74,7 +74,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (twenty-seven groups currently registered).
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (twenty-eight groups currently registered).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
@@ -124,3 +124,8 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `USER_IDENTITY_AND_PERMISSION_AUDIT.md` — Users, password credentials, authentication sessions, project assignment identity and Role_Permissions composite uniqueness.
 - `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` — source-backed Quality, Progress, execution assignee, archive/delete and EVM provenance relationships; reconciles existing findings without duplication.
 - `EVM_AND_PMO_REPORTING_AUDIT.md` — EVM baseline/evidence/actual-cost/period-control/snapshot lifecycle, Project Controls projection, PMO snapshot authorization, archive error states and auxiliary schema authority.
+
+
+## PMO reporting census reconciliation — 2026-12-13
+
+The current PMO/portfolio source census confirms that `PMO_SNAPSHOTS` is one of the 47 manifest table definitions and is classified as a manifest auxiliary table; it is not a `DB_CONFIG.TABS` key. Fresh database initialization, import coverage/planning and template generation include the auxiliary tab through explicit auxiliary contracts. The remaining schema issue is duplicated header authority and incomplete existing-sheet header parity, not absence from the manifest. Reporting source helpers also suppress read failures into empty results; see PMS-REP-006. The latest verified register totals are 66 findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups, 771 field dictionary rows and 41 acceptance scenarios; 118 fields remain unclassified.
