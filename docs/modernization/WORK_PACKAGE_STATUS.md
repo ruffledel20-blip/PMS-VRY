@@ -249,3 +249,7 @@ Historical PMS-API-001 is confirmed from Security.gs and Governance.gs. Two dupl
 ## PMO digest duplicate-send safeguard checkpoint — 2026-12-13
 
 Historical PMS-API-004 is confirmed from the manual and scheduled dispatch paths. The manual endpoint is excluded from the durable mutation idempotency allowlist; the scheduled sender has no durable dispatch identity or send-state guard. Added DEP-087, XWP-038 and TST-API-003 (NOT_STARTED). Any future design must treat ambiguous provider acceptance as INDETERMINATE rather than blindly retrying. No email was sent and no runtime, trigger, Script Property or data resource was changed or accessed.
+
+## Verified register census after API idempotency tranches — 2026-12-13
+
+Current branch registers were re-fetched after PMS-API-001 and PMS-API-004 additions: 76 findings, 83 component dependencies, 119 relationships, 38 cross-work-package groups, 51 acceptance scenarios and 771 dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001/002/003 remain NOT_STARTED. No runtime implementation, test execution or deployment readiness is claimed.
