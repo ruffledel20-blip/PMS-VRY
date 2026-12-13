@@ -35,7 +35,7 @@ Required design: route every Client Presentation read through `getMasterSpreadsh
 
 The public deck endpoint is intentionally unauthenticated and relies on possession of Share_Token. It checks Status=PUBLISHED and returns sanitized slide content. The management reader filters ARCHIVED rows, but the application has no archive/revoke/rotate/expiry writer or UI action. A leaked link remains usable until someone edits the spreadsheet directly, which is not an audited application workflow.
 
-Required design: provide a permission-checked, audited archive/revoke/rotate operation; bind it to the owning Project and actor; immediately deny public access to revoked/archived tokens; preserve the deck snapshot and audit history.
+Required design: provide a permission-checked, audited archive/revoke/rotate operation; bind it to the owning Project and actor; immediately deny public access to revoked/archived tokens and decks whose owning Project is archived; preserve the deck snapshot and audit history.
 
 ## 5. Zero-cost policy check
 
