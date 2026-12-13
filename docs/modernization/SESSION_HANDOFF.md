@@ -1846,3 +1846,32 @@ The current `getRolePermissionCeiling_()` and WBS writer guard show the followin
 - Project archive currently follows the effective `Projects.edit` permission; WBS Module/Activity/Task/Sub-Task archive/restore additionally requires the hard-coded privileged WBS role.
 
 Do not copy these current role ceilings mechanically into the target lifecycle grants. They are evidence for a transparent role-mapping proposal only. The target archive and restore grants may differ by role and by direction; the Administrator must be able to configure them, subject to DEC-008 global trust and independent Project scope/ownership controls. No role mapping has yet been approved.
+
+
+## DEC-013 role-mapping proposal — not yet approved — 2026-12-14
+
+This proposal is based on the current source behavior and is intentionally separate from the binding decision to use distinct lifecycle actions. It is not yet an approved grant configuration and must not be implemented or seeded without review.
+
+| Current role identity | Projects.archive | Projects.restore | WBS_Structure.archive | WBS_Structure.restore | Basis / treatment |
+|---|---:|---:|---:|---:|---|
+| Trusted Administrator | Global authority | Global authority | Global authority | Global authority | DEC-008 trusted global authority; must be verified by trusted identity, not merely a role label or editable row. |
+| Project Director | Grant | Grant | Grant | Grant | Current role ceiling permits Projects.edit; current WBS lifecycle role guard includes this role. |
+| Project Manager | Grant | Grant | Grant | Grant | Current role ceiling permits Projects.edit; current WBS lifecycle role guard includes this role. |
+| Assistant Project Manager | Grant | Grant | Grant | Grant | Current role ceiling permits Projects.edit; current WBS lifecycle role guard includes this role. |
+| Management | Deny | Deny | Deny | Deny | Current role is read-only; no current lifecycle write path. |
+| Project Team Member | Deny | Deny | Deny | Deny | Current Projects ceiling is View-only; current WBS lifecycle role guard excludes this role. |
+| Client | Deny | Deny | Deny | Deny | Current role is read-only; no current lifecycle write path. |
+
+**Recommended starting point:** grant both directions to Project Director, Project Manager and Assistant Project Manager for both resource keys, while keeping Management, Project Team Member and Client denied. This preserves the current non-Administrator lifecycle-capable role set while separating the action flags. It does not mean all three roles must retain both directions permanently: the new model allows the trusted Administrator to narrow Archive and Restore independently by role and module.
+
+**Important controls:**
+- The table is a recommendation for the initial role matrix, not an instruction to bulk-copy `Can_Edit`.
+- Trusted Administrator global authority is determined by the trusted identity control under DEC-008; a user merely carrying the string `Administrator` must not gain global authority.
+- Non-Administrator grants remain scoped by active Project assignment and record ownership. A module/action grant alone is insufficient.
+- Keep the WBS-specific hard-coded role allowlist only as a temporary current-source safeguard during audit; the target should rely on the configured lifecycle action plus independent Project/ownership/ancestry/reference checks. Do not preserve an immutable role ceiling that conflicts with DEC-009.
+- Project archive and restore may later be split between different roles if the user-approved role matrix requires it; no such split is assumed here.
+- No role grant, schema field, permission row, seed behavior or runtime code was changed.
+
+### Approval status
+
+DEC-013's separate-action design is BINDING. This role-by-role initial grant mapping remains a technical proposal pending explicit review. Continue the audit and design work without applying these grants.
