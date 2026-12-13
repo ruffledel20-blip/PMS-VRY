@@ -167,3 +167,7 @@ Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 1
 ## Field dictionary checkpoint — 2026-12-13
 
 Eleven additional fields were source-reviewed and classified in FIELD_DICTIONARY_BASELINE.csv: seven Audit_Logs fields and four Projects metadata fields. The 771-field dictionary now has **79 unclassified fields**. The review did not inspect historical stored values or change application code/data.
+
+## Security decision reconciliation checkpoint — 2026-12-13
+
+USER_IDENTITY_AND_PERMISSION_AUDIT.md section 7 revalidates PMS-SEC-001/003/004/009/010 against DEC-008/009. The remaining source gaps are: hard-coded non-Administrator action ceilings; separate hard-coded page-access map; duplicate permission identities resolved last-row-wins; and global/blank PMO snapshot rows exposed to privileged management readers rather than trusted global viewers only. These are existing findings, not new duplicates. DEC-008 global Administrator trust remains a system invariant; DEC-009 requires configurable grants for ordinary roles while retaining independently justified assignment, ownership, approval and archive safeguards. No source/runtime or data changes were made.
