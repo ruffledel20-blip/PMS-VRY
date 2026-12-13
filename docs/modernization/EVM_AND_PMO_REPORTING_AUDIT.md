@@ -508,3 +508,21 @@ Disposition: expand PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 and TST-REF-00
 - apiGetEvmProjectData returns Project-scoped raw ledgers and checks per-Project ID uniqueness, but does not resolve every Source_Financial_ID or period-control evidence JSON member on read. Both clients expose EVM summary and raw five-table EVM CSV export; no direct EVM transaction create/review form was found. CSV preserves source and evidence fields.
 
 Disposition: extend PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 / TST-REF-003. No new finding or dependency is added. Keep PMS-SCH-022 responsible for immutable EVM snapshot source arrays. All tests remain NOT_STARTED; no live data, endpoint, import, TEST or production resource was accessed.
+
+## 20. Audit identity, PMO capture correlation and idempotent replay authorization — 2026-12-13
+
+### PMO snapshot and Audit_Logs references
+
+- PMO_Snapshots is a 13-field MANIFEST_AUXILIARY table, outside the 44-key DB_CONFIG.TABS map but included in initializer, import coverage/plan and template generation. PHASE19_HEADERS_ duplicates the manifest headers; ensurePhase19Sheet_ does not verify an existing populated sheet's exact header sequence (PMS-SCH-002 / DEP-076 / XWP-027).
+- PMO_Snapshots.Project_ID is a real Project ID or literal PORTFOLIO. Capture of global scope requires trusted Administrator, but archive reads expose blank/PORTFOLIO rows to privileged management readers without global-viewer authorization (PMS-SEC-010). The snapshot stores no immutable contributor Project set or source completeness manifest; scope/source issues remain PMS-REP-006/007/008/009. Archive read errors are returned as successful empty results (PMS-REP-005).
+- Audit_Logs has no Project_ID column. User_Email is event-time actor text, not a guaranteed Users.Email FK; Record_ID is interpreted with Module_Name/Action and is not a universal FK. PMO capture uses Record_ID=Project_ID or PORTFOLIO; Updated_Value contains the full snapshot including Snapshot_ID. A historical capture correlation requires parsing Updated_Value and matching embedded Snapshot_ID, Action=CAPTURE_SNAPSHOT, Module_Name=PMO_Snapshots and Record_ID. This is corroborative audit evidence, not proof of metric scope.
+- No live PMO_Snapshots or Audit_Logs rows were read. All historical scope classifications remain unverified pending explicit read-only authorization.
+
+### API_Request_Ledger actor and Project scope
+
+- Actor_ID is lowercased User_ID when available, otherwise lowercased email; it is a polymorphic idempotency actor key, not a stable Users.User_ID FK. Project_ID is derived from endpoint arguments and may be blank for global mutations. Scope_Key is a digest of actor, endpoint, Project_ID and idempotency key.
+- Completed replay lookup finds a row by computed Scope_Key and compares Payload_Fingerprint, but does not recompute Scope_Key from stored Actor_ID/Endpoint/Project_ID/Idempotency_Key. This extends existing PMS-SCH-028 / DEP-058 / XWP-013 / TST-REF-007 / TST-AUD-001.
+- New security finding PMS-SEC-011: after authentication and matching Scope_Key/Payload_Fingerprint, dispatchIdempotentMutationV2_ returns stored Response_JSON before invoking apiDispatch or checking current endpoint permissions/Project assignment. A still-authenticated actor whose access was revoked can retrieve a previously cached response during the ledger retention period. Add a side-effect-free current authorization check before returning cached content; never rerun the mutation. DEP-098 / XWP-049 / TST-SEC-006 cover the fix and verification.
+- Import replaces Audit_Logs from the source plan but excludes API_Request_Ledger, snapshots the target ledger and invalidates completed replay responses. A pre-import backup supports rollback but does not merge target and source Audit_Logs history; migration design must explicitly preserve/classify both histories under DEC-005/012.
+
+No live PMO_Snapshots, Audit_Logs, API_Request_Ledger, Users or Project_Assignments rows were read; no idempotency replay was attempted; no account, permission, trigger or Script Property was changed or accessed. This is static source/manifest review only.
