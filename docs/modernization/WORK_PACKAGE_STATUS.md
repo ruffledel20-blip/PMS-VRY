@@ -220,3 +220,7 @@ Added DEP-082/083, XWP-033/034 and TST-SEC-006/TST-MIG-005 (both NOT_STARTED). H
 ## Verified register census — migration/reset safety tranche — 2026-12-13
 
 After adding PMS-SEC-011 and PMS-MIG-004 with their supporting dependencies, cross-work-package groups and acceptance scenarios, the current registers contain 72 findings, 79 component dependencies, 119 relationship entries, 34 cross-work-package dependency groups, 47 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Both new acceptance scenarios are NOT_STARTED. No implementation, runtime change, TEST execution or deployment readiness is claimed.
+
+## Client presentation bearer-token authorization checkpoint — 2026-12-13
+
+Source review confirmed PMS-SEC-012: the presentation scope-options endpoint returns Share_Token and shareUrl to privileged management roles with Projects View permission, while the generator requires Projects Edit and the public deck reader accepts the token as a bearer credential. This is distinct from PMS-SEC-008's missing revocation/expiry lifecycle. Added DEP-084, XWP-035 and TST-SEC-007 (NOT_STARTED). No token values, live deck rows, endpoint execution or runtime/data changes occurred.
