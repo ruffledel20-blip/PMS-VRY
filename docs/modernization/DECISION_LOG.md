@@ -16,6 +16,7 @@ This file records binding programme decisions. New decisions must have a stable 
 | DEC-010 | Applicable entry/update workflows should use button-triggered drawers/popups | Applies to modules, activities, tasks, progress, milestones, deliverables and similar forms; avoid permanently visible static entry panels where a drawer is suitable. | BINDING |
 | DEC-011 | Preserve workflow-specific historical statuses | Do not globally normalize status values across different workflows. | BINDING |
 | DEC-012 | Audit and change records must remain traceable | API Request Ledger and Change Set Journal safeguards are to be retained and tested. | BINDING |
+| DEC-013 | Archive and Restore are separate Administrator-configurable lifecycle actions, distinct from ordinary Edit | `Projects.archive` / `Projects.restore` govern Project lifecycle; `WBS_Structure.archive` / `WBS_Structure.restore` govern Module, Activity, Task and Sub-Task lifecycle operations. Ordinary Edit does not imply lifecycle authority. Preserve Project assignment, ownership, active-Project, ancestry/parent, child-dependency, historical-reference and audit safeguards. Archived Projects remain read-only for ordinary metadata updates; only an authorized restore path may change their lifecycle state. Do not silently translate existing Edit grants into Archive/Restore grants; define and review explicit role mappings before implementation. | BINDING |
 
 ## Decision authority
 
