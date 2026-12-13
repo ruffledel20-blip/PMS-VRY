@@ -1875,3 +1875,19 @@ This proposal is based on the current source behavior and is intentionally separ
 ### Approval status
 
 DEC-013's separate-action design is BINDING. This role-by-role initial grant mapping remains a technical proposal pending explicit review. Continue the audit and design work without applying these grants.
+
+
+## Additional UI lifecycle parity findings — 2026-12-14
+
+The next source-to-consumer pass extended PMS-SEC-003 rather than creating a duplicate audit finding:
+
+- `apiGetProjectWbsAndSchedule` returns `canManageWbs: isPrivilegedProjectRole_(ctx.role)`. This is a role-only UI hint, not a configured action grant.
+- `index.html` uses `canManageWbs` for Module/Activity Edit, Archive and Delete controls, and for Task/Sub-Task Edit and Archive controls. These lifecycle buttons do not distinguish `WBS_Structure.edit`, `archive`, `restore` or `delete` effective actions.
+- The `archiveWbsRecord_` call sites pass `true` only. The function accepts an archiveFlag parameter, but no Restore call site or archived-record Restore control was found in the reviewed WBS tree.
+- `executionChildActions_` in both `index.html` and `Presentation.html` renders Edit and Archive only. `archiveExecutionChild_` always invokes `apiArchiveExecutionRecord(..., true, ...)`; no Task/Sub-Task Restore control was found in either template.
+- `Presentation.html` has Project archive/restore and Task/Sub-Task Archive UI, but no `apiSetWbsRecordArchived` Module/Activity lifecycle call path was found in the reviewed template. Treat this as a template parity/read-only-scope question to resolve, not as proof the Presentation mode must necessarily offer every mutation.
+- Project Register archive helper accepts a Boolean direction in both templates, but the controls still do not consult effective action flags.
+
+These are UI/action-gate gaps under existing PMS-SEC-003 and XWP-051. TST-SEC-001 now requires independently gated lifecycle controls, authorized Restore discoverability, direct-backend parity, and explicit treatment of Presentation mode. No new audit ID was created.
+
+The role mapping proposal above remains unapproved. Current source supports only the historical observation that Project Director, Project Manager and Assistant Project Manager are the non-Administrator roles currently permitted by the WBS privileged-role gate; it does not settle whether the future Archive and Restore grants should be identical. Continue with action-matrix and role-gate classification; do not alter code or role rows.
