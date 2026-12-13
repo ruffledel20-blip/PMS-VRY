@@ -322,3 +322,22 @@ Current authoritative registers after this tranche: 86 audit findings, 93 compon
 1. Complete cross-consumer trace for Procurement and Financial Monitoring values through Executive Dashboard, PMO snapshots/alerts, EVM links and CSV exports; explicitly distinguish source precision from display rounding.
 2. Verify EVM ratio/result finiteness and source-array provenance against historical Document 145; determine whether any extreme numeric case is a distinct finding or already covered by a canonical bound requirement.
 3. Reconcile currency inheritance and Project currency consistency before proposing any monetary conversion or maximum.
+
+## Current control reconciliation — 2026-12-14
+
+This checkpoint supersedes earlier historical register totals in this document. Current records on `modernization/control-baseline` show:
+
+- **88** audit findings.
+- **95** component dependencies.
+- **122** relationship entries.
+- **50** cross-work-package dependency groups.
+- **64** acceptance scenarios.
+- **771** field dictionary rows, with **5 UNCLASSIFIED** fields retained pending source evidence.
+- WP-01/02/03/05/06 remain **AUDITING**; WP-04/07/08 remain **NOT_STARTED**.
+- Programme remains **AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT**.
+
+The 2026-12-14 source review added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-009 for the Audit_Logs module/reason display mismatch in both HTML templates. No binding decision changed. DEC-001 through DEC-012 remain as recorded in DECISION_LOG.md.
+
+### Branch preservation note
+
+`audit/repository-review` remains a separate historical review branch. Its current comparison with `modernization/control-baseline` shows a divergent history and documentation-only differences under `docs/audit/`; no application source-file differences were present in that comparison. Preserve its review records and reconcile useful findings selectively. Do not merge the branch wholesale or treat it as the active programme control baseline.
