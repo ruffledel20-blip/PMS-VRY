@@ -1157,3 +1157,8 @@ Next: continue the 47-table typed FK/consumer census and DEC-008/009 permission 
 3. Keep PMS-SCH-022/TST-REF-012 and all other acceptance tests NOT_STARTED until implemented and evidenced in isolated TEST.
 4. Obtain explicit authorization before read-only historical PMO_Snapshots/Audit_Logs row review.
 5. No runtime/schema changes, migration, database binding, TEST mutation, production changes or deployment without required authorization and programme gates.
+
+
+## Verified register census after import-preflight tranche — 2026-12-13
+
+Re-fetched and counted current branch registers after the latest commits: 72 audit findings, 79 component dependencies, 119 relationship entries, **34** cross-work-package dependency groups, 47 acceptance scenarios and 771 dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). This corrects the prior handoff's cross-work-package count of 33; the current register has 34 data rows. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Continue from this exact checkpoint.
