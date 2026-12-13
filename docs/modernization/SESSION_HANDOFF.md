@@ -1509,3 +1509,14 @@ Register census: **87 findings, 94 component dependencies, 119 relationship entr
 
 ### Next typed FK audit target
 Continue the relationship-by-relationship pass with the polymorphic Unified_Actions.Source_Module + Source_Record_ID reference. Reconcile its allowlisted source table/key mapping, Project/active-row validation, all writer/update paths, readers, UI, archive/delete guards, reports/exports, import preflight and tests. Do not assume that writer validation alone establishes complete consumer integrity.
+
+## Typed FK reconciliation checkpoint — Unified Action source reference — 2026-12-13
+
+Reconciled Unified_Actions.Source_Module + Source_Record_ID across Governance.gs assertUnifiedActionSource_/apiUpsertUnifiedAction, Code.gs unifiedActionSourceModuleForRecord_/apiDeleteProjectControlRecord/apiDeleteWeeklyReport/apiDeleteWbsRecord, ChangeSet.gs changeSetHasUnifiedActionReference_, Governance.gs apiGetGovernanceData, index.html Action Register projection and apiExportScopedDatasetCsv.
+
+Confirmed writer-side allowlist/table-key resolution, exact-one-match ambiguity rejection, same-Project ownership and non-archived-source check. Source deletion guards map the same supported source types and block referenced deletion. No writer/delete-guard FK defect was added. The consumer gap is that apiGetGovernanceData returns Source_Record_ID but the Action Register UI omits it; no Unified_Actions CSV export is currently supported. Added PMS-GOV-009, DEP-096, XWP-047 and TST-GOV-006 (NOT_STARTED); updated RELATIONSHIP_REGISTER.csv and created/indexed UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md.
+
+Register census: **88 findings, 95 component dependencies, 119 relationship entries, 50 cross-WP groups, 64 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED)**. Work package states unchanged. No code, data, import, test or production action occurred.
+
+### Next typed FK audit target
+Continue with Project_Calendar_Assignments.Calendar_ID + Calendar_Version and Supersedes_Assignment_ID. Reconcile catalog version identity/hash, historical assignment-chain validation (including non-latest rows), assignment writer/reader, project calendar consumers, archive/delete protections, template/import paths and acceptance tests under existing PMS-SCH-026. Do not reopen the already documented schema contract or mutate historical assignments.
