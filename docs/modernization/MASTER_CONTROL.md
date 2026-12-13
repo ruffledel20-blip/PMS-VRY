@@ -261,3 +261,7 @@ Historical PMS-API-001 is confirmed as a distinct current-source request-contrac
 ## PMO digest dispatch idempotency checkpoint — 2026-12-13
 
 Historical PMS-API-004 is confirmed: manual digest email dispatch is not included in the durable API mutation idempotency allowlist, and scheduled digest dispatch has no durable per-send identity or sent-state guard. Added PMS-API-004, DEP-087, XWP-038 and TST-API-003 (NOT_STARTED). The future design must account for ambiguous provider acceptance and avoid automatic retries that can duplicate an email; no exactly-once guarantee is assumed. Zero-cost policy remains binding; no email, trigger, Script Property or runtime path was exercised.
+
+## Authoritative register census after API idempotency reconciliation — 2026-12-13
+
+Freshly fetched current-branch register counts after recording PMS-API-001 and PMS-API-004: **76 audit findings**, **83 component dependencies**, **119 relationship entries**, **38 cross-work-package dependency groups**, **51 acceptance scenarios**, and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001, TST-API-002 and TST-API-003 remain NOT_STARTED. This census supersedes prior checkpoint totals; no test execution, implementation closure or deployment readiness is claimed.
