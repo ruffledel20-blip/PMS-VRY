@@ -101,3 +101,24 @@ No extreme-value runtime test has been executed. The source evidence establishes
 5. Reconcile Project.Currency versus EVM baseline Currency_Code policy before defining portfolio aggregation or any conversion.
 
 Existing tests **TST-PROC-001** and **TST-REF-012** remain NOT_STARTED and should be extended only if their acceptance criteria omit a distinct case. No new finding or test ID is added in this partial pass.
+
+## 8. Extreme finite-value counterexamples and request coercion
+
+A local JavaScript IEEE-754 arithmetic check (not an Apps Script or application test) confirms that finite, non-negative operands can produce non-finite derived results:
+
+| Case | Synthetic operands | Derived result |
+|---|---|---|
+| Procurement line multiplication | Quantity = 1e308; Unit_Cost = 1e308 | Product = Infinity |
+| Procurement aggregation | Two finite line values of 1e308 | Sum = Infinity |
+| Financial burn percentage | Actual_Spend = 1e308; Budget_Amount = 1e-308 | Burn percentage = Infinity |
+| EVM SPI | EV = 1e308; PV = 1e-308 | SPI = Infinity |
+| EVM EAC | BAC = 1e308; EV = 1e100; AC = 1e300 | CPI = 1e-200; EAC = Infinity |
+| EVM cumulative AC | Two finite period totals of 1e308 | Cumulative AC = Infinity |
+
+These examples demonstrate that finite-input validation alone is insufficient to guarantee finite products, aggregates, ratios or forecasts. They do not prove that Google Sheets will persist every non-finite value; write/read-back behavior remains an isolated TEST requirement. The baseline period normalization's sum-to-BAC comparison rejects an overflowing planned-value total, and the alert path rejects non-finite burn/variance. Other writer/reader boundaries need the explicit coverage described above.
+
+### EVM request-path coercion caveat
+
+Security.gs declares nested request fields such as Budget_At_Completion, Earned_Value_Amount and Actual_Cost_Amount as type number in the API v2 object schemas. However, the local `evmMoney_` helper itself converts with `Number(value)` after checking only exact empty string/null/undefined. A whitespace-only string therefore converts to numeric zero if it reaches the helper. The direct authenticated RPC wrapper path does not itself apply the API v2 request schema; this must be reconciled with the existing API mutation-boundary audit rather than treated as an isolated EVM defect. Do not duplicate an API finding before the direct-call and legacy-dispatch scope is fully adjudicated.
+
+Security source blob reviewed: `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`. No endpoint was invoked; the arithmetic examples were evaluated locally only.
