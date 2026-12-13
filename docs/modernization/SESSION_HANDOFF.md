@@ -909,3 +909,18 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue security action/page gate reconciliation under DEC-008/009 and EVM PMS-SCH-022 provenance/import preflight design.
 4. Obtain explicit authorization before read-only PMO snapshot/Audit_Logs evidence collection.
 5. No runtime schema changes, migration, TEST database mutation or production changes are authorized.
+ 
+## Activity progress and schedule field-review checkpoint — 2026-12-13
+
+- Traced Code.gs apiSaveActivity, Database.gs calculateScheduleVarianceDays_ and ExecutionHierarchyProgress.gs reported-progress resolver.
+- Classified Unit_Of_Measure as optional trimmed text; Reported_Planned_Progress and Reported_Actual_Progress as optional validated 0–100 percentages; Progress_Input_Initialized as the boolean input-source selector; Schedule_Variance_Days as signed whole-calendar-day finish variance.
+- Recorded an important caveat: calculateScheduleVarianceDays_ returns 0 when either date is missing or invalid, conflating unavailable with genuine zero variance. Consumer impact review remains necessary; no new finding was created in this tranche. Record_Revision and Updated_At remain unclassified.
+- Five more fields classified; 70 of 771 remain unclassified. Updated FIELD_DICTIONARY_BASELINE.csv and EVM_AND_PMO_REPORTING_AUDIT.md section 17.3; control/status records updated. No live data or runtime code was changed.
+
+## Next actions
+
+1. Continue the remaining 70 unclassified field reviews, including the unresolved Activity Record_Revision/Updated_At semantics only when writer/reader evidence is sufficient.
+2. Continue the 47-table FK/consumer census and verify the consumer impact of schedule variance zero-on-invalid behavior.
+3. Continue DEC-008/009 security reconciliation and PMS-SCH-022 EV/AC provenance/import preflight design.
+4. Obtain explicit authorization before any read-only historical PMO snapshot/Audit_Logs evidence collection.
+5. No runtime schema changes, migration, TEST database mutation or production changes are authorized.
