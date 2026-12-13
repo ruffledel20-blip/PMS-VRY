@@ -1047,3 +1047,19 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Continue DEC-008/009 permission page/action reconciliation.
 5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 6. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## Schedule dependency identity and timestamp field audit — 2026-12-13
+
+- Source-reviewed Dependency_ID, Created_At and Updated_At across the Activity schedule dependency writer, typed execution dependency writer and legacy dependency migration. Updated `FIELD_DICTIONARY_BASELINE.csv` and created `SCHEDULE_DEPENDENCY_IDENTITY_FIELD_AUDIT.md`.
+- Current writers generate DEP-prefixed IDs and timestamps; the legacy migration preserves Created_Date/Updated_Date when present and falls back to getNowTimestamp_. Selected mutation paths perform scoped duplicate checks, but this does not prove global historical ID uniqueness.
+- Existing typed predecessor/successor identity and cross-level edge dependencies remain open; no new finding was created. No live data, TEST or production resources were accessed.
+- Dictionary remains 771 rows; unclassified fields reduce from 37 to 34.
+
+## Exact next actions
+
+1. Continue remaining source-backed field reviews, prioritizing Unified_Actions lifecycle/evidence JSON and Quality evidence JSON.
+2. Continue the 47-table typed FK/consumer census, including dependency endpoint identity, allowed cross-level edges, table-wide ID uniqueness and import preflight.
+3. Continue PMS-SCH-022 source-array member validation and DEC-008/009 permission page/action reconciliation.
+4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
