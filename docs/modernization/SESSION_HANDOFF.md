@@ -1366,3 +1366,7 @@ Fresh register counts: 79 audit findings, 86 component dependencies, 119 relatio
 3. Reconcile historical PMS-WKR-001 weekly report period/attribution rules and PMS-MTG-001 meeting JSON/type/size rules against current source and Document 83.
 4. Reconcile PMS-ACT-002, PMS-DECK-001 and remaining Documents 139–150; continue typed FK/consumer census and DEC-008/009 page/action reconciliation.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
+
+## Verified register census after Team Workload identity reconciliation — 2026-12-13
+
+Fresh current-branch register counts: 80 audit findings, 87 component dependencies, 119 relationship entries, 42 cross-work-package dependency groups, 55 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-006 and TST-WKR-001 remain NOT_STARTED. Latest branch HEAD must be re-fetched at the next session start. Production remains untouched.
