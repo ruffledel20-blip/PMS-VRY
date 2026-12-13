@@ -757,3 +757,24 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO snapshot metric-scope integrity checkpoint — 2026-12-13
+
+- Continued the source audit by comparing the selected Project_ID flow from apiCapturePmoSnapshot through computePhase19CurrentMetrics_ and the executive, alert, schedule-risk and escalation endpoints.
+- Verified a distinct scope mismatch: for a Project snapshot, budget/commitment/actual/variance are taken from the matching Project row in execData.projectRows, but high-alert, overdue and open-escalation counts are taken from endpoints that aggregate all Projects visible to the capturing actor. Those APIs use the selected Project only as a focus indicator; they do not scope their result counts to that Project. apiCapturePmoSnapshot stores the resulting mixed-scope values under the selected Project_ID.
+- Added **PMS-REP-007**, DEP-078, XWP-029 and TST-REP-006. Required design: one immutable snapshot scope across every metric; Project snapshots are Project-only; portfolio snapshots use an explicitly defined contributor set. Historical snapshots must not be silently recalculated or relabelled. This finding is distinct from PMS-SEC-010 (global portfolio snapshot authorization) and PMS-REP-006 (read failure masking).
+- Updated EVM_AND_PMO_REPORTING_AUDIT.md section 13, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md.
+- Latest totals: **67 findings, 74 component dependencies, 119 relationship entries, 29 cross-work-package groups, 771 field dictionary rows and 42 acceptance scenarios**; 90 fields remain unclassified. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme remains not ready for implementation/deployment.
+- Source-level evidence only. Actual stored PMO snapshot values, contributor scope and historical contamination were not inspected. No application source/runtime code, schema, spreadsheet, TEST or production data was modified or accessed. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Define the PMO snapshot scope matrix for Project versus portfolio snapshots, applying one exact scope to every financial and operational metric. Specify how global portfolio contributor Project IDs are captured and retained without exposing them to unauthorized users.
+2. Complete the required-versus-optional source matrix for each snapshot scope, including permission-restricted modules, and reconcile it with the six-state source-read contract. Define the versioned completeness/coverage representation without changing the current runtime schema during audit.
+3. Reconcile historical PMO snapshots: determine which metrics were generated from project-only versus accessible-portfolio data, identify what can be proven from retained fields, and classify unknowable legacy scope as a review exception. Do not rewrite or relabel history automatically.
+4. Continue remaining 90 unclassified field reviews and the 47-table FK/consumer census with writer/reader/validator evidence only.
+5. Reconcile PMS-SEC-009/PMS-SEC-010 with DEC-008/009; continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
