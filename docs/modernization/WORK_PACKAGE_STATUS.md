@@ -192,3 +192,8 @@ Next: continue typed FK/consumer census and row-level import preflight; reconcil
 ## EVM source-array acceptance coverage refinement — 2026-12-13
 
 Revalidated PMS-SCH-022 against EVM.gs and strengthened existing TST-REF-012. Acceptance coverage now explicitly tests both EV and Actual Cost arrays independently and together, including JSON/container/member type errors, blank/duplicate members, globally duplicated source IDs across scopes, missing/orphan/foreign IDs, baseline ID/revision mismatch, non-cumulative periods, non-approved source rows and historical snapshot immutability. TST-REF-012 remains NOT_STARTED; no test was executed and no implementation is claimed. No new finding/dependency or runtime/data change.
+
+
+## Database import preflight source audit — 2026-12-13
+
+Reviewed the current import writer and documented its sequence and missing pre-write controls in `DATABASE_IMPORT_PREFLIGHT_AUDIT.md`. It checks selected tab/header parity and source stability, captures a backup and has exception rollback, but lacks complete 47-table exact schema parity, row-level table-wide PK/FK/typed hierarchy/JSON/calendar/journal validation and successful post-write read-back reconciliation. The endpoint targets the currently bound master, not a separately gated TEST destination; existing PMS-MIG-002 and PMS-MIG-003 remain the governing findings. Expanded TST-REF-003 with full-inventory, identity, typed relationship, snapshot, JSON, journal, read-back and rollback acceptance coverage; it remains NOT_STARTED. No new finding, implementation or data access/change.
