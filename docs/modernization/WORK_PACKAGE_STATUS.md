@@ -261,3 +261,7 @@ Source comparison confirms the v2 API path strictly validates archiveFlag for Pr
 ## Verified register census after archive Boolean audit — 2026-12-13
 
 Current branch registers were re-fetched after PMS-API-006: 77 findings, 84 component dependencies, 119 relationships, 39 cross-work-package groups, 52 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001/002/003/004 remain NOT_STARTED. No implementation, test execution or deployment readiness is claimed.
+
+## API Boolean mutation-boundary scope refinement — 2026-12-13
+
+PMS-API-006 includes the three archive writers and apiReviewProgressLog's applyToSchedule branch. Direct authenticated/legacy RPC paths bypass v2 schema validation; string FALSE can be truthy and cause archive or approved-progress schedule synchronization. Neighboring apiToggleUserStatus, apiVerifyQualityAction, apiTransitionQualityNcr and apiSaveProgressLog writers were reviewed and contain local exact-type/exact-true behavior. TST-API-004 now covers all four affected endpoints and remains NOT_STARTED. PMS-API-005 remains open for wider mutation exception classification.
