@@ -289,3 +289,7 @@ Historical PMS-WKR-002 is confirmed from current source. Directory, reference-na
 ## Verified register census after Team Workload identity reconciliation — 2026-12-13
 
 Current branch census: 80 findings, 87 component dependencies, 119 relationships, 42 cross-work-package groups, 55 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-006 and TST-WKR-001 remain NOT_STARTED. No test execution or implementation is claimed.
+
+## Procurement, weekly report and meeting contract audit — 2026-12-13
+
+WP-01/WP-03/WP-05/WP-06/WP-07/WP-08 remain in their existing AUDITING/NOT_STARTED states; this tranche adds source-confirmed contract findings but does not close a work package. New findings: PMS-PROC-001, PMS-WKR-001, PMS-MTG-001. New dependencies: DEP-092–094; cross-WP groups: XWP-043–045. New acceptance tests TST-PROC-001, TST-WKR-002 and TST-MTG-001 are NOT_STARTED. Current registers: 86 findings, 93 dependencies, 48 cross-WP groups, 61 acceptance scenarios and 771 field dictionary rows. No tests, implementation, migration or deployment were performed; production remains untouched.
