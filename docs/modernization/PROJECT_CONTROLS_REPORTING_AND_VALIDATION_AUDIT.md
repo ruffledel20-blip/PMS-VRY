@@ -36,10 +36,13 @@ The Project Controls UI declares required text fields and dropdown/date controls
 Affected UI-required fields:
 - Milestones: `Milestone_Name`
 - Deliverables: `Deliverable_Description`
+- Permits: `Permit_Name`, `Government_Agency`
 - Risks: `Risk_Description`
 - Issues: `Issue_Subject`
+- Repository: `Repository_Name`, `Repository_URL`
+- Approvals: `Approval_Description`
 
-The UI also supplies workflow-specific status/priority lists and HTML date inputs. Those lists are not backend whitelists, and HTML date inputs do not protect direct API callers. Risk Probability/Impact is separately recorded as PMS-GOV-006 and is not duplicated here.
+The UI also supplies workflow-specific status/category/priority/provider/classification lists and HTML date inputs. Those lists are not backend whitelists, and HTML date inputs do not protect direct API callers. Repository_URL is only scheme-prefixed when missing a scheme; its syntax and resource existence are not checked. Risk Probability/Impact is separately recorded as PMS-GOV-006 and is not duplicated here.
 
 Required design: specify requiredness, enum values and date formats per registry; validate them at the backend boundary and keep the UI consistent. Historical unsupported values must be preserved and reported as exceptions, not silently normalized.
 
