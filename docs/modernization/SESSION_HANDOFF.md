@@ -1707,6 +1707,7 @@ The current Code.gs callsites were enumerated. Each has the hard-coded privilege
 
 | Endpoint | Current configured permission check | Resource/action issue to resolve |
 |---|---|---|
+| apiGetPortfolioData (includeArchived=true) | Portfolio.view plus isPrivilegedProjectRole_() | Archived-Project visibility is separately role-gated; classify it as a configurable view action or documented safeguard, preserving assignment scope. |
 | apiGetAlertThresholdsData | Projects.view plus source-module View checks | Classify extra role gate; preserve source-module scope. |
 | apiGetScheduleRiskData | Projects.view plus source-module View checks | Classify extra role gate; preserve source-module scope. |
 | apiBuildUnifiedPmoDigest | Projects.view | Preserve source endpoint/module scoping. |
