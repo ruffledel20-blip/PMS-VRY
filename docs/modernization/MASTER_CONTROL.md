@@ -265,3 +265,7 @@ Historical PMS-API-004 is confirmed: manual digest email dispatch is not include
 ## Authoritative register census after API idempotency reconciliation — 2026-12-13
 
 Freshly fetched current-branch register counts after recording PMS-API-001 and PMS-API-004: **76 audit findings**, **83 component dependencies**, **119 relationship entries**, **38 cross-work-package dependency groups**, **51 acceptance scenarios**, and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001, TST-API-002 and TST-API-003 remain NOT_STARTED. This census supersedes prior checkpoint totals; no test execution, implementation closure or deployment readiness is claimed.
+
+## Archive Boolean validation checkpoint — 2026-12-13
+
+Historical archive Boolean validation is confirmed as a direct/legacy RPC boundary gap. API v2 request schemas and apiDispatchV2 enforce Boolean archiveFlag values for apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord, but direct authenticated wrappers and legacy apiDispatch bypass request-schema validation. The writers use JavaScript truthiness, so a direct string FALSE argument is treated as true. Added PMS-API-006, DEP-088, XWP-039 and TST-API-004 (NOT_STARTED). Historical PMS-API-005 remains open as the broader mutation-exception inventory. No endpoint or archive row was accessed or modified; no code/runtime changes occurred.
