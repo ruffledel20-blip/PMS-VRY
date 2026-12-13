@@ -200,3 +200,8 @@ Reviewed the current import writer and documented its sequence and missing pre-w
 
 
 Verified branch census after the import-preflight tranche: 72 audit findings, 79 component dependencies, 119 relationship entries, 34 cross-work-package dependency groups, 47 acceptance scenarios and 771 field dictionary rows (561 verified, 205 partial, 5 unclassified). The earlier count of 33 cross-WP groups was stale; the current register contains 34 data rows. Work package states unchanged.
+
+
+## Historical audit branch reconciliation — 2026-12-13
+
+The historical `audit/repository-review` branch remains a retained read-only audit evidence branch, not an abandoned workstream and not the authoritative programme-control branch. Its latest numbered checkpoint is Document 150; Document 139 explicitly keeps WP-01 open and not ready for implementation/migration. The initial reconciliation inventory is recorded in `AUDIT_BRANCH_RECONCILIATION.md`: 65 unique historical finding IDs, 8 exact-ID matches and 57 IDs requiring semantic adjudication, plus six candidate findings from Documents 144 and 146–150 requiring current-source revalidation. No findings were added or closed from ID comparison alone. WP-01/WP-03 audit and all TEST/production gates remain unchanged.
