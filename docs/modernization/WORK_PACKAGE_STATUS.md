@@ -245,3 +245,7 @@ Fresh source-register row counts after the PMS-API-002 addition: **74** audit fi
 ## API object-schema duplicate-key and alias checkpoint — 2026-12-13
 
 Historical PMS-API-001 is confirmed from Security.gs and Governance.gs. Two duplicate keys occur in API_V2_OBJECT_SCHEMAS_; the later apiRecordChangeApproval definition omits the supported status alias and bypasses nested type validation for that alias, while the writer still enforces its closed status domain. The apiSaveChangeRequest duplicate does not show equivalent alias loss. Added DEP-086, XWP-037 and TST-API-002 (NOT_STARTED). This is distinct from PMS-SCH-025. WP-03/WP-05/WP-08 remain AUDITING; no implementation or test execution is claimed.
+
+## PMO digest duplicate-send safeguard checkpoint — 2026-12-13
+
+Historical PMS-API-004 is confirmed from the manual and scheduled dispatch paths. The manual endpoint is excluded from the durable mutation idempotency allowlist; the scheduled sender has no durable dispatch identity or send-state guard. Added DEP-087, XWP-038 and TST-API-003 (NOT_STARTED). Any future design must treat ambiguous provider acceptance as INDETERMINATE rather than blindly retrying. No email was sent and no runtime, trigger, Script Property or data resource was changed or accessed.
