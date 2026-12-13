@@ -40,6 +40,6 @@ Actor snapshot fields Created_By, Updated_By and Closed_By remain documented in 
 
 ## Audit disposition
 
-Fifteen field rows were source-reviewed/updated in `FIELD_DICTIONARY_BASELINE.csv`, including six fields previously marked UNCLASSIFIED. Existing actor provenance classifications remain cross-referenced. This is source/API-contract classification only; no stored values, native cell types, global uniqueness or historical JSON conformance were verified.
+Sixteen field rows were source-reviewed/updated in `FIELD_DICTIONARY_BASELINE.csv`, including six fields previously marked UNCLASSIFIED. Existing actor provenance classifications remain cross-referenced. This is source/API-contract classification only; no stored values, native cell types, global uniqueness or historical JSON conformance were verified.
 
 No new finding was created. No live data, TEST or production resources were accessed.
