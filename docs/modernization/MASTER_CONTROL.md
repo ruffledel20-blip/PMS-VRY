@@ -277,3 +277,7 @@ Freshly fetched current-branch register totals after adding PMS-API-006: **77 au
 ## API Boolean mutation-boundary scope refinement — 2026-12-13
 
 PMS-API-006 now covers four affected writers: apiArchiveProject, apiSetWbsRecordArchived, apiArchiveExecutionRecord and apiReviewProgressLog. The first three use archiveFlag truthiness; apiReviewProgressLog uses applyToSchedule truthiness and can synchronize an approved Progress Log to its linked Activity when a direct/legacy caller supplies string FALSE. Reviewed neighboring Boolean writers have local exact-type/exact-true checks. DEP-088, XWP-039 and TST-API-004 were expanded accordingly. Historical PMS-API-005 remains open pending complete behavior-based classification across mutation endpoints.
+
+## Workflow status enum audit checkpoint — 2026-12-13
+
+PMS-API-007 confirms backend enum validation gaps in Procurement Delivery_Status, Financial Monitoring Financial_Status and Team_Workload Assignment_Status. The UI offers closed option lists, but the corresponding backend writers persist arbitrary trimmed strings and API v2 object contracts do not validate nested enum values. Added DEP-089, XWP-040 and TST-API-005 (NOT_STARTED). Preserve each workflow's separate vocabulary under DEC-011 and retain unknown historical values pending review; no bulk normalization is authorized.
