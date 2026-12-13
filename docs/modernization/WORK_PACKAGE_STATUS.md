@@ -178,3 +178,12 @@ Source-reviewed evidence JSON for Quality_Inspections, Quality_NCR, Quality_Acti
 Source-reviewed the Quality Inspection, NCR, Quality Action and Quality Acceptance create/transition/verification writers against Governance.gs and manifest headers. Classified ten additional dictionary fields: Inspection ITP/checklist labels, request timestamp, inspection date/result; NCR raised/verified timestamps; Quality Action generated ID/verification timestamp; and Quality Acceptance generated ID. The 771-row dictionary now has **14 UNCLASSIFIED** fields. Confirmed existing workflow states, verification/evidence gates, actor snapshots, accepted-quantity event semantics and the absence of a general Quality Action Updated_At field. Existing hierarchy/ancestry findings remain in force; no duplicate finding was created. No live data, TEST or production resources were accessed and no runtime/schema changes were made.
 
 Current branch register census: 72 audit findings, 79 component dependencies, 119 relationship entries, 33 cross-work-package groups and 47 acceptance scenarios. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Audit/preparation remains NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
+
+
+## Progress Log and Change Set revision field audit — 2026-12-13
+
+Source-reviewed the Progress_Updates save/review paths and the Change Set revision adapter. Nine previously UNCLASSIFIED fields were classified in the field dictionary: three Progress_Updates fields and Record_Revision / Updated_At on Main_WBS, Activities_Schedule and Risks. Six Change Set metadata classifications are PARTIAL_EVIDENCE because revision/timestamp semantics are established on the structured Change Set path but not across every creation and ordinary writer. Five fields remain UNCLASSIFIED: two System_Settings fields and three Quality_NCR fields (Containment_Status, Root_Cause, Disposition). Dictionary totals: 771 rows, 561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE and 5 UNCLASSIFIED. No new finding/dependency, runtime change, live-data access or TEST/production mutation occurred.
+
+WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Overall audit/preparation remains NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
+
+Next: continue typed FK/consumer census and row-level import preflight; reconcile EVM source-array members under PMS-SCH-022; reconcile DEC-008/009 permission page/action gates; preserve the five unclassified fields pending evidence. Historical PMO_Snapshots/Audit_Logs row review still requires explicit authorization.
