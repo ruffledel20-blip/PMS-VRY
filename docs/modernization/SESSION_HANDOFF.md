@@ -1338,12 +1338,12 @@ Fresh register counts: 78 audit findings, 85 component dependencies, 119 relatio
 
 - Compared index.html wl-alloc min=0/max=200 with apiSaveTeamWorkloadAssignment and nullableNonNegativeNumber_. Backend rejects malformed/non-finite/negative values but does not cap at 200; values above the UI maximum can be persisted by alternate callers.
 - Verified apiGetTeamWorkloadData separately sums active assignments across visible Projects and marks totals >100 as overallocated. This is an aggregate diagnostic, not a per-assignment bound; do not cap aggregate totals at 100.
-- Added PMS-API-008, DEP-090, XWP-041 and TST-API-006 (NOT_STARTED). No workload rows were read or changed.
+- Added PMS-DATA-009, DEP-090, XWP-041 and TST-API-006 (NOT_STARTED). No workload rows were read or changed.
 
 ## Exact next actions
 
 1. Continue the historical PMS-API-005 mutation-exception inventory and revalidate remaining numeric coercion/Boolean and payload-boundary cases.
-2. Reconcile historical PMS-WKR-002 Team Workload identity and cross-project aggregation semantics against the existing workload writer/reader, Project Assignment identity controls, and the new PMS-API-008 bound; avoid duplicating the allocation-range issue.
+2. Reconcile historical PMS-WKR-002 Team Workload identity and cross-project aggregation semantics against the existing workload writer/reader, Project Assignment identity controls, and the new PMS-DATA-009 bound; avoid duplicating the allocation-range issue.
 3. Revalidate historical PMS-PROC-001 Procurement arithmetic and PMS-COST-001 financial arithmetic against current writers, UI, readers and exports; verify rounding, explicit totals, quantity/unit-cost consistency and overflow without altering historical values.
 4. Continue Documents 139–150 semantic reconciliation for PMS-MTG-001, PMS-ACT-002 and PMS-DECK-001, then typed FK/consumer census and DEC-008/009 page/action reconciliation.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
