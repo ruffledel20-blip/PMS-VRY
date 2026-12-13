@@ -167,3 +167,33 @@ Do not infer empty from a missing tab, inaccessible binding, caught exception, o
 This pass confirms existing PMS-REP-006 / DEP-077 / XWP-028 / TST-REP-005; it does not create another finding. Extend TST-REP-005 to verify all six states, permission-gated sources, composed endpoint propagation, and that snapshot capture is blocked or explicitly marked incomplete when required reads fail. Keep TST-REP-004 for the separate PMO archive read and schema-authority contract, and TST-REP-003 for EVM no-data versus integrity errors.
 
 No source code was changed. No live spreadsheet, TEST database, production database or historical snapshot row was accessed. This is a source-contract audit and design disposition only.
+
+
+## 13. Project-versus-portfolio snapshot metric scope — 2026-12-13
+
+### 13.1 Source evidence
+
+The source was re-fetched and the following paths were compared:
+
+- apiCapturePmoSnapshot resolves targetPid from the submitted Project_ID/activeProjectId and stores targetPid as the snapshot Project_ID (Code.gs 8535–8556).
+- computePhase19CurrentMetrics_(pid) calls the four PMO reporting APIs with pid (8427–8442). For a nonblank pid, it searches execData.projectRows for the matching Project_ID and takes Total_Budget, Total_Committed, Total_Actual and Budget_Variance from that one Project row (8449–8465).
+- apiGetAlertThresholdsData establishes visibleIds from all Projects visible to the caller and reads/filter workload, financial and procurement rows against that set. The pid is used as focus metadata; the returned alert counts are computed over the accessible visible portfolio (7332–7543).
+- apiGetScheduleRiskData similarly builds visibleIds from all Projects visible to the caller and evaluates Milestones, Deliverables and Permits across that set. pid marks isFocus; it does not reduce the returned items/counts to the target Project (7593–7756).
+- apiGetEscalationsData builds visibleIds from the full visible Project set, filters escalation rows to that set, and composes candidates from the alert and schedule-risk endpoints. Its open count is calculated over the entire returned visible-scope escalation list (8196–8268).
+- computePhase19CurrentMetrics_ takes highAlerts from alertData.counts.high, overdueItems from schedData.counts.overdue, and openEscalations from escData.counts.open (8467–8483), without filtering any of those datasets to pid.
+
+### 13.2 Finding PMS-REP-007
+
+For a snapshot captured with a specific Project_ID, the financial metrics are selected from that Project's row, while the operational counts are portfolio-wide across all Projects visible to the caller. The writer stores these mixed-scope metrics under the selected Project_ID. The selected Project is a focus indicator in the alert, schedule-risk and escalation APIs, not a scope restriction.
+
+This is separate from PMS-SEC-010 (authorization to read global PORTFOLIO snapshots) and PMS-REP-006 (failed source reads represented as empty data). Even when every source read succeeds and authorization is correct, a Project-labelled snapshot can contain operational counts from unrelated Projects.
+
+### 13.3 Required design
+
+- Define one immutable scope identity for each snapshot: either one Project_ID or an explicitly defined portfolio contributor set.
+- Apply that same scope to financial, workload, procurement, progress, milestone, deliverable, permit, alert, schedule-risk and escalation inputs before aggregation.
+- For a Project snapshot, no metric may include another Project merely because it is visible to the capturing actor.
+- For a portfolio snapshot, every metric must use the same approved contributor Project set and preserve that scope definition for future interpretation. Trusted global access and project-scope authorization remain governed by DEC-008 and PMS-SEC-010.
+- Do not silently recompute or relabel existing snapshots. Historical records lack a verified per-metric scope manifest and must remain unchanged pending an explicit classification/migration design.
+
+Added PMS-REP-007, DEP-078, XWP-029 and TST-REP-006. No source code was changed and no live spreadsheet, historical snapshot, TEST database or production data was accessed. The finding is verified against source composition only; actual stored snapshot values and historical scope contamination remain unmeasured.
