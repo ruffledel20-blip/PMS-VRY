@@ -822,3 +822,22 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+## PMO metric-specific completeness contract checkpoint — 2026-12-13
+
+- Traced the full High_Alerts, Overdue_Items and Open_Escalations composition paths and the escalation UI status selector.
+- High_Alerts includes HIGH resource-capacity and budget-overrun alerts only; medium high-burn and low procurement do not contribute. Workload permission/row completeness and full Financial_Monitoring coverage are required. The current endpoint can return a numeric partial high count even when financial coverage is incomplete; it must not be persisted as complete.
+- Overdue_Items depends on Milestones, Deliverables and Permits. Restricted modules and rows with missing/invalid target dates prevent a fully comparable count. The reader uses a generic Status/date fallback contract that differs from manifest field names; PMS-REP-003/TST-REP-002 remain the governing projection finding/test. The current completed-status helper recognizes completed, complete, done, closed, approved, issued, delivered, resolved and cancelled; unknown statuses are treated as active.
+- Open_Escalations UI status values are OPEN, ACKNOWLEDGED, IN_ESCALATION and RESOLVED. The backend currently accepts arbitrary status strings and the reader treats every value other than RESOLVED as open. The reader also lacks a full-table unique Escalation_ID check. TST-REP-008 now requires recognized statuses, unique nonblank IDs, valid contributor Project_ID and exception reporting for invalid rows.
+- Defined a cross-metric rule: under the existing 13-field snapshot schema, required-source restriction/read failure or row defects that affect metric completeness block a fully comparable capture. Partial/unavailable values must not be converted to zero or presented as complete. A future incomplete snapshot profile requires explicit per-metric state and source/exception coverage in a versioned schema.
+- No additional finding was added because the existing PMS-REP-003, PMS-REP-005/006, PMS-REP-007/008/009 findings already anchor these source defects; the new section defines design and acceptance semantics.
+- Updated EVM_AND_PMO_REPORTING_AUDIT.md section 15.5 and strengthened TST-REP-008. No runtime code or database was changed or accessed.
+
+## Exact next actions
+
+1. Complete the read-only historical snapshot reconciliation report schema and evidence collection protocol; distinguish capture-event corroboration from direct contributor/source proof.
+2. Complete the proposed snapshot profile definition and immutable contributor-manifest contract. Keep PORTFOLIO_ACTIVE_NON_ARCHIVED_V1 as a technical recommendation pending any required programme-level confirmation; archived-inclusive reporting needs a distinct profile/version.
+3. Continue the remaining 90 unclassified field reviews and 47-table FK/consumer census, evidence-backed only.
+4. Reconcile PMS-SEC-009/PMS-SEC-010 with DEC-008/009 and trusted global Administrator authority; continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+5. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
