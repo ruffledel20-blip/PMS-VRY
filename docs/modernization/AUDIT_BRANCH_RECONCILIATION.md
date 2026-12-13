@@ -207,3 +207,14 @@ These are preliminary semantic mappings, not register closures. Confirm the exac
 ## 4.3 Zero-cost policy checkpoint
 
 Current `Code.gs` source contains an optional Gemini presentation-generation path. It requires both Script Properties `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`; otherwise it returns the deterministic local deck builder. When both flags are enabled, the code reads `GEMINI_API_KEY` and calls the Gemini API. This is a source-established billable-capable path, not evidence that either property is enabled or that any paid request has occurred. DEC-007 remains binding: the optional external/billable path is not authorized by this programme and must remain disabled unless the owner explicitly approves a change to the zero-cost policy. No Script Properties were accessed and no API call was made.
+
+## 4.4 Source-verified migration authorization and reset isolation adjudication — 2026-12-13
+
+Two historical findings are confirmed as distinct current-source defects and have been added to the control registers:
+
+- Historical PMS-SEC-004 (public schema-migration wrapper outside the authenticated API guard) maps to new **PMS-SEC-011**. `Database.gs` exposes public `runPMSecurityMigration()`, which delegates to `runPMSecurityMigration_()`. The public wrapper is absent from `PMS_API_ALLOWLIST_`, and the private implementation contains no internal authenticated-Administrator check. It resolves `getMasterSpreadsheet_()`, creates a backup, and performs schema/data writes. The trailing underscore on the implementation does not protect the public wrapper. This is a source-established browser-callable authorization gap; no invocation was attempted.
+- Historical PMS-DATA-001 (fresh reset lacks a TEST-only guard) maps to new **PMS-MIG-004**. `apiStartFreshDatabase()` is in the authenticated API allowlist and calls `assertDatabaseTransferAdmin_()`, but then resolves `getMasterSpreadsheet_()` and clears operational tables without requiring `PM_TEST_DATABASE_SPREADSHEET_ID` or proving the target differs from `PM_DATABASE_SPREADSHEET_ID`. It creates a backup and has rollback logic, but those do not establish TEST isolation. No Script Properties, database binding or data were inspected; no reset was run.
+
+Added DEP-082/083, XWP-033/034 and NOT_STARTED acceptance tests TST-SEC-006/TST-MIG-005. The findings are VERIFIED_CURRENT_SOURCE (static source evidence), not runtime-tested. DEC-006 remains binding; DEC-007 and all production authorization controls remain unchanged. No code, Script Properties, spreadsheet, TEST or production resource was changed.
+
+`runPMSecurityMigration()` must be made non-browser-callable or guarded inside its public boundary, and Start Fresh must fail closed unless a distinct owner-verified TEST target is selected. Neither issue authorizes remediation in this audit tranche.
