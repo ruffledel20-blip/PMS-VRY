@@ -1,0 +1,83 @@
+# Role Permission Preflight Specification
+
+**Date:** 2026-12-14  
+**Branch:** `modernization/control-baseline`  
+**Status:** DESIGN SPECIFICATION — READ-ONLY; NOT IMPLEMENTED  
+**Related decisions/artifacts:** DEC-008, DEC-009, DEC-013; ROLE_PERMISSION_CONTRACT_AUDIT.md; PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md; DEP-073
+
+## 1. Purpose
+
+Define a deterministic, zero-cost, read-only preflight for a frozen `Role_Permissions` snapshot before any schema extension, role-grant migration, seed operation or runtime authorization change.
+
+The preflight must not repair, normalize, delete, merge, reorder or write permission rows. It produces an exception report for explicit review.
+
+## 2. Inputs
+
+The preflight consumes a read-only snapshot of:
+- `Role_Permissions` rows and the exact header row;
+- the approved role registry (currently `REQUIRED_SYSTEM_ROLES`);
+- the approved resource registry (currently `SYSTEM_MODULES`; PMO candidate resources are excluded until approved);
+- the approved action registry (currently seven actions plus DEC-013 Archive/Restore once their schema change is separately authorized);
+- an explicit, versioned list of permitted legacy aliases, if any.
+
+Each run records environment label (Develop, TEST or Production), snapshot timestamp, source spreadsheet identity reference, header fingerprint, row count and a deterministic content fingerprint. Do not place credentials, bearer tokens or unnecessary personal data in the report.
+
+## 3. Read-only validation sequence
+
+1. **Header validation:** compare exact headers with the approved schema version. Report missing, duplicate, unexpected and reordered headers. Missing action columns deny that action for every non-Administrator role in the snapshot.
+2. **Permission ID validation:** report blank IDs, malformed IDs and duplicate Permission_ID values. Rows sharing a duplicate ID are ambiguous update targets and must be quarantined from management writes.
+3. **Role validation:** normalize only through the approved role alias map. Report unknown/blank roles; never promote an unknown role to a known role by fuzzy matching.
+4. **Resource validation:** require an exact approved canonical resource key after trim. Report unknown/blank resources; do not silently map legacy aliases unless they are explicitly included in the versioned alias list.
+5. **Composite identity validation:** group by normalized `Role_Name + Module_Name`. Report every group with more than one row. A duplicate group is quarantined as a whole: no row is selected and every action for that pair resolves DENY until an explicit reconciliation is approved.
+6. **Action value validation:** for every approved action column, accept only actual Boolean values or exact case-insensitive string values `TRUE` / `FALSE` after trim. Report blank, null, `YES/NO`, `1/0`, numeric, formula-error or any other value as malformed. Malformed or blank values resolve DENY; never infer from Edit or role names.
+7. **Coverage validation:** for each configurable non-Administrator role and each approved resource, require exactly one row. Report missing pairs. Missing pairs resolve DENY. Trusted Administrator global authority is identity-based under DEC-008; Administrator permission rows, if present for legacy display, do not create or constrain global authority and are not used as a grant source.
+8. **Action applicability validation:** report grants for actions not applicable to a resource according to the approved resource/action matrix. Such grants must not be silently honored; they remain quarantined pending review.
+9. **Registry drift validation:** report role/resource/action keys present in the snapshot but absent from the approved registry, and approved keys missing from the snapshot. Keep proposed PMO keys outside the approved registry until the corresponding design is approved.
+
+## 4. Deterministic report format
+
+The report contains:
+- Run metadata and source fingerprint;
+- Header/schema mismatch summary;
+- Permission ID exceptions;
+- Unknown role/resource exceptions;
+- Duplicate composite identity groups (all row IDs and source row numbers);
+- Missing role/resource pairs;
+- Blank/malformed action cells;
+- Unsupported action grants;
+- Per-role/resource effective outcome after fail-closed rules;
+- A remediation queue with recommended human review, never automatic mutation.
+
+Each exception includes stable code, severity, row reference(s), role/resource/action (where safe), observed value category and required decision. Do not include full user profiles or secret values.
+
+## 5. Effective authorization rules after preflight
+
+- One valid row + one explicit TRUE: candidate grant, still subject to trusted system, Project assignment, ownership and all other independent checks.
+- One valid row + explicit FALSE: DENY.
+- Missing row, missing action column, blank/malformed flag, duplicate composite identity, duplicate Permission_ID affecting the row, unknown role/resource/action or unsupported action/resource combination: DENY.
+- Administrator global authority: derived only from the trusted Administrator identity; never from a row value or role label.
+- A preflight pass does not itself authorize a migration or change runtime access. It only certifies the snapshot's structural conformance to the selected schema/registry version.
+
+## 6. Remediation protocol
+
+1. Capture and fingerprint the source snapshot; preserve the original export unchanged.
+2. Review each duplicate or unknown identity and decide whether it is a genuine legacy record, a typo, an obsolete resource or an identity collision.
+3. Document approved resolution for each exception. Never auto-delete, merge, rename or grant.
+4. Produce a proposed corrected snapshot as a separate artifact; do not overwrite the source.
+5. Run the same preflight against the proposed snapshot and compare fingerprints and exception counts.
+6. Only after explicit TEST authorization, apply an approved mapping to isolated TEST and verify row counts, IDs, values, authorization outcomes and audit history.
+7. Production remains untouched until explicit authorization after TEST acceptance.
+
+## 7. Acceptance criteria
+
+- Same input snapshot and registry version produce byte-for-byte deterministic diagnostics.
+- No spreadsheet mutation, permission write, seed, ID generation or normalization occurs.
+- Every missing, duplicate, unknown or malformed identity/value is reported and resolves DENY.
+- All configurable non-Administrator role/resource pairs have exactly one valid row in the approved target snapshot.
+- Administrator global authority is never inferred from Role_Permissions.
+- Report does not expose credentials, bearer tokens or unnecessary personal data.
+- Preflight output can be retained as audit evidence and compared across Develop, TEST and Production without conflating their data.
+
+## 8. Status
+
+This is a read-only design specification. No live permission rows were inspected, and no preflight was run. No code, sheet, permission, Script Property, TEST data or production resource was changed.
