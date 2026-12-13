@@ -1308,3 +1308,10 @@ Fresh branch register census: 76 audit findings, 83 component dependencies, 119 
 ## Verified register census after archive Boolean audit — 2026-12-13
 
 Fresh current-branch census: 77 audit findings, 84 component dependencies, 119 relationship entries, 39 cross-work-package dependency groups, 52 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001/002/003/004 remain NOT_STARTED. Latest verified HEAD must be re-fetched at the next session start. Production remains untouched; no implementation/deployment readiness is claimed.
+
+## API Boolean mutation-boundary scope refinement — 2026-12-13
+
+- Expanded PMS-API-006 after reviewing other typed Boolean mutation arguments. apiReviewProgressLog() uses applyToSchedule directly as a truthy condition; direct/legacy string FALSE can therefore cause an approved Progress Log to update its linked Activity. It shares the same schema-bypass root cause as the archive writers.
+- Reviewed nearby Boolean writers: apiToggleUserStatus() has a Boolean type guard; apiVerifyQualityAction() and apiTransitionQualityNcr() require literal true for verification; apiSaveProgressLog() uses shouldApplyProgressLogToSchedule_(), which requires literal true for an explicit apply request. No equivalent unsafe string coercion was confirmed in those reviewed functions.
+- Updated PMS-API-006, DEP-088, XWP-039 and TST-API-004 to include the four affected writers. TST-API-004 remains NOT_STARTED. Historical PMS-API-005 remains open for complete behavior-based classification of other mutation exceptions.
+- No endpoint was invoked, no progress or archive row was read/changed, and no TEST/production/runtime mutation occurred.
