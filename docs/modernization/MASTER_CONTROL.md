@@ -198,3 +198,8 @@ Thirteen additional fields were classified from the actual Sub-Activity, Sub-Tas
 ## API idempotency ledger field classification tranche — 2026-12-13
 
 Seven `API_Request_Ledger` fields were source-reviewed against the durable idempotency state machine: endpoint name, canonical-payload SHA-256 fingerprint, serialized replay response, reservation/update/expiry timestamps and optional failure diagnostic. The audit also verified exact header parity, reservation/state after-image read-back and duplicate/missing Request_ID/Scope_Key blocking. The field dictionary remains 771 rows, with **50 UNCLASSIFIED**. No live ledger rows or stored values were inspected; no runtime/data changes.
+
+
+## Authoritative register refresh — 2026-12-13 (branch census)
+
+The latest fetched `modernization/control-baseline` branch census supersedes earlier checkpoint counts: **72** master audit findings, **79** component dependencies, **119** relationship entries, **33** cross-work-package dependency groups, **771** field dictionary rows (**14 UNCLASSIFIED**, 199 PARTIAL_EVIDENCE) and **47** acceptance scenarios. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. The latest source tranche reviewed Quality lifecycle/identity/timestamp contracts and created no new finding. These are audit/control records, not implemented fixes or passing tests. No live data, TEST or production resources were accessed and no runtime/schema/database binding changes were made. All binding decisions and environment restrictions remain unchanged.
