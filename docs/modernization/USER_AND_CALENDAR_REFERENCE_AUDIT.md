@@ -56,3 +56,6 @@
 ## 4. Evidence boundary
 
 All observations are from current source and manifest definitions. No user, assignment or calendar spreadsheet values were inspected. No application code, schema, binding, TEST data or production data was modified.
+## 5. Calendar UI permission-gate cross-reference — 2026-12-13
+
+Both index.html and Presentation.html show the Project Work Calendar setup form only when ctx.isAdmin is true. The backend calendar catalog-version creation endpoint requires trusted Administrator authority, while apiAssignProjectCalendar delegates to assignProjectCalendarToProject_, which checks WBS_Schedule edit permission and independent Project assignment. The combined UI gate therefore hides the assignment action from non-Administrator users even if WBS_Schedule.edit is configured. Track this for DEC-008/009 page/action-gate reconciliation; no permission or UI change is made in the current typed-FK tranche.
