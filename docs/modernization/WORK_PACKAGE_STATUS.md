@@ -97,3 +97,14 @@ PMS-REP-007 is verified at source level: a Project snapshot's financial values a
 ## PMO snapshot scope matrix checkpoint — 2026-12-13
 
 The current seven persisted PMO snapshot metrics now have a source matrix and proposed scope policy in EVM_AND_PMO_REPORTING_AUDIT.md section 14. Required source classes are Projects, Financial_Monitoring, Team_Workload, Milestones, Deliverables, Permits and Escalations; Procurement_Logistics, Progress and Weekly_Reports do not currently contribute to those seven stored metrics. The recommended portfolio contributor set consistently excludes archived Projects, subject to final definition approval. Added PMS-REP-008 / DEP-079 / XWP-030 / TST-REP-007 for inconsistent archived-Project eligibility. Historical snapshot classification is design-only; no live rows were inspected or altered. Latest totals: 68 findings, 75 component dependencies, 119 relationships, 30 cross-WP groups, 771 dictionary rows and 43 acceptance scenarios; 90 fields remain unclassified. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. No implementation or deployment readiness is claimed.
+
+## Current verified control position — 2026-12-13 (supersedes earlier checkpoint totals)
+
+- **Overall:** AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
+- **WP-01, WP-02, WP-03, WP-05 and WP-06:** AUDITING. **WP-04, WP-07 and WP-08:** NOT_STARTED.
+- **Registers:** 69 audit findings, 76 component dependencies, 119 relationship entries, 31 cross-work-package dependency groups and 44 acceptance scenarios. These are open audit/control records, not completed fixes.
+- **Dictionary:** 771 field rows; 90 remain unclassified. All 105 EVM ledger fields are source-reviewed.
+- **PMO:** PMS-REP-006 through PMS-REP-009 are documented. The current seven-metric source matrix, typed read-state/completeness semantics, immutable scope-manifest proposal and read-only historical reconciliation design are recorded in EVM_AND_PMO_REPORTING_AUDIT.md sections 14–16. No live historical snapshot or audit-log row has been inspected.
+- **New reconciliation evidence:** Security.gs writeAuditLog_ stores the capture snapshot record as JSON in Audit_Logs. A unique matching CAPTURE_SNAPSHOT after-image can corroborate the exact snapshot payload, but does not establish the contributor Project set, per-source states, metric filters, archive eligibility or currency basis.
+- **Remaining dependencies:** full FK/consumer census; remaining 90 field reviews; snapshot archived-profile policy; authorized read-only historical evidence collection; security findings PMS-SEC-009/PMS-SEC-010; EVM provenance PMS-SCH-022 and import preflight.
+- **Controls:** no application/runtime changes, live database access, TEST mutation, migration, deployment or production action is authorized by this audit checkpoint. Zero-cost policy and historical preservation remain binding.
