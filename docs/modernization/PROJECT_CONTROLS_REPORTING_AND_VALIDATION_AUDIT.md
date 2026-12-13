@@ -1,4 +1,4 @@
-# Project Controls Reporting and Validation Audit
+# Project Controls Reporting and Validation Audit (Milestones, Deliverables and Permits)
 
 **Date:** 2026-12-13  
 **Branch:** `modernization/control-baseline`  
