@@ -1221,3 +1221,18 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 3. Continue revalidating Documents 139–150 candidates: PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
+
+## Historical PMO snapshot authorization crosswalk — 2026-12-13
+
+- Confirmed historical PMS-SEC-001 is semantically equivalent to current PMS-SEC-010. apiGetSnapshotsAndTemplatesData assignment-filters Project-labelled snapshots but unconditionally admits blank/PORTFOLIO rows after only privileged-management-role and Projects View checks; it does not require ctx.isGlobalViewer for those global rows.
+- Existing PMS-SEC-010 / XWP-025 / TST-SEC-005 remain the governing records; no duplicate finding or dependency was added. Project-labelled rows remain assignment-filtered.
+- No historical PMO_Snapshots/Audit_Logs rows were read. No endpoint was invoked and no runtime/data changes were made.
+- Totals unchanged: 73 findings, 80 dependencies, 119 relationships, 35 cross-WP groups, 48 acceptance scenarios and 771 dictionary rows (561 verified, 205 partial, 5 unclassified).
+
+## Exact next actions
+
+1. Reconcile historical API response-schema coverage and response normalization against current API_V2_REQUEST_SCHEMAS_, API_V2_OBJECT_SCHEMAS_ and endpoint envelopes; deduplicate against existing findings before adding new IDs.
+2. Reconcile historical digest duplicate-send safeguards, archive Boolean validation, workflow enum enforcement and numeric validation against current writers/readers and acceptance tests.
+3. Continue validating Documents 139–150 candidate findings: PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
