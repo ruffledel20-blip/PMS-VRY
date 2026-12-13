@@ -65,3 +65,30 @@ These updates describe current source behavior. They do not approve the future c
 - One new finding was recorded: PMS-GOV-006.
 - No application source, database, schema manifest, spreadsheet, binding, TEST data or production data was modified.
 - No migration, deployment, paid service or production operation was performed.
+
+## 7. Remaining field semantics and registry validation
+
+The full root-source pass confirmed the following table-specific contracts:
+
+- **Milestones:** `Milestone_Name` is marked required in the UI; `Milestone_Status` options are Pending, In Progress, Completed, Delayed and Missed. Baseline_Date, Forecast_Date and Actual_Date are optional date inputs. The shared backend writer does not enforce the required name, status domain or date format.
+- **Deliverables:** `Deliverable_Description` is marked required; Revision_Number is a free-text label (the UI placeholder is `Rev 0`), not a numeric sequence. Internal_Submission_Date, Client_Submission_Date and Actual_Submission_Date are optional date inputs. Approval_Status options are Not Submitted, Under Internal Review, Submitted to Client, Approved, Approved with Comments and Rejected. General_Status options are Not Started, In Progress, Submitted, Approved, Delayed and Closed. Priority options are Low, Medium, High and Critical. The backend does not enforce these values or date formats.
+- **Risks:** Risk_Description is marked required; Current_Status UI options are Open, Mitigating, Monitoring, Escalated and Closed; Target_Resolution_Date is an optional date input. Probability/Impact validation remains separately tracked by PMS-GOV-006. The generic backend writer does not enforce the description, status or date contracts.
+- **Issues:** Issue_Subject is marked required; Priority options are Low, Medium, High and Critical; Issue_Status options are Open, In Progress, Escalated, Resolved and Closed; Due_Date and Resolution_Date are optional date inputs. The generic backend writer does not enforce the subject, enum or date contracts.
+
+The endpoint's security argument schema requires only an object payload; no nested `API_V2_OBJECT_SCHEMAS_` entry supplies registry-specific requiredness or domain validation. This is recorded as PMS-GOV-007 / DEP-068 / XWP-019 / TST-GOV-004. The field dictionary now distinguishes UI-only requiredness and domains from backend-enforced contracts. No historical values were changed.
+
+## 8. Baseline lifecycle, snapshot validation and deletion protections
+
+- Project_Baselines creation assigns the next Project-local Revision_Number under ScriptLock. Change Requests capture the latest baseline ID/revision when created; submission rechecks that the source is the latest approved baseline. Approval requires the source and target to be the latest consecutive approved revisions in the same Project. Change Set journal reconciliation rechecks both recorded ID/revision pairs and snapshot validity.
+- The schemaVersion 3 snapshot writer always emits `mainWbs`, `activities`, `subActivities`, `tasks`, `dependencies` and `scheduleCalendar`. The approval/history validator currently requires only `mainWbs`, `activities`, `dependencies` and calendar state; it does not require `subActivities` or `tasks`, nor check that embedded rows belong to the baseline's Project. Added PMS-SCH-029 / DEP-066 / XWP-017 / TST-SCH-004. The writer's Project filters are preserved; validation must be strengthened before canonical approval/import, without rewriting historical snapshots.
+- No ordinary Project_Baselines delete/archive API or UI path was found in the complete 16-file root-source scan. The only delete is guarded compensation when baseline creation fails. No restore endpoint for a baseline was identified; Change Request baseline transitions are controlled by source/target revision validation.
+- Meetings have create and transition paths only: Scheduled to Held/Cancelled, then Held to Closed. Cancellation requires a reason; Held/Closed requires minutes. Meetings may be a Unified Action source, but no meeting delete/archive endpoint was found in the root source scan.
+- Milestones, Deliverables, Risks and Issues have no Is_Archived column in the current manifest and no dedicated archive endpoint. Their normal removal path is the Project Controls delete endpoint. Risk and Issue deletion checks Unified Action references; no separate Milestone/Deliverable FK consumer was found in this source pass. Historical report snapshots are not persisted by these readers.
+
+## 9. Full Notifications source census
+
+The complete root-source scan covered all 16 root `.gs`/`.html` files. There is no Notifications table in the 47-table manifest, no Notifications key in `DB_CONFIG.TABS`, and no active Notifications writer, reader, API endpoint or UI data consumer. The only case-insensitive source matches are prose/comment references to stakeholder notifications. Notifications is therefore not an unclassified manifest table; it is absent from the current runtime schema and root-source application contract. Revisit only if a concrete notification subsystem or external integration is introduced.
+
+## 10. Control status
+
+PMS-SCH-029, PMS-REP-001 and PMS-GOV-007 are audit findings only. No application code, manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
