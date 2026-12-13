@@ -285,3 +285,7 @@ PMS-API-007 confirms backend enum validation gaps in Procurement Delivery_Status
 ## Authoritative register census after workflow enum audit — 2026-12-13
 
 Fresh current-branch counts after PMS-API-007: **78 audit findings**, **85 component dependencies**, **119 relationship entries**, **40 cross-work-package dependency groups**, **53 acceptance scenarios** and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001 through TST-API-005 remain NOT_STARTED. This supersedes prior totals; no test execution or implementation closure is claimed.
+
+## Team Workload numeric range checkpoint — 2026-12-13
+
+PMS-API-008 confirms the UI's 0–200 per-assignment Workload_Allocation_Pct bound is not enforced by the backend writer, which checks only finite/non-negative values. The cross-project aggregate >100 over-allocation indicator is a separate diagnostic and must remain uncapped. Added DEP-090, XWP-041 and TST-API-006 (NOT_STARTED). No historical workload rows were read or changed.
