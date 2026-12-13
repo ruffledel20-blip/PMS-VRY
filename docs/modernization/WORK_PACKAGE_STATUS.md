@@ -293,3 +293,18 @@ Current branch census: 80 findings, 87 component dependencies, 119 relationships
 ## Procurement, weekly report and meeting contract audit — 2026-12-13
 
 WP-01/WP-03/WP-05/WP-06/WP-07/WP-08 remain in their existing AUDITING/NOT_STARTED states; this tranche adds source-confirmed contract findings but does not close a work package. New findings: PMS-PROC-001, PMS-WKR-001, PMS-MTG-001. New dependencies: DEP-092–094; cross-WP groups: XWP-043–045. New acceptance tests TST-PROC-001, TST-WKR-002 and TST-MTG-001 are NOT_STARTED. Current registers: 86 findings, 93 dependencies, 48 cross-WP groups, 61 acceptance scenarios and 771 field dictionary rows. No tests, implementation, migration or deployment were performed; production remains untouched.
+
+## Numeric coercion and overflow audit — first-pass checkpoint — 2026-12-13
+
+- Current UI inputs for Procurement Quantity, Unit_Cost, Total_Cost and Financial Monitoring Budget_Amount, Committed_Amount and Actual_Spend set min=0 and decimal steps but no maximum. Backend numeric helper `nullableNonNegativeNumber_()` accepts any finite non-negative JavaScript Number; the actual monetary/quantity upper bounds and decimal precision therefore remain unspecified.
+- Financial Monitoring project/portfolio aggregate helper `sumNullableNonNegativeField_()` explicitly returns unavailable when the running sum becomes non-finite. Do not remove this fail-closed behavior.
+- Procurement reader derives a line value from Quantity × Unit_Cost only when Total_Cost is blank and checks that fallback product is finite. The writer's blank-total calculation rounds with `Number((qty * unitCost).toFixed(2))` without an explicit finite-product check; project summary then reduces chosen line values without a finite aggregate guard before rounding. These are included in PMS-PROC-001's overflow and consumer-parity verification, but maximum values/precision must be defined before a production rule is proposed.
+- EVM uses `evmMoney_()` to reject non-finite/negative inputs. Baseline period totals are compared with finite BAC; EV/AC period totals are reconciled against finite declared control totals. This provides fail-closed reconciliation in those paths. CPI/SPI/forecast divisions still have no explicit finite-result guard; extreme-value ratio behavior remains a test target, not a confirmed live defect.
+- No separate Financial Monitoring/EVM finding is added in this pass. Currency basis, unit semantics, precision, rounding, blank/missing/invalid distinctions and maximum-value policy remain canonical-contract work; do not invent arbitrary caps or currency conversions, and do not impose committed/actual <= budget without a business decision.
+- Static source review only; no test fixtures were executed against Apps Script, no spreadsheet data was accessed, and no runtime or historical data was changed. Existing register counts remain 86 findings, 93 dependencies, 48 cross-WP groups, 61 acceptance scenarios and 771 field dictionary rows.
+
+## Exact next numeric-audit actions
+
+1. Complete cross-consumer trace for Procurement and Financial Monitoring values through Executive Dashboard, PMO snapshots/alerts, EVM links and CSV exports; explicitly distinguish source precision from display rounding.
+2. Verify EVM ratio/result finiteness and source-array provenance against historical Document 145; determine whether any extreme numeric case is a distinct finding or already covered by a canonical bound requirement.
+3. Reconcile currency inheritance and Project currency consistency before proposing any monetary conversion or maximum.
