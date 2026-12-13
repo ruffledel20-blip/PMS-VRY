@@ -2003,3 +2003,16 @@ The PMO matrix proposal has been refined to avoid unnecessary global action verb
 - Keep source-module View checks, Project assignment and record ownership independent of these grants.
 
 This is still a target-design proposal. It does not add `Can_Dispatch`, new resource keys or grants to the live schema.
+
+## PMO permission UI consumer audit continuation — 2026-12-14
+
+- Re-read the authoritative startup controls and the current audit/dependency register entries on `modernization/control-baseline`.
+- Verified DEC-013 remains binding: Project and WBS Archive/Restore are separate configurable actions; Edit does not imply lifecycle authority.
+- Completed the PMO endpoint-to-template call-site pass against current source hashes. Both `index.html` and `Presentation.html` invoke matching PMO workflows for alerts, schedule risk, digest build/manual dispatch, trigger status/configuration, escalation read/upsert, snapshot read/capture, cross-module work, readiness diagnostics and Client Presentation scope/generation.
+- Extended `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` section 6 with the source hashes and permission implications. This is call-site inventory only; it does not prove UI controls currently enforce effective permissions.
+- Recommendation remains: one additional common action, `dispatch`, only for manual digest email; keep trigger configuration trusted-Administrator-only; use `Client_Presentations.create` for deck generation and isolate bearer-token lifecycle under `Client_Presentation_Tokens` using existing View/Edit/Archive actions. These resource/action names remain proposals pending design review.
+- No source code, schema, permission row, Script Property, trigger, TEST data, production resource or spreadsheet was changed. No tests were run.
+
+### Exact next action
+
+Continue the canonical role/resource/action coverage contract: assemble the complete seven-role matrix against the proposed resource registry, mark every resource/action combination as applicable or unsupported, and define the deterministic fail-closed read-only coverage report for missing, duplicate, unknown and malformed rows. Keep DEC-013's role mapping unapproved; do not seed grants or extend the Role_Permissions schema until the resource registry and role mapping are reviewed. Preserve the existing independent Project assignment, source-module View, ownership, approval-segregation and trusted-Administrator safeguards.
