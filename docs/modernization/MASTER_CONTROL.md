@@ -242,3 +242,7 @@ Latest control-register totals after this tranche: 72 findings, 79 component dep
 PMS-SEC-012 is now recorded for the Project View-only disclosure of public client-deck bearer credentials by apiGetPresentationScopeOptions. It is separate from PMS-SEC-008's revocation/expiry lifecycle issue. Supporting controls: DEP-084, XWP-035 and TST-SEC-007 (NOT_STARTED). No runtime or data changes were made; DEC-008/009 remain binding.
 
 Latest verified totals: 73 findings, 80 component dependencies, 119 relationship entries, 35 cross-work-package groups, 48 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). Work package states unchanged.
+
+## Historical PMO snapshot authorization crosswalk checkpoint — 2026-12-13
+
+Historical PMS-SEC-001 is confirmed as the same root cause as current PMS-SEC-010. The source reader returns blank/PORTFOLIO snapshots to privileged management users without verifying trusted global-viewer status; project-labelled snapshots remain assignment-filtered. No duplicate finding was added. Existing PMS-SEC-010 / XWP-025 / TST-SEC-005 govern remediation. No historical PMO_Snapshots/Audit_Logs rows were accessed, and no runtime/data changes occurred. Register totals are unchanged at 73 findings, 80 dependencies, 119 relationships, 35 cross-WP groups, 48 acceptance scenarios and 771 dictionary rows (561 verified, 205 partial, 5 unclassified).
