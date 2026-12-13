@@ -197,3 +197,6 @@ Revalidated PMS-SCH-022 against EVM.gs and strengthened existing TST-REF-012. Ac
 ## Database import preflight source audit — 2026-12-13
 
 Reviewed the current import writer and documented its sequence and missing pre-write controls in `DATABASE_IMPORT_PREFLIGHT_AUDIT.md`. It checks selected tab/header parity and source stability, captures a backup and has exception rollback, but lacks complete 47-table exact schema parity, row-level table-wide PK/FK/typed hierarchy/JSON/calendar/journal validation and successful post-write read-back reconciliation. The endpoint targets the currently bound master, not a separately gated TEST destination; existing PMS-MIG-002 and PMS-MIG-003 remain the governing findings. Expanded TST-REF-003 with full-inventory, identity, typed relationship, snapshot, JSON, journal, read-back and rollback acceptance coverage; it remains NOT_STARTED. No new finding, implementation or data access/change.
+
+
+Verified branch census after the import-preflight tranche: 72 audit findings, 79 component dependencies, 119 relationship entries, 34 cross-work-package dependency groups, 47 acceptance scenarios and 771 field dictionary rows (561 verified, 205 partial, 5 unclassified). The earlier count of 33 cross-WP groups was stale; the current register contains 34 data rows. Work package states unchanged.
