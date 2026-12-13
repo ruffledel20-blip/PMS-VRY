@@ -346,3 +346,62 @@ No runtime code, manifest, spreadsheet, TEST or production data was changed or a
 - Under the existing 13-field schema, any required source read failure/restriction, or any row-level defect that can change a metric's completeness, must block a fully comparable snapshot. The current schema cannot honestly encode a metric-level incomplete state or exception manifest.
 - Do not silently replace unavailable/partial metrics with zero. A future schema version may support explicitly non-comparable snapshots only if it stores per-metric state, source coverage, exception counts/references and the exact scope manifest; it must never present those values as fully comparable.
 - Extend TST-REP-005, TST-REP-006, TST-REP-007 and TST-REP-008 for these conditions. No separate finding is added here because the existing source-read, projection, scope and unscoped-row findings already anchor the defects; this section defines their acceptance semantics.
+## 16. Historical PMO snapshot reconciliation report — design contract
+
+### 16.1 Available capture-event evidence
+
+Source review of Security.gs confirms writeAuditLog_ serializes Previous_Value and Updated_Value as JSON in Audit_Logs. apiCapturePmoSnapshot calls it with action CAPTURE_SNAPSHOT, module PMO_Snapshots, Record_ID equal to the snapshot Project_ID (or PORTFOLIO), Previous_Value null and Updated_Value equal to the complete 13-field snapshot record, including Snapshot_ID, Project_ID, label, actor, capture timestamp and seven metric values. Thus a surviving, parseable capture audit after-image can corroborate the exact stored snapshot payload and actor/time metadata. The audit event is not keyed by Snapshot_ID in Record_ID; reconciliation must parse Updated_Value and match its Snapshot_ID to the PMO_Snapshots row, while also checking Action, Module_Name and Record_ID consistency.
+
+This is stronger than an action-only audit event, but it still does not prove the set of Projects or source rows used to calculate each metric: the 13-field after-image contains no contributor manifest, per-source read state, permission state, metric filter expression, archived eligibility profile or source-row identifiers. The capture code computes metrics before writing the after-image and passes only target Project_ID to the metric composer. Audit after-image therefore supports snapshot-payload corroboration, not contributor-scope proof. A missing/malformed audit row also does not prove the snapshot is invalid; it lowers the available evidence tier.
+
+### 16.2 Report architecture
+
+Use a read-only reconciliation output with one primary row per original Snapshot_ID and a separate evidence-detail relation (or a repeated evidence block keyed by Snapshot_ID if the reporting medium cannot support child rows). Do not add columns to or update PMO_Snapshots.
+
+**Primary reconciliation record fields**
+
+| Field | Meaning / rule |
+|---|---|
+| Reconciliation_Run_ID | Unique ID for this report run; not the original snapshot ID |
+| Report_Version | Versioned reconciliation contract |
+| Snapshot_ID | Exact original key; required and unique in the report |
+| Source_Row_Reference | Read-only source locator (sheet/table + original row index where available) |
+| Original_Project_ID | Exact stored Project_ID label; never normalize or rewrite |
+| Captured_At / Captured_By | Exact original values, preserved as text for fidelity |
+| Legacy_Scope_Class | PROJECT_LABEL_SCOPE_UNVERIFIED / PORTFOLIO_CONTRIBUTORS_UNKNOWN / SCOPE_ID_MISSING / SOURCE_ROW_INVALID |
+| Evidence_Tier | DIRECT_SCOPE_PROOF / SNAPSHOT_PAYLOAD_CORROBORATED / PARTIAL_CONTEXT_ONLY / NO_ADEQUATE_EVIDENCE |
+| Payload_Corroboration | MATCH / MISMATCH / MISSING / MALFORMED / MULTIPLE_MATCHES |
+| Contributor_Scope_Status | PROVEN / PARTIAL / UNKNOWN |
+| Metric_Scope_Status | PROVEN / PARTIAL / UNKNOWN |
+| Source_Coverage_Status | PROVEN / PARTIAL / UNKNOWN |
+| Archived_Policy_Status | PROVEN / PARTIAL / UNKNOWN |
+| Currency_Basis_Status | PROVEN / PARTIAL / UNKNOWN / NOT_APPLICABLE |
+| Unresolved_Dimensions | Explicit list of unresolved scope/source/permission/status/currency questions |
+| Reviewer / Reviewed_At | Reviewer attribution and report timestamp |
+| Disposition | UNVERIFIED / CORROBORATED_NOT_SCOPE_PROVEN / SCOPE_PROVEN / EXCEPTION_REQUIRES_REVIEW |
+
+**Evidence-detail fields**: Evidence_ID, Snapshot_ID, Evidence_Type, Source_System, Source_Table, Source_Record_ID, Source_Row_Reference, Event_Timestamp, Actor, Match_Rule, Match_Result, Captured_Value_Hash (only where a deterministic canonicalization is documented), Evidence_Limitations and Reviewer_Note. Each evidence record must identify the exact source and match rule; a narrative assertion without a source locator is not evidence.
+
+### 16.3 Classification and decision rules
+
+- DIRECT_SCOPE_PROOF is allowed only when contemporaneous immutable capture evidence records the exact contributor Project_ID set and binds it to the Snapshot_ID, with a verifiable integrity mechanism. The current snapshot writer does not create this evidence; do not expect existing records to qualify absent independent evidence.
+- SNAPSHOT_PAYLOAD_CORROBORATED applies when exactly one valid CAPTURE_SNAPSHOT Audit_Logs after-image matches the PMO_Snapshots row by Snapshot_ID and the event's module/action/Record_ID also agree. It proves the payload was represented in the capture audit event, not that its metrics were scoped correctly.
+- PARTIAL_CONTEXT_ONLY applies to contemporaneous project lifecycle, assignment, source-ledger or audit events that explain some historical facts but cannot prove complete contributor membership, permissions, source-read states or metric filters.
+- NO_ADEQUATE_EVIDENCE applies when no reliable contemporaneous evidence establishes the relevant fact. The default for contributor scope, metric scope and source coverage is UNKNOWN.
+- If audit after-images conflict with the snapshot row, multiple after-images match, identifiers disagree, or the payload cannot be parsed, classify an exception for manual review; never choose the most convenient record.
+- Never derive historical contributors from current Project lists, current archive flags, present assignments, current ledger contents, current permissions or the snapshot Project_ID alone.
+- A snapshot may have a corroborated payload and still remain scope-unverified. Keep the evidence dimensions independent; do not collapse them into one confidence score.
+
+### 16.4 Read-only collection and preservation protocol
+
+1. Obtain explicit authorization for a read-only historical data review and confirm the selected source binding/environment. No data collection is authorized by this design document alone.
+2. Record the source database identity, capture time, reviewer, report version and read-only access method. Do not invoke initialization, repair, migration, write, import, reset or cache-mutating application operations.
+3. Read PMO_Snapshots and Audit_Logs as source records only. Preserve raw field values and source row references; do not sort/rewrite the source or save reconciliation output back to either source table.
+4. Parse capture audit Updated_Value JSON in memory. Match on embedded Snapshot_ID, then independently verify CAPTURE_SNAPSHOT, PMO_Snapshots and Record_ID equals the snapshot's stored Project_ID. Detect missing, malformed and multiple matches.
+5. Build evidence-detail records only from contemporaneous records with traceable source IDs/row references. Record gaps explicitly; do not infer absent events or complete logs from missing results.
+6. Generate the reconciliation report outside the live application database, retain source-read provenance and a report hash, and have a second reviewer inspect every proposed SCOPE_PROVEN or EXCEPTION_REQUIRES_REVIEW disposition.
+7. Confirm no source row count, cell value, formula, header, ID or audit record changed as a result of the review.
+
+### 16.5 Current audit boundary
+
+This pass inspected repository source code and schema only. It did not read live PMO_Snapshots or Audit_Logs rows, determine whether historical capture audit events actually survive, or classify any real Snapshot_ID. Until the separately authorized read-only evidence phase is completed, all existing snapshots remain unverified for contributor scope, metric scope and source coverage, even where their capture payload may later be corroborated.
