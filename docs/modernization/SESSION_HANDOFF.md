@@ -996,3 +996,21 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue PMS-SCH-022 source-array member validation and import preflight design.
 4. Continue DEC-008/009 permission page/action reconciliation.
 5. No live PMO historical row inspection, TEST mutation, migration, runtime/schema change or production binding without explicit authorization.
+
+
+## Escalations field and consumer audit — 2026-12-13
+
+- Re-read the governing control documents and registers; branch head at the start of this session was `cfc8420d1087456396a6c057cff6f862acabc2f0`.
+- Source-reviewed all 11 Phase 18 Escalations fields against `Code.gs` (`PHASE18_HEADERS_`, `ensurePhase18Sheet_`, `readPhase18RowsSafe_`, `apiGetEscalationsData`, `apiUpsertEscalationItem`). Updated `FIELD_DICTIONARY_BASELINE.csv` and created `ESCALATION_FIELD_AND_CONSUMER_AUDIT.md`.
+- Field contracts include generated Escalation_ID, Project_ID/PORTFOLIO sentinel behavior, unvalidated Source_Type/Severity/Status strings, required Title, actor-defaulted Owner_Email, optional Notes, actor snapshot and ISO timestamp semantics. The source reader collapses missing/empty/read-error states to an empty array; this must reconcile with PMS-REP-006. Blank Project_ID rows remain included for trusted global viewers, consistent with the open PMS-REP-009 concern.
+- No new finding was created. Existing PMS-REP-006 and PMS-REP-009 remain the governing findings; no live rows, TEST or production data were accessed.
+- Dictionary remains 771 data rows; the unclassified count is reduced from 50 to **39**. This is source/API-contract classification only, not stored-value, native cell-type or table-wide uniqueness verification.
+
+## Exact next actions
+
+1. Continue source-backed classification of the remaining 39 fields, next prioritizing System_Settings, calendar/schedule metadata and remaining JSON-reference fields.
+2. Continue the 47-table typed FK/consumer census, including table-wide ID uniqueness, cardinality, import, archive/delete and report/export consumers.
+3. Continue PMS-SCH-022 source-array member validation and row-level import preflight design without executing imports.
+4. Continue DEC-008/009 permission page/action reconciliation.
+5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+6. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
