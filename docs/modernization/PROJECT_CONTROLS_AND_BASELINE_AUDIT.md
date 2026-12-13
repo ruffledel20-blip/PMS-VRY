@@ -101,3 +101,13 @@ PMS-SCH-029, PMS-REP-001 and PMS-GOV-007 are audit findings only. No application
 - Change_Approval_ID is generated with the CHGAPP prefix. Each approval row belongs to one same-Project Change Request. Stage_Key and positive Stage_Order are unique within that request. Assigned_To must resolve to an active same-Project User whose role matches Required_Role. Status is Pending/Approved/Rejected/Skipped; decisions are immutable, only the assigned approver may approve/reject, and only an Administrator may skip with a reason. Due_At is optional but strictly validated as YYYY-MM-DD.
 - Change Approval stages cannot be permanently deleted through the Project Controls delete path. Submitted or decided Change Requests cannot be deleted; draft/withdrawn deletion is still blocked when approvals, EVM cost baselines or Change Set journal rows reference the request.
 - The remaining Change Request and Change Approval fields with source evidence have been classified in FIELD_DICTIONARY_BASELINE.csv. No new finding was required in this pass; these contracts reinforce the existing cross-ledger provenance and approval-segregation design.
+
+## 12. Complete Project Controls registry coverage
+
+The shared registry configuration contains seven registries: Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals. The generic `apiSaveProjectControlRecord` path is used by all seven. The earlier PMS-GOV-007 evidence is therefore broadened to all seven forms:
+
+- Permits requires Permit_Name and Government_Agency in the UI; Permit_Status options are Not Started, Preparing Docs, Submitted, Under Review, Approved, Issued, Expired and Rejected. Its five date fields are optional HTML date inputs. Required_Documents and Pending_Requirements are free text, not JSON document references.
+- Repository requires Repository_Name and Repository_URL in the UI. Cloud_Storage_Provider and Access_Classification have UI dropdown domains. The backend only prefixes `https://` when the URL lacks a scheme; it does not validate URL syntax or resource existence.
+- Approvals requires Approval_Description in the UI. Approval_Category, Approval_Status and Priority have UI dropdown domains; the three date fields are optional HTML date inputs. Requesting_Person and Approving_Person_Or_Authority are free-text labels, not User FKs.
+
+These are all current UI contracts, not server-side validation. The field dictionary now records all seven registries and distinguishes browser-required/domain metadata from backend enforcement. PMS-GOV-007, DEP-068, XWP-019 and TST-GOV-004 now explicitly cover all seven. No runtime source or historical data was changed.
