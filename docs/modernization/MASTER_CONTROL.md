@@ -257,3 +257,7 @@ Verified register totals after this tranche: 74 findings, 81 component dependenc
 ## API object-schema key and alias parity checkpoint — 2026-12-13
 
 Historical PMS-API-001 is confirmed as a distinct current-source request-contract gap. API_V2_OBJECT_SCHEMAS_ contains duplicate definitions for apiSaveChangeRequest and apiRecordChangeApproval; the latter's effective definition omits the writer-supported lower-case status alias, bypassing nested schema type validation for that alias. The writer still enforces its approval status domain. The apiSaveChangeRequest effective schema retains the writer-supported supportingDocumentIds alias, so no equivalent lost alias was confirmed for that endpoint. PMS-SCH-025 remains separate (field-dictionary evidence attribution). Added PMS-API-001, DEP-086, XWP-037 and TST-API-002 (NOT_STARTED). No runtime or data changes occurred.
+
+## PMO digest dispatch idempotency checkpoint — 2026-12-13
+
+Historical PMS-API-004 is confirmed: manual digest email dispatch is not included in the durable API mutation idempotency allowlist, and scheduled digest dispatch has no durable per-send identity or sent-state guard. Added PMS-API-004, DEP-087, XWP-038 and TST-API-003 (NOT_STARTED). The future design must account for ambiguous provider acceptance and avoid automatic retries that can duplicate an email; no exactly-once guarantee is assumed. Zero-cost policy remains binding; no email, trigger, Script Property or runtime path was exercised.
