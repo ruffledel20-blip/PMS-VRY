@@ -1180,3 +1180,13 @@ Re-fetched and counted current branch registers after the latest commits: 72 aud
 3. Reconcile Documents 139–150 against the current field dictionary, relationship register, acceptance register and WP-01/WP-03 status.
 4. Only then update the master audit register with confirmed distinct findings or explicit supersession/cross-reference dispositions.
 5. Resume the typed FK/consumer census and DEC-008/009 page/action reconciliation. Keep TEST and production gates unchanged.
+
+
+## Audit branch semantic crosswalk tranche — 2026-12-13
+
+- Compared the same nine high-impact source files across `audit/repository-review` and `modernization/control-baseline`; all nine blob SHAs are identical. Historical static evidence for those files therefore applies to the current control-branch source snapshot, while remaining static (not runtime) evidence.
+- Added preliminary cross-ID candidates to `AUDIT_BRANCH_RECONCILIATION.md`: PMS-DB-001→PMS-SCH-003; PMS-DB-002→PMS-SCH-001/PMS-SCH-002; PMS-DATA-002→PMS-MIG-002/PMS-MIG-003; historical PMS-DOC-001→PMS-SCH-004; historical PMS-SEC-001→PMS-SEC-010; historical PMS-SEC-003→PMS-SEC-005; PMS-REL-004→PMS-GOV-003; PMS-DECK-001→PMS-SEC-008; historical PMS-SEC-008 authorization note→DEC-008/009 supersession candidate. These are preliminary and do not close findings.
+- Rechecked the Gemini path in current Code.gs. External generation requires both `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`; otherwise the deterministic local generator is used. The enabled path calls the Gemini API with `GEMINI_API_KEY`. No Script Properties were read and no API call was made. DEC-007 remains binding; no paid/external AI path is authorized.
+- No application code, manifest, Script Properties, spreadsheet, TEST or production resource was changed or accessed. No new finding/dependency was created in this tranche.
+
+Next: continue semantic adjudication of unmatched historical findings, especially unauthenticated migration wrapper, Start Fresh guard, snapshot reader scope, presentation options token exposure, workload identity, Procurement arithmetic, Meeting JSON, API response schemas and archive/status/numeric validation. Add only source-revalidated distinct findings; map duplicates to existing IDs and preserve historical IDs in the crosswalk.
