@@ -423,3 +423,7 @@ Reviewed 11 previously unclassified fields using current writers and storage hel
 | Projects.Updated_At | yyyy-MM-dd HH:mm:ss timestamp using spreadsheet timezone helper. |
 
 These classifications describe current source writers and do not establish historical stored-value conformity, uniqueness across existing rows, or a canonical database-level constraint. The remaining unclassified field count is now **79 of 771**. No live table values were inspected.
+
+### 17.2 Main WBS Module metadata fields
+
+Four additional Main_WBS fields were source-reviewed through apiSaveMainWbs and the WBS archive workflow: Created_Date and Updated_Date are generated with getNowTimestamp_ (timestamp precision despite their names); Module_Description is optional trimmed text distinct from Description; Is_Archived is initialized FALSE and toggled TRUE/FALSE by the archive/restore workflow. These classifications are recorded in FIELD_DICTIONARY_BASELINE.csv. Record_Revision and Updated_At remain unclassified because the reviewed writer does not establish their current write contract. The remaining unclassified count is **75 of 771**; no live WBS rows were inspected.
