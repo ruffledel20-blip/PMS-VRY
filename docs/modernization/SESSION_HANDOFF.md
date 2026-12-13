@@ -1063,3 +1063,20 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue PMS-SCH-022 source-array member validation and DEC-008/009 permission page/action reconciliation.
 4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## Unified_Actions field and consumer audit — 2026-12-13
+
+- Source-reviewed Governance.gs writer, transition API, source resolver, project-filtered read API, approved-document evidence validator and Code.gs document deletion guard. Updated 16 field dictionary rows, including six formerly UNCLASSIFIED fields, and created `UNIFIED_ACTIONS_FIELD_AND_CONSUMER_AUDIT.md`.
+- Unified Action IDs use ACT + five-digit sequence. The reader detects missing/duplicate IDs only within the visible Project slice, not globally. Source_Module uses a nine-value closed registry and Source_Record_ID must resolve exactly once to a same-Project non-archived source record. Owner_User_ID is derived from a uniquely active User and active same-Project assignment. Evidence JSON is a serialized array of unique, same-Project Approved Document_Record_IDs; evidence is optional for Unified Actions.
+- Status values are Open/InProgress/Blocked/Completed/Cancelled, with new records Open-only and Completed/Cancelled terminal. Action_Type, Priority and Escalation_Level do not have backend closed enums in the reviewed writer. Historical JSON payloads and stored values were not inspected. No new finding was created.
+- Dictionary remains 771 rows: 544 VERIFIED_SOURCE_REVIEW, 199 PARTIAL_EVIDENCE and 28 UNCLASSIFIED. This is source-contract classification only; no native cell-type, stored-value, global uniqueness or historical JSON conformance verification.
+- No live data, TEST or production resources were accessed; no runtime/schema changes.
+
+## Exact next actions
+
+1. Continue Quality evidence JSON and lifecycle metadata across Inspections, NCR, Quality_Actions and Quality_Acceptance, tracing writers, readers and deletion guards.
+2. Continue the 47-table typed FK/consumer census, especially polymorphic source references and import row-level preflight.
+3. Continue PMS-SCH-022 source-array member validation and DEC-008/009 permission page/action reconciliation.
+4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
