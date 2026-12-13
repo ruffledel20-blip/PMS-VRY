@@ -712,3 +712,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after full source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO snapshot schema authority audit checkpoint — 2026-12-13
+
+- Re-read the governing control documents and current audit/dependency/cross-WP/test registers before continuing from the EVM field dictionary checkpoint.
+- Created `PMO_SNAPSHOT_SCHEMA_AUTHORITY_AUDIT.md` after tracing the manifest entry, fresh initializer validation, runtime snapshot writer/reader, readiness check, import coverage and template generation.
+- Confirmed `PMO_SNAPSHOTS` is already a `MANIFEST_AUXILIARY` table within the 47-table manifest, outside the 44 `DB_CONFIG.TABS` keys, and is explicitly included in the initializer's three-tab auxiliary set.
+- Confirmed the manifest header list and `PHASE19_HEADERS_` currently match exactly (13 ordered columns), but are duplicate sources. Existing populated sheets are not checked for exact ordered-header parity before append; readiness checks existence only; template generation uses the duplicate runtime array.
+- Defined the non-destructive target contract: manifest-derived single header authority after schema approval; read-only exact-header validation; fail closed on populated-sheet mismatch; no automatic header rewrite/reorder; preserve snapshot history and IDs. Refined existing XWP-027 / DEP-076 and mapped acceptance to TST-REP-004. No new finding or relationship was added.
+- Totals remain **66 findings, 73 component dependencies, 119 relationship entries, 28 cross-WP groups, 771 dictionary rows and 41 acceptance scenarios**; 90 fields remain unclassified.
+- No runtime/source/database/TEST/production changes were made. No live spreadsheet or historical snapshot rows were inspected.
+
+## Exact next actions
+
+1. Define and document the structured source read-state contract under PMS-REP-006 for executive, alert, schedule-risk and escalation inputs: successful empty, missing tab, restricted/inaccessible, and read failure must remain distinguishable.
+2. Define snapshot completeness semantics: required source failures must block capture or produce an explicitly incomplete/non-comparable snapshot; never persist clean zero/empty metrics from suppressed errors. Reconcile with PMS-REP-004/005 and existing TST-REP-003/004/005.
+3. Continue the remaining 90 unclassified field reviews and 47-table FK/consumer census, adding classifications only with writer/reader/validator evidence.
+4. Reconcile PMS-SEC-009 and PMS-SEC-010 with the binding configurable-permission and trusted-global-Administrator model; preserve independent Project scope.
+5. Continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
