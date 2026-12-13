@@ -1206,3 +1206,18 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 3. Continue Documents 139–150 semantic reconciliation against field dictionary, relationship register and acceptance coverage; revalidate PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without the required programme gates and explicit authorization.
+
+## Client presentation bearer-token access control tranche — 2026-12-13
+
+- Revalidated historical PMS-SEC-002 against Code.gs and Security.gs. apiGetPresentationScopeOptions requires a privileged management role plus Projects View and returns Share_Token/shareUrl; apiGenerateClientPresentation separately requires Projects Edit; apiGetPublishedClientDeckByToken accepts the token as an unauthenticated bearer credential. This confirms view-only credential disclosure, distinct from PMS-SEC-008's missing revocation/expiry lifecycle.
+- Added PMS-SEC-012, DEP-084, XWP-035 and TST-SEC-007. The test remains NOT_STARTED. No token values/live deck rows were read and no endpoint was invoked.
+- No application code, permission configuration, Script Properties, spreadsheet, TEST or production resource was changed. DEC-008/009 remain binding.
+- Current totals: 73 findings, 80 dependencies, 119 relationships, 35 cross-WP groups, 48 acceptance scenarios and 771 dictionary rows (561 verified, 205 partial, 5 unclassified). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
+
+## Exact next actions
+
+1. Continue semantic adjudication of historical PMO snapshot reader scope and API response-schema coverage; compare against PMS-SEC-010 and existing response-contract findings before creating new IDs.
+2. Reconcile historical digest duplicate-send, archive Boolean, workflow enum, numeric validation and workload identity findings against current writers/readers.
+3. Continue revalidating Documents 139–150 candidates: PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
