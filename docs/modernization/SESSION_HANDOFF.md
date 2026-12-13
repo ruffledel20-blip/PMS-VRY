@@ -943,3 +943,21 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. The recommended non-archived portfolio contributor profile remains a technical recommendation, not a binding decision. Do not treat it as approved.
 7. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs data review.
 8. No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## EVM source-array provenance revalidation — 2026-12-13
+
+- Re-fetched EVM.gs and traced apiCalculateEvmPeriod, buildLatestApprovedEvmPeriodForProject_, evmAssertUniqueLedgerIdentities_ and apiGetEvmProjectData.
+- The writer selects cumulative approved EV and AC rows under Project + Cost_Baseline_ID + Baseline_Revision + cumulative Control_Period scope, rechecks approved period-control counts/totals, and stores both ID arrays.
+- The reader parses only Earned_Value_Evidence_IDs_JSON as an array; it does not validate its members, does not parse Actual_Cost_Record_IDs_JSON, and returns earnedValueSourceComplete=true after only the EV array-shape check. Source-ID uniqueness helper is scoped to the rows passed (Project/baseline subset), not proven table-wide.
+- This is a revalidation/refinement of existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012, not a duplicate finding. Updated EVM_AND_PMO_REPORTING_AUDIT.md section 18. No runtime or database changes.
+- No live EVM source rows, snapshots, TEST or production data were accessed.
+
+## Exact next actions
+
+1. Continue the remaining 70 unclassified field reviews with evidence from each table's writers, readers and validators; retain UNCLASSIFIED where contracts cannot be established.
+2. Continue the 47-table relationship and consumer census, emphasizing exact typed FK identity, cardinality, import, archive/delete and report/export consumers.
+3. Design row-level import preflight for both EVM source arrays and the full typed hierarchy/dependency model, without executing imports.
+4. Continue DEC-008/009 security action/page-gate reconciliation.
+5. Do not access historical PMO_Snapshots/Audit_Logs rows without explicit read-only review authorization.
+6. No runtime schema changes, migration, database binding, TEST mutation or production changes are authorized.
