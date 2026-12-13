@@ -152,3 +152,7 @@ Classified seven API_Request_Ledger fields from the Security.gs durable idempote
 ## Escalations field dictionary checkpoint — 2026-12-13
 
 Source review classified all 11 fields in the auxiliary Escalations table, including Project_ID/PORTFOLIO scope, generated ID behavior, unvalidated severity/source/status text, actor attribution and timestamps. The dictionary remains 771 fields and now has 45 unclassified fields. The Escalations safe reader collapses missing, empty and read-error states to an empty array; reconcile with PMS-REP-006. Blank-Project_ID global escalation rows remain within PMS-REP-009. No new finding, runtime change or live-data access occurred. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED.
+
+## System_Settings field review checkpoint — 2026-12-13
+
+A 16-file root-source scan found only a client bootstrap reader, cache configuration, manifest headers and client-side consumer for System_Settings; no writer, seed routine, settings-management endpoint or table-specific validator was found. The client-visible enable_financial_module setting is string-compared to TRUE and defaults to TRUE when absent, but this does not establish the type/domain of all Setting_Value values. Both dictionary fields remain UNCLASSIFIED. Created SYSTEM_SETTINGS_FIELD_AUDIT.md. Totals remain 771 fields, 45 UNCLASSIFIED and 209 PARTIAL_EVIDENCE. No live data or runtime changes.
