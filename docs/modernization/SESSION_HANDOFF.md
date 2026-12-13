@@ -1967,3 +1967,27 @@ Target recommendation is explicit fail-closed grants: missing row/field, blank/m
 ### Next exact action
 
 Build the read-only permission-contract preflight specification and deterministic remediation report format for TEST/Develop/Production, without reading or modifying live spreadsheets in this audit session. It must report missing role/resource pairs, duplicate normalized pairs, unknown roles/resources, missing action columns, blank/malformed flags and role/resource/action combinations not present in the approved registry. Define how ambiguous pairs are quarantined from effective access without deleting historical rows. Then reconcile the proposed initial grant matrix with DEC-013 and PMO resource proposals before implementation planning. No permission seed, live row mutation or TEST execution is authorized.
+
+
+## Read-only permission preflight specification — 2026-12-14
+
+Created `ROLE_PERMISSION_PREFLIGHT_SPEC.md` and registered it in `MASTER_CONTROL.md`. Added:
+- `DEP-102` — deterministic read-only Role_Permissions preflight dependency.
+- `TST-SEC-010` — deterministic report, anomaly coverage and no-mutation acceptance scenario (NOT_STARTED).
+
+The preflight specification covers exact headers, Permission_ID uniqueness, normalized role/resource uniqueness, unknown roles/resources, missing role/resource pairs, missing action columns, blank/malformed Boolean flags, unsupported action grants, deterministic fingerprints, fail-closed outcomes and immutable remediation reporting. It is a specification only; no live Role_Permissions snapshot was read and no preflight was run.
+
+### Updated register census
+
+- 89 audit findings
+- 98 component dependencies
+- 122 relationship entries
+- 52 cross-work-package dependency groups
+- 66 acceptance scenarios
+- 771 dictionary fields, 5 UNCLASSIFIED
+
+WP-03's register census and WP-02's status are synchronized to the new dependency/test records. All tests remain NOT_STARTED.
+
+### Next exact action
+
+Continue by reconciling the target role/resource/action registry and the approved role mapping. First compare the proposed PMO resource keys with the current 27 SYSTEM_MODULES entries and identify every UI page and endpoint consumer; then decide which additional action verbs (dispatch, publish, token management) are truly required rather than forcing them into Edit/Export. In parallel, maintain the DEC-013 initial role mapping as unapproved until explicitly reviewed. Once the registry is coherent, prepare a read-only coverage report format against all seven roles and each approved resource; do not access live spreadsheets or apply seeds during this audit pass.
