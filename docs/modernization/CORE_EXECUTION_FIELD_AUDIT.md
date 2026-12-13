@@ -43,3 +43,13 @@
 ## 5. Next review
 
 Continue table-specific validation for Activity field rules, then reconcile field-level types/requiredness for all core entities against every reader/writer/validator. Mark unsupported claims UNCONFIRMED in the baseline dictionary. Proceed to ancillary relationship census only after core parent/ownership contracts are stable.
+
+
+## Sub-Activity, Sub-Task and acceptance event field tranche — 2026-12-13
+
+Source review of `apiSaveSubActivity`, `apiSaveTask`, `apiArchiveExecutionRecord`, `normalizeExecutionChildPayload_`, `preserveExecutionFields_`, `calculateExecutionHierarchyProgress_` and `apiRecordQualityAcceptance` supports 13 additional field classifications in `FIELD_DICTIONARY_BASELINE.csv`:
+
+- Sub_Activities and Tasks: `Is_Archived` is a controlled boolean-like TRUE/FALSE flag defaulted FALSE on creation and changed only through archive/restore; `Created_At` is generated on creation; `Updated_At` is generated on save/archive/restore; `Reported_Planned_Progress` and `Reported_Actual_Progress` are optional validated 0–100 numeric source inputs; `Progress_Input_Initialized` is set TRUE by the writer and selects Reported_* values over legacy progress fields.
+- Quality_Acceptance: `Accepted_At` is generated at acceptance-record creation using `getNowTimestamp_()`; it is event provenance, not a user-entered date.
+
+The progress engine validates reported percentages as finite values from 0 to 100, but may derive actual progress from quantity or accepted-quantity methods instead. The classification does not assert that the underlying spreadsheet stores native typed booleans/numbers; it describes the API/domain contract. No stored values were inspected, and no application code or data was changed.
