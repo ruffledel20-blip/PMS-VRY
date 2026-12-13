@@ -1,0 +1,42 @@
+# User Identity, Authentication and Permission Matrix Audit
+
+**Date:** 2026-12-13  
+**Branch:** `modernization/control-baseline`  
+**Scope:** Current-source semantics for Users, Auth_Credentials, Auth_Sessions, Role_Permissions and Project_Assignments; account lifecycle, authorization identity and matrix uniqueness.  
+**Evidence boundary:** Repository source and manifest only. No live account, credential, session or assignment rows were read.
+
+## 1. Account identity and login
+
+- `Users.User_ID` is the stable account key. `Email` is a normalized Google sign-in identity when present; password-only non-Administrator accounts may have no Email. A nonblank email is unique. `Full_Name` is required; Position and Department labels are optional. Department_Or_Team mirrors Department for compatibility. Role_Name and Role_ID mirror the same supported role value; Role_ID is not a Roles-table FK.
+- Supported roles are Administrator, Project Director, Project Manager, Assistant Project Manager, Management, Project Team Member and Client. Administrator authority additionally requires the email to be present in the trusted Administrator allowlist; a Users.Role_Name value alone never confers global authority.
+- `Is_Active` gates Google and password session resolution. Deactivation also revokes active Project_Assignments and Auth_Sessions. Reactivation does not restore prior Project assignments; explicit reassignment is required.
+
+## 2. Password credentials and sessions
+
+- Auth_Credentials is optional for Google-only accounts and permits at most one credential per User_ID. Username is lowercase, unique, 3–64 characters and restricted to letters, digits, dot, underscore and hyphen. Initial password length is at least 12 characters. Password_Salt and Password_Hash are generated and must never be exposed. Failed_Attempts increments under ScriptLock; five failures lock the credential for 15 minutes; successful login and administrator reset clear the lock state.
+- Password login requires exactly one active username match, exactly one matching active User, and rejects Administrator accounts. Successful sessions store a random bearer token's SHA-256 digest, not the raw token.
+- Auth_Sessions.User_ID is the account FK. Username is a password-login snapshot; Identity_Email is a verified Google OAuth snapshot and must still match Users.Email when the session is resolved. Auth_Method is PASSWORD or GOOGLE_OAUTH. Sessions expire after eight hours and Revoked_At is populated by logout, account changes, deactivation and password reset.
+- Destructive account operations validate per-user Session_ID uniqueness; token lookup also rejects duplicate Token_Hash matches. The current source does not establish a full global Auth_Sessions FK/unique-key preflight outside these paths; import preflight must cover it before migration.
+
+## 3. Project assignment identity and lifecycle
+
+- Project_Assignments.Project_ID is required and validated against Projects. New rows carry User_ID plus User_Email where the account has an email. Legacy rows may have blank User_ID and resolve by uniquely matching User_Email.
+- When User_ID exists, User_Email must match that same Users row. The current authorization/synchronization logic OR-matches User_ID and User_Email; a mismatched pair can grant scope to two accounts or cause either account's sync/deactivation to mutate the row. This is the already-open **PMS-SEC-005**, not a new finding.
+- One active assignment per User/Project is enforced during synchronization. Assignment_Status and Is_Active are dual lifecycle controls; blank legacy Is_Active is treated as active unless a terminal status is present. Deactivation preserves assignment history by changing active rows to Inactive and does not reactivate them automatically.
+- Project_Role and Assigned_Role are synchronized role snapshots, not separate role FKs. Assigned_By is an actor/migration snapshot; Assigned_At and Assignment_Date capture creation; Last_Updated records later lifecycle changes.
+
+## 4. Permission matrix duplicate identity — PMS-SEC-009
+
+The effective-permission resolver builds a map keyed by normalized Role_Name + Module_Name. If duplicate rows exist for the same pair, later rows overwrite earlier rows in iteration order; no general duplicate-identity rejection occurs before the map is used. The additive seed similarly builds an object map from existing rows and silently retains one row for a duplicate key. Only the special Management policy update explicitly rejects duplicate Role_Name/Module_Name identities.
+
+Impact: duplicate permission rows can produce row-order-dependent effective grants or restrictions and can be silently carried forward by initialization. This undermines the intended single configurable permission record per role/resource pair and makes the effective policy difficult to audit.
+
+Required design: enforce unique normalized (Role_Name, Module_Name) as a composite key; validate both values against the supported role/resource vocabularies; fail closed on duplicate or unknown pairs before effective-permission calculation, seeding or administration; preserve conflicting legacy rows for explicit reconciliation rather than deleting or choosing one automatically.
+
+## 5. Account deletion and history
+
+Permanent user deletion is blocked when Project_Assignments history exists, or when Sub-Task, Unified Action or Quality Action ownership references the User_ID/email, or a pending Change Approval is assigned to the email. It snapshots and removes credentials, sessions and assignments transactionally, and preserves the audit log. Other event-time email/display fields remain snapshots rather than FKs and are not rewritten. Account deactivation is the preferred path when assignment history exists.
+
+## 6. Control status
+
+The field dictionary now records all fields in the five identity/access tables. Existing PMS-SEC-005 and PMS-GOV-004/PMS-SCH-027 remain open and distinct. New PMS-SEC-009 / DEP-073 / XWP-024 / TST-SEC-004 records the duplicate permission identity defect. No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
