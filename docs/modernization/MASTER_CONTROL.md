@@ -220,3 +220,8 @@ Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 remain the governing records.
 ## Database import preflight audit checkpoint — 2026-12-13
 
 The source-only import audit is recorded in `DATABASE_IMPORT_PREFLIGHT_AUDIT.md`. Current `apiImportDatabaseFromGoogleSheet` validates certain populated-tab coverage and matching headers, sanitizes formula-leading text, checks source-file stability, backs up the bound master and attempts rollback on exceptions. It does not perform full row-level preflight across keys, typed FKs, Project ownership, hierarchy, polymorphic edges, JSON provenance, calendar history or journals, and it does not read back/reconcile successful writes. The endpoint targets `getMasterSpreadsheet_()` without a mandatory isolated TEST destination gate. These are already represented by PMS-MIG-002/PMS-MIG-003 and related dependency records; no duplicate finding was created. Existing TST-REF-003 has been expanded and remains NOT_STARTED. No code/runtime/manifest/database/data changes or TEST/production access occurred. Zero-cost and historical-preservation controls remain binding.
+
+
+## Corrected current register census — 2026-12-13
+
+A fresh row count after the import-preflight updates confirms: **72** audit findings, **79** component dependencies, **119** relationship entries, **34** cross-work-package dependency groups, **47** acceptance scenarios and **771** field dictionary rows (**561** VERIFIED_SOURCE_REVIEW, **205** PARTIAL_EVIDENCE, **5** UNCLASSIFIED). This supersedes the immediately preceding checkpoint's cross-work-package count of 33; the actual current register has 34 data rows. WP-01/02/03/05/06 remain AUDITING and WP-04/07/08 remain NOT_STARTED.
