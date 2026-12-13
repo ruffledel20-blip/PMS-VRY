@@ -232,3 +232,7 @@ Historical PMS-SEC-001 is confirmed equivalent to current PMS-SEC-010. apiGetSna
 ## Verified register census after historical semantic crosswalk tranches — 2026-12-13
 
 The current control registers contain 73 findings, 80 component dependencies, 119 relationship entries, 35 cross-work-package dependency groups, 48 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Newly added TST-SEC-006, TST-MIG-005 and TST-SEC-007 remain NOT_STARTED. No runtime implementation, TEST execution or deployment readiness is claimed.
+
+## API response-schema coverage checkpoint — 2026-12-13
+
+Historical PMS-API-002 is confirmed and recorded as a current finding: eight of 107 private allowlisted endpoints have no endpoint-specific response schema; the validator silently skips endpoint-specific checks when a schema is absent. Added PMS-API-002, DEP-085, XWP-036 and TST-API-001 (NOT_STARTED). Google sign-in success/failure return shapes were inspected; a future response schema must be sequenced after safe failure-envelope normalization. Historical PMS-API-003 remains conditional because no currently reachable private mutation with a schema-covered legacy failure return was identified. No endpoint execution or runtime/data changes occurred.
