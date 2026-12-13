@@ -841,3 +841,23 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+## Historical snapshot reconciliation report design checkpoint — 2026-12-13
+
+- Re-read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md, the four master registers and EVM_AND_PMO_REPORTING_AUDIT.md before proceeding.
+- Inspected apiCapturePmoSnapshot in Code.gs and writeAuditLog_ in Security.gs. Capture calls writeAuditLog_ with CAPTURE_SNAPSHOT / PMO_Snapshots, Record_ID = snapshot Project_ID (or PORTFOLIO), Previous_Value = null and Updated_Value = the complete 13-field snapshot record. writeAuditLog_ JSON-serializes Previous_Value and Updated_Value. The after-image embeds Snapshot_ID, scope label, actor, capture time and metric values.
+- Important evidence boundary: a unique, parseable audit after-image matched by embedded Snapshot_ID plus action/module/Record_ID can corroborate the exact snapshot payload. It does not prove contributor Project membership, metric filters, source read states, permission coverage, archived eligibility or currency basis. Audit_Logs Record_ID is Project_ID, not Snapshot_ID. Missing/malformed/multiple/mismatched audit after-images are report exceptions, not grounds to alter the original snapshot.
+- Added EVM_AND_PMO_REPORTING_AUDIT.md section 16: reconciliation primary/evidence-detail schema, independent evidence dimensions, classification rules, read-only collection protocol and current evidence boundary. No live PMO_Snapshots or Audit_Logs rows were read; no actual Snapshot_ID has been classified.
+- Refreshed WORK_PACKAGE_STATUS.md and MASTER_CONTROL.md with a current superseding control position so the latest totals are explicit rather than relying on stale historical checkpoint lines.
+- Verified current counts from the latest register files: **69 findings, 76 component dependencies, 119 relationships, 31 cross-WP groups, 771 field rows (90 unclassified) and 44 acceptance scenarios**. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED.
+- No application code, runtime schema, live database, TEST data or production data was changed or accessed. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Review and close the proposed portfolio scope-profile definition. Keep PORTFOLIO_ACTIVE_NON_ARCHIVED_V1 as a technical recommendation until any policy confirmation is explicitly recorded; archived-inclusive snapshots require a distinct profile/version.
+2. Complete the remaining 90 field reviews and 47-table FK/consumer census with source-backed references; update the dictionary and relationship/dependency registers only when evidence is complete.
+3. Continue the security reconciliation for PMS-SEC-009/PMS-SEC-010 against DEC-008/009 and trusted global Administrator authority.
+4. Continue PMS-SCH-022 EV/AC source-array member reconciliation and import row-level preflight design.
+5. Obtain explicit authorization before a separate read-only historical data-evidence phase. If authorized, read PMO_Snapshots and Audit_Logs only, generate the report outside the live database, preserve source rows and classify payload corroboration separately from scope proof.
+6. Only after full source census and design closure, prepare canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
