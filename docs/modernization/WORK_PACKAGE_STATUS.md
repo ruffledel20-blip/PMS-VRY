@@ -257,3 +257,7 @@ Current branch registers were re-fetched after PMS-API-001 and PMS-API-004 addit
 ## Archive Boolean validation audit — 2026-12-13
 
 Source comparison confirms the v2 API path strictly validates archiveFlag for Project, WBS and execution archive endpoints, but direct authenticated wrappers and legacy apiDispatch do not apply the request schemas. The writers branch on truthiness, making string FALSE behave as true. Added PMS-API-006, DEP-088, XWP-039 and TST-API-004 (NOT_STARTED). Historical PMS-API-005 remains broader and open pending complete mutation-exception classification; PMS-SCH-016 remains a separate Activity Is_Critical issue. No endpoint or stored row was read or changed. WP-02/03/05/08 remain in their existing audit states.
+
+## Verified register census after archive Boolean audit — 2026-12-13
+
+Current branch registers were re-fetched after PMS-API-006: 77 findings, 84 component dependencies, 119 relationships, 39 cross-work-package groups, 52 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001/002/003/004 remain NOT_STARTED. No implementation, test execution or deployment readiness is claimed.
