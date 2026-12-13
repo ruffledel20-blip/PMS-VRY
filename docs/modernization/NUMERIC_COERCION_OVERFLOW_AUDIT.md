@@ -153,3 +153,16 @@ A further source-level gap was confirmed within the existing **PMS-NUM-001** fin
 The same static pass reconfirmed the existing PMS-SCH-022 / TST-REF-012 gap: the snapshot writer stores cumulative `Earned_Value_Evidence_IDs_JSON` and `Actual_Cost_Record_IDs_JSON`; the latest-snapshot reader parses only the EV ID array, does not parse the Actual Cost ID array, and does not reconcile either member list against the corresponding source ledger. This remains an immutable provenance requirement, not a request to recalculate historical snapshots. No duplicate finding was added.
 
 No Apps Script endpoint, spreadsheet row, TEST environment or production resource was accessed. No runtime test or persistence behavior was verified. This is static source evidence only.
+
+## 11. Procurement arithmetic and consumer parity revalidation — 2026-12-14
+
+The current `Code.gs`, `index.html` and `Presentation.html` sources were rechecked against existing PMS-PROC-001 / DEP-092 / TST-PROC-001.
+
+- `apiSaveProcurementItem()` validates Quantity and Unit_Cost as finite non-negative values, but when Total_Cost is blank it evaluates `Number((qty * unitCost).toFixed(2))` without checking the product for finiteness. Finite operands can therefore produce a non-finite derived Total_Cost before the record reaches the persistence helper.
+- A supplied Total_Cost is accepted independently; the writer does not compare it with Quantity × Unit_Cost. This is the existing explicit-override finding, not a new finding.
+- `apiGetProcurementFinancialData()` prefers a nonblank explicit Total_Cost. Its fallback Quantity × Unit_Cost path checks the line product for finiteness, but the subsequent aggregate `reduce()` has no running-total finite check. The returned summary can therefore contain a non-finite aggregate when individually finite line values overflow in combination.
+- Both HTML templates use `formatCurrencyNum()`, which renders non-finite values as an em dash. This is a presentation guard only; it does not repair the API result or prove persistence safety.
+- Executive Dashboard reads Procurement rows for counts/status, not a portfolio monetary total. PMO alert logic uses shipment status and does not derive Procurement money metrics. The Procurement CSV export serializes raw source rows; it does not export the derived project summary total or reconcile explicit Total_Cost against Quantity × Unit_Cost.
+- The two templates expose Total_Cost as an editable input, consistent with the existing explicit-override concern.
+
+**Disposition:** Extend existing PMS-PROC-001 / DEP-092 / TST-PROC-001 with product-overflow, aggregate-overflow and consumer-parity evidence. Do not create a duplicate finding. Do not silently change explicit Total_Cost behavior or historical rows before quantity, unit, currency, rounding and adjustment semantics are approved. No runtime or spreadsheet persistence test was performed.
