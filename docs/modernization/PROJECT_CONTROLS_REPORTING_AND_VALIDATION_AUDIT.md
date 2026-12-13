@@ -1,0 +1,50 @@
+# Project Controls Reporting and Validation Audit
+
+**Date:** 2026-12-13  
+**Branch:** `modernization/control-baseline`  
+**Scope:** Read-only audit of Milestones and Deliverables reporting projections and server-side validation for Project Controls registries.  
+**Result:** Two confirmed findings; no runtime or data changes.
+
+## 1. Reporting field-contract mismatch — PMS-REP-001
+
+The active reporting APIs resolve the physical tabs through `DB_CONFIG.TABS`, so they read the current `Milestones` and `Deliverables` tables. Their projection definitions nevertheless use stale/legacy field names:
+
+| Reporting projection | Current manifest/UI field | Stale API field |
+|---|---|---|
+| Milestone title | `Milestone_Name` | correct in Phase 15/20 |
+| Milestone status | `Milestone_Status` | `Status` |
+| Milestone deadline | `Forecast_Date` (baseline/actual dates also exist) | `Target_Date`, `Due_Date`, `Planned_Date`, `Milestone_Date` |
+| Deliverable title | `Deliverable_Description` | `Deliverable_Name` |
+| Deliverable status | `General_Status` plus `Approval_Status` | `Status` then `Approval_Status` |
+| Deliverable dates | `Internal_Submission_Date`, `Client_Submission_Date`, `Actual_Submission_Date` | `Due_Date`, `Target_Date`, `Submission_Date`, `End_Date` |
+| Deliverable owner | `Responsible_Person` | `Owner`, `Assignee`, `Lead` |
+
+Evidence:
+- `Code.gs apiGetScheduleRiskData` defines stale date/status/title fields for both registries (around lines 7593–7690).
+- `Code.gs apiGetCrossModuleWorkData` repeats the stale status/date/title/owner projections (around lines 8630–8785).
+- Both APIs are called from `index.html` and `Presentation.html`; schedule-risk output also feeds the unified PMO digest and related report surfaces.
+- The actual current columns are in `DatabaseSchemaManifest.gs` Milestones/Deliverables definitions and `index.html REGISTRY_SCHEMAS`.
+
+Impact: records can appear with fallback titles/statuses, be counted as missing target dates, or be omitted from overdue/due-soon classifications even when the current manifest date/status fields are populated. The same mismatch affects both UI clients and digest consumers.
+
+Required design: use the field dictionary as the report projection contract; define date precedence per registry (for example Forecast_Date for milestone forecast and the intended deliverable submission date), status completion semantics and title/owner mapping. Do not infer a new business date from a similarly named legacy field. Add current-field fixtures to both UI and digest tests.
+
+## 2. Registry backend validation gap — PMS-GOV-007
+
+The Project Controls UI declares required text fields and dropdown/date controls, but `apiSaveProjectControlRecord` copies the caller payload and persists it after Project ownership and optional Module-reference checks. It does not validate the registry-specific required text fields, status/priority domains or date strings. The Security argument contract accepts an object payload; there is no nested `API_V2_OBJECT_SCHEMAS_` contract for this endpoint.
+
+Affected UI-required fields:
+- Milestones: `Milestone_Name`
+- Deliverables: `Deliverable_Description`
+- Risks: `Risk_Description`
+- Issues: `Issue_Subject`
+
+The UI also supplies workflow-specific status/priority lists and HTML date inputs. Those lists are not backend whitelists, and HTML date inputs do not protect direct API callers. Risk Probability/Impact is separately recorded as PMS-GOV-006 and is not duplicated here.
+
+Required design: specify requiredness, enum values and date formats per registry; validate them at the backend boundary and keep the UI consistent. Historical unsupported values must be preserved and reported as exceptions, not silently normalized.
+
+## 3. Source-scan disposition
+
+The reporting functions are actively invoked by both `index.html` and `Presentation.html`; this is not merely dead legacy code. Both findings therefore remain OPEN and affect WP-03/WP-05/WP-06/WP-07/WP-08 design and acceptance.
+
+No code, database, schema manifest, spreadsheet, binding, TEST data or production data was modified.
