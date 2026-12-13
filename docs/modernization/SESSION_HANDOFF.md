@@ -1347,3 +1347,7 @@ Fresh register counts: 78 audit findings, 85 component dependencies, 119 relatio
 3. Revalidate historical PMS-PROC-001 Procurement arithmetic and PMS-COST-001 financial arithmetic against current writers, UI, readers and exports; verify rounding, explicit totals, quantity/unit-cost consistency and overflow without altering historical values.
 4. Continue Documents 139–150 semantic reconciliation for PMS-MTG-001, PMS-ACT-002 and PMS-DECK-001, then typed FK/consumer census and DEC-008/009 page/action reconciliation.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
+
+## Verified register census after Team Workload numeric audit — 2026-12-13
+
+Fresh register counts: 79 audit findings, 86 component dependencies, 119 relationship entries, 41 cross-work-package dependency groups, 54 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-006 remain NOT_STARTED. Latest branch HEAD must be re-fetched at the next session start. Production remains untouched.
