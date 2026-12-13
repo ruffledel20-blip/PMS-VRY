@@ -39,3 +39,8 @@ Report counts from the audit register, not estimates from chat. Distinguish:
 - tests passed from deployment authorized.
 
 Do not publish a percentage complete until the inventory denominator is established and all register entries have reliable statuses.
+
+
+## Latest source-audit checkpoint — 2026-12-13
+
+The User Identity/Permission audit and Quality/Execution Relationship audit are documented. The latter reconciles Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance, Progress_Updates, logical Task/Sub-Task writers, archive/delete guards and EVM source provenance. Existing findings were cross-referenced without duplication; no implementation or test execution was performed. Current register totals remain 62 audit findings, 69 component dependencies, 119 relationship entries, 24 cross-work-package groups and 37 acceptance scenarios. The 771-field dictionary retains 118 explicitly unclassified fields. WP-01, WP-02, WP-03, WP-05 and WP-06 remain in AUDITING; WP-04, WP-07 and WP-08 remain NOT_STARTED. Programme remains not ready for implementation or deployment.
