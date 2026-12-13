@@ -225,3 +225,8 @@ The source-only import audit is recorded in `DATABASE_IMPORT_PREFLIGHT_AUDIT.md`
 ## Corrected current register census — 2026-12-13
 
 A fresh row count after the import-preflight updates confirms: **72** audit findings, **79** component dependencies, **119** relationship entries, **34** cross-work-package dependency groups, **47** acceptance scenarios and **771** field dictionary rows (**561** VERIFIED_SOURCE_REVIEW, **205** PARTIAL_EVIDENCE, **5** UNCLASSIFIED). This supersedes the immediately preceding checkpoint's cross-work-package count of 33; the actual current register has 34 data rows. WP-01/02/03/05/06 remain AUDITING and WP-04/07/08 remain NOT_STARTED.
+
+
+## Historical audit branch authority and reconciliation
+
+`audit/repository-review` is retained as the historical read-only audit/documentation branch defined by its own branching record. `modernization/control-baseline` remains the sole authoritative programme-control branch. The branches are substantially diverged (509 commits ahead / 421 behind in the comparison), so no blind merge, cherry-pick or branch deletion is permitted. The initial historical findings/document crosswalk is maintained in `AUDIT_BRANCH_RECONCILIATION.md`; historical findings are not copied into the master register until source revalidation and semantic deduplication are complete. No change to binding decisions, implementation authority, TEST gates or production restrictions results from this reconciliation.
