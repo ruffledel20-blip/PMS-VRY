@@ -452,3 +452,36 @@ Re-fetched the current EVM.gs source and traced the calculation writer and lates
 This revalidates and sharpens **existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012**; no duplicate finding or dependency is added. The required contract remains member-by-member resolution of both immutable arrays to exactly one source record with matching Project_ID, Cost_Baseline_ID, Baseline_Revision and cumulative approved Control_Period membership, plus table-wide ID uniqueness. Missing, duplicate, malformed, foreign, wrong-revision or wrong-period members must be exceptions, never silently dropped. Do not regenerate or rewrite historical snapshots from current ledgers.
 
 No live EVM rows, database, TEST or production data were accessed. This was source-only review; no code or schema was changed.
+
+## EVM baseline and Quality Acceptance reference continuation — 2026-12-13
+
+### EVM_Cost_Baselines.Source_Change_Request_ID
+
+- evmAssertApprovedCostChangeRequest_ uses evmFindOwnedRecord_ to require exactly one global Change_Request_ID match and same-Project ownership.
+- The Change Request must be Approved (Status or Request_Status), its Impact_Assessment_JSON must parse as an object, and cost.affected must be exactly true with a nonblank cost.summary.
+- A revised EVM baseline requires Source_Change_Request_ID; an initial baseline may omit it. If supplied on an initial baseline, the same approval/cost-impact validation is applied.
+- The helper rejects an already-approved EVM cost baseline using the same Change Request in the same Project. Creation and approval both call the helper for a revision; the approval path excludes the current draft baseline from the prior-approved check.
+- Code.gs deletion guard blocks deleting a Change Request referenced by EVM_Cost_Baselines.Source_Change_Request_ID. No ordinary edit/delete path for approved EVM baseline history was identified. Import preflight remains incomplete.
+
+### EVM_Cost_Baselines.Supersedes_Cost_Baseline_ID
+
+- evmGetLatestApprovedBaseline_ filters by Project and Approved status, sorts by Baseline_Revision and rejects missing/duplicate/out-of-sequence approved revision numbers. It verifies the Definition_Hash only for the latest approved baseline.
+- apiCreateEvmCostBaseline derives the new Draft baseline's predecessor from the latest approved baseline. apiApproveEvmCostBaseline checks a revised baseline points to that exact latest predecessor and increments Baseline_Revision by one.
+- When there is no previous approved baseline, approval checks only that Baseline_Revision is 1; it does not explicitly reject a nonblank Supersedes_Cost_Baseline_ID. The normal create writer sets it blank, but an imported/legacy Draft could reach this approval path.
+- The latest reader does not verify every historical approved baseline's Supersedes_Cost_Baseline_ID or Definition_Hash. The current baseline hash includes both Source_Change_Request_ID and Supersedes_Cost_Baseline_ID, but a hash proves field integrity, not that the referenced relationship is valid.
+
+### EVM_Earned_Value_Evidence.Source_Acceptance_ID
+
+- evmValidateQualityAcceptance_ uses evmFindOwnedRecord_ for exactly one global Acceptance_ID and same-Project ownership, requires Status=Accepted, validates the Acceptance's own execution-node ancestry and compares any supplied Activity/WBS/Task ancestry.
+- apiCreateEvmEarnedValueEvidence applies this validation before storing Source_Acceptance_ID. It checks for an existing non-Rejected evidence row with the same Project, Cost_Baseline_ID, Baseline_Revision and Source_Acceptance_ID, and rejects a duplicate.
+- apiReviewEvmEarnedValueEvidence revalidates the current approved baseline, period state, execution ancestry and Acceptance status/identity. It does not repeat the duplicate Source_Acceptance_ID check, so duplicate imported/nonconforming Submitted rows could each proceed through review unless import preflight rejects them.
+- Quality Acceptance records cannot be permanently deleted under the governed registry delete guard. EVM evidence has no ordinary delete endpoint in the reviewed EVM API.
+
+### Readers, UI, exports and import
+
+- apiGetEvmProjectData is permission-gated and Project-scoped; it returns raw EVM ledger rows and checks ID uniqueness within the Project slice. It does not resolve every Source_Change_Request_ID or Source_Acceptance_ID on read.
+- Project Controls obtains only the latest approved cumulative EVM period through buildLatestApprovedEvmPeriodForProject_; this reader validates the latest baseline hash, snapshot period/currency/amounts and the EV evidence ID array shape. Member-level immutable snapshot provenance remains under PMS-SCH-022 / TST-REF-012.
+- index.html and Presentation.html expose the EVM summary and EVM Records CSV export, but no direct EVM baseline/evidence create/review form or apiGetEvmProjectData consumer was found in either client. The EVM CSV export includes the raw five EVM tables, preserving Source_Change_Request_ID, Supersedes_Cost_Baseline_ID and Source_Acceptance_ID.
+- Change Request deletion is blocked while an EVM baseline references it; Quality Acceptance deletion is blocked. No EVM baseline/evidence delete endpoint was found. Import row-level FK, uniqueness and chain preflight remains under PMS-MIG-002 / TST-REF-003.
+
+Disposition: expand PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 and TST-REF-003. No duplicate finding or dependency is added; retain PMS-SCH-022 for immutable EVM period-snapshot source-array member provenance. All tests remain NOT_STARTED; no endpoint, data, TEST or production resource was accessed.
