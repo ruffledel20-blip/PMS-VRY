@@ -276,7 +276,7 @@ Current branch register census: 78 findings, 85 component dependencies, 119 rela
 
 ## Team Workload numeric range checkpoint — 2026-12-13
 
-The Workload Allocation UI declares 0–200, but apiSaveTeamWorkloadAssignment does not enforce the upper bound. The aggregate cross-project indicator above 100 is intentionally separate and must not be capped. Added PMS-API-008, DEP-090, XWP-041 and TST-API-006 (NOT_STARTED). No data was accessed or changed.
+The Workload Allocation UI declares 0–200, but apiSaveTeamWorkloadAssignment does not enforce the upper bound. The aggregate cross-project indicator above 100 is intentionally separate and must not be capped. Added PMS-DATA-009, DEP-090, XWP-041 and TST-API-006 (NOT_STARTED). No data was accessed or changed.
 
 ## Verified register census after Team Workload numeric audit — 2026-12-13
 
