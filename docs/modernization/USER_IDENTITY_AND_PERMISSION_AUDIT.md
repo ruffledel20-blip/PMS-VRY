@@ -73,3 +73,35 @@ apiGetSnapshotsAndTemplatesData filters Project-labelled snapshots against visib
 4. Fail closed on duplicate/unknown permission identities before resolution or seeding (PMS-SEC-009).
 5. Restrict PORTFOLIO/blank PMO snapshot reads to ctx.isGlobalViewer (PMS-SEC-010); Project snapshots remain assignment-scoped.
 6. TEST each action grant/revocation across UI, page navigation, direct API, project assignment, trusted/non-trusted Administrator identity and historical snapshot visibility. No implementation or TEST data mutation is authorized in this audit pass.
+
+## 8. UI page and action-gate reconciliation — 2026-12-14
+
+Static source review revalidated DEC-008/009 against `Security.gs`, `Code.gs`, `index.html` and `Presentation.html`.
+
+### Effective action flags remain role-capped
+
+- `getEffectiveRolePermissions_()` combines each stored `Can_*` value with `getRolePermissionCeiling_()` using `Boolean(ceiling[action] && configuredValue)`. A configured TRUE cannot grant an action above the hard-coded role ceiling.
+- Missing permission rows inherit the ceiling because the configured value defaults to TRUE before the AND. `seedDefaultPermissions_()` also fills missing/blank fields from the same ceiling policy.
+- This revalidates PMS-SEC-001 / PMS-SEC-003. DEC-009 remains binding; ordinary business action grants/revocations must be governed by the Administrator-configured matrix, subject to individually documented independent safeguards.
+
+### Page visibility is a separate hard-coded policy
+
+- `getRolePageAccess_()` returns a role-based page map independently of configured `Can_View` flags. Both HTML templates use `pageAccess` in `applyRoleNavigation_()`, `switchView()` and `selectProjectTab()`.
+- Examples of fixed page restrictions include Project Register (privileged roles), Procurement/Financial Monitoring (privileged roles or Management), and Excel Import/Export (privileged roles). A configured View grant cannot make a page visible when the role map denies it; a visible page can still have its backend data request denied by `assertPermission_()` when its module View flag is false.
+- `assertPageAccess_()` is defined in Security.gs, but no invocation was found in the reviewed source. Backend data/mutation endpoints instead rely on `assertPermission_()`, which checks the effective module/action flag and independently enforces Project assignment. Page visibility is therefore a UI gate, not a substitute for backend authorization.
+- This revalidates PMS-SEC-004. Align page visibility with the same configured View decision used by backend module access, retaining separate trusted-Administrator, assignment and other documented safeguards.
+
+### PMO role gates require explicit classification
+
+- `assertPrivilegedManagementRole_()` hard-codes Administrator, Project Director, Project Manager and Assistant Project Manager before the endpoint's Projects View/Edit check. It is used by PMO alert, schedule-risk, digest, escalation, snapshot, cross-module-work, system-readiness and Client Presentation scope/generation paths.
+- The matching client helper `canManageProject_()` repeats the role allowlist to show/hide PMO header tools, archived-Project filters and cutover controls. The UI helper is not backend authorization; the server-side role guard is the effective restriction.
+- These PMO role checks are not the trusted global Administrator boundary in DEC-008. Each endpoint must be classified as either a genuine independent system safeguard or an ordinary project-scoped action that must use the configured module/action matrix. The source and current decision log do not establish a blanket binding exemption for all PMO functions.
+- Preserve trusted Administrator-only global access, Users/Permissions administration, Audit Logs, database backup/template/import and other explicitly protected system operations. Do not remove a genuine safeguard merely to satisfy configurability.
+
+### Administrator permission matrix UI
+
+Both HTML templates render Role Permissions Matrix as a read-only table. The reviewed view has no row edit controls, permission checkboxes or save action. This confirms PMS-SEC-002: the Administrator cannot maintain the binding matrix through the current page.
+
+### Disposition
+
+Revalidated and expanded PMS-SEC-001/002/003/004. Added DEP-100 and XWP-051 to track the cross-component page/action gate contract; expanded TST-SEC-001. No new audit finding was created and no binding decision changed. TST-SEC-001 remains NOT_STARTED. No permission rows, accounts, assignments, endpoints, TEST data or production resources were accessed or changed.
