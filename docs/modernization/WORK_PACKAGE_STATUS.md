@@ -236,3 +236,7 @@ The current control registers contain 73 findings, 80 component dependencies, 11
 ## API response-schema coverage checkpoint — 2026-12-13
 
 Historical PMS-API-002 is confirmed and recorded as a current finding: eight of 107 private allowlisted endpoints have no endpoint-specific response schema; the validator silently skips endpoint-specific checks when a schema is absent. Added PMS-API-002, DEP-085, XWP-036 and TST-API-001 (NOT_STARTED). Google sign-in success/failure return shapes were inspected; a future response schema must be sequenced after safe failure-envelope normalization. Historical PMS-API-003 remains conditional because no currently reachable private mutation with a schema-covered legacy failure return was identified. No endpoint execution or runtime/data changes occurred.
+
+## Corrected current register census — API response-schema tranche — 2026-12-13
+
+Fresh source-register row counts after the PMS-API-002 addition: **74** audit findings, **81** component dependencies, **119** relationship entries, **36** cross-work-package dependency groups, **49** acceptance scenarios and **771** field dictionary rows (**561** VERIFIED_SOURCE_REVIEW, **205** PARTIAL_EVIDENCE, **5** UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001 is NOT_STARTED. These counts are register rows, not a claim of test execution or implementation closure.
