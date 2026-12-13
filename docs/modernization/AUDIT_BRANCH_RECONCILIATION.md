@@ -218,3 +218,9 @@ Two historical findings are confirmed as distinct current-source defects and hav
 Added DEP-082/083, XWP-033/034 and NOT_STARTED acceptance tests TST-SEC-006/TST-MIG-005. The findings are VERIFIED_CURRENT_SOURCE (static source evidence), not runtime-tested. DEC-006 remains binding; DEC-007 and all production authorization controls remain unchanged. No code, Script Properties, spreadsheet, TEST or production resource was changed.
 
 `runPMSecurityMigration()` must be made non-browser-callable or guarded inside its public boundary, and Start Fresh must fail closed unless a distinct owner-verified TEST target is selected. Neither issue authorizes remediation in this audit tranche.
+
+## 4.5 Client presentation bearer-token access control — 2026-12-13
+
+Historical PMS-SEC-002 is a reused ID with a different current control finding; its semantic issue is nevertheless confirmed and is recorded under new **PMS-SEC-012**. `apiGetPresentationScopeOptions()` requires a privileged management role and `Projects` View permission, then returns each non-archived deck's `Share_Token` and bearer `shareUrl`. The public `apiGetPublishedClientDeckByToken()` endpoint accepts that token without user authentication. In contrast, `apiGenerateClientPresentation()` requires `Projects` Edit. Therefore a privileged view-only actor can retrieve and redistribute a credential that grants anonymous access to the published deck. The separate in-app revocation/expiry lifecycle gap remains PMS-SEC-008; this is a distinct authorization boundary, not a duplicate of that lifecycle finding.
+
+Added DEP-084, XWP-035 and TST-SEC-007 (NOT_STARTED). The finding is VERIFIED_CURRENT_SOURCE based on static source paths. No token values or live deck rows were read, no endpoint was invoked, and no application code or data was changed. DEC-008/009 remain binding; no new permission model is approved by this finding.
