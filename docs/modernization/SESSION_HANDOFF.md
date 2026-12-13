@@ -671,3 +671,25 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO and portfolio reporting source census checkpoint — 2026-12-13
+
+- Re-read the governing control documents and current registers before this tranche. Completed source census for `apiGetPortfolioData`, `apiGetExecutiveDashboardData`, `apiGetAlertThresholdsData`, `apiGetScheduleRiskData`, `apiBuildUnifiedPmoDigest`, `apiGetEscalationsData`, PMO snapshot capture/read, CSV exports and `apiGetPortfolioControlsSummary`.
+- Confirmed portfolio and portfolio-controls summary project sets are filtered to the authenticated user's visible Projects; module data and exports require their respective view/export permissions. PMO alert, schedule-risk and escalation endpoints also apply privileged-management and Project visibility gates.
+- Added **PMS-REP-006** because the safe PMO source readers return empty arrays for both empty/missing tabs and runtime/binding read errors. This can make dashboard/alert/schedule/escalation results look empty and can contaminate PMO snapshot metrics. Added DEP-077, XWP-028 and TST-REP-005.
+- Corrected the previous PMO schema statement: `PMO_SNAPSHOTS` is included in the 47-table manifest and schema inventory as `MANIFEST_AUXILIARY`; it is outside the 44 `DB_CONFIG.TABS` keys, but FreshDatabaseInitializer validates it as one of three auxiliary tabs and import/template paths include it. The remaining issue is duplicated manifest/`PHASE19_HEADERS_` authority and lack of exact header validation on existing populated sheets. XWP-027 and DEP-076 were corrected.
+- Refined PMS-SEC-010: no-Project portfolio capture requires trusted Administrator authorization; the archive reader nevertheless returns global portfolio snapshots to any privileged management reader, including project-scoped managers.
+- Totals after this tranche: **66 audit findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups, 771 field dictionary rows and 41 acceptance scenarios**. 118 fields remain explicitly unclassified. No duplicate IDs were introduced.
+- No application source, runtime manifest, database, spreadsheet, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Define the structured read-state contract for executive, alert, schedule-risk and escalation sources under PMS-REP-006; ensure PMO snapshot capture cannot persist a complete snapshot from missing/inaccessible/erroring source ledgers.
+2. Close PMO_Snapshots auxiliary schema authority: use one header source across the 47-table manifest, initializer, import and template paths; validate existing populated sheet headers without rewriting or discarding snapshot history.
+3. Complete the field dictionary review for all 105 EVM fields, including actor snapshots, lifecycle status, dates, numeric measures, baseline revisions, document JSON and immutable provenance arrays. Preserve unknown semantics as unclassified.
+4. Continue remaining PMO/portfolio/reporting consumer census and reconcile all 47 manifest tables, 771 field rows and 119 relationship rows; preserve 118 unclassified fields until source evidence supports classification.
+5. Reconcile PMS-SEC-010, PMS-REP-004/005/006 and XWP-027 with DEC-008/009, canonical schema authority and TEST acceptance contracts. Preserve zero-cost policy and historical snapshots.
+6. Only after full source census and design closure, prepare canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
