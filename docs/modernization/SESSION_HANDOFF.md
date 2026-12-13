@@ -924,3 +924,22 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue DEC-008/009 security reconciliation and PMS-SCH-022 EV/AC provenance/import preflight design.
 4. Obtain explicit authorization before any read-only historical PMO snapshot/Audit_Logs evidence collection.
 5. No runtime schema changes, migration, TEST database mutation or production changes are authorized.
+
+## Schedule variance availability audit checkpoint — 2026-12-13
+
+- Re-read the control baseline, decision log, work-package status and current session handoff before continuing. Binding decisions DEC-001 through DEC-012 remain unchanged.
+- Scanned all 16 root application `.gs`, `.html` and `.js` files for `Schedule_Variance_Days` and `calculateScheduleVarianceDays_`; inspected both writers, the shared helper, Change Set restrictions, both schedule table consumers and the hierarchical WBS export.
+- Confirmed `calculateScheduleVarianceDays_` returns 0 for blank or invalid dates. `apiSaveActivity` and `apiQuickUpdateGanttActivity` persist the result. `index.html` and `Presentation.html` render it as `0d`; hierarchical WBS export emits the numeric value. Change Set does not provide an alternate writer because the derived field is blocked.
+- Added PMS-SCH-032, DEP-081, XWP-032 and TST-SCH-007; expanded ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. No runtime code, schema, live data or TEST database was changed/accessed.
+- Verified current control totals: 70 findings, 77 dependencies, 119 relationships, 32 cross-work-package groups, 771 field dictionary rows (70 unclassified), 45 acceptance scenarios. Branch head will be verified after control-document updates.
+
+## Exact next actions
+
+1. Continue source-backed classification of the remaining 70 unclassified dictionary fields. Prioritize complete table writer/reader groups; leave fields unclassified where evidence is insufficient.
+2. Continue the 47-table FK and consumer census, including relationship cardinality, typed identity, import, archive/delete, report/export and initializer consumers.
+3. Continue PMS-SCH-022 reconciliation of both EV and Actual Cost provenance arrays, including ID uniqueness, Project, baseline revision and cumulative period membership.
+4. Continue row-level import preflight design against the typed hierarchy and dependency graph; do not run imports or mutate TEST.
+5. Continue DEC-008/009 security action/page gate reconciliation without changing runtime code.
+6. The recommended non-archived portfolio contributor profile remains a technical recommendation, not a binding decision. Do not treat it as approved.
+7. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs data review.
+8. No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
