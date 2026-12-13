@@ -158,8 +158,12 @@ This section supersedes earlier historical checkpoint totals recorded above. Cur
 - Component dependencies: **76**
 - Relationship entries: **119**
 - Cross-work-package dependency groups: **31**
-- Field dictionary rows: **771**, of which **90 remain unclassified**
+- Field dictionary rows: **771**, of which **79 remain unclassified**
 - Acceptance scenarios: **44**
 - Work package state: WP-01/02/03/05/06 **AUDITING**; WP-04/07/08 **NOT_STARTED**.
 
 Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 14–16. PMS-REP-009 addresses blank-Project_ID escalation rows counted by global portfolio readers. The historical snapshot reconciliation design confirms capture audit after-images can corroborate snapshot payloads but do not prove contributor Project membership or metric/source completeness. No live PMO_Snapshots or Audit_Logs rows were read. No implementation or deployment readiness is claimed; binding zero-cost, historical-preservation, TEST-before-production and explicit-production-authorization controls remain in force.
+
+## Field dictionary checkpoint — 2026-12-13
+
+Eleven additional fields were source-reviewed and classified in FIELD_DICTIONARY_BASELINE.csv: seven Audit_Logs fields and four Projects metadata fields. The 771-field dictionary now has **79 unclassified fields**. The review did not inspect historical stored values or change application code/data.
