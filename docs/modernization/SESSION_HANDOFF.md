@@ -1817,3 +1817,20 @@ Additional reconciled points:
 4. Keep TST-SEC-001, TST-SEC-009 and the strict-Boolean coverage in DEP-088 / TST-API-004 NOT_STARTED pending design closure and explicit isolated TEST authorization.
 
 No application source, permission rows, database values, Apps Script properties, TEST or production resources were changed. This was static source review and documentation-only control work.
+
+
+## Role_Permissions lifecycle action contract — design proposal — 2026-12-14
+
+The current schema provides one Boolean `Can_*` column per supported action. `Role_Permissions` currently has `Can_View`, `Can_Create`, `Can_Edit`, `Can_Delete`, `Can_Approve`, `Can_Import` and `Can_Export`; the manifest and seed/resolver do not yet include lifecycle actions. Both HTML templates render the matrix read-only, and no role-permission write endpoint was identified in the reviewed Code.gs function inventory.
+
+**Recommended target contract (design proposal; not yet a schema/runtime change):**
+- Add `Can_Archive` and `Can_Restore` to the canonical Role_Permissions field contract.
+- Add `archive` and `restore` to the canonical action vocabulary and derive the field names consistently as `Can_Archive` and `Can_Restore`.
+- Resolve lifecycle grants on the same normalized Role_Name + Module_Name identity as other actions. A missing permission row, missing lifecycle field or blank lifecycle cell must fail closed for non-Administrators; it must never inherit `Can_Edit`.
+- Trusted Administrator global authority remains governed by DEC-008. Other roles receive Archive and Restore only through explicit Administrator-configured grants, with Project assignment enforced independently.
+- Seed logic may add missing lifecycle columns/blank cells only with a deny-by-default value for non-Administrators. It must not derive values from role ceilings or copy existing Edit flags. Existing explicit values must be preserved.
+- Administrator management UI must provide explicit grant/revoke controls and save through an authenticated, trusted-Administrator-only, audited endpoint. Both templates must display the same effective values; no browser-only authorization.
+- Duplicate normalized role/resource rows and unknown action/resource keys must fail closed rather than select a row by iteration order.
+- The canonical manifest, field dictionary, Role_Permissions API contract, UI matrix and migration plan must be updated together before any runtime schema change. Existing role mappings must be presented for review; no automatic migration is allowed.
+
+This proposal is consistent with DEC-008/009/013 and the zero-cost constraint. It is a design specification for the next audit/design pass, not permission to edit the manifest, seed columns, alter live Role_Permissions rows or deploy code.
