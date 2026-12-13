@@ -1,0 +1,103 @@
+# Numeric Coercion and Overflow Audit
+
+**Date:** 2026-12-13  
+**Branch:** `modernization/control-baseline`  
+**Scope:** Static source tracing of Procurement, Financial Monitoring, Executive Dashboard, PMO alerts/snapshots, EVM links and CSV exports.  
+**Status:** Partial source audit; numeric contract and extreme-value TEST verification remain open.
+
+## 1. Evidence boundary
+
+Reviewed current source files `Code.gs`, `EVM.gs`, `DatabaseSchemaManifest.gs`, `index.html` and `Presentation.html`. No endpoint was executed, no spreadsheet rows or Script Properties were read, no test fixture was run, and no application code, schema, database or production resource was changed.
+
+Source checkpoints:
+- `Code.gs` blob: `0531ce3706fa77fa894a5bec81caea1532874b84`
+- `EVM.gs` blob: `ec161fd25af732afbcd511bc71765d3e142ca431`
+- `DatabaseSchemaManifest.gs` blob: `39c38170a057ff4df22b498095b140a82f4f58dd`
+- `index.html` blob: `99db8255043f6a05628e4c6732a2efb227a7a30f`
+- `Presentation.html` blob: `532129a64ec145e9335c2243fecc9a6356a529ba`
+
+## 2. Procurement writer, reader and consumers
+
+### Writer
+`apiSaveProcurementItem` in `Code.gs` validates Quantity, Unit_Cost and explicit Total_Cost through `nullableNonNegativeNumber_`, which accepts finite non-negative JavaScript numbers. If Total_Cost is blank and both Quantity and Unit_Cost are supplied, the writer calculates `Number((qty * unitCost).toFixed(2))` without first checking that the product is finite. An explicit Total_Cost is accepted independently; it is not reconciled against Quantity × Unit_Cost.
+
+### Project reader and aggregation
+`apiGetProcurementFinancialData` prefers a nonblank explicit Total_Cost; only when it is blank does it derive Quantity × Unit_Cost and check that line product with `Number.isFinite`. It then sums individually non-null line values without checking whether the aggregate remains finite, before rounding the total for the response. This differs from the reader's per-line fallback guard and from the shared Financial Monitoring sum helper.
+
+### Other consumers
+- Executive Dashboard counts Procurement rows but does not calculate a procurement monetary total.
+- PMO threshold alerts use Procurement delivery status and open-shipment metadata; they do not aggregate Procurement amounts.
+- PMO snapshot metrics do not persist a Procurement monetary total.
+- `apiExportScopedDatasetCsv('procurement', projectId)` exports raw Procurement_Logistics rows; `convertRecordsToCsv_` stringifies the source values and does not derive or round line totals.
+- `index.html` and `Presentation.html` display Total_Cost through `formatCurrencyNum`, which rejects non-finite values and formats finite values to two decimal places. This is display formatting, not a persisted precision rule.
+
+These source gaps remain within the existing **PMS-PROC-001** scope (line arithmetic, overflow and consumer parity). Do not create a duplicate finding. The actual spreadsheet write outcome for an overflow product and the aggregate overflow presentation require isolated TEST verification after a numeric contract is approved.
+
+## 3. Financial Monitoring writer, aggregation and consumers
+
+### Writer and field contract
+`apiSaveFinancialItem` validates Budget_Amount, Committed_Amount and Actual_Spend as optional finite non-negative values. The manifest defines no row-level Currency_Code field for Financial_Monitoring. The Project record carries Currency; the reviewed writer does not persist a separate currency on each financial line.
+
+### Fail-closed aggregation
+`sumNullableNonNegativeField_` returns unavailable for an empty array, invalid/missing/negative input, or a running sum that becomes non-finite. This behavior is used by the Procurement/Financial project view, Executive Dashboard per-Project and portfolio totals, and other portfolio reporting paths. Preserve this fail-closed behavior.
+
+### Calculated ratios and display
+- `apiGetProcurementFinancialData` derives line and aggregate budget-burn percentages without an explicit finite-result guard.
+- `apiGetExecutiveDashboardData` derives per-Project burn percentage without an explicit finite-result guard. Its financial aggregate helper does guard the underlying totals.
+- `apiGetAlertThresholdsData` explicitly checks that calculated variance and raw burn percentage are finite before creating an alert; non-finite rows are counted as unavailable.
+- UI tables format amounts to two decimal places. The project-level Financial Monitoring row displays a burn percentage if non-null; the Presentation view additionally checks that the percentage is finite.
+- `apiExportScopedDatasetCsv('financials', projectId)` exports raw financial source rows without recalculating or applying display rounding.
+
+The missing finite-result guard in selected ratio paths is a confirmed source-level observation. Whether it is a separate finding or is addressed by the canonical numeric bounds/precision contract remains open pending extreme-value analysis and TEST fixtures. Do not impose arbitrary monetary caps or a committed/actual <= budget rule.
+
+## 4. Executive Dashboard and PMO snapshot/alert path
+
+- Executive Dashboard project rows aggregate Budget_Amount, Committed_Amount and Actual_Spend using the fail-closed sum helper, then round returned totals to two decimal places. Portfolio totals are only combined when all visible Projects have one consistent, nonblank Project.Currency; unlike or missing currencies suppress portfolio totals.
+- PMO threshold alerts independently evaluate each financial row and explicitly suppress non-finite variance/burn results as unavailable.
+- `computePhase19CurrentMetrics_` takes Budget, Committed, Actual and Variance from the Executive Dashboard's already scoped project row or portfolio summary, then returns null for non-finite values.
+- `apiCapturePmoSnapshot` persists those four financial metrics. It does not store a Procurement monetary total or EVM CPI/SPI/forecast.
+- Unified PMO digest consumes Executive Dashboard totals and alert counts/coverage; it formats the already-derived financial totals to two decimal places.
+
+Thus PMO snapshot total fields inherit the Executive Dashboard aggregate behavior and its currency gate; PMO alert burn percentages have their own finite guard. These are different consumers and should not be assumed to share identical numeric handling.
+
+## 5. EVM monetary and source-link contract
+
+### Currency and source link
+- EVM baseline, EV evidence, Actual Cost and period-control records carry Currency_Code. The EVM writer validates three-letter ISO syntax and requires EV/Actual Cost/control currency to match the approved baseline.
+- The reviewed EVM baseline writer does not compare its Currency_Code with the owning Project.Currency.
+- Financial_Monitoring and Procurement_Logistics have no row-level Currency_Code in the manifest. An EVM Actual Cost row may link to Financial_ID; the source-link path verifies Project ownership and matching Cost_Category. Actual_Cost_Amount is separately supplied and is not derived from Financial_Monitoring.Actual_Spend.
+- No Procurement-to-EVM amount link was identified in the reviewed source path.
+
+Whether the EVM baseline currency must equal Project.Currency, and whether Financial Monitoring/Procurement amounts inherit Project.Currency as an explicit business contract, remain policy questions. Do not perform conversion or silently reinterpret historical amounts.
+
+### Arithmetic and result finiteness
+- `evmMoney_` rejects non-finite and negative input amounts.
+- Baseline period normalization accumulates planned value and compares the sum to finite BAC; an overflowing sum will fail that equality check.
+- The calculation path accumulates cumulative PV, EV and AC, then computes SPI, CPI, EAC, ETC and VAC without an explicit finite-result check before constructing the snapshot record.
+- Per-period source totals are compared with declared control totals; cumulative aggregate and ratio/forecast outputs still need extreme finite-value verification.
+- The latest-snapshot reader validates stored BAC/PV/EV/AC as finite, recomputes the ratios/forecasts, and its stored-value comparator rejects non-finite stored values. This reader-side validation does not replace a writer-side guard before snapshot persistence.
+- Existing **PMS-SCH-022** remains the source-array provenance finding. Its member-by-member EV and Actual Cost ID reconciliation is a separate integrity requirement and must be tested alongside numeric boundaries, not duplicated as a new finding.
+
+No extreme-value runtime test has been executed. The source evidence establishes missing writer-side result guards, not the exact Apps Script/Spreadsheet persistence outcome for every IEEE-754 edge case.
+
+## 6. Source precision versus display/export precision
+
+| Path | Observed behavior |
+|---|---|
+| Procurement write | Explicit Total_Cost can retain supplied finite precision; blank-total derivation rounds to two decimals. |
+| Procurement project summary | Line values are summed, then total is rounded to two decimals; aggregate finite check is absent. |
+| Financial Monitoring storage | Finite non-negative numeric values are accepted; no explicit decimal-place or currency precision rule is enforced in the reviewed writer. |
+| Financial aggregation | Sum helper retains numeric precision until the response/display layer; rejects non-finite running sums. |
+| Executive Dashboard / PMO snapshot | Aggregate totals are rounded to two decimal places before snapshot persistence. |
+| UI | Monetary values are formatted to two decimal places; this does not prove source values are stored at two-decimal precision. |
+| CSV | Procurement, Financial and EVM exports serialize source rows; no display rounding or derived amount reconciliation is applied by the CSV conversion helper. |
+
+## 7. Open numeric policy and verification work
+
+1. Establish units, currency basis/inheritance, permitted precision, rounding mode and adjustment semantics for Quantity, Unit_Cost, Total_Cost, Budget_Amount, Committed_Amount, Actual_Spend and EVM amounts.
+2. Define blank/missing/invalid distinctions and any supported numeric bounds from business requirements, not arbitrary technical caps.
+3. Use offline synthetic fixtures to test product overflow, procurement aggregate overflow, financial aggregate overflow, extreme burn ratios, EVM cumulative totals, SPI/CPI and EAC/ETC/VAC result finiteness, plus writer/read-back behavior.
+4. Verify API, UI, Executive Dashboard, PMO alerts/snapshots, EVM-linked source records and CSV parity; preserve raw source precision and historical values.
+5. Reconcile Project.Currency versus EVM baseline Currency_Code policy before defining portfolio aggregation or any conversion.
+
+Existing tests **TST-PROC-001** and **TST-REF-012** remain NOT_STARTED and should be extended only if their acceptance criteria omit a distinct case. No new finding or test ID is added in this partial pass.
