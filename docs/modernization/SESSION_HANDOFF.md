@@ -2016,3 +2016,10 @@ This is still a target-design proposal. It does not add `Can_Dispatch`, new reso
 ### Exact next action
 
 Continue the canonical role/resource/action coverage contract: assemble the complete seven-role matrix against the proposed resource registry, mark every resource/action combination as applicable or unsupported, and define the deterministic fail-closed read-only coverage report for missing, duplicate, unknown and malformed rows. Keep DEC-013's role mapping unapproved; do not seed grants or extend the Role_Permissions schema until the resource registry and role mapping are reviewed. Preserve the existing independent Project assignment, source-module View, ownership, approval-segregation and trusted-Administrator safeguards.
+
+## Audit branch divergence recheck — 2026-12-14
+
+- Rechecked `audit/repository-review` against `modernization/control-baseline`.
+- Current comparison: diverged; control branch is 879 commits ahead and 421 behind the historical audit branch. The earlier 509/421 figures in AUDIT_BRANCH_RECONCILIATION.md section 2 are the reconciliation-start snapshot.
+- The audit branch remains retained as a historical evidence source. No merge, cherry-pick, branch update or deletion was performed. Continue semantic crosswalk from AUDIT_BRANCH_RECONCILIATION.md; do not treat branch divergence as a reason to restart completed audits.
+
