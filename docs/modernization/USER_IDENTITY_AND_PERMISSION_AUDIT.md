@@ -40,3 +40,36 @@ Permanent user deletion is blocked when Project_Assignments history exists, or w
 ## 6. Control status
 
 The field dictionary now records all fields in the five identity/access tables. Existing PMS-SEC-005 and PMS-GOV-004/PMS-SCH-027 remain open and distinct. New PMS-SEC-009 / DEP-073 / XWP-024 / TST-SEC-004 records the duplicate permission identity defect. No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## 7. Reconciliation against DEC-008 and DEC-009 — current-source revalidation
+
+### 7.1 DEC-009: configurable permissions versus current role ceilings
+
+DEC-009 is binding: Administrator-configurable module/action permissions are the policy control, not immutable role ceilings. Current Security.gs does not fully implement that decision for non-Administrator roles. getEffectiveRolePermissions_ combines each configured Can_* flag with getRolePermissionCeiling_ using logical AND; a configured TRUE cannot grant an action that the hard-coded ceiling sets FALSE. Missing rows also inherit the ceiling. seedDefaultPermissions_ seeds those same ceiling values and preserves explicit settings, but the resolver continues to cap them. This revalidates the carried-forward PMS-SEC-001 and PMS-SEC-003; no duplicate finding is added.
+
+Required interpretation: Role_Permissions must be able to grant or revoke supported module/action permissions for non-Administrator roles, subject only to independent system safeguards that are explicitly retained and documented. Project assignment scope, record ownership, approval segregation, archived-Project write protection, trusted Administrator identity and other non-configurable security invariants remain independent gates; they are not a reason to retain a blanket role/action ceiling. Build a complete action inventory to distinguish genuine invariants from old role policy restrictions before implementation.
+
+### 7.2 Page visibility versus configurable View permission
+
+getRolePageAccess_ remains a separate hard-coded role-to-page map and is attached to the authenticated context as pageAccess. The effective module View grant is calculated separately. assertPermission_ checks the module/action permission for backend data access, but the page-access map is not derived from the configured View grant. Therefore a View grant/revocation can fail to control page visibility consistently, even where backend access is denied. This revalidates PMS-SEC-004. The target design is one authoritative configured View policy feeding page visibility and backend authorization, with project assignment checks still enforced independently.
+
+### 7.3 DEC-008: trusted global Administrator boundary
+
+buildAuthenticatedUserContext_ sets isAdmin and isGlobalViewer from the trusted-Administrator identity result; a Users.Role_Name value alone does not establish global authority. assertPermission_ permits the trusted Administrator shortcut only after authentication and retains archived-Project safeguards. This is consistent with DEC-008 as a system-level invariant and should remain separate from ordinary configurable permissions. A non-Administrator role, including Project Director/Manager/APM, must not receive global authority merely from a role label or broad module grants.
+
+### 7.4 PMS-SEC-009 duplicate permission identity
+
+getEffectiveRolePermissions_ stores configured rows in an object keyed by module name after filtering on normalized role, so later duplicate rows overwrite earlier rows. seedDefaultPermissions_ similarly maps normalized Role_Name + Module_Name without duplicate rejection and may continue with the last encountered row. initializeDefaultRolePermissions performs a post-seed duplicate-pair check and throws if duplicates exist, but that owner-run bootstrap is not invoked by ordinary authentication/resolution and does not make the resolver fail closed. PMS-SEC-009 therefore remains independently verified and open. Enforce duplicate/unknown-pair validation before any effective permission calculation, seeding or administrative update; preserve conflicting legacy rows for explicit reconciliation.
+
+### 7.5 PMS-SEC-010 global PMO snapshot read scope
+
+apiGetSnapshotsAndTemplatesData filters Project-labelled snapshots against visible Project IDs but returns rows whose Project_ID is blank or PORTFOLIO unconditionally. The endpoint requires a privileged management role and Projects.view, but those checks do not make the caller a trusted global viewer. Since DEC-008 reserves global authority to a trusted Administrator, this revalidates PMS-SEC-010: only ctx.isGlobalViewer may read PORTFOLIO/blank-scope snapshots. Project-labelled snapshots remain visible only when their Project_ID is in the caller's authorized assignment set. Legacy unscoped rows remain restricted pending controlled review; do not relabel or delete them.
+
+### 7.6 Required reconciliation sequence
+
+1. Preserve trusted Administrator global authority as a separate authentication invariant (DEC-008).
+2. Replace blanket non-Administrator role ceilings with the Administrator-configured module/action matrix (DEC-009), while retaining individually documented assignment, ownership, approval-segregation, archive and other genuine safeguards.
+3. Make page visibility consume the same configured View decision as backend module access (PMS-SEC-004).
+4. Fail closed on duplicate/unknown permission identities before resolution or seeding (PMS-SEC-009).
+5. Restrict PORTFOLIO/blank PMO snapshot reads to ctx.isGlobalViewer (PMS-SEC-010); Project snapshots remain assignment-scoped.
+6. TEST each action grant/revocation across UI, page navigation, direct API, project assignment, trusted/non-trusted Administrator identity and historical snapshot visibility. No implementation or TEST data mutation is authorized in this audit pass.
