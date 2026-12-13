@@ -162,7 +162,7 @@ This section supersedes earlier historical checkpoint totals recorded above. Cur
 - Acceptance scenarios: **45**
 - Work package state: WP-01/02/03/05/06 **AUDITING**; WP-04/07/08 **NOT_STARTED**.
 
-Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 14–16. PMS-REP-009 addresses blank-Project_ID escalation rows counted by global portfolio readers. The historical snapshot reconciliation design confirms capture audit after-images can corroborate snapshot payloads but do not prove contributor Project membership or metric/source completeness. No live PMO_Snapshots or Audit_Logs rows were read. No implementation or deployment readiness is claimed; binding zero-cost, historical-preservation, TEST-before-production and explicit-production-authorization controls remain in force.
+Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 14–18. Section 18 revalidates the existing PMS-SCH-022 EVM source-array member-reconciliation gap; no duplicate finding was added. PMS-REP-009 addresses blank-Project_ID escalation rows counted by global portfolio readers. The historical snapshot reconciliation design confirms capture audit after-images can corroborate snapshot payloads but do not prove contributor Project membership or metric/source completeness. No live PMO_Snapshots or Audit_Logs rows were read. No implementation or deployment readiness is claimed; binding zero-cost, historical-preservation, TEST-before-production and explicit-production-authorization controls remain in force.
 
 ## Field dictionary checkpoint — 2026-12-13
 
@@ -183,3 +183,8 @@ Five Activity progress/schedule metadata fields were source-reviewed. The schedu
 ## Activity schedule variance availability audit checkpoint — 2026-12-13
 
 A full scan of the 16 root application source files and targeted consumer inspection confirmed that `calculateScheduleVarianceDays_` returns numeric zero when baseline or selected reference finish is missing/invalid. `apiSaveActivity` and `apiQuickUpdateGanttActivity` persist this result; `index.html` and `Presentation.html` display it as `0d`, and the hierarchical WBS export includes the numeric value. This masks unavailable variance as genuine zero and is distinct from PMS-SCH-016's permissive input-date validation. Added PMS-SCH-032, DEP-081, XWP-032 and TST-SCH-007. The future contract must distinguish unavailable from zero across writers and consumers; historical values remain untouched. Current totals: **70 findings, 77 component dependencies, 119 relationship entries, 32 cross-work-package groups, 771 field dictionary rows (70 unclassified) and 45 acceptance scenarios**. Source audit only; no runtime, TEST or production data changes.
+
+
+## EVM source-array provenance revalidation checkpoint — 2026-12-13
+
+The EVM source review revalidated PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012. The calculation writer stores cumulative approved EV and AC source ID arrays after scoped count/total checks; the latest reader parses only the EV array shape, does not validate its members, does not parse the AC array and sets `earnedValueSourceComplete=true` without member-level proof. The source ID uniqueness helper is scoped to the rows passed, not proven table-wide. Section 18 of EVM_AND_PMO_REPORTING_AUDIT.md records the exact reader/writer contract and test implications. No duplicate finding, runtime change or data access was made.
