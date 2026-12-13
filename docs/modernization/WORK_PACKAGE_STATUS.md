@@ -137,3 +137,8 @@ Five Activity fields are now source-reviewed: Unit_Of_Measure, Reported_Planned_
 ## EVM provenance reader revalidation checkpoint — 2026-12-13
 
 Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012 were revalidated against the current EVM writer and reader. The writer stores both cumulative source ID arrays after scoped source checks; the reader validates only the EV array container shape, ignores the Actual Cost array, and does not resolve individual members. This remains an open design/implementation dependency, not a new finding. No runtime or database changes were made.
+
+
+## Execution field dictionary tranche — 2026-12-13
+
+Classified 13 additional Sub_Activities, Tasks and Quality_Acceptance fields from the actual writers, archive/restore workflow, shared input normalizer, hierarchy progress calculator and acceptance writer. Remaining unclassified dictionary fields reduced from 70 to **57** (771 total rows). The classification is source/API-contract evidence only, not stored-value or native cell-type verification. No application code, TEST data or production data was changed.
