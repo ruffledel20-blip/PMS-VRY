@@ -1763,3 +1763,28 @@ Continue the archived-Project and project lifecycle action-gate inventory across
 - The writer still applies important independent controls: active Project, Project ownership, ancestry/parent validity, child dependencies, historical progress/quality references and audit. Those safeguards must be preserved if the role/action gate is redesigned.
 - This is added to the existing PMS-SEC-003 / DEP-100 / XWP-051 / TST-SEC-001 reconciliation; no duplicate finding was created. TST-SEC-001 remains NOT_STARTED.
 
+
+
+## Binding lifecycle permission decision — DEC-013 — 2026-12-14
+
+The user approved the recommendation to make Archive and Restore separate Administrator-configurable actions rather than implicit sub-actions of Edit. DEC-013 is now BINDING.
+
+- Projects: `Projects.archive` and `Projects.restore`.
+- Module / Activity / Task / Sub-Task: `WBS_Structure.archive` and `WBS_Structure.restore`.
+- Ordinary `edit` does not imply either lifecycle action. Archived Projects must reject ordinary metadata updates; the archived-Project authorization exception must be narrowed to the restore path.
+- Update the canonical action vocabulary, permission storage/seed contract, backend guards, Project Register and WBS/execution UI controls, and acceptance tests as one coherent design.
+- Do not silently translate existing Edit grants into Archive/Restore grants. Produce an explicit role-mapping proposal and review it before implementation.
+- Keep archived-record visibility distinct from restore authority.
+- Preserve independent Project assignment, ownership, active-Project, ancestry/parent validity, child dependency, historical progress/quality reference and audit safeguards.
+
+### Next work
+
+1. Reconcile every archive/restore writer and corresponding UI control against DEC-013, including any other lifecycle-capable resources discovered in source.
+2. Specify the action vocabulary and permission matrix contract, including explicit grant/deny behavior and safe handling of missing or duplicate role/resource rows.
+3. Prepare an explicit, non-automatic existing-role grant mapping for review; do not infer grants from Edit.
+4. Update TST-SEC-001 and TST-SEC-009 to assert distinct action enforcement and archived-Project read-only behavior. Keep both tests NOT_STARTED until design closure and explicit TEST authorization.
+5. Continue the outstanding PMO role-gate/resource classification and the other audit work already listed above; do not repeat completed permission-storage review.
+
+### Status and safety
+
+DEC-013 closes the archive-versus-edit design question only. It does not close WP-02, Gate 2 or Gate 3. PMS-SEC-014, DEP-100/101 and related cross-work-package dependencies remain OPEN pending implementation and verification. No source code, permission rows, spreadsheets, TEST data, migration, deployment or production resource was changed.
