@@ -1162,3 +1162,21 @@ Next: continue the 47-table typed FK/consumer census and DEC-008/009 permission 
 ## Verified register census after import-preflight tranche — 2026-12-13
 
 Re-fetched and counted current branch registers after the latest commits: 72 audit findings, 79 component dependencies, 119 relationship entries, **34** cross-work-package dependency groups, 47 acceptance scenarios and 771 dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). This corrects the prior handoff's cross-work-package count of 33; the current register has 34 data rows. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Continue from this exact checkpoint.
+
+
+## Historical audit branch reconciliation — 2026-12-13
+
+- Re-read the governing control baseline and registers before this tranche. The historical branch is `audit/repository-review`; its original branching document defines it as a read-only audit/documentation branch with no automatic deployment. It remains retained as historical source evidence.
+- Verified audit branch tip `280f04197e8967b16d51897aeeeeeab2e3944c8d`, control branch starting tip `fd2b75c1fedf7d3d9faebb31f6d81d513c975f99`, common ancestor `4d84d10de04cf1510e248a4401ab184e139a2e79`; Git reports the branches diverged (509 commits ahead / 421 behind from the control branch perspective). No merge/cherry-pick is appropriate.
+- Historical `audit/` contains 151 numbered documents (1–150). Latest checkpoint is Document 150, Team Workload Identity and Cross-Project Aggregation Reconciliation. Document 139 states WP-01 remains open and not ready for implementation/migration.
+- Compared historical `audit/01_FINDINGS_REGISTER.md` (68 headings, 65 unique IDs) with current `MASTER_AUDIT_REGISTER.csv`: 8 exact-ID matches and 57 IDs without an exact-ID match. This is an ID-level inventory only; no assumption that unmatched IDs are new or duplicates. Six additional candidate IDs from Documents 144 and 146–150 are PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+- Created `AUDIT_BRANCH_RECONCILIATION.md` with branch authority, divergence, historical finding crosswalk, latest-document inventory, candidate findings and rules for semantic deduplication. No new finding/dependency was added pending source revalidation.
+- No code, runtime manifest, spreadsheet, Script Property, Apps Script project, trigger, deployment, TEST data or production resource was changed or accessed. No branch merge, cherry-pick or deletion occurred.
+
+## Exact next actions
+
+1. Semantically reconcile the 57 historical findings without exact-ID matches against current master findings, starting with high-risk security, migration, data-safety and API findings.
+2. Revalidate PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002 against current source and deduplicate against existing controls.
+3. Reconcile Documents 139–150 against the current field dictionary, relationship register, acceptance register and WP-01/WP-03 status.
+4. Only then update the master audit register with confirmed distinct findings or explicit supersession/cross-reference dispositions.
+5. Resume the typed FK/consumer census and DEC-008/009 page/action reconciliation. Keep TEST and production gates unchanged.
