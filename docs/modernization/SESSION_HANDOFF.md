@@ -1891,3 +1891,37 @@ The next source-to-consumer pass extended PMS-SEC-003 rather than creating a dup
 These are UI/action-gate gaps under existing PMS-SEC-003 and XWP-051. TST-SEC-001 now requires independently gated lifecycle controls, authorized Restore discoverability, direct-backend parity, and explicit treatment of Presentation mode. No new audit ID was created.
 
 The role mapping proposal above remains unapproved. Current source supports only the historical observation that Project Director, Project Manager and Assistant Project Manager are the non-Administrator roles currently permitted by the WBS privileged-role gate; it does not settle whether the future Archive and Restore grants should be identical. Continue with action-matrix and role-gate classification; do not alter code or role rows.
+
+
+## Continuation checkpoint — after lifecycle UI parity pass — 2026-12-14
+
+### Work completed in this continuation
+
+- Re-read the startup control records on `modernization/control-baseline` before continuing.
+- Recorded the DEC-013 role-mapping proposal: trusted Administrator global authority; initial non-Administrator proposal grants both lifecycle directions to Project Director, Project Manager and Assistant Project Manager; denies Management, Project Team Member and Client. This is explicitly **not approved** and must not be seeded or implemented without review.
+- Revalidated the current role-gate source: `assertPrivilegedWbsRole_()` requires Project assignment, hard-coded privileged global role and `WBS_Structure.edit`; the three currently privileged non-Administrator roles are Project Director, Project Manager and Assistant Project Manager.
+- Extended PMS-SEC-003 with current UI evidence: `canManageWbs` is a role-only hint; WBS and execution Edit/Archive buttons use it instead of effective action flags; no WBS or Task/Sub-Task Restore call path was found; Presentation has execution Archive but no Module/Activity archive call path in the reviewed template.
+- Updated TST-SEC-001, XWP-051 and WP-07. WP-07 is now AUDITING (initial UI audit), not implementation.
+- Synchronized the Master Control cross-work-package dependency count to 52.
+
+### Verified control census
+
+- 89 audit findings
+- 97 component dependencies
+- 122 relationship entries
+- 52 cross-work-package dependency groups
+- 65 acceptance scenarios
+- 771 dictionary fields, of which 5 remain UNCLASSIFIED
+
+### Current status and constraints
+
+- WP-01, WP-02, WP-03, WP-05, WP-06 and WP-07: AUDITING.
+- WP-04 and WP-08 remain NOT_STARTED; WP-08 scenarios are recorded but not executed.
+- WP-02 remains open: DEC-013 resolves the action model, but the role mapping, Role_Permissions contract, backend enforcement, archived-record discovery/restore workflow, both-template UI parity, PMO resource/action classification and duplicate permission identity handling remain design/audit work.
+- The role mapping in this handoff is a proposal only. Do not interpret the suggested grants as approved user access.
+- TST-SEC-001, TST-SEC-009 and TST-API-004 remain NOT_STARTED.
+- No application code, schema manifest, permission rows, Apps Script properties, TEST data, migration or production resource was changed. No tests were run. Zero-cost and TEST-before-production constraints remain binding.
+
+### Next exact action
+
+Continue DEC-008/009 classification by building the canonical resource/action/page matrix from `SYSTEM_MODULES`, endpoint guards, UI consumers and trusted system operations. In particular, classify each `assertPrivilegedManagementRole_()` endpoint and each WBS role-only `canManageWbs` consumer as either (a) a genuine independent invariant, or (b) an Administrator-configurable project-scoped action. Do not expand the proposed role mapping into binding grants. Then reconcile the Role_Permissions schema/resolver/seed/UI contract and duplicate normalized role/resource rows (DEP-073) before implementation planning. Continue field type/requiredness, typed FK consumer reconciliation, EVM provenance and numeric overflow work from the earlier handoff without repeating completed audits.
