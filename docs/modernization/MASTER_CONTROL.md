@@ -281,3 +281,7 @@ PMS-API-006 now covers four affected writers: apiArchiveProject, apiSetWbsRecord
 ## Workflow status enum audit checkpoint — 2026-12-13
 
 PMS-API-007 confirms backend enum validation gaps in Procurement Delivery_Status, Financial Monitoring Financial_Status and Team_Workload Assignment_Status. The UI offers closed option lists, but the corresponding backend writers persist arbitrary trimmed strings and API v2 object contracts do not validate nested enum values. Added DEP-089, XWP-040 and TST-API-005 (NOT_STARTED). Preserve each workflow's separate vocabulary under DEC-011 and retain unknown historical values pending review; no bulk normalization is authorized.
+
+## Authoritative register census after workflow enum audit — 2026-12-13
+
+Fresh current-branch counts after PMS-API-007: **78 audit findings**, **85 component dependencies**, **119 relationship entries**, **40 cross-work-package dependency groups**, **53 acceptance scenarios** and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001 through TST-API-005 remain NOT_STARTED. This supersedes prior totals; no test execution or implementation closure is claimed.
