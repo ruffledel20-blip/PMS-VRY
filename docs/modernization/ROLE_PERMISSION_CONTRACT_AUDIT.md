@@ -31,7 +31,7 @@ DEC-013 additionally binds archive and restore as separate actions. The current 
 - applies `getRolePermissionCeiling_()` as a hard-coded cap;
 - allows configured flags to reduce but not exceed the role ceiling;
 - treats a missing role/resource row as inheriting the server-side role ceiling;
-- treats a missing/blank configured flag as truthy-by-default for a row under the existing implementation's fallback behavior.
+- treats a missing role/resource row as the role ceiling; for an existing row, a blank flag evaluates false in the resolver, although the additive seed later fills blank cells from the role ceiling.
 
 This conflicts with DEC-009's Administrator-configurable grants and creates row-order-dependent behavior under duplicate identities (DEP-073 / PMS-SEC-009). Missing permission data must not silently inherit broad access in the target design.
 
