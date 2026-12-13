@@ -1662,7 +1662,7 @@ Static source review only. No application endpoint was invoked; no historical Au
 
 ## Numeric integrity and EVM provenance continuation — 2026-12-14
 
-Continued the static numeric source review under PMS-PROC-001 / PMS-NUM-001 and rechecked EVM source-array provenance under PMS-SCH-022 / TST-REF-012.
+Continued the static numeric source review under PMS-PROC-001 / PMS-NUM-001 and rechecked EVM source-array provenance under PMS-SCH-022 / TST-REF-012. Procurement writer, project summary, UI formatting, Executive Dashboard, PMO alert and CSV export paths have now been reconciled.
 
 ### New source evidence within existing findings
 
@@ -1672,13 +1672,13 @@ Continued the static numeric source review under PMS-PROC-001 / PMS-NUM-001 and 
 - Extended PMS-NUM-001, DEP-095 and TST-NUM-001. The test remains `NOT_STARTED`; no new finding/dependency was created.
 - Reconfirmed PMS-SCH-022: the snapshot writer records both cumulative EV evidence and Actual Cost ID arrays, while the latest-snapshot reader parses only the EV array and reconciles neither array member-by-member against source ledgers. This remains an immutable provenance requirement under TST-REF-012; no duplicate finding was created.
 - `evmNormalizePeriods_()` rejects an overflowing planned-value sum through its finite-BAC equality comparison; the new cumulative overflow observation is specifically the cross-period Actual Cost accumulator.
+- Procurement save-time multiplication lacks a finite-product guard; project summary aggregation lacks a running-sum finite guard. Both templates suppress non-finite display values, while CSV exports raw rows and do not reconcile the derived summary. Existing PMS-PROC-001 / DEP-092 / TST-PROC-001 were extended; no duplicate finding was created.
 
 ### Exact next actions
 
-1. Continue Procurement numeric contract trace: verify save-time product overflow, explicit Total_Cost override semantics, project aggregate overflow and all consumer/export paths against PMS-PROC-001 / TST-PROC-001. Do not infer adjustment policy or silently reconcile historical totals.
-2. Continue the DEC-008/009 permission page and action-gate reconciliation already identified in the handoff. Do not repeat the completed permission-storage design review.
-3. Preserve the five unclassified dictionary fields. Keep EVM currency inheritance/conversion and numeric precision/bounds as unresolved policy questions; do not invent caps or currency conversion.
-4. Continue EVM source-array provenance only as part of PMS-SCH-022 / TST-REF-012; do not recalculate historical snapshots or inspect live historical rows.
+1. Continue the DEC-008/009 permission page and action-gate reconciliation already identified in the handoff. Do not repeat the completed permission-storage design review.
+2. Preserve the five unclassified dictionary fields. Keep EVM currency inheritance/conversion and numeric precision/bounds as unresolved policy questions; do not invent caps or currency conversion.
+3. Continue EVM source-array provenance only as part of PMS-SCH-022 / TST-REF-012; do not recalculate historical snapshots or inspect live historical rows.
 
 ### Evidence and safety boundary
 
