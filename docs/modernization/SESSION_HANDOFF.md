@@ -1652,7 +1652,7 @@ WP-01/02/03/05/06 remain `AUDITING`; WP-04/07/08 remain `NOT_STARTED`. Gate 1 re
 
 ### Exact next actions
 
-1. Complete the remaining static API_Request_Ledger lifecycle review: failure/indeterminate recovery, expiry/pruning, reset/import preservation and request/response retention; extend PMS-SCH-028 / PMS-SEC-013 only if new evidence warrants it.
+1. **API_Request_Ledger lifecycle static pass is complete.** Reservation, completion, indeterminate recovery, 90-day retention, 40,000-character response limit, 20-row cleanup batches, reset/import preservation and the absence of a user-facing ledger reader were reconciled. No new finding was added beyond PMS-SCH-028 / PMS-SEC-013. Do not repeat this pass without new evidence.
 2. Continue the numeric contract and overflow review under PMS-PROC-001 / PMS-NUM-001, keeping EVM source-array member provenance under PMS-SCH-022 / TST-REF-012. Do not invent monetary caps, currency conversion or precision rules.
 3. Continue DEC-008/009 permission page/action-gate reconciliation and retain the five unclassified dictionary fields until evidence supports classification.
 
