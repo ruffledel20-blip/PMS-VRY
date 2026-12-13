@@ -431,3 +431,24 @@ Four additional Main_WBS fields were source-reviewed through apiSaveMainWbs and 
 ### 17.3 Activity progress-input and schedule-variance fields
 
 Five Activity fields were source-reviewed through apiSaveActivity, Database.gs.calculateScheduleVarianceDays_ and the execution progress resolver: Unit_Of_Measure is optional trimmed text; Reported_Planned_Progress and Reported_Actual_Progress are optional validated 0–100 percentages stored separately from derived progress; Progress_Input_Initialized is a boolean control flag selecting the reported values as the progress engine's input; Schedule_Variance_Days is a signed whole-calendar-day difference between the selected finish date and baseline finish date. The current variance helper returns numeric zero when either date is absent or invalid, so the field alone cannot distinguish genuine zero variance from unavailable/invalid date input. This limitation is explicitly recorded in the dictionary and must be addressed in future validation/availability semantics; no separate finding was added without completing consumer-impact review. Record_Revision and Updated_At remain unclassified because this writer does not establish their contract. The remaining unclassified count is **70 of 771**.
+
+## 18. PMS-SCH-022 source-array member reconciliation revalidation — 2026-12-13
+
+Re-fetched the current EVM.gs source and traced the calculation writer and latest-snapshot reader.
+
+**Writer behavior**
+- `apiCalculateEvmPeriod` builds a cumulative period map through the selected approved baseline period.
+- It filters EV evidence and Actual Cost rows to the authenticated Project, approved baseline ID/revision and cumulative period set. It rejects non-approved non-rejected rows, validates source dates/currency/method, and rechecks each period's approved completeness-control counts and totals.
+- Before snapshot creation, `evmAssertUniqueLedgerIdentities_` rejects blank/duplicate EV_Evidence_ID and Actual_Cost_ID values in the selected Project/baseline-scoped source arrays. It does not establish global table-wide uniqueness across other Projects/baselines.
+- The writer stores `allEvidence.map(EV_Evidence_ID)` and `allActualCosts.map(Actual_Cost_ID)` as JSON arrays. These are the exact cumulative source IDs used in the calculated snapshot; the rows are not re-read or member-bound by the snapshot reader.
+
+**Reader behavior**
+- `buildLatestApprovedEvmPeriodForProject_` parses the baseline periods and `Earned_Value_Evidence_IDs_JSON` only. It checks that the parsed EV value is an array, but does not check member type/nonblank values, duplicates, or resolve each ID to exactly one source row in the Project/baseline/revision/cumulative period.
+- It does not parse `Actual_Cost_Record_IDs_JSON` at all and returns no actual-cost ID array in the read model.
+- It sets `earnedValueSourceComplete: true` after only the array-shape check. That flag is not supported by member-level provenance validation. The returned `actualCostSource` description refers to approved ledger/period completeness but is not a validation of the snapshot's stored Actual Cost ID array.
+- `evmAssertUniqueLedgerIdentities_` is scoped to the rows passed by its caller. In the calculation path those rows are filtered to the selected Project/baseline revision; in `apiGetEvmProjectData` they are filtered to the Project. This does not prove global uniqueness across the entire source table.
+- The general spreadsheet import path still has no row-level JSON/provenance preflight; the existing PMS-MIG-002 / XWP-008 / XWP-010 design controls remain relevant.
+
+This revalidates and sharpens **existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012**; no duplicate finding or dependency is added. The required contract remains member-by-member resolution of both immutable arrays to exactly one source record with matching Project_ID, Cost_Baseline_ID, Baseline_Revision and cumulative approved Control_Period membership, plus table-wide ID uniqueness. Missing, duplicate, malformed, foreign, wrong-revision or wrong-period members must be exceptions, never silently dropped. Do not regenerate or rewrite historical snapshots from current ledgers.
+
+No live EVM rows, database, TEST or production data were accessed. This was source-only review; no code or schema was changed.
