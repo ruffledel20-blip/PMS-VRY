@@ -273,3 +273,7 @@ Historical archive Boolean validation is confirmed as a direct/legacy RPC bounda
 ## Authoritative register census after archive Boolean audit — 2026-12-13
 
 Freshly fetched current-branch register totals after adding PMS-API-006: **77 audit findings**, **84 component dependencies**, **119 relationship entries**, **39 cross-work-package dependency groups**, **52 acceptance scenarios** and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001/002/003/004 remain NOT_STARTED. This census supersedes prior counts. No test execution, runtime remediation or deployment readiness is claimed.
+
+## API Boolean mutation-boundary scope refinement — 2026-12-13
+
+PMS-API-006 now covers four affected writers: apiArchiveProject, apiSetWbsRecordArchived, apiArchiveExecutionRecord and apiReviewProgressLog. The first three use archiveFlag truthiness; apiReviewProgressLog uses applyToSchedule truthiness and can synchronize an approved Progress Log to its linked Activity when a direct/legacy caller supplies string FALSE. Reviewed neighboring Boolean writers have local exact-type/exact-true checks. DEP-088, XWP-039 and TST-API-004 were expanded accordingly. Historical PMS-API-005 remains open pending complete behavior-based classification across mutation endpoints.
