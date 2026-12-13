@@ -359,3 +359,7 @@ Archive and Restore are distinct configurable actions, not implicit privileges o
 - Archive visibility remains a separate read-access question; Restore authority does not grant blanket access to archived records.
 
 This is a binding design decision, not implementation authorization. No application source, live permission configuration, spreadsheet data, TEST or production resource is changed by recording it.
+
+## PMO permission UI parity source pass — 2026-12-14
+
+The PMO permission matrix audit now includes a source-to-consumer pass confirming matching PMO endpoint call paths in both `index.html` and `Presentation.html` for alerts, schedule risk, digest build/dispatch, digest schedule, escalations, snapshots/templates, cross-module work, system readiness and Client Presentations. The endpoint/resource/action recommendations remain proposals; this does not verify effective permission-based UI visibility or authorize implementation. See `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` section 6. Source hashes and the endpoint/UI coverage are recorded there.
