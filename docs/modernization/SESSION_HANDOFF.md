@@ -1472,3 +1472,21 @@ Extended NUMERIC_COERCION_OVERFLOW_AUDIT.md with locally evaluated JavaScript IE
 Additional source note: Security.gs declares nested EVM amount fields as type number in API v2 object schemas, while evmMoney_ itself converts with Number(value) and exact-empty checks; whitespace-only text converts to zero if it reaches the helper. The direct authenticated RPC wrapper does not apply the v2 request schema. Track this within the existing API mutation-boundary reconciliation; do not create a duplicate finding before full route adjudication.
 
 Numeric status remains PARTIAL. No finding or test ID was added. PMS-PROC-001 and PMS-SCH-022 remain the governing findings; TST-PROC-001 and TST-REF-012 remain NOT_STARTED. Next: complete currency inheritance/Project currency consistency analysis and define offline acceptance vectors for source precision, overflow and read-back; then resume typed FK reconciliation. The five unclassified dictionary fields remain unchanged.
+
+## Numeric audit finding and register reconciliation — 2026-12-13
+
+After the continued extreme-value review, the Financial Monitoring/EVM derived-result finiteness gap was confirmed as distinct from Procurement line arithmetic and EVM source-array provenance. Added **PMS-NUM-001** (MEDIUM, OPEN), **DEP-095**, **XWP-046** and **TST-NUM-001** (NOT_STARTED).
+
+- PMS-NUM-001 covers Financial Monitoring burn-ratio and EVM cumulative/ratio/forecast result finiteness where finite accepted inputs can produce non-finite results and selected writer/project-view paths lack a finite-result guard.
+- PMS-PROC-001 remains responsible for Procurement product/aggregate overflow, explicit Total_Cost mismatch and consumer parity. No duplicate finding was added.
+- PMS-SCH-022 remains responsible for EV and Actual Cost source-array member-by-member provenance. TST-REF-012 remains NOT_STARTED.
+- TST-NUM-001 is an offline/isolated-TEST acceptance scenario for finite extremes, overflow/underflow, cumulative totals, ratios/forecasts and cross-consumer behavior. It has not been executed.
+- Project.Currency versus EVM baseline Currency_Code remains unresolved as a business contract. Financial/Procurement tables have no row-level Currency_Code. No currency conversion, arbitrary cap or committed/actual <= budget rule is assumed.
+
+Register census after reconciliation: **87 findings, 94 component dependencies, 119 relationship entries, 49 cross-work-package groups, 62 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED)**. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. No application tests, implementation, migration, database access or production action occurred.
+
+### Exact next actions
+1. Finish the currency-basis source crosswalk and document the unresolved Project.Currency/EVM baseline decision point without inventing a conversion or inheritance rule.
+2. Reconcile numeric test coverage: TST-PROC-001, TST-NUM-001 and TST-REF-012. Keep all NOT_STARTED until an isolated zero-cost TEST environment and explicit TEST authorization exist.
+3. Close the numeric audit documentation/register reconciliation, then resume the outstanding typed FK/consumer census relationship-by-relationship; continue table-specific field types/requiredness and DEC-008/009 page/action-gate checks.
+4. Preserve the five UNCLASSIFIED dictionary fields: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition.
