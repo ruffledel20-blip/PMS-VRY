@@ -485,3 +485,26 @@ No live EVM rows, database, TEST or production data were accessed. This was sour
 - Change Request deletion is blocked while an EVM baseline references it; Quality Acceptance deletion is blocked. No EVM baseline/evidence delete endpoint was found. Import row-level FK, uniqueness and chain preflight remains under PMS-MIG-002 / TST-REF-003.
 
 Disposition: expand PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 and TST-REF-003. No duplicate finding or dependency is added; retain PMS-SCH-022 for immutable EVM period-snapshot source-array member provenance. All tests remain NOT_STARTED; no endpoint, data, TEST or production resource was accessed.
+
+## EVM Actual Cost source and period-control evidence continuation — 2026-12-13
+
+### EVM_Actual_Costs.Source_Financial_ID
+
+- apiCreateEvmActualCost permits an optional Source_Financial_ID. When supplied, it uses evmFindOwnedRecord_ to require exactly one global Financial_ID match and same-Project ownership, then requires Cost_Category equality.
+- Creation rejects an existing non-Rejected Actual Cost link to the same Financial_ID for the current Project/baseline/revision. apiReviewEvmActualCost re-resolves the Financial item and rechecks category equality.
+- evmAssertFinancialSourceLinks_ rechecks all non-Rejected Actual Cost rows for the Project/baseline/revision: matching Project/baseline scope, unique Financial_ID use, exact-one source record and category parity. It is called during period-control approval and EVM calculation. Thus duplicate source links may reach individual review, but cannot pass the later period-completeness/calculation checks.
+- Code.gs apiSaveFinancialItem blocks Cost_Category changes while any non-Rejected EVM Actual Cost references the item; apiDeleteFinancialItem and ChangeSet delete preflight block deletion while referenced. Preserve these safeguards.
+
+### EVM_Period_Controls.Evidence_Document_IDs_JSON
+
+- apiSubmitEvmPeriodControl validates the optional evidence list through evmApprovedDocuments_; supplied IDs must be unique same-Project Approved Document_Record_IDs. If evidence is empty while declared EV or AC total is positive, submission is rejected.
+- apiApproveEvmPeriodControl validates the current approved baseline, period, dates, currency, EV/AC ledger completeness, source-financial integrity and totals, but does not parse/revalidate the stored Evidence_Document_IDs_JSON. apiCalculateEvmPeriod does not consume this field. The document deletion guard scans it and fails closed on malformed JSON or a matching reference.
+- This is primarily a legacy/imported-row integrity gap because Approved document revisions are immutable and referenced documents cannot be deleted through the governed path. Import preflight must validate JSON shape, member types, bounds and exact-one same-Project Approved targets before any write.
+
+### EVM period baseline links, readers, UI and export
+
+- EVM_Period_Controls.Cost_Baseline_ID is derived from the latest approved baseline at submission; approval rechecks the same baseline ID and revision, period dates and currency. Calculation requires a matching approved control for every cumulative period.
+- EVM_Period_Snapshots.Cost_Baseline_ID and Baseline_Revision are derived from the latest approved baseline; the latest reader selects only matching snapshots and validates period, currency and cumulative amounts. Snapshot source-array member validation remains PMS-SCH-022 / TST-REF-012.
+- apiGetEvmProjectData returns Project-scoped raw ledgers and checks per-Project ID uniqueness, but does not resolve every Source_Financial_ID or period-control evidence JSON member on read. Both clients expose EVM summary and raw five-table EVM CSV export; no direct EVM transaction create/review form was found. CSV preserves source and evidence fields.
+
+Disposition: extend PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 / TST-REF-003. No new finding or dependency is added. Keep PMS-SCH-022 responsible for immutable EVM snapshot source arrays. All tests remain NOT_STARTED; no live data, endpoint, import, TEST or production resource was accessed.
