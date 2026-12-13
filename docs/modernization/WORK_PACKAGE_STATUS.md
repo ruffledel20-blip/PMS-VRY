@@ -187,3 +187,8 @@ Source-reviewed the Progress_Updates save/review paths and the Change Set revisi
 WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Overall audit/preparation remains NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
 
 Next: continue typed FK/consumer census and row-level import preflight; reconcile EVM source-array members under PMS-SCH-022; reconcile DEC-008/009 permission page/action gates; preserve the five unclassified fields pending evidence. Historical PMO_Snapshots/Audit_Logs row review still requires explicit authorization.
+
+
+## EVM source-array acceptance coverage refinement — 2026-12-13
+
+Revalidated PMS-SCH-022 against EVM.gs and strengthened existing TST-REF-012. Acceptance coverage now explicitly tests both EV and Actual Cost arrays independently and together, including JSON/container/member type errors, blank/duplicate members, globally duplicated source IDs across scopes, missing/orphan/foreign IDs, baseline ID/revision mismatch, non-cumulative periods, non-approved source rows and historical snapshot immutability. TST-REF-012 remains NOT_STARTED; no test was executed and no implementation is claimed. No new finding/dependency or runtime/data change.
