@@ -1253,3 +1253,19 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 3. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
+
+
+## API object-schema duplicate-key and alias audit — 2026-12-13
+
+- Re-read governing control documents and current registers; confirmed active branch HEAD before review was 4dbb5f8f0fc788fed0c682e5a0a08d1327d964f1.
+- Revalidated historical PMS-API-001 against Security.gs API_V2_OBJECT_SCHEMAS_ and Governance.gs writers. Exactly two duplicate endpoint keys were found: apiSaveChangeRequest and apiRecordChangeApproval. The later apiRecordChangeApproval schema drops the supported lower-case status alias; the writer accepts Status/status and still enforces the closed approval status domain. apiSaveChangeRequest's effective schema retains supportingDocumentIds and includes Description; no equivalent alias loss was confirmed.
+- Compared against PMS-SCH-025 and confirmed a separate root cause: field-dictionary evidence attribution versus runtime object-schema duplicate-key/alias parity.
+- Added PMS-API-001, DEP-086, XWP-037 and TST-API-002. TST-API-002 remains NOT_STARTED. No endpoint was invoked; no application source, TEST data, production data or database binding was changed or accessed.
+
+## Exact next actions
+
+1. Revalidate historical PMS-API-004 duplicate digest-send safeguard against current source; trace trigger, manual send, idempotency key, send-state persistence and failure/retry paths. Compare with existing API idempotency controls before adding a finding.
+2. Continue historical archive Boolean validation, workflow enum enforcement, numeric coercion and workload bounds; map each to existing findings/tests or add only confirmed distinct gaps.
+3. Reconcile Documents 139–150 semantic findings, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
