@@ -74,7 +74,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (sixteen groups currently registered).
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (nineteen groups currently registered).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
@@ -118,3 +118,4 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 
 - `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` — document, weekly report, financial, procurement and workload field semantics, optional Module scope and reporting/export behavior.
 - `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md` — Project Controls identity/ownership, optional Module links, Risk scoring validation, Meetings and Project_Baselines source contracts.
+- `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
