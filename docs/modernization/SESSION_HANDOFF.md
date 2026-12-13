@@ -1,6 +1,6 @@
 # PMS-VRY Session Handoff
 
-**Last updated:** 2026-12-12  
+**Last updated:** 2026-12-13  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
 **Current phase:** WP-03 source audit — typed dependency endpoint identity, EVM snapshot provenance, import preflight and remaining field/relationship semantics.  
@@ -568,5 +568,28 @@ No import, migration, database binding change or production operation is authori
 4. Reconcile all 47 manifest tables against the relationship and field dictionaries, especially remaining unclassified primary keys, actor snapshots, JSON references and delete/archive protections.
 5. Reconcile PMS-GOV-006 with WP-03/WP-05/WP-07/WP-08 acceptance design. Do not implement until the audit/design gate; preserve historical invalid values without silent correction.
 6. Only after full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## Project Controls, baseline and reporting reconciliation checkpoint — 2026-12-13
+
+- Re-read the governing control documents and current registers on `modernization/control-baseline` before continuing.
+- Completed the full 16-file root-source census for Project Controls, Project_Baselines, Change Requests, Meetings and Notifications. Notifications is absent from `DB_CONFIG.TABS` and the 47-table manifest; no active Notifications writer, reader, API or UI consumer was found. Remaining text matches are comments/prose only.
+- Completed current source field/lifecycle review for Milestones, Deliverables, Risks, Issues, Meetings, Project_Baselines and Change Request baseline references. The field dictionary now records the current UI options, conditional fields, generated timestamps/actors, free-text labels and UI-only versus backend-enforced validation.
+- Identified **PMS-GOV-007**: Project Controls required labels, status/priority values and date formats are presented in UI metadata but are not enforced by `apiSaveProjectControlRecord`; added DEP-068 / XWP-019 / TST-GOV-004.
+- Identified **PMS-SCH-029**: schemaVersion 3 baseline snapshots contain five schedule arrays, but approval/history validation requires only three and does not validate embedded row Project_ID ownership; added DEP-066 / XWP-017 / TST-SCH-004.
+- Reconciled source/target baseline references: Change Requests capture source ID/revision; submission validates the latest approved source; approval validates the next consecutive target; Change Set journal reconciliation revalidates both pairs and snapshot validity.
+- Identified **PMS-REP-001**: active schedule-risk and cross-work reporting APIs use stale Milestone/Deliverable field names despite being called by both `index.html` and `Presentation.html`; added DEP-067 / XWP-018 / TST-REP-001 and created `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md`.
+- Delete/archive census: Project Controls tables have no `Is_Archived` columns or archive endpoint; their normal removal path is hard delete, with Risk/Issue Unified Action guards. Meetings have no delete/archive path and use controlled status transitions. Project_Baselines has no normal delete/archive path; only guarded failed-create compensation deletes a just-created row. No baseline restore endpoint was found.
+- Updated `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md`, field/relationship dictionaries, master audit/dependency/cross-WP/test registers, Master Control and Work Package Status. Counts now: **57 audit findings, 64 component dependencies, 115 relationship entries, 19 cross-work-package groups, 771 field dictionary rows and 32 acceptance scenarios**. Register ID uniqueness must be rechecked after this tranche.
+- No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Revalidate all updated register IDs and counts; verify the new findings, dependencies, cross-work-package groups and tests are present exactly once and the control-document totals agree.
+2. Complete remaining field semantics and FK/consumer/delete/archive reconciliation across all 47 manifest tables. In particular, continue the remaining unclassified Project_Baselines, Change Requests and Meetings fields only where source evidence supports classification; do not infer undocumented semantics.
+3. Reconcile PMS-SCH-029, PMS-REP-001 and PMS-GOV-007 with the canonical schema, reporting projections and acceptance design across WP-03/WP-05/WP-06/WP-07/WP-08. Keep all fixes unimplemented until the audit/design gate.
+4. Finish the complete source-to-consumer map for the Milestone/Deliverable report surfaces and define date precedence and workflow-specific completion semantics before proposing implementation.
+5. Only after the full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
