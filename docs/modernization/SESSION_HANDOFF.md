@@ -1788,3 +1788,32 @@ The user approved the recommendation to make Archive and Restore separate Admini
 ### Status and safety
 
 DEC-013 closes the archive-versus-edit design question only. It does not close WP-02, Gate 2 or Gate 3. PMS-SEC-014, DEP-100/101 and related cross-work-package dependencies remain OPEN pending implementation and verification. No source code, permission rows, spreadsheets, TEST data, migration, deployment or production resource was changed.
+
+
+## Lifecycle writer and safeguard inventory after DEC-013 — 2026-12-14
+
+A focused static pass traced the three current archive/restore writer endpoints in Code.gs against the binding DEC-013 action model:
+
+| Writer | Record scope | Current authorization | Required DEC-013 alignment |
+|---|---|---|---|
+| `apiArchiveProject` | Project | `Projects.edit` for both directions | Select `Projects.archive` or `Projects.restore` based on the requested transition; ordinary `Projects.edit` must not authorize either. |
+| `apiSetWbsRecordArchived` | Module / Activity | `assertPrivilegedWbsRole_(..., 'edit')`, then `WBS_Structure.edit` | Use `WBS_Structure.archive` or `WBS_Structure.restore`; separately classify the fixed privileged-role gate under DEC-008/009. |
+| `apiArchiveExecutionRecord` | Task / Sub-Task | `assertPrivilegedWbsRole_(..., 'edit')`, then `WBS_Structure.edit` | Use `WBS_Structure.archive` or `WBS_Structure.restore`; separately classify the fixed privileged-role gate under DEC-008/009. |
+
+The current WBS writers contain substantial safeguards that must remain independent of the new action grants: active Project checks; Project ownership; Module/Activity ancestry; active child checks; schedule dependency checks; historical Progress, Quality and Earned Value references; Unified Action references; restore-parent validation; progress recalculation and rollback; and audit writes. These safeguards do not justify retaining a hard-coded role ceiling without the separate DEC-008/009 classification.
+
+Additional reconciled points:
+- The current `PERMISSION_ACTIONS_` contains only view/create/edit/delete/approve/import/export. It has no archive or restore action.
+- `assertPermission_()` currently exempts the entire Projects module from the archived-Project write block to permit restore. This must become a restore-only exception; `apiUpdateProject` must reject ordinary updates to archived Projects.
+- All three archive writers branch on JavaScript truthiness of `archiveFlag`; strict Boolean validation remains an existing DEP-088 requirement and is not resolved merely by adding new permissions. Reject non-Boolean values before any mutation through direct, legacy and versioned RPC routes.
+- WBS hard-delete is a separate `delete` action and remains governed by its own preflight/reference safeguards. Do not conflate deletion with Archive or Restore.
+- Project Register archive/restore controls in both templates remain out of parity with effective action grants; the UI must use the same effective lifecycle permissions as the backend.
+
+### Next exact actions
+
+1. Continue source-to-consumer reconciliation for every lifecycle button and endpoint, including both HTML templates and all WBS/execution entry points.
+2. Specify how the new `Can_Archive` and `Can_Restore` fields (or equivalent canonical action representation) fit the Role_Permissions schema, Administrator matrix, seed logic, effective resolver and API request/response contract. Do not implement or seed fields yet.
+3. Resolve role mapping explicitly: no automatic Edit-to-Archive/Restore conversion. Preserve trusted Administrator global authority and Project assignment; classify the WBS privileged-role allowlist and PMO role gates rather than assuming they are approved exceptions.
+4. Keep TST-SEC-001, TST-SEC-009 and the strict-Boolean coverage in DEP-088 / TST-API-008 NOT_STARTED pending design closure and explicit isolated TEST authorization.
+
+No application source, permission rows, database values, Apps Script properties, TEST or production resources were changed. This was static source review and documentation-only control work.
