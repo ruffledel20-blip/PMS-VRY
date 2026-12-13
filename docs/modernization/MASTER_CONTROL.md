@@ -158,7 +158,7 @@ This section supersedes earlier historical checkpoint totals recorded above. Cur
 - Component dependencies: **76**
 - Relationship entries: **119**
 - Cross-work-package dependency groups: **31**
-- Field dictionary rows: **771**, of which **75 remain unclassified**
+- Field dictionary rows: **771**, of which **70 remain unclassified**
 - Acceptance scenarios: **44**
 - Work package state: WP-01/02/03/05/06 **AUDITING**; WP-04/07/08 **NOT_STARTED**.
 
@@ -166,7 +166,7 @@ Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 1
 
 ## Field dictionary checkpoint — 2026-12-13
 
-Eleven additional fields were source-reviewed and classified in FIELD_DICTIONARY_BASELINE.csv: seven Audit_Logs fields and four Projects metadata fields. The 771-field dictionary now has **75 unclassified fields**. The review did not inspect historical stored values or change application code/data.
+Eleven additional fields were source-reviewed and classified in FIELD_DICTIONARY_BASELINE.csv: seven Audit_Logs fields and four Projects metadata fields. The 771-field dictionary now has **70 unclassified fields**. The review did not inspect historical stored values or change application code/data.
 
 ## Security decision reconciliation checkpoint — 2026-12-13
 
@@ -175,3 +175,7 @@ USER_IDENTITY_AND_PERMISSION_AUDIT.md section 7 revalidates PMS-SEC-001/003/004/
 ## Main WBS field-review checkpoint — 2026-12-13
 
 Four Main_WBS metadata fields were source-reviewed and classified; Record_Revision and Updated_At remain unclassified pending evidence. The 771-field dictionary now has **75 unclassified fields**. No live WBS data or application code was changed.
+ 
+## Activity field-review checkpoint — 2026-12-13
+
+Five Activity progress/schedule metadata fields were source-reviewed. The schedule variance helper maps missing or invalid date inputs to zero; this caveat is documented in the dictionary and reporting audit. The 771-field dictionary now has **70 unclassified fields**.
