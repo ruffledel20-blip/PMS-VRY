@@ -108,6 +108,7 @@ The current `SYSTEM_MODULES` inventory contains no dedicated `Escalations`, `PMO
 
 | Endpoint | Current module/action gate after role allowlist | Audit classification |
 |---|---|---|
+| `apiGetPortfolioData` (includeArchived=true) | `Portfolio.view` plus `isPrivilegedProjectRole_()` | Archived-Project visibility is role-gated in backend and UI; classify as a separately configurable view action or a documented safeguard, while preserving assignment scope. |
 | `apiGetAlertThresholdsData` | `Projects.view`; also checks source-module View flags for source data | Read path; preserve per-source View checks, classify the extra privileged-role gate. |
 | `apiGetScheduleRiskData` | `Projects.view`; also checks source-module View flags | Read path; same classification as alert data. |
 | `apiBuildUnifiedPmoDigest` | `Projects.view`; composes other reporting endpoints | Read/compose path; ensure each included source remains permission-scoped. |
@@ -122,7 +123,7 @@ The current `SYSTEM_MODULES` inventory contains no dedicated `Escalations`, `PMO
 | `apiGetPresentationScopeOptions` | `Projects.view` | No dedicated Client Presentation View/Manage key; also returns bearer-token material under existing DEP-084 review. |
 | `apiGenerateClientPresentation` | `Projects.edit` | Deck generation/publication is covered by broad Projects.edit; no dedicated presentation action exists. Preserve DEC-007 zero-cost gates and bearer-token protections. |
 
-The PMO guard list is therefore not one uniform action. Read, mutation, email dispatch, scheduling administration, snapshot capture and public-deck generation require separate classifications. The permission design must decide whether these are explicit resource keys or documented sub-actions under Projects; do not silently assume Projects.edit is the correct grant for every operation.
+The PMO guard list is therefore not one uniform action. Read, mutation, email dispatch, scheduling administration, snapshot capture and public-deck generation require separate classifications. A further role-based archive-view gate exists in apiGetPortfolioData(): includeArchived is accepted only for isPrivilegedProjectRole_ roles after Portfolio.view, while both UI templates expose the include-archived control only through canManageProject_(). Project assignment still scopes the visible Project set. Decide whether archived-Project visibility is a separately configurable view action or a documented safeguard; do not let it become an undocumented role ceiling. The permission design must decide whether these are explicit resource keys or documented sub-actions under Projects; do not silently assume Projects.edit is the correct grant for every operation.
 
 ### Disposition
 
