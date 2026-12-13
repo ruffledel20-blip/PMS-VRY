@@ -30,7 +30,7 @@ The branch divergence is substantial. It is not a safe fast-forward or simple do
 
 ## 3. Historical findings-register crosswalk
 
-The historical `audit/01_FINDINGS_REGISTER.md` contains 68 headings and 65 unique finding IDs. Eight IDs are present in the current modernization master register by exact ID. This is only an ID-level match; it does not by itself prove that every historical detail, evidence qualification or acceptance criterion has been carried forward.
+The historical `audit/01_FINDINGS_REGISTER.md` contains 68 headings and 65 unique finding IDs. Eight historical ID strings also occur in the current modernization master register, but inspection confirms that all eight identify different root causes and different finding titles. They are ID collisions, not matches. The remaining 57 historical IDs do not occur under the same ID. Therefore none of the 65 historical unique findings has yet been semantically reconciled to a current finding.
 
 ### 3.1 Exact ID matches — semantic parity still to be checked
 
@@ -109,7 +109,7 @@ The following historical IDs do not appear under the same ID in the current mast
 | PMS-REL-006 | Approved Task/Sub-Task Team Member progress reporting is not represented in the Progress Log contract |
 | PMS-QUAL-001 | Quality Action owner or NCR raiser is not excluded from verification/closure |
 
-The historical register contains repeated headings for PMS-API-005, PMS-SEC-008 and PMS-API-002. These are duplicate-ID headings, not additional unique findings. The historical PMS-SEC-008 heading includes both earlier and revised permission-model material; the owner-approved DEC-008/009 model and later control baseline remain authoritative.
+The historical register contains repeated headings for PMS-API-005, PMS-SEC-008 and PMS-API-002. These are duplicate-ID headings, not additional unique findings. Historical PMS-SEC-008 also contains a revised permission-model checkpoint; its authorization content must be reconciled to binding DEC-008/009 separately from the current PMS-SEC-008 public-link lifecycle finding. The historical PMS-SEC-008 heading includes both earlier and revised permission-model material; the owner-approved DEC-008/009 model and later control baseline remain authoritative.
 
 ## 4. Latest audit checkpoints 139–150
 
