@@ -224,3 +224,7 @@ After adding PMS-SEC-011 and PMS-MIG-004 with their supporting dependencies, cro
 ## Client presentation bearer-token authorization checkpoint — 2026-12-13
 
 Source review confirmed PMS-SEC-012: the presentation scope-options endpoint returns Share_Token and shareUrl to privileged management roles with Projects View permission, while the generator requires Projects Edit and the public deck reader accepts the token as a bearer credential. This is distinct from PMS-SEC-008's missing revocation/expiry lifecycle. Added DEP-084, XWP-035 and TST-SEC-007 (NOT_STARTED). No token values, live deck rows, endpoint execution or runtime/data changes occurred.
+
+## Historical PMO snapshot authorization crosswalk — 2026-12-13
+
+Historical PMS-SEC-001 is confirmed equivalent to current PMS-SEC-010. apiGetSnapshotsAndTemplatesData returns blank/PORTFOLIO snapshot rows to privileged management users with Projects View without requiring ctx.isGlobalViewer; Project-labelled rows remain assignment-filtered. No new finding was added. Existing PMS-SEC-010 / XWP-025 / TST-SEC-005 remain authoritative. No historical PMO_Snapshots/Audit_Logs rows were read and no implementation or TEST execution occurred.
