@@ -1946,3 +1946,24 @@ Key conclusions:
 
 ### Next exact action
 Reconcile the Role_Permissions data contract end-to-end: manifest headers, data dictionary field definitions, `SYSTEM_MODULES`, `PERMISSION_ACTIONS_`, role ceiling/effective resolver, additive seed behavior, Administrator matrix read/write APIs, and duplicate normalized `Role_Name + Module_Name` handling (DEP-073). Produce a single deny-by-default target contract for missing/duplicate/unknown rows and fields, with no implicit Edit-to-Archive/Restore migration. Then map every endpoint and UI action to that contract, preserving trusted Administrator and source-module/project scope safeguards. Do not change source or live permission data during this audit/design pass.
+
+
+## Role_Permissions contract reconciliation — 2026-12-14
+
+Created `ROLE_PERMISSION_CONTRACT_AUDIT.md` and registered it in `MASTER_CONTROL.md`. Updated PMS-SEC-001, PMS-SEC-002, DEP-073 and WP-02.
+
+Source-verified current contract:
+- Role_Permissions has 10 headers: Permission_ID, Role_Name, Module_Name and seven Boolean action fields (View/Create/Edit/Delete/Approve/Import/Export).
+- Field dictionary has 10 matching entries; schema inventory records the same 10 headers.
+- `SYSTEM_MODULES` contains 27 keys; `REQUIRED_SYSTEM_ROLES` contains 7 roles; `PERMISSION_ACTIONS_` contains 7 actions.
+- `getEffectiveRolePermissions_()` uses hard-coded role ceilings; a missing role/resource row inherits that ceiling. A blank flag in an existing row evaluates false until the additive seed fills it from the ceiling.
+- Resolver and seed map normalized role/resource rows with last-row-wins behavior. The Management-specific policy updater has a duplicate check, but the general resolver/seed do not reject duplicates.
+- `seedDefaultPermissions_()` creates missing rows from role ceilings and fills blank cells from ceilings; it is not a safe DEC-009/013 grant migration.
+- `apiGetRoleAccessAdminData()` is read-only. No authenticated role-permission write endpoint was found in the reviewed Code.gs function inventory. Both HTML templates render a read-only matrix and use `slice(0, 8)`, hiding at least Can_Import and Can_Export in the current 10-column schema.
+- The current code inventory review did not inspect live Role_Permissions spreadsheet rows; no claim is made about the number of actual duplicate, missing or malformed rows in TEST/Develop/Production.
+
+Target recommendation is explicit fail-closed grants: missing row/field, blank/malformed flag, duplicate identity, unknown role/resource/action all deny; trusted Administrator global authority remains identity-based; role mapping is explicit and audited; no automatic Edit-to-Archive/Restore mapping. This is documented as a proposal, not a source/schema change.
+
+### Next exact action
+
+Build the read-only permission-contract preflight specification and deterministic remediation report format for TEST/Develop/Production, without reading or modifying live spreadsheets in this audit session. It must report missing role/resource pairs, duplicate normalized pairs, unknown roles/resources, missing action columns, blank/malformed flags and role/resource/action combinations not present in the approved registry. Define how ambiguous pairs are quarantined from effective access without deleting historical rows. Then reconcile the proposed initial grant matrix with DEC-013 and PMO resource proposals before implementation planning. No permission seed, live row mutation or TEST execution is authorized.
