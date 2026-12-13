@@ -602,3 +602,23 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 5. Only after the full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+## User identity and permission matrix audit checkpoint — 2026-12-13
+
+- Re-read the governing control documents and current registers on `modernization/control-baseline` before this tranche. Revalidated source for Users, Auth_Credentials, Auth_Sessions, Role_Permissions and Project_Assignments across `Code.gs`, `Security.gs`, `Database.gs` and `DatabaseSchemaManifest.gs`.
+- Classified all 52 fields in those five identity/access tables in `FIELD_DICTIONARY_BASELINE.csv`. The dictionary remains 771 rows; unclassified fields are now **118**. Added Project_Assignments/Users/Auth relationships and the composite Role_Permissions identity to `RELATIONSHIP_REGISTER.csv`.
+- Created `USER_IDENTITY_AND_PERMISSION_AUDIT.md`. Confirmed User_ID is the stable identity; email may be a Google login identity, compatibility snapshot or legacy fallback; password-only non-Administrator accounts may have blank email; Auth_Credentials is optional and at most one per user; sessions are eight-hour bearer sessions with only token digests stored; deactivation revokes active assignments and sessions; reactivation requires explicit reassignment.
+- Reconfirmed **PMS-SEC-005** (Project_Assignments User_ID/User_Email OR-match can misattribute access) and **PMS-GOV-004/PMS-SCH-027** (Sub-Task internal/external assignee representation and validation). These were not duplicated or reopened.
+- Added **PMS-SEC-009**: duplicate normalized Role_Name + Module_Name rows in Role_Permissions are not rejected by the general effective-permission resolver or additive seed; later rows overwrite earlier ones by iteration order. Added DEP-073 / XWP-024 / TST-SEC-004. Required design is one composite role/resource identity, fail-closed duplicate/unknown-key preflight and preservation of conflicting legacy rows for review.
+- Latest verified register totals: **62 audit findings, 69 component dependencies, 119 relationship entries, 24 cross-work-package groups, 771 field dictionary rows and 37 acceptance scenarios**. Unclassified field count: **118**. Audit/dependency/cross-WP/test IDs and relationship/field composite keys were checked; no duplicates.
+- No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Continue the source-backed field/FK census across Quality and Execution tables, especially Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance, Progress_Updates, Tasks/Sub_Tasks and related ownership/approval references. Reconcile all writers, readers, UI consumers, archive/delete guards and import paths.
+2. Continue remaining EVM ledgers and PMO/portfolio reporting structures; classify JSON payload roles and source provenance without inferring missing semantics.
+3. Reconcile PMS-SEC-009 with the configurable permission design and acceptance model, preserving binding DEC-008/009 and the independent trusted Administrator/project-scope safeguards. Do not implement before audit/design closure.
+4. Reconcile all 47 manifest tables against the 771-row field dictionary and 119-entry relationship register; preserve the 118 explicitly unclassified fields until source evidence is sufficient.
+5. Only after full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
