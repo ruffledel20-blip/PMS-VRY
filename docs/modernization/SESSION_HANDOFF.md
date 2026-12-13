@@ -1683,3 +1683,30 @@ Continued the static numeric source review under PMS-PROC-001 / PMS-NUM-001 and 
 ### Evidence and safety boundary
 
 Static source review only, using current `modernization/control-baseline` source. No endpoint was invoked; no spreadsheet rows, historical EVM snapshots, PMO_Snapshots, Audit_Logs, Script Properties, TEST bindings or production resources were accessed. No runtime test, code change, schema change, migration, deployment or production action occurred. All affected tests remain `NOT_STARTED`.
+
+## DEC-008/009 page and action-gate source reconciliation — 2026-12-14
+
+Revalidated the current permission matrix and both UI templates without repeating the completed permission-storage design review.
+
+- `getEffectiveRolePermissions_()` still ANDs configured Can_* flags with `getRolePermissionCeiling_()`; missing rows inherit the ceiling and the additive seed fills blank flags from it. This revalidates PMS-SEC-001 / PMS-SEC-003.
+- `getRolePageAccess_()` remains a separate hard-coded role/page map. Both `index.html` and `Presentation.html` use it for navigation, project tabs and view switching. Configured View grants therefore do not fully control page visibility (PMS-SEC-004).
+- `assertPageAccess_()` is defined but no invocation was found in the reviewed source; backend data/mutation endpoints use `assertPermission_()` and independent Project assignment checks. Page access is currently a UI gate, not backend authorization.
+- Both HTML templates show the Role Permissions Matrix as a read-only table without edit/save controls (PMS-SEC-002).
+- `assertPrivilegedManagementRole_()` adds a hard-coded Administrator/Project Director/Project Manager/APM allowlist to PMO alert, schedule-risk, digest, escalation, snapshot, cross-module-work, system-readiness and Client Presentation scope/generation endpoints. `canManageProject_()` repeats the role list for UI tools. Each endpoint needs an explicit classification as a genuine independent safeguard or ordinary configurable project-scoped action; DEC-008/009 contain no blanket exemption for all PMO management functions.
+- Preserved trusted Administrator-only global authority, Users/Permissions and Audit Logs access, and protected system operations. No change to the binding decisions.
+
+Revalidated PMS-SEC-001/002/003/004; added DEP-100 and XWP-051; expanded TST-SEC-001 (NOT_STARTED). No new audit finding was created.
+
+### Updated control census
+
+**88 findings; 96 component dependencies; 122 relationships; 51 cross-WP groups; 64 acceptance scenarios; 771 dictionary fields (5 UNCLASSIFIED).**
+
+### Exact next actions
+
+1. Complete the endpoint-by-endpoint classification of `assertPrivilegedManagementRole_()` and remaining role-based UI action gates. For each, record the corresponding module/action, project-scope check and any genuine independent safeguard.
+2. Complete the DEC-008/009 permission page/action acceptance matrix, including both HTML templates and direct backend endpoint checks. Keep TST-SEC-001 NOT_STARTED until isolated TEST evidence exists.
+3. Preserve the five unclassified dictionary fields and unresolved numeric/currency policy. Do not implement or change live permission rows during this audit.
+
+### Safety boundary
+
+Static source review only. No live Role_Permissions, Users or Project_Assignments rows were read; no endpoint was invoked; no TEST or production data was accessed or changed. No application code, permission configuration, migration, deployment or production resource was modified.
