@@ -74,7 +74,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (twenty-three groups currently registered).
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (twenty-four groups currently registered).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
@@ -121,3 +121,4 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable/Permit reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
 - `CHANGE_SET_JOURNAL_AUDIT.md` — Change Set journal field semantics, reconciliation evidence retention and append-only attempt-history requirements.
 - `CLIENT_PRESENTATION_AUDIT.md` — PMO snapshot semantics, Client Presentation database binding, bearer-token revocation and zero-cost AI gates.
+- `USER_IDENTITY_AND_PERMISSION_AUDIT.md` — Users, password credentials, authentication sessions, project assignment identity and Role_Permissions composite uniqueness.
