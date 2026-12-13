@@ -240,3 +240,8 @@ Historical PMS-API-002 is confirmed and recorded as a current finding: eight of 
 ## Corrected current register census — API response-schema tranche — 2026-12-13
 
 Fresh source-register row counts after the PMS-API-002 addition: **74** audit findings, **81** component dependencies, **119** relationship entries, **36** cross-work-package dependency groups, **49** acceptance scenarios and **771** field dictionary rows (**561** VERIFIED_SOURCE_REVIEW, **205** PARTIAL_EVIDENCE, **5** UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001 is NOT_STARTED. These counts are register rows, not a claim of test execution or implementation closure.
+
+
+## API object-schema duplicate-key and alias checkpoint — 2026-12-13
+
+Historical PMS-API-001 is confirmed from Security.gs and Governance.gs. Two duplicate keys occur in API_V2_OBJECT_SCHEMAS_; the later apiRecordChangeApproval definition omits the supported status alias and bypasses nested type validation for that alias, while the writer still enforces its closed status domain. The apiSaveChangeRequest duplicate does not show equivalent alias loss. Added DEP-086, XWP-037 and TST-API-002 (NOT_STARTED). This is distinct from PMS-SCH-025. WP-03/WP-05/WP-08 remain AUDITING; no implementation or test execution is claimed.
