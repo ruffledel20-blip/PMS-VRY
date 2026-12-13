@@ -1569,3 +1569,22 @@ Current register census (CSV record count, excluding header): 86 findings, 93 de
 
 ### Next typed FK audit target
 Continue with EVM_Cost_Baselines.Source_Change_Request_ID and Supersedes_Cost_Baseline_ID, then trace EVM_Earned_Value_Evidence.Source_Acceptance_ID and the linked EVM baseline/evidence/cost/period-control references. Reconcile exact-one and same-Project matching, approved Change Request semantics, revision succession, unique source use, writer/review/reader, deletion guards, API/UI, exports and import preflight. Preserve historical EVM ledgers and immutable snapshots; extend existing EVM and cross-ledger findings rather than creating duplicates.
+
+## Typed FK reconciliation checkpoint — EVM baseline and Quality Acceptance references — 2026-12-13
+
+Reconciled EVM_Cost_Baselines.Source_Change_Request_ID and Supersedes_Cost_Baseline_ID, EVM_Earned_Value_Evidence.Cost_Baseline_ID and Source_Acceptance_ID.
+
+Confirmed: Source_Change_Request_ID is checked through an exact-one global lookup, same-Project ownership, Approved status, parsed cost-impact assessment (cost.affected=true and nonblank summary), and one-approved-baseline-per-Change-Request rule. Revised baselines require the source Change Request and approval rechecks it. Change Request deletion is blocked while referenced.
+
+Baseline succession: latest approved reader enforces revisions 1..N and verifies the latest definition hash. Creation derives Supersedes_Cost_Baseline_ID from the latest approved row; approval checks immediate predecessor and revision+1. It does not validate every prior approved supersession link/hash, and the initial-baseline branch checks revision=1 without explicitly requiring a blank predecessor.
+
+Source_Acceptance_ID: writer and review resolve exactly one same-Project Acceptance, require Accepted status and matching execution ancestry. Creation prevents duplicate non-Rejected evidence links per Project/baseline/revision/Acceptance; review does not repeat that uniqueness check, leaving imported duplicate Submitted rows dependent on import preflight. Quality Acceptance is undeletable through the governed delete path.
+
+apiGetEvmProjectData returns Project-scoped raw ledger rows after within-Project primary-ID checks; it does not resolve all typed references on read. Project Controls uses the latest cumulative EVM period reader. The clients expose EVM summary and raw five-table EVM CSV export but no direct EVM baseline/evidence create/review form. EVM CSV preserves the source and supersession fields. Import row-level validation remains under PMS-MIG-002.
+
+Disposition: expanded PMS-SCH-024, DEP-055, XWP-011, TST-REF-002 and TST-REF-003; no new finding or dependency. PMS-SCH-022 continues to govern immutable EV/Actual Cost snapshot source-array member provenance. All tests remain NOT_STARTED; no application endpoint, data, import, TEST or production resource was accessed or changed.
+
+Register census unchanged: 86 findings, 93 component dependencies, 119 relationships, 48 cross-WP groups, 62 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED). Earlier inconsistent handoff census values remain superseded by the re-fetched register counts.
+
+### Next typed FK audit target
+Continue with EVM_Actual_Costs.Source_Financial_ID and EVM_Period_Controls.Evidence_Document_IDs_JSON, then verify EVM_Period_Controls and EVM_Period_Snapshots readers/writers, source uniqueness, document evidence, deletion protection, cumulative provenance, UI/CSV and import preflight. Preserve immutable period snapshots and historical Actual Cost/source records; extend PMS-SCH-022/PMS-SCH-024 and existing EVM tests rather than creating duplicate findings.
