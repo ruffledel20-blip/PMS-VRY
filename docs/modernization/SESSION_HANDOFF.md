@@ -1441,3 +1441,26 @@ The immediate next tranche is the **numeric coercion and overflow audit**, becau
 - After each material tranche, reconcile SESSION_HANDOFF.md, MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md as appropriate, and verify committed file contents.
 - Static source review only unless separately authorized. No production data access, runtime mutation, schema change, migration, TEST execution or deployment is authorized.
 - Work package states remain unchanged; audit sequencing does not imply implementation readiness or closure.
+
+## Numeric cross-consumer source trace — 2026-12-13
+
+Created NUMERIC_COERCION_OVERFLOW_AUDIT.md and indexed it in MASTER_CONTROL.md. This is a partial static-source tranche; no endpoint, Apps Script test, spreadsheet row, Script Property or production resource was accessed.
+
+### Confirmed source trace
+- Procurement: apiSaveProcurementItem validates finite non-negative inputs but its blank-Total_Cost multiplication has no explicit finite-product guard; explicit Total_Cost is not reconciled to Quantity × Unit_Cost. apiGetProcurementFinancialData checks fallback line-product finiteness but does not guard the aggregate reduce result before rounding. Both remain within existing PMS-PROC-001; do not duplicate.
+- Financial Monitoring: sumNullableNonNegativeField_ rejects invalid inputs and non-finite running totals. This is used by the project view and Executive Dashboard/portfolio totals. Selected project burn-ratio calculations do not explicitly guard the calculated result; apiGetAlertThresholdsData does guard variance and raw burn finiteness.
+- Executive/PMO: Executive Dashboard project totals use the fail-closed sum helper and portfolio totals require one consistent nonblank Project.Currency. computePhase19CurrentMetrics_ derives snapshot financial metrics from Executive Dashboard output and rejects non-finite values; apiCapturePmoSnapshot stores those metrics. PMO alert burn calculations have their own finite guard. PMO snapshots do not persist Procurement monetary totals or EVM ratios/forecasts.
+- EVM: evmMoney_ rejects non-finite/negative inputs; EV/Actual Cost and controls must match the approved baseline Currency_Code. The calculation path accumulates cumulative PV/EV/AC and calculates SPI/CPI/EAC/ETC/VAC without an explicit finite-result guard before constructing the snapshot. The latest-snapshot reader validates stored amount finiteness and recomputes metrics, but this does not replace writer-side validation. PMS-SCH-022 remains the separate member-level provenance gap for both immutable source-ID arrays.
+- Currency: Financial_Monitoring and Procurement_Logistics have no row-level Currency_Code fields in the manifest. EVM records do. The EVM baseline writer validates ISO code syntax but the reviewed path does not compare it to Project.Currency. Financial_ID links to EVM Actual Cost enforce Project ownership/category matching; the EVM Actual_Cost_Amount is separately supplied, not derived from Financial_Monitoring.Actual_Spend.
+- CSV/display: Procurement, Financial and EVM CSV exports serialize raw source rows through convertRecordsToCsv_ without display rounding. UI monetary formatters display two decimal places. Executive Dashboard/PMO snapshot totals are rounded to two decimals before their response/snapshot boundary; this is display/persisted-snapshot rounding, not proof that source fields are stored at two-decimal precision.
+
+### Disposition
+- No new finding or test ID added in this partial pass. PMS-PROC-001 and PMS-SCH-022 remain the existing governing records. TST-PROC-001 and TST-REF-012 remain NOT_STARTED; no tests were executed.
+- Numeric policy remains open: currency inheritance, quantity/unit semantics, precision, rounding, adjustment, blank/missing/invalid handling and numeric bounds must be defined before implementation. No arbitrary caps, currency conversions or committed/actual <= budget rule.
+- Work package states and implementation/TEST/production gates are unchanged.
+
+### Exact next actions
+1. Complete extreme finite-value analysis and offline synthetic acceptance coverage for Procurement product/aggregate overflow, Financial burn ratios, EVM cumulative sums and SPI/CPI/EAC/ETC/VAC result finiteness. Determine whether any gap merits a distinct finding after checking existing PMS-PROC-001 and PMS-SCH-022 scope.
+2. Reconcile Project.Currency against EVM baseline Currency_Code and the implicit currency basis of Financial/Procurement records; document the required business decision without assuming conversion.
+3. Finish numeric tranche documentation/register reconciliation, then resume the typed foreign-key/consumer census relationship-by-relationship, followed by table-specific field semantics and DEC-008/009 page/action-gate checks.
+4. Preserve the five UNCLASSIFIED fields: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition.
