@@ -77,3 +77,13 @@ Updated totals: **65 audit findings, 72 component dependencies, 119 relationship
 - The 771-field baseline now has **90 explicitly unclassified fields**, down from 118. The remaining 90 fields are outside the EVM ledgers and remain unclassified pending their own source evidence.
 - Register totals remain 66 findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups and 41 acceptance scenarios. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme remains not ready for implementation/deployment.
 - No application source, runtime manifest, database, TEST or production data was modified. No migration, deployment or paid service was used.
+
+
+## PMO snapshot schema authority audit — 2026-12-13
+
+- Completed source-backed audit of `PMO_Snapshots` across `DatabaseSchemaManifest.gs`, `FreshDatabaseInitializer.gs` and `Code.gs` runtime writer, readiness, template and import consumers.
+- Confirmed `PMO_SNAPSHOTS` is already a `MANIFEST_AUXILIARY` entry in the 47-table manifest, outside the 44 runtime tab keys, and explicitly validated as one of three auxiliary tabs by fresh initialization.
+- Confirmed the manifest and `PHASE19_HEADERS_` currently contain the same ordered 13 headers, but the duplicate runtime array remains an independent authority. Populated sheets are not checked for exact ordered-header parity before PMO snapshot append; readiness checks presence only; template generation consumes the duplicate array.
+- Created `PMO_SNAPSHOT_SCHEMA_AUTHORITY_AUDIT.md`. Refined the existing XWP-027 / DEP-076 design disposition; no duplicate finding, dependency or relationship was added. Existing TST-REP-004 is the acceptance anchor and requires exact populated-sheet header validation plus preservation of historical rows/IDs.
+- Register totals remain **66 audit findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups, 771 field dictionary rows and 41 acceptance scenarios**; **90 fields** remain unclassified.
+- No application source, runtime manifest, database binding, spreadsheet, TEST or production data was changed or inspected. No migration, deployment or paid service occurred.
