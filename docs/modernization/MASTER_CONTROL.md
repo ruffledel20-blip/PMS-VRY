@@ -269,3 +269,7 @@ Freshly fetched current-branch register counts after recording PMS-API-001 and P
 ## Archive Boolean validation checkpoint — 2026-12-13
 
 Historical archive Boolean validation is confirmed as a direct/legacy RPC boundary gap. API v2 request schemas and apiDispatchV2 enforce Boolean archiveFlag values for apiArchiveProject, apiSetWbsRecordArchived and apiArchiveExecutionRecord, but direct authenticated wrappers and legacy apiDispatch bypass request-schema validation. The writers use JavaScript truthiness, so a direct string FALSE argument is treated as true. Added PMS-API-006, DEP-088, XWP-039 and TST-API-004 (NOT_STARTED). Historical PMS-API-005 remains open as the broader mutation-exception inventory. No endpoint or archive row was accessed or modified; no code/runtime changes occurred.
+
+## Authoritative register census after archive Boolean audit — 2026-12-13
+
+Freshly fetched current-branch register totals after adding PMS-API-006: **77 audit findings**, **84 component dependencies**, **119 relationship entries**, **39 cross-work-package dependency groups**, **52 acceptance scenarios** and **771 field dictionary rows** (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. TST-API-001/002/003/004 remain NOT_STARTED. This census supersedes prior counts. No test execution, runtime remediation or deployment readiness is claimed.
