@@ -1727,3 +1727,23 @@ The SYSTEM_MODULES list currently has no dedicated keys for Escalations, PMO_Sna
 ### Safety boundary
 
 Static source review only. No live Role_Permissions, Users or Project_Assignments rows were read; no endpoint was invoked; no TEST or production data was accessed or changed. No application code, permission configuration, migration, deployment or production resource was modified.
+
+## Archived Project update versus restore authorization — 2026-12-14
+
+A distinct current-source defect was confirmed and added as **PMS-SEC-014 / DEP-101 / XWP-052 / TST-SEC-009**.
+
+- `assertPermission_()` blocks non-view writes to archived Projects when the requested module is not `Projects`. It exempts the entire Projects module so a user can restore a Project.
+- `apiUpdateProject()` also calls `assertPermission_('Projects','edit', projectId)` and does not independently reject an archived Project. It can therefore update ordinary Project metadata after archive.
+- `apiArchiveProject()` uses the same `Projects.edit` action for both `ARCHIVE_PROJECT` and `RESTORE_PROJECT`.
+- `normalizeProjectStatus_()` excludes `Archived` from ordinary status updates and instructs callers to use the dedicated lifecycle action; `apiUpdateProject()` also excludes `Is_Archived` from its allowed field list. These checks do not close the ordinary metadata-update path.
+- The central comment says Projects-module writes remain available so authorized users can restore. The implementation needs a narrower restore-only exception or an explicit lifecycle action model; do not weaken other archived-project safeguards.
+
+**Disposition:** Medium-severity source-confirmed authorization gap. No production records or endpoints were touched. The new acceptance test remains `NOT_STARTED`.
+
+### Updated control census
+
+**89 findings; 97 component dependencies; 122 relationships; 52 cross-WP groups; 65 acceptance scenarios; 771 dictionary fields (5 UNCLASSIFIED).**
+
+### Next audit action
+
+Continue the archived-Project and project lifecycle action-gate inventory across UI buttons and backend writers. Reconcile the dedicated archive/restore endpoint, project metadata update, archive visibility, and other module write guards before designing the final DEC-008/009 permission contract. No code change or TEST mutation is authorized during this audit pass.
