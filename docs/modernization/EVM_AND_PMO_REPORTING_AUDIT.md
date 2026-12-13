@@ -405,3 +405,21 @@ Use a read-only reconciliation output with one primary row per original Snapshot
 ### 16.5 Current audit boundary
 
 This pass inspected repository source code and schema only. It did not read live PMO_Snapshots or Audit_Logs rows, determine whether historical capture audit events actually survive, or classify any real Snapshot_ID. Until the separately authorized read-only evidence phase is completed, all existing snapshots remain unverified for contributor scope, metric scope and source coverage, even where their capture payload may later be corroborated.
+## 17. Field dictionary source-review tranche — audit and Project metadata
+
+Reviewed 11 previously unclassified fields using current writers and storage helpers; marked them VERIFIED_SOURCE_REVIEW in FIELD_DICTIONARY_BASELINE.csv. No new relationship or finding was created because the review confirmed metadata semantics rather than a separate integrity defect.
+
+| Table / field | Confirmed type and contract |
+|---|---|
+| Audit_Logs.Audit_ID | Generated AUD-##### identifier under insertRecordWithGeneratedId_ and script lock; uniqueness is generation-time, not a declared database constraint. |
+| Audit_Logs.Timestamp | yyyy-MM-dd HH:mm:ss generated in spreadsheet timezone by getNowTimestamp_. |
+| Audit_Logs.Action | Caller-supplied action string; no closed enum is established. |
+| Audit_Logs.Record_ID | Contextual string identifier interpreted with Module_Name; not a universal FK and can be blank when caller supplies no record ID. |
+| Audit_Logs.Previous_Value / Updated_Value | Optional JSON.stringify text; blank for null/undefined; not relational references. |
+| Audit_Logs.Reason_For_Change | Optional free-text reason; no closed vocabulary. |
+| Projects.WBS_Hierarchy_Depth | Integer-like numeric input, default 2, clamped to 1–3 during project creation. |
+| Projects.Is_Archived | TRUE/FALSE flag string; archive/restore also synchronizes Project_Status. |
+| Projects.Created_At | yyyy-MM-dd date string using Apps Script script timezone. |
+| Projects.Updated_At | yyyy-MM-dd HH:mm:ss timestamp using spreadsheet timezone helper. |
+
+These classifications describe current source writers and do not establish historical stored-value conformity, uniqueness across existing rows, or a canonical database-level constraint. The remaining unclassified field count is now **79 of 771**. No live table values were inspected.
