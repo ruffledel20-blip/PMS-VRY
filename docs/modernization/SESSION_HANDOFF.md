@@ -1315,3 +1315,17 @@ Fresh current-branch census: 77 audit findings, 84 component dependencies, 119 r
 - Reviewed nearby Boolean writers: apiToggleUserStatus() has a Boolean type guard; apiVerifyQualityAction() and apiTransitionQualityNcr() require literal true for verification; apiSaveProgressLog() uses shouldApplyProgressLogToSchedule_(), which requires literal true for an explicit apply request. No equivalent unsafe string coercion was confirmed in those reviewed functions.
 - Updated PMS-API-006, DEP-088, XWP-039 and TST-API-004 to include the four affected writers. TST-API-004 remains NOT_STARTED. Historical PMS-API-005 remains open for complete behavior-based classification of other mutation exceptions.
 - No endpoint was invoked, no progress or archive row was read/changed, and no TEST/production/runtime mutation occurred.
+
+## Workflow status enum audit — 2026-12-13
+
+- Compared index.html select domains with Code.gs apiSaveProcurementItem, apiSaveFinancialItem and apiSaveTeamWorkloadAssignment. Delivery_Status, Financial_Status and Assignment_Status are persisted as trimmed caller strings without backend membership checks; API v2 nested payload validation is absent for these fields.
+- Added PMS-API-007, DEP-089, XWP-040 and TST-API-005 (NOT_STARTED). Distinct from PMS-GOV-007 (Project Controls) and PMS-SCH-014/016 (execution fields). DEC-011 requires workflow-specific vocabularies. Existing unknown historical values must remain unchanged until governed review.
+- No rows were read or changed; no runtime code, TEST or production resource was touched.
+
+## Exact next actions
+
+1. Continue the historical PMS-API-005 mutation-exception inventory. Reconcile the remaining typed argument and payload fields against direct/legacy/v2 call paths and identify only behaviorally unsafe bypasses.
+2. Continue numeric coercion and workload bounds/identity audit across Procurement, Financial Monitoring, Team Workload, EVM, reporting, exports and cross-project aggregation. Distinguish numeric strings intentionally accepted by UI from malformed values, overflow, negatives and unbounded allocation totals.
+3. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required programme gates and explicit authorization.
