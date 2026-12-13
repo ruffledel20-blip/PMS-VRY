@@ -92,3 +92,12 @@ The complete root-source scan covered all 16 root `.gs`/`.html` files. There is 
 ## 10. Control status
 
 PMS-SCH-029, PMS-REP-001 and PMS-GOV-007 are audit findings only. No application code, manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## 11. Change Request and approval field semantics
+
+- Change_Request_ID is generated with the CR prefix. Project_ID is the required owning Project. Requested_At and Created_At are creation timestamps; Decision_At is stamped on each successful status transition; Updated_At is refreshed on create and transition.
+- Change Request status is a controlled state machine: Draft→Submitted/Withdrawn, Submitted→InReview/Withdrawn, InReview→Approved/Rejected/Withdrawn; final states are terminal. Submission checks impact assessment completeness and approved document evidence.
+- Source_Baseline_ID/Revision are captured at creation from the latest Project baseline and revalidated as the latest approved source at submission. Approved_Baseline_ID/Revision are set on approval and must identify the next consecutive approved revision in the same Project. Change Set journal reconciliation rechecks both pairs.
+- Change_Approval_ID is generated with the CHGAPP prefix. Each approval row belongs to one same-Project Change Request. Stage_Key and positive Stage_Order are unique within that request. Assigned_To must resolve to an active same-Project User whose role matches Required_Role. Status is Pending/Approved/Rejected/Skipped; decisions are immutable, only the assigned approver may approve/reject, and only an Administrator may skip with a reason. Due_At is optional but strictly validated as YYYY-MM-DD.
+- Change Approval stages cannot be permanently deleted through the Project Controls delete path. Submitted or decided Change Requests cannot be deleted; draft/withdrawn deletion is still blocked when approvals, EVM cost baselines or Change Set journal rows reference the request.
+- The remaining Change Request and Change Approval fields with source evidence have been classified in FIELD_DICTIONARY_BASELINE.csv. No new finding was required in this pass; these contracts reinforce the existing cross-ledger provenance and approval-segregation design.
