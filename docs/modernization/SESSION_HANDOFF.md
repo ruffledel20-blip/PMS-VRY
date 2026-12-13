@@ -1134,3 +1134,10 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 4. Keep the five remaining UNCLASSIFIED fields unclassified unless table-specific writer/reader/validator evidence becomes available.
 5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 6. No runtime/schema changes, migration, database binding, TEST mutation, production changes or deployment without required authorization and programme gates.
+
+
+## EVM source-array acceptance coverage refinement — 2026-12-13
+
+Revalidated PMS-SCH-022 against EVM.gs and the existing TST-REF-012. The reader gap remains exactly as documented: EV array shape only; Actual Cost array not parsed; neither list's members are resolved. TST-REF-012 has been strengthened to test both arrays independently and together, including non-array/member types, blank and duplicate members, table-wide duplicate IDs across scopes, missing/orphan/foreign IDs, wrong baseline ID/revision, non-cumulative periods, non-approved rows and historical snapshot immutability. The test remains NOT_STARTED; this is acceptance-definition work, not implementation or a passing test. No new finding/dependency and no runtime/data changes.
+
+Next: continue the 47-table typed FK/consumer census and DEC-008/009 permission reconciliation. Historical PMO_Snapshots/Audit_Logs row review still requires explicit authorization.
