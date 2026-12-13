@@ -548,3 +548,25 @@ No import, migration, database binding change or production operation is authori
 3. Reconcile Document Control file validation and submitter/reviewer segregation into the canonical governance contract and acceptance matrix before implementation.
 4. After the full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until explicit parity approval.
 5. WP-04 remains NOT_STARTED; import rehearsal remains TEST-only and unimplemented. No import, migration, database binding change or production operation is authorized.
+
+## Project Controls and baseline source audit checkpoint — 2026-12-13
+
+- Continued from the Document/report/finance/procurement/workload ledger checkpoint. Reconciled current source for Milestones, Deliverables, Risks, Issues, Meetings and Project_Baselines.
+- Confirmed Project Controls registry IDs use generated MIL/DEL/RSK/ISS sequences under ScriptLock; Project_ID is required record ownership; Main_WBS_ID / Related_Main_WBS_ID are optional Module associations validated against an active same-Project Module when supplied. Updated the field dictionary accordingly.
+- Confirmed Project_Baselines uses generated Baseline_ID, Project-local sequential Revision_Number, authenticated Approved_By display snapshot, generated Approved_Date and immutable schemaVersion 3 Snapshot_JSON. No normal baseline deletion path was identified in the inspected Code.gs functions; failed-create compensation is not a normal delete workflow.
+- Confirmed Meeting writer requires an existing active Project and same-Project active User for Chair_Email; Attendees_JSON contains up to 100 free-text attendee labels and is not a User FK. Meeting transitions are Scheduled→Held/Cancelled and Held→Closed; minutes are required before Held/Closed.
+- No active Notifications writer/reader was found in the six inspected source files (Code.gs, Governance.gs, ChangeSet.gs, EVM.gs, index.html, Presentation.html). This remains unclassified pending complete root-source scan.
+- Added PMS-GOV-006 / DEP-065 / XWP-016 / TST-GOV-003. Risk Probability and Impact are visually marked required but neither select has required:true; the backend does not enforce the five-value domain and computeRiskRatingLabel_ maps blank/unrecognized inputs to 3. This is an audit finding only; no runtime fix was made.
+- Created PROJECT_CONTROLS_AND_BASELINE_AUDIT.md and updated the field dictionary and control registers. Counts now: 54 audit findings, 61 component dependencies, 115 relationship entries, 16 cross-work-package groups, 771 field dictionary rows and 29 acceptance scenarios. Existing IDs were preserved; new IDs are unique.
+- No application source, schema manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Complete remaining field semantics and FK/consumer census for Milestones, Deliverables, Risks and Issues, including status domains, date semantics, references, report/export projections and all delete/archive paths.
+2. Complete the Project_Baselines field and lifecycle review, including revision uniqueness, snapshot integrity, Change Request source/target baseline references, restore and any maintenance/delete paths.
+3. Complete Meetings field semantics and full source-level lifecycle/consumer review; scan the remaining root source files to determine whether Notifications has any active writer, reader or UI consumer.
+4. Reconcile all 47 manifest tables against the relationship and field dictionaries, especially remaining unclassified primary keys, actor snapshots, JSON references and delete/archive protections.
+5. Reconcile PMS-GOV-006 with WP-03/WP-05/WP-07/WP-08 acceptance design. Do not implement until the audit/design gate; preserve historical invalid values without silent correction.
+6. Only after full census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
