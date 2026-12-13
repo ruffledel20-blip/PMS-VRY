@@ -1701,11 +1701,27 @@ Revalidated PMS-SEC-001/002/003/004; added DEP-100 and XWP-051; expanded TST-SEC
 
 **88 findings; 96 component dependencies; 122 relationships; 51 cross-WP groups; 64 acceptance scenarios; 771 dictionary fields (5 UNCLASSIFIED).**
 
-### Exact next actions
+### Endpoint-by-endpoint role-gate classification
 
-1. Complete the endpoint-by-endpoint classification of `assertPrivilegedManagementRole_()` and remaining role-based UI action gates. For each, record the corresponding module/action, project-scope check and any genuine independent safeguard.
-2. Complete the DEC-008/009 permission page/action acceptance matrix, including both HTML templates and direct backend endpoint checks. Keep TST-SEC-001 NOT_STARTED until isolated TEST evidence exists.
-3. Preserve the five unclassified dictionary fields and unresolved numeric/currency policy. Do not implement or change live permission rows during this audit.
+The current Code.gs callsites were enumerated. Each has the hard-coded privileged role gate before the listed permission check:
+
+| Endpoint | Current configured permission check | Resource/action issue to resolve |
+|---|---|---|
+| apiGetAlertThresholdsData | Projects.view plus source-module View checks | Classify extra role gate; preserve source-module scope. |
+| apiGetScheduleRiskData | Projects.view plus source-module View checks | Classify extra role gate; preserve source-module scope. |
+| apiBuildUnifiedPmoDigest | Projects.view | Preserve source endpoint/module scoping. |
+| apiDispatchPmoDigestEmail | Projects.view | Side-effecting email dispatch has no separate Export/dispatch action check. |
+| apiGetDigestTriggerStatus | Projects.view; non-Admin config redacted | apiSaveDigestTriggerConfig separately requires trusted Administrator. |
+| apiGetEscalationsData | Projects.view | No dedicated Escalations resource key. |
+| apiUpsertEscalationItem | Projects.edit | Create/update uses broad Projects.edit; no dedicated Escalations Create/Edit key. |
+| apiGetSnapshotsAndTemplatesData | Projects.view | No dedicated PMO snapshot View key; preserve PMS-SEC-010 scope restriction. |
+| apiCapturePmoSnapshot | Projects.edit | Snapshot creation uses broad Projects.edit; global capture remains trusted-Admin-only. |
+| apiGetCrossModuleWorkData | Projects.view plus source-module View checks | No dedicated Cross-Module Work resource key; classify extra role gate. |
+| apiGetSystemReadinessStatus | Projects.view | No dedicated System Readiness resource key. |
+| apiGetPresentationScopeOptions | Projects.view | No dedicated Client Presentation View/Manage key; DEP-084 bearer-token review remains. |
+| apiGenerateClientPresentation | Projects.edit | Deck generation/publication uses broad Projects.edit; preserve DEC-007 zero-cost and token protections. |
+
+The SYSTEM_MODULES list currently has no dedicated keys for Escalations, PMO_Snapshots, PMO_Digest, Cross_Module_Work, System_Readiness or Client_Presentations. Decide explicit resource keys versus documented Projects-level sub-actions during permission design; do not assume a broad Projects grant is the correct authorization for every operation.
 
 ### Safety boundary
 
