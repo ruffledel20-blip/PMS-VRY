@@ -149,3 +149,17 @@ Completed the source-backed PMO snapshot scope matrix for the current seven pers
 ## PMO snapshot design-closure tranche — 2026-12-13
 
 Source review confirmed financial completeness semantics: the nullable sum returns unavailable for a successful empty ledger, missing per-Project rows, or any blank/invalid/negative contributing amount; Budget_Variance requires both Budget and Actual. The design distinguishes these cases from true zero and from restricted/missing/inaccessible/read_error sources. Global escalation aggregation also admits blank-Project_ID rows and counts them as open, so they cannot contribute to a scoped snapshot. Added PMS-REP-009 / DEP-080 / XWP-031 / TST-REP-008. Documented a proposed immutable, versioned contributor manifest with canonical sorted Project_IDs and a verifiable hash, plus evidence tiers for read-only historical reconciliation. The non-archived portfolio profile remains a technical recommendation pending approval. Latest totals: 69 findings, 76 component dependencies, 119 relationship entries, 31 cross-WP groups, 771 dictionary rows and 44 acceptance scenarios; 90 fields remain unclassified. No runtime or live data changes were made.
+
+## Authoritative current control totals — 2026-12-13
+
+This section supersedes earlier historical checkpoint totals recorded above. Current register counts were re-fetched and counted from the latest branch files:
+
+- Audit findings: **69**
+- Component dependencies: **76**
+- Relationship entries: **119**
+- Cross-work-package dependency groups: **31**
+- Field dictionary rows: **771**, of which **90 remain unclassified**
+- Acceptance scenarios: **44**
+- Work package state: WP-01/02/03/05/06 **AUDITING**; WP-04/07/08 **NOT_STARTED**.
+
+Latest PMO reporting audit coverage is EVM_AND_PMO_REPORTING_AUDIT.md sections 14–16. PMS-REP-009 addresses blank-Project_ID escalation rows counted by global portfolio readers. The historical snapshot reconciliation design confirms capture audit after-images can corroborate snapshot payloads but do not prove contributor Project membership or metric/source completeness. No live PMO_Snapshots or Audit_Logs rows were read. No implementation or deployment readiness is claimed; binding zero-cost, historical-preservation, TEST-before-production and explicit-production-authorization controls remain in force.
