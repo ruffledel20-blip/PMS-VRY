@@ -1269,3 +1269,18 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 3. Reconcile Documents 139–150 semantic findings, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
+
+## PMO digest duplicate-send safeguard audit — 2026-12-13
+
+- Revalidated historical PMS-API-004 against Code.gs manual apiDispatchPmoDigestEmail() and scheduled runScheduledPmoDigestTrigger_() senders plus Security.gs durable API idempotency controls. The manual sender is not in PMS_IDEMPOTENT_MUTATION_ENDPOINTS_; neither path persists a durable per-dispatch claim/outcome state. Trigger configuration cleanup is not send idempotency.
+- Added PMS-API-004, DEP-087, XWP-038 and TST-API-003. TST-API-003 remains NOT_STARTED. The design requirement is duplicate suppression by dispatch identity and explicit INDETERMINATE handling for uncertain provider acceptance, not an unsupported exactly-once guarantee.
+- No email, endpoint, trigger or Script Property was exercised; no application source, TEST or production data was changed or accessed.
+
+## Exact next actions
+
+1. Revalidate historical archive Boolean validation against every writer, reader, UI form and import path; compare with existing archive lifecycle and schema findings.
+2. Continue historical workflow enum enforcement and numeric coercion findings, mapping each field to its table-specific writer and existing tests.
+3. Revalidate workload bounds and identity semantics across create/update, reporting, exports and cross-project aggregation.
+4. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+5. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+6. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
