@@ -1756,3 +1756,10 @@ Continue the archived-Project and project lifecycle action-gate inventory across
 - `normalizeProjectStatus_()` excludes Archived from ordinary status changes and `apiUpdateProject()` excludes `Is_Archived` from its allowed fields; these protections do not prevent ordinary metadata edits while archived.
 - TST-SEC-001 and TST-SEC-009 now include UI/backend action parity and lifecycle checks. Both remain NOT_STARTED.
 
+### WBS and execution-node lifecycle permission cross-check — 2026-12-14
+
+- `assertPrivilegedWbsRole_()` applies the fixed Administrator/Project Director/Project Manager/APM role allowlist, enforces Project assignment, then calls `assertPermission_('WBS_Structure','edit', projectId)`.
+- `apiSetWbsRecordArchived()` uses this guard for Module and Activity archive/restore. `apiArchiveExecutionRecord()` uses it for Task and Sub-Task archive/restore. Both directions use the same `WBS_Structure.edit` action; the permission action vocabulary has no archive/restore entries.
+- The writer still applies important independent controls: active Project, Project ownership, ancestry/parent validity, child dependencies, historical progress/quality references and audit. Those safeguards must be preserved if the role/action gate is redesigned.
+- This is added to the existing PMS-SEC-003 / DEP-100 / XWP-051 / TST-SEC-001 reconciliation; no duplicate finding was created. TST-SEC-001 remains NOT_STARTED.
+
