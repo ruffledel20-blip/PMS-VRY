@@ -92,3 +92,13 @@ No EVM or PMO application code was changed. No spreadsheet rows, baseline, sourc
 - Refined **PMS-SEC-010**: portfolio capture without a Project ID passes `Projects.edit` with a null Project_ID, which only the trusted Administrator shortcut permits. The security defect is on read: the archive endpoint exposes global `PORTFOLIO`/blank snapshots to all privileged management roles instead of restricting them to trusted global viewers.
 - No additional table/field relationship was added in this tranche. The EVM field dictionary still contains 105 EVM rows within the 771-field baseline; 118 fields remain explicitly unclassified pending evidence-backed classification.
 - No application source, runtime manifest, database, spreadsheet, TEST or production data was changed. No migration, deployment or paid service was used.
+
+## 11. EVM field dictionary source review — 2026-12-13
+
+- Completed source-backed review of all **105 EVM ledger fields** across `EVM_Cost_Baselines`, `EVM_Earned_Value_Evidence`, `EVM_Actual_Costs`, `EVM_Period_Snapshots` and `EVM_Period_Controls`.
+- Classified generated primary IDs and prefixes, Project ownership, baseline ID/revision references, sequential revision rules, Draft/Approved and Submitted/Approved/Rejected lifecycle values, actor email snapshots, event timestamps, numeric measures, currency/date constraints, normalized JSON payloads, approved document references and immutable snapshot provenance.
+- Corrected EVM earned-value execution target requiredness: `Activity_ID`, legacy `Sub_Activity_ID`, `Task_ID` and `WBS_ID` are individually optional; the writer requires a valid target group overall (execution node, Module/WBS or accepted Quality Acceptance). The legacy-to-canonical mapping remains Activity / Task / Sub-Task / Module respectively.
+- Confirmed baseline `Definition_Hash` is a generated SHA-256 fingerprint over the canonical baseline definition; `Time_Phased_Periods_JSON` stores normalized unique, sorted, non-overlapping period objects whose planned values sum to BAC. EVM source actor fields are historical email snapshots, not active User foreign keys.
+- Updated `FIELD_DICTIONARY_BASELINE.csv` for all 105 EVM rows to `VERIFIED_SOURCE_REVIEW`. The overall dictionary remains **771 fields**, with explicitly unclassified fields reduced from 118 to **90**. The remaining 90 are outside the EVM ledgers and remain unclassified until their own source evidence is reviewed.
+- No relationship rows or audit findings were added or closed by this field-classification pass. PMS-SCH-022 remains open for full member-by-member reconciliation of both immutable EVM source ID arrays.
+- No runtime source, schema, spreadsheet, TEST or production data was changed.
