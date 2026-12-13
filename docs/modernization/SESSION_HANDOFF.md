@@ -1190,3 +1190,19 @@ Re-fetched and counted current branch registers after the latest commits: 72 aud
 - No application code, manifest, Script Properties, spreadsheet, TEST or production resource was changed or accessed. No new finding/dependency was created in this tranche.
 
 Next: continue semantic adjudication of unmatched historical findings, especially unauthenticated migration wrapper, Start Fresh guard, snapshot reader scope, presentation options token exposure, workload identity, Procurement arithmetic, Meeting JSON, API response schemas and archive/status/numeric validation. Add only source-revalidated distinct findings; map duplicates to existing IDs and preserve historical IDs in the crosswalk.
+
+## Historical migration authorization and reset isolation tranche — 2026-12-13
+
+- Re-read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md and AUDIT_BRANCH_RECONCILIATION.md before continuing from the historical audit-branch semantic crosswalk checkpoint.
+- Revalidated historical PMS-SEC-004 against current `Database.gs` and `Security.gs`. Public `runPMSecurityMigration()` is not in `PMS_API_ALLOWLIST_`; `installApiAuthenticationGuards_()` therefore does not wrap it. The underlying `runPMSecurityMigration_()` has no internal authenticated-Administrator check and writes to `getMasterSpreadsheet_()`. Added PMS-SEC-011 / DEP-082 / XWP-033 / TST-SEC-006.
+- Revalidated historical PMS-DATA-001 against `apiStartFreshDatabase()`. The endpoint is authentication-wrapped and Administrator-restricted, but its destructive target is `getMasterSpreadsheet_()` and it does not require or verify a distinct `PM_TEST_DATABASE_SPREADSHEET_ID`. Added PMS-MIG-004 / DEP-083 / XWP-034 / TST-MIG-005.
+- Both findings are VERIFIED_CURRENT_SOURCE static evidence; both acceptance tests remain NOT_STARTED. No migration/reset function was invoked. No Script Properties, spreadsheet contents, database binding, TEST or production resources were accessed. No application source/runtime/data change was made. DEC-006 remains binding; DECISION_LOG.md was not changed.
+- Verified register totals: 74 findings, 81 dependencies, 119 relationships, 36 cross-WP groups, 49 acceptance scenarios, 771 dictionary rows (5 unclassified). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
+
+## Exact next actions
+
+1. Continue semantic adjudication of the historical findings, next prioritizing presentation options bearer-token exposure and PMO snapshot reader scope; compare root causes and call sites against existing PMS-SEC-008/010 and related findings before adding anything.
+2. Reconcile historical API response-schema, digest duplicate-send, archive Boolean, workflow enum and numeric validation findings against current endpoint contracts and existing register entries.
+3. Continue Documents 139–150 semantic reconciliation against field dictionary, relationship register and acceptance coverage; revalidate PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
+4. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes without the required programme gates and explicit authorization.
