@@ -734,3 +734,26 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO source read-state contract audit checkpoint — 2026-12-13
+
+- Re-read the current MASTER_CONTROL, DECISION_LOG, WORK_PACKAGE_STATUS, SESSION_HANDOFF and the master audit, dependency, cross-work-package and test registers before continuing. Re-fetched Code.gs from the control-baseline branch and inspected the safe readers and reporting/snapshot call sites.
+- Revalidated safePhase11Records_ (Code.gs 6866–6878), safePhase14Rows_ (7314–7326), safePhase15Rows_ (7558–7570) and readPhase18RowsSafe_ (8176–8190): missing tabs and read/binding exceptions collapse into empty arrays; a successfully empty ledger has the same representation.
+- Traced apiGetExecutiveDashboardData, apiGetAlertThresholdsData, apiGetScheduleRiskData, apiGetEscalationsData, apiBuildUnifiedPmoDigest, computePhase19CurrentMetrics_ and apiCapturePmoSnapshot. The consumers can return success/zero/no-records despite failed source reads. The snapshot composer does not validate source state/completeness before the writer appends the 13-field snapshot record.
+- Added section 12 to EVM_AND_PMO_REPORTING_AUDIT.md with a typed state contract: available, empty, missing, restricted, inaccessible and read_error; safe diagnostic correlation; source coverage and snapshot completeness/comparability rules. Restricted is an authorization state, not a read failure. Missing/inaccessible/read_error must never be represented as empty.
+- Strengthened TST-REP-005 with six-state, permission, endpoint-propagation and snapshot-block/incomplete-state acceptance requirements. Existing PMS-REP-006 / DEP-077 / XWP-028 are confirmed; no duplicate finding, dependency, relationship or cross-WP group was added. TST-REP-004 remains the PMO archive/schema authority anchor; TST-REP-003 remains the EVM integrity-state anchor.
+- Required-versus-optional source policy per snapshot type remains open design work. The current 13-column snapshot schema cannot represent an incomplete/non-comparable state; do not overload Notes or change runtime schema during audit. Existing snapshot history and IDs must remain immutable.
+- Register totals remain 66 findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups, 771 field dictionary rows and 41 acceptance scenarios; 90 fields remain unclassified. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme remains not ready for implementation/deployment.
+- No application source/runtime code, schema manifest, spreadsheet, database binding, TEST or production data was changed or accessed. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Define the required-versus-optional source matrix for each PMO snapshot scope (Project and global portfolio), including Projects, Financial, Workload, Procurement, Progress, Weekly Reports, Milestones, Deliverables, Permits and Escalations. Decide which permission-restricted modules make a snapshot non-comparable versus legitimately out-of-scope, and require an immutable coverage definition.
+2. Reconcile that matrix with the six-state source reader contract and the existing 13-field PMO snapshot schema. Specify the minimal versioned completeness/coverage representation, preserving historical rows and IDs; do not implement or migrate before canonical schema approval.
+3. Continue remaining 90 unclassified field reviews and the 47-table FK/consumer census with writer/reader/validator evidence only.
+4. Reconcile PMS-SEC-009 and PMS-SEC-010 with DEC-008/009 and the trusted global-Administrator model; preserve independent Project scope.
+5. Continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
