@@ -44,3 +44,17 @@ Do not publish a percentage complete until the inventory denominator is establis
 ## Latest source-audit checkpoint — 2026-12-13
 
 The User Identity/Permission audit and Quality/Execution Relationship audit are documented. The latter reconciles Quality_Inspections, Quality_NCR, Quality_Actions, Quality_Acceptance, Progress_Updates, logical Task/Sub-Task writers, archive/delete guards and EVM source provenance. Existing findings were cross-referenced without duplication; no implementation or test execution was performed. Current register totals remain 62 audit findings, 69 component dependencies, 119 relationship entries, 24 cross-work-package groups and 37 acceptance scenarios. The 771-field dictionary retains 118 explicitly unclassified fields. WP-01, WP-02, WP-03, WP-05 and WP-06 remain in AUDITING; WP-04, WP-07 and WP-08 remain NOT_STARTED. Programme remains not ready for implementation or deployment.
+
+
+## EVM and PMO reporting source-audit checkpoint — 2026-12-13
+
+The EVM ledger and PMO reporting audit is documented in `EVM_AND_PMO_REPORTING_AUDIT.md`. It traces baseline revision/hash integrity, EV evidence and Actual Cost submit/review, source Financial and Quality Acceptance links, independent period completeness approval, cumulative snapshot calculation, project dashboard projection, PMO snapshot capture/read and portfolio scoping.
+
+Three additional findings are registered:
+- **PMS-SEC-010:** PMO PORTFOLIO snapshots omit contributor Project scope and are visible to all privileged management readers, creating a cross-project aggregate disclosure risk.
+- **PMS-REP-004:** Project Controls suppresses EVM snapshot validation errors into null and displays them as if no snapshot exists.
+- **PMS-REP-005:** PMO snapshot archive read failures are suppressed into an empty successful result.
+
+Three new dependencies, three cross-work-package groups and three acceptance scenarios are registered. Existing PMS-SCH-022/DEP-052/XWP-011 remain the governing EVM source-array provenance issue; no duplicate was created. PMO_Snapshots is also confirmed as an auxiliary tab defined by PHASE19_HEADERS_ and separate lifecycle lists, outside the current 47-table schema manifest; this is registered for schema-authority reconciliation, not silently added to the manifest.
+
+Updated totals: **65 audit findings, 72 component dependencies, 119 relationship entries, 27 cross-work-package groups, 771 field dictionary rows and 40 acceptance scenarios**. The field dictionary still has 118 explicitly unclassified fields. WP-01, WP-02, WP-03, WP-05 and WP-06 remain AUDITING; WP-04, WP-07 and WP-08 remain NOT_STARTED. Programme remains not ready for implementation or deployment. No application code, schema, spreadsheet data, TEST or production database was modified.
