@@ -197,3 +197,77 @@ This is separate from PMS-SEC-010 (authorization to read global PORTFOLIO snapsh
 - Do not silently recompute or relabel existing snapshots. Historical records lack a verified per-metric scope manifest and must remain unchanged pending an explicit classification/migration design.
 
 Added PMS-REP-007, DEP-078, XWP-029 and TST-REP-006. No source code was changed and no live spreadsheet, historical snapshot, TEST database or production data was accessed. The finding is verified against source composition only; actual stored snapshot values and historical scope contamination remain unmeasured.
+
+
+## 14. PMO snapshot scope matrix and legacy-history classification — 2026-12-13
+
+### 14.1 Snapshot scope identities
+
+Two distinct snapshot scope types are required:
+
+- **PROJECT:** exactly one authorized target Project_ID. Every source row and derived metric must be filtered to that Project_ID before aggregation. A user's other assigned Projects must never contribute.
+- **PORTFOLIO:** trusted global Administrator capture only, consistent with DEC-008 and the existing global capture authorization. The snapshot must identify the exact contributor Project_ID set used at capture time. A label or the string PORTFOLIO is not a contributor manifest.
+
+Recommended portfolio eligibility policy for design closure: derive one contributor set from the Project register at capture time, excluding archived Projects consistently (Is_Archived truthy or Project_Status=archived), matching the executive dashboard's current portfolio roll-up rule. This is a proposed policy, not a new binding decision. If the programme elects to include archived Projects for a historical/closed-portfolio report, that must be a distinct, explicitly versioned scope profile; it must not vary by metric.
+
+### 14.2 Current 13-field snapshot metric/source matrix
+
+The current PMO snapshot schema stores seven metrics. Only source ledgers that directly contribute to those metrics belong in the required-source matrix; other dashboard inputs must not be made mandatory merely because they appear elsewhere in PMO reporting.
+
+| Persisted metric | Required source(s) | Source role and completeness rule |
+|---|---|---|
+| Total_Budget | Projects; Financial_Monitoring | Projects defines the contributor set. Financial rows must be read successfully and filtered to that set. Missing/invalid financial values remain unavailable; they are not zero. |
+| Total_Committed | Projects; Financial_Monitoring | Same scope and row coverage as Total_Budget. |
+| Total_Actual | Projects; Financial_Monitoring | Same scope and row coverage as Total_Budget. |
+| Budget_Variance | Projects; Financial_Monitoring | Derive only from comparable budget and actual values in the same currency and scope. |
+| High_Alerts | Projects; Team_Workload; Financial_Monitoring | Current high-severity rules are resource-capacity and budget-overrun/high-burn alerts. Procurement items are LOW severity and do not contribute to persisted High_Alerts. |
+| Overdue_Items | Projects; Milestones; Deliverables; Permits | All three schedule source classes participate in the overdue count. A restricted or failed required class cannot be silently treated as zero. |
+| Open_Escalations | Projects; Escalations | Count unresolved escalation archive rows within the exact snapshot contributor scope. Blank/unscoped escalation rows must not be attributed to a Project set without explicit classification. |
+
+**Not required by the current seven stored metrics:** Progress, Weekly_Reports and Procurement_Logistics. They feed other executive/alert/reporting outputs, but do not currently contribute to the persisted seven fields above. If a future snapshot version adds progress, weekly report or procurement metrics, the required-source matrix and version must change together. Do not silently expand the current definition.
+
+### 14.3 Read-state and permission consequences
+
+- Projects is foundational for both scope types. Missing, inaccessible or read_error on Projects blocks capture; a missing Project register cannot be interpreted as an empty portfolio.
+- For each required ledger, available and empty are valid read outcomes, but an empty ledger does not automatically prove a meaningful numeric zero. Financial totals with no financial records remain unavailable unless an approved business rule explicitly defines absence as zero.
+- A restricted required module is a coverage limitation, not an empty ledger. Default behavior should block a fully comparable snapshot. A future explicitly versioned profile may exclude a module, but must record that profile and show the result as coverage-limited/non-comparable; the current 13-column schema cannot represent this.
+- Missing, inaccessible and read_error on any required source block capture under the current schema. No clean zero/empty snapshot may be written.
+- Procurement is not a required source for the current seven metrics. Its restriction/read failure must not affect those seven metrics unless a future snapshot version adds a procurement metric.
+- Progress and Weekly_Reports are likewise outside the current seven-field metric contract.
+- Currency must be consistent across the contributor Project set before portfolio financial values are summed. No exchange-rate service or paid FX API is permitted under DEC-007. Mixed-currency portfolio totals remain unavailable/non-comparable; do not add unlike currencies.
+- A source record with blank/invalid Project_ID cannot be silently assigned to a contributor. Retain it as an unscoped integrity exception and exclude it from scoped metric totals pending review.
+
+### 14.4 Additional finding PMS-REP-008 — inconsistent archived-Project eligibility
+
+The source audit compared the Project population construction in the four reporting APIs:
+
+- apiGetExecutiveDashboardData excludes rows with truthy Is_Archived or Project_Status equal to archived before creating visibleProjects (Code.gs 6888–6894).
+- apiGetAlertThresholdsData builds visibleProjects using Project_ID and caller assignment/global-viewer access, without the same archived exclusion (7341–7353).
+- apiGetScheduleRiskData adds every visible Project_ID to visibleIds without archived-status filtering (7605–7615).
+- apiGetEscalationsData similarly includes every Project_ID visible to the caller (8201–8209).
+
+For a PORTFOLIO snapshot, the executive financial roll-up therefore uses a different Project population from alert, overdue and escalation counts. This is separate from PMS-REP-007: even when the scope type is PORTFOLIO, metric contributor eligibility is inconsistent. Added PMS-REP-008, DEP-079, XWP-030 and TST-REP-007. The recommended disposition is one contributor set built once and passed to every source reader/composer.
+
+### 14.5 Historical snapshot classification — design only
+
+The current 13-field PMO_Snapshots schema stores Project_ID, seven metrics, capture metadata and free-text Notes. It does not store scope type/profile version, contributor Project_IDs, per-source read state, archived-Project eligibility or metric-level source coverage.
+
+Therefore the following classifications are proposed for a separate read-only historical reconciliation report; they are not to be written into existing snapshot rows during audit:
+
+| Legacy classification | Evidence available | What cannot be proven from current row alone |
+|---|---|---|
+| LEGACY_PROJECT_LABEL_SCOPE_UNVERIFIED | Project_ID names one target Project | Whether operational counts include other Projects visible to the capturing actor; exact contributing IDs are not stored |
+| LEGACY_PORTFOLIO_CONTRIBUTORS_UNKNOWN | Project_ID is PORTFOLIO | Which Projects were visible/eligible at capture, whether archived Projects were included, and whether module sources were restricted or failed |
+| LEGACY_SCOPE_ID_MISSING | Project_ID is blank | Intended Project/portfolio scope and contributing Project set |
+
+All existing snapshots should initially be treated as **historical scope unverified** until independent contemporaneous evidence proves the scope. A matching Project_ID is not proof that all metrics were Project-only. Do not recalculate, overwrite, relabel, delete or assign contributor IDs to historical rows by inference. Preserve Snapshot_ID, captured timestamp, values and actor attribution. If later evidence supports a classification, record it in a separate auditable reconciliation artifact with evidence references and confidence; unresolved records remain exceptions.
+
+### 14.6 Future versioned representation (not approved for runtime)
+
+A future canonical snapshot definition should carry, at minimum, a scope type, scope-definition version, immutable contributor Project_ID set or canonical manifest reference, source-coverage/read-state manifest, completeness/comparability status, and currency basis. The exact physical fields and serialization belong in the canonical JSON schema/data dictionary after the complete source census. Do not append fields to PMO_Snapshots, change PHASE19_HEADERS_, or migrate historical rows during this audit.
+
+### 14.7 Reconciliation and boundaries
+
+PMS-REP-007 / DEP-078 / XWP-029 / TST-REP-006 govern Project-versus-portfolio scope mixing. PMS-REP-008 / DEP-079 / XWP-030 / TST-REP-007 govern inconsistent portfolio contributor eligibility. PMS-REP-006 / DEP-077 / XWP-028 / TST-REP-005 continue to govern source-read state and snapshot completeness. PMS-SEC-010 / XWP-025 / TST-SEC-005 continue to govern global portfolio snapshot authorization.
+
+No live spreadsheet or historical snapshot row was inspected. No application source, runtime schema, database binding, TEST or production data was changed or accessed. This is source-backed design and classification only.
