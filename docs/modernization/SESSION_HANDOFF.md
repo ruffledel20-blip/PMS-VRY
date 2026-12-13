@@ -1498,3 +1498,14 @@ Completed the source cross-consumer trace and Project currency crosswalk in NUME
 Numeric static audit records are now reconciled: PMS-PROC-001 / DEP-092 / XWP-043 / TST-PROC-001 cover Procurement arithmetic; PMS-NUM-001 / DEP-095 / XWP-046 / TST-NUM-001 cover Financial/EVM derived-result finiteness; PMS-SCH-022 / DEP-052 / XWP-010/XWP-011 / TST-REF-012 cover EVM source-array provenance. All tests remain NOT_STARTED. Numeric source review is complete for this tranche; no Apps Script or TEST execution was performed.
 
 **Next workstream: resume typed foreign-key and consumer reconciliation.** Start from RELATIONSHIP_REGISTER.csv and reconcile each relationship against actual table headers, writers/imports, validators, readers, archive/delete guards, UI, reports/exports, initializer and tests. Keep the field dictionary's five UNCLASSIFIED fields untouched. Preserve current register counts: 87 findings, 94 dependencies, 119 relationship entries, 49 cross-WP groups, 62 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED). WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED.
+
+## Typed FK reconciliation checkpoint — Sub-Task assignee — 2026-12-13
+
+Continued from RELATIONSHIP_REGISTER.csv. Reconciled Tasks.Assigned_To_User_ID and Tasks.Assigned_To_Email across Code.gs apiSaveTask/normalizeExecutionChildPayload_/preserveExecutionFields_, index.html handleSaveExecutionChild_ edit/create payload, and assertUserDeletionHasNoGovernedReferences_. Confirmed a concrete update-time loss: UI omits User_ID; apiSaveTask nevertheless creates an own normalized property with undefined, writes blank, and prevents preserveExecutionFields_ from retaining the existing ID. An ordinary edit can silently clear the stable User FK.
+
+Disposition: expanded existing PMS-SCH-027 and DEP-060; retained PMS-GOV-004 for missing same-Project active-user validation; updated RELATIONSHIP_REGISTER.csv, XWP-012 and QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md; added TST-REF-013 (NOT_STARTED). No duplicate finding was added. No code/data change or test execution occurred.
+
+Register census: **87 findings, 94 component dependencies, 119 relationship entries, 49 cross-WP groups, 63 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED)**. Work package states unchanged.
+
+### Next typed FK audit target
+Continue the relationship-by-relationship pass with the polymorphic Unified_Actions.Source_Module + Source_Record_ID reference. Reconcile its allowlisted source table/key mapping, Project/active-row validation, all writer/update paths, readers, UI, archive/delete guards, reports/exports, import preflight and tests. Do not assume that writer validation alone establishes complete consumer integrity.
