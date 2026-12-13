@@ -8,7 +8,7 @@
 
 | Table / field | Classification | Current source behavior and migration treatment |
 |---|---|---|
-| `Change_Requests.Supporting_Document_IDs_JSON` | Active Document_Record_ID references | Validated through `assertGovernanceDocumentEvidence_`; document deletion scans and blocks references. Canonical document IDs must be mapped and validated. |
+| `Change_Requests.Supporting_Document_IDs_JSON` | Active Document_Record_ID references | Creation validator checks array shape, normalized duplicate IDs, exact-one target, same-Project ownership and Approved status; writer consumes only lower-camel supportingDocumentIds while the effective v2 schema also accepts canonical Supporting_Document_IDs_JSON. Transition does not revalidate stored JSON; UI omits entry/display and import preflight omits row-level JSON checks. Deletion scans and blocks references, failing closed on malformed JSON. See PMS-API-001, PMS-GOV-010 and PMS-MIG-002. |
 | `Unified_Actions.Evidence_Document_IDs_JSON` | Active Document_Record_ID references | Validated when action is created/updated; document deletion checks references. |
 | `Quality_Inspections.Evidence_Document_IDs_JSON` | Active Document_Record_ID references | Validated at request/result workflows; document deletion checks references. |
 | `Quality_NCR.Closure_Evidence_JSON` | Active Document_Record_ID references | Validated by the NCR closure/verification workflow; document deletion checks references. |
@@ -95,3 +95,25 @@ This refines **PMS-SCH-022 / DEP-052 / XWP-010**. No live EVM calculation or sou
 The current EVM snapshot writer creates an immutable, cumulative-to-date record under ScriptLock. It generates EVM_Period_ID, stamps Project_ID from authenticated context, captures the latest approved cost-baseline ID/revision, requires a baseline-defined Control_Period, validates Period_Start/Period_End/As_Of_Date as real YYYY-MM-DD dates, and requires the status date to equal the approved period end. Currency is copied from the approved baseline. Metric_Basis is a fixed cumulative-to-date label; PV/EV/AC, variances, performance indices and forecasts are calculated values. Undefined ratios/forecasts are stored blank, negative variances are valid, Forecast_Method explains whether BAC/CPI is available, Status is Calculated, Calculated_By is an authenticated email snapshot, Calculated_At is the event timestamp and Record_Revision starts at 1. No normal update/delete path was identified for period snapshots.
 
 The source ID arrays remain immutable provenance manifests. Existing PMS-SCH-022 records that the latest reader validates only the Earned Value ID array shape and does not parse/reconcile the Actual Cost ID array or reconcile every member against globally unique source rows. The field dictionary and relationship register now explicitly distinguish Project ownership, baseline revision, embedded period configuration reference, calculated metrics and JSON provenance arrays. Historical snapshots must remain unchanged; validation belongs in read/import/preflight paths.
+
+## Change Request evidence and Document revision-chain continuation — 2026-12-13
+
+### Change_Requests.Supporting_Document_IDs_JSON
+
+- apiSaveChangeRequest calls assertGovernanceDocumentEvidence_ with input.supportingDocumentIds and serializes the returned array.
+- The validator rejects non-array containers, trims/coerces each member through governanceText_, rejects duplicate normalized values, requires exactly one matching Document_Record_ID, checks same-Project ownership and requires Status exactly Approved.
+- No explicit item-count, ID-length or serialized-size bound is present. Member values are String-coerced rather than required to be strings; a numeric member could resolve if it stringifies to an existing ID.
+- The effective API_V2_OBJECT_SCHEMAS_ declaration accepts canonical Supporting_Document_IDs_JSON with lower-camel alias supportingDocumentIds. The writer reads only the lower-camel property. A canonical-only payload passes the nested array type check but is stored as an empty list. This is included in PMS-API-001 / TST-API-002.
+- The normal Change Management form does not expose an evidence selector and does not submit the list. The Change Requests table projection does not display the stored JSON. apiGetGovernanceData returns raw Project-scoped rows, but apiExportScopedDatasetCsv has no Change Request or Document Control dataset.
+- apiTransitionChangeRequest does not parse or revalidate stored evidence JSON before Submitted/Approved transitions. This is relevant to legacy/imported rows because the import path has no row-level JSON preflight (PMS-MIG-002).
+- assertDocumentRecordDeleteSafe_ scans the evidence JSON; malformed JSON blocks deletion and a matching reference blocks deletion. Preserve this fail-closed safeguard.
+
+### Document_Register.Supersedes_Document_Record_ID
+
+- apiCreateDocumentRevision scopes rows by Project and Document_Number, selects the highest-Revision Approved row, requires that its Revision equal the maximum existing Revision, requires the new Revision to equal max+1, and writes the selected row's Document_Record_ID into Supersedes_Document_Record_ID.
+- The writer does not validate the complete existing chain: duplicate revision numbers, gaps in earlier revisions, duplicate/missing predecessor targets, wrong Project/Document_Number predecessor links, or broken historical supersession links can remain undetected and be extended by a new revision.
+- The generic delete guard scans supersession references; the governed delete path blocks permanent deletion of Approved revisions. ChangeSet's document domain blocks generic updates to Revision, Status and Supersedes fields.
+- apiGetGovernanceData returns Project-scoped document rows; the Document Register UI omits Supersedes_Document_Record_ID. No dedicated Document Control CSV export is implemented.
+- The import preflight does not validate the full revision chain. Preserve all existing document IDs, file IDs, revisions, approval stamps and historical links; classify invalid legacy chains without rewriting them.
+
+This audit extends existing PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 and PMS-MIG-002 / TST-REF-003. Change Request evidence UI/transition traceability is recorded under PMS-GOV-010 / DEP-097 / XWP-048 / TST-GOV-007. No historical JSON or document row was read or modified; findings derive from static source review.
