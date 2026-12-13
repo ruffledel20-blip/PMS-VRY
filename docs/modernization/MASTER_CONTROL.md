@@ -236,3 +236,9 @@ A fresh row count after the import-preflight updates confirms: **72** audit find
 Current source review confirms two additional environment/authorization controls are required before implementation readiness: PMS-SEC-011 (public migration wrapper outside the API authentication guard) and PMS-MIG-004 (Start Fresh lacks an isolated TEST target guard). Supporting records: DEP-082/083, XWP-033/034, TST-SEC-006 and TST-MIG-005. The migration wrapper targets the master database without internal authorization; Start Fresh is authenticated and Administrator-restricted but targets the master database without checking a distinct configured TEST target. Both are source-established only; no function was invoked, no Script Properties or bindings were inspected, and no code or data was changed. DEC-006 remains binding. No production mutation is authorized.
 
 Latest control-register totals after this tranche: 72 findings, 79 component dependencies, 119 relationship entries, 34 cross-work-package groups, 47 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). Work package states remain WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
+
+## Client presentation bearer-token authorization checkpoint — 2026-12-13
+
+PMS-SEC-012 is now recorded for the Project View-only disclosure of public client-deck bearer credentials by apiGetPresentationScopeOptions. It is separate from PMS-SEC-008's revocation/expiry lifecycle issue. Supporting controls: DEP-084, XWP-035 and TST-SEC-007 (NOT_STARTED). No runtime or data changes were made; DEC-008/009 remain binding.
+
+Latest verified totals: 73 findings, 80 component dependencies, 119 relationship entries, 35 cross-work-package groups, 48 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). Work package states unchanged.
