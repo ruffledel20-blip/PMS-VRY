@@ -23,7 +23,7 @@
 - Calendar definitions are keyed by Calendar_ID + Version; creation rejects duplicate matching versions, requires the previous version exactly once for version N, and verifies previous/current definition hash and normalized identity.
 - Assignment writer requires an existing active Project, a valid calendar version and a matching definition hash; it appends an assignment with Status Active and Supersedes_Assignment_ID pointing to the previous same-Project assignment.
 - Assignment history validation checks nonblank/global-unique Calendar_Assignment_ID values in the supplied input set, contiguous per-Project Assignment_Version, and exact supersession chain.
-- `getProjectCalendarForProject_` validates assignment history using the full assignment table, then resolves only the latest assignment's Calendar_ID + Calendar_Version to exactly one definition. Earlier historical assignment rows are not all re-resolved to their calendar versions by this reader; retain the existing PMS-SCH-027 dependency rather than treating the current reader as full historical referential-integrity proof.
+- `getProjectCalendarForProject_` validates assignment history using the full assignment table, then resolves only the latest assignment's Calendar_ID + Calendar_Version to exactly one definition. Earlier historical assignment rows are not all re-resolved to their calendar versions by this reader; retain the existing PMS-SCH-026 finding rather than treating the current reader as full historical referential-integrity proof.
 - `assignProjectCalendarToProject_` currently calls the history validator with only rows filtered to the target Project, so its invocation does not itself prove Calendar_Assignment_ID uniqueness across other Projects. The full-table reader does perform the global check. Preserve this distinction in the FK/uniqueness census.
 - Effective_To is not closed by the append writer. Do not infer that an older assignment row has a populated end date when a newer version supersedes it.
 
@@ -32,3 +32,16 @@
 Eight previously UNCLASSIFIED calendar fields are now source-reviewed in `FIELD_DICTIONARY_BASELINE.csv`. This is API/source-contract classification only, not stored-value or native spreadsheet cell-type verification. Existing partial-evidence fields (including Calendar_ID/Version composite identity and assignment references) remain subject to the unresolved historical reference and uniqueness checks noted above.
 
 No new finding was created in this tranche. No live data, TEST or production resources were accessed.
+## Current-source consumer revalidation — 2026-12-13
+
+Rechecked Database.gs, Code.gs, Security.gs, index.html and Presentation.html against PMS-SCH-026 / DEP-059 / TST-REF-009 and RELATIONSHIP_REGISTER.csv.
+
+- Writer: createProjectCalendarVersion_ validates immutable Calendar_ID + Version identity, prior-version sequence and definition hash. assignProjectCalendarToProject_ validates the selected catalog version/hash and appends a same-Project assignment with incremented Assignment_Version and Supersedes_Assignment_ID.
+- History validator: global Calendar_Assignment_ID uniqueness is checked only across the rows passed to validateProjectCalendarAssignmentHistory_. The assignment writer passes only the target Project's rows; the reader passes the full assignment table. Thus a pre-existing cross-Project duplicate is detected by the read path but not by the writer's history precheck.
+- Catalog reader: getProjectCalendarForProject_ validates the full assignment chain and global assignment IDs, but resolves the Calendar_ID + Version and Definition_Hash only for the latest assignment. Historical assignment rows are not all checked against the immutable catalog.
+- Consumers: apiGetProjectCalendar is Project-assignment scoped and view-permission gated. apiGetGanttAndBaselines consumes the current calendar for CPM date mapping. Project baseline snapshot creation stores the exact current calendar ID/version/assignment version/definition hash. Both index.html and Presentation.html expose the same Gantt calendar status/setup flow.
+- Lifecycle: assignment creation is append-only and sets the prior assignment ID in Supersedes_Assignment_ID. No assignment delete/update endpoint was found; no historical assignment or catalog row is rewritten by the reviewed flow. The import row-level FK gap remains under PMS-MIG-002.
+- Export: the schedule CSV includes Project_Calendar_Assignments but not the shared Project_Calendars catalog definitions. This is an export completeness consideration; no export requirement or new finding is assumed in this pass.
+- Permission follow-up: both UI clients hide the calendar setup flow unless ctx.isAdmin, while apiAssignProjectCalendar's backend path checks WBS_Schedule edit and Project assignment. The separate global catalog version creation endpoint requires trusted Administrator. Reconcile the combined UI gate under DEC-008/009; do not change it in this WP-03 FK audit.
+
+PMS-SCH-026, DEP-059 and TST-REF-009 remain the governing records. TST-REF-009 remains NOT_STARTED. No duplicate finding was added; no runtime/data/test action occurred.
