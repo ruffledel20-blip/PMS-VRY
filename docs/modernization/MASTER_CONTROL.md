@@ -120,3 +120,4 @@ The zero-cost policy prohibits paid services, subscriptions, licenses, paid APIs
 - `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md` — Project Controls identity/ownership, optional Module links, Risk scoring validation, Meetings and Project_Baselines source contracts.
 - `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` — Milestone/Deliverable/Permit reporting field-contract drift and Project Controls backend requiredness/enum/date validation.
 - `CHANGE_SET_JOURNAL_AUDIT.md` — Change Set journal field semantics, reconciliation evidence retention and append-only attempt-history requirements.
+- `CLIENT_PRESENTATION_AUDIT.md` — PMO snapshot semantics, Client Presentation database binding, bearer-token revocation and zero-cost AI gates.
