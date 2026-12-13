@@ -1030,3 +1030,20 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue DEC-008/009 permission page/action reconciliation.
 4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## Project calendar field and consumer audit — 2026-12-13
+
+- Source-reviewed Project_Calendars and Project_Calendar_Assignments using Database.gs calendar normalization, immutable-version creation, assignment writer/history validator, and both UI consumers. Classified eight previously UNCLASSIFIED fields: Definition_JSON, Definition_Hash, Created_At, Change_Reason, Assignment_Version, Effective_From, Effective_To and Assigned_At. Created `PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md`.
+- Calendar definitions are immutable by Calendar_ID + Version and protected by normalized JSON plus SHA-256 hash. Assignments use a Project-scoped sequential Assignment_Version and append-only supersession chain. Effective_To is blank on create; no writer populating it was found.
+- Reconfirmed the existing PMS-SCH-027 dependency: the reader resolves only the latest assignment's calendar version, not every historical assignment row. Also, the assignment writer passes only same-Project rows to the history validator, so that invocation does not prove global Calendar_Assignment_ID uniqueness; the read path passes the full table. No duplicate finding was created.
+- Dictionary remains 771 rows; unclassified fields reduce from 45 to 37. No live data, TEST or production resources were accessed; no runtime/schema change.
+
+## Exact next actions
+
+1. Continue remaining source-backed field reviews, prioritizing Schedule_Dependencies identity/timestamps, unified action JSON and lifecycle metadata, and Quality evidence JSON.
+2. Continue the 47-table typed FK/consumer census, including historical calendar references and table-wide ID uniqueness.
+3. Continue PMS-SCH-022 source-array member validation and row-level import preflight design without executing imports.
+4. Continue DEC-008/009 permission page/action reconciliation.
+5. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+6. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
