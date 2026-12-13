@@ -68,3 +68,12 @@ Updated totals: **65 audit findings, 72 component dependencies, 119 relationship
 - Refined PMS-SEC-010: portfolio capture without Project_ID is permitted only through trusted Administrator authorization, but the archive reader exposes global snapshots to project-scoped privileged managers.
 - Latest totals: **66 audit findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups, 771 field dictionary rows and 41 acceptance scenarios**; 118 fields remain unclassified. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme remains not ready for implementation/deployment.
 - No application source, runtime manifest, database, TEST or production data was modified. No migration, deployment or paid service was used.
+
+
+## EVM field dictionary review checkpoint — 2026-12-13
+
+- Completed source-backed field semantics for all **105 EVM ledger fields** across five EVM tables; all 105 are now marked `VERIFIED_SOURCE_REVIEW` in `FIELD_DICTIONARY_BASELINE.csv`.
+- Confirmed EVM IDs/prefixes, Project and baseline revision ownership, workflow states, event actor snapshots/timestamps, numeric/date/currency constraints, JSON period/document references and immutable source provenance arrays. EVM earned-value node/WBS fields are individually optional within a required target group.
+- The 771-field baseline now has **90 explicitly unclassified fields**, down from 118. The remaining 90 fields are outside the EVM ledgers and remain unclassified pending their own source evidence.
+- Register totals remain 66 findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups and 41 acceptance scenarios. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme remains not ready for implementation/deployment.
+- No application source, runtime manifest, database, TEST or production data was modified. No migration, deployment or paid service was used.
