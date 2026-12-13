@@ -1197,7 +1197,7 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 - Revalidated historical PMS-SEC-004 against current `Database.gs` and `Security.gs`. Public `runPMSecurityMigration()` is not in `PMS_API_ALLOWLIST_`; `installApiAuthenticationGuards_()` therefore does not wrap it. The underlying `runPMSecurityMigration_()` has no internal authenticated-Administrator check and writes to `getMasterSpreadsheet_()`. Added PMS-SEC-011 / DEP-082 / XWP-033 / TST-SEC-006.
 - Revalidated historical PMS-DATA-001 against `apiStartFreshDatabase()`. The endpoint is authentication-wrapped and Administrator-restricted, but its destructive target is `getMasterSpreadsheet_()` and it does not require or verify a distinct `PM_TEST_DATABASE_SPREADSHEET_ID`. Added PMS-MIG-004 / DEP-083 / XWP-034 / TST-MIG-005.
 - Both findings are VERIFIED_CURRENT_SOURCE static evidence; both acceptance tests remain NOT_STARTED. No migration/reset function was invoked. No Script Properties, spreadsheet contents, database binding, TEST or production resources were accessed. No application source/runtime/data change was made. DEC-006 remains binding; DECISION_LOG.md was not changed.
-- Verified register totals: 74 findings, 81 dependencies, 119 relationships, 36 cross-WP groups, 49 acceptance scenarios, 771 dictionary rows (5 unclassified). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
+- Verified register totals: 72 findings, 79 dependencies, 119 relationships, 34 cross-WP groups, 47 acceptance scenarios, 771 dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED.
 
 ## Exact next actions
 
