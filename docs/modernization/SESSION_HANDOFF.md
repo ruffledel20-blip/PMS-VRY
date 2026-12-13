@@ -693,3 +693,22 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after full source census and design closure, prepare canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## EVM field dictionary review checkpoint — 2026-12-13
+
+- Completed source-backed review of all **105 EVM fields** in `FIELD_DICTIONARY_BASELINE.csv` across baseline, earned-value evidence, actual-cost, period-control and period-snapshot ledgers. All 105 now have `VERIFIED_SOURCE_REVIEW` status.
+- Classified generated IDs, Project/baseline revision references, JSON period and document payloads, date/currency/numeric constraints, lifecycle states, actor email snapshots, timestamps and record revisions. Confirmed EVM actor fields are historical email snapshots rather than User FKs. Corrected earned-value node/WBS requiredness: each is optional, while the combined target group is required.
+- Total dictionary rows remain 771; explicitly unclassified fields reduced from 118 to **90**. No new audit finding, dependency, cross-WP group or relationship was added; PMS-SCH-022 remains open for full source-array member reconciliation.
+- Current programme totals remain 66 findings, 73 component dependencies, 119 relationship entries, 28 cross-work-package groups and 41 acceptance scenarios. No runtime or database changes, migration, TEST mutation, production action or paid service occurred.
+
+## Exact next actions
+
+1. Continue the remaining PMO/portfolio reporting census and define structured empty/missing/restricted/read-error contracts under PMS-REP-004/005/006.
+2. Close PMO_Snapshots auxiliary schema authority: use one header source across manifest, initializer, import and template paths; validate existing populated sheet headers without rewriting or discarding snapshot history.
+3. Reconcile PMS-SEC-010 with DEC-008 and the trusted global Administrator model; restrict global PORTFOLIO/blank snapshots to global viewers unless a separate immutable scoped-snapshot design is approved.
+4. Reconcile the remaining 90 unclassified fields across the other manifest tables and continue the 47-table FK/consumer census; preserve unknown semantics until evidence supports classification.
+5. Continue PMS-SCH-022 strict reader/import reconciliation for both EV and AC source arrays, and reconcile EVM/PMO acceptance contracts before design closure.
+6. Only after full source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep runtime manifest non-authoritative until approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
