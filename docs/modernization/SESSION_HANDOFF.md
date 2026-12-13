@@ -778,3 +778,26 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 6. Only after complete source census and design closure, prepare the canonical JSON schema and final data dictionary. Keep the runtime manifest non-authoritative until the approved parity gate.
 
 No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
+
+
+## PMO snapshot scope matrix and legacy classification checkpoint — 2026-12-13
+
+- Re-read the current MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md and master audit/dependency/cross-WP/test registers before continuing. Re-fetched current Code.gs and inspected the executive, alert, schedule-risk, escalation, snapshot-composer and snapshot-writer paths.
+- Defined the source matrix for the seven current persisted snapshot metrics: Total_Budget, Total_Committed, Total_Actual and Budget_Variance require Projects + Financial_Monitoring; High_Alerts requires Projects + Team_Workload + Financial_Monitoring; Overdue_Items requires Projects + Milestones + Deliverables + Permits; Open_Escalations requires Projects + Escalations. Procurement_Logistics, Progress and Weekly_Reports do not currently contribute to those seven stored fields and are not mandatory snapshot sources unless a future version adds corresponding metrics.
+- Defined Project scope as exactly one target Project_ID and portfolio scope as trusted global Administrator capture with one immutable contributor Project_ID set. Recommended (not yet binding) portfolio eligibility is a consistent non-archived Project set, with a separate versioned profile required if archived Projects are intentionally included. Mixed-currency portfolio financial totals remain unavailable; no FX API/service is permitted. Blank/unscoped source rows are review exceptions, not silently attributed to a Project.
+- Confirmed a further source mismatch: apiGetExecutiveDashboardData excludes archived Projects, while apiGetAlertThresholdsData, apiGetScheduleRiskData and apiGetEscalationsData do not apply the same exclusion. A portfolio snapshot can therefore mix metrics over different Project populations even aside from PMS-REP-007. Added PMS-REP-008, DEP-079, XWP-030 and TST-REP-007.
+- Documented section 14 of EVM_AND_PMO_REPORTING_AUDIT.md with the scope/source matrix, six-state permission/completeness consequences, currency and unscoped-row handling, proposed versioned scope representation, and historical classification design. Legacy classes: LEGACY_PROJECT_LABEL_SCOPE_UNVERIFIED, LEGACY_PORTFOLIO_CONTRIBUTORS_UNKNOWN and LEGACY_SCOPE_ID_MISSING. These are proposed classifications for a separate read-only reconciliation report only; no existing snapshot row may be rewritten, recalculated or relabelled by inference.
+- Updated MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md. Existing PMS-REP-007 / DEP-078 / XWP-029 / TST-REP-006 remain distinct and unchanged.
+- Latest totals: **68 findings, 75 component dependencies, 119 relationship entries, 30 cross-work-package groups, 771 field dictionary rows and 43 acceptance scenarios**; 90 fields remain unclassified. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. Programme is not implementation/deployment ready.
+- Evidence is source-only. No live spreadsheet or historical snapshot row was inspected; no application source/runtime code, manifest, schema, database binding, TEST or production data was modified or accessed. No migration, deployment or paid service was used.
+
+## Exact next actions
+
+1. Close the snapshot scope-definition design: confirm the recommended non-archived portfolio contributor rule, specify whether archived Projects require a distinct historical portfolio profile, and define how the exact Project_ID contributor set is stored/hashed/versioned in the future canonical schema.
+2. Reconcile required-source completeness semantics with the metric matrix: define how a successfully empty Financial_Monitoring ledger, missing per-Project financial rows, invalid financial amounts, restricted required modules and unscoped Escalations affect each metric and the snapshot completeness state. Do not convert unavailable values to zero.
+3. Design the read-only historical snapshot reconciliation report. Identify any contemporaneous source/audit evidence that could establish legacy contributor scope; classify records as unverified when proof is absent. Do not access or modify live historical rows during this source-only phase.
+4. Continue remaining 90 unclassified field reviews and the 47-table FK/consumer census, evidence-backed only.
+5. Reconcile PMS-SEC-009 and PMS-SEC-010 with DEC-008/009 and trusted global-Administrator authority; continue PMS-SCH-022 EV/AC source-array member reconciliation and import preflight design.
+6. Only after complete source census and design closure, prepare canonical JSON schema and final data dictionary. Runtime manifest remains non-authoritative until the approved parity gate.
+
+No runtime schema changes, migration, database binding, TEST database mutation or production changes are authorized.
