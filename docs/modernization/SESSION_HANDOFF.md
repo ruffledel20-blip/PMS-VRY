@@ -1420,3 +1420,24 @@ Fresh current-branch register counts: 80 audit findings, 87 component dependenci
 1. Complete cross-consumer trace for Procurement and Financial Monitoring values through Executive Dashboard, PMO snapshots/alerts, EVM links and CSV exports; explicitly distinguish source precision from display rounding.
 2. Verify EVM ratio/result finiteness and source-array provenance against historical Document 145; determine whether any extreme numeric case is a distinct finding or already covered by a canonical bound requirement.
 3. Reconcile currency inheritance and Project currency consistency before proposing any monetary conversion or maximum.
+
+## Continuation sequence confirmed — 2026-12-13
+
+The immediate next tranche is the **numeric coercion and overflow audit**, because its first-pass checkpoint is the latest open audit entry and it has explicit unfinished actions below. This is a sequencing decision only; it does not supersede or close the earlier typed foreign-key/consumer reconciliation work.
+
+### Ordered continuation
+
+1. Complete Procurement and Financial Monitoring cross-consumer tracing through Executive Dashboard, PMO snapshots/alerts, EVM links and CSV exports. Record source precision separately from display rounding, identify every writer/reader/aggregation/export path, and verify overflow handling at each boundary.
+2. Verify EVM calculated ratio/forecast finiteness under extreme but finite input values, and reconcile EV/Actual Cost source-array member provenance against PMS-SCH-022 and historical audit Document 145. Determine whether any confirmed gap is distinct or already covered; do not duplicate findings.
+3. Reconcile Project currency inheritance and currency consistency across Financial Monitoring, Procurement, EVM and PMO before proposing conversion, aggregation or maximum-value rules. Do not invent currency conversion or monetary caps.
+4. Resume the outstanding typed foreign-key and consumer reconciliation: relationship-by-relationship writer, reader, validator, UI/report/export and initialization coverage; then continue table-specific field type/requiredness and core/ancillary field semantics.
+5. Continue DEC-008/009 permission page visibility, independent Project scope and action-gate reconciliation after the data-contract tranche, preserving the trusted Administrator boundary and configurable grants for ordinary roles.
+6. Preserve the five currently UNCLASSIFIED dictionary fields until direct source evidence supports classification: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition.
+
+### Control and reporting requirements
+
+- Keep the existing finding/dependency/test IDs where they already cover the behavior; add or amend register entries only when distinct source evidence justifies it.
+- Update MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv and TEST_AND_ACCEPTANCE_REGISTER.csv only when the audit establishes a concrete change. Keep all acceptance tests NOT_STARTED unless authorized TEST execution occurs.
+- After each material tranche, reconcile SESSION_HANDOFF.md, MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md as appropriate, and verify committed file contents.
+- Static source review only unless separately authorized. No production data access, runtime mutation, schema change, migration, TEST execution or deployment is authorized.
+- Work package states remain unchanged; audit sequencing does not imply implementation readiness or closure.
