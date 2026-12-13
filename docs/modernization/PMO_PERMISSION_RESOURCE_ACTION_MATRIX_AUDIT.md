@@ -78,3 +78,34 @@ The following is the recommended design direction for DEC-008/009 reconciliation
 ## 5. Status
 
 The current-state endpoint gates above are source-verified. The proposed target mapping is a technical recommendation only. Role grants and resource/action names remain pending design review. No source code, manifest, permission row, Script Property, trigger, spreadsheet, TEST data or production resource was changed by this audit.
+
+## 6. UI consumer parity confirmation — 2026-12-14
+
+A source-to-template pass was completed against the same `modernization/control-baseline` revision. The following UI consumers were found in **both** `index.html` and `Presentation.html`:
+
+| Capability | Backend endpoint(s) | UI consumer behavior |
+|---|---|---|
+| PMO Alerts | `apiGetAlertThresholdsData` | Alerts modal loads selected-Project/portfolio data. |
+| Schedule Risk | `apiGetScheduleRiskData` | Schedule-risk modal loads the scan. |
+| Digest build and dispatch | `apiBuildUnifiedPmoDigest`, `apiDispatchPmoDigestEmail` | Digest modal builds a payload and exposes a manual email dispatch action. |
+| Digest schedule/status | `apiGetDigestTriggerStatus`, `apiSaveDigestTriggerConfig` | Schedule modal reads trigger status/history and submits trigger configuration. |
+| Escalations | `apiGetEscalationsData`, `apiUpsertEscalationItem` | Escalation modal reads records and submits create/update/resolve operations. |
+| PMO snapshots/templates | `apiGetSnapshotsAndTemplatesData`, `apiCapturePmoSnapshot` | Snapshot modal reads history/templates and exposes a capture operation. |
+| Cross-Module Work | `apiGetCrossModuleWorkData` | Cross-work modal loads the aggregate. |
+| System Readiness | `apiGetSystemReadinessStatus` | Readiness modal invokes system diagnostics. |
+| Client Presentations | `apiGetPresentationScopeOptions`, `apiGenerateClientPresentation` | Client-deck modal reads scope/history and submits generation/publication. |
+
+**Source evidence:** `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`; `index.html` SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`; `Presentation.html` SHA `532129a64ec145e9335c2243fecc9a6356a529ba`. The UI call-site line ranges were inspected in the fetched source during this pass. Both templates contain matching endpoint call paths for the listed PMO workflows.
+
+### Permission contract implications
+
+1. The same PMO action matrix must cover both templates; a single-template implementation would leave a permission-parity defect.
+2. Read-only consumers must use their dedicated resource View grant **and** retain Project/source-module checks.
+3. Manual email dispatch is a side effect and must use the proposed dedicated `PMO_Digest.dispatch` action; `Projects.view` is insufficient.
+4. Digest trigger configuration remains a trusted-Administrator system operation, not an ordinary project grant.
+5. Escalation upsert must resolve `create` versus `edit` from whether the target record exists; resolve/status transitions remain governed by the explicit workflow transition rules.
+6. Snapshot capture is a state-creating operation and must use `PMO_Snapshots.create`, with scope/provenance/idempotency safeguards.
+7. Client deck generation is `Client_Presentations.create`; token disclosure/rotation/revocation must not be bundled into ordinary deck metadata View.
+8. System Readiness remains trusted-Administrator-only by default until a redacted project-scoped use case is justified.
+
+This pass confirms UI call-site parity only. It does **not** establish that the current UI hides controls by effective permissions; existing hard-coded page access and backend role gates remain subject to DEP-100 and the wider DEC-008/009 reconciliation. The proposed resource keys and grants remain unapproved. No source code, schema, permissions, Script Properties, triggers or spreadsheet data were changed.
