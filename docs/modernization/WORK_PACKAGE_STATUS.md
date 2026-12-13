@@ -265,3 +265,7 @@ Current branch registers were re-fetched after PMS-API-006: 77 findings, 84 comp
 ## API Boolean mutation-boundary scope refinement — 2026-12-13
 
 PMS-API-006 includes the three archive writers and apiReviewProgressLog's applyToSchedule branch. Direct authenticated/legacy RPC paths bypass v2 schema validation; string FALSE can be truthy and cause archive or approved-progress schedule synchronization. Neighboring apiToggleUserStatus, apiVerifyQualityAction, apiTransitionQualityNcr and apiSaveProgressLog writers were reviewed and contain local exact-type/exact-true behavior. TST-API-004 now covers all four affected endpoints and remains NOT_STARTED. PMS-API-005 remains open for wider mutation exception classification.
+
+## Workflow status enum audit checkpoint — 2026-12-13
+
+Confirmed that Procurement, Financial Monitoring and Team Workload have UI-defined status options but no corresponding backend enum enforcement in their save writers. Added PMS-API-007, DEP-089, XWP-040 and TST-API-005 (NOT_STARTED). This is separate from PMS-GOV-007 Project Controls and PMS-SCH-014/016 core execution validation. DEC-011 remains binding; no shared global status enum or historical normalization is permitted.
