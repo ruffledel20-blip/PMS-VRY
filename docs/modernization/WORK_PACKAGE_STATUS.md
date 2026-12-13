@@ -168,3 +168,7 @@ Three fields (Dependency_ID, Created_At and Updated_At) were source-reviewed acr
 ## Unified_Actions field dictionary checkpoint — 2026-12-13
 
 Source-reviewed Unified_Actions writer, transition API, source resolver, project-filtered read API, approved-document evidence validator and document deletion guard. Updated 16 dictionary rows, including six formerly UNCLASSIFIED fields. Created UNIFIED_ACTIONS_FIELD_AND_CONSUMER_AUDIT.md. Status workflow is closed and terminal at Completed/Cancelled; polymorphic source references must resolve exactly once within the same Project; evidence references require unique Approved same-Project documents. Historical JSON conformance and global ID uniqueness remain unverified. Dictionary: 771 rows, 544 source-reviewed, 199 partial-evidence, 28 unclassified. No live data or runtime changes.
+
+## Quality evidence JSON field checkpoint — 2026-12-13
+
+Source-reviewed evidence JSON for Quality_Inspections, Quality_NCR, Quality_Actions and Quality_Acceptance. Shared validator enforces unique nonblank IDs, exact-one document resolution, same-Project ownership and Approved status. Evidence is required at inspection result, NCR closure, quality-action verification and acceptance creation; optional at inspection request. Created QUALITY_EVIDENCE_JSON_FIELD_AUDIT.md. Historical JSON member conformance remains unverified because no stored rows were accessed. Dictionary remains 771 rows: 548 source-reviewed, 199 partial-evidence, 24 unclassified. No runtime changes or TEST/production access.
