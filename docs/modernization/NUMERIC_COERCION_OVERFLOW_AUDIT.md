@@ -134,3 +134,22 @@ Security source blob reviewed: `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`. No en
 - DEC-007 prohibits paid services/APIs; the existing PMO reporting contract says mixed-currency portfolio totals are unavailable and no conversion is performed. DECISION_LOG.md contains no explicit decision that Project.Currency must equal EVM baseline Currency_Code.
 
 **Unresolved business decision:** whether Project.Currency is the authoritative currency for Financial Monitoring, Procurement and every EVM baseline, or whether EVM may legitimately use a different baseline currency with an explicit conversion/reconciliation model. Until decided, do not infer inheritance, convert amounts, combine unlike currencies or rewrite historical values. The source crosswalk is complete; policy approval remains open.
+
+## 10. Cumulative EVM Actual Cost overflow across approved periods — 2026-12-14
+
+A further source-level gap was confirmed within the existing **PMS-NUM-001** finding.
+
+- `evmNormalizePeriods_()` accumulates planned values and compares the result with finite BAC. An overflowing planned-value sum fails the equality check; it is not the observed gap here.
+- `apiApproveEvmPeriodControl()` sums approved Actual Cost rows within one control period and compares the result with the finite declared period total. An overflow within that period fails the reconciliation comparison.
+- `apiCalculateEvmPeriod()` rechecks each period's Actual Cost total against its approved finite declaration, then accumulates those individually reconciled totals across cumulative periods using `ac += total` without a subsequent `Number.isFinite(ac)` check.
+- There is no approved rule requiring cumulative Actual Cost to be less than or equal to BAC; do not add such a cap. Each period may therefore be individually finite and reconciled while the cumulative sum overflows.
+- The calculation then derives `CPI = EV / AC`, `EAC`, `ETC`, `VAC` and `Cost_Variance = EV - AC`, and constructs the snapshot without a writer-side finite-result gate. With two approved periods each totaling a synthetic finite `1e308`, cumulative AC becomes `Infinity`; cost variance becomes `-Infinity`, CPI becomes zero and forecasts become unavailable. The record still contains non-finite `Actual_Cost` and `Cost_Variance` values when passed to the persistence helper.
+- `buildLatestApprovedEvmPeriodForProject_()` later rejects a snapshot whose BAC/PV/EV/AC are not finite. That read-side rejection does not prevent a malformed snapshot from being attempted or persisted first.
+
+**Disposition:** Extend existing PMS-NUM-001 / DEP-095 / TST-NUM-001. No duplicate finding or dependency is needed. Acceptance coverage must include multiple individually finite and reconciled period totals whose cumulative AC overflows, assert failure before snapshot persistence, and verify no non-finite derived field reaches storage or UI. Preserve the existing rule that actual cost is not arbitrarily capped at BAC.
+
+### EVM provenance array cross-check
+
+The same static pass reconfirmed the existing PMS-SCH-022 / TST-REF-012 gap: the snapshot writer stores cumulative `Earned_Value_Evidence_IDs_JSON` and `Actual_Cost_Record_IDs_JSON`; the latest-snapshot reader parses only the EV ID array, does not parse the Actual Cost ID array, and does not reconcile either member list against the corresponding source ledger. This remains an immutable provenance requirement, not a request to recalculate historical snapshots. No duplicate finding was added.
+
+No Apps Script endpoint, spreadsheet row, TEST environment or production resource was accessed. No runtime test or persistence behavior was verified. This is static source evidence only.
