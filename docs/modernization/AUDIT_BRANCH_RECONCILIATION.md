@@ -281,3 +281,15 @@ Historical **PMS-DATA-009** from Document 83 is now confirmed equivalent to the 
 Historical **PMS-WKR-002** from Document 150 is confirmed equivalent to the current source and is now recorded under the same ID. Current Code.gs confirms the workload writer accepts Employee_ID as optional free text and Employee_Name as required display text without resolving an immutable resource identity. `apiGetProjectEmployeeDirectory()` groups by lowercased Employee_Name and retains the first Employee_ID; `apiGetProjectReferenceNames()` uses Employee_ID and omits rows with blank IDs; `apiGetTeamWorkloadData()`, `apiGetExecutiveDashboardData()` and the PMO threshold digest use `(Employee_ID || Employee_Name).toLowerCase()`. This can merge different people with the same name or split one person with inconsistent IDs, producing false positive/negative over-allocation results. The identity rule is independent of the allocation-range finding PMS-DATA-009.
 
 Added PMS-WKR-002, DEP-091, XWP-042 and TST-WKR-001 (NOT_STARTED). The target is one immutable internal/external resource identity, with Employee_Name as display-only. Do not infer Employee_ID equals Users.User_ID without an explicit crosswalk; preserve historical snapshots and suppress person-level totals for ambiguous identities. Document 150's per-Project Team_Workload.view requirement for cross-Project contributions remains a target permission reconciliation item under the binding DEC-008/009 model, not a separately duplicated finding in this tranche. No live workload/user rows were accessed and no runtime/data changes occurred.
+
+## 4.14 Current branch divergence recheck — 2026-12-14
+
+A fresh GitHub compare was run after the current control-baseline documentation updates:
+
+- Base: `audit/repository-review`
+- Head: `modernization/control-baseline`
+- Status: `diverged`
+- Control branch ahead: **879 commits**
+- Control branch behind: **421 commits**
+
+The earlier 509-ahead / 421-behind figure in section 2 is the reconciliation-start snapshot, not the current comparison. The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
