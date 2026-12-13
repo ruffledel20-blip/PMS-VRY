@@ -1080,3 +1080,19 @@ No runtime schema changes, migration, database binding, TEST database mutation o
 3. Continue PMS-SCH-022 source-array member validation and DEC-008/009 permission page/action reconciliation.
 4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
 5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
+
+
+## Quality evidence JSON field audit — 2026-12-13
+
+- Source-reviewed Evidence_Document_IDs_JSON / Closure_Evidence_JSON across Quality_Inspections, Quality_NCR, Quality_Actions and Quality_Acceptance. Updated four dictionary rows and created `QUALITY_EVIDENCE_JSON_FIELD_AUDIT.md`.
+- Shared validator requires an array of unique nonblank Document_Record_IDs, each resolving exactly once to an Approved document owned by the same Project. Evidence is optional on inspection request but required on result; required on NCR closure and Quality Action verification (both also require positive verification); required on Quality Acceptance creation. NCR/action evidence fields initialize to empty JSON arrays. Acceptance is immutable progress evidence and triggers progress recalculation.
+- Governance read API does not validate historical evidence JSON members; document deletion guard scans all four evidence fields. Historical stored JSON was not inspected. No new finding was created.
+- Dictionary remains 771 rows: 548 VERIFIED_SOURCE_REVIEW, 199 PARTIAL_EVIDENCE and 24 UNCLASSIFIED. No live data, TEST or production resources were accessed; no runtime/schema change.
+
+## Exact next actions
+
+1. Continue Quality lifecycle/identity field classification beyond evidence JSON, especially inspection/NCR/quality-action timestamps, status transitions, owner identity and execution-node references.
+2. Continue the 47-table typed FK/consumer census and import row-level referential-integrity preflight.
+3. Continue PMS-SCH-022 immutable source-array member validation and DEC-008/009 permission page/action reconciliation.
+4. Obtain explicit authorization before any read-only historical PMO_Snapshots/Audit_Logs row review.
+5. No runtime/schema changes, migration, database binding, TEST mutation or production changes are authorized.
