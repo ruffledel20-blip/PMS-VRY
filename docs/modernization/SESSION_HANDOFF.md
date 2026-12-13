@@ -1284,3 +1284,7 @@ Next: continue semantic adjudication of unmatched historical findings, especiall
 4. Continue Documents 139–150 semantic reconciliation, prioritizing PMS-MTG-001, PMS-ACT-002, PMS-COST-001, PMS-DECK-001, PMS-PROC-001 and PMS-WKR-002.
 5. Continue typed FK/consumer census and DEC-008/009 page/action reconciliation without runtime changes.
 6. No runtime/schema changes, migration, database binding, TEST mutation or production changes without required gates and explicit authorization.
+
+## Verified register census after API idempotency tranches — 2026-12-13
+
+Fresh branch register census: 76 audit findings, 83 component dependencies, 119 relationship entries, 38 cross-work-package dependency groups, 51 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001/002/003 remain NOT_STARTED. Latest verified active branch HEAD is to be re-fetched at the start of the next session; production remains untouched and no implementation/deployment readiness is claimed.
