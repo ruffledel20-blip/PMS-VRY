@@ -269,3 +269,7 @@ PMS-API-006 includes the three archive writers and apiReviewProgressLog's applyT
 ## Workflow status enum audit checkpoint — 2026-12-13
 
 Confirmed that Procurement, Financial Monitoring and Team Workload have UI-defined status options but no corresponding backend enum enforcement in their save writers. Added PMS-API-007, DEP-089, XWP-040 and TST-API-005 (NOT_STARTED). This is separate from PMS-GOV-007 Project Controls and PMS-SCH-014/016 core execution validation. DEC-011 remains binding; no shared global status enum or historical normalization is permitted.
+
+## Verified register census after workflow enum audit — 2026-12-13
+
+Current branch register census: 78 findings, 85 component dependencies, 119 relationships, 40 cross-work-package groups, 53 acceptance scenarios and 771 field dictionary rows (561 VERIFIED_SOURCE_REVIEW, 205 PARTIAL_EVIDENCE, 5 UNCLASSIFIED). WP-01/02/03/05/06 AUDITING; WP-04/07/08 NOT_STARTED. TST-API-001 through TST-API-005 remain NOT_STARTED. No test execution, runtime implementation or deployment readiness is claimed.
