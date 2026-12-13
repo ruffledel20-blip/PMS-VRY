@@ -1588,3 +1588,20 @@ Register census unchanged: 86 findings, 93 component dependencies, 119 relations
 
 ### Next typed FK audit target
 Continue with EVM_Actual_Costs.Source_Financial_ID and EVM_Period_Controls.Evidence_Document_IDs_JSON, then verify EVM_Period_Controls and EVM_Period_Snapshots readers/writers, source uniqueness, document evidence, deletion protection, cumulative provenance, UI/CSV and import preflight. Preserve immutable period snapshots and historical Actual Cost/source records; extend PMS-SCH-022/PMS-SCH-024 and existing EVM tests rather than creating duplicate findings.
+
+## Typed FK reconciliation checkpoint — EVM Actual Cost source and period-control evidence — 2026-12-13
+
+Reconciled EVM_Actual_Costs.Source_Financial_ID, EVM_Period_Controls.Evidence_Document_IDs_JSON, EVM_Period_Controls.Cost_Baseline_ID and EVM_Period_Snapshots.Cost_Baseline_ID.
+
+Source_Financial_ID is optional. Creation and review require an exact-one same-Project Financial item and matching Cost_Category. Creation prevents a duplicate non-Rejected source link per baseline revision. Period-control approval and EVM calculation call evmAssertFinancialSourceLinks_, which validates every non-Rejected row for Project/baseline/revision scope, unique source use, exact-one Financial_ID and category parity. Financial category changes and deletion are blocked while referenced.
+
+EVM_Period_Controls.Evidence_Document_IDs_JSON is validated at submission as optional unique same-Project Approved document IDs; evidence is required when EV or AC totals are positive. Period-control approval does not reparse/revalidate the stored JSON. The document deletion guard scans this field and fails closed on malformed JSON or matching references. This is an import/legacy integrity gap; do not weaken the deletion guard.
+
+Period controls bind to the latest approved baseline and approval rechecks ID/revision, dates and currency. EVM period snapshots derive the baseline ID/revision; latest reader filters to the current approved baseline and validates period/currency/amounts. Snapshot source-array member provenance remains under PMS-SCH-022 / TST-REF-012. The API reader returns raw Project-scoped ledgers; UI exposes EVM summary and raw CSV export but no direct EVM transaction form.
+
+Disposition: expanded PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 / TST-REF-003; updated RELATIONSHIP_REGISTER.csv, JSON_REFERENCE_AUDIT.md and EVM_AND_PMO_REPORTING_AUDIT.md. No new finding/dependency. All tests remain NOT_STARTED; no runtime/data/import/TEST/production action occurred.
+
+Register census unchanged: 86 findings, 93 component dependencies, 119 relationships, 48 cross-WP groups, 62 acceptance scenarios, 771 dictionary fields (5 UNCLASSIFIED).
+
+### Next typed FK audit target
+Continue the remaining PMO snapshot and audit provenance relationships in RELATIONSHIP_REGISTER.csv, starting with PMO_Snapshots.Project_ID and its source/completeness metadata, then Audit_Logs and API_Request_Ledger actor/record references. Keep the explicit authorization requirement for any historical PMO_Snapshots/Audit_Logs row review; continue static source/manifest/consumer audit only until that authorization is granted. Preserve immutable PMO snapshots and audit history; extend existing PMS-REP-006, PMS-SEC-010 and PMS-SCH-028 records rather than creating duplicates.
