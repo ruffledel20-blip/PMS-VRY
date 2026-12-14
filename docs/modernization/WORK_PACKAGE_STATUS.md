@@ -465,3 +465,8 @@ Read-back counts on `modernization/control-baseline`:
 - Work-package state: WP-01, WP-02, WP-03, WP-05, WP-06 and WP-07 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED.
 - The latest four audit additions are PMS-SEC-015, PMS-SEC-016, PMS-SEC-017 and PMS-API-008; latest dependency additions are DEP-103 through DEP-106.
 - These are registered open findings/dependencies, not fixes, passed tests or implementation completion. No acceptance test was executed.
+
+
+## PMO digest, escalation and snapshot authorization crosswalk — 2026-12-14
+
+WP-02 and dependent WP-05/WP-06/WP-08 remain in audit/preparation. Static review of current Code.gs confirmed per-source View and Project-scope checks in Alert Thresholds, Schedule Risk, unified digest composition and escalation candidate construction. Confirmed the already-registered PMS-SEC-010 behavior allowing blank/PORTFOLIO snapshot rows to be returned to non-global privileged management readers; no duplicate finding. Manual digest dispatch remains governed by the proposed PMO_Digest.dispatch action and existing PMS-API-004/DEP-087 duplicate-send finding. Trusted-Administrator-only trigger configuration and trigger-identity validation are positive controls to preserve. Snapshot capture and escalation upsert still use broad Projects Edit; proposed PMO_Snapshots.create and PMO_Escalations.create/edit mappings remain unapproved under DEP-075/DEP-100. Existing PMS-REP-005 through PMS-REP-009 govern snapshot/source read-state and metric-scope integrity. Added section 17 to ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md. No new finding/dependency was added. No endpoint/live row/Script Property/trigger was accessed, no email was sent, no source/schema/permission changes or tests/preflight occurred.
