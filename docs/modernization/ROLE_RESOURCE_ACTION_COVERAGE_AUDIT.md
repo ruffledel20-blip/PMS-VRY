@@ -183,7 +183,7 @@ Source evidence:
 - `apiSetWbsRecordArchived()` calls `assertPrivilegedWbsRole_(projectId, 'edit')`.
 - `assertPrivilegedWbsRole_()` requires Project assignment, applies the four-role privileged allowlist, then checks `WBS_Structure.edit`.
 - The same endpoint handles both archive and restore through `archiveFlag`; the permission action is not differentiated.
-- DEC-013 requires `WBS_Structure.archive` and `WBS_Structure.restore` as distinct actions. The fixed role guard must be reconciled with DEC-009, while Project assignment and ancestry/reference-integrity checks remain independent invariants.
+- DEC-013 now requires `Modules.archive` / `Modules.restore`, `Activities.archive` / `Activities.restore`, `Tasks.archive` / `Tasks.restore`, and `Sub_Tasks.archive` / `Sub_Tasks.restore` as distinct canonical entity actions. The fixed role guard must be reconciled with DEC-009, while Project assignment and ancestry/reference-integrity checks remain independent invariants.
 
 ### 9.3 Portfolio CSV export uses Projects.export, not resource-specific export grants
 
@@ -214,7 +214,7 @@ Source evidence:
 | `Projects.archive/restore` | One endpoint currently uses Edit for both | Required distinct DEC-013 actions; role mapping open |
 | `Projects.export` | Portfolio CSV branch checks Projects.export | Applicable to portfolio summary export; preserve assignment filter |
 | `WBS_Structure.edit` | WBS structure edit and current archive/restore guard | Applicable to edit only |
-| `WBS_Structure.archive/restore` | One WBS endpoint currently uses Edit for both | Required distinct DEC-013 actions; role mapping open |
+| Canonical entity lifecycle actions | One source endpoint currently uses a shared Edit gate for archive and restore | Required distinct Modules/Activities/Tasks/Sub_Tasks Archive and Restore actions; role mapping open |
 | `Procurement_Logistics.view/create/edit/delete/export` | Data reader, writer, deleter and CSV export | Applicable; source still has legacy call-site aliases on write/delete |
 | `Financial_Monitoring.view/create/edit/delete/export` | Data reader, writer, deleter and CSV export | Applicable; source still has legacy call-site aliases on write/delete |
 | Candidate PMO resources | PMO endpoints still use Projects grants plus fixed role guard | Proposal only; add no grant until source-module checks and scope contract are explicit |
