@@ -733,3 +733,16 @@ Register integrity follow-up: repaired the column alignment for existing PMS-HIE
 ## Canonical hierarchy target clarification — 2026-12-14
 
 Recorded the explicit application of binding DEC-001/DEC-002: the modernized application must use Project → Module → Activity → Task → Sub-Task throughout. Legacy hierarchy names, IDs, tags, labels, strings, tabs/sheet names, headers, API/code/permission/report/export identifiers and compatibility aliases are source-only migration evidence, not permanent target structures. No dual-schema, legacy fallback, dual-write or accepted runtime alias is permitted in the canonical target. Historical artifacts remain immutable where required and are handled through evidence-backed migration mapping; ambiguous records remain exceptions, not silently normalized. This clarification does not authorize implementation or migration.
+
+
+## Branch evidence reconciliation and new source findings — 2026-12-14
+
+Compared all three repository branches. The audit/repository-review branch is substantially divergent and contributes 151 branch-only files, all under docs/audit/; the comparison found no branch-only application-source changes. The main branch contributes one branch-only 36-row RELATIONSHIP_REGISTER.csv using superseded Main_WBS/Main_WBS_ID hierarchy targets; it is not copied into the authoritative modernization branch. No branch was merged.
+
+Reconciled older audit findings against current control artifacts. PMS-MTG-001, PMS-WKR-002 and PMS-PROC-001 are already present in the current register; the older PMS-DECK-001 issue is represented by PMS-SEC-008. The zero-cost Gemini path is already explicitly constrained by DEC-007 and MASTER_CONTROL; no external service was used or enabled. The rejected Document Revision recovery question remains for further lifecycle/policy reconciliation and is not silently treated as resolved.
+
+Two distinct current-source gaps were added without duplicating existing findings:
+- PMS-ACT-002 / DEP-121 / TST-GOV-011 / XWP-057: ordinary Unified Action updates can replace Source_Module and Source_Record_ID without a dedicated provenance-controlled reassignment workflow. This is distinct from PMS-GOV-009, which concerns source-record visibility/export.
+- PMS-ESC-001 / DEP-122 / TST-REP-010 / XWP-058: the Escalation UI has finite Source_Type, Severity and Status choices, but the backend does not enforce them; Owner_Email is not resolved to a same-Project user or explicit external identity; aggregate counts can be distorted by unsupported values.
+
+Current register counts after this tranche: 108 audit findings, 118 component dependencies, 82 acceptance scenarios and 58 cross-work-package groups. All acceptance scenarios remain NOT_STARTED. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. Activity remains open pending its own design approvals and closure evidence. No application code, runtime, live rows, TEST or Production resource was changed or accessed.
