@@ -219,3 +219,7 @@ The schedule delete helper checks Dependencies.Predecessor_ID/Successor_ID (incl
 - The five live Change Set provenance pointer domains remain mutable latest-transaction links; Document_Register/Quality_Inspections Change Set pointer schema gap is tracked separately as PMS-API-009 / DEP-114.
 
 Historical JSON snapshots such as Project_Baselines.Snapshot_JSON, Change_Requests.Affected_Records_JSON and Change_Set_Journal.Operations_JSON are preserved as event/baseline history, not treated as live FK blockers. No direct live Main_WBS relationship was found outside the delete helper's list. No new finding/dependency was added.
+
+## 15. Project Control person-label field type and identity classification — 2026-12-14
+
+Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milestones.Responsible_Person and Deliverables.Responsible_Person are optional string labels accepted by the shared Project Control writer. They are not resolved to Users, do not require an active same-Project assignment and are not foreign keys. Updated the field dictionary type/requiredness and explicitly preserved their free-text semantics. This does not close PMS-GOV-007's backend requiredness/enum/date validation gaps. No new finding/dependency; the five unclassified dictionary fields remain untouched.
