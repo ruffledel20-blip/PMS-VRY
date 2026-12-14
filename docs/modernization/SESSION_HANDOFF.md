@@ -2574,3 +2574,11 @@ Verified six remaining Project Control fields as optional string/free text: Issu
 ### Exact next action
 
 Continue field dictionary source verification across remaining non-UNCLASSIFIED tables. Prioritize the Project Control status/date/enum values and remaining optional text fields, then reconcile the resulting field contracts with the WP-03 acceptance scenarios. Do not infer numeric/date semantics from UI labels alone; preserve the five UNCLASSIFIED fields and all historical snapshots.
+
+## WP-03 hierarchy/progress/idempotency field type verification — 2026-12-14
+
+Verified remaining source-backed field types/requiredness for Main_WBS hierarchy constants and reserved Parent_WBS_ID; activity/subactivity/dependency actor snapshots and free-text responsible-person labels; Change Request and Unified Action actor snapshots; API_Request_Ledger UUID/digest/token fields; Progress_Updates submitter/approver attribution; and Risks.Updated_By. Extended PMS-SEC-007 to include caller-supplied Approved_By on non-Approved progress rows. No new finding/dependency. Five UNCLASSIFIED fields preserved. Current census remains 101 findings / 111 dependencies.
+
+### Exact next action
+
+Continue the remaining non-UNCLASSIFIED field dictionary type/requiredness review for tables outside this tranche. Prioritize Procurement/Financial/EVM numeric and date fields, quality workflow actor/status fields, and calendar/approval fields. Reconcile each field to manifest, writer, validator and reader; do not infer requiredness from a UI control alone. Preserve five UNCLASSIFIED fields and all historical actor snapshots.
