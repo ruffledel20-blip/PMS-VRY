@@ -293,3 +293,18 @@ A fresh GitHub compare was run after the current control-baseline documentation 
 - Control branch behind: **421 commits**
 
 Earlier 509-ahead, 879-ahead, 1,165-ahead, 1,174-ahead, 1,191-ahead and 1,206-ahead figures are stale comparison snapshots. The latest live recheck immediately before this reconciliation update was 1,228 commits ahead / 421 behind the audit branch, and 1,228 ahead / 1 behind main (2026-12-14). The single main-only commit contains the initial 35-row relationship register; the control branch's 122-row register and semantic crosswalk have superseded that initial inventory. This update adds one further control-branch commit; refresh the live comparison before relying on an exact current count. The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
+
+
+## Latest live branch comparison after WP-03 field tranche — 2026-12-14
+
+The live branch inventory still contains exactly three branches:
+
+- `main`
+- `audit/repository-review`
+- `modernization/control-baseline` (authoritative programme branch)
+
+Immediately before this reconciliation note, GitHub compare showed:
+- `modernization/control-baseline` versus `audit/repository-review`: **1,237 ahead / 421 behind**.
+- `modernization/control-baseline` versus `main`: **1,237 ahead / 1 behind**.
+
+The 1,237-ahead control head includes the first staged WP-03 field behavior tranche: 38 field mappings, two new NOT_STARTED scenarios (TST-SEC-012 and TST-REF-015), expansions to TST-SEC-010/TST-REP-009, and updated crosswalk/XWP/audit/status/master-control/handoff documentation. The single main-only commit remains the initial 35-row relationship register, superseded by the control branch's 122-row relationship register and semantic crosswalk. No merge, cherry-pick, force update, branch deletion or audit-branch modification occurred. This note itself adds one control-branch commit; recheck exact counts after the next documentation update. Historical branch evidence remains retained and must be reconciled semantically, not merged wholesale.
