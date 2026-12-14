@@ -509,3 +509,8 @@ ROLE_PERMISSION_CONTRACT_AUDIT.md now cross-references the latest source finding
 ## WP-03 EVM source-array provenance revalidation — 2026-12-14
 
 Revalidated EVM snapshot EV/Actual Cost source arrays across writer, scoped validators, latest reader, Project Controls summary, raw EVM reader/export and generic import. Reader validates EV array shape only and does not parse Actual Cost array or resolve members; raw readers/export preserve arrays; import provenance preflight remains absent. Updated two relationship-register rows and corresponding dictionary evidence notes only; classifications/schema unchanged. Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 99 findings / 108 dependencies. No live data, EVM endpoint, import/export, TEST or Production resource accessed or changed.
+
+
+## WP-03 Quality relationship and field contract reconciliation — 2026-12-14
+
+Quality relationships are now traced through writer, validator, reader, active UI, export, progress/EVM consumer and deletion guard. RELATIONSHIP_REGISTER.csv and source-proven FIELD_DICTIONARY_BASELINE.csv Quality rows were updated. Existing PMS-GOV-001/002/003/004, PMS-HIE-007 and PMS-MIG-002 remain; no new finding/dependency. Five unclassified dictionary fields were preserved. Current census remains 99 findings and 108 dependencies. No live data, endpoint, export, TEST or Production resource was accessed or changed.
