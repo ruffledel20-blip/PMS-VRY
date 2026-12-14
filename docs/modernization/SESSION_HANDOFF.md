@@ -2122,3 +2122,16 @@ Continue DEC-008/009 endpoint semantics from the remaining Code.gs and Governanc
 ### Exact next action
 
 Continue the remaining Governance UI control-gate inspection in `index.html`: for the 20 endpoint call paths, identify the corresponding buttons/forms and whether their visibility/disabled state uses the matching effective resource/action grant or only role/status/assignment state. Record each mismatch without changing source. Then continue remaining backend helper/indirect guards, API v2 and idempotent replay authorization, and composite report/export action classification. Keep target grants and role mappings unapproved; do not access live permission rows, seed, change schema/source or execute TEST without separate authorization. Preserve the confirmed `Presentation.html` cleanup instruction for the later evidence-based cleanup stage.
+
+## Governance UI action-gate mismatch — 2026-12-14
+
+- Inspected `index.html` `renderGovernanceModule_()` and the form dispatch paths for all 20 Governance endpoints.
+- Confirmed the whole multi-action form group is rendered only when the module Create grant is true (or trusted Administrator), instead of gating each contained operation by its endpoint action.
+- This exposes Edit/Approve controls to Create-only users and hides authorized Edit/Approve workflows from users without Create across Change Management, Action Register, Meetings, Document Control and Quality Management.
+- The backend still checks the exact resource/action and Project assignment; no authorization bypass was demonstrated. This is a UI visibility/availability mismatch.
+- Extended existing DEP-100 / XWP-051 evidence; no duplicate finding was added. Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 12.5 and `DEPENDENCY_REGISTER.csv`.
+- No source/schema/permission row/spreadsheet/Script Property/TEST/Production resource changed or was accessed; no tests or preflight were run.
+
+### Exact next action
+
+Continue the DEC-008/009 target UI gate census in `index.html`: inspect the remaining module forms and buttons for Create/Edit/Delete/Approve/Import/Export and DEC-013 Archive/Restore, comparing each visible control with the exact backend action. Extend existing findings/register dependencies where evidence fits; add no duplicate finding. Then inspect remaining indirect server-side guards, API v2/replay authorization and report/export paths. Keep role mappings and target grants unapproved; no live permission-row access, seeding, source/schema changes or TEST execution without separate authorization. Retain the user-confirmed `Presentation.html` removal instruction for the later cleanup stage after full reference/dependency checks.
