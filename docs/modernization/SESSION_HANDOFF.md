@@ -2694,7 +2694,7 @@ Next: continue reviewing the 82 ambiguous field candidates not yet semantically 
 Completed semantic first-pass disposition of **all 189 ambiguous field candidates and all 40 ambiguous relationship candidates**. The crosswalk preserves raw candidate IDs/match basis/status and records separate semantic links, false-positive associations, review status and rationale.
 
 TST-REF-003 was mapped to applicable primary-key, typed-FK, ancestry, polymorphic, calendar/version and active JSON-reference contracts:
-- 557 no-literal-match fields: 93 now have semantic links; 464 still need a suitable scenario or documented N/A.
+- All 771 dictionary fields now link to TST-SCH-002 for structural header/runtime parity. Of 557 no-literal-match fields, 93 have additional semantic links; 464 are header-parity-only and still need a field-behavior scenario or documented N/A.
 - 80 no-literal-match relationships: 74 now have semantic links (69 through TST-REF-003 plus scenario-specific identity/role/meeting links); 6 remain without a current scenario.
 - 6 relationship records are marked NO_CURRENT_SCENARIO; 4 relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is an evidence gap under TST-REF-007; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001.
 - TST-SEC-010 user-role coverage remains pending scope confirmation; TST-REF-013 linkage to Tasks.Assigned_To_User_ID remains pending authoritative Task/Sub-Task table mapping.
@@ -2714,9 +2714,14 @@ CSV structure repairs: XWP-015's missing originating WP is explicitly `UNRESOLVE
 
 ### Exact next action
 
-Review the 464 fields still without semantic links and 6 relationships without a current scenario, distinguish genuine N/A from missing acceptance scenarios, resolve the role-registry and Task/Sub-Task identity questions from source evidence, expand TST-REP-002 and TST-REF-007 evidence, and add the XWP-009 NCR ancestry scenario. Then reconcile the final Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced.
+Review the 464 fields with header-parity-only coverage and 6 relationships without a current scenario, distinguish genuine N/A from missing acceptance scenarios, resolve the role-registry and Task/Sub-Task identity questions from source evidence, expand TST-REP-002 and TST-REF-007 evidence, and add the XWP-009 NCR ancestry scenario. Then reconcile the final Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced.
 
 
 ## Repository branch snapshot — 2026-12-14
 
 Immediately before this handoff/branch-reconciliation update, the live compare showed `modernization/control-baseline` **1,206 commits ahead / 421 behind** `audit/repository-review`. The branches remain diverged; `main`, `audit/repository-review` and `modernization/control-baseline` remain the only three branches. No merge, cherry-pick or audit-branch modification was performed. The branch-reconciliation update itself adds one control-branch commit, so refresh the live compare for the exact current head.
+
+
+## Structural field-header coverage update — 2026-12-14
+
+TST-SCH-002 is now mapped to all 771 dictionary field rows for structural header/runtime parity. This is not evidence of business validation. The 464 fields without literal matches that have no additional scenario link are explicitly header-parity-only and still require field-specific behavior review or documented N/A. The remaining relationship coverage gap is six rows with no current scenario; other 9 relationship rows have no semantic link overall when false-positive-only records are included.
