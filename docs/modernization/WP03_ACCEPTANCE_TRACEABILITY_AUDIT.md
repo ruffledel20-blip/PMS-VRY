@@ -172,4 +172,24 @@ TST-REF-003 explicitly promises validation of **every typed FK**, Project owners
 
 The candidate pool also reveals gaps that need scenario-owner confirmation rather than guessed mapping: the exact-one Project and conditional portfolio-sentinel rules; actor display snapshots versus true user FKs; same-Project ownership for all EVM references; and the Change Request provenance fields on the Main WBS, Activities, Risks, Team Workload and Financial Monitoring records.
 
-The 40 ambiguous relationship rows have now been semantically reviewed at first pass. The generated crosswalk remains unchanged pending one controlled update that can add confirmed scenario links, remove false-positive associations, and retain unresolved cases. No relationship or field metadata was changed. All scenarios remain NOT_STARTED; no tests were run.
+The 40 ambiguous relationship rows have now been semantically reviewed at first pass. The generated crosswalk has since been revised with separate semantic adjudication columns, preserving the original literal candidate IDs and match classifications while recording confirmed scenario links, false-positive associations, evidence gaps and unresolved cases. No relationship or field metadata was changed. All scenarios remain NOT_STARTED; no tests were run.
+
+
+## Controlled semantic crosswalk revision — 2026-12-14
+
+Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` without changing its original 893 source rows, source dictionary metadata, original `candidate_test_ids`, `match_basis` or `traceability_status`. Added four explicit adjudication columns:
+
+- `semantic_test_ids`
+- `false_positive_test_ids`
+- `semantic_review_status`
+- `semantic_review_note`
+
+This keeps mechanical/literal candidate generation distinct from semantic scenario adjudication. The first pass records **87 rows with semantic links**: 33 field rows confirmed as scope candidates, 7 field rows with missing semantic links added, 5 field rows identified as evidence gaps, 11 relationship rows mapped to the general TST-REF-003 typed-FK import preflight, 23 relationship rows with scenario-specific semantic links, and 1 relationship row held pending hierarchy confirmation. An additional 77 field rows record partial review/false-positive dispositions, and 4 relationship rows are recorded as false-positive-only for the candidate scenarios.
+
+Important corrections preserved in the semantic columns:
+- TST-REF-012 links to the three EVM source/snapshot `Cost_Baseline_ID` relationships only; EVM_Period_Controls baseline linkage is covered by TST-REF-003.
+- TST-REF-013 is not yet attached to `Tasks.Assigned_To_User_ID`; that mapping is held pending confirmation of the legacy Tasks table's canonical Task/Sub-Task meaning.
+- TST-REF-003 is linked to applicable typed-FK relationships in the 40-row ambiguous relationship tranche.
+- Original raw candidate counts remain intact and must not be interpreted as the count of semantically confirmed links.
+
+The updated file parses as **893 rows, 16 columns**, with unique row keys and no malformed-width records. The five unclassified dictionary fields remain untouched. This is a documentation-only traceability update; no application code or test/runtime data was changed.
