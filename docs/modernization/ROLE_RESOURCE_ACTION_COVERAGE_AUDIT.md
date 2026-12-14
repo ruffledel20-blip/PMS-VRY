@@ -865,3 +865,12 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 
 - No other new issue was added. PMS-SEC-003 now includes WBS form action visibility and Add Task/Sub-Task visibility; PMS-SEC-021 / DEP-111 captures the cross-resource Progress-to-schedule authorization gap; PMS-UI-001 / DEP-109 includes WBS drawer compliance.
 - Static source review only. No Progress Log, Activity, WBS, permission or audit row was accessed or changed. No endpoint, export, archive, restore, email, Script Property, TEST or Production resource was invoked or modified. No application source, schema, grant or deployment was changed; no tests were run.
+
+
+## 30. WBS Archive/Restore backend gates still use ordinary Edit — 2026-12-14
+
+- `apiSetWbsRecordArchived()` handles Module/Activity archive and restore. `apiArchiveExecutionRecord()` handles Task/Sub-Task archive and restore. Both call `assertPrivilegedWbsRole_(projectId, 'edit')` before examining the requested `archiveFlag`.
+- `assertPrivilegedWbsRole_()` enforces a hard-coded privileged-role list and `assertPermission_('WBS_Structure', 'edit', projectId)`. Neither endpoint selects `WBS_Structure.archive` for `archiveFlag=true` or `WBS_Structure.restore` for `archiveFlag=false`.
+- This directly conflicts with binding DEC-013, which requires separate configurable Archive and Restore actions for Module, Activity, Task and Sub-Task, distinct from ordinary Edit. Current safety checks for Project assignment, active Project, record ownership, hierarchy/ancestry, active children/references, locking, audit and rollback are preserved and should not be weakened.
+- Added **PMS-SEC-022 / DEP-112**. The existing PMS-SEC-003 covers role-only UI visibility and missing Restore UI; this finding is the distinct backend action-gate failure. PMS-SEC-014 remains the corresponding Project lifecycle finding.
+- Static source review only. No archive/restore endpoint was invoked; no WBS/Project/dependency/reference/audit/permission row, TEST or Production resource was accessed or changed. No source, schema or grant was modified and no test/deployment was run.
