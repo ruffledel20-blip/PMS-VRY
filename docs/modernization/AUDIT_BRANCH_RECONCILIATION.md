@@ -333,3 +333,8 @@ The documentation-diff refinement commit `ca0e366a12652b3d4b423de91abeac2a012626
 ## Projects field-behavior tranche — starting branch comparison — 2026-12-14
 
 Starting authoritative head: `4e6770d384efd9aeda26313339aaafc8f95923e0`. Immediately before the Projects documentation update, GitHub compare showed `modernization/control-baseline` 1,245 commits ahead / 1 behind `main` and 1,245 ahead / 421 behind `audit/repository-review`. Branch inventory was `main`, `audit/repository-review` and `modernization/control-baseline`. The Projects tranche is documentation-only; the final commit and post-commit comparisons must be refreshed after the write.
+
+
+## Post-commit Projects audit verification — 2026-12-14
+
+GitHub confirmed the Projects field-behavior documentation commit `751dfe323ed12144257d9e527b60da46b57ba1da` as the `modernization/control-baseline` head. Post-commit comparison: 1,246 ahead / 1 behind `main`; 1,246 ahead / 421 behind `audit/repository-review`. The commit changed only 12 programme documentation files under `docs/modernization/`; no application source, data, spreadsheet, Apps Script project, TEST or Production resource was changed. This verification note is a follow-on control-only commit; refresh the live branch state at the next session start.

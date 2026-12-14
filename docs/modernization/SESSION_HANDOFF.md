@@ -2934,3 +2934,7 @@ Continue WP-03 field-behavior review with the **Activities** table (logical Acti
 
 ### Safety and persistence
 No source code, configuration, spreadsheet, Apps Script property, live Project row, TEST or Production resource was modified or accessed. No endpoint, runtime test, import, migration, deployment, merge or production operation was executed. Documentation changes are to be committed only to `modernization/control-baseline`; verify resulting commit SHA, branch head and ahead/behind counts before reporting completion.
+
+
+### GitHub persistence verification
+The Projects field-behavior documentation tranche was committed as `751dfe323ed12144257d9e527b60da46b57ba1da`; GitHub confirmed this SHA as the `modernization/control-baseline` head. Immediately after that commit, GitHub comparisons were 1,246 commits ahead / 1 behind `main` and 1,246 ahead / 421 behind `audit/repository-review`. The handoff verification is recorded in a follow-on control-only commit. At the next session start, verify the live branch head and compare counts again before proceeding.
