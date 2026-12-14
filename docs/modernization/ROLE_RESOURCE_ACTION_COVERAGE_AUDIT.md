@@ -464,3 +464,14 @@ A central endpoint authorization descriptor/resolver or extracted side-effect-fr
 - Existing PMS-SEC-013 remains OPEN and VERIFIED_CURRENT_SOURCE; no duplicate finding is added.
 
 Static source review only. No API was dispatched, no ledger or business rows were read, no replay was attempted, no source/schema/permission/live resource changed, and no tests/preflight were run.
+
+### 14.5 Idempotency Project-scope derivation crosswalk
+
+Compared all 60 entries in `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` with the explicit first-argument and positional mappings in `idempotencyProjectScope_()`, then checked the remaining endpoint signatures/payloads.
+
+- 47 endpoints have an explicit Project-first-argument mapping; five more have explicit positional mappings.
+- The remaining eight were checked: `apiCreateProject` and `apiCreateProjectCalendarVersion` are global operations (the latter is Administrator-only); `apiSaveMainWbs`, `apiSaveActivity`, `apiSaveSubActivity`, `apiSaveTask` and `apiQuickUpdateGanttActivity` expose Project_ID in an object payload discovered by the generic traversal.
+- `apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason)` is the one Project-scoped exception: its Project ID is a third positional string argument, but it is absent from `positionalProjectIndex`. The scope helper therefore records an empty Project_ID and computes the scope key without the Project component for this endpoint.
+- The canonical payload fingerprint still includes the full argument list, including Project_ID, so a different Project payload using the same actor/endpoint/key conflicts rather than replaying another Project's response. No cross-Project response disclosure was demonstrated. However, the ledger loses the explicit Project scope and same key reuse across Projects is not independently scoped as designed.
+
+Target correction: add the endpoint's third argument to the explicit positional scope map and verify `Project_ID` in the resulting ledger reservation. Keep the endpoint's own privileged WBS role, WBS_Structure action, Project assignment, record ownership and active-Project checks. Treat this as a scope-integrity defect to reconcile with the existing API/idempotency dependency; do not broaden it into a replay-disclosure claim. No runtime ledger was read and no request was dispatched.
