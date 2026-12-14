@@ -3401,3 +3401,24 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 
 ### Exact next action
 Prepare the canonical permission resource namespace decision for user review, preserving DEC-013 action semantics and all independent Project/ownership/ancestry/reference safeguards. Then continue Activity source-consumer/design closure from the approved checkpoint. Do not implement, migrate permission rows, run tests, deploy, merge or touch Production before explicit authorization.
+
+
+## Canonical permission namespace decision — 2026-12-14 (latest)
+
+### Binding direction and decision
+The user explicitly rejected legacy-oriented permission resources and directed that target names align with the modernized application. DEC-014 is now BINDING. The 28-resource base namespace is recorded in CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md. Its canonical hierarchy resources are Projects, Modules, Activities, Tasks and Sub_Tasks; schedule resources are Project_Schedule and Schedule_Dependencies. Gantt is included under Project_Schedule, not a separate base permission resource.
+
+DEC-013 is clarified: Archive and Restore are independent actions for Projects, Modules, Activities, Tasks and Sub_Tasks, separate from Edit. Add Can_Archive and Can_Restore to the target permission contract. No Edit-to-lifecycle grant translation is allowed.
+
+### Documentation updates
+- DECISION_LOG.md: amended DEC-013 and added binding DEC-014.
+- CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md: replaced the provisional mapping with the binding 28-resource base namespace and follow-through requirements.
+- ROLE_PERMISSION_CONTRACT_AUDIT.md: updated lifecycle resource contract and added namespace decision.
+- MASTER_AUDIT_REGISTER.csv / DEPENDENCY_REGISTER.csv / TEST_AND_ACCEPTANCE_REGISTER.csv / CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv: reconciled PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 with the binding naming decision.
+- WORK_PACKAGE_STATUS.md: recorded decision and remaining work.
+
+### Current control state
+The latest previously verified totals remain 111 audit findings, 121 dependencies, 85 acceptance scenarios and 61 cross-work-package groups. No scenario is complete; all 85 remain NOT_STARTED. WP-01/WP-02/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+### Exact next action
+Continue the read-only canonical permission contract reconciliation across every backend endpoint and consumer. Map each endpoint to exactly one canonical resource/action (and any required second-resource action), Project scope, ownership/ancestry guard, UI control, audit event and report/export behavior. Reconcile all 27 current SYSTEM_MODULES entries against the 28-resource target registry and the additional PMO capability candidates; prove the target action applicability matrix and identify every source-era permission reference that must be replaced. Then define the reviewed role/resource/action grant migration and Administrator management contract. Do not modify application code, permission rows, runtime configuration, TEST or Production until the complete contract and applicable authorization are in place.
