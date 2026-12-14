@@ -3307,3 +3307,24 @@ Continue the Activity audit from the approved checkpoint, while reconciling the 
 
 ### Exact next action
 Continue Activity relationship and consumer closure and reconcile the newly added Action provenance and Escalation contracts into their source-consumer/test crosswalks. Then return to the Activity approval package; do not begin Task/Sub-Task audit until Activity closure. Separately obtain the document-control recovery policy decision before implementation/test design closure. Keep all 83 scenarios NOT_STARTED and preserve all no-Production/no-migration constraints.
+
+
+## Authoritative register CSV integrity — 2026-12-14
+
+### Work completed
+- Added `REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` after quote-aware parsing of the authoritative control registers.
+- Confirmed 19 existing MASTER_AUDIT_REGISTER rows do not parse to the 11-column header and 19 existing DEPENDENCY_REGISTER rows do not parse to the 7-column header. The new rows added during this session parse to their expected widths. TEST, cross-work-package and field/relationship traceability registers also pass their declared row-width checks.
+- Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060. No affected row was automatically shifted, rewritten or assigned an inferred status.
+
+### Current verified control state
+- Master audit register: 110 findings.
+- Dependency register: 120 component dependencies.
+- Acceptance register: 84 unique scenarios, all NOT_STARTED.
+- Cross-work-package dependency register: 60 groups.
+- Activity field metadata and semantic links: 35/35; Activity relationship register/crosswalk: 124/124.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- Register integrity is an active documentation-control blocker until the 38 affected rows are reconciled against source evidence and all registers pass exact-width validation.
+- No code, runtime, live data, TEST or Production resource was changed or accessed.
+
+### Exact next action
+Reconcile the 19 malformed master-audit rows and 19 malformed dependency rows one at a time against their source audit documents and the authoritative programme history. Preserve all IDs and evidence; do not infer missing statuses or bulk-shift columns. After the registers parse cleanly, continue the Activity relationship/consumer closure and the remaining Activity design approvals. Keep all 84 scenarios NOT_STARTED and do not begin Task/Sub-Task audit until Activity is closed. No implementation, migration, TEST or Production action without explicit authorization.
