@@ -77,3 +77,21 @@ The existing validator remains useful: it enforces an allowlisted source module,
 **Finding PMS-ACT-002 (HIGH / OPEN):** Unified Action source provenance can be reassigned through ordinary upsert. Source_Module and Source_Record_ID should be immutable after creation by default. If reassignment is a genuine business requirement, it must use a dedicated operation with explicit reason, old/new typed source identities, authorization, actor/time and before/after audit evidence; approval may be required where the change is material. Ordinary title, description, owner, priority, due-date, status and evidence updates must not change the source pair.
 
 Added DEP-121, TST-GOV-011 and XWP-057. The existing PMS-GOV-009 / TST-GOV-006 traceability issue remains separate: it concerns displaying and exporting the source record ID, not mutability of the source relationship. No duplicate finding was created for the display/export issue. All tests remain NOT_STARTED. Static source review only; no endpoint, Action row, application code, TEST or Production resource was accessed or changed.
+
+
+## 8. Canonical Unified Action source-type reconciliation — 2026-12-15
+
+The current Governance source allowlist and the Change Set reference-protection code still identify hierarchy records using source-era permission/source labels:
+- `Governance.gs:664–706` maps `WBS_Schedule` to Activity records and `Meetings` to Meeting records, but does not expose a Module source type.
+- `ChangeSet.gs:275, 310` checks historical Unified Action references using `WBS_Structure` for Module records and `WBS_Schedule` for Activity records.
+- The active `index.html:1012–1018` source selector still offers the source-era schedule key and the noncanonical Meetings label.
+
+Target source identity map:
+- Module record → `Modules`.
+- Activity record → `Activities`.
+- Meeting record → `Meeting_Management`.
+- Other feature records → their exact canonical feature resource names already established in the 28-resource registry.
+
+The target source-type map must be shared by the writer, source validator, Change Set delete/reference protection, UI selector, reports, audit attribution and import validation. Add the Module source type. Historical source labels may remain only as migration evidence and immutable historical values; they are not valid target source identities. Keep same-Project ownership, unique typed source resolution, archived-record rejection and source-pair immutability.
+
+This is a source-to-target mapping requirement under DEC-014 and existing PMS-SEC-023 / DEP-125. No duplicate finding was created; no source or data was changed.
