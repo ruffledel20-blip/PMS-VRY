@@ -122,3 +122,16 @@ This closes the CSV column-width defect but does not close PMS-AUD-002. The unre
 ### Empty placeholder disposition
 
 The four exact `""` placeholder records in each of MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv and TEST_AND_ACCEPTANCE_REGISTER.csv were confirmed to contain no ID or field content and removed. Blank separator lines remain as formatting only and are ignored by CSV parsers. No non-empty finding, dependency or acceptance scenario was removed.
+
+
+## 8. Canonical target-column verification — 2026-12-14
+
+The register integrity pass was extended beyond CSV syntax to inspect columns explicitly labelled as canonical targets. Fifteen stale hierarchy target labels in FIELD_DICTIONARY_BASELINE.csv and the corresponding fifteen WP03_ACCEPTANCE_TRACEABILITY.csv target entities were corrected. Three candidate canonical field names for Permits, Repository and Approvals were also changed from Related_Main_WBS_ID to Related_Module_ID. All mappings were checked against LEGACY_TO_CANONICAL_MAPPING.csv.
+
+A fresh scan across all 11 modernization CSV files now finds no legacy hierarchy labels in canonical target columns. The single remaining WBS_Schedule.view / MAIN_WBS occurrence is in DEPENDENCY_REGISTER.target_component and describes the current source permission/reference dependency; it is not a canonical target field. Source table names, source field names and explanatory audit notes continue to identify the migration inputs as permitted source evidence.
+
+The 15 relationship target corrections and three candidate field corrections are documented in ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. TST-AUD-002 now includes canonical-target purity validation. No new application finding was created; underlying relationship behavior remains tracked by existing PMS-SCH/DEP records.
+
+### Source-status/type lookup result
+
+The supporting audit documents for Client Presentation, EVM/PMO, User Identity/Permissions, Project Controls/Baseline, Change Set Journal/Provenance and Document/Reporting were searched for the 15 blank master finding statuses, 10 blank dependency types and DEP-072 status. They establish the underlying behaviors but do not state the missing register values. Those cells therefore remain explicitly blank and unresolved; no status or dependency type is inferred.
