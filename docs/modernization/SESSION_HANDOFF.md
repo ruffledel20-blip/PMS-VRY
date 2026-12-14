@@ -2715,3 +2715,8 @@ CSV structure repairs: XWP-015's missing originating WP is explicitly `UNRESOLVE
 ### Exact next action
 
 Review the 464 fields still without semantic links and 6 relationships without a current scenario, distinguish genuine N/A from missing acceptance scenarios, resolve the role-registry and Task/Sub-Task identity questions from source evidence, expand TST-REP-002 and TST-REF-007 evidence, and add the XWP-009 NCR ancestry scenario. Then reconcile the final Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced.
+
+
+## Repository branch snapshot — 2026-12-14
+
+Immediately before this handoff/branch-reconciliation update, the live compare showed `modernization/control-baseline` **1,206 commits ahead / 421 behind** `audit/repository-review`. The branches remain diverged; `main`, `audit/repository-review` and `modernization/control-baseline` remain the only three branches. No merge, cherry-pick or audit-branch modification was performed. The branch-reconciliation update itself adds one control-branch commit, so refresh the live compare for the exact current head.
