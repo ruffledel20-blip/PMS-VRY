@@ -125,3 +125,7 @@ The active UI is index.html; Presentation.html was removed. ClientDeck.html is a
 ### Active-template correction
 
 PMS-REP-010 and TST-REP-009 now refer to active index.html only. TST-SEC-001 likewise tests the active application template; ClientDeck.html remains a separate public bearer-token viewer, not an administrative role/permission UI. No source file was restored.
+
+## 10. Meeting chair and participant actor semantics — 2026-12-14
+
+Meetings.Chair_Email is validated at creation against one active same-Project User, but is stored as an email-only event-time chair snapshot; no User_ID is persisted and meeting lifecycle transitions do not update it. It is not a live authorization or deletion reference. User deletion is blocked through Project_Assignments history, not through the meeting row. Meetings.Attendees_JSON is a bounded list of free-text participant labels and may include external attendees; it is not a Users FK list. Preserve both as meeting-time history.
