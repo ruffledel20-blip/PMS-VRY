@@ -343,3 +343,29 @@ This matrix reconciles the current source relationship to the canonical target a
 - Added the missing Activity owning Project FK row and the Schedule_Dependencies Relationship_Class discriminator row.
 - Existing Quality cross-reference gaps are now explicitly covered by TST-GOV-008/009/010; all new tests remain NOT_STARTED.
 - The matrix is source/contract traceability, not proof of current runtime conformance. Import row-level FK/ancestry/typed-edge preflight remains absent; no data or runtime validation was executed.
+
+
+## Active schedule, export and baseline-reader consumer proof — 2026-12-14
+
+Rechecked the active `Code.gs` endpoints, `index.html`, `ClientDeck.html`, `Governance.gs` baseline validator and the existing schedule/baseline findings.
+
+### Current schedule and Gantt read paths
+- `apiGetProjectWbsAndSchedule` returns Project-filtered active Modules, Activities, legacy Task/Sub-Task source tables and active Schedule_Dependencies. It prefers `buildAppsScriptExecutionCpmSummary_` and falls back to the Activity-only CPM adapter only for older integrations.
+- `apiGetGanttAndBaselines` returns Project-filtered active Activity and dependency rows, active Task/Sub-Task source rows, and the Project baseline history. It uses the same execution CPM adapter and maps dates using the current active Project calendar assignment.
+- Active `index.html` Gantt Activity dependency text and dependency table render raw `Predecessor_ID`/`Successor_ID` values. The table shows Dependency_ID, raw endpoints, Dependency_Type and lag only; it does not display relationship class or endpoint node type. The Gantt row uses raw endpoint ID comparisons.
+- `ClientDeck.html` has no direct `Activity_ID`, `Schedule_Dependencies`, predecessor/successor or schedule-variance references. It is not a CPM, dependency or Activity schedule-variance consumer; do not count it as a second active schedule UI.
+
+### Schedule export
+`apiExportScopedDatasetCsv('schedule')` exports Project-scoped raw rows from the current source tables for Modules, Activities, legacy Task, legacy Sub-Task, Schedule_Dependencies, Project_Baselines, Project_Calendar_Assignments, Milestones and Deliverables, adding `Export_Record_Type`. It preserves the raw source headers/fields and does not create canonical typed endpoint fields or remap hierarchy references. Canonical schedule export must use canonical table/field names and typed edge identity after the controlled migration; raw legacy fields remain migration provenance only.
+
+### Baseline capture and readers
+- `buildProjectBaselineSnapshotUnderLock_` captures schemaVersion 3 with Project-filtered `mainWbs`, `activities`, `subActivities`, `tasks` and active `dependencies`; dependency rows remain untyped. Approved snapshots are immutable.
+- `apiGetGanttAndBaselines` returns baseline rows without rewriting their `Snapshot_JSON`. `buildAppsScriptBaselineSummary_` checks snapshot Activity/Task/Sub-Task ID uniqueness and compares baseline dates to current rows, but it does not validate dependency endpoints or edge ownership.
+- `assertChangeApprovalBaselineSnapshot_` requires schemaVersion 3 and array shape for only `mainWbs`, `activities` and `dependencies`; it does not require `subActivities`/ `tasks` arrays or validate every embedded row's Project ownership. These are existing baseline completeness/approval gaps under PMS-SCH-029; TST-SCH-004 remains the acceptance scenario.
+- Future canonical baseline snapshots require a new versioned contract carrying canonical hierarchy arrays and typed dependency class/endpoints. The schemaVersion 3 source payload must remain byte/value immutable and continue to be read through its version-aware legacy reader.
+
+### Import boundary
+`apiImportDatabaseFromGoogleSheet` performs Administrator checks, tab coverage and exact header matching, source-stability checks, snapshots and backup/rollback. It stages source rows before replacing target rows, but no complete row-level primary-key uniqueness, Project FK, hierarchy ancestry, typed dependency, embedded JSON/snapshot or journal preflight occurs before writes. TST-REF-003 remains the planned 47-table pre-write validation scenario; no import was run.
+
+### Disposition
+The active source/UI/export/baseline/import paths now have explicit entries in the closure matrix. No new finding was created: PMS-SCH-020/029/032 and DEP-048/081 already cover the consumer/baseline/variance gaps. Updated stale Presentation.html references in the Activity/graph and schedule-variance records: the current active schedule UI is `index.html`; `ClientDeck.html` is not a schedule consumer. All relevant tests remain NOT_STARTED.
