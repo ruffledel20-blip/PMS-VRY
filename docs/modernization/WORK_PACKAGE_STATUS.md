@@ -774,7 +774,7 @@ A scan of canonical target columns found 15 stale legacy relationship targets in
 
 ## Activity canonical-target reconciliation — 2026-12-14
 
-The canonical-target scan found and corrected 15 legacy hierarchy labels in the field dictionary and 15 matching WP03 target entries, plus three stale Related_Main_WBS_ID candidate canonical field names. The updated target columns now use Modules.Module_ID, Tasks.Task_ID, Activities.Activity_ID, Sub_Tasks.Sub_Task_ID and Related_Module_ID as applicable. A fresh scan across all 11 modernization CSVs finds no legacy hierarchy labels in canonical target columns. DEP-103 retains WBS_Schedule.view / MAIN_WBS only as current-source dependency evidence. The register's missing status/type cells remain explicitly unresolved; source-document lookup did not establish values. Continue read-only Activity closure while keeping PMS-AUD-002 OPEN.
+The canonical-target scan found and corrected 15 legacy hierarchy labels in the field dictionary and 15 matching WP03 target entries, plus three stale Related_Main_WBS_ID candidate canonical field names. The updated target columns now use Modules.Module_ID, Tasks.Task_ID, Activities.Activity_ID, Sub_Tasks.Sub_Task_ID and Related_Module_ID as applicable. A fresh scan across all 11 modernization CSVs finds no legacy hierarchy labels in canonical target columns. DEP-103.target_component now uses a canonical description; WBS_Schedule.view / MAIN_WBS remain only in impact_of_refactor as current-source evidence. The register's missing status/type cells remain explicitly unresolved; source-document lookup did not establish values. Continue read-only Activity closure while keeping PMS-AUD-002 OPEN.
 
 
 ## Hierarchy reference-map completeness — 2026-12-14
