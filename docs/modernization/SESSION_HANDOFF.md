@@ -2092,3 +2092,19 @@ Continue the endpoint-to-consumer matrix for the 56 functions: map each to the a
 ### Exact next action
 
 Resume the existing DEC-008/009 endpoint-to-consumer authorization matrix from the prior checkpoint. Carry the user-confirmed `Presentation.html` removal instruction forward to the later source-code cleanup tranche; before removal, complete the full reference/dependency census and document the cleanup evidence. Preserve the historical `audit/repository-review` branch and all existing audit evidence.
+
+## Project Controls registry authorization consumer pass — 2026-12-14
+
+- Re-read startup controls, decision log and relevant audit/dependency records on `modernization/control-baseline`.
+- Reconfirmed current source hashes: Code.gs `0531ce3706fa77fa894a5bec81caea1532874b84`; Security.gs `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`; index.html `99db8255043f6a05628e4c6732a2efb227a7a30f`; Presentation.html `532129a64ec145e9335c2243fecc9a6356a529ba`.
+- Reconfirmed Code.gs direct permission inventory at 67 call sites / 56 enclosing functions. Additional static references exist in Governance.gs (40 across 20 functions), Security.gs and other inspected backend files; these require semantic endpoint/helper classification, not raw count comparison.
+- Reconciled `CONTROLS_REGISTRY_CONFIG`: seven resources (Milestones, Deliverables, Permits, Risks, Issues, Repository, Approvals); shared reader requires resource View; shared save selects Create/Edit by record identity; shared delete requires Delete plus active Project, ownership and governed-reference safeguards.
+- Confirmed registry WBS reference options require separate `WBS_Schedule.view`; `apiGetProjectControlsInputs` independently filters composite source datasets by each source module's View grant.
+- In target `index.html`, registry forms are shown when Create or Edit is present; Edit/Delete row controls follow their respective flags. Generic response includes an `approve` Boolean that is not consumed by the UI and is not implemented by these shared endpoints; dedicated Governance approval paths remain to be classified.
+- The registry entry form remains a static panel and is subject to the already-binding DEC-010 drawer direction; no UI implementation was performed.
+- User has explicitly confirmed no intended use for `Presentation.html` and approved removal during the later cleanup stage. It is now treated as an obsolete cleanup candidate, not a target UI. Do not delete until the complete reference/dependency census is done; preserve `ClientDeck.html` independently.
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 11, `WORK_PACKAGE_STATUS.md` and `MASTER_CONTROL.md`. No new finding was added. No source/schema/permission row/spreadsheet/Script Property/TEST/Production resource changed or was accessed; no tests or preflight were run.
+
+### Exact next action
+
+Continue DEC-008/009 endpoint semantics from the remaining Code.gs and Governance.gs endpoints. Classify each transition as Create/Edit/Delete/Approve and identify its resource, Project scope, ownership/approval-segregation checks, source-table effects and audit event. Then inspect remaining backend files for indirect guards, API v2 dispatch/replay gates and composite report/export paths; reconcile actual controls against `index.html` and the separate page-visibility policy. Do not read or mutate live permission rows, seed grants, change schema/source, or execute TEST absent separate authorization. Keep target resource/action additions and role mappings unapproved. Carry the confirmed `Presentation.html` removal into the later cleanup stage after a full reference/dependency census.
