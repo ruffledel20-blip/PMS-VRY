@@ -2459,3 +2459,14 @@ Continue WP-03 typed FK/consumer reconciliation outside the already-reviewed EVM
 ### Exact next action
 
 Continue WP-03 with actor/user identity relationships and Project Calendar/Calendar Assignment. Reconcile Project_Assignments User_ID/Email, task/quality owner references, approval assignee/delegation and event actor snapshots against writers, auth-context resolvers, deactivation/deletion guards, readers and reports. Then reconcile Project_Calendar_Assignments Calendar_ID+Version and Supersedes_Assignment_ID against writers, schedule consumers and report/export. Preserve historical actor snapshots and the five unclassified fields. Do not access live user rows, calendar rows or TEST/Production.
+
+
+## WP-03 pending approval assignee email-change finding — 2026-12-14
+
+- Found `apiUpdateUser()` updates Users.Email and Project_Assignments.User_Email but leaves pending `Change_Approvals.Assigned_To` unchanged. Approval decisions later require Assigned_To to resolve to an active same-Project User and equal current ctx.email; the pending stage becomes unactionable until an Administrator manually reassigns it. Added PMS-GOV-010 / DEP-113.
+- Target contract: add stable Assigned_To_User_ID; rebind pending assignments through an explicit audited delegation/reassignment or block email change until reassigned. Preserve completed Assigned_To, Decision_By and Delegated_From snapshots.
+- Current register census: **100 unique nonblank findings / 109 unique dependencies**. No live User, assignment or approval row was accessed or changed.
+
+### Exact next action
+
+Continue WP-03 Project Calendar/Calendar Assignment relationship reconciliation. Trace Project_Calendar_Assignments Calendar_ID + Version, Project_ID, Supersedes_Assignment_ID, Assigned_By and source selection through writer, uniqueness/ownership validators, active calendar resolver, schedule engine, Gantt/Project Controls and report/export consumers. Preserve immutable assignment history and do not infer active calendar from stale or superseded rows. Then complete Change Set Journal/business-row provenance consumer mapping.
