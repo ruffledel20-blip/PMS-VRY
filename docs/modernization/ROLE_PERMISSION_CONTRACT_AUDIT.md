@@ -184,3 +184,10 @@ The source scan also confirms that the current target mapping must replace:
 - `Financials` and its display aliases with `Financial_Monitoring`.
 
 This is namespace reconciliation, not permission-grant migration. Existing role/resource/action values must be snapshotted and classified; no automatic alias acceptance, broad grant fan-out or grant expansion is allowed.
+
+
+## 10. Endpoint crosswalk implications — 2026-12-14
+
+The first high-risk endpoint crosswalk is recorded in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32. It establishes separate Modules/Activities/Tasks/Sub_Tasks CRUD and lifecycle grants; Activity dependency changes require Schedule_Dependencies actions; calendar assignment uses Project_Schedule; and Module reference lists use Modules.view. Procurement and Financial Monitoring create/edit/delete/export paths must use their canonical feature resources without aliases or Projects.view fallback.
+
+The target permission resolver must not preserve the current source behavior of missing-row role-ceiling inheritance or last-row-wins duplicate handling. Every configurable action must derive from one unique explicit role/resource row; missing, duplicate, unknown, blank or malformed data denies. Trusted Administrator authority remains separate.
