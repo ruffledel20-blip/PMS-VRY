@@ -2558,3 +2558,11 @@ Completed source-to-register comparison of Main_WBS and Activity deletion helper
 ### Exact next action
 
 Continue the remaining WP-03 typed FK and source/consumer reconciliation for non-WBS ancillary records: external integration IDs, repository/provider references, permit and meeting lifecycle fields, and any table relationships not yet assigned an explicit writer/reader/validator/delete-consumer status. Then consolidate open dependencies into a Gate 1 closure checklist and acceptance evidence map; do not begin implementation or migration until Gate 1 is formally closed.
+
+## WP-03 Project Control person-label field semantics — 2026-12-14
+
+Verified type/requiredness for Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milestones.Responsible_Person and Deliverables.Responsible_Person: optional string display labels, not User FKs. Updated field dictionary and actor semantics audit. PMS-GOV-007 backend requiredness/enum/date validation remains open. Five unclassified fields were not changed. No new finding/dependency. Current census remains 101 findings / 111 dependencies.
+
+### Exact next action
+
+Continue WP-03 field dictionary source verification for remaining UNCONFIRMED types/requiredness and external identifiers, without changing the five UNCLASSIFIED fields. Prioritize Issues/Risks/Permit/Milestone/Deliverable status/date/remarks fields and repository link URL/owner semantics, then compare the completed field contracts against the acceptance scenario matrix. Preserve all historical actor snapshots; static/documentation-only.
