@@ -2660,3 +2660,16 @@ The 40 relationship rows remain raw candidates until the crosswalk is revised. N
 ### Exact next action
 
 Prepare one controlled crosswalk revision: add confirmed semantic field/relationship links (including EVM snapshot arrays, Team_Workload.Assigned_Project_ID, TST-REF-013 assignee relationship, Project_Assignments.User_Email to TST-REF-008 and applicable typed FKs to TST-REF-003); remove confirmed false-positive scenario associations; retain unresolved cases as ambiguous. Expand TST-REP-002 evidence for promised title/owner fields. Then map all 53 XWP groups to acceptance evidence or documented N/A and reconcile Gate 1.
+
+
+## WP-03 controlled semantic crosswalk update — 2026-12-14
+
+`WP03_ACCEPTANCE_TRACEABILITY.csv` has now been updated with four adjudication columns: `semantic_test_ids`, `false_positive_test_ids`, `semantic_review_status` and `semantic_review_note`. Original source rows, candidate_test_ids, literal match basis and traceability status are preserved. Read-back confirms 893 rows, 16 columns and unique row keys.
+
+The semantic first pass records 87 rows with scenario links: 33 field scope candidates, 7 added field links, 5 field evidence gaps, 11 relationship links to TST-REF-003 import FK preflight, 23 relationship scenario links and 1 relationship pending hierarchy confirmation. Seventy-seven field rows record partial review/false-positive dispositions; four relationship rows are false-positive-only for their original candidate scenarios.
+
+Corrections: EVM Period Controls baseline relation is TST-REF-003, not TST-REF-012; TST-REF-013 remains pending canonical Task/Sub-Task mapping for Tasks.Assigned_To_User_ID. The five unclassified dictionary fields are unchanged. All acceptance scenarios remain NOT_STARTED; Gate 1 remains OPEN.
+
+### Exact next action
+
+Continue semantic review of the remaining unreviewed field candidates and no-match fields/relationships, then extend the same adjudication discipline to all 53 XWP groups. Resolve the Task/Sub-Task identity mapping from authoritative source evidence before linking TST-REF-013. Expand TST-REP-002 evidence for title/owner promises and preserve scenario NOT_STARTED until actual evidence is produced.
