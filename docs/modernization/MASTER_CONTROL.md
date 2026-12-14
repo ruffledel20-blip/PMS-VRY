@@ -449,3 +449,8 @@ Root `Presentation.html` was removed under the user's prior explicit approval af
 ## Register census correction — 2026-12-14
 
 The current `MASTER_AUDIT_REGISTER.csv` contains **93 unique nonblank finding IDs** and the current `DEPENDENCY_REGISTER.csv` contains **102 unique dependency IDs**. A quote-aware CSV parse identified four blank trailing records in the audit CSV; they are not findings. No register data was modified. This count supersedes earlier 94-finding statements in the control documentation.
+
+
+## Public role-permission bootstrap authorization finding — 2026-12-14
+
+Static review identified public `initializeDefaultRolePermissions()` outside the private API allowlist/authentication wrapper; its active/effective-user equality check is not a reliable script-owner proof under the documented execute-as-user WebApp mode, and it calls a helper that can add Role_Permissions rows/fill blank flags without a dedicated audit event. Recorded as PMS-SEC-018 / DEP-107. PMS-SEC-001 (fail-closed permission resolution) and PMS-SEC-011 (public migration wrapper) remain distinct. Current register census is 94 unique nonblank findings and 103 unique dependencies. No initializer or live permission/Script Property/deployment/TEST/Production resource was accessed or changed; no tests or deployment were run.
