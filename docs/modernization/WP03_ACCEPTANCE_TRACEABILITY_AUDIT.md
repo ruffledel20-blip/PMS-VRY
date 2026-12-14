@@ -20,9 +20,9 @@ The new `WP03_ACCEPTANCE_TRACEABILITY.csv` contains one row for every field and 
 
 | Classification | Rows | Meaning |
 |---|---:|---|
-| Direct candidate | 26 | Acceptance text contains both the dictionary table key/sheet name and the exact field name |
+| Direct candidate | 25 | Acceptance text contains both the dictionary table key/sheet name and the exact field name |
 | Ambiguous candidate | 189 | Exact field name appears, but the table context is not explicit |
-| Not explicitly mapped | 556 | No exact field-name match appears in acceptance text |
+| Not explicitly mapped | 557 | No exact field-name match appears in acceptance text |
 
 ### Relationships
 
@@ -32,7 +32,7 @@ The new `WP03_ACCEPTANCE_TRACEABILITY.csv` contains one row for every field and 
 | Review ambiguous | 40 | Only part of the relationship identity appears in acceptance text |
 | Not explicitly mapped | 80 | No literal source-field match appears |
 
-These matches do not infer that an unmentioned field is untested. Broad scenario text may cover several fields; however, the current acceptance register does not explicitly bind every field and relationship to its intended evidence. A reviewer must confirm each candidate and add or refine scenarios where needed. Do not automatically assign generic names such as `Status`, `Project_ID`, or `Created_At` to a table without explicit context.
+Manual review removed one false positive: `Projects.Client` was initially matched because the words `Projects` and `Client` occur in Client Presentation permission scenarios; those scenarios do not test the Project Client field. It is now classified as not explicitly mapped. These matches do not infer that an unmentioned field is untested. Broad scenario text may cover several fields; however, the current acceptance register does not explicitly bind every field and relationship to its intended evidence. A reviewer must confirm each candidate and add or refine scenarios where needed. Do not automatically assign generic names such as `Status`, `Project_ID`, or `Created_At` to a table without explicit context.
 
 ## Metadata status preservation
 
@@ -47,3 +47,8 @@ The 771-field dictionary remains at 616 `VERIFIED_SOURCE_REVIEW`, 150 `PARTIAL_E
 5. Reconcile the final crosswalk against the 66 scenarios, 771 dictionary rows and 122 relationship rows before Gate 1 closure.
 
 No application source, schema, dictionary classification, permission grant, live spreadsheet row, TEST resource or Production resource was changed or accessed. No test was executed.
+
+
+## Direct-candidate spot review — 2026-12-14
+
+The initial direct-candidate set was manually checked against scenario context. The `Projects.Client` match was a substring/context false positive (the scenarios refer to Client Presentation, not the Projects.Client field) and was removed. The remaining 25 direct field candidates and two direct relationship candidates explicitly identify the relevant table/resource and field/key in their scenario text, but still require test-owner confirmation that the expected result and evidence exercise the full field contract.
