@@ -2036,3 +2036,16 @@ Continue the canonical role/resource/action coverage contract: assemble the comp
 ### Exact next action
 
 Continue the DEC-008/009 reconciliation from the coverage audit: build the resource-specific applicability registry from actual endpoint guards and page/UI consumers, including the existing 27 resources and the PMO candidates; classify each resource/action as applicable, unsupported or trusted-Administrator-only with source evidence. Reconcile role-only page gates and privileged-role guards against independent system invariants. Keep all target grants and PMO resource/action additions unapproved; do not read or mutate live permission rows, run seeds, or execute TEST until separately authorized. Then reconcile the DEC-013 Archive/Restore role mapping and the Administrator write/audit contract as explicit decision items.
+
+
+## DEC-008/009 endpoint and page-gate first pass — 2026-12-14
+
+- Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with source-backed evidence for `assertPrivilegedManagementRole_()`, `apiGetWbsData.canManageWbs`, both templates' WBS UI guards, and `getRolePageAccess_()`.
+- PMO business endpoints have a fixed four-role allowlist (Administrator, Project Director, Project Manager, Assistant Project Manager) independent of resource/action grants. Keep Project assignment checks and trusted-Administrator identity safeguards. Review whether the four-role restriction is a genuine invariant or a duplicate business-role ceiling under DEC-009.
+- WBS UI `canManageWbs` is role-derived; backend WBS authorization separately calls `assertPermission_('WBS_Structure', action, projectId)`. The UI capability must ultimately derive from effective grants, with backend checks authoritative and Archive/Restore distinct under DEC-013.
+- `getRolePageAccess_()` is another role-derived policy map, not derived from resource View grants. `assertPageAccess_()` is directly used by Project Register API; most page visibility uses `ctx.pageAccess` in the templates.
+- This is a targeted first pass, not complete resource/action coverage for all 27 resources. No source, schema, permission row or spreadsheet changed; no live data was read and no tests were run.
+
+### Exact next action
+
+Complete the resource-specific applicability inventory in a controlled sequence: (1) enumerate all endpoint permission guards and resource keys in `Code.gs`/other backend files; (2) map each endpoint to its read/write side effects, Project scope, source-module checks and audit event; (3) map each page and action control in both templates to the same resource/action; (4) classify fixed role gates as independent safeguards or DEC-009 conflicts. Prioritize DEC-008/009 high-risk mismatches already identified (Project archive/restore, legacy Procurement/Financial permission aliases, portfolio export, PMO snapshot/escalation source-module checks, WBS role-only UI, PMO privileged-role guard, pageAccess map). Keep target grants unapproved and do not access live permission rows or execute seeds/TEST without explicit authorization.
