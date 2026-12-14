@@ -21,7 +21,7 @@ The `modernization/control-baseline` branch remains the sole authoritative progr
 | Control branch | `modernization/control-baseline` |
 | Control branch tip at reconciliation start | `fd2b75c1fedf7d3d9faebb31f6d81d513c975f99` |
 | Common ancestor | `4d84d10de04cf1510e248a4401ab184e139a2e79` |
-| Git comparison | Diverged; control branch 1,165 commits ahead and 421 commits behind the audit branch (live comparison, 2026-12-14) |
+| Git comparison | Diverged; latest recheck before this reconciliation note: control branch 1,174 commits ahead and 421 commits behind the audit branch (2026-12-14) |
 | Historical audit directory | 151 numbered Markdown files, Documents 1–150 |
 | Latest historical checkpoint | Document 150 — Team Workload Identity and Cross-Project Aggregation Reconciliation |
 | Historical findings register | 68 finding headings, representing 65 unique IDs after duplicate-ID headings are collapsed |
@@ -289,7 +289,7 @@ A fresh GitHub compare was run after the current control-baseline documentation 
 - Base: `audit/repository-review`
 - Head: `modernization/control-baseline`
 - Status: `diverged`
-- Control branch ahead: **1,165 commits**
+- Control branch ahead: **1,174 commits**
 - Control branch behind: **421 commits**
 
-Earlier 509-ahead and 879-ahead figures are stale comparison snapshots; the current live comparison is 1,165 commits ahead / 421 behind (control branch versus audit branch). The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
+Earlier 509-ahead and 879-ahead figures are stale comparison snapshots. The comparison before this documentation-update series was 1,165 ahead / 421 behind; after nine documentation-only commits, the latest recheck immediately before this note was 1,174 ahead / 421 behind. This note adds one more control-branch commit, so refresh the live comparison before relying on an exact current count. The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
