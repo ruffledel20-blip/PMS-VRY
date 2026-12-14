@@ -565,3 +565,7 @@ Six Project Control Remarks/Description fields verified as optional strings and 
 ## WP-03 hierarchy/progress/idempotency field type verification — 2026-12-14
 
 Source-backed types/requiredness updated for Main_WBS hierarchy fields, actor snapshots, API_Request_Ledger identifiers and Progress_Updates attribution. PMS-SEC-007 expanded for caller-supplied Approved_By on non-Approved progress rows. Five UNCLASSIFIED fields preserved. Census remains 101 findings and 111 dependencies. No new finding/dependency.
+
+## WP-03 field dictionary type/requiredness census closure — 2026-12-14
+
+Activities_Schedule.Updated_By is verified as a system-generated string actor snapshot. The 771-field dictionary now has five intentionally UNCLASSIFIED fields and zero remaining UNCONFIRMED field types/requiredness outside those five. This is metadata verification only; WP-03 remains AUDITING and Gate 1 remains OPEN. No live rows or tests accessed.
