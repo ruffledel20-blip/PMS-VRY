@@ -2531,3 +2531,14 @@ Resume WP-03 typed FK and consumer reconciliation for the remaining relationship
 ### Exact next action
 
 Continue WP-03 external issue/repository and ancillary Project reference reconciliation. Trace Issues, Repository_Links, Permits, Meetings, Unified_Actions, Milestones and Deliverables relationships through writers, exact-one validators, source/target Project ownership, deletion guards, active UI projections and report/export consumers. Reuse existing PMS-API/GOV/SCH findings; add no duplicate. Preserve five unclassified fields and all historical actor snapshots; do not access live rows or TEST/Production.
+
+## WP-03 external/ancillary Project reference cross-check — 2026-12-14
+
+- Reconciled Project Control Main_WBS references for Milestones, Deliverables, Issues, Permits and Repository_Links: supplied references are exact same-Project Main_WBS matches; Change Set validates supported domains independently; deletion guards preserve referenced rows. Registry requiredness/status/date gap remains PMS-GOV-007.
+- Reconfirmed Milestones/Deliverables/Permits report projection mismatch PMS-REP-003 (active index.html + digest only after Presentation.html removal), and composite schedule export grant gap PMS-SEC-016. Unified Action source mapping/deletion guards remain aligned; Source_Record_ID UI/export gap PMS-GOV-009.
+- Corrected Meetings.Chair_Email classification to validated event-time snapshot, not live User FK; Attendees_JSON is free text with max 100 labels and can include external participants. User deletion is independently protected by Project_Assignments history.
+- Updated relationship-register/dictionary evidence and current-template references. No new finding/dependency. Five unclassified fields preserved. Current census remains 101 findings / 111 dependencies. No live ancillary rows or exports accessed.
+ 
+### Exact next action
+
+Continue WP-03 typed relationship closure for remaining ancillary Project records and polymorphic JSON references. Reconcile Change Requests/Approvals, Quality evidence, EVM sources, Project Calendar and Change Set pointers already covered; do not repeat them. Next inspect Issues/Risks source arrays, Repository_Links external URL/reference semantics, and Permit/Milestone/Deliverable lifecycle and deletion consumers for any remaining mismatches. Preserve five unclassified fields and all historical actor snapshots; static/documentation-only.
