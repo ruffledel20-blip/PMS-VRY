@@ -2741,3 +2741,12 @@ The 122 relationship rows now have **121 scenario links and 1 documented N/A**:
 The acceptance register now has **68 scenarios**, all NOT_STARTED. XWP-053 references all 68. All 53 XWP groups have planned scenario mappings. XWP-009 remains a partial coverage gap requiring a dedicated writer-time Quality NCR ancestry scenario; XWP-015's originating WP remains unresolved and explicitly un-inferred.
 
 All 771 fields link to TST-SCH-002 for structural header/runtime parity. Of the 557 fields with no literal test-name match, 103 have additional semantic links; 454 are header-parity-only and still require field-specific behavior review or documented N/A. The five dictionary fields remain UNCLASSIFIED. Gate 1 remains OPEN; no test, migration or runtime operation was performed.
+
+
+## Final branch comparison snapshot — 2026-12-14
+
+Immediately before this handoff/reconciliation update, live comparisons showed:
+- `modernization/control-baseline` versus `audit/repository-review`: **1,228 ahead / 421 behind**.
+- `modernization/control-baseline` versus `main`: **1,228 ahead / 1 behind**.
+
+The single main-only commit adds the initial 35-row relationship register, which is superseded by the control branch's 122-row relationship register and WP-03 crosswalk. All three branches remain intact; no merge, cherry-pick, force-update or audit-branch modification was performed. This documentation update adds one control-branch commit, so recheck exact counts after it.
