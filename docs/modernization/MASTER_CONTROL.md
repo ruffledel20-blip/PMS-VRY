@@ -616,3 +616,10 @@ The canonical target must contain only the approved entity names, identifiers, r
 Legacy names and identifiers may appear only where necessary to identify and trace source evidence in audit records, migration mappings, reconciliation reports, exception records and immutable historical artifacts. Such references are not permission to preserve legacy target structures. Historical content must be mapped into the canonical model through evidence-backed migration; ambiguous identity or relationship cases remain explicit exceptions until resolved. Do not silently rewrite historical records, invent mappings, or perform global find/replace. Where old and new names collide (including physical tab-name collisions), use staged, collision-safe migration and retire the legacy target structure after verified cutover.
 
 This clarification makes explicit the application of DEC-001 and DEC-002; it does not create a new hierarchy decision, relax DEC-005, or authorize implementation, migration, TEST execution, deployment or Production changes.
+
+
+## Additional source-backed audit artifacts — 2026-12-14
+
+- `UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md` now also records the distinct ordinary-update source-provenance mutation risk (PMS-ACT-002 / DEP-121 / TST-GOV-011 / XWP-057).
+- `ESCALATION_DATA_CONTRACT_AUDIT.md` records the current UI/backend catalogue mismatch and owner-identity gap (PMS-ESC-001 / DEP-122 / TST-REP-010 / XWP-058).
+- Both findings are source-review items only. All acceptance scenarios remain NOT_STARTED; no application source, live data, TEST or Production resource was changed or accessed.
