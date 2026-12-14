@@ -494,3 +494,8 @@ PMS-SEC-003 now includes WBS Module/Activity/Task/Sub-Task UI action mismatches;
 ## WBS Archive/Restore backend action-gate finding — 2026-12-14
 
 PMS-SEC-022 / DEP-112 records that Module/Activity and Task/Sub-Task lifecycle endpoints both use WBS_Structure.edit and a privileged-role gate for Archive and Restore, contrary to DEC-013's separate WBS_Structure.archive and WBS_Structure.restore actions. This is separate from PMS-SEC-003 UI controls and PMS-SEC-014 Project lifecycle. Current register census is 99 unique nonblank findings and 108 dependencies. No lifecycle API, source, grant, data, TEST or Production resource was accessed or changed.
+
+
+## WBS Structure hard-coded role-ceiling cross-check — 2026-12-14
+
+PMS-SEC-001 now also records that apiSaveMainWbs, apiSaveSubActivity and apiSaveTask require a hard-coded privileged-role check for WBS_Structure Create/Edit, blocking otherwise Administrator-configured grants to other roles under DEC-009. PMS-SEC-022 separately records Archive/Restore using Edit. No new finding/dependency was added; no source/grant/data/TEST/Production resource was changed.
