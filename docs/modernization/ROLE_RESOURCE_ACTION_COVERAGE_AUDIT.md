@@ -531,3 +531,41 @@ The target `index.html` uses the returned Module list for workload assignment se
 - `apiGetCrossModuleWorkData()` and `apiGetScheduleRiskData()` require the existing privileged-management/Projects.View gates and independently include Milestones, Deliverables and Permits only when each source View grant is present, filtering records to the visible Project set.
 - `apiGetAlertThresholdsData()` independently gates Team Workload, Financial Monitoring and Procurement source data by their respective View grants and Project scope.
 - These positive patterns should be preserved while the target PMO resource/action model is finalized; the existing PMO role/resource classification remains separately open.
+
+## 16. EVM endpoint and reader authorization crosswalk — 2026-12-14
+
+Reviewed `EVM.gs` SHA `ec161fd25af732afbcd511bc71765d3e142ca431`.
+
+### 16.1 Shared authorization contract
+
+All reviewed EVM endpoints use `evmRequireProject_(projectId, action)`, which:
+- requires a nonblank Project_ID;
+- delegates to `assertPermission_('Financials', action, projectId)` (the existing alias resolves to canonical `Financial_Monitoring`);
+- preserves Project assignment and effective action checks; and
+- rejects missing or archived Projects before continuing.
+
+### 16.2 Endpoint action classification
+
+| Endpoint | Current effective action | Operation |
+|---|---|---|
+| `apiCreateEvmCostBaseline` | Financial_Monitoring.create | Create a Draft cost baseline revision |
+| `apiApproveEvmCostBaseline` | Financial_Monitoring.approve | Approve baseline; creator cannot approve own baseline |
+| `apiCreateEvmEarnedValueEvidence` | Financial_Monitoring.create | Submit Earned Value evidence |
+| `apiReviewEvmEarnedValueEvidence` | Financial_Monitoring.approve | Review submitted evidence; submitter cannot approve own |
+| `apiCreateEvmActualCost` | Financial_Monitoring.create | Submit Actual Cost evidence |
+| `apiReviewEvmActualCost` | Financial_Monitoring.approve | Review submitted Actual Cost; submitter cannot approve own |
+| `apiSubmitEvmPeriodControl` | Financial_Monitoring.create | Submit period reconciliation |
+| `apiApproveEvmPeriodControl` | Financial_Monitoring.approve | Approve period reconciliation; submitter cannot approve own |
+| `apiCalculateEvmPeriod` | Financial_Monitoring.create | Create calculated period snapshot |
+| `apiGetEvmProjectData` | Financial_Monitoring.view | Read EVM baseline, evidence, actual cost, period-control and snapshot ledgers |
+
+The endpoints also retain record Project ownership, current approved baseline/revision, period-open/closed, evidence/document validity, and source-link consistency checks. Review/approval paths enforce separation of submitter and approver. These are independent business invariants, not substitutes for resource/action grants.
+
+### 16.3 EVM read/export and idempotency coverage
+
+- `apiGetEvmProjectData()` reads only EVM ledger tables after the Financial_Monitoring View and Project checks.
+- The `evm` branch of `apiExportScopedDatasetCsv()` checks Financials/Financial_Monitoring Export and Project scope before including EVM baseline, evidence, actual cost, period-control and snapshot tables. No additional source module is bundled in that EVM export branch.
+- All ten EVM endpoints appear in the durable idempotency endpoint list; all have explicit Project-first-argument scope mapping.
+- `evmRequireProject_()` centralizes action and active-Project enforcement, so any future replay authorization resolver must preserve the exact Create/Approve/View distinction and Project check rather than treating all EVM calls as generic Financial View.
+
+No new EVM authorization finding was identified in this pass. Keep the existing EVM source-data, numeric, approval-segregation and provenance findings open for their respective audits. Static review only; no EVM endpoint, ledger or Project data was accessed; no source/schema/permission/live data changed and no tests/preflight were run.
