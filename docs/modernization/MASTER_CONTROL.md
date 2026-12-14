@@ -504,3 +504,8 @@ PMS-SEC-001 now also records that apiSaveMainWbs, apiSaveSubActivity and apiSave
 ## WP-02 canonical permission contract checkpoint — 2026-12-14
 
 ROLE_PERMISSION_CONTRACT_AUDIT.md now cross-references the latest source findings and target implications. Current source has 27 resources, 7 roles, 7 actions and 10 Role_Permissions fields; Can_Archive/Can_Restore remain absent. PMS-SEC-001/003 and PMS-SEC-018–022/PMS-UI-001 cover resolver ceilings, UI parity, public bootstrap entry points, approval action gates, Progress-to-schedule sync and WBS lifecycle actions. The active Role Permissions Matrix remains read-only and hides Can_Import/Can_Export. Current register census is 99 unique findings and 108 dependencies. No source/schema/dictionary/permission row/grant/Script Property/TEST/Production resource was changed or accessed. Next tranche: WP-03 typed FK/consumer reconciliation.
+
+
+## WP-03 EVM source-array provenance revalidation — 2026-12-14
+
+Revalidated EVM snapshot EV/Actual Cost source arrays across writer, scoped validators, latest reader, Project Controls summary, raw EVM reader/export and generic import. Reader validates EV array shape only and does not parse Actual Cost array or resolve members; raw readers/export preserve arrays; import provenance preflight remains absent. Updated two relationship-register rows and corresponding dictionary evidence notes only; classifications/schema unchanged. Existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 99 findings / 108 dependencies. No live data, EVM endpoint, import/export, TEST or Production resource accessed or changed.
