@@ -3348,3 +3348,5 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 
 ### Exact next action
 Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072 missing status from their original supporting evidence. Do not guess. Then complete semantic/reference validation for the repaired registers and update the row-level reconciliation log. After register integrity closure, resume Activity relationship/consumer closure and its remaining design approvals. Keep all 84 tests NOT_STARTED and retain all TEST/Production safeguards.
+
+- Removed four empty `""` placeholder records from each of MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv after confirming they contained no ID or field content; no non-empty record was removed. Blank separator lines remain as formatting only.
