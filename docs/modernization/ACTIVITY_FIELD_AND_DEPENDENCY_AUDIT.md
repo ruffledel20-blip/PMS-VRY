@@ -295,3 +295,12 @@ No new graph finding or dependency was added: PMS-SCH-015/018/019/020/021/023 an
 
 ### Updated disposition
 All 35 Activity fields now have planned semantic acceptance links in `WP03_ACCEPTANCE_TRACEABILITY.csv`. This is traceability completeness only. DEP-044/045, PMS-SCH-016/032/033/036, typed graph findings, all migration and consumer dependencies remain open. No finding or dependency was closed; no test was executed. No runtime, live database, TEST or Production resource was accessed.
+
+
+## Typed graph and snapshot acceptance coverage strengthened — 2026-12-14
+
+Updated the existing `TST-SCH-003` and `TST-SCH-004` criteria rather than creating duplicate graph tests.
+
+- `TST-SCH-003` now explicitly covers the source-backed edge matrix; Activity CPM versus execution relationship class; exact-one typed endpoint identity; same-table duplicate IDs and cross-table collisions; typed active-pair uniqueness; unified typed cycle detection; Activity predecessor mirror ownership; historical edge classification; active-edge archive versus inactive-history delete protection; dependency selector/table/Gantt/CPM/export projections; and import preflight before the first write.
+- `TST-SCH-004` now explicitly requires immutable schemaVersion 3 snapshots and a future versioned canonical snapshot reader/writer that carries typed relationship identity. It adds byte/value immutability and typed snapshot round-trip coverage; no approved schemaVersion 3 snapshot may be rewritten.
+- Both scenarios remain NOT_STARTED. The typed graph contract and edge matrix remain design-gated; these criteria do not constitute implementation or user approval of unresolved business rules.
