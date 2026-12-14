@@ -2177,3 +2177,18 @@ Complete endpoint-by-endpoint API v2 authorization coverage: validate every idem
 ### Exact next action
 
 Continue composite report/export reader authorization review and remaining indirect helper coverage. In parallel, retain PMS-SEC-013 as the completed-response current-authorization gap and carry the `apiArchiveExecutionRecord` Project-scope mapping defect as a targeted idempotency correction. No source changes, ledger/permission access, seeds, TEST or Production work without explicit authorization.
+
+## Composite reader and export source authorization pass — 2026-12-14
+
+- Reviewed current Code.gs composite readers/exporters and target `index.html` consumers.
+- Positive patterns preserved: Project Overview, Portfolio, Executive Dashboard, Portfolio Controls Summary, Project Controls Inputs and Progress/Weekly Reports filter source datasets by each resource's View grant and Project scope; module report export enforces the selected resource's Export grant; Executive Dashboard audit rows remain trusted-Administrator-only.
+- Confirmed PMS-SEC-015: `apiGetProcurementFinancialData()` requires Procurement and Financial View but unconditionally returns active MAIN_WBS IDs/names without WBS_Schedule.view. Target UI uses these references in optional Module selectors. Limited cross-resource metadata exposure; Project assignment and the two primary source View grants remain enforced.
+- Confirmed PMS-SEC-016: `apiExportScopedDatasetCsv('schedule')` checks WBS_Schedule.export but includes Milestones and Deliverables rows, which have separate resource Export actions. Target correction is remove them from the bundle or independently require their Export grants before inclusion.
+- Confirmed PMS-API-008: `apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason)` is idempotent but its third positional Project_ID is missing from `idempotencyProjectScope_()`; the ledger's Project_ID and scope key omit Project. Payload fingerprint prevents different Project arguments from replaying; no cross-Project response disclosure was demonstrated.
+- Added audit findings PMS-SEC-015, PMS-SEC-016 and PMS-API-008; dependencies DEP-103, DEP-104 and DEP-105. Existing PMS-SEC-013 remains the distinct completed-response reauthorization gap.
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 15, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `WORK_PACKAGE_STATUS.md` and `MASTER_CONTROL.md`.
+- No API/export was invoked; no live business, permission or idempotency ledger rows were accessed; no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed. No tests/preflight were run.
+
+### Exact next action
+
+Continue backend helper and endpoint coverage for composite reads and exports not yet classified, including remaining API v2 endpoint mappings, EVM/report data sources, PMO digest/alert/snapshot readers and all export entry points. For each composite response/export, reconcile every source table with its resource View/Export action and Project filter; preserve trusted-Administrator-only audit/system data and current endpoint guards. Then complete target UI action gates for remaining Import/Export and lifecycle controls. Do not change source, grants or schema; do not access live permission/ledger rows or execute TEST absent explicit authorization.
