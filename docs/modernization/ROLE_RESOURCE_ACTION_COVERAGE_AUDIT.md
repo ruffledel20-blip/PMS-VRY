@@ -1137,3 +1137,39 @@ Target mapping:
 ### Scope and verification boundary
 
 This was static source inspection only. No Change Set, Governance or hierarchy endpoint was invoked; no user, permission, Project, business or journal row was accessed or changed; no TEST/Production resource was touched; and no test was run.
+
+
+## 36. Derived progress authorization policy and remaining Governance/Project Controls crosswalk — 2026-12-15
+
+### A. Adopted target recommendation for derived progress writes
+
+The target policy is now classified as **constrained system-derived writes**, not separate user Edit grants for every parent entity touched by a roll-up.
+
+1. A user-authored mutation must pass the exact canonical Create/Edit/Delete action for the resource being changed.
+2. The trusted progress engine may persist only an explicit allowlist of system-derived progress fields as an intrinsic consequence of an already-authorized initiating operation. This is constrained internal system authority, not an implicit user grant to Projects, Modules, Activities, Tasks or Sub_Tasks.
+3. The allowlist is limited to the calculated progress outputs and narrowly required progress-input initialization metadata. It must not include unrelated user-editable fields. Existing Reported_Planned_Progress and Reported_Actual_Progress values are preserved and are never overwritten by a roll-up.
+4. A user-selected change to Projects.Progress_Method is a distinct user-authored Project mutation and requires Projects.edit. It must not be bundled behind a schedule-only permission.
+5. An explicit recalculation request must pass Project_Schedule.edit (the canonical target action for the recalculation operation) and Projects.edit only when the request changes Projects.Progress_Method. If the selected method reads Quality Acceptance evidence, the caller must also have Quality_Management.view.
+6. Every caller must authorize its initiating user-authored mutation before invoking the engine. The engine may not be invoked as a way to bypass that caller's resource/action gate.
+7. Every derived write must retain same-Project ancestry, active-record rules, validated finite calculation, actor/correlation audit attribution, read-back and rollback behavior. A failure must not leave a partial roll-up.
+
+This policy closes the design choice recorded under PMS-SEC-025. It does not close the source audit: all engine callers still require a writer-by-writer verification against this policy before implementation. PMS-SEC-025 remains OPEN until that cross-call-site contract and acceptance evidence are complete. TST-SEC-015 remains NOT_STARTED.
+
+### B. Additional source-backed Project Controls and Governance observations
+
+- `Code.gs:5220–5275`, `apiSaveProjectControlRecord()`, uses `CONTROLS_REGISTRY_CONFIG[registryKey].module` and chooses Create versus Edit from whether the registry ID is supplied. `Code.gs:5410–5440`, `apiDeleteProjectControlRecord()`, checks the configured module's Delete action. This generic backend action pattern is sound in principle; the registry-to-canonical-resource map and exact UI action visibility must be reconciled against the 28-resource DEC-014 registry. Keep same-Project ownership, record-specific deletion safety and audit/rollback safeguards.
+- `Code.gs:10522+`, `apiGetProjectControlsInputs()`, currently begins with `Projects.view` and then reads hierarchy rows through the single source-era schedule View permission, while separately gating Milestones, Risks, Issues, Financial_Monitoring and Quality_Management. The target must replace the hierarchy-wide gate with independent Modules.view, Activities.view, Tasks.view, Sub_Tasks.view and Schedule_Dependencies.view checks, and must keep each feature dataset behind its own resource View grant. Projects.view remains necessary for the Project context; it does not imply child-resource access.
+- `Code.gs:4871+`, `apiCreateProjectBaseline()`, currently uses a source-era schedule Approve gate and captures a multi-source snapshot. The target operation maps to Project_Schedule.approve, with read authorization for every source included in the snapshot (canonical hierarchy entities, Schedule_Dependencies and the applicable calendar/schedule source). Approval to create a baseline must not silently grant read access to unrelated source resources.
+- `Code.gs:2798+`, `apiArchiveProject()`, uses Projects.edit for both archive and restore. The target must enforce Projects.archive and Projects.restore separately, consistent with DEC-013/DEC-014; Edit must not imply either lifecycle action.
+- Governance source review confirms `apiSaveMeetingRecord()` uses Meeting_Management.create; `apiTransitionMeetingRecord()` uses Meeting_Management.edit for Held/Cancelled and Meeting_Management.approve for Closed. Preserve those backend distinctions. The active Governance renderer still fails to map the Meetings tab to Meeting_Management and uses one Create flag to expose forms that include Edit/Approve operations; this remains under PMS-SEC-003, not a duplicate finding.
+- `apiTransitionChangeRequest()` distinguishes Change_Management.edit for ordinary transitions and Approvals.approve for Approved/Rejected decisions. The action audit must attribute approval decisions to the canonical Approvals resource/action, not merely the Change Management record being updated. Preserve separation between Change Request workflow state and approval authority.
+
+### C. Required next audit work
+
+1. Complete the call-site census for `recalculateProjectProgressEngine_()`; verify each caller's initiating resource/action and confirm no caller relies on derived-write authority to mutate user-authored fields.
+2. Reconcile all `CONTROLS_REGISTRY_CONFIG` entries to canonical resources, then inspect every Project Controls UI Create/Edit/Delete control and its backend counterpart.
+3. Complete Project Controls source-read contracts for baseline snapshots, combined inputs, reports and exports; preserve independent resource View/Export checks.
+4. Finish Governance audit attribution for approval decisions and exact Create/Edit/Approve UI controls across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management.
+5. Continue PMO candidate classification only after the fixed 28-resource registry is fully reconciled; do not promote candidate resources or actions without approval.
+
+Static source inspection only. No endpoint, live row, permission row, TEST or Production resource was accessed or changed. No runtime code was modified.
