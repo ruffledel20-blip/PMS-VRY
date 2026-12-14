@@ -3439,3 +3439,18 @@ Updated ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, ROLE_PERMISSION_CONTRACT_AUDIT.m
 
 ### Exact next action
 Build the endpoint-by-endpoint canonical authorization crosswalk from the source census. Include literal and dynamic permission calls, endpoint function, resource/action, second-resource requirements, Project scope, ownership/ancestry safeguards, UI action/page, audit attribution and export/report coverage. Prioritize the WBS entity decomposition, Procurement/Financial alias removal, schedule/calendar/export mapping, and PMO side-effect/source-module authorization. Keep PMO candidate resources and dispatch unapproved until their complete contracts are reconciled. No runtime or permission-row changes.
+
+
+## First canonical endpoint crosswalk tranche — 2026-12-14
+
+ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32 now records the first source-backed endpoint mapping:
+- Module CRUD → Modules; Activity CRUD → Activities; Task CRUD → Tasks; Sub-Task CRUD → Sub_Tasks.
+- Each entity lifecycle endpoint selects its own Archive or Restore action.
+- Activity dependency edge changes require Schedule_Dependencies in addition to the Activity action.
+- Project Calendar assignment → Project_Schedule.edit.
+- Project Controls Module reference lists → Modules.view, not schedule View.
+- Procurement/Financial create/edit/delete/export → Procurement_Logistics / Financial_Monitoring.
+- Schedule and EVM composite exports require per-source Export authorization.
+- Gantt quick-update mutates Activity records and requires Activities.edit; whether Project_Schedule.edit is additionally required remains open.
+
+Confirmed the current Security.assertPermission_ alias map, alias resolver and broad Projects.view fallback; the current role permission resolver also inherits role ceilings for missing rows and uses last-row-wins duplicate mapping. All conflict with the target contract and must not survive implementation. The full 28-resource endpoint/UI/report matrix, PMO candidate resources, action applicability and role-grant migration remain open. No code, permission rows or live/TEST/Production resources were changed.
