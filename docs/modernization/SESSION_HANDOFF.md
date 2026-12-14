@@ -2777,3 +2777,40 @@ After the WP-03 identity/assignment/audit tranche and the branch reconciliation 
 - `modernization/control-baseline` versus `main`: **1238 ahead / 1 behind**.
 
 The repository still has exactly three branches: `main`, `audit/repository-review` and `modernization/control-baseline`. The control branch remains authoritative; both other branches are retained unchanged. The single main-only commit remains superseded by the 122-row control-branch relationship register and acceptance crosswalk. No branch merge/cherry-pick/force update/deletion occurred. This handoff update adds one more control-branch commit; refresh exact ahead/behind counts before the next branch-level decision.
+
+
+## Exact continuation checkpoint — hierarchy and typed schedule graph — 2026-12-14
+
+### Completed in this documentation tranche
+
+- Refreshed authoritative branch head before edits: modernization/control-baseline at 3d69b9d7c09568a60af55141413aec742de8b1d0. Confirmed repository branches remain exactly main, audit/repository-review and modernization/control-baseline; no other branch was modified.
+- Reconfirmed the binding hierarchy table/ID mapping:
+  - Main_WBS → Modules; Main_WBS_ID → Module_ID.
+  - Activities_Schedule → Activities; Activity_ID remains Activity_ID.
+  - Sub_Activities → Tasks; Sub_Activity_ID → Task_ID.
+  - Current Tasks → Sub_Tasks; current Task_ID → Sub_Task_ID.
+- Corrected HIERARCHY_FIELD_REFERENCE_MAP.csv so canonical target names are binding rather than candidates. Renamed fields, IDs, tabs, tags and strings are source-only during migration; they are not retained as target architecture. Parent_Type and redundant Parent_ID are retired from canonical Sub_Tasks. The immediate parent is a direct typed Task_ID FK.
+- Reconciled source writers/validators/consumers across Code.gs, ExecutionHierarchyProgress.gs, Governance.gs, EVM.gs and active index.html. Activity and Task creation enforce canonical immediate parents, but the shared legacy resolver remains permissive in Quality/EVM/restore paths and the active UI still renders direct-parent legacy Sub-Tasks. Existing PMS-HIE-001–007 and PMS-SCH-011 remain OPEN; no duplicate finding was created.
+- Distinguished mandatory hierarchy parents from optional Module associations on Progress, Milestones, Deliverables, Risks, Issues, Permits, Repository Links, Weekly Reports, Financial, Procurement and Team Workload. Preserve project-wide records; canonicalize names without manufacturing a Module parent.
+- Revalidated unified schedule dependency graph: Activity CPM is Activity→Activity; execution scheduling allows Activity/Task/Sub-Task predecessors to Task/Sub-Task successors. Typed node identities, exact-one uniqueness, typed cycle checks, Remarks retirement, collision-safe backfill and typed consumers remain required. Existing PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053 remain open. PMS-SCH-022 EVM source arrays remain a separate immutable-provenance issue.
+- Updated MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv evidence descriptions/statuses for the existing records; no new finding/dependency was added and no finding was closed. Updated the Quality/Execution, Schedule Dependency Graph and Ancillary Module supporting audits and WP status.
+
+### Current status and boundaries
+
+- Register census: 102 findings; 112 dependencies; 122 relationship rows; 53 XWP groups; 70 acceptance scenarios; 771 dictionary fields.
+- Five dictionary fields remain UNCLASSIFIED; 416 fields remain header-parity-only. All 70 acceptance scenarios remain NOT_STARTED.
+- WP-01/WP-03 remain AUDITING. Gate 1 OPEN; Gates 2–6 NOT_STARTED. The programme remains audit/preparation and is not implementation-ready.
+- No live database rows, Sheets, Apps Script properties, TEST or Production resources were accessed. No source code, tests, imports/exports, migration, deployment or runtime operation was performed.
+
+### Unresolved issues
+
+1. Classify historical direct Module/Activity-parent Sub-Tasks, duplicate/missing IDs, and inconsistent denormalized ancestry from actual data only after authorized read-only inventory; no live row counts are known.
+2. Complete strict shared hierarchy validation across save/update/restore/progress/Quality/EVM/UI/archive/delete/import/export/report paths.
+3. Complete remaining field-behavior review: 416 header-parity-only fields, with Project/Module/Activity/Task/Sub-Task and schedule fields prioritized. Preserve the five unclassified fields.
+4. Complete typed schedule dependency contract, historical edge classification, backfill and all consumer migration. Keep schemaVersion 3 snapshots immutable.
+5. Continue PMS-SCH-022 EVM source-array provenance separately; both arrays require member-level validation without recalculating historical snapshots.
+6. Complete remaining Gate 1 acceptance traceability and cross-work-package closure. No tests have been run.
+
+### Exact next action
+
+Continue WP-03 field-behavior review on the remaining 416 header-parity-only fields, starting with the Project/Module/Activity/Task/Sub-Task and schedule-domain fields. For each field, trace writer, reader, validator, UI/report/export consumer, archive/delete guard and import/migration behavior; distinguish true hierarchy ownership from optional Module association. Update existing findings/dependencies only where evidence changes, add no duplicate IDs, and keep all tests NOT_STARTED until design closure and explicit TEST authorization.

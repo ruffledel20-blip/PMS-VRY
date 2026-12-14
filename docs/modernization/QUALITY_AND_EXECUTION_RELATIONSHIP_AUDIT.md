@@ -157,3 +157,37 @@ Updated only source-proven Quality field dictionary rows. Examples include NCR D
 ### 9.4 Disposition
 
 Updated the Quality relationship-register evidence and corresponding dictionary field semantics to identify actual writers, exact-one validators, readers, UI projections, progress/EVM consumers, report/export and deletion guards. Existing PMS-GOV-001/002/003/004, PMS-HIE-007 and PMS-MIG-002 remain; no new finding/dependency was added. No live row was read or changed; no endpoint, export, TEST or Production resource was used.
+
+
+## 10. Canonical hierarchy and consumer reconciliation — 2026-12-14
+
+The source-to-consumer review confirms the hierarchy mapping below as binding target architecture, not a candidate naming exercise:
+
+| Current source table | Logical entity | Mandatory target table | Mandatory target primary ID |
+|---|---|---|---|
+| Main_WBS | Module | Modules | Module_ID |
+| Activities_Schedule | Activity | Activities | Activity_ID |
+| Sub_Activities | Task | Tasks | Task_ID |
+| Tasks | Sub-Task | Sub_Tasks | Sub_Task_ID |
+
+The source fields Main_WBS_ID, Sub_Activity_ID, and the legacy Tasks.Task_ID must be mapped by table-specific meaning. The current Sub_Activities table is the logical Task source; the current Tasks table is the logical Sub-Task source. Legacy table names, headers, IDs, parent discriminators, tags and strings are not target-schema options.
+
+### Writer / validator / consumer alignment
+
+- Activity creation requires a Module parent.
+- Task creation (apiSaveSubActivity) requires an Activity parent and stores the current Sub_Activities.Sub_Activity_ID as the logical Task identity.
+- Sub-Task creation (apiSaveTask) requires the immediate logical Task parent; its current source representation is Parent_Type=SUB_ACTIVITY with the Task ID. The canonical target is a direct typed Task_ID FK on Sub_Tasks; Parent_Type is retired.
+- Progress hierarchy validation rejects direct Module/Activity parents for Sub-Tasks. The generic execution-parent resolver still recognizes legacy Module/Activity parent types for selected Quality/EVM/restore consumers. These are existing open findings, not a second accepted hierarchy.
+- Quality Acceptance and EVM evidence map legacy Sub_Activity_ID to canonical Task_ID, and legacy Task_ID to canonical Sub_Task_ID. Their ancestry resolution still requires the shared strict validator.
+- Active index.html still renders legacy direct-parent Sub-Tasks under Modules/Activities. Those records must be classified and surfaced as migration exceptions, not displayed as valid canonical children. Presentation.html is removed and is not an active consumer.
+- Main/Module references on ancillary records are not uniformly parent FKs. Progress, Milestone, Deliverable, Risk, Issue, Permit, Repository Link, Weekly Report, Financial, Procurement and Team Workload fields represent optional Module associations where documented. Preserve project-wide rows and do not manufacture a Module parent. Where Activity_ID is also supplied, validate Module_ID against the Activity's derived ancestry.
+
+### Migration and integrity rules
+
+1. Rename all source tabs, headers, IDs, keys, references, code tags and UI/report strings to the binding canonical vocabulary. No legacy naming is retained as target compatibility architecture.
+2. Preserve source IDs and historical values where possible, but store source-to-target provenance separately. A historical ID may remain the value of a canonical ID field; this does not preserve the old field name.
+3. Retire Parent_Type and redundant Parent_ID from the canonical Sub_Tasks schema. Valid source rows map to one direct Task_ID FK. Direct Module/Activity-parent rows, duplicate IDs, missing parents and inconsistent denormalized ancestry are quarantined for explicit disposition; never silently reparent.
+4. Apply the same exact-one Project-scoped parent resolution to save, update, restore, progress, Quality Acceptance, EVM evidence, UI tree, archive/delete, import/export and report consumers.
+5. Optional Module associations remain optional where the source business contract is project-wide; their names still become canonical Module_ID / Related_Module_ID.
+
+Existing PMS-HIE-001 through PMS-HIE-007 and PMS-SCH-011 remain OPEN. This review confirms current source behavior and binding target mappings; it does not close implementation findings or establish live-row cardinality. No live database rows, TEST/Production resources, endpoints or exports were accessed.

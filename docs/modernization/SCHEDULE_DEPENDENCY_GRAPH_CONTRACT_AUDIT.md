@@ -109,3 +109,29 @@ Keep schemaVersion 3 baseline snapshots unchanged. A future approved snapshot ve
 ## 8. Evidence boundary
 
 All findings are based on current repository source, UI code and manifest headers. No live Schedule_Dependencies rows, TEST spreadsheet, production data or historical baseline values were inspected. No runtime source, schema manifest, spreadsheet, binding or deployment was modified.
+
+## 8. Typed graph revalidation and canonical naming alignment — 2026-12-14
+
+The current source review reconfirms that the execution and Activity CPM workflows share one Project-wide schedule graph. The canonical graph must use explicit relationship ownership and typed endpoint identity; the legacy raw-ID/Remarks representation is source-only and is not retained as target architecture.
+
+### Confirmed current-source behavior
+
+- Activity CPM writes Activity→Activity edges.
+- Execution scheduling accepts Activity/Task/Sub-Task predecessors and Task/Sub-Task successors; an Activity successor is rejected.
+- The execution CPM adapter combines Activity, Task and Sub-Task nodes. Cycle detection traverses active Project edges using raw IDs, so a duplicate ID across entity types can be conflated.
+- findExecutionScheduleNode_ rejects cross-table collisions but uses Array.find within each entity table and can resolve a duplicate same-table ID to the first row.
+- Legacy backfill uses an Activity-ID object map that can overwrite duplicate Activity IDs. Its active-edge de-duplication key is Project_ID plus raw predecessor/successor pair, without relationship class or endpoint types; a legacy pair can suppress a different logical edge.
+- Remarks strings identify writer workflow today. Blank, unknown or contradictory markers are not reliable ownership evidence.
+- Archive/delete, Gantt, dependency selectors/tables, baseline snapshots, imports and exports have consumers that still compare or serialize raw IDs and/or omit endpoint class/type.
+
+### Binding canonical contract and controlled backfill
+
+The canonical Schedule_Dependencies relationship must include Dependency_ID, Project_ID, Relationship_Class, Predecessor_Node_Type, Predecessor_Node_ID, Successor_Node_Type, Successor_Node_ID, Dependency_Type, Lag_Or_Lead_Days, Is_Active, actor/timestamp attribution and descriptive-only Remarks.
+
+Node types are ACTIVITY, TASK, and SUB_TASK. Keep the unified Project graph and validate the allowed edge matrix, same-Project ownership, exact-one typed identity, table-local primary-ID uniqueness, typed duplicate identity and cycle detection. No Module or Project node is a schedule endpoint. Remarks must not remain a discriminator. Activity predecessor mirror fields are retired after evidence-backed backfill and consumer cutover.
+
+Classify historical edges from writer provenance, endpoint resolution, Project ownership and corroborating Activity predecessor fields. Unknown/blank/conflicting markers, duplicate or cross-Project endpoint matches, and ambiguous raw pairs become explicit review exceptions. Preserve Dependency_ID, original endpoint IDs, Project, edge type/lag, active state, attribution and Remarks as provenance; do not silently deduplicate, suppress, delete or reclassify.
+
+SchemaVersion 3 baseline snapshots remain immutable. A future approved snapshot version must serialize typed relationship identity and validate all consumers. Existing PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053 remain open; TST-SCH-003 and TST-SCH-004 remain NOT_STARTED. EVM source-array provenance under PMS-SCH-022 / TST-REF-012 is separate and must not be conflated with dependency-edge typing.
+
+No live dependency rows, database, TEST/Production resource, import/export, endpoint or runtime test was accessed.

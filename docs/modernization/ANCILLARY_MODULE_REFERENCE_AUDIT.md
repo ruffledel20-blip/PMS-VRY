@@ -227,3 +227,18 @@ Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milesto
 ## 16. Project Control Remarks/Description field type closure — 2026-12-14
 
 Verified Issues.Remarks, Risks.Remarks, Permits.Remarks, Milestones.Description, Milestones.Remarks and Deliverables.Remarks as optional string/free-text fields. The shared apiSaveProjectControlRecord copies supplied values and does not enforce requiredness or structured semantics; the active index.html registry form presents these as optional text fields. Updated their field dictionary type/requiredness and source evidence. This does not close PMS-GOV-007 for required business fields, status enums or date validation. The five UNCLASSIFIED fields (System_Settings.Setting_Key/Setting_Value and Quality_NCR.Containment_Status/Root_Cause/Disposition) were not changed.
+
+
+## 17. Canonical Module references and optional association semantics — 2026-12-14
+
+The hierarchy naming target is binding: Main_WBS becomes Modules, and Main_WBS_ID becomes Module_ID. The source field is not retained under its legacy name in the target schema. This does not mean every current Main_WBS reference is a mandatory hierarchy-parent FK.
+
+- Activity has a required Module parent.
+- Task has a required Activity parent; its Module is derived ancestry and any denormalized Module_ID must agree.
+- Sub-Task has a required immediate Task parent; Activity and Module are derived ancestry and must agree.
+- Progress_Updates supports Project-wide and Module-only rows; when Activity_ID is supplied, its Module_ID must match derived ancestry.
+- Milestones, Deliverables, Risks, Issues, Permits, Repository_Links, Weekly Reports, Financial, Procurement and Team Workload use optional Module associations where their current business contracts permit Project-wide records. Related Module links use Related_Module_ID.
+- Quality and EVM fields require table-specific mapping: legacy Sub_Activity_ID points to canonical Task_ID; legacy Task_ID points to canonical Sub_Task_ID. A field named Task_ID in a legacy table is not interpreted without its source-table contract.
+- Parent_Type and redundant Parent_ID are retired from the canonical Sub_Tasks model. Direct Module/Activity-parent historical records are review exceptions; no silent reassignment is permitted.
+
+Every field must be reconciled against its actual writer, reader, validator, UI/report/export consumer and archive/delete/import guard. Optionality and Project-wide scope are preserved where evidenced; legacy naming is not. No live rows were accessed and no new finding/dependency is added by this classification.
