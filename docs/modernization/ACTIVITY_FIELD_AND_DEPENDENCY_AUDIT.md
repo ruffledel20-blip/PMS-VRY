@@ -369,3 +369,22 @@ Rechecked the active `Code.gs` endpoints, `index.html`, `ClientDeck.html`, `Gove
 
 ### Disposition
 The active source/UI/export/baseline/import paths now have explicit entries in the closure matrix. No new finding was created: PMS-SCH-020/029/032 and DEP-048/081 already cover the consumer/baseline/variance gaps. Updated stale Presentation.html references in the Activity/graph and schedule-variance records: the current active schedule UI is `index.html`; `ClientDeck.html` is not a schedule consumer. All relevant tests remain NOT_STARTED.
+
+
+## Activity method and date contract source semantics — 2026-12-14
+
+A final source pass over `ExecutionHierarchyProgress.gs`, `Database.gs`, `Code.gs` and `index.html` resolves the current method behavior without treating it as automatic approval of the future canonical policy.
+
+- `Approved Activity Weights`: Activity_Weight is a non-negative relative coefficient; the engine calculates a weighted average by dividing the weighted progress sum by the sum of weights. It does not persist normalized weights or apply the manual 0–100 / 100%-sum constraint. A missing/invalid weight or non-positive total makes the roll-up unavailable.
+- `Manually Approved WBS Weights`: each sibling weight must be finite, 0–100, and sibling allocations must total 100% within 0.01; no automatic normalization occurs. The method applies manual sibling checks at each hierarchy level.
+- `Quantity-Based Accomplishment` and `Accepted Quantity-Based Accomplishment`: Activity_Weight is not the basis; positive Target_Quantity is the weight basis. Actual quantity/accepted quantity is non-negative and calculated progress is capped at 100%.
+- `Duration-Based Weighting`: Activity_Weight is not the basis; positive Baseline_Duration is the weight basis. Zero, missing or invalid duration yields unavailable weighting.
+- Ordinary Activity save accepts a non-negative explicit Baseline_Duration; when blank it derives duration from the baseline date pair. The current helper counts inclusive calendar days (start and finish included), returns zero for invalid/reversed dates, and does not use the assigned Project working calendar. Gantt quick-update always recalculates duration from the baseline date pair. This differs from CPM's working-day/calendar-date mapping and remains a design issue, not an approved rule.
+- Forecast_Start_Date defaults to Baseline_Start_Date; Forecast_Finish_Date defaults to Baseline_Finish_Date. The active Activity form exposes baseline start/finish and forecast finish only; forecast start, actual dates and explicit duration are not directly entered there. Gantt quick edit exposes baseline start/finish and forecast finish, not actual dates or forecast start.
+- The active Activity UI offers four statuses (Not Started, In Progress, Completed, Delayed); ordinary backend save accepts any trimmed nonblank string and defaults blank to Not Started. Catalogue enforcement is absent.
+- Remarks is trimmed optional text in the ordinary writer and is allowed as Change Set schedule metadata. No canonical maximum length is established in current source.
+
+### Recommended contract direction (not binding until design approval)
+Preserve the method-specific separation above rather than applying one universal Activity_Weight rule. Treat Approved Activity Weights as non-negative relative coefficients, Manually Approved WBS Weights as 0–100 sibling percentages totaling 100%, quantity methods as quantity-basis methods, and duration method as a duration-basis method. Use one explicit date-only ISO validation/chronology contract across ordinary save, Gantt, import and exports. Decide whether Duration-Based Weighting uses inclusive calendar duration or the assigned Project working calendar before freezing the duration formula. Align Activity Status backend validation to the approved Activity-specific catalogue; the four UI values are the current source candidate, not proof that no additional business status exists. Define a canonical Remarks length bound before implementing validation.
+
+These recommendations are not binding decisions. DEP-044/045 and PMS-SCH-016 remain OPEN; TST-SCH-010/011/012/013 and TST-API-007 remain NOT_STARTED.
