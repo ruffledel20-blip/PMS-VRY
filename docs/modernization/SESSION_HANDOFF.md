@@ -2049,3 +2049,19 @@ Continue the DEC-008/009 reconciliation from the coverage audit: build the resou
 ### Exact next action
 
 Complete the resource-specific applicability inventory in a controlled sequence: (1) enumerate all endpoint permission guards and resource keys in `Code.gs`/other backend files; (2) map each endpoint to its read/write side effects, Project scope, source-module checks and audit event; (3) map each page and action control in both templates to the same resource/action; (4) classify fixed role gates as independent safeguards or DEC-009 conflicts. Prioritize DEC-008/009 high-risk mismatches already identified (Project archive/restore, legacy Procurement/Financial permission aliases, portfolio export, PMO snapshot/escalation source-module checks, WBS role-only UI, PMO privileged-role guard, pageAccess map). Keep target grants unapproved and do not access live permission rows or execute seeds/TEST without explicit authorization.
+
+
+## High-risk endpoint authorization reconciliation — 2026-12-14
+
+- Re-read current startup controls and relevant register entries. Continued on `modernization/control-baseline`; DEC-008/009/013 remain binding.
+- Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 9 with source-verified endpoint details (Code.gs SHA `0531ce3706fa77fa894a5bec81caea1532874b84`; Security.gs SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`).
+- Confirmed Project Archive/Restore both use `Projects.edit`; the archived-project exemption in `assertPermission_()` is resource-wide, so ordinary `apiUpdateProject` also remains possible on archived Projects. This directly confirms existing PMS-SEC-014 / DEP-101 and DEC-013's requirement to narrow the exception to authorized restore only.
+- Confirmed WBS Archive/Restore both use `WBS_Structure.edit` through `assertPrivilegedWbsRole_()`, which also imposes a fixed four-role gate. Lifecycle action separation and role mapping remain binding/open respectively.
+- Confirmed Portfolio CSV uses `Projects.view` plus `Projects.export`, filtered to assigned Project IDs or global viewers; retain this as distinct portfolio-summary export behavior.
+- Confirmed PMO escalation and snapshot read/capture paths use Projects View/Edit plus the fixed privileged-role guard. Those checks do not establish source-module View eligibility for the metrics/data represented. Keep source-module View, Project scope, contributor consistency, provenance and idempotency safeguards independent.
+- Confirmed Procurement/Financial writer/deleter call sites still use `Procurement` / `Financials`; aliases currently normalize to `Procurement_Logistics` / `Financial_Monitoring`. Canonicalize only in a controlled implementation after compatibility/call-site review; no evidence of a current alias bypass was found.
+- No duplicate finding was added; evidence refines existing DEC-013, PMS-SEC-014/DEP-101, DEP-100 and PMO-related dependencies. No source/schema/permission row/spreadsheet changed; no live permission data, tests or preflight were run.
+
+### Exact next action
+
+Continue the endpoint inventory beyond the high-risk slice: enumerate every backend `assertPermission_()` call, indirect permission resolver, and fixed role guard across all server files; classify endpoint read/write/export/import/approve/delete semantics and source-table consumers. Then reconcile the same actions against both templates' controls and page access. Specifically resolve resource applicability for the remaining 27 resources, not just the lifecycle/PMO/Procurement/Financial subset. Preserve current binding decisions; do not alter source or permissions, access live rows, seed, or execute TEST absent explicit authorization.
