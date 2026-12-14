@@ -101,3 +101,13 @@ All test evidence remains planned and NOT_STARTED. No row repair is claimed by t
 ## 6. Safety
 
 This was read-only structural validation. No register row was changed as part of the validation itself, and no application source, runtime, spreadsheet, TEST or Production resource was accessed or modified.
+
+## 7. Structural repair completed; unresolved classifications retained — 2026-12-14
+
+The 38 previously malformed records were realigned to their declared register schemas using quote-aware, row-specific reconstruction:
+
+- **MASTER_AUDIT_REGISTER.csv:** all 110 records now parse to exactly 11 columns. Comma-separated fragments were rejoined only where sentence/acceptance text was a clear continuation. Fifteen records still have a blank `status` because the original row omitted that value and no source-backed status was established: PMS-SCH-009, PMS-SCH-010, PMS-SCH-011, PMS-SCH-031, PMS-SEC-008, PMS-SEC-010, PMS-REP-004, PMS-REP-005, PMS-REP-006, PMS-REP-007, PMS-REP-008, PMS-REP-009, PMS-API-004, PMS-GOV-010 and PMS-SEC-013.
+- **DEPENDENCY_REGISTER.csv:** all 120 records now parse to exactly 7 columns. Where a dependency type was absent, the column is explicitly blank rather than inferred. Ten rows remain without a source-backed `dependency_type`: DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080. DEP-072 also has a blank `status`; its source row did not provide one. Where legacy rows contained separate impact and recommended-action text but the current schema has one impact field, both were preserved in that field with explicit labels rather than discarded.
+- **Validation:** MASTER_AUDIT_REGISTER (110/110), DEPENDENCY_REGISTER (120/120), TEST_AND_ACCEPTANCE_REGISTER (84/84), CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER (60/60) and WP03_ACCEPTANCE_TRACEABILITY (895/895) all parse with exact header-width parity and balanced quoting. No duplicate finding/dependency/test/XWP IDs were detected. Repeated FIELD/RELATIONSHIP row-type labels in the traceability crosswalk are intentional, not primary-key duplicates.
+
+This closes the CSV column-width defect but does not close PMS-AUD-002. The unresolved blank classifications must be traced to original supporting audit evidence or remain explicitly unresolved with an owner decision; no status or dependency type is to be guessed. All 84 acceptance scenarios remain NOT_STARTED.
