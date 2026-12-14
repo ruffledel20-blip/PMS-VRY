@@ -3055,3 +3055,22 @@ WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED
 
 ### Exact next action
 Continue Activity's remaining source evidence gaps and traceability, not a repeat of completed field or consumer reviews. Specifically, finish ordinary-writer/Change Set ownership for `Record_Revision` and `Updated_At`; verify Activity field/relationship mapping and test semantic coverage against the crosswalk; inspect Activity-specific archive/delete guard branches and typed dependency graph endpoint handling for any gaps not already captured; reconcile all existing evidence with the relevant register rows. Only add a distinct finding where evidence proves it is not already covered. Once Activity is fully reconciled, proceed to Task, then Sub-Task, in canonical hierarchy order. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity revision/timestamp ownership closure — 2026-12-14
+
+### Work completed
+- Traced all Activity-table write sites in `Code.gs`: ordinary `apiSaveActivity`, Gantt quick-update, Progress Log linked Activity patches, archive/restore and their rollback patches. Re-read the Activity Change Set adapter in `ChangeSet.gs`.
+- Confirmed `Record_Revision` is not initialized by ordinary Activity create and is not changed by ordinary save/Gantt/Progress Log/lifecycle paths. Generic Change Set create is disabled. Change Set update requires a positive next revision equal to current stored revision + 1, reserves the field from caller-controlled payload, and writes the revision on commit.
+- Confirmed `Updated_At` is not initialized/stamped by ordinary Activity create/save, Gantt, Progress Log or lifecycle writers. Change Set update stamps it; other Activity patches omit it and preserve any prior value rather than refreshing it.
+- Updated both remaining Activity dictionary rows and the two matching crosswalk metadata rows to VERIFIED_SOURCE_REVIEW. The Activity field dictionary now reports 35/35 source-reviewed fields.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`. No new finding or test was added.
+
+### Important distinction
+35/35 means source field metadata and writer behavior have been classified. It does NOT mean the Activity audit is complete, the canonical schema is approved, or the programme is ready for implementation. Whether the canonical model retains these exact revision/timestamp fields or replaces them with a governed common mechanism remains a schema-design matter; do not silently carry forward legacy field names.
+
+### Current control state
+WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. Existing Activity relationship, dependency graph, Quality/EVM/PMO, baseline, import, lifecycle, reporting and acceptance findings remain open. All tests remain NOT_STARTED. Five UNCLASSIFIED dictionary fields remain unchanged. No endpoint, live row, baseline instance, export, TEST or Production resource was accessed. No runtime test, implementation, migration, deployment or production change occurred.
+
+### Exact next action
+Finish Activity relationship and acceptance traceability reconciliation, especially the typed dependency endpoint identity, Activity-specific archive/delete guard coverage, and field-to-scenario semantic coverage. Reconcile evidence against existing PMS-SCH/PMS-HIE/PMS-GOV/PMS-MIG findings and TST IDs before changing registers; add no duplicate finding. Once Activity is fully reconciled, proceed to Task and then Sub-Task in canonical hierarchy order. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
