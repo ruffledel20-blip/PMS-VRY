@@ -2434,3 +2434,15 @@ Confirmed `apiSaveMainWbs()`, `apiSaveSubActivity()` and `apiSaveTask()` use `as
 ### Exact next action
 
 Proceed to WP-03 typed foreign-key and consumer reconciliation from the established checkpoint: reconcile each relationship against actual writer, reader, validator, and UI/report consumer; continue table-specific field type/requiredness verification; preserve the five unclassified dictionary fields until source evidence supports classification; reconcile EVM source-array provenance under PMS-SCH-022. Do not repeat completed role resolver, permission storage, or authorization reviews. Keep the work static/documentation-only; no schema/source/grant changes, live row access, TEST execution or Production activity.
+
+
+## WP-03 EVM source-array provenance consumer reconciliation — 2026-12-14
+
+- Revalidated both immutable EVM snapshot arrays against current writer, validator, reader, Project Controls consumer, raw EVM reader/export and import path. The writer stores approved cumulative EV/Actual Cost source IDs; its uniqueness checks are scoped to Project/baseline slices. Latest reader validates only EV array shape, does not parse Actual Cost array and does not resolve either array member-by-member. Project Controls uses this reader and masks errors as unavailable; apiGetEvmProjectData and EVM CSV export return raw arrays; import has no row-level provenance preflight.
+- Updated only the two EVM_Period_Snapshots relationship-register rows and matching dictionary evidence notes to name these consumers; classifications and schema remain unchanged. This sharpens existing PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012; no new finding/dependency.
+- Five unclassified dictionary fields remain untouched. Current register census remains **99 findings / 108 dependencies**. No EVM endpoint, live row, snapshot, import/export, TEST or Production resource was accessed or changed.
+- Evidence: EVM_AND_PMO_REPORTING_AUDIT.md section 19; updated relationship/dictionary evidence rows.
+
+### Exact next action
+
+Continue WP-03 typed FK/consumer reconciliation outside the already-reviewed EVM source arrays: prioritize Quality Acceptance/NCR/Inspection execution-node links and actor/user identity references, then Project Calendar/Calendar Assignment and Change Set provenance fields. For each relationship record writer, exact-one validator, reader and UI/report/export consumer; preserve historical actor snapshots and the five unclassified fields. Do not re-audit completed EVM provenance, alter dictionary classifications without evidence, access live rows or execute TEST/Production.
