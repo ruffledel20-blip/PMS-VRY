@@ -3237,3 +3237,7 @@ Activity field metadata and semantic links: 35/35. Relationship register/crosswa
 
 ### Exact next action / user input
 Review the Activity design recommendation package and approve or amend the proposed rules before any implementation or test expectation is frozen. The main user choices are: confirm the typed edge matrix; confirm the four Activity statuses; choose calendar-day or Project working-day duration weighting; confirm method-specific weight limits; and confirm the Remarks length bound. Strict ISO date validation, strict Boolean handling and explicit unavailable variance are recommended technical controls. Record only approved outcomes in DECISION_LOG.md, then reconcile TST-SCH-003/004/007/010/011/012/013 and TST-API-007. Until then, keep the related findings OPEN and all 80 tests NOT_STARTED. Do not begin Task audit until Activity has approved contract dispositions and complete evidence. No TEST or Production access without explicit authorization.
+
+
+### Register integrity follow-up
+Repaired the column alignment of existing `PMS-HIE-007` and `PMS-SCH-032` rows in `MASTER_AUDIT_REGISTER.csv` so status and acceptance criteria occupy their correct columns. Finding status/scope did not change; all linked tests remain NOT_STARTED.
