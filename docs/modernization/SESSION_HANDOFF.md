@@ -3113,3 +3113,19 @@ Activity field metadata is 35/35 source-reviewed and Activity field semantic tra
 
 ### Exact next action
 Continue the typed unified dependency graph contract and Activity closure evidence against existing PMS-SCH-015/018/019/020/021/023, DEP-046/047/048/049/053 and TST-SCH-003/004. Reconcile every consumer and lifecycle path using typed endpoint identity, including import preflight, UI projections, exports and immutable snapshot versioning. Then resolve the gated Activity contracts under DEP-044/045 and PMS-SCH-016/032/036 without inventing status, weight, date or numeric limits. Do not create duplicate findings or mark any test complete. Only after all Activity relationships, consumers and acceptance criteria have explicit dispositions may Activity be marked audit-complete and the next canonical entity (Task) begin. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 typed graph and baseline acceptance refinement — 2026-12-14
+
+### Work completed
+- Strengthened existing `TST-SCH-003` and `TST-SCH-004` instead of creating duplicate graph scenarios.
+- `TST-SCH-003` now covers the full source-backed edge matrix; explicit `ACTIVITY_CPM` versus `EXECUTION_SCHEDULE`; exact-one typed endpoint identity; same-table duplicate and cross-table-collision rejection; typed active-pair uniqueness; unified typed cycle detection; Activity predecessor mirror ownership; ambiguous historical classification; archive active-edge versus delete inactive-history protection; dependency UI/Gantt/CPM/export projections; and pre-write import validation.
+- `TST-SCH-004` now explicitly protects immutable schemaVersion 3 snapshots and requires a future versioned canonical typed-snapshot reader/writer, including round-trip and immutability checks.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`. Both scenarios remain NOT_STARTED.
+- Current register contains 77 unique acceptance scenarios; all remain NOT_STARTED. Activity has 35/35 source-reviewed dictionary fields and 35/35 planned semantic acceptance links.
+
+### Design boundary
+The source-backed edge matrix remains: Activity→Activity for Activity CPM; Activity/Task/Sub-Task predecessors to Task/Sub-Task successors for execution scheduling. Preserve one unified Project graph, but represent edge ownership and endpoints with typed canonical identities. No Project or Module schedule endpoints. This is a technical design proposal based on current source behavior, not a claim that the canonical schema has been implemented or tested. Historical schemaVersion 3 snapshots remain immutable.
+
+### Exact next action
+Continue final Activity relationship/consumer closure by reconciling typed edge fields and canonical migration mapping against `RELATIONSHIP_REGISTER.csv`, `SCHEMA_INVENTORY.csv`, `LEGACY_TO_CANONICAL_MAPPING.csv`, and every source writer/reader/export/import consumer. Reconcile the Activity CPM mirror and execution dependency ownership, all typed endpoint references and historical ambiguity handling. Resolve design gates DEP-044/045 and PMS-SCH-016/032/036 without inventing status, weight, date or numeric rules. Do not duplicate existing findings. Activity remains AUDITING; do not start Task until Activity has explicit disposition for every relationship, consumer and acceptance dependency. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
