@@ -2218,3 +2218,13 @@ Continue remaining composite reporting/export and endpoint/helper authorization 
 ### Exact next action
 
 Continue remaining report/export and API helper paths not yet semantically classified. Reconcile any composite export source tables to their individual Export grants; inspect remaining indirect authorization helpers and endpoint maps, including PMO snapshot/digest outputs and any non-idempotent EVM/report dispatch paths. Preserve the confirmed PMS-SEC-013 replay reauthorization gap and PMS-API-008 scope mapping correction. No source edits, live permission/ledger reads, seeds, TEST or Production actions without explicit authorization.
+
+## Current register census and programme state — 2026-12-14
+
+Read-back verification after the latest audit additions:
+- `MASTER_AUDIT_REGISTER.csv`: 93 unique finding IDs.
+- `DEPENDENCY_REGISTER.csv`: 102 unique dependency IDs.
+- Latest findings: PMS-SEC-015 (WBS reference metadata), PMS-SEC-016 (composite schedule export source grants), PMS-SEC-017 (Project-name metadata through Team Workload), PMS-API-008 (idempotency Project-scope mapping).
+- Latest dependencies: DEP-103, DEP-104, DEP-105 and DEP-106.
+- Work packages WP-01, WP-02, WP-03, WP-05, WP-06 and WP-07 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED.
+- Overall programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT. Acceptance scenarios have not been executed. Historical totals earlier in this handoff are dated checkpoints and are superseded by this read-back for the two live CSV registers.
