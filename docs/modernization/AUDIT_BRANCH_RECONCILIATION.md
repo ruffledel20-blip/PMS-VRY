@@ -338,3 +338,8 @@ Starting authoritative head: `4e6770d384efd9aeda26313339aaafc8f95923e0`. Immedia
 ## Post-commit Projects audit verification — 2026-12-14
 
 GitHub confirmed the Projects field-behavior documentation commit `751dfe323ed12144257d9e527b60da46b57ba1da` as the `modernization/control-baseline` head. Post-commit comparison: 1,246 ahead / 1 behind `main`; 1,246 ahead / 421 behind `audit/repository-review`. The commit changed only 12 programme documentation files under `docs/modernization/`; no application source, data, spreadsheet, Apps Script project, TEST or Production resource was changed. This verification note is a follow-on control-only commit; refresh the live branch state at the next session start.
+
+
+## Activity field-behavior tranche — branch verification — 2026-12-14
+
+Starting authoritative head: `6b41d091805954b2d6aee70b52458374339e3fc0`. Starting comparisons: 1,247 ahead / 1 behind `main`; 1,247 ahead / 421 behind `audit/repository-review`. The Activity validation tranche is limited to documentation under docs/modernization/. It adds PMS-SCH-036 / DEP-120 / TST-SCH-010 / XWP-056 and records the Is_Critical writer-boundary evidence. Final commit SHA, changed-file list and post-commit comparisons are to be verified after the writes. No other branch is to be changed.
