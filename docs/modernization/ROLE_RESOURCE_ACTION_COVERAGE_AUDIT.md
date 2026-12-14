@@ -1312,3 +1312,8 @@ The EVM bundle is not fully classified by this pass. Its source tables are ident
 ### C. Traceability and open boundary
 
 Existing PMS-SEC-003 / DEP-100 govern client-side export visibility and report action controls; PMS-SEC-023 / DEP-125 govern canonical resource mapping; PMS-SCH-022 governs EVM provenance. No duplicate finding was added. The source-level schedule bundle map is now known; the EVM map remains explicitly unresolved pending the authoritative provenance audit. Static source inspection only; no export endpoint was invoked and no file/data was downloaded.
+
+
+### E. EVM export source-resource disposition
+
+The EVM CSV branch was rechecked against `Security.gs:assertPermission_()` and the EVM source audit. The source-era `Financials` key is normalized to `Financial_Monitoring`; the exported five tables and both referenced source ledgers belong to the EVM/Financial Monitoring dataset. The CSV does not emit raw schedule hierarchy or calendar source rows. Accordingly, the target authorization for this specific EVM CSV is `Financial_Monitoring.export` only; no additional hierarchy or Project_Schedule Export grant is justified by the stored source IDs alone. PMS-SCH-022 remains OPEN for immutable array member provenance validation. This refines section 39.A without closing the separate provenance finding.
