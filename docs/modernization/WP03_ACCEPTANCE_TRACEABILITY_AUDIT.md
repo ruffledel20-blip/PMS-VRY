@@ -193,3 +193,17 @@ Important corrections preserved in the semantic columns:
 - Original raw candidate counts remain intact and must not be interpreted as the count of semantically confirmed links.
 
 The updated file parses as **893 rows, 16 columns**, with unique row keys and no malformed-width records. Of the 771 field rows, 630 remain unreviewed in the semantic columns; of the 122 relationship rows, 80 remain unreviewed. All 25 direct field and 2 direct relationship candidates have a separate direct-literal review status. The 40 ambiguous relationship candidates received semantic dispositions. Original literal-candidate classifications remain unchanged. The five unclassified dictionary fields remain untouched. This is a documentation-only traceability update; no application code or test/runtime data was changed.
+
+
+## Completion of ambiguous-candidate semantic pass — 2026-12-14
+
+The remaining 82 ambiguous field rows were reviewed against their named scenario expected results/evidence. Combined with the earlier six-scenario pass, **all 189/189 field-name-only ambiguous candidates now have a semantic disposition**. This includes confirmed scope links, false-positive associations, evidence gaps and pending role/hierarchy confirmations. No raw `candidate_test_ids`, `match_basis` or original `traceability_status` values were overwritten.
+
+The 40/40 ambiguous relationship candidates also have semantic dispositions. The broader import-preflight contract was then mapped across applicable table-local identity, typed FK, ancestry, polymorphic, calendar/version and active JSON-reference fields/relationships:
+- TST-REF-003 now has semantic links on applicable key/reference fields and 102 relationship rows in the relationship register; this is import-preflight coverage only and does not replace writer-time validation.
+- Of 557 fields with no literal test match, 93 now have semantic links (including TST-REF-003 primary-key/reference validation and scenario-specific links); **464 remain without a semantic test link** and require a specific scenario or documented N/A.
+- Of 80 relationships with no literal match, 71 now have semantic links (including 69 through TST-REF-003, plus specific actor/role links); **9 remain without a current scenario** and require a new acceptance scenario or documented N/A.
+- Nine relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. Other relationship rows preserve valid links while recording false-positive associations.
+- One user-role mapping remains pending confirmation that TST-SEC-010 covers `Users.Role_Name;Role_ID`; one Task assignee mapping remains pending confirmation of the legacy `Tasks` table's canonical Task/Sub-Task meaning.
+
+The controlled crosswalk now contains 893 rows and 16 columns, with 225 field rows and 110 relationship rows carrying semantic test links. This is traceability mapping, not test execution. All 66 acceptance scenarios remain NOT_STARTED; Gate 1 remains OPEN. Five UNCLASSIFIED fields remain unchanged.
