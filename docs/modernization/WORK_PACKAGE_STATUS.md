@@ -460,7 +460,7 @@ Reviewed all ten EVM read/write endpoints. Shared `evmRequireProject_()` enforce
 ## Current register census — 2026-12-14
 
 Read-back counts on `modernization/control-baseline`:
-- Master Audit Register: 93 unique finding IDs.
+- Master Audit Register: 94 unique finding IDs.
 - Dependency Register: 102 unique dependency IDs.
 - Work-package state: WP-01, WP-02, WP-03, WP-05, WP-06 and WP-07 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED.
 - The latest four audit additions are PMS-SEC-015, PMS-SEC-016, PMS-SEC-017 and PMS-API-008; latest dependency additions are DEP-103 through DEP-106.
