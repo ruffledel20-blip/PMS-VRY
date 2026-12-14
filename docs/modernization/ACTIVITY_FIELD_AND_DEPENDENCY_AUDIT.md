@@ -435,3 +435,12 @@ The following recommendations are approval-ready proposals derived from current 
 - Strict date-only format, explicit availability semantics, strict Boolean behavior and no silent historical correction are recommended technical controls; they do not require changing the hierarchy or zero-cost programme constraints.
 
 No decision has been recorded as binding. Until the user approves or amends these rules, related findings remain OPEN and the acceptance scenarios remain NOT_STARTED.
+
+
+## Canonical target and legacy-source boundary — 2026-12-14
+
+The binding target is the complete Project → Module → Activity → Task → Sub-Task hierarchy. All legacy hierarchy names, IDs, tags, labels, strings, physical tabs/sheet names, headers, API properties, code references, permission resource names and export/report identifiers must be replaced in the modernized target. No legacy hierarchy alias, compatibility field, dual-write path or runtime fallback is an acceptable permanent target design.
+
+Legacy identifiers in this audit are source-evidence labels only. For example, source Activities_Schedule and source Main_WBS_ID may be named to explain the existing writer/reader and migration mapping, but the target is Activities.Activity_ID with its canonical Module_ID parent. The source predecessor mirror and raw dependency endpoint fields are migration evidence; the target dependency contract uses typed node type/ID endpoints and an explicit relationship class. Historical schemaVersion 3 snapshots remain immutable source artifacts; future canonical snapshots require a separate versioned contract and readers.
+
+The existing relationship closure matrix and 124/124 relationship crosswalk remain evidence of source-to-target mapping, not approval to retain source names. Any unresolved source row must be classified and mapped, explicitly rejected, or held as a migration exception; it must not become a legacy compatibility feature. No source/runtime change or migration is authorized by this clarification.
