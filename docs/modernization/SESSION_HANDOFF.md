@@ -2519,3 +2519,15 @@ Complete the remaining Audit_Logs and API_Request_Ledger reader/consumer census:
 ### Exact next action
 
 Resume WP-03 typed FK and consumer reconciliation for the remaining relationship groups not yet traced. Prioritize Document_Register revision/evidence links and the Change_Request/Change_Approval/Change_Set relationships, then external issue/repository references and ancillary project records. Reconcile each writer, exact-one validator, reader, deletion guard and report/export consumer. Keep PMS-API-009 / DEP-114 open until the Document_Register/Quality_Inspections Change Set provenance schema mismatch is resolved. Preserve all historical actor snapshots and five unclassified fields; no live data, TEST or Production access.
+
+## WP-03 Document Register and Change Request relationship consumer reconciliation — 2026-12-14
+
+- Completed writer/validator/reader/UI/report/export/deletion-guard trace for Document_Register revisions, Change Request evidence/baseline pairs, Change_Approvals and Change_Set_Journal request links.
+- Document revision chain gap remains PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002; import preflight remains PMS-MIG-002. Change Request evidence alias/UI/transition gap remains PMS-API-001 and PMS-GOV-010 / DEP-097. Document file identity and reviewer independence remain PMS-DOC-001 and PMS-GOV-005. Change Approval email assignment remains PMS-GOV-011 / DEP-113; Change Set document/quality pointer schema mismatch remains PMS-API-009 / DEP-114.
+- Updated relationship-register and field-dictionary consumer evidence. No new finding/dependency. Five unclassified fields preserved.
+- Current register census remains **101 unique findings / 111 unique dependencies**. No live Document, Change Request, Approval, EVM baseline, journal or Drive file was accessed or changed.
+- Evidence: DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md section 10; JSON_REFERENCE_AUDIT.md addendum; updated relationship/dictionary rows.
+
+### Exact next action
+
+Continue WP-03 external issue/repository and ancillary Project reference reconciliation. Trace Issues, Repository_Links, Permits, Meetings, Unified_Actions, Milestones and Deliverables relationships through writers, exact-one validators, source/target Project ownership, deletion guards, active UI projections and report/export consumers. Reuse existing PMS-API/GOV/SCH findings; add no duplicate. Preserve five unclassified fields and all historical actor snapshots; do not access live rows or TEST/Production.
