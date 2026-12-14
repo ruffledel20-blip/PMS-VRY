@@ -135,3 +135,8 @@ The 15 relationship target corrections and three candidate field corrections are
 ### Source-status/type lookup result
 
 The supporting audit documents for Client Presentation, EVM/PMO, User Identity/Permissions, Project Controls/Baseline, Change Set Journal/Provenance and Document/Reporting were searched for the 15 blank master finding statuses, 10 blank dependency types and DEP-072 status. They establish the underlying behaviors but do not state the missing register values. Those cells therefore remain explicitly blank and unresolved; no status or dependency type is inferred.
+
+
+### Canonical relationship-map parity check
+
+The hierarchy map now contains 49 rows and covers all 25 hierarchy-reference fields identified in FIELD_DICTIONARY_BASELINE.csv (25/25, no missing map rows or canonical-field mismatches). RELATIONSHIP_REGISTER.csv and the 124 relationship records in WP03_ACCEPTANCE_TRACEABILITY.csv match exactly on source table/field and target table/key (124/124). These checks are now part of TST-AUD-002; it remains NOT_STARTED.
