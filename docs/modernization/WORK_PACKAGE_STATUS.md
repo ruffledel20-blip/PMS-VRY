@@ -452,3 +452,7 @@ WP-02 and dependent WP-05/WP-06/WP-08 remain AUDITING. Preserved positive per-so
 ## Team Workload composite reader follow-up — 2026-12-14
 
 Further review of `apiGetTeamWorkloadData()` confirmed two reference-data boundaries: it returns MAIN_WBS Module IDs/names without WBS_Schedule.view, and maps assigned Project IDs to Project_Name without Projects.view. The cross-Project roll-up remains limited to assigned/global Projects and requires Team_Workload.view. Updated PMS-SEC-015 to cover both Procurement/Financial and Team Workload WBS references; added PMS-SEC-017 for Project-name projection; added DEP-106 and refined DEP-103. Positive `apiGetProjectReferenceNames()` and `apiGetGanttAndBaselines()` source-specific gating was verified and recorded in section 15.5–15.6. No endpoint or live data was accessed; no source/schema/permission changes or tests.
+
+## EVM authorization crosswalk — 2026-12-14
+
+Reviewed all ten EVM read/write endpoints. Shared `evmRequireProject_()` enforces canonical Financial_Monitoring View/Create/Approve action, Project assignment and active-Project state. Approval endpoints preserve submitter/approver separation and record/baseline/period/evidence integrity checks. EVM reader and CSV export remain within Financial_Monitoring scope; all ten idempotent EVM endpoints have explicit Project-first-argument scope mapping. No new authorization finding. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 16. Static review only; no EVM endpoint or data was accessed and no tests/source changes.
