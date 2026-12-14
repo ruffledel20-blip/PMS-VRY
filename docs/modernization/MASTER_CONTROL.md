@@ -541,3 +541,7 @@ Audit_Logs writer/reader/UI trace and API_Request_Ledger lifecycle are recorded 
 ## WP-03 Document Register and Change Request relationship consumer reconciliation — 2026-12-14
 
 Document Register revision chain, Change Request evidence/baseline pairs, Change_Approvals and Change_Set_Journal request links are reconciled across writers, validators, readers, UI, export and deletion guards. Relationship-register and field-dictionary evidence updated. Existing PMS-SCH-024/DEP-055, PMS-MIG-002, PMS-API-001, PMS-GOV-010/DEP-097, PMS-DOC-001, PMS-GOV-005, PMS-GOV-011/DEP-113 and PMS-API-009/DEP-114 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies. No live rows or Drive files accessed.
+
+## WP-03 external/ancillary Project reference cross-check — 2026-12-14
+
+Project Control Main_WBS references and Meeting Chair/Attendee identity semantics are reconciled in the relationship register and field dictionary. Existing PMS-GOV-007, PMS-REP-003, PMS-SEC-016 and PMS-GOV-009 remain; no new finding/dependency. Presentation.html is removed; active report consumers are index.html and PMO digest. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies. No live rows or exports accessed.
