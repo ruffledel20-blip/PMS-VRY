@@ -143,3 +143,16 @@ The latest source/UI audit extended the permission contract beyond the resolver 
 ### Current checkpoint
 
 Current live registers contain **99 unique nonblank audit findings** and **108 unique dependencies**. The role permission contract remains source-audited and target-not-implemented. No schema, source, Role_Permissions row, Script Property, deployment setting, TEST data or Production resource was changed. The actual Apps Script project order and deployment execution setting remain uninspected.
+
+
+## Canonical permission resource namespace — 2026-12-14
+
+The current source permission namespace includes `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities` and `Dependencies`. A source scan across the 15 root `.gs`, `.html` and `.js` files found 13, 71, 11 and 26 literal occurrences respectively; these are raw text occurrence counts, not a count of unique permission-gate call sites. `SYSTEM_MODULES` explicitly registers the first four names as resources.
+
+`WBS_Structure` is used by the privileged WBS helper and audit attribution for Module/Activity operations, while the existing permission contract and DEC-013 assign Archive/Restore actions to that legacy resource for Module, Activity, Task and Sub-Task lifecycle. `WBS_Schedule` and `Schedule_Activities` are separate current permission resources for schedule and Activity UI/API access. The canonical target hierarchy has no WBS entity; these names must not be copied as target permission keys.
+
+**PMS-SEC-023 (HIGH / OPEN)** records this target namespace conflict. The recommended mapping is: `WBS_Structure` → `Modules`, `Activities`, `Tasks`, `Sub_Tasks`; `Schedule_Activities` → `Activities`; `WBS_Schedule` → `Project_Schedule`; `Dependencies` → `Schedule_Dependencies`. Keep `Gantt_Chart` separate only if a distinct Gantt permission is required; otherwise fold it into `Project_Schedule`. The mapping is a recommendation, not yet binding. The exact resource namespace must be approved before DEC-013 is amended or the permission target matrix is frozen.
+
+Archive and Restore remain separate from Edit and must be independently configurable for each canonical entity. Existing Edit grants must not be translated into lifecycle grants. Old permission grants must be mapped only through explicit review; no automatic grant expansion, compatibility aliases, dual-write or runtime fallback is acceptable. Preserve trusted Administrator identity, Project assignment/scope, ownership, ancestry, child/reference protections and audit traceability.
+
+Added DEP-125, TST-SEC-013 and XWP-061. No permission rows were read or changed, no endpoint was invoked, and no source/runtime/TEST/Production resource was modified. DECISION_LOG remains unchanged pending approval of the exact resource namespace.
