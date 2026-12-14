@@ -2550,3 +2550,11 @@ Confirmed Project Control WBS links are scalar optional IDs, validated against e
 ### Exact next action
 
 Continue remaining WP-03 relationship closure for ancillary Project records and cross-module source links. Prioritize the complete delete-safety matrix for Issues/Risks/Permits/Repository_Links/Milestones/Deliverables, then reconcile external URL handling and Project ownership on report/export consumers. Preserve all existing finding IDs; do not duplicate PMS-GOV-007/PMS-REP-003/PMS-SEC-016/PMS-GOV-009. Keep static/documentation-only; no live rows, external URLs, TEST or Production.
+
+## WP-03 Project Control and WBS delete-safety matrix — 2026-12-14
+
+Completed source-to-register comparison of Main_WBS and Activity deletion helpers against all current live scalar relationships. Main_WBS helper covers all 19 direct relationship fields in the register plus Tasks parent type/ID and Unified Action source. Activity helper covers dependencies (including inactive), Sub_Activities, Tasks, Progress, EVM evidence, Quality records and Unified Actions. Missing/inconsistent Project ownership blocks. Project Control child deletion is resource-permission/active-Project/record-ownership gated; Risks/Issues block linked Unified Actions; Document/Change Request/Quality history protections are documented. No uncovered live WBS relationship or new finding/dependency identified. Five unclassified fields preserved. Current census remains 101 findings / 111 dependencies. No live rows or deletes executed.
+
+### Exact next action
+
+Continue the remaining WP-03 typed FK and source/consumer reconciliation for non-WBS ancillary records: external integration IDs, repository/provider references, permit and meeting lifecycle fields, and any table relationships not yet assigned an explicit writer/reader/validator/delete-consumer status. Then consolidate open dependencies into a Gate 1 closure checklist and acceptance evidence map; do not begin implementation or migration until Gate 1 is formally closed.
