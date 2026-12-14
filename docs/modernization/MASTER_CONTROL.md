@@ -630,3 +630,5 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 `REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` records the initial 19 malformed rows in each control register and the subsequent structural repair. All 110 master-audit rows now parse to 11 columns and all 120 dependency rows to 7 columns. Fifteen master finding statuses, ten dependency types and DEP-072 status remain explicitly blank pending source evidence. PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 remain OPEN for semantic classification and final reference validation; no values were inferred.
 
 - Four empty quoted placeholder records were removed from each master, dependency and acceptance register after confirming they contained no identifiers or field content. No non-empty finding, dependency or acceptance record was removed.
+
+- The canonical-target scan and correction is recorded in ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md: 15 legacy target labels in the field dictionary and 15 matching WP03 target labels were replaced with canonical entity/key names; three stale candidate field names were corrected to Related_Module_ID. TST-AUD-002 now verifies canonical-target purity.
