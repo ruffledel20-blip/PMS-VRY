@@ -156,3 +156,7 @@ Current source confirms a separate archived-state write bypass:
 - Target contract: internal assignees use stable User_ID plus matching email snapshot and same-Project active assignment; external contacts use an explicit external identity type. Omitted User_ID on edit preserves existing identity; explicit unassignment clears the pair together. Email change cannot orphan active assignment or bypass deletion protection.
 - User deletion guard also protects Unified Action and Quality Action Owner_User_ID references, Project_Assignments history and pending Change Approval email assignments. Deactivation revokes sessions/active assignments but preserves governed records and historical attribution.
 - No live User/Task/Project_Assignment/Approval row was accessed or changed. No account update/deletion or test was executed.
+
+## Meeting chair identity classification correction — 2026-12-14
+
+Meeting Chair_Email is checked against exactly one active same-Project User at record creation, but no User_ID is stored and meeting transition paths do not re-resolve or update it. It is therefore an immutable event-time chair identity snapshot, not a live User FK. Meeting user deletion is protected independently by Project_Assignments history, because every valid chair had an active same-Project assignment at creation. Attendees_JSON remains a bounded free-text list and may include external participants.
