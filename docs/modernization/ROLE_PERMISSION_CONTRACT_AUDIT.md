@@ -3,7 +3,7 @@
 **Date:** 2026-12-14  
 **Branch:** `modernization/control-baseline`  
 **Status:** CURRENT SOURCE VERIFIED; TARGET CONTRACT PROPOSED, NOT IMPLEMENTED  
-**Related decisions/findings:** DEC-008, DEC-009, DEC-013; PMS-SEC-001, PMS-SEC-002, PMS-SEC-009, PMS-SEC-014; DEP-073, DEP-100, DEP-101
+**Related decisions/findings:** DEC-008, DEC-009, DEC-013; PMS-SEC-001, PMS-SEC-002, PMS-SEC-003, PMS-SEC-009, PMS-SEC-014, PMS-SEC-018–022, PMS-UI-001; DEP-073, DEP-100–112
 
 ## 1. Current schema contract
 
@@ -54,8 +54,8 @@ The owner-run `initializeDefaultRolePermissions()` bootstrap is not an Administr
 
 - `apiGetRoleAccessAdminData()` is a read endpoint. It returns role-permission rows and user rows only to an Administrator context; user fields matching password/secret/token/hash are stripped.
 - No authenticated role-permission create/update/delete endpoint was found in the reviewed Code.gs function inventory. The UI path therefore has no runtime save action for the matrix.
-- Both `index.html` and `Presentation.html` render the Role Permissions Matrix as a read-only table.
-- Both templates derive `roleHeaders` with `Object.keys(roleRows[0]).slice(0, 8)`. The current ten-column schema therefore hides at least `Can_Import` and `Can_Export` in the rendered matrix. Future Archive/Restore columns would also be hidden by this fixed slice.
+- The active `index.html` renders the Role Permissions Matrix as a read-only table. Root `Presentation.html` was removed on 2026-12-14 after the source-inventory-wide reference scan; `ClientDeck.html` is the public deck viewer, not an Administrator permission-management template.
+- The active template derives `roleHeaders` with `Object.keys(roleRows[0]).slice(0, 8)`. The current ten-column schema therefore hides at least `Can_Import` and `Can_Export` in the rendered matrix. Future Archive/Restore columns would also be hidden by this fixed slice.
 - The matrix has no demonstrated per-change reason/confirmation or permission-change audit write path.
 
 This is more than a UI polish issue: DEC-009 is not operationally configurable through the current Administrator UI/API.
@@ -115,3 +115,31 @@ The following remain open for the next design pass:
 ## 6. Status
 
 The current schema, resolver, seed, API and UI behavior above is source-verified. The target contract is a recommendation, not an approved implementation specification. No source code, manifest, dictionary, Role_Permissions row, Script Property, TEST data or production resource was changed.
+
+
+## 7. Continuation audit addendum — 2026-12-14
+
+### Current-source authorization findings linked to this contract
+
+The latest source/UI audit extended the permission contract beyond the resolver itself:
+
+- **PMS-SEC-018 / DEP-107:** public `initializeDefaultRolePermissions()` is outside the private API allowlist and relies on active/effective-user equality as an owner check. In the documented execute-as-user WebApp mode this is not proof of script-owner identity; the helper can add Role_Permissions rows and fill blank flags from role ceilings. Keep the seeder editor-only/private and auditable.
+- **PMS-SEC-019 / DEP-108:** duplicate public `initializeFirstAdministrator` declarations exist in `FreshDatabaseAdminBootstrap.gs` and `InitialSetup.gs`, with incompatible signatures and bootstrap responsibilities. The actual Apps Script declaration resolution was not inspected. Give each bootstrap operation a unique private/editor-only entry point and one owner-verified sequence.
+- **PMS-SEC-020 / DEP-110:** generic `apiSaveProjectControlRecord()` permits Deliverables/Approvals `Approval_Status` outcomes under Create/Edit without the corresponding Approve grant. The target writer must require the matching Approve action for approval decisions.
+- **PMS-SEC-021 / DEP-111:** Progress Log schedule synchronization writes linked Activity progress without explicit `WBS_Schedule.edit`; both Progress save/review paths need the separate schedule action when sync is requested.
+- **PMS-SEC-022 / DEP-112:** WBS Module/Activity/Task/Sub-Task Archive and Restore endpoints still use `WBS_Structure.edit` plus a hard-coded privileged-role gate. DEC-013 requires separate `WBS_Structure.archive` and `WBS_Structure.restore` actions.
+- **PMS-SEC-001:** `assertPrivilegedWbsRole_()` also hard-codes a privileged-role list for ordinary Module/Task/Sub-Task Create/Edit, blocking otherwise Administrator-configured grants to other project roles under DEC-009.
+- **PMS-SEC-003 / PMS-UI-001:** active UI page/action visibility, export controls and inline forms remain out of parity with the effective resource/action contract and DEC-010. The Role Permissions Matrix remains read-only; there is no authenticated Administrator write endpoint.
+
+### Canonical target implications
+
+1. The action resolver must recognize all approved actions, including `archive` and `restore`, and reject unknown actions. Any additional PMO action/resource (for example `dispatch`) remains a proposal until the resource/action matrix is approved.
+2. All non-Administrator business actions derive from one unique normalized role/resource row with explicit valid Boolean fields. Missing/blank/malformed/duplicate/unknown data denies; no role ceiling or missing-row inheritance grants access.
+3. Trusted Administrator global authority remains identity-derived. A role label or ordinary permission row cannot confer global authority.
+4. Every cross-resource write must explicitly identify the source action and any required target-resource action. In particular, approval outcomes and Progress-to-schedule synchronization cannot be inferred from Create/Edit or role names.
+5. Archive/Restore remain separate from Edit for both Projects and WBS_Structure. No existing Edit grant is translated into either lifecycle action without the separately reviewed mapping.
+6. Permission administration requires a trusted-Administrator-only writer with reason, actor, before/after values, lock, read-back and audit. The active UI must render the complete schema dynamically, not slice the first eight fields.
+
+### Current checkpoint
+
+Current live registers contain **99 unique nonblank audit findings** and **108 unique dependencies**. The role permission contract remains source-audited and target-not-implemented. No schema, source, Role_Permissions row, Script Property, deployment setting, TEST data or Production resource was changed. The actual Apps Script project order and deployment execution setting remain uninspected.
