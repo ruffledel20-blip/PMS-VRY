@@ -244,3 +244,20 @@ Updated both remaining Activity field rows in `FIELD_DICTIONARY_BASELINE.csv` to
 
 ### Status and limitations
 The Activity field dictionary is now 35/35 VERIFIED_SOURCE_REVIEW for source metadata. This does not mean the Activity audit is complete: typed relationship, graph, quality/EVM/PMO, baseline, import, lifecycle, reporting and acceptance traceability remain subject to their existing open findings and evidence requirements. No new finding was added; no test was run; all tests remain NOT_STARTED. Static source review only; no endpoint, row, TEST or Production resource was accessed or changed.
+
+
+## Activity lifecycle guard and acceptance-traceability review — 2026-12-14
+
+### Archive / restore / delete paths
+- Activity archive/restore is handled by `apiSetWbsRecordArchived` (not `apiArchiveExecutionRecord`, which handles the current Task/Sub-Task source tables). Activity archive rejects active Task/Sub-Task children, calls `assertWbsArchiveReferenceSafe_('activity', ...)`, checks Project ownership on matching Progress Update, EVM, Quality Inspection, Quality Acceptance and NCR references, blocks Unified Actions, and rejects active schedule dependencies. Restore re-resolves the Activity's Module ancestry under the mutation lock. The writer uses the current WBS edit gate for both directions; separate Archive/Restore authorization remains the existing DEC-013 / PMS-SEC-001 / PMS-SEC-003 / DEP-112 issue.
+- Activity deletion is handled by `apiDeleteWbsRecord` and delegates to `changeSetValidateDeleteSafety_('schedule', ...)`. The delete preflight blocks any dependency reference (including inactive historical edges), direct Task-parent references, Task/Sub-Task/progress/EVM/Quality references and Unified Actions; missing or inconsistent Project ownership fails closed. Successful deletion recalculates Project progress with compensation on failure.
+- These safeguards are valuable source controls but are still expressed through legacy table/field identities and must be rebuilt against canonical typed references. No lifecycle finding was closed.
+
+### Activity acceptance crosswalk
+- Reviewed all 35 Activity field rows in `WP03_ACCEPTANCE_TRACEABILITY.csv` against the actual planned scenarios. Added semantic test links to 29 fields where an existing test scenario has a defensible scope: hierarchy and Project/Module ownership, typed schedule graph, baseline snapshot ownership, quantity/progress methods, date variance, strict critical-flag Boolean, Change Set provenance, actor snapshots, and import preflight/API schema parity.
+- The links are planned traceability only. Every linked scenario remains NOT_STARTED; no test execution evidence is claimed.
+- Six fields remain without a direct semantic scenario link rather than receiving an artificial association: `Activity_Weight` (weight semantics remain DEP-045), `Baseline_Duration`, `Forecast_Start_Date`, `Actual_Start_Date`, `Status` (catalogue parity remains DEP-044), and `Remarks` (generic descriptive field). These require either a justified N/A disposition or a distinct approved test contract. The generic TST-SCH-002 header/runtime parity scenario is not evidence of field business behavior.
+- Existing crosswalk ambiguities for field-only or false-positive candidates were not upgraded to test completion. `DIRECT_CANDIDATE` and `SEMANTIC_LINK_ADDED` indicate a planned semantic link, not a passed test.
+
+### Disposition
+No new finding or dependency was added. Existing TST-HIE-001, TST-SCH-003/004/007/008/010, TST-REF-003/006/014 and TST-API-002/004 remain NOT_STARTED. Existing PMS-HIE, PMS-SCH, PMS-GOV, PMS-SEC, PMS-MIG and dependency records remain open. No live row, endpoint, export, baseline instance, TEST or Production resource was accessed; no runtime tests or application changes occurred.
