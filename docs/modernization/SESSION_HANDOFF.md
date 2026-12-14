@@ -3263,3 +3263,27 @@ Repaired the column alignment of existing `PMS-HIE-007` and `PMS-SCH-032` rows i
 
 ### Exact next action
 Continue the Activity closure work from the current source-backed approval package. First reconcile the complete current acceptance register and the exact pending Activity decisions against DEC-001/002 and the updated canonical-target rule. Then continue the read-only source audit of unresolved Activity dependencies and consumers; keep all unresolved recommendations non-binding, all tests NOT_STARTED, and the Activity audit OPEN until every relationship, consumer, migration disposition and approval dependency has an explicit outcome. In parallel, inventory and compare audit/repository-review and main against the authoritative branch so branch-specific work is not lost; do not merge or overwrite divergent work without a file-level reconciliation. No implementation, migration, TEST or Production operation without the required authorization.
+
+
+## Branch reconciliation and two additional source findings — 2026-12-14
+
+### Work completed
+- Compared modernization/control-baseline with audit/repository-review and main. The repository has three branches. The audit branch is diverged by 421 commits ahead and 1,338 behind relative to the modernization branch; its 151 branch-only files are all under docs/audit/, with no branch-only application-source files in the compare result. main has one branch-only file: a 36-row relationship register using superseded Main_WBS/Main_WBS_ID target names. No merge or wholesale copy was performed.
+- Reviewed the recent audit-branch WP-01 documents 110, 120 and 134–150, including its holistic closure checkpoint. Reconciled older findings already present in the current register (PMS-MTG-001, PMS-WKR-002, PMS-PROC-001) and the duplicate presentation revocation issue (PMS-DECK-001 is represented by PMS-SEC-008).
+- Confirmed the billable Gemini path remains prohibited by binding DEC-007 and the explicit MASTER_CONTROL configuration rule; no paid service or runtime property was enabled or accessed.
+- Added PMS-ACT-002 / DEP-121 / TST-GOV-011 / XWP-057 after verifying Governance.gs apiUpsertUnifiedAction: ordinary updates accept and write a replacement Source_Module + Source_Record_ID without comparing the existing source pair or requiring a dedicated reassignment action. This is distinct from PMS-GOV-009 source display/export traceability.
+- Added PMS-ESC-001 / DEP-122 / TST-REP-010 / XWP-058 after verifying Code.gs apiUpsertEscalationItem/apiGetEscalationsData and the active index.html controls: backend catalogue enforcement and owner identity resolution are absent, while aggregate counts assume known statuses/severities.
+- Appended the source-provenance evidence to UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md and created ESCALATION_DATA_CONTRACT_AUDIT.md. Updated the master audit, dependency, acceptance and cross-work-package registers.
+
+### Current verified control state
+- Master audit register: 108 findings.
+- Dependency register: 118 component dependencies.
+- Acceptance register: 82 unique scenarios, all NOT_STARTED.
+- Cross-work-package dependency register: 58 groups.
+- Activity field metadata and semantic links: 35/35; Activity relationship register/crosswalk: 124/124.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- The branch-only Document Register rejection/recovery question from audit Document 140 is not yet adopted as a new finding; verify all delete/recovery paths and intended policy before disposition.
+- No code, runtime, live data, TEST or Production resource was changed or accessed. No implementation, migration, deployment, merge or production action occurred.
+
+### Exact next action
+Continue the Activity audit from the approved checkpoint, while reconciling the two new cross-work-package findings into the detailed source-consumer and acceptance matrices. Separately verify the Document Register rejected-revision recovery/deletion path before deciding whether a new finding or policy choice is warranted. Keep all 82 tests NOT_STARTED; do not begin Task/Sub-Task audit until Activity closure; do not implement, migrate, deploy, merge or access TEST/Production without the required authorization.
