@@ -378,3 +378,8 @@ Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with a source-backed first pas
 ## High-risk endpoint authorization reconciliation — 2026-12-14
 
 Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 9 with source-confirmed endpoint details: Project Archive/Restore still share `Projects.edit`, the archived-Project write exception also leaves ordinary `apiUpdateProject` enabled, WBS Archive/Restore still share `WBS_Structure.edit` plus a fixed privileged-role guard, Portfolio CSV checks `Projects.export`, PMO snapshot/escalation paths rely on broad Projects grants without proving source-module View coverage, and Procurement/Financial writer/deleter call sites retain legacy aliases resolved by `assertPermission_()`. These are reconciliations of existing findings DEC-013 / PMS-SEC-014 / DEP-101 / DEP-100 and related PMO dependencies, not duplicate findings or new decisions. No source, schema or live permission data changed; no tests or preflight were run.
+
+
+## Direct backend permission-call inventory — 2026-12-14
+
+The role/resource/action audit now records a static inventory of 67 direct `assertPermission_()` call sites across 56 enclosing `Code.gs` functions, plus positive source-module View filtering patterns in the Project Overview, Portfolio, Executive Dashboard, Project Controls and registry readers. This is syntactic backend inventory only; helper/indirect guards, API v2 replay, full endpoint side effects and both-template consumer parity remain open. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 10. No source, schema or live permission data changed; no tests/preflight were run.
