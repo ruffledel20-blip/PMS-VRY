@@ -1200,3 +1200,35 @@ Rollback helpers `rollbackDeletedWbsRecordAndRecalculate_()` and `rollbackExecut
 - The target authorization policy is now explicit, but the current source callers do **not** uniformly satisfy it. Several hierarchy save/archive/delete endpoints use a privileged-role helper rather than the canonical per-resource grants. These must be converted to the target resource/action checks before implementation acceptance; do not treat privileged role identity as a substitute for a configured grant.
 - Progress synchronization remains a distinct cross-resource mutation and must be authorized before the linked Activity write, not after it. Existing PMS-SEC-021 / DEP-111 govern this issue; no duplicate finding is added.
 - The source scan found direct business callers in Code.gs and Governance.gs; the two rollback helpers are compensation paths. This census is source evidence, not implementation or test evidence.
+
+
+## 37. Project Controls registry-to-resource and UI action crosswalk — 2026-12-15
+
+### A. Complete current registry key inventory
+
+The server-side `CONTROLS_REGISTRY_CONFIG` in `Code.gs` contains seven keys, and the active `REGISTRY_SCHEMAS` in `index.html` contains the same seven keys. Exact key equality is confirmed:
+
+| Registry key | Canonical resource target | Current source tab | Primary ID |
+|---|---|---|---|
+| Milestones | Milestones | Milestones | Milestone_ID |
+| Deliverables | Deliverables | Deliverables | Deliverable_ID |
+| Permits | Permits | Permits | Permit_ID |
+| Risks | Risks | Risks | Risk_ID |
+| Issues | Issues | Issues | Issue_ID |
+| Repository | Repository | Repository_Links | Repository_ID |
+| Approvals | Approvals | Approvals | Approval_ID |
+
+No registry key mismatch exists between the backend registry and active UI schema. The Repository physical tab is a storage detail; its resource identity remains Repository. The seven mappings are source crosswalk evidence, not permission-schema implementation approval.
+
+### B. Registry UI action defects and boundaries
+
+1. `renderControlsRegistryShell()` computes `canWrite = create || edit` and renders one blank Add form whenever either action is true. For an Edit-only user this exposes a Create operation that the backend correctly denies; the form is not an edit form until an existing record is selected. The UI must render a separate Add button/form only for Create, and open an edit drawer only after an authorized Edit action. This is already covered by PMS-SEC-003 / DEP-100; no duplicate finding.
+2. `renderControlsRegistryTable()` correctly gates Edit and Delete buttons on the returned edit/delete flags, but the View action is always rendered for each row. The backend registry read is already protected by the resource View check, so row-level View is consistent with the current read contract. The table action header may remain but should not imply any additional authority.
+3. The backend returns an `approve` permission flag in the registry response, but the active registry renderer does not use it to control decision affordances. Deliverables and Approvals expose final decision statuses through the generic registry form; `apiSaveProjectControlRecord()` uses only Create/Edit based on record ID and does not require Approve for those status decisions. This is the already-registered PMS-SEC-020 authorization defect. Generic create/edit must not set or change final decision outcomes; route decision transitions through an Approve-gated operation.
+4. `apiGetProjectControlRegistry()` currently populates the Module reference selector from the source-era schedule View permission and a legacy Module storage tab. The target read boundary is `Modules.view`; it must not be coupled to Project_Schedule.view. A user allowed to view a Project Controls registry but not Modules must not receive Module reference records. Conversely, Modules.view should control Module reference availability independently of schedule graph access.
+5. The generic save/delete endpoints use the registry's configured resource for Create/Edit/Delete and retain Project ownership, active-Project, record safety, Unified Action reference and audit/rollback checks. Keep these safeguards when the canonical permission resolver and UI are implemented.
+6. The seven registry mappings are all canonical feature resources under DEC-014; no additional Project Controls permission resource is justified by this registry inventory. Do not add resources or actions based solely on a registry screen.
+
+### C. Scope and status
+
+The exact seven-key registry inventory is reconciled. Remaining work is action-specific UI behavior, approval transition separation, Module reference-list View authorization, and the separate source-specific Project Controls combined-read/baseline/export contracts already recorded in section 36.B. Existing PMS-SEC-003/PMS-SEC-020 and DEP-100/DEP-125 remain the traceability records. Static source review only; no API endpoint, live row, permission row, TEST or Production resource was accessed or changed.
