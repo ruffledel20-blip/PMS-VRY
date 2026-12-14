@@ -2192,3 +2192,16 @@ Continue composite report/export reader authorization review and remaining indir
 ### Exact next action
 
 Continue backend helper and endpoint coverage for composite reads and exports not yet classified, including remaining API v2 endpoint mappings, EVM/report data sources, PMO digest/alert/snapshot readers and all export entry points. For each composite response/export, reconcile every source table with its resource View/Export action and Project filter; preserve trusted-Administrator-only audit/system data and current endpoint guards. Then complete target UI action gates for remaining Import/Export and lifecycle controls. Do not change source, grants or schema; do not access live permission/ledger rows or execute TEST absent explicit authorization.
+
+## Team Workload composite reader follow-up — 2026-12-14
+
+- Inspected `apiGetGanttAndBaselines()`, `apiGetTeamWorkloadData()`, `apiGetProjectReferenceNames()`, `apiGetCrossModuleWorkData()`, `apiGetScheduleRiskData()` and `apiGetAlertThresholdsData()`.
+- Positive controls: Gantt requires Gantt_Chart.view and independently gates WBS_Schedule and Projects source data; Project Reference Names gates Projects, WBS Schedule and Team Workload maps independently; Cross-Module Work and Schedule Risk gate Milestones/Deliverables/Permits by source View and visible Project IDs; Alert Thresholds gates workload, financial and procurement data by their View grants.
+- Extended PMS-SEC-015: both `apiGetProcurementFinancialData()` and `apiGetTeamWorkloadData()` return MAIN_WBS IDs/names without WBS_Schedule.view.
+- Added PMS-SEC-017: `apiGetTeamWorkloadData()` returns Project_Name labels for assigned/global Project IDs without Projects.view. The Team Workload records remain limited to the caller's assigned/global Project set.
+- Added DEP-106 and refined DEP-103; updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` sections 15.5–15.6, `MASTER_AUDIT_REGISTER.csv` and `DEPENDENCY_REGISTER.csv`.
+- No API was invoked and no live rows were read. No source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed; no tests/preflight were run.
+
+### Exact next action
+
+Continue remaining composite reporting/export and endpoint/helper authorization paths not yet classified. Prioritize EVM readers and export bundle, Project/Team Workload data source scope, PMO snapshot/digest readers and the remaining API v2 endpoint map. For each returned source field, distinguish source resource permission from Project assignment and role-only safeguards. Keep all changes at static audit/documentation level until explicit implementation authorization.
