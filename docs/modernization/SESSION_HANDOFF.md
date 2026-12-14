@@ -2222,7 +2222,7 @@ Continue remaining report/export and API helper paths not yet semantically class
 ## Current register census and programme state — 2026-12-14
 
 Read-back verification after the latest audit additions:
-- `MASTER_AUDIT_REGISTER.csv`: 94 unique finding IDs.
+- `MASTER_AUDIT_REGISTER.csv`: 93 unique finding IDs.
 - `DEPENDENCY_REGISTER.csv`: 102 unique dependency IDs.
 - Latest findings: PMS-SEC-015 (WBS reference metadata), PMS-SEC-016 (composite schedule export source grants), PMS-SEC-017 (Project-name metadata through Team Workload), PMS-API-008 (idempotency Project-scope mapping).
 - Latest dependencies: DEP-103, DEP-104, DEP-105 and DEP-106.
@@ -2267,7 +2267,7 @@ Complete the remaining non-idempotent API endpoint authorization inventory and i
 - User-list reads require Users_Admin.view; user creation and status changes use Users_Admin.create/edit with locking, validation, audit and rollback controls. Profile update, password reset and permanent deletion require trusted Administrator authority; deletion also checks governed references and protects the last trusted Administrator. Role access data is returned only to trusted Administrators and sensitive token/password/hash fields are redacted.
 - Client Presentation generation uses privileged-management role + Projects.edit + Project assignment and rechecks before write. Default generation is local/deterministic; billable Gemini requires two flags, with billable use still prohibited. The View-scoped options endpoint exposes Share_Token/shareUrl (existing PMS-SEC-012); the public token reader checks unique token + PUBLISHED and sanitizes output, but revocation/expiry and archived-Project denial remain absent (existing PMS-SEC-008 / DEP-072). The presentation database-binding mismatch remains PMS-SCH-031 / DEP-071.
 - No new finding/dependency was added. Evidence and boundaries are in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 19. No live user/role/credential/session/assignment/permission/deck/Project/audit rows were accessed; no account action, password reset, deck generation/publication, external AI call, email, Script Property, test, migration or deployment was run.
-- Current register census remains 94 unique audit finding IDs and 102 unique dependency IDs. WP-01/02/03/05/06/07 remain AUDITING; WP-04/08 remain NOT_STARTED; Gate 1 remains OPEN and Gates 2–6 NOT_STARTED. Programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
+- Current register census remains 93 unique audit finding IDs and 102 unique dependency IDs. WP-01/02/03/05/06/07 remain AUDITING; WP-04/08 remain NOT_STARTED; Gate 1 remains OPEN and Gates 2–6 NOT_STARTED. Programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
 
 ### Exact next action
 
@@ -2297,3 +2297,8 @@ Finish the repository-wide dependency/reference scan for `Presentation.html` and
 ### Exact next action
 
 Continue the remaining non-idempotent side-effecting API endpoint inventory and indirect helper coverage not yet semantically classified. Then reconcile remaining UI controls in the active `index.html` and `ClientDeck.html` against backend resource/action gates, Project assignment, role-only safeguards and side effects. Preserve the existing audit/dependency IDs and do not duplicate completed findings. Keep static/documentation-only except for already-authorized cleanup; do not modify application behavior, schema or grants, access live data, execute TEST or touch Production without explicit authorization.
+
+
+## Register census correction — 2026-12-14
+
+A fresh quote-aware CSV parse of the current `MASTER_AUDIT_REGISTER.csv` confirms **93 unique nonblank finding IDs** (97 parsed CSV records including the header, with four blank trailing records ignored). The current `DEPENDENCY_REGISTER.csv` contains **102 unique dependency IDs**. This supersedes the earlier 94-finding count in this handoff. No register rows were added, removed or changed during this recount.
