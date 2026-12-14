@@ -3328,3 +3328,23 @@ Continue Activity relationship and consumer closure and reconcile the newly adde
 
 ### Exact next action
 Reconcile the 19 malformed master-audit rows and 19 malformed dependency rows one at a time against their source audit documents and the authoritative programme history. Preserve all IDs and evidence; do not infer missing statuses or bulk-shift columns. After the registers parse cleanly, continue the Activity relationship/consumer closure and the remaining Activity design approvals. Keep all 84 scenarios NOT_STARTED and do not begin Task/Sub-Task audit until Activity is closed. No implementation, migration, TEST or Production action without explicit authorization.
+
+
+## Register alignment repair and exact continuation — 2026-12-14
+
+### Completed this tranche
+- Repaired all 38 malformed CSV records (19 master-audit + 19 dependency) on `modernization/control-baseline`. Original source wording was preserved; comma-containing fragments were recombined only where sentence continuity was unambiguous; all final rows now match their declared header widths.
+- Corrected PMS-SCH-027 by restoring its full recommendation text and preserving the complete required-behavior field; the final record has 11 columns.
+- Quote-aware validation: MASTER_AUDIT_REGISTER 110/110 rows × 11 columns; DEPENDENCY_REGISTER 120/120 × 7; TEST_AND_ACCEPTANCE_REGISTER 84/84 × 6; CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER 60/60 × 11; WP03_ACCEPTANCE_TRACEABILITY 895/895 × 16. Balanced quoting and no duplicate primary finding/dependency/test/XWP IDs.
+- Remaining unresolved values, intentionally blank: master finding status for PMS-SCH-009, PMS-SCH-010, PMS-SCH-011, PMS-SCH-031, PMS-SEC-008, PMS-SEC-010, PMS-REP-004, PMS-REP-005, PMS-REP-006, PMS-REP-007, PMS-REP-008, PMS-REP-009, PMS-API-004, PMS-GOV-010 and PMS-SEC-013; dependency_type for DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080; status for DEP-072. No unsupported value was inferred.
+- Updated PMS-AUD-002, DEP-124, TST-AUD-002 and XWP-060 to distinguish completed structural alignment from remaining semantic classification work. The audit finding remains OPEN; test remains NOT_STARTED.
+
+### Current control state
+- Audit findings: 110; component dependencies: 120; acceptance scenarios: 84; cross-work-package groups: 60.
+- All 84 acceptance scenarios remain NOT_STARTED.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- Activity audit remains open; Task/Sub-Task audit must not begin until Activity closure.
+- No application source, live data, TEST or Production resource was accessed or changed. No implementation, migration, deployment or merge occurred.
+
+### Exact next action
+Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072 missing status from their original supporting evidence. Do not guess. Then complete semantic/reference validation for the repaired registers and update the row-level reconciliation log. After register integrity closure, resume Activity relationship/consumer closure and its remaining design approvals. Keep all 84 tests NOT_STARTED and retain all TEST/Production safeguards.
