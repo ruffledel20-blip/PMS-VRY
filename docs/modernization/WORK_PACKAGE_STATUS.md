@@ -780,3 +780,8 @@ The canonical-target scan found and corrected 15 legacy hierarchy labels in the 
 ## Hierarchy reference-map completeness — 2026-12-14
 
 Added the three missing ancillary Module-reference mappings for Permits, Repository and Approvals to HIERARCHY_FIELD_REFERENCE_MAP.csv. Each maps source Related_Main_WBS_ID to canonical Related_Module_ID referencing Modules, with optional same-Project semantics. The map now has 49 rows and covers all 25 hierarchy-reference source fields identified in FIELD_DICTIONARY_BASELINE.csv. Source names remain migration evidence only.
+
+
+## Next work package action
+
+Resume Activity source-consumer and design-approval closure. Do not repeat the completed 35/35 Activity field review or 124/124 relationship reconciliation. Use the corrected canonical target metadata and complete 25/25 hierarchy-reference map. Keep remaining Activity business-rule approvals non-binding until explicitly approved. The register missing-value exceptions remain tracked under PMS-AUD-002 but do not block further read-only Activity audit work. All 84 acceptance scenarios remain NOT_STARTED; Task/Sub-Task audit remains gated on Activity closure.
