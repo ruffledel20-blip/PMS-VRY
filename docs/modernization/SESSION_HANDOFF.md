@@ -2365,3 +2365,16 @@ Continue the active `index.html` action-gate census for Project Controls registr
 ### Exact next action
 
 Continue the active UI action-gate census for Progress/Weekly Reports, Team Workload, Procurement/Financial and Gantt/WBS controls. In particular, inspect whether any generic writer can set approval/decision fields without Approve, whether Create/Edit-only forms expose inappropriate actions, and whether each form follows DEC-010. Reuse PMS-SEC-003, PMS-UI-001, PMS-SEC-020, PMS-GOV-007, PMS-API-004/006 and existing data findings; add only new verified gaps. No API invocation, source implementation, TEST or Production action is authorized in this audit pass.
+
+
+## Progress/Weekly, registry, workload and financial UI action-gate review — 2026-12-14
+
+- Project Controls, Progress/Weekly, Team Workload and Procurement/Financial backend readers return distinct action flags and writer endpoints enforce Create/Edit/Delete/Approve as applicable. UI Edit/Delete and Progress Approve/Reject buttons are individually gated; combined Create-or-Edit form visibility still shows an Add form to Edit-only users, captured under PMS-SEC-003.
+- Found Progress/Weekly CSV export always visible and implemented entirely in browser state; `exportPhase8Csv()` ignores returned `progressExport` / `weeklyExport` flags. Added evidence to existing PMS-SEC-003; require matching Export action and preferably a server-side export recheck.
+- Expanded PMS-UI-001 / DEP-109 to include inline static forms in Project Controls registry, Progress, Weekly Reports, Team Workload and Procurement/Financial in addition to Governance/Quality. DEC-010 drawer compliance is separate from action authorization.
+- No new finding/dependency added. Register census remains **97 unique findings / 106 unique dependencies**. No export/API/form/live row or TEST/Production resource was accessed or changed.
+- Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 27.
+
+### Exact next action
+
+Complete the remaining active `index.html` Gantt/WBS and database-transfer action-gate census, especially module/activity/task/sub-task archive and restore controls, report/print/export actions, and import/reset UI confirmation parity. Reconcile each control to backend permission, Project/record ownership, hierarchy/ancestry and lifecycle state checks. Preserve DEC-013 separate Archive/Restore and existing PMS-SEC-003/PMS-UI-001/PMS-SEC-020/DEP-082/DEP-083 records. Static review only; do not invoke transfer, archive, restore, export, migration or TEST/Production endpoints.
