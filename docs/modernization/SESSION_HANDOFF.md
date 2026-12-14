@@ -3645,3 +3645,18 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Continue endpoint-level reconciliation for the DEC-014 28-resource namespace and DEC-013 Archive/Restore actions; verify no alias, fallback or role-only control remains in the target design.
 4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
 5. Update only existing traceability records unless materially new, non-duplicate evidence is found. Keep runtime implementation, permission migration, tests and TEST/Production work gated.
+
+
+### Project Controls source-read and baseline snapshot contract — 2026-12-15
+
+- Refined the source-level authorization contract for `apiGetProjectControlsInputs()`: split the current single schedule View boundary into Projects.view, Modules.view, Activities.view, Tasks.view, Sub_Tasks.view, Schedule_Dependencies.view and Project_Schedule.view as applicable. Feature datasets remain independently gated.
+- Refined baseline creation: `Project_Schedule.approve` plus Project_Schedule.view and the corresponding entity/dependency View grants are required before any snapshot, baseline record or audit write. Missing source access must deny the operation; no partial baseline may be represented as complete.
+- Confirmed `apiGetProjectModuleReportData()` already enforces the mapped resource Export action and Project scope. Composite exports still need source-by-source Export checks.
+- Detailed source evidence and contract: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 38. No code or runtime data was changed.
+
+### Updated exact next action
+1. Complete the composite report/export source inventory, including all data arrays and derived fields emitted by Project Overview, Schedule/Gantt, Progress/Weekly and EVM exports; map each emitted source to its canonical Export grant.
+2. Continue Governance transition/action attribution and UI Create/Edit/Approve controls across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management.
+3. Continue endpoint-level reconciliation for DEC-014's 28-resource namespace and DEC-013 Archive/Restore actions; verify no alias, fallback or role-only control remains in the target design.
+4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
+5. Update existing traceability records only when source evidence materially changes them; keep implementation, permission migration, tests and TEST/Production work gated.
