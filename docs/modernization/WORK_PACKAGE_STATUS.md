@@ -535,3 +535,8 @@ Updated PMS-SEC-003 with Project Overview/WBS/Gantt/Progress/Weekly client-side 
 ## WBS form action gates and Progress-to-schedule authorization — 2026-12-14
 
 Updated PMS-SEC-003 with WBS Module/Activity/Task/Sub-Task UI action mismatches (role-only Module/execution controls, always-visible Add Task/Sub-Task, Edit-only Activity form hidden, no Restore UI). Expanded PMS-UI-001 / DEP-109 to include WBS forms contrary to DEC-010. Added PMS-SEC-021 / DEP-111: Progress approval can update linked Activity progress without explicit WBS_Schedule.edit; require Progress.approve plus WBS_Schedule.edit for schedule sync. Current register census is 98 findings and 107 dependencies. No API, row, grant, source, TEST or Production resource was accessed or changed.
+
+
+## WBS Archive/Restore backend action-gate finding — 2026-12-14
+
+Added PMS-SEC-022 / DEP-112: both WBS lifecycle endpoints for Module/Activity and Task/Sub-Task authorize archive and restore through WBS_Structure.edit plus a hard-coded privileged-role check, contrary to binding DEC-013's separate configurable WBS_Structure.archive and WBS_Structure.restore actions. This is distinct from PMS-SEC-003 UI visibility and PMS-SEC-014 Project lifecycle. Preserve all existing ownership, hierarchy, child/reference, active-Project, audit and rollback safeguards. Current register census is 99 findings and 108 dependencies. No endpoint, row, grant, source, TEST or Production resource was accessed or changed.
