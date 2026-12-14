@@ -771,3 +771,20 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 
 - Updated existing PMS-SEC-003 with the Meetings resource-key mismatch and action-specific form visibility evidence. Added PMS-UI-001 / DEP-109 for DEC-010 inline Governance/Quality form layout. No further finding was added.
 - Static UI/source review only. No form was submitted; no governance, quality, EVM or business record was read or changed; no API, email, deck, trigger, Script Property, TEST or Production resource was accessed. No application source or UI was changed; no tests or deployment were run.
+
+
+## 26. Generic Project Controls save bypasses Deliverables/Approvals Approve action — 2026-12-14
+
+### 26.1 Verified field-to-endpoint path
+
+- `CONTROLS_REGISTRY_CONFIG` maps the Deliverables registry to resource `Deliverables` and the legacy Approval Item registry to resource `Approvals`. The permission contract includes a distinct `approve` action for both resources.
+- The active `index.html` Deliverables form exposes `Approval_Status` values `Approved`, `Approved with Comments` and `Rejected`. The Approvals form exposes `Approved`, `Approved with Conditions` and `Rejected`.
+- Both forms submit through `apiSaveProjectControlRecord(projectId, registryKey, payload)`. The writer determines only `create` versus `edit` from whether the record ID is present, calls `assertPermission_(cfg.module, action, pid)`, and passes the full payload to `saveRecordAndAuditUnderLock_()`. It does not inspect approval-status transitions or require `assertPermission_(cfg.module, 'approve', pid)` for approval outcomes.
+- Therefore a user granted Create/Edit but denied Approve can submit an approval outcome through the generic writer. The endpoint still enforces authentication, Project assignment, active-Project state, record ownership and audit write; those safeguards do not substitute for the missing Approve action.
+- API object schema and enum/required-field validation are separate issues already covered by PMS-GOV-007; this finding is specifically the missing action authorization.
+
+### 26.2 Disposition
+
+- Added **PMS-SEC-020** and **DEP-110**. The required behavior is independent Deliverables.approve and Approvals.approve authorization for approval outcomes, preferably through dedicated transition endpoints that cannot mutate unrelated metadata.
+- Keep PMS-GOV-007 for required-field/enum/date validation and PMS-SEC-003 for broader UI action-gate parity. Do not infer approval from Create/Edit and do not rewrite historical status values.
+- Static source review only. No registry endpoint was invoked and no Deliverables, Approvals, audit, permission, user, Script Property, TEST or Production row/resource was accessed or changed. No source, schema or grant was modified; no test/deployment was run.
