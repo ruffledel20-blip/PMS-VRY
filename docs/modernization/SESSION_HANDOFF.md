@@ -3196,3 +3196,23 @@ Technical recommendations are recorded, but the following are not binding until 
 
 ### Exact next action
 Complete Activity disposition for the remaining source-backed design gaps and baseline consumer acceptance: reconcile PMS-SCH-029 with all baseline readers/approval/change consumers; define a recommended date-only ISO/chronology rule, status catalogue, Activity weight contract, duration basis and Remarks length bound for approval; ensure TST-SCH-003/004/007/010/011/012/013 and TST-API-007 precisely test the approved contracts. Do not change DECISION_LOG or mark a finding closed until the user-approved rule exists and the acceptance evidence is complete. After Activity is audit-complete, proceed to Task then Sub-Task. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity baseline lifecycle and typed overlay closure — 2026-12-14
+
+### Work completed
+- Traced the complete baseline path: `apiCreateProjectBaseline` → `buildProjectBaselineSnapshotUnderLock_` → `getApprovedProjectBaselines_` / `assertChangeApprovalBaselineSnapshot_` → `apiSaveChangeRequest` / `apiTransitionChangeRequest` → Change Set execution/reconciliation → Gantt baseline overlay → Project Controls/portfolio summaries → schedule export.
+- Confirmed schemaVersion 3 capture stores Project-filtered Module/Activity/Task/Sub-Task source rows and active untyped dependency rows with calendar provenance; no historical snapshot was rewritten.
+- Confirmed approved baseline history is checked for consecutive revisions and Project ownership of the baseline row. The snapshot validator requires only `mainWbs`, `activities`, `dependencies` plus calendar state, omitting `subActivities`/`tasks` arrays and embedded-row Project ownership.
+- Confirmed Change Request submission/approval and Change Set execution/reconciliation call the same baseline history/snapshot validation path, so the validator gap affects all these consumers.
+- Confirmed active `index.html` Gantt baseline overlay uses one raw-ID map across Module/Activity/Task/Sub-Task arrays; same-value IDs across entity tables overwrite one another. Missing arrays default to empty and malformed JSON is silently ignored in the UI.
+- Confirmed Project Controls and portfolio summaries use `buildAppsScriptBaselineSummary_`, require Activity snapshots but default missing Task/Sub-Task arrays to empty and do not validate schemaVersion, embedded Project ownership or dependency edges.
+- Confirmed schedule export preserves raw `Snapshot_JSON` as source payload; future canonical export must not rewrite it.
+- Updated PMS-SCH-029 with typed overlay collision evidence and expanded TST-SCH-004 to test complete schemaVersion 3 structure, embedded Project ownership, typed baseline lookup, historical immutability and future versioned typed snapshot round-trip. TST-SCH-004 remains NOT_STARTED.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`. No new finding/dependency was added or closed.
+
+### Current control state
+Activity field metadata and semantic links remain 35/35; relationship register/crosswalk remain 124/124 exact matches; acceptance register remains 80 unique scenarios, all NOT_STARTED. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No live baseline instance, runtime, endpoint, TEST or Production resource was accessed or changed.
+
+### Exact next action
+Complete Activity closure by reconciling the remaining open date, status, weight, duration, critical-flag, variance and dependency design contracts against their current findings and acceptance tests. Prepare a concise approval-ready recommendation with explicit current behavior, recommended canonical rule, alternatives/impacts and affected test IDs. Keep recommendations non-binding until user approval; do not change DECISION_LOG, implementation, migration or test statuses. Only after all Activity relationships, consumers and approved acceptance rules have explicit disposition may Activity be marked audit-complete and Task begin. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
