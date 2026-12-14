@@ -91,3 +91,12 @@ The PMO permission audit identifies additional candidate boundaries (digest disp
 ## 8. Status and evidence
 
 PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 remain the traceability chain. The namespace rule and base names are now binding under DEC-014; action applicability, endpoint/UI parity, grant migration and implementation remain open. All acceptance scenarios remain NOT_STARTED. No application source, permission row, runtime configuration, TEST or Production resource was changed by this documentation decision.
+
+
+## 9. First endpoint mapping clarifications — 2026-12-14
+
+The first high-risk endpoint crosswalk is in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32. It confirms that entity CRUD and lifecycle checks must be decomposed by canonical entity; Activity dependency changes require the dependency resource as a second authorization boundary; Project Calendar assignment belongs to Project_Schedule; and Module reference lists require Modules.view rather than a schedule View grant.
+
+The same source pass confirms that Procurement and Financials aliases are used in create/edit/delete/export paths and in Security.assertPermission_. The target must use only Procurement_Logistics and Financial_Monitoring and must remove alias iteration and broad Projects.view fallback. Schedule and EVM composite exports require per-source Export authorization for every included resource.
+
+Gantt quick-update mutates an Activity row. Activities.edit is mandatory; whether Project_Schedule.edit is additionally required remains an action-boundary question for the complete endpoint/UI matrix. No Gantt-specific resource is added.
