@@ -56,7 +56,7 @@ However, the current graph keys nodes by raw ID. buildAppsScriptCpmSummary_ stor
 1. findExecutionScheduleNode_ rejects an ID found in more than one hierarchy table but uses Array.find within each table. It does not detect duplicate IDs inside one table and can return the first matching row. This is PMS-SCH-023.
 2. wouldCreateDependencyCycle_ traverses raw predecessor/successor IDs across all active Project rows. It cannot distinguish typed nodes when IDs collide.
 3. The CPM reader consumes every active dependency row regardless of Remarks. Remarks is used by writers/edit forms to identify workflow ownership, not by CPM graph membership.
-4. The dependency table UI in index.html and Presentation.html renders raw IDs, dependency type and lag, but not relationship class or endpoint node type.
+4. The active index.html dependency table renders raw IDs, dependency type and lag, but not relationship class or endpoint node type. Current ClientDeck.html contains no Schedule_Dependencies, Predecessor_ID, Activity_ID or schedule-variance reader and is not a CPM graph consumer.
 5. Activity archive, execution archive and Change Set Activity deletion compare raw endpoint IDs. Archive paths block active references; Change Set permanent deletion blocks any matching row, including inactive historical references.
 6. Database.gs legacy predecessor backfill deduplicates on Project_ID plus raw predecessor/successor pair without verifying relationship class or endpoint type. It builds activityById by object assignment, so duplicate Activity_ID rows can overwrite an earlier row.
 7. Project_Baselines schemaVersion 3 stores active dependency rows without typed endpoint metadata. Historical approved snapshots must remain immutable.
