@@ -53,3 +53,7 @@ Required design: specify requiredness, enum values and date formats per registry
 The reporting functions are actively invoked by both `index.html` and `Presentation.html`; this is not merely dead legacy code. Both findings therefore remain OPEN and affect WP-03/WP-05/WP-06/WP-07/WP-08 design and acceptance.
 
 No code, database, schema manifest, spreadsheet, binding, TEST data or production data was modified.
+
+## 4. Active-template correction — 2026-12-14
+
+The schedule-risk and cross-work reporting APIs remain active, but their current UI caller is index.html only. Presentation.html was removed on 2026-12-14 after the source-reference scan; the PMO digest remains an independent consumer. PMS-REP-003 and TST-REP-002 therefore apply to the active index.html and digest paths, not to a second HTML client. The reporting field mismatch and registry backend validation gap remain open.
