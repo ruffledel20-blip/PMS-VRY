@@ -714,3 +714,35 @@ The user had explicitly confirmed that `Presentation.html` was not needed and au
 - The repository does not include the Apps Script project file-order/runtime manifest, and the actual project configuration was not inspected. The currently resolving declaration is therefore unknown; no claim is made about which implementation is active in the live Apps Script project.
 - Added **PMS-SEC-019** and **DEP-108**. This is separate from PMS-SEC-018 (public permission-matrix initializer) and PMS-SEC-011 (public database migration wrapper). Recommended disposition is unique names, private/editor-only bootstrap boundaries, verified owner identity and one documented bootstrap sequence.
 - Static review only. No bootstrap was invoked; no Script Property, account, permission, spreadsheet, deployment, TEST or Production resource was accessed or changed. No source code was changed and no test/deployment was run.
+
+
+## 24. Public entry-point and indirect mutation-helper disposition — 2026-12-14
+
+### 24.1 Public functions outside the private API allowlist
+
+A source-wide top-level function census across the inventoried `.gs` files compared public function names against the 107-entry `PMS_API_ALLOWLIST_`. The following dispositions were verified:
+
+| Public function / family | Disposition |
+|---|---|
+| `apiDispatch` / `apiDispatchV2` | Intended dispatch boundary. Legacy dispatch rejects methods outside the allowlist and requires authentication; V2 also validates endpoint request schemas before dispatch. Direct callable API wrappers receive authentication guards but do not receive the same request-schema validation; existing PMS-API-006 governs affected strict-Boolean writers. |
+| `apiGetPublishedClientDeckByToken` | Intentionally public bearer-token reader; token uniqueness/status and sanitized response contract are already covered by PMS-SEC-008 / PMS-SEC-012 and the published-deck audit. |
+| `runScheduledPmoDigestTrigger(e)` | Public trigger handler validates a supplied trigger UID against installed project triggers before invoking the private scheduled sender. Duplicate-send/retry safety remains PMS-API-004; no trigger was inspected or invoked. |
+| `initializeDefaultRolePermissions()` | Public, unallowlisted permission seeder; owner-boundary gap recorded as PMS-SEC-018 / DEP-107. |
+| `initializeFirstAdministrator()` | Duplicate public declaration across two files with incompatible contracts; collision and unresolved active declaration recorded as PMS-SEC-019 / DEP-108. |
+| `initializeConfiguredTestAdministrator()` | Delegates to the private first-Administrator routine, which checks configured owner identity, explicit TEST/fresh target, target ownership, schema and blank-database conditions. No additional gap found in source. |
+| `initializeConfiguredBlankTestDatabase()` | Checks configured owner identity, configured TEST target, non-equality with current binding, file owner, exact blank-sheet condition and lock-protected recheck. No additional gap found in source. |
+| `runPmsDatabaseSchemaAudit()` | Read-only editor entry point; its private implementation verifies configured owner, explicit/configured target identity and Drive ownership before reading schema/header and hierarchy data. No additional gap found in source. |
+| `diagnoseWbsData()` / `diagnoseWbsDashboardApi()` | Developer diagnostics, not allowlisted application APIs. They log limited diagnostic output; the dashboard diagnostic calls the authenticated Project/WBS endpoint. No business mutation or browser UI call site was found in the active `index.html`. Retain for a separate cleanup decision; do not treat them as production API contracts. |
+
+### 24.2 Active browser RPC boundary
+
+- The active `index.html` defines one `PMS_SERVER_RUN` proxy. Its only direct `google.script.run` call is `apiDispatchV2(prop, args, token, '', idempotencyKey)`; no direct client call to the non-allowlisted bootstrap, diagnostic or trigger functions was found. `ClientDeck.html` has no server RPC call.
+- The V2 dispatcher validates endpoint argument schemas, rejects non-allowlisted methods through the legacy dispatcher, and applies durable idempotency only to the declared mutation list. Direct endpoint wrappers remain authentication-only, so strict argument validation parity continues to be PMS-API-006 rather than a new finding.
+- `apiApplyApprovedChangeSet()` delegates to `changeSetRequireProject_()`, which enforces `Approvals.approve`, active Project status and verified actor identity. The executor checks approved request/stages, baseline provenance and revision, journal identity/fingerprint, serializes under the adapter lock, records before-images/audit and compensates failed operations. No new gap was justified in this pass.
+- EVM mutations share `evmRequireProject_()`, which checks the Financials permission action and rejects missing/archived Projects; source links and execution ancestry are checked through EVM ownership/reference helpers. The legacy Financials permission identifier remains within PMS-REP-001 for canonical alias reconciliation.
+- Governance mutation families use per-operation action selection (Create/Edit/Approve), Project assignment and record ownership; lock/audit patterns are present in the reviewed writers. The dynamic action checks were not counted as missing merely because the static literal-call census did not find a fixed action string.
+
+### 24.3 Disposition and boundary
+
+- No additional finding/dependency was justified beyond PMS-SEC-018 / DEP-107 and PMS-SEC-019 / DEP-108 recorded in sections 22–23. Existing PMS-API-004, PMS-API-006, PMS-SEC-008, PMS-SEC-012 and PMS-REP-001 remain open and unchanged.
+- This remains source-only. No Apps Script project settings, file ordering, Script Properties, installed triggers, user/permission/business rows, Drive files, emails, deck tokens, TEST or Production resources were accessed or changed. No public helper, API endpoint, migration, backup, import, reset, deck generation or email dispatch was invoked. No application source was changed and no tests/deployment were run.
