@@ -623,3 +623,8 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 - `UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md` now also records the distinct ordinary-update source-provenance mutation risk (PMS-ACT-002 / DEP-121 / TST-GOV-011 / XWP-057).
 - `ESCALATION_DATA_CONTRACT_AUDIT.md` records the current UI/backend catalogue mismatch and owner-identity gap (PMS-ESC-001 / DEP-122 / TST-REP-010 / XWP-058).
 - Both findings are source-review items only. All acceptance scenarios remain NOT_STARTED; no application source, live data, TEST or Production resource was changed or accessed.
+
+
+## Register integrity audit artifact — 2026-12-14
+
+`REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` records 19 pre-existing malformed rows in MASTER_AUDIT_REGISTER.csv and 19 in DEPENDENCY_REGISTER.csv. PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 track the issue. No row was automatically repaired; every affected record must be reconciled against its source evidence before its columns or values are changed.
