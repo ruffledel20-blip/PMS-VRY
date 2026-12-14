@@ -189,3 +189,11 @@ These relationships are verified from source writers/readers and validation help
 - Meetings.Chair_Email is validated against one active same-Project User at creation but is then an immutable event-time chair identity snapshot; it has no stored User_ID and is not used for authorization or deletion checks. User deletion remains blocked by Project_Assignments history. Attendees_JSON is a bounded list of free-text labels and may include external attendees; it is not a User FK list.
 - The active UI is index.html; ClientDeck.html remains a public deck viewer. Presentation.html is removed and is historical only.
 - No live Project Control, Meeting, Unified Action, Issue, Permit, Repository, Milestone or Deliverable row was accessed or changed. No export, TEST or Production resource was used.
+
+## 13. External locator and scalar Project Control reference classification — 2026-12-14
+
+- Issues, Risks, Permits and Repository_Links use optional scalar Related_Main_WBS_ID references; when supplied, apiSaveProjectControlRecord validates an exact same-Project Main_WBS row. Milestones and Deliverables use scalar Main_WBS_ID. These are not JSON arrays. Their UI/read/report/delete consumers are recorded in RELATIONSHIP_REGISTER.
+- Repository_Links.Repository_URL is an external HTTP(S) locator, not a relational key. The writer prefixes https:// when the value is not already HTTP(S), but does not verify syntax, destination existence or access. Backend requiredness/format validation remains PMS-GOV-007. No security finding was added from this check.
+- Permits.Required_Documents and Pending_Requirements are free-text descriptions, not Document_Register ID arrays. They must not be treated as deletion-blocking document references or converted to JSON without an approved data contract.
+- No separate Issues/Risks source-array contract was found in the current schema. Their Unified_Actions source relationship remains the existing polymorphic Source_Module/Source_Record_ID contract and is covered by UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md.
+- No new finding/dependency was added. Five unclassified fields remain unchanged.
