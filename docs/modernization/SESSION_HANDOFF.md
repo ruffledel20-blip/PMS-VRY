@@ -2420,3 +2420,17 @@ Complete the remaining WBS UI/create/edit and database-transfer confirmation cen
 ## WBS Structure role-ceiling cross-check — 2026-12-14
 
 Confirmed `apiSaveMainWbs()`, `apiSaveSubActivity()` and `apiSaveTask()` use `assertPrivilegedWbsRole_()` for ordinary Create/Edit, so a trusted Administrator grant to a non-privileged role is still blocked by the hard-coded role list. Added this source evidence to existing PMS-SEC-001; no new finding/dependency. PMS-SEC-022 remains the separate Archive/Restore action mismatch. DEC-009 requires configurable actions; retain all Project/ownership/ancestry/reference safeguards.
+
+
+## WP-02 canonical permission contract continuation — 2026-12-14
+
+- Re-read the Role Permission Contract Audit and verified the current source/schema boundary: 27 resource keys, 7 required roles, 7 actions and 10 Role_Permissions columns. DEC-013 adds two required action fields (Can_Archive/Can_Restore); manifest, runtime header ensure, dictionary and resolver do not yet contain them.
+- The resolver still caps configured grants by hard-coded role ceilings, lets the last duplicate role/resource row win, inherits the role ceiling for a missing row, and treats blank flags as false until the ceiling-based seed fills them. This remains PMS-SEC-001 / DEP-073 and the approved target is fail-closed explicit grants.
+- The active `index.html` Role Permissions Matrix is read-only and slices the first eight columns, hiding Can_Import/Can_Export; no authenticated permission write API was found. `Presentation.html` has been removed; `ClientDeck.html` is not an admin template.
+- Cross-resource action findings now linked to the contract: PMS-SEC-020/DEP-110 (approval decisions require Approve), PMS-SEC-021/DEP-111 (Progress sync requires WBS_Schedule.edit), PMS-SEC-022/DEP-112 (WBS Archive/Restore separate from Edit), PMS-SEC-018/019 (public/duplicate bootstrap entry points), plus PMS-SEC-001/003 and PMS-UI-001.
+- Current register census: **99 unique nonblank findings / 108 unique dependencies**. Detailed current contract and addendum are in ROLE_PERMISSION_CONTRACT_AUDIT.md.
+- No source, manifest, dictionary, Role_Permissions row, Script Property, deployment setting, TEST or Production resource was changed or accessed.
+
+### Exact next action
+
+Proceed to WP-03 typed foreign-key and consumer reconciliation from the established checkpoint: reconcile each relationship against actual writer, reader, validator, and UI/report consumer; continue table-specific field type/requiredness verification; preserve the five unclassified dictionary fields until source evidence supports classification; reconcile EVM source-array provenance under PMS-SCH-022. Do not repeat completed role resolver, permission storage, or authorization reviews. Keep the work static/documentation-only; no schema/source/grant changes, live row access, TEST execution or Production activity.
