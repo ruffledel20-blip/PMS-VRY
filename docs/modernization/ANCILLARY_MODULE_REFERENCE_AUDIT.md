@@ -242,3 +242,10 @@ The hierarchy naming target is binding: Main_WBS becomes Modules, and Main_WBS_I
 - Parent_Type and redundant Parent_ID are retired from the canonical Sub_Tasks model. Direct Module/Activity-parent historical records are review exceptions; no silent reassignment is permitted.
 
 Every field must be reconciled against its actual writer, reader, validator, UI/report/export consumer and archive/delete/import guard. Optionality and Project-wide scope are preserved where evidenced; legacy naming is not. No live rows were accessed and no new finding/dependency is added by this classification.
+
+
+## Hierarchy-reference map completeness — 2026-12-14
+
+Compared all 25 source hierarchy-reference fields identified in FIELD_DICTIONARY_BASELINE.csv against HIERARCHY_FIELD_REFERENCE_MAP.csv and RELATIONSHIP_REGISTER.csv. Three source fields were present in the field dictionary and relationship register but absent from the hierarchy map: Permits.Related_Main_WBS_ID, Repository.Related_Main_WBS_ID and Approvals.Related_Main_WBS_ID. Added all three with canonical target Related_Module_ID → Modules, optional same-Project reference semantics and source evidence from apiSaveProjectControlRecord, changeSetValidateProjectReferences_ and the active registry UI.
+
+The map now contains 49 rows and covers all 25 hierarchy-reference source fields identified in the dictionary. These are source-to-canonical mappings only; the canonical target field is Related_Module_ID and the source name is not an accepted target alias. No runtime or live data was changed.
