@@ -3551,3 +3551,33 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 5. Reconcile remaining page/action visibility in the active UI against effective grants, without relying on role-name checks or combined Create/Edit flags.
 6. Complete PMO candidate classification separately; do not promote proposed resources or `dispatch` without approval.
 7. Update existing findings/dependencies/tests only where source evidence materially changes them; do not duplicate existing records. Keep all runtime implementation and TEST/Production work gated.
+
+
+## Continuation checkpoint — 2026-12-15 (Change Set / derived progress / Governance tranche)
+
+### Source evidence reviewed
+- `ChangeSet.gs` blob `f27072f036c5f55b7709a8ed7081349796ca5c03`.
+- `Database.gs` blob `c28b30830499fd75019b2d094eefc797baa9411d`.
+- `ExecutionHierarchyProgress.gs` blob `bdbef2dcc8bc5851efb8b0e41fb3203598916a0b`.
+- `Governance.gs` blob `08079a638eb55b398ee9de947de6360ba09b8cbf`.
+- `index.html` blob `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+
+### Work completed
+1. Traced Change Set domain configuration and operation validation. Seven domains map to Modules, Activities, Financial Monitoring, Team Workload, Risks, Document Control and Quality Management. Generic create operations remain disabled; update/delete are enabled.
+2. Confirmed `apiApplyApprovedChangeSet()` checks `Approvals.approve`, then performs update/delete operations without an additional canonical resource/action check for each operation. Registered PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062. Required target contract is Approvals.approve plus per-operation resource Edit/Delete; all operations must be preauthorized before Prepared journal or business writes.
+3. Traced the progress engine write-set. It initializes preserved input fields on Activity, Task and Sub-Task rows, writes derived Activity/Task/Module progress and writes Project aggregate progress. The explicit weighted-progress endpoint uses one source schedule Edit gate while changing Project and hierarchy-derived fields. Registered PMS-SEC-025 / DEP-127 / TST-SEC-015 / XWP-063 as DESIGN_REQUIRED; no policy was assumed about whether system-derived writes are intrinsic to the originating entity action or require separate resource grants.
+4. Confirmed Governance backend endpoints generally distinguish Create/Edit/Approve and read resources separately. Existing UI defects remain under PMS-SEC-003: Meetings is mapped to Quality Management in the renderer and all Governance forms are gated by Create rather than their exact action.
+5. Reconciled Unified Action source identity: target Module/Activity/Meeting source types are Modules/Activities/Meeting_Management; current writer/reference protection/UI still contain source-era labels and the current source map lacks a Module source type. Updated the supporting Unified Action relationship audit.
+6. Updated role/resource crosswalk, supporting Unified Action audit, master finding/dependency/test/cross-work-package registers, work-package status and this handoff. No source or runtime changes were made.
+
+### New traceability
+- PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062: Change Set operation-level authorization — OPEN.
+- PMS-SEC-025 / DEP-127 / TST-SEC-015 / XWP-063: derived progress write authorization boundary — DESIGN_REQUIRED / OPEN dependency.
+- Existing PMS-SEC-003, PMS-SEC-023 / DEP-125 and the prior page/export findings remain governing; no duplicate finding was created for the Meetings renderer defect or source identity mapping.
+
+### Exact next action
+1. Complete the Change Set preauthorization contract and identify every domain's source resource/action, audit attribution and denial behavior before journal/business writes.
+2. Resolve the derived-progress write policy from the actual engine write-set and every caller. Keep system-derived field writes narrowly constrained; do not authorize unrelated user-editable fields as a side effect. Record the decision in the action applicability matrix before implementation.
+3. Finish the Unified Action source-type map across all supported source records, including Module, Activity and Meeting, and reconcile writer, validator, delete protection, UI selector, import and audit consumers.
+4. Complete remaining Governance and Project Controls action controls by exact Create/Edit/Approve grants, then continue the remaining PMO candidate classification.
+5. Update existing findings/dependencies/tests only where source evidence materially changes them. Keep all runtime implementation, permission migration and TEST/Production work gated.
