@@ -323,3 +323,8 @@ The primary Module field-behavior documentation tranche is committed as `108c30c
 ## Handoff commit verification — 2026-12-14
 
 The handoff verification commit `cd5314f580d759ad6f9bcc0ef11cad55cc3bd81b` was confirmed as the `modernization/control-baseline` head. Immediately after that commit, GitHub compare showed 1,243 ahead / 421 behind `audit/repository-review` and 1,243 ahead / 1 behind `main`. A small follow-on documentation-diff refinement is being committed separately; refresh the live comparison at the next session start.
+
+
+## Documentation refinement verification — 2026-12-14
+
+The documentation-diff refinement commit `ca0e366a12652b3d4b423de91abeac2a01262695` was confirmed as the `modernization/control-baseline` head. GitHub compare immediately after that commit showed 1,244 ahead / 421 behind `audit/repository-review` and 1,244 ahead / 1 behind `main`. A final count correction records the verified unique IDs in the master audit and dependency registers; the current head is verified in the session closure.

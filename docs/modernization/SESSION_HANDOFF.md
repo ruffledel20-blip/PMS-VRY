@@ -2861,4 +2861,15 @@ Continue WP-03 field-behavior review on the remaining 416 header-parity-only fie
 Continue WP-03 field-behavior review with the **Projects** table before proceeding to Activity, Task, Sub-Task and remaining schedule fields. Trace each Project field through `apiCreateProject`, `apiUpdateProject`, project readers, validators, permission gates, UI/report/export consumers, archive/delete protections and import/migration behavior. Update the existing dictionary/findings/dependencies/crosswalk only where current source evidence changes; do not repeat completed audits, alter binding decisions, or change the five UNCLASSIFIED fields. Keep all tests NOT_STARTED. Also schedule a separate controlled repair of malformed historical CSV rows in the two control registers before relying on automated full-register parsing.
 
 ### Commit discipline
-The primary documentation tranche was committed and verified as `108c30ca09759a9b8745f60eb008d2824c1ae92b`. The follow-on handoff verification commit was `cd5314f580d759ad6f9bcc0ef11cad55cc3bd81b`; GitHub confirmed it as the branch head. Immediately after that handoff commit, comparisons were 1,243 ahead / 421 behind `audit/repository-review` and 1,243 ahead / 1 behind `main`. A final documentation-diff refinement follows this checkpoint; its resulting head is reported in the session closure. The next session must verify the live branch head again.
+The primary documentation tranche was committed and verified as `108c30ca09759a9b8745f60eb008d2824c1ae92b`. The follow-on handoff verification commit was `cd5314f580d759ad6f9bcc0ef11cad55cc3bd81b`; GitHub confirmed it as the branch head. Immediately after that handoff commit, comparisons were 1,243 ahead / 421 behind `audit/repository-review` and 1,243 ahead / 1 behind `main`. A documentation-diff refinement was committed as `ca0e366a12652b3d4b423de91abeac2a01262695`; GitHub verified it as the branch head. Immediately after that commit, comparisons were 1,244 ahead / 421 behind `audit/repository-review` and 1,244 ahead / 1 behind `main`. A final register-count correction follows this checkpoint; its resulting head is reported in the session closure. The next session must verify the live branch head again.
+
+
+### Final register read-back at session close
+- Master audit findings: 103 unique IDs (including PMS-SCH-033).
+- Component dependencies: 113 unique IDs (including DEP-117).
+- Relationship register: 122 rows.
+- Cross-work-package groups: 54 unique IDs.
+- Acceptance scenarios: 71 unique IDs; all NOT_STARTED.
+- Field dictionary: 771 fields; five UNCLASSIFIED fields preserved.
+- WP-03 crosswalk: 432 fields remain labelled SCHEMA_HEADER_PARITY_ONLY.
+- Last verified branch head before the final count-correction commit: `ca0e366a12652b3d4b423de91abeac2a01262695`.
