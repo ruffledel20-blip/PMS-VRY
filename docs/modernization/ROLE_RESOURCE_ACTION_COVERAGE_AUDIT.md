@@ -569,3 +569,35 @@ The endpoints also retain record Project ownership, current approved baseline/re
 - `evmRequireProject_()` centralizes action and active-Project enforcement, so any future replay authorization resolver must preserve the exact Create/Approve/View distinction and Project check rather than treating all EVM calls as generic Financial View.
 
 No new EVM authorization finding was identified in this pass. Keep the existing EVM source-data, numeric, approval-segregation and provenance findings open for their respective audits. Static review only; no EVM endpoint, ledger or Project data was accessed; no source/schema/permission/live data changed and no tests/preflight were run.
+
+
+## 17. PMO digest, escalation and snapshot endpoint authorization crosswalk — 2026-12-14
+
+Reviewed current `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`, covering `apiGetAlertThresholdsData()`, `apiGetScheduleRiskData()`, `apiBuildUnifiedPmoDigest()`, `apiDispatchPmoDigestEmail()`, digest trigger status/configuration and scheduled execution, `apiGetEscalationsData()`, `apiUpsertEscalationItem()`, `computePhase19CurrentMetrics_()`, `apiGetSnapshotsAndTemplatesData()` and `apiCapturePmoSnapshot()`.
+
+### 17.1 Composite PMO read paths
+
+- `apiGetAlertThresholdsData()` requires `Projects.view`, constructs its Project label/visible-ID map from the caller's assigned/global Project set, and independently gates Team Workload, Financial Monitoring and Procurement rows on each source resource's View permission. Each source row is filtered to the visible Project set. This preserves the per-source gating pattern; it does not establish that broad PMO role eligibility is the final target permission contract.
+- `apiGetScheduleRiskData()` requires `Projects.view`, builds labels/visible IDs from the assigned/global Project set, and independently gates Milestones, Deliverables and Permits by their respective View permissions before applying Project filtering.
+- `apiBuildUnifiedPmoDigest()` composes the Executive Dashboard, Alert Thresholds and Schedule Risk endpoints. Each is called through its own server function and repeats its current authorization checks. The resulting digest therefore inherits those source-specific omissions and scope filters; no independent raw source-table bypass was found in this composition.
+- `apiGetEscalationsData()` requires `Projects.view` and filters persisted escalation rows to assigned Projects, with blank-Project_ID rows limited to global viewers. Its generated candidates are derived through the independently permission-gated Alert Thresholds and Schedule Risk readers. No new cross-source View bypass was found in this pass. Existing broad PMO/Escalations permission-model gaps remain governed by the PMO resource/action matrix and DEP-100.
+
+### 17.2 Dispatch and trigger side effects
+
+- `apiDispatchPmoDigestEmail()` currently authorizes with the privileged-management role guard plus `Projects.view`, then sends to caller-supplied recipients. This is not a dedicated dispatch permission. Preserve the proposed `PMO_Digest.dispatch` target action from `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`; it remains proposed, not approved or implemented.
+- Manual and scheduled sends still lack durable duplicate-send protection. Existing PMS-API-004 / DEP-087 remain the governing findings; no duplicate was added. The manual endpoint is not in the durable idempotency endpoint list, and the scheduled sender has no durable dispatch claim/outcome state.
+- `apiGetDigestTriggerStatus()` requires the privileged-management guard and `Projects.view`; recipient configuration is redacted unless the caller passes the trusted Administrator check. Dispatch history is filtered to visible Project scope, with the actor's own events also visible. This history projection does not expose digest body content.
+- `apiSaveDigestTriggerConfig()` independently requires trusted Administrator context before changing Script Properties or installable triggers. The scheduled handler validates the trigger UID against an installed trigger before invoking the configured sender. Preserve this trusted-Administrator system safeguard; do not convert trigger configuration into an ordinary project grant. No Script Properties or trigger state was read or changed.
+
+### 17.3 Snapshot and escalation lifecycle boundaries
+
+- `apiGetSnapshotsAndTemplatesData()` requires `Projects.view` and limits Project-labelled snapshots to the caller's assigned/global Project set, but its current filter also admits blank-Project_ID and literal `PORTFOLIO` rows for every caller who passes the privileged-management guard. This is the already-registered PMS-SEC-010 global snapshot disclosure; do not add a duplicate. Target behavior must restrict global/legacy unscoped snapshots to trusted global Administrators and keep legacy values unchanged pending controlled review.
+- `apiCapturePmoSnapshot()` uses `Projects.edit` for a state-creating capture. The proposed target is the separate `PMO_Snapshots.create` action with exact Project/portfolio scope, source completeness and immutable contributor provenance. This is already covered by the PMO permission matrix and PMS-SEC-010 / DEP-075; no target grant is approved.
+- `computePhase19CurrentMetrics_()` composes the Executive Dashboard, Alert Thresholds, Schedule Risk and Escalations readers. Existing PMS-REP-006 through PMS-REP-009 and their dependencies govern source read-state, metric scope, contributor consistency and unscoped escalation integrity. This pass does not close those findings or claim snapshots are comparable.
+- `apiUpsertEscalationItem()` uses broad `Projects.edit` for both create and update, then returns the authorized escalation reader result. The target `PMO_Escalations.create/edit` split remains proposed in the PMO matrix; existing DEP-100 governs this action mismatch.
+
+### 17.4 Disposition and boundary
+
+- No new finding or dependency was justified. Existing records remain authoritative: PMS-SEC-010 (global/blank snapshot visibility), PMS-API-004 (duplicate digest dispatch), PMS-REP-005/006 (snapshot and PMO read-state), PMS-REP-007/008/009 (snapshot scope and escalation integrity), and DEP-075/076/077/078/079/080/087/100.
+- Preserve positive source-specific View and Project-scope checks in Alert Thresholds, Schedule Risk and composite digest/candidate construction.
+- Static source review only. No PMO endpoint was invoked; no snapshot, escalation, Project, audit, permission, Script Property or trigger rows/state were read; no email was sent; no source/schema/permission/spreadsheet/TEST/Production resource changed; no tests or preflight were run.
