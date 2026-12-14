@@ -328,3 +328,8 @@ The handoff verification commit `cd5314f580d759ad6f9bcc0ef11cad55cc3bd81b` was c
 ## Documentation refinement verification — 2026-12-14
 
 The documentation-diff refinement commit `ca0e366a12652b3d4b423de91abeac2a01262695` was confirmed as the `modernization/control-baseline` head. GitHub compare immediately after that commit showed 1,244 ahead / 421 behind `audit/repository-review` and 1,244 ahead / 1 behind `main`. A final count correction records the verified unique IDs in the master audit and dependency registers; the current head is verified in the session closure.
+
+
+## Projects field-behavior tranche — starting branch comparison — 2026-12-14
+
+Starting authoritative head: `4e6770d384efd9aeda26313339aaafc8f95923e0`. Immediately before the Projects documentation update, GitHub compare showed `modernization/control-baseline` 1,245 commits ahead / 1 behind `main` and 1,245 ahead / 421 behind `audit/repository-review`. Branch inventory was `main`, `audit/repository-review` and `modernization/control-baseline`. The Projects tranche is documentation-only; the final commit and post-commit comparisons must be refreshed after the write.

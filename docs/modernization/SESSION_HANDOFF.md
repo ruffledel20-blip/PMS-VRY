@@ -2873,3 +2873,64 @@ The primary documentation tranche was committed and verified as `108c30ca09759a9
 - Field dictionary: 771 fields; five UNCLASSIFIED fields preserved.
 - WP-03 crosswalk: 432 fields remain labelled SCHEMA_HEADER_PARITY_ONLY.
 - Last verified branch head before the final count-correction commit: `ca0e366a12652b3d4b423de91abeac2a01262695`.
+
+
+## Exact continuation checkpoint — Projects table field behavior — 2026-12-14
+
+### Verified branch and starting point
+- Repository: `ruffledel20-blip/PMS-VRY`.
+- Authoritative programme branch: `modernization/control-baseline`.
+- Verified starting commit: `4e6770d384efd9aeda26313339aaafc8f95923e0`.
+- Live branch inventory: `main`, `audit/repository-review`, `modernization/control-baseline`; no branch was switched, merged or rewritten.
+- Starting comparison: control branch 1,245 commits ahead / 1 behind `main`; 1,245 ahead / 421 behind `audit/repository-review`.
+
+### Work performed
+- Read the six required programme control documents and the current handoff before continuing. Confirmed exact next task was WP-03 Projects table field-behavior review.
+- Reviewed all 27 Projects manifest/dictionary fields against `apiCreateProject`, `apiUpdateProject`, `apiArchiveProject`, Security request-object schemas, Project Register UI, Project-scoped and portfolio readers, client-safe projection, Project controls, Project reference-name endpoint, progress recalculation and whole-spreadsheet import.
+- Updated all 27 `PROJECTS / Projects` rows in `FIELD_DICTIONARY_BASELINE.csv` to VERIFIED_SOURCE_REVIEW, with explicit source-backed field type, requiredness, defaults, mutability and consumer notes.
+- Added PMS-SCH-034 / DEP-118: Project_Name is mandatory on create but can be cleared through apiUpdateProject because the nested update schema allows empty string and the writer has no nonblank guard.
+- Added PMS-SCH-035 / DEP-119: ordinary apiCreateProject/apiUpdateProject accept unsupported Progress_Method values although recalculateProjectProgressEngine_ recognizes only five supported methods and throws for other values.
+- Added TST-SCH-009 (NOT_STARTED), linked all 27 Project field rows to it, and added XWP-055.
+- Documented the Project Register static form-card UI as a DEC-010 WP-07 drawer-refactor item. Existing PMS-SCH-013, PMS-SEC-014, PMS-API-006, DEC-010 and DEC-013 were cross-referenced; no binding decision was reopened.
+
+### Source evidence reviewed
+- `DatabaseSchemaManifest.gs` — canonical `PROJECTS / Projects` 27-header list.
+- `Code.gs` — `apiCreateProject` (around lines 2577–2714), `apiUpdateProject` (2717–2795), `apiArchiveProject` (2798 onward), `apiGetProjectOverviewData` (2110 onward), `apiGetPortfolioData` (2277 onward), `apiGetProjectReferenceNames` (6205 onward), `apiGetProjectControlsInputs` (10522 onward), `apiGetProjectRegisterData` (2536 onward).
+- `Security.gs` — `API_V2_OBJECT_SCHEMAS_` Project create/update contracts (around lines 1590–1648), `assertPermission_` and Project assignment/page access checks (around lines 2377–2440).
+- `Database.gs` — `recalculateProjectProgressEngine_` (1492 onward), including the five supported Progress_Method values and Project progress roll-up writes.
+- `index.html` — Project Register form card (275–407), form payload and create/update/archive handlers (3120–3200), portfolio/register rendering.
+- Whole-spreadsheet import — `apiImportDatabaseFromGoogleSheet` requires exact source/target header parity and stages complete sheet rows; Project-specific row-level preflight remains open in existing migration work.
+
+### Project field findings and conclusions
+- `Project_ID`: caller input optional; generated PRJ-prefixed ID when blank; explicit duplicate check; not editable through normal update.
+- `Project_Name`: create requires trimmed nonblank name; update can clear it. PMS-SCH-034 is OPEN.
+- `Client`: API optional while Project Register UI marks it required. No Client FK.
+- Project_Manager and Project_Team are free-text labels, not Users FKs. Project_Assignments remains the separate access relationship.
+- Contract_Value and Approved_Budget accept optional finite non-negative numbers. Currency defaults USD but is not ISO-validated; portfolio aggregation requires consistent nonblank currency.
+- Date fields are optional trimmed strings without strict server date/chronology validation; Forecast_Completion_Date defaults from Contract_Completion_Date on create only.
+- `Progress_Method`: ordinary create/update accept arbitrary strings; the progress engine supports exactly five methods. PMS-SCH-035 is OPEN. The dedicated progress-method recalculation path rolls back if recalculation fails, but this does not protect ordinary Project create/update.
+- `WBS_Hierarchy_Depth`: create defaults to 2 and clamps to 1–3, but fractional values are not rejected; semantic meaning remains open under PMS-SCH-013. Update endpoint excludes the field.
+- Project overall progress accepts blank or 0–100 at create/update and is subsequently written by hierarchy recalculation.
+- Project_Status is server-enforced to Planning/Active/On Hold/Delayed/Completed; archive/restore writes Archived/prior status. Project_Health and Priority have UI lists/defaults but no matching server enum validation.
+- Is_Archived is stored as string TRUE/FALSE. Existing PMS-SEC-014 / DEC-013 lifecycle authorization and PMS-API-006 strict Boolean boundary findings remain open.
+- Created_At is generated as yyyy-MM-dd in script timezone; Updated_At is generated to seconds in spreadsheet timezone.
+
+### Readers, UI and import boundary
+- Project Register reader is page-gated, assignment-filtered and returns Project rows; archive visibility is role-restricted.
+- Portfolio reader is assignment/global-scope filtered. Client role receives an explicit safe summary; other roles receive Project rows, with overall progress fields removed when schedule view is absent.
+- Overview, controls and client projections use smaller allowlists; Project reference names require Projects.view.
+- The Project Register entry/update form is a permanently visible card, not a drawer. Carry into WP-07 implementation under DEC-010; do not change it during WP-03 audit.
+- Import checks exact headers and stages full sheet rows but lacks Project-specific row-level identity/requiredness/date/enum preflight. Existing migration work remains open.
+
+### Control counts after this tranche
+- 105 unique audit findings; 115 unique dependencies; 122 relationship rows; 55 XWP groups; 72 unique acceptance scenarios.
+- 771 dictionary fields; 27 Project fields source-reviewed; five UNCLASSIFIED fields unchanged.
+- 409 WP-03 crosswalk field rows remain SCHEMA_HEADER_PARITY_ONLY.
+- TST-SCH-009 remains NOT_STARTED. All acceptance scenarios remain NOT_STARTED. Gate 1 remains OPEN; WP-03 remains AUDITING.
+- Existing CSV register rows with malformed column counts/blank rows remain a separate controlled repair task; no historical malformed row was reconstructed here.
+
+### Exact next action
+Continue WP-03 field-behavior review with the **Activities** table (logical Activity, currently stored in `Activities_Schedule`) and its schedule consumers. Trace each Activity field through actual writer endpoints, API request schemas, readers, validators, typed Module parent ownership, archive/restore and deletion guards, progress/quantity/date calculations, dependency/baseline/quality/PMO/report/export consumers, UI forms/drawers, and whole-database import behavior. Reconcile each field with its dictionary row and crosswalk entry; add findings/dependencies/scenarios only where current source evidence warrants them. Preserve the Project audit findings and all existing binding decisions; do not repeat completed Project or Module audits. Keep all tests NOT_STARTED and do not access TEST or Production resources.
+
+### Safety and persistence
+No source code, configuration, spreadsheet, Apps Script property, live Project row, TEST or Production resource was modified or accessed. No endpoint, runtime test, import, migration, deployment, merge or production operation was executed. Documentation changes are to be committed only to `modernization/control-baseline`; verify resulting commit SHA, branch head and ahead/behind counts before reporting completion.
