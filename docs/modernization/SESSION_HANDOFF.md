@@ -2542,3 +2542,11 @@ Continue WP-03 external issue/repository and ancillary Project reference reconci
 ### Exact next action
 
 Continue WP-03 typed relationship closure for remaining ancillary Project records and polymorphic JSON references. Reconcile Change Requests/Approvals, Quality evidence, EVM sources, Project Calendar and Change Set pointers already covered; do not repeat them. Next inspect Issues/Risks source arrays, Repository_Links external URL/reference semantics, and Permit/Milestone/Deliverable lifecycle and deletion consumers for any remaining mismatches. Preserve five unclassified fields and all historical actor snapshots; static/documentation-only.
+
+## WP-03 external locator and scalar Project Control reference classification — 2026-12-14
+
+Confirmed Project Control WBS links are scalar optional IDs, validated against exact same-Project Main_WBS rows when supplied; no Issues/Risks JSON source arrays exist in the current schema. Repository_Links.Repository_URL is an external HTTP(S) locator normalized with https:// but not syntax/destination validated; Permit Required_Documents/Pending_Requirements are free text, not Document_Register references. Updated relationship/dictionary evidence. Existing PMS-GOV-007/PMS-REP-003 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 101 findings / 111 dependencies. No live rows or URLs were opened.
+ 
+### Exact next action
+
+Continue remaining WP-03 relationship closure for ancillary Project records and cross-module source links. Prioritize the complete delete-safety matrix for Issues/Risks/Permits/Repository_Links/Milestones/Deliverables, then reconcile external URL handling and Project ownership on report/export consumers. Preserve all existing finding IDs; do not duplicate PMS-GOV-007/PMS-REP-003/PMS-SEC-016/PMS-GOV-009. Keep static/documentation-only; no live rows, external URLs, TEST or Production.
