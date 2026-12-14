@@ -2135,3 +2135,19 @@ Continue the remaining Governance UI control-gate inspection in `index.html`: fo
 ### Exact next action
 
 Continue the DEC-008/009 target UI gate census in `index.html`: inspect the remaining module forms and buttons for Create/Edit/Delete/Approve/Import/Export and DEC-013 Archive/Restore, comparing each visible control with the exact backend action. Extend existing findings/register dependencies where evidence fits; add no duplicate finding. Then inspect remaining indirect server-side guards, API v2/replay authorization and report/export paths. Keep role mappings and target grants unapproved; no live permission-row access, seeding, source/schema changes or TEST execution without separate authorization. Retain the user-confirmed `Presentation.html` removal instruction for the later cleanup stage after full reference/dependency checks.
+
+## Target UI action-gate census — Project Register, WBS and exports — 2026-12-14
+
+- Re-read current authoritative controls, decision log, work package status, handoff and relevant audit/dependency rows before continuing on `modernization/control-baseline`.
+- Reviewed `Security.gs` fixed `getRolePageAccess_()` / `assertPageAccess_()`, target `index.html` `applyRoleNavigation_()`, `selectProjectTab()`, Project Register table, WBS rendering and report-export controls, and related Code.gs endpoints.
+- Confirmed page navigation uses a separate fixed role map rather than effective per-resource View flags. Server data endpoints still enforce their own authorization checks; page visibility is not the security boundary.
+- Confirmed Project Register Edit and Archive/Restore buttons are rendered without checking Projects Edit/Archive/Restore grants. Backend Project writers still enforce current Create/Edit actions; lifecycle endpoint still uses Projects.edit for both directions contrary to DEC-013.
+- Confirmed WBS Structure panel and Module/Activity Edit/Archive controls use role-only `canManageWbs`; backend writer also requires WBS_Structure action. Activity entry panel is shown only for Schedule_Activities.create, although Edit-only users have an Edit path; no archived WBS restore route is exposed in the reviewed active-only data/UI path.
+- Confirmed module report Export button visibility depends on tab name, while `apiGetProjectModuleReportData()` independently enforces module Export and Project assignment.
+- Extended existing PMS-SEC-003 / PMS-SEC-014 / DEP-100 / DEP-101 evidence and added `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 13. No duplicate finding was created.
+- No endpoint was invoked; no live business or permission rows were read; no source/schema/permission row/spreadsheet/Script Property/TEST/Production resource changed or was accessed; no tests/preflight were run.
+- The earlier Governance mismatch remains confirmed: multi-action forms gated by Create only. `Presentation.html` remains approved for later cleanup only after full dependency/reference census; `ClientDeck.html` remains separate.
+
+### Exact next action
+
+Continue server-side authorization coverage beyond the direct endpoint inventory: inspect API v2 dispatch, completed idempotent replay, indirect helpers/resolvers and all remaining server-side files. In particular, reconcile PMS-SEC-013 replay reauthorization so a completed cached response cannot be disclosed after permission/assignment revocation; map each endpoint to the same current resource/action and Project-scope checks without re-executing mutations. Then complete composite report/export readers and the target UI control matrix for remaining module forms. Keep target grants and role mappings unapproved; no live permission-row access, seeds, source/schema changes, TEST execution or Production work without explicit authorization.
