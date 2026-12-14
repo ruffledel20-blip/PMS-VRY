@@ -411,3 +411,7 @@ The DEC-008/009 backend audit retained positive source-module View filtering in 
 ## Team Workload reference metadata authorization — 2026-12-14
 
 Additional composite-reader review found `apiGetTeamWorkloadData()` returns WBS Module IDs/names without WBS_Schedule.view and Project_Name labels without Projects.view, although the cross-Project workload rows themselves remain limited to assigned/global Projects and require Team_Workload.view. Updated PMS-SEC-015 and added PMS-SEC-017 / DEP-106; DEP-103 now covers both Procurement/Financial and Team Workload WBS reference lists. Positive per-source gating in Project Reference Names and Gantt readers is preserved. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` sections 15.5–15.6. Static review only; no endpoint/data access or source/schema/permission changes, no tests.
+
+## EVM authorization crosswalk — 2026-12-14
+
+Static review of all ten EVM endpoints confirms shared Financial_Monitoring action enforcement through `evmRequireProject_()`, Project assignment and active-Project checks, plus independent record/baseline/period/evidence integrity and submitter/approver segregation. EVM read/export remains within Financial_Monitoring source scope, and all EVM idempotent endpoints have explicit Project scope mapping. No new authorization finding. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 16. No endpoint/data access, source changes or tests.
