@@ -2470,3 +2470,16 @@ Continue WP-03 with actor/user identity relationships and Project Calendar/Calen
 ### Exact next action
 
 Continue WP-03 Project Calendar/Calendar Assignment relationship reconciliation. Trace Project_Calendar_Assignments Calendar_ID + Version, Project_ID, Supersedes_Assignment_ID, Assigned_By and source selection through writer, uniqueness/ownership validators, active calendar resolver, schedule engine, Gantt/Project Controls and report/export consumers. Preserve immutable assignment history and do not infer active calendar from stale or superseded rows. Then complete Change Set Journal/business-row provenance consumer mapping.
+
+
+## WP-03 Project Calendar/Assignment consumer reconciliation — 2026-12-14
+
+- Completed writer/validator/reader/consumer trace for Project_Calendars and Project_Calendar_Assignments. Catalog versions are immutable Calendar_ID+Version with normalized JSON/hash and Admin-only creation. Project assignment is append-only, WBS_Schedule.edit + active Project gated, compare-and-set versioned and linked by Supersedes_Assignment_ID. Full reader checks global assignment ID uniqueness and the chain, but writer precheck receives only same-Project rows; reader resolves only latest assignment's catalog version, not all historical references (PMS-SCH-026 / DEP-059).
+- Consumers: apiGetProjectCalendar and apiGetProjectWbsAndSchedule; Gantt/CPM date mapping in active index.html; baseline Snapshot_JSON captures exact calendar id/version/assignment version/hash; schedule CSV exports assignment history but not global calendar definitions (no export requirement assumed). Calendar setup is Admin-only in active index.html and backend; assignment requires WBS_Schedule.edit.
+- Updated calendar relationship-register rows and source-proven dictionary type/requiredness. Preserved partial-evidence composite/history fields and all five unclassified fields. No new finding/dependency. PMS-SCH-026/DEP-059/TST-REF-009 and PMS-SCH-029 remain.
+- Current register census remains **100 findings / 109 dependencies**. No live calendar, assignment or baseline row was accessed or changed.
+- Evidence: PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md current-source addendum; updated relationship/dictionary rows.
+
+### Exact next action
+
+Complete Change Set Journal and business-row provenance consumer mapping. Trace Change_Request_ID -> Change_Requests and journal identity/fingerprint/before-after payloads through ChangeSet.gs writers, reconcile/read endpoints, the five business-row Change_Set_ID/Change_Request_ID pointers, UI history/approval readers, audit log and report/export consumers. Verify actor identity semantics and preservation of immutable attempt history. Then resume the remaining WP-03 typed FK consumer groups; do not re-audit completed Quality/EVM/Calendar relationships. Preserve the five unclassified fields and do not access live rows or TEST/Production.
