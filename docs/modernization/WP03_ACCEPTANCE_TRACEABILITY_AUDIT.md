@@ -52,3 +52,32 @@ No application source, schema, dictionary classification, permission grant, live
 ## Direct-candidate spot review — 2026-12-14
 
 The initial direct-candidate set was manually checked against scenario context. The `Projects.Client` match was a substring/context false positive (the scenarios refer to Client Presentation, not the Projects.Client field) and was removed. The remaining 25 direct field candidates and two direct relationship candidates explicitly identify the relevant table/resource and field/key in their scenario text, but still require test-owner confirmation that the expected result and evidence exercise the full field contract.
+
+
+## Direct-candidate semantic review — 2026-12-14 (first adjudication pass)
+
+The 27 direct-candidate rows comprise **25 field candidates and 2 relationship candidates**, grouped under seven existing scenarios:
+
+- **TST-REF-007:** canonical actor identity, API_Request_Ledger scope-key components, and Audit_Logs Record_ID interpretation with Module_Name/Action. This does not establish coverage for every Project_ID or User_ID field in the dictionary.
+- **TST-SEC-010:** Role_Permissions Permission_ID, Role_Name and Module_Name; the scenario covers malformed/duplicate identity, role/resource registry and fail-closed preflight behavior.
+- **TST-REP-009:** Audit_Logs Timestamp, User_Email, Action, Module_Name, Record_ID and Reason_For_Change. Its template scope has been corrected to active index.html only; Presentation.html is removed.
+- **TST-REP-007:** Project_ID membership for the Project/Financial_Monitoring/Team_Workload/Milestones/Deliverables/Permits/Escalations contributor set. This is portfolio metric population coverage, not proof of each table's writer-side FK or same-Project validation.
+- **TST-WKR-001:** Team_Workload Employee_ID and Employee_Name identity/display semantics.
+- **TST-API-005:** Team_Workload Assignment_Status within the workflow-specific status-enum contract.
+- **TST-REP-008:** Escalations Escalation_ID and Project_ID scope/completeness.
+
+The two direct relationship candidates are Role_Permissions.Role_Name to the required system-role set (well aligned with TST-SEC-010), and API_Request_Ledger.Project_ID to Projects.Project_ID (only partially covered by TST-REF-007's scope-key recomputation; exact-one Project resolution/ownership evidence must be checked separately, with global-mutation optionality preserved).
+
+These are semantic candidate adjudications, not completed acceptance evidence. All 66 scenarios remain NOT_STARTED. No test was run.
+
+## Ambiguous-candidate review — initial false-positive patterns
+
+The 189 field-name-only candidates are not safe to bulk-assign. Initial review identifies broad-token collisions: TST-REP-002's generic Status/Description/Remarks terms, TST-REF-012's Project_ID occurrences outside the EVM source-array domains, TST-REF-007's Project_ID occurrences outside its API ledger scope, TST-REP-007/008's Project_ID occurrences outside the PMO source domains, and TST-API-005's generic Status occurrences outside Procurement, Financial_Monitoring and Team_Workload. Each row must be adjudicated against the scenario's named source tables, writer/validator/reader contract and required evidence; otherwise mark it not covered by that scenario.
+
+The 40 relationship candidates also remain unadjudicated. The 557 fields and 80 relationships without literal matches are not automatically N/A; each requires a suitable scenario or a documented reason why independent acceptance is not applicable.
+
+## Cross-work-package traceability
+
+The current cross-work-package register contains 53 unique XWP IDs. Only XWP-051 and XWP-052 currently name acceptance scenario IDs explicitly; the other groups require a reviewed scenario mapping or documented N/A. XWP-050 has been corrected to active index.html only and reuses PMS-REP-010; no duplicate finding is created.
+
+**Current source census:** 102 unique findings, 112 unique dependencies, 53 unique XWP groups, 122 relationships, 66 acceptance scenarios and 771 dictionary fields. Five dictionary fields remain UNCLASSIFIED. Gate 1 remains OPEN.
