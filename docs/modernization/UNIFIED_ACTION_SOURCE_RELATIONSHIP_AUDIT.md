@@ -66,3 +66,14 @@ The source-module mapping and delete-protection mapping are currently aligned. K
 TST-GOV-006 remains NOT_STARTED. It covers every allowlisted Source_Module, missing/duplicate/foreign-Project/archived source IDs, same-Project valid references, source deletion blocks, permission-filtered Project reads, UI display of both Source_Module and Source_Record_ID, and preservation of raw source IDs in any approved Action Register export. Tests must use offline fixtures/isolated zero-cost TEST only after the environment and authorization gates are met.
 
 No source code, runtime schema, spreadsheet, database, historical row or production resource was changed or accessed.
+
+
+## 7. Source-pair immutability and reassignment audit — 2026-12-14
+
+The current Governance.gs source was re-read at the active modernization branch. In apiUpsertUnifiedAction, Source_Module and Source_Record_ID are parsed from the incoming payload and passed through assertUnifiedActionSource_ on both create and update. On update, the endpoint retrieves the existing Action_ID, checks same-Project ownership and validates the status transition, but it does not compare the incoming source pair with the existing pair or require a dedicated reassignment operation, reason, approval or separate capability. The record object is then written with the payload's source pair through saveRecordAndAuditUnderLock_.
+
+The existing validator remains useful: it enforces an allowlisted source module, exact source resolution, same-Project ownership and source archival restrictions. The newly confirmed issue is different: a valid source can be substituted through ordinary Action_Register.edit, changing the origin/provenance of an existing Action without a controlled reassignment workflow.
+
+**Finding PMS-ACT-002 (HIGH / OPEN):** Unified Action source provenance can be reassigned through ordinary upsert. Source_Module and Source_Record_ID should be immutable after creation by default. If reassignment is a genuine business requirement, it must use a dedicated operation with explicit reason, old/new typed source identities, authorization, actor/time and before/after audit evidence; approval may be required where the change is material. Ordinary title, description, owner, priority, due-date, status and evidence updates must not change the source pair.
+
+Added DEP-121, TST-GOV-011 and XWP-057. The existing PMS-GOV-009 / TST-GOV-006 traceability issue remains separate: it concerns displaying and exporting the source record ID, not mutability of the source relationship. No duplicate finding was created for the display/export issue. All tests remain NOT_STARTED. Static source review only; no endpoint, Action row, application code, TEST or Production resource was accessed or changed.
