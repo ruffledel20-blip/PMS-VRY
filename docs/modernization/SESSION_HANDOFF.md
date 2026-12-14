@@ -3614,3 +3614,19 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 4. Complete Governance transition/action attribution, including approval-stage endpoints, and exact Create/Edit/Approve UI gating across all Governance modules.
 5. Continue PMO candidate classification only after the fixed 28-resource registry is reconciled. Do not promote candidate resources/actions without approval.
 6. Update only existing traceability records unless genuinely new, non-duplicate evidence is found. Keep implementation, permission migration, tests and TEST/Production work gated.
+
+
+### Direct progress-engine caller census — 2026-12-15
+
+- Completed the direct business-caller census across Code.gs and Governance.gs; rollback helpers are separately classified as trusted compensation paths. The exact caller-to-target-action table is in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 36.D.
+- Current hierarchy archive/delete/save endpoints still use privileged-role helpers in several paths. Target implementation must replace these with canonical per-resource Create/Edit/Delete/Archive/Restore checks; privileged role identity is not a substitute for a configured resource grant.
+- Progress Log linked Activity synchronization must require Progress.approve plus Project_Schedule.edit before the Activity write. Existing PMS-SEC-021 / DEP-111 govern this; no duplicate finding is added.
+- The constrained derived-field policy remains adopted. PMS-SEC-025 stays OPEN until every caller and rollback path is shown to enforce it. No implementation or test is authorized.
+
+### Updated exact next action
+1. Reconcile all `CONTROLS_REGISTRY_CONFIG` entries to DEC-014 canonical resources, then complete UI Create/Edit/Delete visibility and backend action checks for each registry.
+2. Finish source-by-source Project Controls View/Approve/Export contracts for combined inputs, baseline snapshots, reports and downloads.
+3. Complete Governance transition/action attribution, including approval-stage endpoints, and exact Create/Edit/Approve UI gating across all Governance modules.
+4. Close the direct caller authorization gaps identified in section 36.D as design requirements, then confirm the adopted derived-field allowlist against every caller before implementation.
+5. Continue PMO candidate classification only after the fixed 28-resource registry is reconciled. Do not promote candidate resources/actions without approval.
+6. Update only existing traceability records unless genuinely new, non-duplicate evidence is found. Keep implementation, permission migration, tests and TEST/Production work gated.
