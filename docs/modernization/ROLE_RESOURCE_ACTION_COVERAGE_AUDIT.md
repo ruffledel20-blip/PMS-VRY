@@ -1056,3 +1056,84 @@ Canonical target contract:
 ### Verification boundary
 
 This was static source inspection only. No API endpoint was invoked, no user/permission/project/business record was read or changed, no Script Property or trigger was accessed, and no test was executed. No application source, schema, permission row, TEST or Production resource was modified.
+
+
+## 35. Change Set operation gates, derived progress writes and Governance source identity — 2026-12-15
+
+### Source revision reviewed
+
+- `ChangeSet.gs`: `f27072f036c5f55b7709a8ed7081349796ca5c03`
+- `Database.gs`: `c28b30830499fd75019b2d094eefc797baa9411d`
+- `ExecutionHierarchyProgress.gs`: `bdbef2dcc8bc5851efb8b0e41fb3203598916a0b`
+- `Governance.gs`: `08079a638eb55b398ee9de947de6360ba09b8cbf`
+- `index.html`: `99db8255043f6a05628e4c6732a2efb227a7a30f`
+
+### A. Approved Change Set operation-level authorization
+
+Source evidence:
+- `ChangeSet.gs:793–810`: `changeSetRequireProject_()` checks `Approvals.approve`, validates an active Project and actor identity; `apiApplyApprovedChangeSet()` then validates and executes the submitted operations.
+- `ChangeSet.gs:7–17, 68–81`: seven Change Set domains map to existing source tables and editable fields:
+  - `scope` → Module records (current source table Main_WBS);
+  - `schedule` → Activity records;
+  - `cost` → Financial Monitoring;
+  - `resources` → Team Workload;
+  - `risk` → Risks;
+  - `documents` → Document Control;
+  - `quality` → Quality Management.
+- `ChangeSet.gs:144–170`: generic create operations are currently disabled; update and delete operations are accepted for supported domains.
+- `ChangeSet.gs:872–927`: the executor validates the approved request, approval stages and baseline provenance, then updates/deletes the operation's target record. No per-operation canonical resource/action check is performed before the write; the only endpoint-level permission is `Approvals.approve`.
+
+Verified authorization gap: a caller with `Approvals.approve` but without the applicable target resource Edit/Delete grant can submit an approved Change Set that mutates that domain. Approval of the Change Request and authorization to mutate each affected resource are distinct controls.
+
+Required target contract:
+- Keep `Approvals.approve` as the approval/execution authority for an approved Change Set.
+- Before any Prepared journal write or business mutation, validate every operation against its canonical target resource and operation action:
+  - Module domain: `Modules.edit` for update, `Modules.delete` for delete.
+  - Activity domain: `Activities.edit` / `Activities.delete`.
+  - Cost domain: `Financial_Monitoring.edit` / `Financial_Monitoring.delete`.
+  - Resources domain: `Team_Workload.edit` / `Team_Workload.delete`.
+  - Risk domain: `Risks.edit` / `Risks.delete`.
+  - Documents domain: `Document_Control.edit` / `Document_Control.delete`.
+  - Quality domain: `Quality_Management.edit` / `Quality_Management.delete`.
+- Keep Project assignment, active Project, approved Change Request, completed approval stages, source/target baseline sequence, record revision, ownership/reference, delete-safety, lock, before-image, journal, audit and compensation safeguards.
+- Reject the entire Change Set before any Prepared journal/business write if any operation lacks its required action. Do not partially authorize a multi-domain Change Set.
+- Use canonical resource/action identity in new audit attribution. Do not use a source alias or the approval resource as a substitute for the affected record's resource action.
+
+This is newly registered as **PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062**. It is OPEN and does not authorize code changes.
+
+### B. Derived progress engine write-set and action boundary
+
+Source evidence:
+- `Database.gs:1492–1680`: `recalculateProjectProgressEngine_()` loads the Project, Module, Activity, Task and Sub-Task source records; validates hierarchy/Project ancestry; and may read Quality Acceptance evidence for the accepted-quantity method.
+- When execution-child rows exist, it initializes preserved reported-progress inputs on Activity, Task and Sub-Task records, calculates derived Task/Activity/Module roll-ups, writes Activity/Task/Module rows, then writes Project overall planned/actual progress.
+- `ExecutionHierarchyProgress.gs:183–225` computes Task, Activity and Module roll-up values. The writer in Database.gs persists the calculated Activity/Task/Module results; Sub-Task records receive progress-input initialization but are not the calculated parent roll-up target.
+- `Code.gs:4978–5020`: explicit `apiRecalculateWeightedProgress()` currently checks only the source schedule Edit action before it may update `Projects.Progress_Method` and invoke the multi-entity engine.
+- The same engine is called after multiple hierarchy, schedule and Progress mutations. Those initiating endpoints have different source action gates, so the derived write-set is not represented by one isolated endpoint.
+
+Target contract gap:
+- The engine's actual write-set crosses `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`; the explicit recalculation endpoint also represents a Project Schedule operation and can read Quality Acceptance evidence.
+- The target must explicitly classify derived-field roll-up writes as either (a) an intrinsic, tightly constrained system consequence of the authorized initiating entity action, with no user-controlled mutation of unrelated fields, or (b) separately permission-gated writes to every affected canonical resource. This classification must be consistent across all engine call sites.
+- The explicit progress-method/recalculation operation must separately authorize the Project field it changes and the schedule/progress operation; it cannot rely on a single source-era schedule grant while writing across entity resources.
+- Preserve same-Project ancestry, active/archived row scope, strict progress-input preservation, finite/validated calculation, audit, read-back and rollback behavior.
+- No implicit broad entity grant, hidden role ceiling or source-era permission identity may be used to resolve this question.
+
+This design boundary is registered as **PMS-SEC-025 / DEP-127 / TST-SEC-015 / XWP-063**, status DESIGN_REQUIRED. No action applicability has been silently selected.
+
+### C. Governance action gates and Unified Action source identity
+
+Source evidence:
+- `Governance.gs:210–252`: `apiGetGovernanceData()` already reads Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management through separate View grants (trusted Administrator remains a separate bypass).
+- `Governance.gs:255–310, 351–389, 393–429, 585–656, 709–820, 820–999, 1000–1397`: write/transition endpoints generally distinguish Create, Edit and Approve actions on the appropriate feature resource. Preserve those backend action gates and workflow/assignment rules.
+- `Governance.gs:664–706`: Unified Action source allowlist currently uses source labels `WBS_Schedule` for Activity records and `Meetings` for Meeting records; it has no Module source entry. `ChangeSet.gs:275, 310` still checks historical source labels `WBS_Structure` and `WBS_Schedule` for Module/Activity references.
+- `index.html:1012–1018`: the Unified Action source selector includes source-era schedule naming and the display label `Meetings`. Target source identities must be `Modules`, `Activities` and `Meeting_Management` respectively.
+- `index.html:973–979`: `renderGovernanceModule_()` maps the Meetings tab to `Quality_Management` in its Create visibility calculation, even though the backend uses `Meeting_Management`. The same renderer uses one Create flag to show all governance forms, including Edit/Approve transitions. This remains covered by PMS-SEC-003; do not create a duplicate finding.
+
+Target mapping:
+- Keep the current feature resources and action verbs where supported; map Meeting source identity to `Meeting_Management`.
+- Replace source-era Module/Activity references in the target Unified Action source-type contract with `Modules` and `Activities`; add the Module source type explicitly.
+- Preserve immutable source-pair rules, unique source resolution, Project ownership and archive restrictions. Source resource View requirements must be resolved in the full action matrix; Action_Register grants do not silently grant access to a source resource.
+- Render each Create, Edit and Approve control from its own effective grant. Correct the Meetings visibility mapping to `Meeting_Management`; do not use Quality Management grants to show or hide Meeting actions.
+
+### Scope and verification boundary
+
+This was static source inspection only. No Change Set, Governance or hierarchy endpoint was invoked; no user, permission, Project, business or journal row was accessed or changed; no TEST/Production resource was touched; and no test was run.
