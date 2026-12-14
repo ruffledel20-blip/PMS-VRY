@@ -728,3 +728,8 @@ Prepared a non-binding, source-backed Activity design recommendation section in 
 
 
 Register integrity follow-up: repaired the column alignment for existing PMS-HIE-007 and PMS-SCH-032 rows in MASTER_AUDIT_REGISTER.csv so their OPEN status and acceptance criteria are stored in the correct fields. This was a documentation-structure correction only; finding scope/status was not changed and all linked tests remain NOT_STARTED.
+
+
+## Canonical hierarchy target clarification — 2026-12-14
+
+Recorded the explicit application of binding DEC-001/DEC-002: the modernized application must use Project → Module → Activity → Task → Sub-Task throughout. Legacy hierarchy names, IDs, tags, labels, strings, tabs/sheet names, headers, API/code/permission/report/export identifiers and compatibility aliases are source-only migration evidence, not permanent target structures. No dual-schema, legacy fallback, dual-write or accepted runtime alias is permitted in the canonical target. Historical artifacts remain immutable where required and are handled through evidence-backed migration mapping; ambiguous records remain exceptions, not silently normalized. This clarification does not authorize implementation or migration.
