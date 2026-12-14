@@ -454,3 +454,8 @@ The current `MASTER_AUDIT_REGISTER.csv` contains **93 unique nonblank finding ID
 ## Public role-permission bootstrap authorization finding — 2026-12-14
 
 Static review identified public `initializeDefaultRolePermissions()` outside the private API allowlist/authentication wrapper; its active/effective-user equality check is not a reliable script-owner proof under the documented execute-as-user WebApp mode, and it calls a helper that can add Role_Permissions rows/fill blank flags without a dedicated audit event. Recorded as PMS-SEC-018 / DEP-107. PMS-SEC-001 (fail-closed permission resolution) and PMS-SEC-011 (public migration wrapper) remain distinct. Current register census is 94 unique nonblank findings and 103 unique dependencies. No initializer or live permission/Script Property/deployment/TEST/Production resource was accessed or changed; no tests or deployment were run.
+
+
+## Duplicate Administrator bootstrap entry-point finding — 2026-12-14
+
+Two public `initializeFirstAdministrator` functions with incompatible signatures and responsibilities are declared in `FreshDatabaseAdminBootstrap.gs` and `InitialSetup.gs`. Apps Script project files share a global scope; the active declaration cannot be established from repository metadata. Added PMS-SEC-019 / DEP-108. Resolve with unique private/editor-only entry points and one documented owner-verified bootstrap sequence. Current register census is 95 unique nonblank findings and 104 unique dependencies. No bootstrap, Script Property, deployment, permission, TEST or Production resource was accessed or changed.
