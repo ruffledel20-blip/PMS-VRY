@@ -117,3 +117,7 @@ The source ID arrays remain immutable provenance manifests. Existing PMS-SCH-022
 - The import preflight does not validate the full revision chain. Preserve all existing document IDs, file IDs, revisions, approval stamps and historical links; classify invalid legacy chains without rewriting them.
 
 This audit extends existing PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 and PMS-MIG-002 / TST-REF-003. Change Request evidence UI/transition traceability is recorded under PMS-GOV-010 / DEP-097 / XWP-048 / TST-GOV-007. No historical JSON or document row was read or modified; findings derive from static source review.
+
+## Change Request and Document Register reader/consumer addendum — 2026-12-14
+
+Current source-to-consumer trace is recorded in DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md section 10. The key outcomes remain: Change Request supporting-document JSON is validated only at creation and canonical API field name is ignored by the writer (PMS-API-001); the active form/list does not collect/display it and transition does not revalidate (PMS-GOV-010); Document_Register revision writer extends only from highest Approved revision and does not validate the complete existing chain (PMS-SCH-024); deletion guards preserve supersession and evidence references; Change Request deletion guards preserve approval, EVM cost-baseline and Change Set journal references. No new finding/dependency was added. No live row or Drive file was accessed.
