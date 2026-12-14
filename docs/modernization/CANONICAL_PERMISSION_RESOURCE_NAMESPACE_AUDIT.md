@@ -6,7 +6,7 @@
 
 ## 1. Governing decisions
 
-DEC-001/002 require the complete Project → Module → Activity → Task → Sub-Task hierarchy. DEC-014 now makes the permission namespace follow that target architecture. No legacy hierarchy/resource key, alias, compatibility fallback, dual-write or target permission-row identity is permitted. Source-era identifiers may appear only to identify current source evidence and explicit migration inputs.
+DEC-001/002 require the complete Project → Module → Activity → Task → Sub-Task hierarchy. DEC-014 now makes the permission namespace follow that target architecture. No legacy hierarchy/resource key, obsolete domain alias, compatibility fallback, dual-write or target permission-row identity is permitted. Source-era identifiers may appear only to identify current source evidence and explicit migration inputs.
 
 DEC-013 remains binding and is clarified to apply Archive and Restore independently to Projects, Modules, Activities, Tasks and Sub_Tasks. These actions are separate from Edit. No Edit grant implies Archive or Restore.
 
@@ -64,13 +64,14 @@ No role ceiling or missing-row inheritance may grant an action. Missing, duplica
 
 ## 5. Source-to-target reconciliation
 
-The source names `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart` are retained in this audit only to identify the current implementation being replaced. They are not target resource keys.
+The source names `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies`, `Gantt_Chart`, `Procurement`, `Financials`, `Financial Monitoring`, `Procurement & Logistics` and `Budget & Financials` are retained in this audit only to identify current implementation paths and aliases being replaced. They are not target resource keys. Procurement operations resolve to `Procurement_Logistics`; financial operations resolve to `Financial_Monitoring`.
 
 The target reconciliation is:
 - Structure-level operations are split across `Modules`, `Activities`, `Tasks` and `Sub_Tasks`.
 - Activity schedule operations use `Activities` for Activity record actions and `Project_Schedule` for schedule-wide capabilities.
 - Schedule presentation, Gantt, baselines and calendar operations use `Project_Schedule`.
 - Typed graph edge operations use `Schedule_Dependencies`.
+- Procurement and Financial Monitoring endpoints, deletes, exports, report gates and audit resource attribution use only `Procurement_Logistics` and `Financial_Monitoring`, respectively. Historical display labels and source aliases are not authorization resource identities.
 
 Historical permission grants require a deterministic, reviewed source-to-target mapping at the role/action level. No automatic expansion of one broad source grant into four entity grants; no Edit-to-Archive/Restore translation; no row-order selection; no legacy target row; no runtime fallback.
 
