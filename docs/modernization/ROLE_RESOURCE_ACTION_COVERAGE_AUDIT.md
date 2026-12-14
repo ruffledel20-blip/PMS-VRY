@@ -813,3 +813,28 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 
 - Updated PMS-SEC-003 with the client-side Progress/Weekly Export gate omission and Create/Edit form visibility mismatch. Expanded PMS-UI-001 / DEP-109 to cover all reviewed active inline entry/update panels. No new finding/dependency was added.
 - Static source review only. No export was generated; no API was invoked; no Progress, Weekly, Workload, Procurement, Financial or Project Controls row was accessed or changed. No source, grant, Script Property, TEST or Production resource was changed; no tests/deployment were run.
+
+
+## 28. WBS/Gantt, report/print/export and database-transfer UI gate census — 2026-12-14
+
+### 28.1 WBS and execution lifecycle controls
+
+- WBS Module/Activity row controls and execution Task/Sub-Task row controls are rendered from the role-derived `canManageWbs` flag, not separate effective `WBS_Structure.edit/archive/restore` or execution-resource actions. The WBS archive call sites pass `true`; `archiveExecutionChild_()` also always calls `apiArchiveExecutionRecord(..., true, reason)`. No Restore control or archived-record discovery path is exposed in the active UI.
+- Backend paths continue to enforce their current role/action, Project assignment, active Project, record ownership, ancestry, child/reference and audit safeguards. The UI's role-only visibility and absence of Restore remain within PMS-SEC-003 / PMS-SEC-014 and binding DEC-013; no new finding was created.
+
+### 28.2 Project Overview, WBS/Gantt and module report generation
+
+- Project Overview's `Build Overview Report` button is displayed for every Project Overview viewer and builds a printable report client-side from the already loaded Project Overview data. It does not check `Projects.export` or the Export grants of the included source resources.
+- WBS and Gantt `Export Report` actions are displayed based on the selected tab. The WBS path builds a report directly from `APP_STATE.wbsData`; the Gantt path clones the rendered Gantt workspace and prints it. Neither client-side path checks `WBS_Schedule.export`.
+- Other Project Module report exports call `apiGetProjectModuleReportData()`, which correctly calls `assertPermission_(resource, 'export', projectId)` before returning rows. This is a positive control; preserve it.
+- Progress/Weekly `Export Excel / CSV` and `Print / Save PDF` controls are always visible. The CSV path downloads browser-loaded rows and ignores the distinct `progressExport` / `weeklyExport` flags; print also has no Export gate. These specific omissions were added to PMS-SEC-003 in section 27/this update. The read endpoints are View-gated, but View does not replace the separately defined Export action.
+
+### 28.3 Database transfer modal visibility
+
+- The PMO Tools panel always includes the `Database Import / Export (Admin)` button; `openDatabaseTransferModal_()` itself does not check trusted Administrator context. The backend backup/template/import/Start Fresh endpoints still require `assertDatabaseTransferAdmin_()`, so this is a UI visibility mismatch, not a demonstrated backend bypass.
+- Preserve the backend trusted-Administrator guard and hide the modal entry point from non-Administrators in the target UI. DEP-082/DEP-083 TEST-target isolation remains open for migration/reset operations.
+
+### 28.4 Disposition and boundary
+
+- Updated existing PMS-SEC-003 with client-side Project Overview/WBS/Gantt/Progress/Weekly export/print gates, WBS lifecycle controls and database-transfer modal visibility. No new finding/dependency was added.
+- Static source review only. No report, CSV, print/PDF, archive, restore, backup, template, import or Start Fresh operation was executed. No API, data, Script Property, trigger, permission, TEST or Production resource was accessed or changed. No source, schema, grant or deployment was modified; no tests were run.
