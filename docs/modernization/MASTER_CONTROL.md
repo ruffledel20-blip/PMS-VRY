@@ -479,3 +479,8 @@ PMS-SEC-020 / DEP-110 records that generic Project Controls create/edit can set 
 ## Progress/Weekly and Project Controls UI action-gate review — 2026-12-14
 
 PMS-SEC-003 now also records Progress/Weekly CSV export visibility that ignores returned Export flags and combined Create/Edit form visibility mismatches across Project Controls, Progress/Weekly, Team Workload and Procurement/Financial. Progress log approval endpoints independently enforce Progress.approve. PMS-UI-001 / DEP-109 now covers the inline forms across these workspaces as well as Governance/Quality, contrary to DEC-010. Register census remains 97 unique findings and 106 dependencies. No export/API/form/data/source/grant/TEST/Production action was executed or changed.
+
+
+## WBS/Gantt and database-transfer UI gate census — 2026-12-14
+
+PMS-SEC-003 now includes Project Overview/WBS/Gantt/Progress/Weekly client-side report/print/export paths that ignore separate Export grants, role-only WBS/execution Archive controls with no Restore path, and PMO Tools visibility of the Admin-only database-transfer modal to all users. The module report export endpoint correctly enforces Export; database-transfer backend guards remain trusted-Administrator-only. DEP-082/DEP-083 TEST isolation remains open. No new finding/dependency added; census remains 97 findings and 106 dependencies. No transfer, export, print, archive/restore, source, data, grant, TEST or Production action was executed or changed.
