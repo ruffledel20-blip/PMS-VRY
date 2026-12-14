@@ -124,3 +124,41 @@ A clean structural report does not approve grants, prove endpoint authorization,
 - No tests or preflight were run.
 - No role grant or candidate resource/action was approved.
 - Project assignment, source-module View, ownership, approval segregation and trusted-Administrator controls remain independent requirements.
+
+
+## 8. First endpoint/page-gate applicability pass — 2026-12-14
+
+Additional source evidence:
+- `Code.gs` blob SHA `0531ce3706fa77fa894a5bec81caea1532874b84`.
+- `Security.gs` blob SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`.
+- `index.html` blob SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+- `Presentation.html` blob SHA `532129a64ec145e9335c2243fecc9a6356a529ba`.
+
+### PMO privileged-role guard
+
+`assertPrivilegedManagementRole_()` authenticates the caller, enforces Project assignment when a Project ID is supplied, and then hard-denies every role except Administrator, Project Director, Project Manager and Assistant Project Manager. It does not consult a resource/action grant. The guard is used by PMO alerts, schedule risk, digest build/dispatch/status, escalation read/upsert, snapshot/template read/capture, cross-module work, system readiness and Client Presentation scope/generation endpoints.
+
+Disposition:
+- The Project assignment check is an independent invariant and must remain.
+- The trusted Administrator identity check remains independent for global/system operations.
+- The fixed four-role business allowlist is a second, non-configurable role ceiling. For ordinary project-scoped business capabilities it conflicts with DEC-009's configurable resource/action model unless each exclusion is justified as an independent invariant.
+- Digest trigger configuration remains separately protected by `isPhase17Admin_()`; do not convert it to an ordinary project grant.
+- The exact proposed PMO resource/action mapping remains pending review; this pass does not grant access to Management, Project Team Member or Client.
+
+### WBS role-only UI gate
+
+`apiGetWbsData` sets `canManageWbs` from `isPrivilegedProjectRole_(ctx.role)`, rather than an effective `WBS_Structure` permission. Both templates use that Boolean to show/hide WBS structure controls and to guard edit helpers. The same UI flag controls archive/delete buttons in `index.html`; the Presentation template's rendered action set differs in places. Backend WBS action authorization separately delegates to `assertPermission_('WBS_Structure', action, projectId)`.
+
+Disposition:
+- Replace the role-name-derived UI capability with server-provided effective resource/action capabilities when DEC-008/009 implementation is authorized.
+- Keep backend action checks authoritative; UI hiding is not authorization.
+- Archive and Restore must use the distinct DEC-013 actions, not the current role-only capability or Edit.
+- Compare both templates for action parity as part of the eventual implementation acceptance tests.
+
+### Page access
+
+`getRolePageAccess_()` remains a separate role-name-based page map. It grants page visibility based on `knownRole`, privileged role, Management, or Client classifications; it is not derived from the effective resource View grants. `assertPageAccess_()` is called directly by the Project Register API, while most page navigation uses the returned `ctx.pageAccess` object in the templates. This is a separate page/resource policy layer and must be reconciled against the approved resource registry; it cannot be treated as proof of backend action authorization.
+
+### Current scope of this pass
+
+This is a targeted first pass over the privileged PMO guard and WBS/page role gates, not a complete endpoint-to-resource matrix for all 27 current resources. It does not resolve the remaining endpoint guard, page consumer or role mapping inventory. No source, UI, permission row or schema was changed; no tests or live data access occurred.
