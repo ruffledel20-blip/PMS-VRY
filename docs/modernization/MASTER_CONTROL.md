@@ -537,3 +537,7 @@ Task assignee writer/UI/reader/export/deletion-guard trace and actor-snapshot cr
 ## WP-03 Audit Log and API_Request_Ledger consumer reconciliation — 2026-12-14
 
 Audit_Logs writer/reader/UI trace and API_Request_Ledger lifecycle are recorded in ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md section 9. PMS-REP-010/TST-REP-009 now target active index.html only. API ledger retention is 90 days/batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned; IN_PROGRESS/INDETERMINATE persist without an Admin recovery API/UI. Added DEP-115. Existing PMS-SEC-013/DEP-098, DEP-058 and PMS-API-008/DEP-105 remain. Current census is 101 unique findings and 111 unique dependencies. No live audit/ledger row or endpoint accessed.
+
+## WP-03 Document Register and Change Request relationship consumer reconciliation — 2026-12-14
+
+Document Register revision chain, Change Request evidence/baseline pairs, Change_Approvals and Change_Set_Journal request links are reconciled across writers, validators, readers, UI, export and deletion guards. Relationship-register and field-dictionary evidence updated. Existing PMS-SCH-024/DEP-055, PMS-MIG-002, PMS-API-001, PMS-GOV-010/DEP-097, PMS-DOC-001, PMS-GOV-005, PMS-GOV-011/DEP-113 and PMS-API-009/DEP-114 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies. No live rows or Drive files accessed.
