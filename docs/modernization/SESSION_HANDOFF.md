@@ -2602,7 +2602,7 @@ Reconcile the 771-field dictionary against WP-03 acceptance scenarios and the 12
 
 ### Exact next action
 
-Review the 25 direct candidates against scenario expected results/evidence; resolve the 189 ambiguous field candidates and 40 ambiguous relationship candidates; assign scenarios or documented not-applicable rationale to the 557 fields and 80 relationships with no literal match. Then complete cross-WP dependency-to-acceptance traceability and the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence exists; no implementation, migration, TEST execution or Production action without explicit Gate 1 closure and authorization.
+Complete test-owner confirmation of the 25 direct field and 2 direct relationship candidates using the semantic first-pass review recorded below; then adjudicate the 189 ambiguous field candidates and 40 ambiguous relationship candidates, account for the 557 fields and 80 relationships without literal matches, map all 53 XWP groups to acceptance scenarios or documented N/A, and reconcile the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence exists; no implementation, migration, TEST execution or Production action without explicit Gate 1 closure and authorization.
 
 
 ## WP-03 acceptance traceability — direct-candidate adjudication and next tranche — 2026-12-14
