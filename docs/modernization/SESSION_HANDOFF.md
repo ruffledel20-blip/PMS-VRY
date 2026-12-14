@@ -2483,3 +2483,17 @@ Continue WP-03 Project Calendar/Calendar Assignment relationship reconciliation.
 ### Exact next action
 
 Complete Change Set Journal and business-row provenance consumer mapping. Trace Change_Request_ID -> Change_Requests and journal identity/fingerprint/before-after payloads through ChangeSet.gs writers, reconcile/read endpoints, the five business-row Change_Set_ID/Change_Request_ID pointers, UI history/approval readers, audit log and report/export consumers. Verify actor identity semantics and preservation of immutable attempt history. Then resume the remaining WP-03 typed FK consumer groups; do not re-audit completed Quality/EVM/Calendar relationships. Preserve the five unclassified fields and do not access live rows or TEST/Production.
+
+
+## WP-03 Change Set provenance consumer and schema reconciliation — 2026-12-14
+
+- Traced Change Set apply/reconcile writer, preflight validators, journal adapter/readback, business row stamping, Administrator reconciliation, Audit_Logs, UI and export consumers. Active index.html has no apply/reconcile callsite and no Change Set Journal view; it shows Change Request/Approval Stage History. Journal is not in standard CSV exports; raw module exports include the five existing business pointer pairs.
+- Verified five schema-backed pointer domains: Main_WBS, Activities_Schedule, Risks, Team_Workload, Financial_Monitoring. Updated their relationship-register and field-dictionary evidence; pointers are mutable latest-transaction links, not immutable history.
+- Found ChangeSet.gs also enables Document_Register and Quality_Inspections metadata updates and stamps the same two provenance fields, but neither table has Change_Set_ID/Change_Request_ID in the canonical schema manifest or field dictionary. updateRecordById_ ignores absent header keys; adapter readback/compensation then cannot match expected after-image, potentially leaving metadata changed with Rollback_Failed journal. Added PMS-API-009 / DEP-114. Require schema fields or disable these domains before any writes; add header preflight.
+- Existing caveats PMS-GOV-008/DEP-069 (reconciliation evidence note not persisted) and DEP-070 (retry overwrites prior journal attempt payload) remain. No new duplicate finding.
+- Current register census: **101 unique nonblank findings / 110 unique dependencies**. No Change Set, live journal, business row, approval, baseline, export, TEST or Production resource was accessed or changed.
+- Evidence: CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md section 8; updated relationship and field dictionary rows.
+
+### Exact next action
+
+Complete the remaining WP-03 identity/actor and Change Set provenance cross-checks, then resume table-specific typed FK/requiredness verification for the remaining relationship groups. Specifically inspect task assignee and actor snapshot readers/deletion guards, then reconcile any remaining Change_Set_Journal and Audit_Logs field consumers against the current dictionary. Preserve historical snapshots and the five unclassified fields; no live data access or TEST/Production activity.
