@@ -678,3 +678,13 @@ The endpoint writes an EXPORT_CSV audit event after constructing the dataset. Pr
 
 - No new finding or dependency was justified. Existing records remain authoritative: PMS-SEC-001 (fail-closed configurable permission resolver), PMS-SEC-003 (cross-template UI/action-gate parity), PMS-SEC-014 (archived Project ordinary mutation), PMS-SEC-016 / DEP-104 (composite schedule export source grants), PMS-REP-001 (legacy export permission aliases), and DEP-082/DEP-083 (migration/reset TEST isolation).
 - This is a static source/UI census only. No export/import/backup/reset/archive/restore endpoint was invoked; no CSV was generated; no spreadsheet, Drive file, account, permission, business row, Script Property, trigger, TEST or Production resource was accessed or changed. No source was deleted or modified; no tests/deployment were run.
+
+
+## 21. Approved removal of unused Presentation.html — 2026-12-14
+
+The user had explicitly confirmed that `Presentation.html` was not needed and authorized its removal during source cleanup. Before removal, the current 16-file `SOURCE_INVENTORY.csv` source set was scanned for runtime references to the file name and template/include calls. No reference to `Presentation.html` was found in the other inventoried source files. Current `doGet()` serves `index.html` for the dashboard and `ClientDeck.html` for the public `page=deck` route. The public deck viewer is an active dependency and was not removed.
+
+- Deleted root `Presentation.html` from `modernization/control-baseline` after the reference check.
+- Updated `SOURCE_INVENTORY.csv` to mark the row `REMOVED_UNUSED`; original size/line/locator counts are retained as historical metadata with the removal reason.
+- Historical audit/register text that names `Presentation.html` records the pre-removal source state; it is not a runtime dependency after this cleanup. Future UI parity work must target the active `index.html` and public `ClientDeck.html` as applicable.
+- This was a source-file cleanup action explicitly authorized by the user. No other source file was deleted or changed; no backend/schema/permission/data/Script Property/trigger/TEST/Production resource was changed. No deployment or test was run.
