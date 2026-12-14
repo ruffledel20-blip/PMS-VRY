@@ -515,3 +515,8 @@ The source-wide public function/allowlist comparison and indirect mutation-helpe
 ## Governance/Quality UI action-gate and DEC-010 review — 2026-12-14
 
 Active `index.html` Governance/Quality review found the Meetings form visibility key incorrectly uses Quality_Management instead of Meeting_Management, and one Create flag gates forms containing Edit/Approve operations; these are consolidated under PMS-SEC-003 / DEP-100. The same forms are rendered inline rather than button-triggered drawers/popups, contrary to DEC-010; added PMS-UI-001 / DEP-109. Dedicated EVM mutation workflows have no active index.html forms/API calls; Project Controls currently presents a read-only EVM summary, retained as an outstanding WP-07/WP-06 UI coverage item. Current register census is 96 unique findings and 105 dependencies. No form/API was executed and no data, source, grants, TEST or Production resource was changed.
+
+
+## Deliverables/Approvals approval-action authorization finding — 2026-12-14
+
+Added PMS-SEC-020 / DEP-110: generic `apiSaveProjectControlRecord` authorizes Deliverables and Approvals writes with Create/Edit only, while allowing approval outcomes in `Approval_Status` fields without requiring Deliverables.approve or Approvals.approve. This is distinct from PMS-GOV-007 enum/requiredness validation and PMS-SEC-003 UI action visibility. Current register census is 97 unique findings and 106 dependencies. No endpoint/record was accessed or changed; no source, grant, TEST or Production action occurred.
