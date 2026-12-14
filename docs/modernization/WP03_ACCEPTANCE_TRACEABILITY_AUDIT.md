@@ -202,8 +202,20 @@ The remaining 82 ambiguous field rows were reviewed against their named scenario
 The 40/40 ambiguous relationship candidates also have semantic dispositions. The broader import-preflight contract was then mapped across applicable table-local identity, typed FK, ancestry, polymorphic, calendar/version and active JSON-reference fields/relationships:
 - TST-REF-003 now has semantic links on applicable key/reference fields and 102 relationship rows in the relationship register; this is import-preflight coverage only and does not replace writer-time validation.
 - Of 557 fields with no literal test match, 93 now have semantic links (including TST-REF-003 primary-key/reference validation and scenario-specific links); **464 remain without a semantic test link** and require a specific scenario or documented N/A.
-- Of 80 relationships with no literal match, 71 now have semantic links (including 69 through TST-REF-003, plus specific actor/role links); **9 remain without a current scenario** and require a new acceptance scenario or documented N/A.
-- Nine relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. Other relationship rows preserve valid links while recording false-positive associations.
+- Of 80 relationships with no literal match, 74 now have semantic links (including 69 through TST-REF-003 plus scenario-specific identity/role/meeting links); **6 remain without a current scenario** and require a new acceptance scenario or documented N/A.
+- Six relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is linked to TST-REF-007 as an evidence gap; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001. Other relationship rows preserve valid links while recording false-positive associations.
 - One user-role mapping remains pending confirmation that TST-SEC-010 covers `Users.Role_Name;Role_ID`; one Task assignee mapping remains pending confirmation of the legacy `Tasks` table's canonical Task/Sub-Task meaning.
 
 The controlled crosswalk now contains 893 rows and 16 columns, with 225 field rows and 110 relationship rows carrying semantic test links. This is traceability mapping, not test execution. All 66 acceptance scenarios remain NOT_STARTED; Gate 1 remains OPEN. Five UNCLASSIFIED fields remain unchanged.
+
+
+## Cross-work-package acceptance traceability — first pass — 2026-12-14
+
+Added `acceptance_scenario_ids`, `semantic_mapping_status` and `semantic_mapping_note` to `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv`. All **53/53 XWP groups** now have planned scenario mappings; XWP-053 is explicitly treated as a meta-crosswalk control and references all 66 acceptance scenario IDs. These are planned evidence links only; no scenario status was changed from NOT_STARTED.
+
+- **XWP-009** is marked `PARTIAL_COVERAGE_GAP`: current scenarios provide general hierarchy/import coverage, but no expected-result/evidence explicitly tests writer-time Quality NCR Inspection-derived Activity/Module ancestry. A dedicated scenario is required.
+- **XWP-015** had a malformed source row missing its originating work package. The CSV structure was repaired with `originating_work_package=UNRESOLVED`; no originating WP was inferred. The affected work-package list and substantive content were preserved.
+- **XWP-017** had broken CSV quoting that split one required-reconciliation field into multiple columns; the field was rejoined without changing its intended wording. Blank records were removed. The register now parses as 53 unique eight-column records plus three semantic columns.
+- XWP-018 and XWP-051 were updated to describe the active `index.html` administrative/reporting UI. `Presentation.html` remains removed; `ClientDeck.html` is a separate public viewer, not a replacement administrative dashboard. TST-SEC-001 evidence was aligned to the active `index.html` workflow.
+
+Current unresolved crosswalk items: 464 fields without semantic links; 6 relationships without a current scenario; one user-role field/relationship scope confirmation; one legacy Tasks-to-Task/Sub-Task assignee mapping; TST-REP-002 title/owner evidence expansion; PMO_Snapshots.Captured_By evidence expansion; and XWP-009 writer-time Quality NCR ancestry scenario. XWP-015's originating WP also remains unresolved.
