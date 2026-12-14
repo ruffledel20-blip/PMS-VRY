@@ -591,3 +591,7 @@ Completed source-to-consumer trace for Document_Register revision chain, Change 
 ## WP-03 external/ancillary Project reference cross-check — 2026-12-14
 
 Updated relationship/dictionary evidence for Project Control Main_WBS references and Meeting Chair/Attendee identity semantics. Existing PMS-GOV-007, PMS-REP-003, PMS-SEC-016 and PMS-GOV-009 remain; no new finding/dependency. Presentation.html is removed; active report consumers are index.html and PMO digest. Five unclassified fields preserved. Census remains 101 findings / 111 dependencies. No live rows or exports accessed.
+
+## WP-03 external locator and scalar Project Control reference classification — 2026-12-14
+
+Updated relationship/dictionary evidence: Project Control WBS links are optional scalar IDs with exact same-Project validation; Repository_Links.Repository_URL is an external HTTP(S) locator normalized but not syntax/destination validated; Permit requirement fields are free text, not Document_Register references. No Issues/Risks JSON source arrays exist in the current schema. Existing PMS-GOV-007/PMS-REP-003 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 101 findings / 111 dependencies.
