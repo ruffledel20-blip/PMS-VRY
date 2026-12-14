@@ -564,7 +564,7 @@ Completed Quality relationship writer/validator/reader/UI/report/export/progress
 
 ## WP-03 User identity and approval-assignee email-change finding — 2026-12-14
 
-Added PMS-GOV-010 / DEP-113: apiUpdateUser updates Users.Email and Project_Assignments.User_Email but leaves pending Change_Approvals.Assigned_To unchanged; approval decisions require exact current-email match, so pending approvals can become unactionable. Target contract requires stable Assigned_To_User_ID and an audited pending-assignment rebind or a block until Admin reassigns; completed actor/delegation snapshots remain immutable. Current register census: 100 findings / 109 dependencies. No live user, assignment or approval row accessed or changed.
+Added PMS-GOV-011 / DEP-113: apiUpdateUser updates Users.Email and Project_Assignments.User_Email but leaves pending Change_Approvals.Assigned_To unchanged; approval decisions require exact current-email match, so pending approvals can become unactionable. Target contract requires stable Assigned_To_User_ID and an audited pending-assignment rebind or a block until Admin reassigns; completed actor/delegation snapshots remain immutable. Current register census: 100 findings / 109 dependencies. No live user, assignment or approval row accessed or changed.
 
 
 ## WP-03 Project Calendar/Assignment consumer reconciliation — 2026-12-14
