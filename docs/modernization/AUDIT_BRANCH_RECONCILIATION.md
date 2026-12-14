@@ -289,7 +289,7 @@ A fresh GitHub compare was run after the current control-baseline documentation 
 - Base: `audit/repository-review`
 - Head: `modernization/control-baseline`
 - Status: `diverged`
-- Control branch ahead: **1,174 commits**
+- Control branch ahead: **1,228 commits**
 - Control branch behind: **421 commits**
 
-Earlier 509-ahead, 879-ahead, 1,165-ahead, 1,174-ahead and 1,191-ahead figures are stale comparison snapshots. The latest live recheck immediately before this reconciliation update was 1,206 commits ahead / 421 behind (control branch versus audit branch, 2026-12-14). This update adds one further control-branch commit; refresh the live comparison before relying on an exact current count. The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
+Earlier 509-ahead, 879-ahead, 1,165-ahead, 1,174-ahead, 1,191-ahead and 1,206-ahead figures are stale comparison snapshots. The latest live recheck immediately before this reconciliation update was 1,228 commits ahead / 421 behind the audit branch, and 1,228 ahead / 1 behind main (2026-12-14). The single main-only commit contains the initial 35-row relationship register; the control branch's 122-row register and semantic crosswalk have superseded that initial inventory. This update adds one further control-branch commit; refresh the live comparison before relying on an exact current count. The historical audit branch remains a retained evidence source. Do not merge, cherry-pick, force-update or delete it as a shortcut: the branches have substantial independent history and require semantic/document-level reconciliation. This compare is not evidence that all historical findings have been reconciled.
