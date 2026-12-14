@@ -2566,3 +2566,11 @@ Verified type/requiredness for Issues.Responsible_Person, Risks.Risk_Owner, Perm
 ### Exact next action
 
 Continue WP-03 field dictionary source verification for remaining UNCONFIRMED types/requiredness and external identifiers, without changing the five UNCLASSIFIED fields. Prioritize Issues/Risks/Permit/Milestone/Deliverable status/date/remarks fields and repository link URL/owner semantics, then compare the completed field contracts against the acceptance scenario matrix. Preserve all historical actor snapshots; static/documentation-only.
+
+## WP-03 Project Control free-text field type closure — 2026-12-14
+
+Verified six remaining Project Control fields as optional string/free text: Issues.Remarks, Risks.Remarks, Permits.Remarks, Milestones.Description/Remarks and Deliverables.Remarks. Updated field dictionary type/requiredness and source evidence. PMS-GOV-007 remains open for required business fields, enums and dates. Preserved all five UNCLASSIFIED fields exactly. Current census remains 101 findings / 111 dependencies; no new finding/dependency. No live rows accessed.
+
+### Exact next action
+
+Continue field dictionary source verification across remaining non-UNCLASSIFIED tables. Prioritize the Project Control status/date/enum values and remaining optional text fields, then reconcile the resulting field contracts with the WP-03 acceptance scenarios. Do not infer numeric/date semantics from UI labels alone; preserve the five UNCLASSIFIED fields and all historical snapshots.
