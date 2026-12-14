@@ -838,3 +838,12 @@ WP-02 and dependent WP-03/WP-05/WP-07/WP-08 remain AUDITING. Gate 1 remains OPEN
 ## Derived progress direct-caller census — 2026-12-15
 
 Completed a function-boundary census of direct `recalculateProjectProgressEngine_()` business callers in Code.gs and Governance.gs, separating rollback/compensation helpers from user operations. Recorded the caller/action table in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 36.D. The census includes Module/Activity lifecycle, Activity/Task/Sub-Task writes, explicit recalculation, Gantt quick update, Progress Log save/review synchronization and Quality Acceptance. It confirms that several hierarchy operations still rely on privileged-role helpers rather than canonical per-resource Create/Edit/Delete/Archive/Restore grants. Progress synchronization must require Progress.approve plus Project_Schedule.edit before the linked Activity write. Existing PMS-SEC-021 / DEP-111 remain the governing record; no duplicate was added. The derived-field policy is adopted, but PMS-SEC-025 remains OPEN pending source-wide enforcement design and caller-specific acceptance criteria. No code was changed and no tests were run.
+
+
+## Project Controls registry crosswalk completed — 2026-12-15
+
+Reconciled all seven server-side `CONTROLS_REGISTRY_CONFIG` keys against active UI `REGISTRY_SCHEMAS`: Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals. Every key matches and maps to its canonical feature resource; Repository uses the Repository_Links physical tab while retaining the Repository permission identity. No additional resource is justified by this inventory.
+
+Recorded remaining defects under existing PMS-SEC-003 / DEP-100 and PMS-SEC-020: Edit-only users are shown a blank Create form; Module reference options are gated by source-era schedule View rather than Modules.view; Approve is returned but not used in registry UI, and final Deliverables/Approvals decisions remain in the generic Create/Edit writer. The latter remains governed by PMS-SEC-020. Generic backend Create/Edit/Delete checks and Project ownership/reference/audit protections must be preserved. Details are in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 37.
+
+WP-02/WP-05/WP-07/WP-08 remain AUDITING. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No runtime code or data was modified and no tests were run.
