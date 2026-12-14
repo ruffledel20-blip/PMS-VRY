@@ -111,3 +111,8 @@ The 38 previously malformed records were realigned to their declared register sc
 - **Validation:** MASTER_AUDIT_REGISTER (110 data rows), DEPENDENCY_REGISTER (120 data rows), TEST_AND_ACCEPTANCE_REGISTER (84 data rows), CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER (60 data rows) and WP03_ACCEPTANCE_TRACEABILITY (895 data rows; 896 lines including header) all parse with exact header-width parity and balanced quoting. No duplicate finding/dependency/test/XWP IDs were detected. Repeated FIELD/RELATIONSHIP row-type labels in the traceability crosswalk are intentional, not primary-key duplicates.
 
 This closes the CSV column-width defect but does not close PMS-AUD-002. The unresolved blank classifications must be traced to original supporting audit evidence or remain explicitly unresolved with an owner decision; no status or dependency type is to be guessed. All 84 acceptance scenarios remain NOT_STARTED.
+
+
+### Empty placeholder disposition
+
+The four exact `""` placeholder records in MASTER_AUDIT_REGISTER.csv and the four exact `""` placeholder records in DEPENDENCY_REGISTER.csv were confirmed to contain no ID or field content and removed. Blank separator lines remain as formatting only and are ignored by CSV parsers. No non-empty finding or dependency record was removed.
