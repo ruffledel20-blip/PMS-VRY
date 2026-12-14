@@ -2065,3 +2065,16 @@ Complete the resource-specific applicability inventory in a controlled sequence:
 ### Exact next action
 
 Continue the endpoint inventory beyond the high-risk slice: enumerate every backend `assertPermission_()` call, indirect permission resolver, and fixed role guard across all server files; classify endpoint read/write/export/import/approve/delete semantics and source-table consumers. Then reconcile the same actions against both templates' controls and page access. Specifically resolve resource applicability for the remaining 27 resources, not just the lifecycle/PMO/Procurement/Financial subset. Preserve current binding decisions; do not alter source or permissions, access live rows, seed, or execute TEST absent explicit authorization.
+
+
+## Direct backend permission-call inventory — 2026-12-14
+
+- Static scan of `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84` found 67 direct `assertPermission_()` call sites across 56 enclosing functions.
+- Recorded resource/action areas and composite readers that correctly gate source data by source-module View: Project Overview, Portfolio, Executive Dashboard, Project Controls Inputs, Project Controls Registry and Portfolio Controls Summary.
+- Recorded module-specific export behavior in `apiGetProjectModuleReportData()` and the read-only/Administrator-gated behavior of `apiGetRoleAccessAdminData()`.
+- This is not complete closure: indirect guards/resolvers, API v2 and replay gates, side effects, all 27 resource/action applicability sets and UI control parity in both templates remain open. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 10.
+- No source/schema/permission row/spreadsheet changed; no live permission rows were read; no tests or preflight were run.
+
+### Exact next action
+
+Continue the endpoint-to-consumer matrix for the 56 functions: map each to the actual HTML page/control in both `index.html` and `Presentation.html`, classify View/Create/Edit/Delete/Approve/Import/Export (and DEC-013 lifecycle) by endpoint semantics, and document every indirect guard and source-table dependency. Prioritize `CONTROLS_REGISTRY_CONFIG` and composite report/export paths, then inspect all other server-side files for permission resolvers not present in Code.gs. Reconcile pageAccess and role-only controls against the effective action matrix. Do not modify source, grants or schema, access live permission rows, run seeds or execute TEST without explicit authorization.
