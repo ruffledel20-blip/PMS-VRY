@@ -391,3 +391,7 @@ The DEC-008/009 audit reconciled all seven `CONTROLS_REGISTRY_CONFIG` keys with 
 ## Governance transition authorization endpoint pass — 2026-12-14
 
 The DEC-008/009 audit classified 20 Governance endpoints and confirmed direct call references from target `index.html`. Current semantics distinguish create/edit/approve across Meeting Management, Change Management, Approvals, Action Register, Document Control and Quality Management. Independent Project assignment checks remain in each endpoint; final decision/closure transitions and effective-grant UI visibility still require control-level reconciliation. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 12. No source/schema/permission data or runtime resources changed; no tests/preflight were run.
+
+## Governance UI action-gate mismatch — 2026-12-14
+
+The DEC-008/009 source-to-consumer audit confirmed that `index.html` gates multi-action Governance form groups using Create only. Edit/Approve transition controls are therefore visible to Create-only users and hidden from Edit/Approve-only users across Change Management, Action Register, Meetings, Document Control and Quality Management. Backend checks still enforce the required action; no bypass was demonstrated. Existing DEP-100 / XWP-051 were extended rather than adding a duplicate finding. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 12.5. No source/schema/permission data changed and no tests/preflight were run.
