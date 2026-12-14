@@ -137,7 +137,7 @@ The latest source/UI audit extended the permission contract beyond the resolver 
 2. All non-Administrator business actions derive from one unique normalized role/resource row with explicit valid Boolean fields. Missing/blank/malformed/duplicate/unknown data denies; no role ceiling or missing-row inheritance grants access.
 3. Trusted Administrator global authority remains identity-derived. A role label or ordinary permission row cannot confer global authority.
 4. Every cross-resource write must explicitly identify the source action and any required target-resource action. In particular, approval outcomes and Progress-to-schedule synchronization cannot be inferred from Create/Edit or role names.
-5. Archive/Restore remain separate from Edit for both Projects and WBS_Structure. No existing Edit grant is translated into either lifecycle action without the separately reviewed mapping.
+5. Archive/Restore remain separate from Edit for Projects, Modules, Activities, Tasks and Sub_Tasks. No existing Edit grant is translated into either lifecycle action without the separately reviewed mapping.
 6. Permission administration requires a trusted-Administrator-only writer with reason, actor, before/after values, lock, read-back and audit. The active UI must render the complete schema dynamically, not slice the first eight fields.
 
 ### Current checkpoint
@@ -167,3 +167,20 @@ The current source identifiers WBS_Structure, WBS_Schedule, Schedule_Activities,
 DEC-013 lifecycle grants now apply independently to Projects, Modules, Activities, Tasks and Sub_Tasks. Add explicit Can_Archive and Can_Restore fields to the target permission contract. The seven current action fields remain; dispatch is not added as a common action by this decision.
 
 This closes the naming approval question only. It does not close endpoint/action applicability, role-grant migration, Administrator permission UI/API, fail-closed preflight, or source/UI/report parity. No implementation or permission-row migration is authorized by the naming decision.
+
+
+## 9. Source-era resource alias reconciliation — 2026-12-14
+
+The full 15-file root source scan identified permission identities beyond the hierarchy/schedule keys. Current source call sites also use `Procurement` and `Financials` as permission resources, and `resolvePhase10PermCtx_` tries legacy/display aliases including `Financial Monitoring`, `Procurement & Financials` and `Budget & Financials`. These are not members of the canonical `SYSTEM_MODULES` registry and must not become target resource identities.
+
+The target identities are `Procurement_Logistics` and `Financial_Monitoring` only. Apply these canonical resources consistently to create/edit/delete/view/export checks, resolver calls, UI capability flags, audit attribution and report/export configuration. The resolver must not iterate legacy aliases or fall back from a missing feature grant to `Projects.view`; trusted Administrator global authority remains identity-derived and must be handled as a separate explicit path.
+
+The source scan also confirms that the current target mapping must replace:
+- `WBS_Structure` with independent `Modules`, `Activities`, `Tasks`, `Sub_Tasks` checks as appropriate to the record type.
+- `WBS_Schedule` and `Gantt_Chart` with `Project_Schedule`.
+- `Schedule_Activities` with `Activities`.
+- `Dependencies` with `Schedule_Dependencies`.
+- `Procurement` and its display aliases with `Procurement_Logistics`.
+- `Financials` and its display aliases with `Financial_Monitoring`.
+
+This is namespace reconciliation, not permission-grant migration. Existing role/resource/action values must be snapshotted and classified; no automatic alias acceptance, broad grant fan-out or grant expansion is allowed.
