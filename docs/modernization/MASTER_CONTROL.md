@@ -415,3 +415,7 @@ Additional composite-reader review found `apiGetTeamWorkloadData()` returns WBS 
 ## EVM authorization crosswalk — 2026-12-14
 
 Static review of all ten EVM endpoints confirms shared Financial_Monitoring action enforcement through `evmRequireProject_()`, Project assignment and active-Project checks, plus independent record/baseline/period/evidence integrity and submitter/approver segregation. EVM read/export remains within Financial_Monitoring source scope, and all EVM idempotent endpoints have explicit Project scope mapping. No new authorization finding. See `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 16. No endpoint/data access, source changes or tests.
+
+## Current audit register census — 2026-12-14
+
+Read-back of the live registers on this branch confirms 93 unique audit finding IDs and 102 unique dependency IDs. Latest findings PMS-SEC-015/016/017 and PMS-API-008 and dependencies DEP-103 through DEP-106 are recorded. WP-01/02/03/05/06/07 remain AUDITING; WP-04/08 remain NOT_STARTED. This remains audit/preparation only; no implementation, acceptance testing, migration, deployment or Production work has been authorized.
