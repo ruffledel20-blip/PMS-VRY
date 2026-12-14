@@ -2603,3 +2603,21 @@ Reconcile the 771-field dictionary against WP-03 acceptance scenarios and the 12
 ### Exact next action
 
 Review the 25 direct candidates against scenario expected results/evidence; resolve the 189 ambiguous field candidates and 40 ambiguous relationship candidates; assign scenarios or documented not-applicable rationale to the 557 fields and 80 relationships with no literal match. Then complete cross-WP dependency-to-acceptance traceability and the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence exists; no implementation, migration, TEST execution or Production action without explicit Gate 1 closure and authorization.
+
+
+## WP-03 acceptance traceability — direct-candidate adjudication and next tranche — 2026-12-14
+
+Read-back on `modernization/control-baseline` confirms the crosswalk's direct set is **25 fields + 2 relationships** (27 rows), grouped under TST-REF-007, TST-SEC-010, TST-REP-009, TST-REP-007, TST-WKR-001, TST-API-005 and TST-REP-008. The semantic first-pass dispositions and limitations are recorded in `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`.
+
+Important limits:
+- TST-REP-007 is contributor Project-population evidence, not a substitute for table-specific writer-side FK/ownership validation.
+- TST-REF-007's API_Request_Ledger.Project_ID relationship candidate still needs explicit exact-one Project resolution/ownership evidence; preserve global-mutation optionality.
+- TST-REP-009 and XWP-050 have been corrected to the active `index.html` renderer only. Reuse PMS-REP-010; do not restore or re-add `Presentation.html`.
+- Broad field-name collisions in TST-REP-002, TST-REF-012, TST-REF-007, TST-REP-007/008 and TST-API-005 mean the 189 ambiguous candidates cannot be assigned mechanically.
+- Current XWP register has 53 unique groups; XWP-051/052 explicitly cite scenario IDs, while the remaining groups still need scenario mapping or documented N/A.
+
+Current source census: **102 unique findings / 112 unique dependencies / 53 unique XWP groups / 122 relationships / 66 scenarios / 771 dictionary fields**. Five fields remain UNCLASSIFIED. All 66 scenarios remain NOT_STARTED; no tests were executed. Gate 1 remains OPEN. No application code, schema, live rows, TEST, Production, Apps Script or spreadsheet resource was changed or accessed.
+
+### Exact next action
+
+Adjudicate the 189 ambiguous field candidates by named table and actual expected-result/evidence scope, starting with TST-REP-002, TST-REF-012, TST-REF-007, TST-REP-007, TST-REP-008 and TST-API-005. Then review the 40 ambiguous relationship candidates, account for the 557 fields and 80 relationships without literal matches, map all 53 XWP groups to acceptance scenarios or documented N/A, and reconcile the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced and reviewed.
