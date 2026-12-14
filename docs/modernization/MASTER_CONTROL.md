@@ -529,3 +529,7 @@ Project Calendar catalog/assignment writers, history validator, effective reader
 ## WP-03 Change Set provenance and schema reconciliation — 2026-12-14
 
 Change Set apply/reconcile writer, validator, journal, business pointers, Audit_Logs, UI and export consumers are reconciled. Five existing pointer-bearing domains are updated in relationship/dictionary evidence. Added PMS-API-009 / DEP-114: Document_Register and Quality_Inspections are enabled by ChangeSet.gs but lack Change_Set_ID/Change_Request_ID in the canonical schema; the writer stamps them and readback/rollback cannot verify. Add fields or disable these domains before writes. Existing PMS-GOV-008/DEP-069 and DEP-070 remain. Current census is 101 unique findings and 110 dependencies. No Change Set API, live row, approval, baseline, export, TEST or Production resource accessed or changed.
+
+## WP-03 task assignee and actor-snapshot consumer reconciliation — 2026-12-14
+
+Task assignee writer/UI/reader/export/deletion-guard trace and actor-snapshot crosswalk are recorded in USER_IDENTITY_AND_PERMISSION_AUDIT.md and ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md. Existing PMS-GOV-004/PMS-SCH-027 were expanded with the email-change/deletion-guard interaction; PMS-GOV-011 remains the pending Change Approval email-change finding. Actor fields are distinguished as live identity pairs, live assignee references, historical snapshots or polymorphic idempotency keys. Five unclassified fields preserved. Census remains 101 findings and 110 dependencies. No live rows or account actions accessed.
