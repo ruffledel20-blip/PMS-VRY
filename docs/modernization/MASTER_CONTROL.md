@@ -549,3 +549,7 @@ Project Control Main_WBS references and Meeting Chair/Attendee identity semantic
 ## WP-03 external locator and scalar Project Control reference classification — 2026-12-14
 
 Project Control WBS links, Repository_Links external URL semantics and Permit free-text requirements are reconciled in the relationship register and field dictionary. No Issues/Risks JSON source arrays exist in the current schema. Existing PMS-GOV-007/PMS-REP-003 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies.
+
+## WP-03 Project Control and WBS delete-safety matrix — 2026-12-14
+
+Main_WBS/Activity delete helpers were compared against current live scalar relationships; all direct Main_WBS references in RELATIONSHIP_REGISTER and Activity dependencies/children/quality/EVM/Unified Action references are covered, with missing/inconsistent ownership blocking. Project Control child delete protections are documented in ANCILLARY_MODULE_REFERENCE_AUDIT.md section 14. No uncovered live WBS relationship or new finding/dependency identified. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies. No live row or delete executed.
