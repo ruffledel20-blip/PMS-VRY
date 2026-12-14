@@ -763,3 +763,5 @@ Initial structural validation found 19 malformed rows in each control register. 
 The 38 malformed master/dependency rows have been realigned to the declared CSV schemas. Quote-aware validation now reports exact width and balanced quoting for all 110 master findings, 120 dependencies, 84 acceptance scenarios, 60 cross-work-package groups and 895 traceability rows. No duplicate primary finding/dependency/test/XWP IDs were found.
 
 Remaining register-data blockers: 15 master finding statuses are blank; 10 dependency types are blank; DEP-072 status is blank. These were not inferred. PMS-AUD-002 / DEP-124 remain OPEN pending source-backed resolution or explicit unresolved disposition. TST-AUD-002 remains NOT_STARTED.
+
+- Removed four empty quoted placeholder records from each master/dependency register after confirming they contained no data; no non-empty row was deleted.
