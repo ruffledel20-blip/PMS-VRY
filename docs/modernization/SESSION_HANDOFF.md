@@ -2463,7 +2463,7 @@ Continue WP-03 with actor/user identity relationships and Project Calendar/Calen
 
 ## WP-03 pending approval assignee email-change finding — 2026-12-14
 
-- Found `apiUpdateUser()` updates Users.Email and Project_Assignments.User_Email but leaves pending `Change_Approvals.Assigned_To` unchanged. Approval decisions later require Assigned_To to resolve to an active same-Project User and equal current ctx.email; the pending stage becomes unactionable until an Administrator manually reassigns it. Added PMS-GOV-010 / DEP-113.
+- Found `apiUpdateUser()` updates Users.Email and Project_Assignments.User_Email but leaves pending `Change_Approvals.Assigned_To` unchanged. Approval decisions later require Assigned_To to resolve to an active same-Project User and equal current ctx.email; the pending stage becomes unactionable until an Administrator manually reassigns it. Added PMS-GOV-011 / DEP-113.
 - Target contract: add stable Assigned_To_User_ID; rebind pending assignments through an explicit audited delegation/reassignment or block email change until reassigned. Preserve completed Assigned_To, Decision_By and Delegated_From snapshots.
 - Current register census: **100 unique nonblank findings / 109 unique dependencies**. No live User, assignment or approval row was accessed or changed.
 
