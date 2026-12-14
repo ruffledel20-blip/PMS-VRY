@@ -802,3 +802,10 @@ Updated CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md, ROLE_PERMISSION_CONTRA
 ## Canonical permission source-identity census — 2026-12-14
 
 The post-DEC-014 scan fetched all 15 root application source files. It confirmed that source-era permission identities extend beyond hierarchy names: Procurement and Financials are used as non-registry permission aliases, and resolvePhase10PermCtx_ iterates additional display aliases before a broad Projects.view fallback. The target must use Procurement_Logistics and Financial_Monitoring only; no alias iteration or missing-grant fallback is permitted. The same scan confirms WBS_Schedule checks in Project Controls and calendar assignment, WBS_Schedule schedule exports, Financials EVM export, and WBS_Structure/Activity/Dependency source attribution requiring canonicalization. Updated the role/resource/action coverage audit and PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 evidence. This remains read-only source audit; no code or permission rows were changed.
+
+
+## Canonical permission endpoint crosswalk — first high-risk tranche — 2026-12-14
+
+Completed a source-backed first endpoint-to-resource/action crosswalk in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32. It maps Module/Activity/Task/Sub-Task CRUD and lifecycle endpoints to independent canonical resources; Activity dependency changes to Activities plus Schedule_Dependencies; Project Calendar assignment to Project_Schedule; Module reference lists to Modules.view; Procurement and Financial create/edit/delete to canonical feature resources; and composite exports to per-source Export checks. Gantt quick-update requires Activities.edit; whether Project_Schedule.edit is also required remains open pending complete UI/action boundary reconciliation.
+
+Confirmed Security.assertPermission_ alias normalization, resolver fallback behavior, and missing-row/duplicate-row defects that conflict with the target deny-by-default contract. No application code, permission rows, runtime, TEST or Production resource was changed. Full endpoint/UI/report coverage and role grant migration remain open.
