@@ -2378,3 +2378,16 @@ Continue the active UI action-gate census for Progress/Weekly Reports, Team Work
 ### Exact next action
 
 Complete the remaining active `index.html` Gantt/WBS and database-transfer action-gate census, especially module/activity/task/sub-task archive and restore controls, report/print/export actions, and import/reset UI confirmation parity. Reconcile each control to backend permission, Project/record ownership, hierarchy/ancestry and lifecycle state checks. Preserve DEC-013 separate Archive/Restore and existing PMS-SEC-003/PMS-UI-001/PMS-SEC-020/DEP-082/DEP-083 records. Static review only; do not invoke transfer, archive, restore, export, migration or TEST/Production endpoints.
+
+
+## WBS/Gantt, report/export and database-transfer UI gate census — 2026-12-14
+
+- Active WBS/Activity/Task/Sub-Task controls remain role-only and archive-only; no Restore UI/discovery exists. Backend guards remain in place; this is within PMS-SEC-003 / PMS-SEC-014 and DEC-013.
+- Project Overview report, WBS/Gantt report and Progress/Weekly CSV/Print are client-side outputs from View-scoped data and do not check the corresponding Export grants. Other module report exports use `apiGetProjectModuleReportData()` and correctly require resource Export. Added these specific gaps to existing PMS-SEC-003.
+- PMO Tools displays Database Import/Export (Admin) to all users; backend still enforces trusted Administrator. Hide the control for non-Administrators in the target UI. DEP-082/083 TEST isolation remains open.
+- No export, print, lifecycle or transfer operation was executed. No new finding/dependency added. Register census remains 97 findings / 106 dependencies.
+- Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 28.
+
+### Exact next action
+
+Complete the remaining active UI-to-backend census for WBS Activity/Module create/edit forms, progress sync controls, report/export permissions and project archive/restore, then reconcile all findings with DEC-008/009/010/013 and the dependency register. After the UI census, return to WP-02 canonical permission resolver/Role Permissions data contract and WP-03 typed FK/consumer reconciliation without reopening completed audits. Static review only; do not invoke APIs, execute transfers, change source/schema/grants, run TEST or touch Production.
