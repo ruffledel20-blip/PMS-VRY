@@ -515,3 +515,19 @@ Target options: either remove Milestones/Deliverables from the WBS Schedule expo
 - Record the schedule CSV cross-resource Export as an authorization defect requiring a per-source Export decision.
 - Positive per-source View patterns above should be retained as target architecture examples.
 - No API was invoked and no Project, WBS, Procurement, Financial, Milestone, Deliverable or permission rows were read. Static source review only; no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed and no tests/preflight were run.
+
+### 15.5 Additional Team Workload reader reference-data checks
+
+The same source review of `apiGetTeamWorkloadData()` found that it:
+- requires `Team_Workload.view` for the selected Project;
+- reads active `MAIN_WBS` rows for that Project and returns Module IDs/names in `mainWbs` without checking `WBS_Schedule.view`;
+- reads the Projects table to build a Project_ID → Project_Name map and includes those names in cross-Project workload roll-ups for assigned/visible Projects, without checking `Projects.view`.
+
+The target `index.html` uses the returned Module list for workload assignment selectors and the Project names in workload roll-ups. The cross-Project roll-up is limited to the caller's assigned/global Project set and requires Team Workload View, but the additional WBS and Project labels cross separate resource boundaries. Gate the Module list on WBS_Schedule.view and expose Project names only when Projects.view is present (otherwise retain Project_ID as the label). This is separate from the positive `apiGetProjectReferenceNames()` pattern, which already gates Projects, WBS Schedule and Team Workload reference maps independently.
+
+### 15.6 Gantt and other PMO composite readers — positive controls
+
+- `apiGetGanttAndBaselines()` requires `Gantt_Chart.view` and separately checks `WBS_Schedule.view` before reading WBS, execution nodes, dependencies, baselines and calendar data; Project metadata is separately gated by `Projects.view`.
+- `apiGetCrossModuleWorkData()` and `apiGetScheduleRiskData()` require the existing privileged-management/Projects.View gates and independently include Milestones, Deliverables and Permits only when each source View grant is present, filtering records to the visible Project set.
+- `apiGetAlertThresholdsData()` independently gates Team Workload, Financial Monitoring and Procurement source data by their respective View grants and Project scope.
+- These positive patterns should be preserved while the target PMO resource/action model is finalized; the existing PMO role/resource classification remains separately open.
