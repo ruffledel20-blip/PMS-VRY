@@ -2245,3 +2245,17 @@ Read-back verification after the latest audit additions:
 ### Exact next action
 
 Continue the remaining API v2 non-idempotent endpoint and indirect-helper authorization crosswalk, then finish remaining report/export entry points and UI Import/Export/lifecycle action-gate parity. Preserve existing PMS-SEC-013 and PMS-API-008 distinctions. Do not modify source, grants or schema, inspect live permission/ledger rows, execute TEST, or touch Production without explicit authorization.
+
+
+## Non-idempotent privileged system endpoint review — 2026-12-14
+
+- Continued from the recorded PMO digest/snapshot authorization crosswalk and exact next action.
+- Reviewed the private API allowlist, API dispatch/authentication wrappers, and the high-impact non-idempotent database/system endpoints: database backup, header-only template creation, Start Fresh, and Google Sheets import.
+- Confirmed the dispatch allowlist and direct-call wrappers enforce authentication; each reviewed database-transfer operation also invokes the internal trusted-Administrator guard. Destructive reset/import recheck Administrator authority inside the mutation lock. Backup/template operations use lock protection and attempt cleanup of created files/audit records after failure.
+- Confirmed Start Fresh requires exact typed confirmation and captures affected-sheet snapshots before clearing; import checks source/target tab coverage, exact ordered headers, target snapshots, source stability and a pre-import backup before applying the plan.
+- These source-level safeguards do not resolve TEST isolation. Existing PMS-SEC-018 / DEP-082 and PMS-SEC-019 / DEP-083 remain open; no duplicate findings were added. Administrator authority is not a substitute for a separately verified TEST target.
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 18. No application code, schema, permissions, live rows, spreadsheet, Script Property, trigger, TEST or Production resource was accessed or changed. No endpoint, backup, import, reset, migration, test or deployment was run.
+
+### Exact next action
+
+Complete the remaining non-idempotent API endpoint authorization inventory and indirect helper/resolver coverage, with particular attention to user/role administration, presentation publishing/token lifecycle and other externally visible or side-effecting endpoints. For each endpoint, distinguish authentication, trusted-Administrator safeguards, resource/action permission, Project assignment, record ownership/state and any external side effect. Then close the remaining report/export and UI Import/Export/lifecycle action-gate census. Reuse existing findings and dependencies; add no duplicates. Keep this static and documentation-only; do not access live permission/ledger rows, send email, generate/publish decks, change source/schema/grants, execute TEST, or touch Production without explicit authorization.
