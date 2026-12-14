@@ -474,3 +474,8 @@ Active `index.html` review found the Meetings form visibility key maps to Qualit
 ## Deliverables/Approvals approval-action authorization finding — 2026-12-14
 
 PMS-SEC-020 / DEP-110 records that generic Project Controls create/edit can set final `Approval_Status` outcomes for Deliverables and Approvals without requiring the separate matching Approve action. This is distinct from PMS-GOV-007 validation and PMS-SEC-003 UI visibility. Current register census is 97 unique nonblank findings and 106 unique dependencies. No API, record, source, grant, TEST or Production resource was changed or accessed.
+
+
+## Progress/Weekly and Project Controls UI action-gate review — 2026-12-14
+
+PMS-SEC-003 now also records Progress/Weekly CSV export visibility that ignores returned Export flags and combined Create/Edit form visibility mismatches across Project Controls, Progress/Weekly, Team Workload and Procurement/Financial. Progress log approval endpoints independently enforce Progress.approve. PMS-UI-001 / DEP-109 now covers the inline forms across these workspaces as well as Governance/Quality, contrary to DEC-010. Register census remains 97 unique findings and 106 dependencies. No export/API/form/data/source/grant/TEST/Production action was executed or changed.
