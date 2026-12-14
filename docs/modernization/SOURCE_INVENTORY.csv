@@ -11,7 +11,7 @@ file,characters,line_count,Main_WBS_ID_count,Main_WBS_count,Activities_Schedule_
 "FreshDatabaseInitializer.gs","15026","313","0","0","0","0","0","2","0","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
 "Governance.gs","78900","1397","8","8","0","0","11","4","14","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
 "InitialSetup.gs","2126","45","0","0","0","0","0","0","0","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
-"Presentation.html","437831","7617","56","56","0","0","16","12","56","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
+"Presentation.html","437831","7617","56","56","0","0","16","12","56","REMOVED_UNUSED","Removed 2026-12-14 after source-inventory-wide runtime reference scan: active doGet serves index.html and ClientDeck.html; no include/template reference to Presentation.html was found in the other inventoried source files. Historical size/locator counts retained; not a runtime source file."
 "Security.gs","143052","2456","9","9","0","0","5","6","13","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
 "WbsDiagnostic.gs","1518","49","1","2","1","0","0","0","1","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
 "index.html","557870","8772","76","76","0","0","23","15","76","AUDIT_REQUIRED","Text-match counts are a locator aid only; semantic call-site and contract review remains required."
