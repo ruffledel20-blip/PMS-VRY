@@ -224,3 +224,52 @@ This table is limited to the inspected high-risk endpoints; it is not a declarat
 ### 9.7 Implementation boundary
 
 All findings above are source-level audit results. No application code, permission schema, live permission row, spreadsheet, Script Property, trigger, TEST or Production resource was changed or read. No tests, preflight or migration were run. Remediation requires a separately approved implementation plan and isolated TEST authorization.
+
+
+## 10. Direct backend permission-call inventory and module-filtered composite readers — 2026-12-14
+
+### 10.1 Static inventory result
+
+A source scan of `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84` found **67 direct `assertPermission_()` call sites across 56 enclosing functions**. This is a syntactic inventory, not a count of unique API endpoints or all authorization gates. It includes dynamic action arguments and helper calls; it excludes indirect checks through `assertPrivilegedManagementRole_()`, `assertPrivilegedWbsRole_()`, `assertScheduleActivityPermission_()`, `resolvePhase10PermCtx_()`, `isPhase17Admin_()`, page gates and other helper layers.
+
+Directly represented resource/action areas include:
+- `Users_Admin`: create, edit, view.
+- `Projects`: view, create, edit; portfolio summary export is separately checked through the resolved `Projects.export` flag.
+- `Portfolio.view`.
+- `WBS_Schedule`: view, edit, approve.
+- `WBS_Structure`: dynamic action through the privileged WBS helper.
+- `Schedule_Activities`: dynamic action plus edit.
+- `Dependencies`: create/edit.
+- `Gantt_Chart.view`.
+- `Quality_Management.view` and registry-configured actions.
+- `Progress`: view, create/edit, approve.
+- `Weekly_Reports`: create/edit/delete.
+- `Team_Workload`: view, create/edit/delete/export.
+- `Procurement_Logistics` and `Financial_Monitoring`: view; writer/deleter call sites use aliases `Procurement` / `Financials`; export resolver tries canonical keys first.
+- Registry-configured Project Controls modules include Risks, Issues, Permits, Repository, Approvals, Change_Management, Action_Register, Meeting_Management, Document_Control and other configured modules.
+- PMO endpoints mostly reuse `Projects.view/edit` with the fixed privileged-role guard; see section 9.
+
+The 67 call sites must not be mistaken for complete coverage: API v2 dispatch, idempotent replay, dedicated administrator guards, helper-internal checks and template-side gates require separate inspection.
+
+### 10.2 Positive composite-reader patterns
+
+The following current readers already apply source-module View checks after authenticating the Project context. Preserve these patterns and make them part of the target contract:
+- `apiGetProjectOverviewData()`: `Projects.view` establishes Project context; schedule, milestones, risks, issues, deliverables and weekly reports are conditionally read according to their own View permissions.
+- `apiGetPortfolioData()`: Portfolio View establishes the portfolio context; each embedded module summary is gated by its own View permission and Project visibility/assignment.
+- `apiGetExecutiveDashboardData()`: Projects View establishes visible Project IDs; workload, financial, procurement, progress and weekly-report contributors are each gated by their respective View grants.
+- `apiGetProjectControlsInputs()`: Projects View establishes the Project context; schedule, milestones, risks, issues, financial and quality source tables are conditionally read using their own View grants.
+- `apiGetProjectControlRegistry()`: the configured resource View is checked, and WBS references are returned only when WBS_Schedule View is present.
+- `apiGetPortfolioControlsSummary()`: obtains the portfolio context and conditionally reads each source module according to its View permission.
+
+These are useful positive patterns but do not prove every composite endpoint is correct. The PMO readers in section 9 remain inconsistent with this pattern.
+
+### 10.3 Other direct endpoint observations
+
+- `apiGetProjectModuleReportData()` uses the module-specific `export` action for the selected module and conditionally returns Project details only when Projects View is available. Project Team Member Progress exports are further filtered to the submitting actor.
+- `apiGetRoleAccessAdminData()` starts with Projects View but only returns role-permission rows and user assignments when its separate Administrator predicate is true. The endpoint is read-only; it is not an Administrator permission-write API.
+- `apiGetProjectControlsInputs()` returns null for module datasets where View is not granted; it does not treat a hidden UI tab as authorization.
+- `apiGetProjectOverviewData()` and other composite readers should be tested for consistent behavior when one source-module View grant is removed while Project View remains.
+
+### 10.4 Remaining scope
+
+This scan does not yet map all 56 functions to both templates, enumerate every indirect permission resolver in all server-side files, or classify every action as applicable/unsupported for all 27 resources. It is the backend inventory baseline for the next consumer-parity pass. No source/schema/permission rows/spreadsheets changed; no live data, tests or preflight were used.
