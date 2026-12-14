@@ -557,3 +557,7 @@ Main_WBS/Activity delete helpers were compared against current live scalar relat
 ## WP-03 Project Control person-label field semantics — 2026-12-14
 
 Five Project Control responsible-person fields are verified as optional string display labels, not User FKs. Field dictionary and actor audit updated. PMS-GOV-007 remains for backend requiredness/enum/date validation. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies.
+
+## WP-03 Project Control free-text field type closure — 2026-12-14
+
+Six Project Control Remarks/Description fields verified as optional strings and updated in the field dictionary. PMS-GOV-007 remains for backend requiredness/enums/dates. Five UNCLASSIFIED fields preserved. Census remains 101 findings and 111 dependencies. No live rows accessed; no new finding/dependency.
