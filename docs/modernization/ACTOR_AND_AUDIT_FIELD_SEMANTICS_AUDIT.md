@@ -81,3 +81,10 @@ Static source review reconciled the manifest, `Security.gs` audit writer, `Code.
 **Disposition:** Added PMS-REP-010 / DEP-099 / XWP-050 / TST-REP-009. This is a consumer mapping defect, not an audit-row data defect. The source fields and historical rows are not to be rewritten; both UI renderers should prefer canonical field names and may retain explicit legacy fallbacks only where justified.
 
 No historical Audit_Logs rows were read. No endpoint, live spreadsheet, permission, Script Property, TEST environment or production resource was accessed or changed. No code or data was modified.
+
+
+## 7. Live assignee identity versus historical actor snapshots — 2026-12-14
+
+The current actor/identity source review distinguishes `Change_Approvals.Assigned_To` from historical actor fields. `Assigned_To` is a live email-based authorization reference; `apiUpdateUser` changes `Users.Email` and Project_Assignment email snapshots but does not update pending approval assignees. `apiRecordChangeApproval` requires the pending assignee email to resolve to an active same-Project User and equal the current caller email. This is PMS-GOV-010 / DEP-113. By contrast, completed `Decision_By`, `Delegated_From`, `Audit_Logs.User_Email`, `API_Request_Ledger.Actor_ID`, `Change_Set_Journal.Actor_ID`, `Progress_Updates.Submitted_By_Email` and other event-time actor values are historical attribution snapshots and must not be silently rewritten on User email change or deletion.
+
+The current active Administrator UI is `index.html`; `Presentation.html` was removed on 2026-12-14. Historical references to that template in earlier audit text describe the pre-cleanup source state. `ClientDeck.html` remains the public deck viewer and is not an Administrator identity/permission surface.
