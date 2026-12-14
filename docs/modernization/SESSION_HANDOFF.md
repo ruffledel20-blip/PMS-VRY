@@ -2415,3 +2415,8 @@ Complete the remaining WBS/Gantt and database-transfer UI parity check, then res
 ### Exact next action
 
 Complete the remaining WBS UI/create/edit and database-transfer confirmation census. Then resume WP-02 canonical permission resolver and role/action data contract, explicitly mapping DEC-013 Archive/Restore without translating Edit grants, and WP-03 typed FK/consumer reconciliation from the recorded checkpoint. Do not execute archive/restore, migration, backup/import/reset, or any TEST/Production operation; do not modify source/schema/grants without authorization.
+
+
+## WBS Structure role-ceiling cross-check — 2026-12-14
+
+Confirmed `apiSaveMainWbs()`, `apiSaveSubActivity()` and `apiSaveTask()` use `assertPrivilegedWbsRole_()` for ordinary Create/Edit, so a trusted Administrator grant to a non-privileged role is still blocked by the hard-coded role list. Added this source evidence to existing PMS-SEC-001; no new finding/dependency. PMS-SEC-022 remains the separate Archive/Restore action mismatch. DEC-009 requires configurable actions; retain all Project/ownership/ancestry/reference safeguards.
