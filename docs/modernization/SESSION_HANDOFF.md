@@ -2508,3 +2508,14 @@ Complete the remaining WP-03 identity/actor and Change Set provenance cross-chec
 ### Exact next action
 
 Complete the remaining Audit_Logs and API_Request_Ledger reader/consumer census: reconcile writer fields, current active index.html Audit Log renderer, Code.gs audit readers, API ledger retention/prune/reset/import paths, idempotency replay scope and historical actor semantics. Confirm PMS-REP-010 and PMS-SEC-013 are correctly cross-linked; do not change audit or ledger data. Then continue remaining typed FK/consumer groups and Change Set audit provenance. Preserve the five unclassified fields and all historical actor snapshots.
+
+## WP-03 Audit Log and API_Request_Ledger consumer reconciliation — 2026-12-14
+
+- Audit_Logs writer/reader/UI trace complete. writeAuditLog_ writes Module_Name/Reason_For_Change; active index.html expects Entity/Table_Name/Module and Summary/Details/Notes. PMS-REP-010 / TST-REP-009 corrected to active index.html only; Audit Logs are returned only to trusted Administrators. User_Email/User_Name are event-time identity labels, not User FKs.
+- API_Request_Ledger lifecycle verified: 90-day retention, cleanup batch 20, only expired COMPLETED/RESET_INVALIDATED rows pruned; IN_PROGRESS/INDETERMINATE remain. Import/Start Fresh invalidates completed responses and preserves ledger. No admin reconcile/reset API or UI exists; added DEP-115 for audited recovery. Existing PMS-SEC-013/DEP-098, DEP-058 and PMS-API-008/DEP-105 remain.
+- Current register census: **101 unique findings / 111 unique dependencies**. No audit/ledger row, endpoint, export, import, reset, TEST or Production resource was accessed or changed.
+- Evidence: ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md section 9; ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 22; corrected test scenarios.
+
+### Exact next action
+
+Resume WP-03 typed FK and consumer reconciliation for the remaining relationship groups not yet traced. Prioritize Document_Register revision/evidence links and the Change_Request/Change_Approval/Change_Set relationships, then external issue/repository references and ancillary project records. Reconcile each writer, exact-one validator, reader, deletion guard and report/export consumer. Keep PMS-API-009 / DEP-114 open until the Document_Register/Quality_Inspections Change Set provenance schema mismatch is resolved. Preserve all historical actor snapshots and five unclassified fields; no live data, TEST or Production access.
