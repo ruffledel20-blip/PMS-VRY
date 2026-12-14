@@ -368,3 +368,8 @@ The PMO permission matrix audit now includes a source-to-consumer pass confirmin
 ## Seven-role resource/action coverage audit — 2026-12-14
 
 Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` after reconciling `Security.gs` source-defined roles, 27 current resource keys, seven action verbs and the seven role ceilings. The artifact records the exact current ceiling patterns for all seven roles and distinguishes those source ceilings from any approved target grants. It also classifies the PMO candidate resources/actions as proposals only, records DEC-013 Archive/Restore as separate required actions absent from the current schema, and extends the deterministic deny-by-default coverage-report contract. No role mapping, registry, schema, source code or permission data was changed. No live spreadsheet was read and no tests/preflight were run.
+
+
+## DEC-008/009 endpoint and page-gate reconciliation — 2026-12-14
+
+Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with a source-backed first pass over the fixed PMO privileged-role guard, WBS `canManageWbs` capability and the independent role-derived page-access map. The four-role PMO allowlist and role-derived WBS/page visibility are additional policy layers beyond effective permission rows; Project assignment and trusted-Administrator safeguards remain independent invariants. The audit is a partial endpoint/page-gate pass, not complete resource/action closure. No source or permission data changed; no tests/live data access occurred.
