@@ -3074,3 +3074,20 @@ WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED
 
 ### Exact next action
 Finish Activity relationship and acceptance traceability reconciliation, especially the typed dependency endpoint identity, Activity-specific archive/delete guard coverage, and field-to-scenario semantic coverage. Reconcile evidence against existing PMS-SCH/PMS-HIE/PMS-GOV/PMS-MIG findings and TST IDs before changing registers; add no duplicate finding. Once Activity is fully reconciled, proceed to Task and then Sub-Task in canonical hierarchy order. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity lifecycle and acceptance-traceability continuation — 2026-12-14
+
+### Work completed
+- Re-read Activity lifecycle source paths and existing hierarchy/dependency/test registers.
+- Confirmed Activity archive/restore uses `apiSetWbsRecordArchived`: active child Task/Sub-Task checks; cross-module Progress Update, EVM and Quality reference checks; Unified Action protection; active dependency protection; Project ownership checks; and Module ancestry re-resolution on restore. Separate archive/restore permission enforcement remains open under DEC-013, PMS-SEC-001/003 and DEP-112.
+- Confirmed Activity delete uses `apiDeleteWbsRecord` plus Change Set schedule-scope delete preflight. It blocks dependencies including inactive historical edges, Task/Sub-Task/progress/EVM/Quality/Unified Action references, treats missing/foreign Project ownership as ambiguous/blocking, and recalculates progress with compensation.
+- Added semantic acceptance links for 29 of 35 Activity field rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`, using existing TST-HIE-001, TST-SCH-003/004/007/008/010, TST-REF-003/006/014 and TST-API-002/004. These are planned links only; all tests remain NOT_STARTED.
+- Six Activity fields remain without direct semantic test links: `Activity_Weight`, `Baseline_Duration`, `Forecast_Start_Date`, `Actual_Start_Date`, `Status`, and `Remarks`. Do not force unrelated test associations. Activity weight and status catalogue semantics remain open under DEP-045 and DEP-044.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`. No new finding, dependency or test was added.
+
+### Current control state
+Activity source field metadata: 35/35 VERIFIED_SOURCE_REVIEW. Activity crosswalk: 29/35 fields now have planned semantic test links; six remain unlinked pending a justified N/A or approved test contract. This does not close the Activity audit. Typed dependency, full ancestry, Quality/EVM/PMO, baseline, import, reporting, lifecycle authorization, migration and canonical-schema acceptance remain open. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. All acceptance scenarios remain NOT_STARTED. No endpoint, live row, export, baseline instance, TEST or Production resource was accessed. No implementation, migration, deployment or production change occurred.
+
+### Exact next action
+Resolve the six unlinked Activity field scenarios with source-backed N/A or test requirements, and finish typed dependency endpoint identity reconciliation across Activity writers/readers/archive/delete/baseline/import/UI. Reconcile existing PMS-SCH-003 / DEP-046–049 and TST-SCH-003 before any register change; do not duplicate their findings. Complete Activity acceptance coverage and mark Activity audit complete only when all relationship, consumer and test-link gaps have an explicit disposition. Then proceed to Task and Sub-Task in canonical hierarchy order. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
