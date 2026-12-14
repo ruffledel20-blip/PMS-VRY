@@ -3660,3 +3660,19 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Continue endpoint-level reconciliation for DEC-014's 28-resource namespace and DEC-013 Archive/Restore actions; verify no alias, fallback or role-only control remains in the target design.
 4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
 5. Update existing traceability records only when source evidence materially changes them; keep implementation, permission migration, tests and TEST/Production work gated.
+
+
+### Composite report/export provenance — 2026-12-15
+
+- Mapped all server-side scoped CSV branches. The schedule bundle is composite and needs Project_Schedule plus Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Milestones and Deliverables Export grants for the data included. Missing any required grant must deny before reading/emitting a bundle; do not silently create a partial bundle.
+- Mapped Progress, Weekly Reports, Quality, Team Workload, Procurement and Financial exports to their canonical feature resources.
+- EVM source tables are identified, but their source-resource provenance remains open under PMS-SCH-022. Do not finalize EVM export gates until that provenance is reconciled.
+- Confirmed client-side Project Overview, WBS/Gantt print and Progress/Weekly CSV/print actions lack consistent Export gating. Existing PMS-SEC-003 / DEP-100 govern this; ordinary feature-module report endpoint already enforces its mapped Export action.
+- Details: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 39. No exports or runtime mutations were performed.
+
+### Updated exact next action
+1. Reconcile EVM export provenance against PMS-SCH-022 and identify each source's canonical resource before finalizing the EVM export grant contract.
+2. Continue Governance transition/action attribution and exact Create/Edit/Approve UI controls across all Governance modules.
+3. Complete the DEC-014 endpoint/action crosswalk, including per-resource Archive/Restore and all combined read/write paths.
+4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
+5. Update existing traceability records only when source evidence materially changes them; keep implementation, permission migration, tests and TEST/Production work gated.
