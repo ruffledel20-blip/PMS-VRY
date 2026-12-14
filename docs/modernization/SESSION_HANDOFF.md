@@ -2768,3 +2768,12 @@ Acceptance register: **70 scenarios, all NOT_STARTED**. WP-03 remains AUDITING; 
 ### Exact next action
 
 Continue the 416 remaining fields by source-domain batches. Prioritize Project/Main_WBS/Activities/Sub_Activities/Tasks and schedule fields, preserving the open Task-versus-Sub-Task canonical mapping issue. Then reconcile baseline/calendar, Change Request/Approval, Quality, EVM/PMO, Project Controls, Weekly Reports, Procurement/Financial and Client Presentation fields. Keep schema parity distinct from behavior evidence and do not mark any field N/A without a source-backed reason. Reconcile XWP closure conditions only after field/relationship mappings are complete.
+
+
+## Branch comparison refresh after field tranche — 2026-12-14
+
+After the WP-03 identity/assignment/audit tranche and the branch reconciliation note, the live comparison immediately before this handoff update is:
+- `modernization/control-baseline` versus `audit/repository-review`: **1238 ahead / 421 behind**.
+- `modernization/control-baseline` versus `main`: **1238 ahead / 1 behind**.
+
+The repository still has exactly three branches: `main`, `audit/repository-review` and `modernization/control-baseline`. The control branch remains authoritative; both other branches are retained unchanged. The single main-only commit remains superseded by the 122-row control-branch relationship register and acceptance crosswalk. No branch merge/cherry-pick/force update/deletion occurred. This handoff update adds one more control-branch commit; refresh exact ahead/behind counts before the next branch-level decision.
