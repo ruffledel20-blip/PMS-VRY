@@ -627,4 +627,4 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 
 ## Register integrity audit artifact — 2026-12-14
 
-`REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` records 19 pre-existing malformed rows in MASTER_AUDIT_REGISTER.csv and 19 in DEPENDENCY_REGISTER.csv. PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 track the issue. No row was automatically repaired; every affected record must be reconciled against its source evidence before its columns or values are changed.
+`REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` records the initial 19 malformed rows in each control register and the subsequent structural repair. All 110 master-audit rows now parse to 11 columns and all 120 dependency rows to 7 columns. Fifteen master finding statuses, ten dependency types and DEP-072 status remain explicitly blank pending source evidence. PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 remain OPEN for semantic classification and final reference validation; no values were inferred.
