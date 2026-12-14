@@ -3422,3 +3422,20 @@ The latest previously verified totals remain 111 audit findings, 121 dependencie
 
 ### Exact next action
 Continue the read-only canonical permission contract reconciliation across every backend endpoint and consumer. Map each endpoint to exactly one canonical resource/action (and any required second-resource action), Project scope, ownership/ancestry guard, UI control, audit event and report/export behavior. Reconcile all 27 current SYSTEM_MODULES entries against the 28-resource target registry and the additional PMO capability candidates; prove the target action applicability matrix and identify every source-era permission reference that must be replaced. Then define the reviewed role/resource/action grant migration and Administrator management contract. Do not modify application code, permission rows, runtime configuration, TEST or Production until the complete contract and applicable authorization are in place.
+
+
+## Additional permission source-identity reconciliation — 2026-12-14
+
+A fresh scan fetched all 15 root source files on the authoritative branch. It confirmed that source-era permission identities include more than the hierarchy/schedule keys: `Procurement` and `Financials` are used as non-registry permission aliases, and `resolvePhase10PermCtx_` iterates display aliases and includes a broad `Projects.view` fallback. Target checks must use only `Procurement_Logistics` and `Financial_Monitoring`; trusted Administrator authority must be handled as an explicit identity-derived path, not by a feature-permission fallback.
+
+The census also found:
+- Project Controls reference visibility reads `WBS_Schedule.view`, which must become `Project_Schedule.view`.
+- Scoped schedule export uses `WBS_Schedule`; EVM export uses `Financials`.
+- Procurement and Financial Monitoring delete/save/export paths contain noncanonical permission identities.
+- WBS lifecycle/create/edit uses a shared source helper; target checks must be decomposed by canonical entity.
+- Audit attribution and Change Set source identities contain source-era resource labels that require typed canonical mapping.
+
+Updated ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, ROLE_PERMISSION_CONTRACT_AUDIT.md, CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md, PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061, WORK_PACKAGE_STATUS.md and this handoff. The namespace decision remains binding; endpoint/action/grant mapping remains open. No application source, permission row, TEST or Production resource was changed or accessed.
+
+### Exact next action
+Build the endpoint-by-endpoint canonical authorization crosswalk from the source census. Include literal and dynamic permission calls, endpoint function, resource/action, second-resource requirements, Project scope, ownership/ancestry safeguards, UI action/page, audit attribution and export/report coverage. Prioritize the WBS entity decomposition, Procurement/Financial alias removal, schedule/calendar/export mapping, and PMO side-effect/source-module authorization. Keep PMO candidate resources and dispatch unapproved until their complete contracts are reconciled. No runtime or permission-row changes.
