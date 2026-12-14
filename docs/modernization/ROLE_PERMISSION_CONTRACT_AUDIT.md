@@ -101,7 +101,7 @@ The following is the recommended fail-closed design. It is a technical proposal 
 - Page visibility must derive from the same effective resource View grants unless a page is explicitly classified as trusted-Administrator-only system administration.
 - Every backend endpoint must independently enforce the effective action; UI hiding is not authorization.
 - Project assignment, record ownership, active/archived Project constraints, source-module View checks, approval segregation and other genuine system invariants remain independent of module/action grants.
-- DEC-013 Archive/Restore actions must be enforced separately from Edit and remain distinct for Projects and WBS_Structure.
+- DEC-013 Archive/Restore actions must be enforced separately from Edit for Projects, Modules, Activities, Tasks and Sub_Tasks, using only those canonical resource keys.
 
 ## 5. Design decisions still required
 
@@ -156,3 +156,14 @@ The current source permission namespace includes `WBS_Structure`, `WBS_Schedule`
 Archive and Restore remain separate from Edit and must be independently configurable for each canonical entity. Existing Edit grants must not be translated into lifecycle grants. Old permission grants must be mapped only through explicit review; no automatic grant expansion, compatibility aliases, dual-write or runtime fallback is acceptable. Preserve trusted Administrator identity, Project assignment/scope, ownership, ancestry, child/reference protections and audit traceability.
 
 Added DEP-125, TST-SEC-013 and XWP-061. No permission rows were read or changed, no endpoint was invoked, and no source/runtime/TEST/Production resource was modified. DECISION_LOG remains unchanged pending approval of the exact resource namespace.
+
+
+## 8. Binding canonical resource namespace — 2026-12-14
+
+DEC-014 and CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md establish the 28-resource base target namespace. The five canonical hierarchy resources are Projects, Modules, Activities, Tasks and Sub_Tasks. The two schedule resources are Project_Schedule and Schedule_Dependencies. Gantt is a Project_Schedule capability, not a separate base permission resource. Existing non-hierarchy feature resources remain as listed in the namespace audit.
+
+The current source identifiers WBS_Structure, WBS_Schedule, Schedule_Activities, Dependencies and Gantt_Chart are source evidence only. They must not appear as target Role_Permissions.Module_Name values, API capability keys, audit resource labels, UI permission keys or runtime aliases.
+
+DEC-013 lifecycle grants now apply independently to Projects, Modules, Activities, Tasks and Sub_Tasks. Add explicit Can_Archive and Can_Restore fields to the target permission contract. The seven current action fields remain; dispatch is not added as a common action by this decision.
+
+This closes the naming approval question only. It does not close endpoint/action applicability, role-grant migration, Administrator permission UI/API, fail-closed preflight, or source/UI/report parity. No implementation or permission-row migration is authorized by the naming decision.
