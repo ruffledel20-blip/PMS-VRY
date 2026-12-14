@@ -133,3 +133,13 @@ Meetings.Chair_Email is validated at creation against one active same-Project Us
 ## 11. Project Control responsible-person labels are not User identities — 2026-12-14
 
 Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milestones.Responsible_Person and Deliverables.Responsible_Person are optional free-text string labels. The shared Project Control writer does not resolve them to active Users or Project assignments. Do not join these fields to Users or use them as deletion/authorization references. This is distinct from Unified_Actions.Owner_User_ID/Owner_Email, which is a validated stable user relationship. Five unclassified dictionary fields remain untouched.
+
+## 12. Remaining hierarchy, progress and idempotency field type/source verification — 2026-12-14
+
+- Main_WBS.WBS_Level is integer constant 1 and WBS_Type is string constant Module; neither is caller-controlled. Parent_WBS_ID is always written blank and has no active self-FK consumer under Project→Module→Activity→Task→Sub-Task. Responsible_Team_Lead is optional free text, not a User FK. Created_By/Updated_By are ctx.email event snapshots.
+- Activities_Schedule Created_By_Email/Updated_By_Email, Sub_Activities Created_By/Updated_By and Schedule_Dependencies Created_By/Updated_By are string actor labels stamped from ctx.email. They may contain username:<name> for password-login contexts; do not treat as mandatory email or Users FK. Activity/Sub-Activity Responsible_Person are optional free-text labels.
+- Change_Requests.Requested_By/Decision_By and Unified_Actions.Created_By/Updated_By/Closed_By are authenticated event-time actor labels, not live User references. Preserve them across email changes and account deletion.
+- API_Request_Ledger.Request_ID is a generated UUID string; Scope_Key is a SHA-256 digest; Idempotency_Key is a bounded caller token. They are ledger identifiers, not business/user FKs.
+- Progress_Updates.Submitted_By and Submitted_By_Email are server-stamped for Team Members but caller-supplied for other roles (PMS-SEC-007). Approved_By is server-stamped only when status is Approved; on non-Approved statuses the writer accepts payload.Approved_By, which can create misleading approver attribution. PMS-SEC-007 acceptance criteria expanded; no new finding.
+- Risks.Updated_By is stamped by saveRecordAndAuditUnderLock_ from ctx.email.
+- Updated field dictionary types/requiredness and actor semantics. Five UNCLASSIFIED fields remain unchanged.
