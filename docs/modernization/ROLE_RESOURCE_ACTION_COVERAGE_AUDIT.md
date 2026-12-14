@@ -423,3 +423,44 @@ These are UI/action contract mismatches and a lifecycle discoverability gap, not
 - Page visibility remains a separate fixed role map and must be reconciled with configurable resource View without weakening true system-only page restrictions.
 - Positive backend patterns remain: module report export enforces Export; WBS writers enforce privileged role plus WBS_Structure action; Project Register writers enforce Projects Create/Edit; data readers retain resource View checks and Project assignment where applicable.
 - Static source review only. No endpoint was invoked, no live business or permission rows were read, no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed or was accessed, and no tests/preflight were run.
+
+## 14. API v2 dispatch and completed idempotent replay authorization — 2026-12-14
+
+### 14.1 Current dispatch path
+
+Reviewed `Security.gs` SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`, including `apiDispatchV2()`, `validateApiV2Request_()`, `apiDispatch()`, `installApiAuthenticationGuards_()`, `PMS_API_ALLOWLIST_`, `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_`, `idempotencyProjectScope_()` and `dispatchIdempotentMutationV2_()`.
+
+- `apiDispatchV2()` validates argument shape, determines whether the endpoint/key is eligible for durable idempotency, and routes keyed mutations through `dispatchIdempotentMutationV2_()`.
+- `apiDispatch()` checks the private endpoint allowlist, establishes authenticated context, and invokes the selected function. Direct callable API wrappers also enforce authentication.
+- The endpoint implementations remain responsible for resource/action and Project assignment authorization. The argument/response validators are structural contract checks, not authorization.
+- The idempotency helper binds a key to actor, endpoint, derived Project scope and canonical payload fingerprint; validates ledger identity uniqueness; reserves IN_PROGRESS; verifies ledger after-images; and avoids automatic re-execution for uncertain/in-progress states. These controls should be preserved.
+
+### 14.2 Confirmed completed-replay authorization gap
+
+The helper authenticates the current actor and derives the same actor/endpoint/Project/key scope. For a matching, unexpired row with status COMPLETED and matching payload fingerprint, it parses and returns `Response_JSON` immediately.
+
+That return occurs before the helper calls `apiDispatch()` or invokes the endpoint implementation. Consequently, it does not re-evaluate the endpoint's current resource/action permission or Project assignment on the completed replay path. Authentication/session validity is refreshed, but current authorization is not.
+
+This confirms the existing **PMS-SEC-013** finding: a still-authenticated actor whose Project assignment or module/action permission was revoked after the original mutation can retrieve the cached response during the retention window. Depending on endpoint response content, this may disclose business data after access revocation. No replay was attempted and no cached response was accessed.
+
+### 14.3 Required target correction
+
+Before returning a completed cached response, perform a side-effect-free current authorization check bound to the exact endpoint, action, actor and Project scope. The authorization check must:
+- revalidate current authenticated account state and trusted-Administrator status;
+- revalidate the endpoint's current resource/action grant and Project assignment (including global-vs-Project scope rules);
+- retain endpoint-specific ownership, recipient, approval-segregation and other authorization invariants where the response is sensitive;
+- deny without returning or logging `Response_JSON` when any current check fails;
+- return the exact stored response only after current authorization succeeds;
+- never re-run the mutation merely to authorize a replay.
+
+A central endpoint authorization descriptor/resolver or extracted side-effect-free endpoint guard may be needed because some endpoint actions depend on record identity, transition status or target state. Do not assume a single static resource/action pair is sufficient for every endpoint. Keep the existing actor/endpoint/Project/key/payload binding, durable reservation, read-back verification, retention, IN_PROGRESS/INDETERMINATE handling and no-duplicate mutation guarantees.
+
+### 14.4 API v2 review boundary and next coverage
+
+- `PMS_API_ALLOWLIST_` limits callable API names; authentication wrappers are not substitutes for resource/action authorization.
+- `validateApiV2Request_()` and `validateApiV2Response_()` enforce payload/response structure, not permission.
+- `idempotencyProjectScope_()` contains endpoint-specific positional mappings and payload traversal. Complete endpoint-by-endpoint validation that every keyed Project mutation resolves the intended Project scope; global/system endpoints must remain explicitly distinguishable from missing Project IDs.
+- Reconcile every idempotent endpoint with its current authorization descriptor, including PMO and EVM operations, and ensure non-idempotent dispatch paths still execute endpoint authorization.
+- Existing PMS-SEC-013 remains OPEN and VERIFIED_CURRENT_SOURCE; no duplicate finding is added.
+
+Static source review only. No API was dispatched, no ledger or business rows were read, no replay was attempted, no source/schema/permission/live resource changed, and no tests/preflight were run.
