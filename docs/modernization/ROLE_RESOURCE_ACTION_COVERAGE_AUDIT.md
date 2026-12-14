@@ -980,3 +980,79 @@ Read the current authoritative-branch source at the recorded branch head:
 ### Scope and verification boundary
 
 This was a read-only source review of the named functions and active UI callers. No endpoint was invoked, no Progress/Activity/Audit row was accessed or changed, no source code or permission row was modified, and no test was executed. The findings remain OPEN; no implementation or acceptance is claimed.
+
+
+## 34. Canonical page, entity-read, report/export and lifecycle gate reconciliation — 2026-12-15
+
+### Source revision and method
+
+Read-only review of the authoritative branch source:
+- `Code.gs` blob `0531ce3706fa77fa894a5bec81caea1532874b84`
+- `Security.gs` blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`
+- `index.html` blob `99db8255043f6a05628e4c6732a2efb227a7a30f`
+
+The endpoint census covered literal `assertPermission_()` calls, the page-access resolver and its consumers, hierarchy/schedule reads, lifecycle writes, Administrator permission reads, CSV export branches and module report export.
+
+### A. Page visibility and page-to-resource contract
+
+Current source evidence:
+- `Security.gs:174–238`: `getRolePageAccess_()` builds page access from fixed role names and privileged-role classifications, independently of configured permission rows.
+- `Security.gs:602–616`: `buildAuthenticatedUserContext_()` exposes both effective role permissions and `pageAccess: getRolePageAccess_(roleName)`; the two authorization maps are separate.
+- `index.html:733–760, 842–845`: project-tab navigation maps page labels to page keys and hides/blocks pages using `ctx.pageAccess`, not the effective resource View grants.
+- `Code.gs:2536–2554`: `apiGetProjectRegisterData()` is the one direct `assertPageAccess_()` consumer found in the current Code.gs scan. It checks the role-derived `Project_Register` page key, then applies Project assignment and archived-record filtering. Other server endpoints use resource checks and Project assignment rather than a shared canonical page gate.
+
+Target mapping:
+- Portfolio dashboard → `Portfolio.view`.
+- Project Register and Project Overview → `Projects.view`, with Project assignment and explicit archived-record policy.
+- Project Schedule, including the Gantt presentation → `Project_Schedule.view`; Gantt is a view within this resource, not a separate permission resource.
+- Progress, Weekly Reports, Team Workload, Milestones, Deliverables, Permits, Risks, Issues, Repository, Approvals, Change Management, Action Register, Meeting Management, Document Control, Quality Management, Procurement & Logistics and Financial Monitoring → the matching canonical resource's `view`.
+- Users and Permissions → trusted-Administrator identity boundary plus the applicable `Users_Admin` capability; never substitute `Projects.view`.
+- Import/export orchestration → `Excel_Import_Export` plus the relevant source-resource action for each imported/exported dataset.
+- Audit history → `Audit_Logs.view` under its own access contract.
+
+Target navigation/page labels and keys must not retain source-era hierarchy/schedule identities. Use the approved entity names and `Project_Schedule`; Gantt remains a presentation mode under Project Schedule. Page hiding is only a UI affordance; each data endpoint continues to enforce its own action and Project scope.
+
+### B. Project Schedule and hierarchy read composition
+
+- `Code.gs:2825–2848`: `apiGetProjectWbsAndSchedule()` currently gates one combined response with the source schedule View identity, then returns Module, Activity, Task, Sub-Task and dependency rows. Its optional quality-acceptance branch separately checks `Quality_Management.view`.
+- `Code.gs:4672–4704, 4778–4784`: `apiGetGanttAndBaselines()` checks the source Gantt View identity, then conditionally reads schedule data through a source schedule View flag; it returns hierarchy nodes, dependencies, baselines and calendar data, and exposes edit/approve flags from the source schedule identity.
+- `Code.gs:4788–4810`: Project Calendar reads and assignment are guarded by the source schedule identity; calendar-version creation is separately trusted-Administrator-only.
+- `Code.gs:10522–10600`: `apiGetProjectControlsInputs()` gates Module, Activity, Task, Sub-Task, dependency and baseline inputs through one source schedule View flag, while Milestones, Risks, Issues, Financial Monitoring and Quality use separate View flags.
+
+Canonical target contract:
+- Project Schedule presentation/baseline/calendar capability uses `Project_Schedule.view`.
+- Underlying entity records must retain independent read boundaries: `Modules.view`, `Activities.view`, `Tasks.view`, `Sub_Tasks.view`, and `Schedule_Dependencies.view` for the corresponding source rows included in a response.
+- Milestones, Deliverables, Quality Management, Financial Monitoring and every other included source continue to require their own View grant. A Project Schedule page grant must not silently grant access to the underlying entity or feature records.
+- Project assignment, active-Project checks, same-Project relationships, typed dependency validation and archived-row filtering remain independent safeguards.
+- Baseline capture currently uses the source schedule Approve action and reads all hierarchy/dependency source arrays. Map the approval operation to `Project_Schedule.approve`; explicitly reconcile the View rights required for each source array in the final action matrix.
+- Weighted-progress recalculation currently uses one source schedule Edit gate while updating Project progress method/roll-ups and reading/writing multiple hierarchy levels. Keep this as an unresolved composite-mutation row: trace every actual writer in the roll-up engine and require all applicable canonical entity/schedule actions. Do not infer that one Project Schedule grant authorizes all entity mutations.
+
+### C. Project lifecycle and Administrator permission access
+
+- `Code.gs:2798–2816`: `apiArchiveProject()` uses `Projects.edit` for both archive and restore transitions. This remains governed by PMS-SEC-014 and DEC-013; target checks must be `Projects.archive` and `Projects.restore` separately. Ordinary Project Edit must not authorize either lifecycle transition.
+- `Code.gs:7150–7172`: `apiGetRoleAccessAdminData()` first checks `Projects.view`, then returns permission/user rows only when its Administrator-context predicate succeeds. The target read boundary must be trusted Administrator plus `Users_Admin.view`; Project View is not an authorization substitute.
+- `Code.gs:237–238, 1609` and `9645`: user creation/status mutation and user listing already reference `Users_Admin` actions, but the role-permission read endpoint remains inconsistent.
+- `index.html:8394–8407`: `canManageProject_()` and `canManageUsers_()` derive UI visibility from role-name lists/text, not effective resource/action flags. These are UI-only gates and must not be treated as authorization.
+
+### D. Report and export source coverage
+
+- `Code.gs:7179–7268`: `apiExportScopedDatasetCsv()` correctly distinguishes some source exports but still uses source aliases for Procurement and Financials. The schedule bundle is gated only by the source schedule Export flag while its source list includes Module, Activity, Task, Sub-Task, dependency, baseline/calendar, Milestone and Deliverable data. The EVM bundle is grouped under the Financials alias. This is not sufficient evidence of per-source authorization.
+- Target Procurement and Financial exports use `Procurement_Logistics.export` and `Financial_Monitoring.export`; audit attribution must use those canonical resource identities.
+- The Project Schedule export bundle must be reconciled to every included source resource: `Modules.export`, `Activities.export`, `Tasks.export`, `Sub_Tasks.export`, `Schedule_Dependencies.export`, `Project_Schedule.export`, `Milestones.export` and `Deliverables.export`, as applicable to each emitted dataset. If a source grant is absent, omit that source or deny the composite export according to the approved contract.
+- EVM must use `Financial_Monitoring.export` and any additional source-resource Export grants proven necessary by the actual EVM payload provenance. Do not assume one broad feature grant covers unrelated source data.
+- `Code.gs:10172–10218`: `apiGetProjectModuleReportData()` maps report modules to their resource and checks that resource's Export action. This backend pattern is retained; its UI affordance must also reflect the same grant.
+- Existing client-side Project Overview, Project Schedule/Gantt and Progress/Weekly download/print paths remain covered by PMS-SEC-003 and the existing UI audit sections. View-scoped data does not itself authorize Export. Client-side export/print must be hidden/denied without the matching resource Export grant, and the preferred target is a server endpoint that rechecks the action.
+
+### E. Existing traceability and open decisions
+
+- PMS-SEC-004 / DEP-009: correct the source statement about `assertPageAccess_()`; there is one direct current caller (`apiGetProjectRegisterData()`), not zero. The broader finding remains that page visibility is independently role-derived and is not aligned to effective resource View grants.
+- PMS-SEC-003 / DEP-100: retain the existing cross-cutting UI/action, role-ceiling, lifecycle, PMO and export mismatch coverage; do not create duplicate findings for the same defects.
+- PMS-SEC-014: retain Project Archive/Restore action mismatch.
+- PMS-SEC-021 / DEP-111: retain Progress approval/schedule synchronization mismatch.
+- PMS-SEC-023 / DEP-125: retain canonical resource namespace reconciliation.
+- PMO resource/action candidates remain proposals in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`; no proposed PMO resource or `dispatch` action is promoted into the binding 28-resource registry by this tranche.
+- No business decision is required to continue this read-only crosswalk. Resource/action applicability and composite source coverage must be fully documented before implementation authorization.
+
+### Verification boundary
+
+This was static source inspection only. No API endpoint was invoked, no user/permission/project/business record was read or changed, no Script Property or trigger was accessed, and no test was executed. No application source, schema, permission row, TEST or Production resource was modified.
