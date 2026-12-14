@@ -105,3 +105,23 @@ The current active Administrator UI is `index.html`; `Presentation.html` was rem
 writeAuditLog_ stores User_Email from user.email, ctx.email, active-user email or fallback; password-login context may use username labels. dispatchIdempotentMutationV2_ stores User_ID when present, otherwise normalized email in API_Request_Ledger.Actor_ID. These fields are intentionally different semantics and must not be collapsed into one generic User FK. Historical actor values are not live assignee references.
 
 The active UI is index.html; Presentation.html was removed. ClientDeck.html is a public presentation viewer and does not consume administrative actor fields.
+
+## 9. Audit Log and idempotency-ledger reader/retention cross-check — 2026-12-14
+
+### Audit_Logs
+
+- Database.gs writeAuditLog_ stores Audit_ID, Timestamp, User_Email, User_Name, Action, Module_Name, Record_ID, Previous_Value, Updated_Value and Reason_For_Change. It prefers user.email, then ctx.email, then active-user email, then a fallback; password-login context can therefore store a username:<name> actor label. User_Email/User_Name are historical snapshots, not Users foreign keys. No User_ID or Project_ID is written in the current schema.
+- Code.gs apiGetExecutiveDashboardData reads Audit_Logs through safePhase11Records_ and returns auditLogs only when ctx.isAdmin === true; non-Administrator callers receive an empty list. This is the trusted-Administrator read boundary. The active index.html Audit Log tab consumes the returned rows; there is no standard CSV export for Audit_Logs.
+- The renderer maps Timestamp, Action, Record_ID and actor label correctly, but looks for Entity/Table_Name/Module and Summary/Details/Notes. The writer stores Module_Name and Reason_For_Change, so those two display fields are lost. This is PMS-REP-010 / TST-REP-009. Presentation.html was removed; only active index.html remains a current consumer. Historical test/audit references to Presentation.html are pre-cleanup.
+- Audit_Logs does not carry Project_ID; the current executive reader returns rows only to trusted global Administrators. Do not infer Project ownership from Record_ID or use a User_Email join to filter historical actor rows.
+
+### API_Request_Ledger
+
+- Security.gs dispatchIdempotentMutationV2_ reserves IN_PROGRESS, binds Actor_ID/Endpoint/Project_ID/Idempotency_Key into Scope_Key and binds the payload through Payload_Fingerprint. On success it stores COMPLETED plus Response_JSON. Ambiguous post-mutation errors or an oversized response store INDETERMINATE and block same-key replay. Completed replay currently returns Response_JSON before endpoint resource/action and Project-assignment reauthorization (PMS-SEC-013 / DEP-098); stored Scope_Key identity fields are not recomputed/compared on replay (DEP-058); apiArchiveExecutionRecord positional Project_ID mapping is missing (PMS-API-008 / DEP-105).
+- Retention is 90 days with cleanup batches of 20. pruneExpiredIdempotencyLedgerRows_ deletes only expired COMPLETED and RESET_INVALIDATED rows. IN_PROGRESS and INDETERMINATE are not pruned. invalidateCompletedIdempotencyReplays_ invalidates only COMPLETED rows after import/Start Fresh; the ledger is preserved rather than imported/replaced. No dedicated apiReconcileIdempotencyLedger/apiResetIdempotencyLedger function or Administrator UI was found.
+- The ledger has no UI reader and is not part of the scoped CSV export. It is consumed internally by apiDispatchV2_/dispatchIdempotentMutationV2_; database transfer paths preserve it. Actor_ID is polymorphic: User_ID when present, otherwise normalized email. It is an idempotency actor-scope key, not a single-type Users FK.
+- Added DEP-115 for explicit audited recovery of stale IN_PROGRESS/INDETERMINATE reservations. Do not automatically delete these states or retry them: inspect business after-state and Audit_Logs first, then record a trusted-Administrator resolution with evidence. No ledger row was accessed or modified.
+
+### Active-template correction
+
+PMS-REP-010 and TST-REP-009 now refer to active index.html only. TST-SEC-001 likewise tests the active application template; ClientDeck.html remains a separate public bearer-token viewer, not an administrative role/permission UI. No source file was restored.
