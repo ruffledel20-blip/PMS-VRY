@@ -790,3 +790,10 @@ Resume Activity source-consumer and design-approval closure. Do not repeat the c
 ## Canonical permission resource namespace — 2026-12-14
 
 Current permission keys WBS_Structure, WBS_Schedule and Schedule_Activities cannot survive as modernized target resource names. Added PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061. Recommended canonical map is recorded in ROLE_PERMISSION_CONTRACT_AUDIT.md; it remains non-binding pending user approval. DEC-013's separate Archive/Restore action rule remains binding; only the resource namespace requires reconciliation. All 85 acceptance scenarios remain NOT_STARTED. No permission rows or code were changed.
+
+
+## Canonical permission namespace decision — 2026-12-14
+
+The user's explicit direction rejects legacy-oriented permission resources in the modernized target. DEC-014 now binds the 28-resource base namespace: Projects, Modules, Activities, Tasks, Sub_Tasks, Project_Schedule, Schedule_Dependencies and the existing non-hierarchy feature resources. Gantt is consolidated under Project_Schedule rather than retained as a separate base grant. DEC-013 is clarified so Archive and Restore are independently configurable for Projects, Modules, Activities, Tasks and Sub_Tasks, always separate from Edit.
+
+Updated CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md, ROLE_PERMISSION_CONTRACT_AUDIT.md and the PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 traceability records. This closes the resource naming decision only. Full endpoint/action/UI/audit/report reconciliation, permission schema design, Administrator management API/UI, fail-closed preflight and reviewed historical grant mapping remain open. All 85 acceptance scenarios remain NOT_STARTED; WP-01/WP-02/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No application code, permission rows, runtime, TEST or Production resource was changed or accessed.
