@@ -3350,3 +3350,12 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072 missing status from their original supporting evidence. Do not guess. Then complete semantic/reference validation for the repaired registers and update the row-level reconciliation log. After register integrity closure, resume Activity relationship/consumer closure and its remaining design approvals. Keep all 84 tests NOT_STARTED and retain all TEST/Production safeguards.
 
 - Removed four empty `""` placeholder records from each of MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv and TEST_AND_ACCEPTANCE_REGISTER.csv after confirming they contained no ID or field content; no non-empty finding, dependency or acceptance scenario was removed. Blank separator lines remain as formatting only.
+
+
+## Canonical target-field audit — 2026-12-14
+
+- Scanned canonical target columns across FIELD_DICTIONARY_BASELINE, HIERARCHY_FIELD_REFERENCE_MAP, LEGACY_TO_CANONICAL_MAPPING, RELATIONSHIP_REGISTER and WP03_ACCEPTANCE_TRACEABILITY.
+- Corrected 15 legacy relationship_target values in FIELD_DICTIONARY and their 15 corresponding target_table_or_entity values in WP03 traceability. Corrected three candidate_canonical_field values (Permits, Repository, Approvals) from Related_Main_WBS_ID to Related_Module_ID. Mappings were verified against LEGACY_TO_CANONICAL_MAPPING.csv.
+- Confirmed RELATIONSHIP_REGISTER, HIERARCHY_FIELD_REFERENCE_MAP and LEGACY_TO_CANONICAL_MAPPING canonical target columns were already canonical. Source labels and migration evidence remain unchanged. One WBS_Schedule.view/MAIN_WBS value in DEP-103 is a current-source dependency description, not a canonical target field.
+- No new application finding was added; relationship semantics remain under PMS-SCH-010/011/018 and existing dependencies. TST-AUD-002 now includes canonical-target purity checks.
+- No code, runtime, live data, TEST or Production resource was changed or accessed.
