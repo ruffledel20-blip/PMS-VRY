@@ -81,3 +81,58 @@ The 40 relationship candidates also remain unadjudicated. The 557 fields and 80 
 The current cross-work-package register contains 53 unique XWP IDs. Only XWP-051 and XWP-052 currently name acceptance scenario IDs explicitly; the other groups require a reviewed scenario mapping or documented N/A. XWP-050 has been corrected to active index.html only and reuses PMS-REP-010; no duplicate finding is created.
 
 **Current source census:** 102 unique findings, 112 unique dependencies, 53 unique XWP groups, 122 relationships, 66 acceptance scenarios and 771 dictionary fields. Five dictionary fields remain UNCLASSIFIED. Gate 1 remains OPEN.
+
+
+## Ambiguous field semantic adjudication — tranche 2 — 2026-12-14
+
+This pass examined the six priority scenarios against the actual dictionary fields, expected results and evidence requirements. The 189 field-name-only rows remain the raw candidate pool; the dispositions below are semantic review findings, not test execution or proof of acceptance. The generated crosswalk was not destructively rewritten in this pass.
+
+### TST-REP-002 — milestone, deliverable and permit projection parity
+
+**Relevant fields explicitly named in the evidence contract:**
+- `Milestones.Milestone_Status`, `Milestones.Forecast_Date`
+- `Deliverables.Deliverable_Description`, `Deliverables.Client_Submission_Date`, `Deliverables.General_Status`
+- `Permits.Permit_Status`, `Permits.Expected_Approval_Date`, `Permits.Expiration_Date`
+
+**Coverage gap despite the expected-result wording:** the expected result also promises title and owner projections, but the evidence list does not explicitly exercise `Milestones.Milestone_Name`, `Permits.Permit_Name`, or `Responsible_Person` for the three registries. The deliverable description is covered as its descriptive/title field. `Milestones.Description`, permit `Submission_Date`, and generic Description/Status/Responsible_Person matches in unrelated tables are not supported by the scenario evidence. Extend the fixture/evidence list before claiming title/owner parity is accepted.
+
+### TST-REF-012 — EVM snapshot source-array provenance
+
+The scenario's actual contract is much broader than generic Project_ID matches. Its field-level scope must include:
+- Snapshot arrays: `EVM_Period_Snapshots.Earned_Value_Evidence_IDs_JSON` and `Actual_Cost_Record_IDs_JSON`.
+- Source identity: `EVM_Earned_Value_Evidence.EV_Evidence_ID` and `EVM_Actual_Costs.Actual_Cost_ID`.
+- Both source tables' `Project_ID`, `Cost_Baseline_ID`, `Baseline_Revision`, `Control_Period` and `Approval_Status`.
+- Baseline context: `EVM_Cost_Baselines.Cost_Baseline_ID`, `Project_ID`, `Baseline_Revision` and its approval `Status`.
+- Snapshot context: `EVM_Period_Snapshots.Project_ID`, `Cost_Baseline_ID`, `Baseline_Revision` and `Control_Period`.
+
+The snapshot-array fields, source primary keys and source `Approval_Status` fields are currently not explicitly mapped to TST-REF-012 in the crosswalk. These are substantive traceability gaps because the scenario validates array members against the source records and their approval/scope context. The generic Project_ID candidates outside the EVM source/context tables are false positives for this scenario. Document_Register.Revision and unrelated baseline/Project fields are also outside this scenario's stated contract.
+
+### TST-REF-007 — canonical actor identity and legacy Actor_ID reconciliation
+
+The ambiguous candidates that align with the scenario's actor-identity contract are `Auth_Credentials.User_ID`, `Auth_Sessions.User_ID`, `Project_Assignments.User_ID` (including its documented legacy fallback), and `Change_Set_Journal.Actor_ID` (email actor snapshot). `PMO_Snapshots.Snapshot_ID` is relevant to the explicit after-image correlation requirement. The API_Request_Ledger scope-key fields and Audit_Logs contextual Record_ID/Module_Name/Action remain in the direct-candidate review.
+
+The numerous Project_ID matches from unrelated tables are not actor-identity evidence and must not be assigned to TST-REF-007. Only the API_Request_Ledger.Project_ID component belongs to this scenario's scope-key recomputation.
+
+### TST-REP-007 — PMO contributor population consistency
+
+The scenario's source Project population is restricted by its evidence contract to `Financial_Monitoring.Project_ID`, `Team_Workload.Assigned_Project_ID`, `Milestones.Project_ID`, `Deliverables.Project_ID`, `Permits.Project_ID` and `Escalations.Project_ID`. The Financial_Monitoring and Escalations Project_ID fields already appear as direct candidates; Milestones, Deliverables and Permits are relevant members of the broader Project_ID candidate family.
+
+**Missing semantic mapping:** `Team_Workload.Assigned_Project_ID` is the actual Team Workload project reference and currently has no explicit TST-REP-007 crosswalk mapping. It must be added to the acceptance traceability record. Project_ID fields from unrelated tables are false positives for this scenario. This scenario tests contributor-set parity, not every table's writer-side FK integrity.
+
+### TST-REP-008 — PMO escalation scope and row completeness
+
+The relevant contract is `Escalations.Escalation_ID`, `Escalations.Project_ID`, `Escalations.Status`, and the derived `PMO_Snapshots.Open_Escalations` count; `PMO_Snapshots.Project_ID` also carries the Project-versus-portfolio snapshot scope. Escalations.Escalation_ID and Project_ID are already direct candidates. Escalations.Status and PMO_Snapshots.Open_Escalations are valid semantic candidates despite generic field-name matching. Project_ID fields in unrelated tables are false positives for this scenario.
+
+### TST-API-005 — workflow-specific status enum enforcement
+
+The only three status fields in scope are `Procurement_Logistics.Delivery_Status`, `Financial_Monitoring.Financial_Status` and `Team_Workload.Assignment_Status`. Team_Workload.Assignment_Status is already a direct candidate; the Procurement and Financial fields are relevant field-name-only candidates.
+
+`Project_Assignments.Assignment_Status` is a distinct assignment-lifecycle enum and is not covered by this scenario. Generic `Status` fields from WBS, approvals, quality, EVM, documents, meetings, escalation and other workflows are false positives. The historical-value preservation requirement applies only to the three named status contracts.
+
+### Adjudication controls
+
+1. Keep raw candidate-generation counts separate from semantically confirmed scenario links. Do not relabel a field as directly covered solely because it is mentioned in a scenario.
+2. Add explicit semantic links for the missing fields above, especially the two EVM snapshot arrays and Team_Workload.Assigned_Project_ID.
+3. Amend TST-REP-002's evidence requirement to exercise the title and owner fields promised by its expected result.
+4. Preserve the distinction between workflow-specific status enums; never map all fields named Status to TST-API-005.
+5. All acceptance scenarios remain NOT_STARTED until the specified offline/TEST evidence is produced and reviewed. No test or runtime operation was performed in this tranche.
