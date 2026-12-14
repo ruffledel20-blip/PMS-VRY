@@ -514,3 +514,8 @@ Revalidated EVM snapshot EV/Actual Cost source arrays across writer, scoped vali
 ## WP-03 Quality relationship and field contract reconciliation — 2026-12-14
 
 Quality relationships are now traced through writer, validator, reader, active UI, export, progress/EVM consumer and deletion guard. RELATIONSHIP_REGISTER.csv and source-proven FIELD_DICTIONARY_BASELINE.csv Quality rows were updated. Existing PMS-GOV-001/002/003/004, PMS-HIE-007 and PMS-MIG-002 remain; no new finding/dependency. Five unclassified dictionary fields were preserved. Current census remains 99 findings and 108 dependencies. No live data, endpoint, export, TEST or Production resource was accessed or changed.
+
+
+## WP-03 User identity and approval-assignee email-change finding — 2026-12-14
+
+PMS-GOV-010 / DEP-113 records that User email changes update Project_Assignments.User_Email but leave pending Change_Approvals.Assigned_To unchanged, causing pending approval assignment mismatch against the current ctx.email. Target contract: stable Assigned_To_User_ID and explicit audited pending reassignment or block email change; preserve completed snapshots. Current census: 100 unique findings and 109 dependencies. No live user, assignment or approval row accessed or changed.
