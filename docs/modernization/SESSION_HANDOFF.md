@@ -2108,3 +2108,17 @@ Resume the existing DEC-008/009 endpoint-to-consumer authorization matrix from t
 ### Exact next action
 
 Continue DEC-008/009 endpoint semantics from the remaining Code.gs and Governance.gs endpoints. Classify each transition as Create/Edit/Delete/Approve and identify its resource, Project scope, ownership/approval-segregation checks, source-table effects and audit event. Then inspect remaining backend files for indirect guards, API v2 dispatch/replay gates and composite report/export paths; reconcile actual controls against `index.html` and the separate page-visibility policy. Do not read or mutate live permission rows, seed grants, change schema/source, or execute TEST absent separate authorization. Keep target resource/action additions and role mappings unapproved. Carry the confirmed `Presentation.html` removal into the later cleanup stage after a full reference/dependency census.
+
+## Governance transition authorization endpoint pass — 2026-12-14
+
+- Reviewed `Governance.gs` SHA `08079a638eb55b398ee9de947de6360ba09b8cbf` against target `index.html` SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+- Classified 20 permission-guarded Governance endpoints; each has a direct server-call reference in `index.html`.
+- Mapped current Create/Edit/Approve semantics for Meeting Management, Change Management, Approvals, Action Register, Document Control and Quality Management. Approval-like state transitions include meeting close, Change Request decisions, document review decisions, Quality inspection results, Quality Action verification/acceptance and NCR close.
+- Confirmed each reviewed endpoint independently calls `assertProjectAssignment_(ctx, projectId)`; several mutating paths repeat permission and assignment checks after lock acquisition.
+- Recorded unresolved workflow classification: terminal Unified Action transitions currently use Edit; meeting/NCR closure uses Approve; Change Request decisions use Approvals while ordinary transitions use Change_Management. Do not add new action verbs or merge resources without the workflow/segregation review.
+- All 20 server calls are present in `index.html`; actual button visibility/disable behavior against effective grants is not yet verified. Backend gates remain authoritative.
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 12, `WORK_PACKAGE_STATUS.md` and `MASTER_CONTROL.md`. No new finding was added. No endpoint was invoked, no business rows were read, no source/schema/permission row/spreadsheet/Script Property/TEST/Production resource changed or was accessed; no tests/preflight were run.
+
+### Exact next action
+
+Continue the remaining Governance UI control-gate inspection in `index.html`: for the 20 endpoint call paths, identify the corresponding buttons/forms and whether their visibility/disabled state uses the matching effective resource/action grant or only role/status/assignment state. Record each mismatch without changing source. Then continue remaining backend helper/indirect guards, API v2 and idempotent replay authorization, and composite report/export action classification. Keep target grants and role mappings unapproved; do not access live permission rows, seed, change schema/source or execute TEST without separate authorization. Preserve the confirmed `Presentation.html` cleanup instruction for the later evidence-based cleanup stage.
