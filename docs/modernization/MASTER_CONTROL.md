@@ -464,3 +464,8 @@ Two public `initializeFirstAdministrator` functions with incompatible signatures
 ## Public entry-point and indirect mutation-helper inventory — 2026-12-14
 
 The public function/allowlist census and indirect mutation-helper disposition are recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 24. The active `index.html` routes its only direct `google.script.run` call through `apiDispatchV2`; no direct UI call to unallowlisted helpers was found. PMS-SEC-018/DEP-107 and PMS-SEC-019/DEP-108 record the public permission seeder and duplicate first-Administrator bootstrap declaration. Change Set and EVM mutation helpers have source-level action/Project/source guards; PMS-API-004, PMS-API-006 and PMS-REP-001 remain open. Current register census is 95 unique nonblank findings and 104 unique dependencies. No additional finding was added; no application source, settings, data, grants, TEST or Production resource was changed.
+
+
+## Governance/Quality UI action-gate and DEC-010 review — 2026-12-14
+
+Active `index.html` review found the Meetings form visibility key maps to Quality_Management rather than Meeting_Management, and the single Create flag gates Edit/Approve forms; added evidence to PMS-SEC-003 / DEP-100. Governance/Quality forms are static inline panels rather than DEC-010 button-triggered drawers/popups; added PMS-UI-001 / DEP-109. Dedicated EVM mutation workflows are not surfaced in active index.html; only a read-only EVM summary is shown in Project Controls, remaining WP-07/WP-06 UI coverage. Current register census is 96 unique nonblank findings and 105 unique dependencies. No API/form/data/source/grant/TEST/Production action was executed or changed.
