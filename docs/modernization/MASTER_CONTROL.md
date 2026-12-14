@@ -636,3 +636,8 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 - A full canonical-target scan across all 11 modernization CSVs corrected the stale dictionary/crosswalk target labels. The fresh scan found no legacy hierarchy names in canonical target columns; remaining legacy identifiers are confined to source-evidence fields and audit notes.
 
 - Completed the hierarchy reference-map gap: Permits, Repository and Approvals optional Module references are now mapped to canonical Related_Module_ID → Modules. HIERARCHY_FIELD_REFERENCE_MAP contains 49 rows and covers all 25 source hierarchy-reference fields identified in FIELD_DICTIONARY_BASELINE.csv.
+
+
+## Canonical permission resource namespace — 2026-12-14
+
+Added source-confirmed finding PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061. Current source permission keys WBS_Structure, WBS_Schedule and Schedule_Activities conflict with the binding canonical hierarchy/resource naming rule. Recommended per-entity mapping preserves DEC-013's separate Archive/Restore semantics; exact target resource map is pending user approval. No code or permission data changed; DECISION_LOG is unchanged pending that approval.
