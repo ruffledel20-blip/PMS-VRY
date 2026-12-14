@@ -318,3 +318,8 @@ Immediately before this documentation tranche, the verified control branch head 
 ## Post-tranche GitHub verification — 2026-12-14
 
 The primary Module field-behavior documentation tranche is committed as `108c30ca09759a9b8745f60eb008d2824c1ae92b`. GitHub confirmed that SHA as the `modernization/control-baseline` head immediately after the update. The post-commit comparison was 1,242 ahead / 421 behind `audit/repository-review` and 1,242 ahead / 1 behind `main`. A follow-on commit records the verified handoff and branch-comparison evidence; refresh the live counts at the next session start. No other branch was modified.
+
+
+## Handoff commit verification — 2026-12-14
+
+The handoff verification commit `cd5314f580d759ad6f9bcc0ef11cad55cc3bd81b` was confirmed as the `modernization/control-baseline` head. Immediately after that commit, GitHub compare showed 1,243 ahead / 421 behind `audit/repository-review` and 1,243 ahead / 1 behind `main`. A small follow-on documentation-diff refinement is being committed separately; refresh the live comparison at the next session start.
