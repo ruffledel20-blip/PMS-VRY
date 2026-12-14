@@ -614,3 +614,29 @@ Reviewed the private API allowlist and the high-impact non-idempotent database/s
 - No new finding or dependency was justified in this pass. Keep database transfer operations Administrator-only, preserve the safeguards above, and require explicit TEST-target isolation before any controlled destructive operation.
 
 Static review only. No endpoint, spreadsheet, Drive file, permission row, Script Property, trigger, TEST or Production resource was accessed or changed. No backup, import, reset, migration, test or deployment was run.
+
+
+## 19. User/role administration and Client Presentation publishing/token lifecycle — 2026-12-14
+
+Reviewed the current user-administration and Client Presentation endpoints in `Code.gs` and the private API boundary in `Security.gs`.
+
+### 19.1 User and role administration
+
+- `apiGetUsersList()` requires `Users_Admin.view`; it returns user identity/profile, active state, assignment IDs and password-login presence, but not password material. It validates unique credential, assignment and user identities and normalized user-email uniqueness.
+- `apiCreateUser()` requires `Users_Admin.create` under a ScriptLock. It validates supported roles, unique email/username and known Project IDs; a non-Administrator cannot create an Administrator account. It synchronizes assignments and trusted-Administrator identity as applicable, writes an audit event, verifies after-images and attempts compensating rollback on failure.
+- `apiToggleUserStatus()` requires `Users_Admin.edit` under the shared mutation lock. Deactivation revokes active sessions and active/legacy-active Project assignments; activation deliberately does not resurrect historical assignments. It protects the last active trusted Administrator, writes an audit event, verifies persisted state and has a compensating rollback path.
+- `apiUpdateUser()`, `apiAdminResetPassword()` and `apiAdminDeleteUser()` require `assertAdministrator_()`, not an ordinary role grant. Update/reset revoke sessions when identity or credentials change; delete requires exact User_ID confirmation, checks governed references, protects the last trusted Administrator, preserves audit history and snapshots related credentials/sessions/assignments for rollback.
+- `apiGetRoleAccessAdminData()` requires Projects View and returns role/user administration data only when the caller passes the trusted Administrator test; password/secret/token/hash fields are removed from returned user rows. The current role-permission UI/API limitations remain those already documented in `ROLE_PERMISSION_CONTRACT_AUDIT.md`; no new permission-write endpoint was identified in the allowlist. Do not infer that UI visibility or the Projects View gate is a substitute for trusted Administrator authority.
+
+### 19.2 Client Presentation generation and bearer links
+
+- `apiGenerateClientPresentation()` requires the privileged-management role, `Projects.edit`, Project assignment and an active/valid Project context. It rechecks permission/role/assignment before and inside the deck-write lock, stores a snapshot and bearer token, and appends an audit event with compensating cleanup on failure.
+- The default generation path is deterministic/local. The external Gemini path is entered only when both `PMS_ENABLE_GEMINI_PRESENTATION_GENERATION=true` and `PMS_ALLOW_BILLABLE_GEMINI_USAGE=true`; the latter remains prohibited by the binding zero-cost policy. No external call was made and no Script Property was read or changed in this audit.
+- `apiGetPresentationScopeOptions()` requires privileged-management role plus `Projects.view`, but includes `shareToken` and `shareUrl` in its response. This is the existing bearer-credential disclosure finding PMS-SEC-012; preserve it as distinct from generation authorization and token lifecycle.
+- `apiGetPublishedClientDeckByToken()` is the intentionally public bearer endpoint. It requires one unique 32-hex token match and `Status=PUBLISHED`, and returns slide-ready fields while omitting rawMetrics and speaker notes. It has no application archive/revoke/rotate/expiry writer and does not reject a deck because its owning Project is archived. PMS-SEC-008 / DEP-072 remain the governing lifecycle gap. The configured-database versus active-spreadsheet reader mismatch remains PMS-SCH-031 / DEP-071; do not duplicate either issue.
+
+### 19.3 Disposition and boundary
+
+- No new finding or dependency was justified. Preserve the existing records: PMS-SEC-008 / DEP-072 (bearer-token lifecycle), PMS-SEC-012 (token exposure through View-scoped options), PMS-SCH-031 / DEP-071 (presentation database binding), and the existing role-permission contract findings/design items.
+- User/role safeguards above are source-level observations, not a declaration that the current permission contract is fully closed. The difference between delegated `Users_Admin.create/edit/view` operations and trusted-Administrator-only profile/reset/delete operations remains visible for the target action matrix; no grant or architecture was changed.
+- Static review only. No user, role, credential, session, assignment, permission, deck, Project or audit row was accessed; no password reset, user mutation, deck generation/publication or public-token request was executed. No Script Property, email, source/schema/grant, TEST or Production resource was changed; no tests or deployment were run.
