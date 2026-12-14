@@ -99,3 +99,20 @@ Disposition: extend PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 for full chain
 - Change_Set_Journal: one same-Project journal transaction per Change Request; ChangeSet execute/reconcile verifies request status, approval stages and consecutive baseline chain. The journal has no UI reader or standard export; audit events are the visible trail. Its schema mismatch for Document_Register/Quality_Inspections pointers remains PMS-API-009 / DEP-114.
 - Updated the relevant relationship-register and field-dictionary consumer notes. No new finding/dependency was added; existing PMS-DOC-001, PMS-GOV-005, PMS-GOV-010, PMS-API-001, PMS-SCH-024, PMS-MIG-002, PMS-GOV-011 and PMS-API-009 remain.
 - Static source/documentation review only. No Document_Register, Change_Request, Change_Approval, EVM baseline or Change Set row was accessed or changed; no file was opened, uploaded, deleted or modified; no endpoint, export, TEST or Production resource was used.
+
+
+## 11. Rejected revision recovery and document-number progression — 2026-12-14
+
+Re-read Governance.gs apiCreateDocumentRevision, apiSubmitDocumentRevisionForReview, apiRejectDocumentRevision and apiApproveDocumentRevision; Code.gs CONTROLS_REGISTRY_CONFIG and apiDeleteProjectControlRecord; and the active index.html Document Control transition caller.
+
+Confirmed current behavior:
+- apiRejectDocumentRevision changes an UnderReview revision to Rejected and records reviewer identity, timestamp and comments.
+- apiCreateDocumentRevision calculates maxRevision for the same Project and Document_Number and refuses to create another revision whenever the latest revision is not Approved. A rejected latest revision therefore blocks the next sequential revision.
+- The Document Control API exposes create, submit, approve, reject and transmittal receipt operations, but no edit, reopen or resubmit operation for a Rejected revision.
+- Document_Register is not included in CONTROLS_REGISTRY_CONFIG, and no dedicated Document revision delete endpoint was found. The active UI exposes no rejected-revision recovery action.
+
+**Finding PMS-DOC-002 (MEDIUM / OPEN):** Rejected Document Revision blocks the document-number revision workflow. This is distinct from PMS-DOC-001 (Drive file identity) and PMS-GOV-005 (submitter/reviewer separation of duties).
+
+A document-control policy decision is required. Recommended direction: preserve the rejected revision as immutable history and allow a new sequential revision to proceed under a governed recovery rule, with the new revision linked to the latest approved predecessor; alternatively, define a dedicated reopen/resubmit operation that retains append-only review-attempt history. Do not delete or overwrite rejected evidence. The exact revision/supersession rule must be approved before implementation or test expectations are frozen.
+
+Added DEP-123, TST-DOC-002 and XWP-059. All tests remain NOT_STARTED. Static source review only; no endpoint, Document_Register row, Drive file, TEST or Production resource was accessed or changed.
