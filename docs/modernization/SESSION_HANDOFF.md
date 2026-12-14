@@ -3032,3 +3032,26 @@ WP-01 and WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STA
 
 ### Exact next action
 Continue the Activity audit rather than declaring the table complete. Resolve source evidence for the two partial metadata fields only if all ordinary and Change Set writers can be traced. Then complete Activity cross-module consumer and import-preflight reconciliation: typed Module ownership and Project consistency; immutable baseline snapshot field/provenance behavior; quality acceptance/inspection/NCR references; EVM evidence and earned-value provenance; PMO/progress/report/export consumers; CPM typed endpoint identity; archive/delete and historical-reference guards; and field/relationship acceptance traceability. Reconcile against existing findings first; add only distinct evidence-backed findings and tests. Do not rerun the completed Project/Module audits. Once Activity's field and consumer review is complete, proceed to Task and then Sub-Task. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity cross-module consumer reconciliation — 2026-12-14
+
+### Work completed
+- Re-fetched current `Code.gs`, `Database.gs`, `Governance.gs`, `EVM.gs`, `ChangeSet.gs`, `DatabaseSchemaManifest.gs`, and the live relationship, dependency and master audit registers.
+- Re-read the existing Quality relationship/evidence, EVM/PMO reporting, JSON reference and database import-preflight supporting audits before recording any new conclusion.
+- Added an Activity consumer map to `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` covering schedule/CPM, immutable Project baseline, Quality Inspection/NCR/Acceptance, EVM evidence, progress roll-up, reporting/export, archive/delete and whole-database import.
+- Confirmed that schemaVersion 3 Project baselines preserve Project-filtered Activity source rows verbatim; they are immutable historical payloads, not a mutable canonical-schema view.
+- Confirmed Quality Acceptance is an execution-node source for accepted-quantity progress and EVM; EVM validates one execution node plus optional Activity ancestry and re-resolves linked Accepted Quality Acceptance.
+- Confirmed the PMO snapshot is a project/portfolio aggregate and must not be represented as per-Activity lineage.
+- Confirmed existing import safeguards (coverage, exact headers, staged plan, backup/rollback) do not provide full row-level primary-key, typed FK, hierarchy, JSON/snapshot and semantic read-back preflight.
+- No new finding/dependency was justified. Existing records remain open; no finding was closed and no test status was advanced.
+- Updated `WORK_PACKAGE_STATUS.md` to record this tranche.
+
+### Canonical constraints retained
+Canonical targets remain `Modules/Module_ID`, `Activities/Activity_ID`, `Tasks/Task_ID`, and `Sub_Tasks/Sub_Task_ID`. Legacy `Main_WBS`, `Activities_Schedule`, `Sub_Activities`, legacy `Tasks`, and their legacy IDs/parent fields are migration-source semantics only. The source-to-target map must be table-specific; never retain old names as target compatibility architecture.
+
+### Current control state
+WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. Activity field dictionary remains 33/35 VERIFIED_SOURCE_REVIEW and two PARTIAL_EVIDENCE (`Record_Revision`, `Updated_At`). Five UNCLASSIFIED dictionary fields remain unchanged. All acceptance tests remain NOT_STARTED. No endpoint, live row, baseline instance, export, TEST or Production resource was accessed. No runtime test, implementation, migration, deployment or production change occurred.
+
+### Exact next action
+Continue Activity's remaining source evidence gaps and traceability, not a repeat of completed field or consumer reviews. Specifically, finish ordinary-writer/Change Set ownership for `Record_Revision` and `Updated_At`; verify Activity field/relationship mapping and test semantic coverage against the crosswalk; inspect Activity-specific archive/delete guard branches and typed dependency graph endpoint handling for any gaps not already captured; reconcile all existing evidence with the relevant register rows. Only add a distinct finding where evidence proves it is not already covered. Once Activity is fully reconciled, proceed to Task, then Sub-Task, in canonical hierarchy order. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
