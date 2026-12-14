@@ -788,3 +788,28 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 - Added **PMS-SEC-020** and **DEP-110**. The required behavior is independent Deliverables.approve and Approvals.approve authorization for approval outcomes, preferably through dedicated transition endpoints that cannot mutate unrelated metadata.
 - Keep PMS-GOV-007 for required-field/enum/date validation and PMS-SEC-003 for broader UI action-gate parity. Do not infer approval from Create/Edit and do not rewrite historical status values.
 - Static source review only. No registry endpoint was invoked and no Deliverables, Approvals, audit, permission, user, Script Property, TEST or Production row/resource was accessed or changed. No source, schema or grant was modified; no test/deployment was run.
+
+
+## 27. Progress/Weekly, registry, workload and financial UI action-gate review — 2026-12-14
+
+### 27.1 Backend action contracts and UI affordances
+
+- Project Controls registry read uses `assertPermission_(cfg.module, 'view', projectId)`; response returns Create/Edit/Delete/Approve flags. Table Edit/Delete buttons are gated by Edit/Delete. The shared form is rendered when `create || edit`, however, and always starts in Add New mode; an Edit-only user is shown a create form that the backend will deny. Generic save correctly chooses Create versus Edit based on record ID. This is UI mismatch under PMS-SEC-003, not a backend bypass.
+- Daily Progress and Weekly Reports reader requires Progress.view and separately scopes Weekly_Reports rows to Weekly_Reports.view; it also returns separate Progress create/edit/approve/export and Weekly Reports create/edit/delete/export flags. Daily log Edit and Approve/Reject buttons are individually gated; `apiSaveProgressLog` independently requires Progress.approve for Approved/Rejected outcomes, and `apiReviewProgressLog` requires Progress.approve. Weekly report Edit/Delete buttons are individually gated. Their shared forms are shown for Create OR Edit, so Edit-only users see a blank create form; this is UI mismatch under PMS-SEC-003.
+- Team Workload reader requires Team_Workload.view and returns Create/Edit/Delete/Export flags. Edit/Delete row controls are gated; its shared form is shown for Create OR Edit and starts in Add mode, so Edit-only users see a create form that backend will deny. Existing PMS-SEC-015 / PMS-SEC-017 remain the cross-resource WBS/Project metadata disclosure findings.
+- Procurement/Financial reader requires both Procurement_Logistics.view and Financial_Monitoring.view and returns separate Create/Edit/Delete flags. Edit/Delete controls are gated. The forms use Create OR Edit visibility and start in Add mode; backend endpoints independently require the selected action and active Project. Legacy writer aliases remain PMS-REP-001. Cross-resource WBS reference exposure remains PMS-SEC-015.
+
+### 27.2 Progress/Weekly client-side CSV export gap
+
+- The Progress/Weekly action bar always renders `Export Excel / CSV`. `exportPhase8Csv()` downloads the currently loaded Progress or Weekly Reports rows directly from browser state and does not check `progressExport` or `weeklyExport`, despite those flags being returned by `apiGetProgressAndWeeklyReports()`.
+- No export-specific backend endpoint is used for this download. The source reader is correctly View-gated, but View does not replace the distinct Export action in the permission contract. This UI/export gap is added to the existing consolidated PMS-SEC-003 record; no duplicate finding was created. Required behavior is to gate the client action by the matching resource Export grant and preferably recheck that grant in an export-specific server endpoint.
+
+### 27.3 DEC-010 form layout coverage
+
+- Project Controls registry, Daily Progress, Weekly Reports, Team Workload and Procurement/Financial entry/update forms are also rendered as inline panels; edit handlers scroll to the panel rather than opening a drawer. This extends the existing **PMS-UI-001 / DEP-109** scope beyond Governance/Quality. The required layout change is separate from authorization and must not alter the underlying writer contracts.
+- These forms use existing API idempotency keys where applicable. No form was submitted and no data or UI behavior was changed.
+
+### 27.4 Disposition and boundary
+
+- Updated PMS-SEC-003 with the client-side Progress/Weekly Export gate omission and Create/Edit form visibility mismatch. Expanded PMS-UI-001 / DEP-109 to cover all reviewed active inline entry/update panels. No new finding/dependency was added.
+- Static source review only. No export was generated; no API was invoked; no Progress, Weekly, Workload, Procurement, Financial or Project Controls row was accessed or changed. No source, grant, Script Property, TEST or Production resource was changed; no tests/deployment were run.
