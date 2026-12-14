@@ -2446,3 +2446,16 @@ Proceed to WP-03 typed foreign-key and consumer reconciliation from the establis
 ### Exact next action
 
 Continue WP-03 typed FK/consumer reconciliation outside the already-reviewed EVM source arrays: prioritize Quality Acceptance/NCR/Inspection execution-node links and actor/user identity references, then Project Calendar/Calendar Assignment and Change Set provenance fields. For each relationship record writer, exact-one validator, reader and UI/report/export consumer; preserve historical actor snapshots and the five unclassified fields. Do not re-audit completed EVM provenance, alter dictionary classifications without evidence, access live rows or execute TEST/Production.
+
+
+## WP-03 Quality relationship and field contract reconciliation — 2026-12-14
+
+- Completed the Quality relationship consumer trace across writer, validator, reader, UI, report/export, progress engine, EVM and deletion guards. Updated Quality rows in RELATIONSHIP_REGISTER.csv and source-proven field types/requiredness/semantics in FIELD_DICTIONARY_BASELINE.csv.
+- Confirmed existing integrity gaps remain PMS-GOV-001 (Inspection Activity/Module consistency), PMS-GOV-003 (NCR linked Inspection/Activity/Module consistency), PMS-GOV-002 (Acceptance WBS-to-derived Module consistency) and PMS-HIE-007 (legacy Sub_Activity_ID/Task_ID names versus Task/Sub-Task hierarchy). No new finding/dependency.
+- Updated dictionary evidence for source-proven fields: NCR Description/Status, Quality Action NCR_ID/Owner_User_ID/Description/Status and Acceptance node type/ID, quantity, unit, acceptance type and actor/timestamp fields. The five UNCLASSIFIED fields were preserved unchanged; NCR Containment_Status, Root_Cause and Disposition remain unclassified.
+- Current registers remain **99 unique findings / 108 unique dependencies**. No live data, endpoint, export, TEST or Production resource was accessed or changed.
+- Evidence: QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md section 9; updated relationship and dictionary rows.
+
+### Exact next action
+
+Continue WP-03 with actor/user identity relationships and Project Calendar/Calendar Assignment. Reconcile Project_Assignments User_ID/Email, task/quality owner references, approval assignee/delegation and event actor snapshots against writers, auth-context resolvers, deactivation/deletion guards, readers and reports. Then reconcile Project_Calendar_Assignments Calendar_ID+Version and Supersedes_Assignment_ID against writers, schedule consumers and report/export. Preserve historical actor snapshots and the five unclassified fields. Do not access live user rows, calendar rows or TEST/Production.
