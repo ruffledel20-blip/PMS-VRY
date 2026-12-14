@@ -400,3 +400,8 @@ Current register totals: 88 findings, 95 component dependencies, 122 relationshi
 ## PMO permission UI consumer audit checkpoint — 2026-12-14
 
 A source-to-template pass confirmed matching PMO endpoint call paths in both `index.html` and `Presentation.html` for alerts, schedule risk, digest build/dispatch and trigger configuration, escalations, snapshot read/capture, cross-module work, system readiness and Client Presentations. This establishes consumer inventory, not permission correctness: neither template has been shown to enforce the proposed effective resource/action grants. Dedicated PMO resource keys and the `dispatch` action remain target proposals, not approved grants. See `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` section 6. No implementation or tests were performed.
+
+
+## Seven-role resource/action coverage audit — 2026-12-14
+
+Completed a static reconciliation of all seven `REQUIRED_SYSTEM_ROLES`, 27 `SYSTEM_MODULES` resource keys and seven current `PERMISSION_ACTIONS_` against `getRolePermissionCeiling_()`. Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with role-specific source ceiling patterns, current-vs-proposed resource/action distinctions, PMO candidate resources, DEC-013 lifecycle action gaps and deny-by-default read-only coverage-report requirements. The current hard-coded ceilings are recorded as source behavior only, not approved target grants. PMO resource keys and `dispatch`, Archive/Restore role mapping, and the target grant matrix remain unapproved. No source/schema/permission row or spreadsheet changed; no live permission data was read; no tests or preflight were run. WP-02 remains AUDITING and the programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
