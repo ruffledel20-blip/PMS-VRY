@@ -2687,3 +2687,20 @@ Current semantic review read-back:
 - No application code, schema, dictionary metadata, migration, TEST, spreadsheet, Apps Script or Production resource was changed or exercised. Five UNCLASSIFIED fields remain unchanged.
 
 Next: continue reviewing the 82 ambiguous field candidates not yet semantically adjudicated, then the 80 relationships without literal matches and the full 53-group XWP acceptance mapping. Resolve the legacy Tasks table's canonical Task/Sub-Task meaning before linking TST-REF-013 to its assignee relationship.
+
+
+## WP-03 ambiguous and unmatched candidate disposition — 2026-12-14
+
+Completed semantic first-pass disposition of **all 189 ambiguous field candidates and all 40 ambiguous relationship candidates**. The crosswalk preserves raw candidate IDs/match basis/status and records separate semantic links, false-positive associations, review status and rationale.
+
+TST-REF-003 was mapped to applicable primary-key, typed-FK, ancestry, polymorphic, calendar/version and active JSON-reference contracts:
+- 557 no-literal-match fields: 93 now have semantic links; 464 still need a suitable scenario or documented N/A.
+- 80 no-literal-match relationships: 71 now have semantic links (69 through TST-REF-003 and 2 other scenario-specific links); 9 remain without a current scenario.
+- 9 relationship records are marked NO_CURRENT_SCENARIO; 4 relationship rows are false-positive-only for their original candidate tags.
+- TST-SEC-010 user-role coverage remains pending scope confirmation; TST-REF-013 linkage to Tasks.Assigned_To_User_ID remains pending authoritative Task/Sub-Task table mapping.
+
+The crosswalk now has 225 field rows and 110 relationship rows with semantic test links. This is documentation/traceability only. No tests executed; all 66 scenarios remain NOT_STARTED; Gate 1 remains OPEN; five unclassified fields remain unchanged.
+
+### Exact next action
+
+Review the 9 relationship records with no current scenario and the 464 fields with no semantic link, distinguishing true N/A from uncovered acceptance requirements. Then map all 53 XWP groups to explicit scenarios or documented N/A and complete Gate 1 closure traceability. Do not mark scenarios complete without evidence.
