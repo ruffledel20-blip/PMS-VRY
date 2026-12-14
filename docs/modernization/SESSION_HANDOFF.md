@@ -3689,3 +3689,17 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 2. Complete remaining DEC-014 endpoint/action crosswalk, including per-resource Archive/Restore and combined read/write paths; confirm no source-era alias, fallback or role-only control remains in the target design.
 3. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
 4. Update existing traceability records only where source evidence materially changes them. Keep implementation, permission migration, tests and TEST/Production work gated.
+
+
+### Governance action map and Change Approval stage lifecycle — 2026-12-15
+
+- Completed the Governance backend action map across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management. The data reader already applies independent View grants.
+- Registered PMS-SEC-026 / DEP-128 / TST-SEC-016 / XWP-064: a new Pending Change Approval stage currently uses Approvals.edit instead of Approvals.create; the endpoint can also create a new stage already Approved/Rejected/Skipped using Approvals.approve. Target requires Create for new Pending, Edit for an existing Pending stage update/delegation, Approve for a decision on an existing Pending stage, and denial of direct decision-stage creation.
+- Refined PMS-SEC-003 / DEP-100: Governance UI gates all forms under one Create flag, and Meetings is mapped to Quality_Management rather than Meeting_Management. The endpoint-to-action matrix is in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 40.
+- No code, data or permissions were modified; no tests were run.
+
+### Updated exact next action
+1. Continue DEC-014 endpoint/action reconciliation for remaining feature resources, including Archive/Restore lifecycle actions, approval attribution and composite source reads/writes.
+2. Reconcile PMO candidate resource/action proposals against the fixed 28-resource registry; retain proposals as unapproved until explicitly decided.
+3. Continue source-wide UI action-gate reconciliation across active application screens and supporting templates; preserve DEC-010 drawer requirements.
+4. Update only existing records unless materially new, non-duplicate evidence is found. Keep runtime implementation, permission migration, tests and TEST/Production work gated.
