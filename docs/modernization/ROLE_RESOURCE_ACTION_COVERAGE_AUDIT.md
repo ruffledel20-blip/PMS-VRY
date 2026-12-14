@@ -1232,3 +1232,48 @@ No registry key mismatch exists between the backend registry and active UI schem
 ### C. Scope and status
 
 The exact seven-key registry inventory is reconciled. Remaining work is action-specific UI behavior, approval transition separation, Module reference-list View authorization, and the separate source-specific Project Controls combined-read/baseline/export contracts already recorded in section 36.B. Existing PMS-SEC-003/PMS-SEC-020 and DEP-100/DEP-125 remain the traceability records. Static source review only; no API endpoint, live row, permission row, TEST or Production resource was accessed or changed.
+
+
+## 38. Project Controls source-read and baseline snapshot preauthorization — 2026-12-15
+
+### A. Combined Project Controls input endpoint
+
+The current `apiGetProjectControlsInputs()` requires `Projects.view`, then uses one source-era schedule View flag to return all hierarchy data:
+
+- Module rows (currently read from the source Module/WBS tab)
+- Activity rows
+- Task rows (current source tab)
+- Sub-Task rows (current source tab)
+- Schedule dependency rows
+- Schedule baseline rows
+
+It separately gates Milestones, Risks, Issues, Financial Monitoring and Quality Acceptance. The target read contract must split the combined hierarchy result by canonical resource:
+- Project context: `Projects.view`
+- Module rows: `Modules.view`
+- Activity rows: `Activities.view`
+- Task rows: `Tasks.view`
+- Sub-Task rows: `Sub_Tasks.view`
+- Dependency rows: `Schedule_Dependencies.view`
+- Baseline/calendar/CPM schedule products: `Project_Schedule.view`, plus the entity-source View grants for every raw entity array used to derive the returned product.
+- Milestones, Risks, Issues, Financial_Monitoring and Quality_Management datasets remain behind their respective feature-resource View grants.
+
+The endpoint currently returns a single `access.schedule` flag and nulls all hierarchy arrays together. Target response access metadata must distinguish each independently authorized source; a user with Activities.view must not receive Module/Task/Sub-Task/Dependency rows merely because one schedule grant is present. Derived CPM and baseline summaries must not disclose data from a source whose View grant is absent. Project context access does not imply child entity access.
+
+### B. Immutable baseline snapshot creation
+
+`apiCreateProjectBaseline()` currently checks only the source-era schedule Approve action before creating a baseline row. Its snapshot builder directly reads and captures Module, Activity, Task, Sub-Task and active dependency source rows for the Project, and also captures the assigned project calendar identity/version/hash.
+
+Target preauthorization must occur before any baseline row or audit write:
+1. Require `Project_Schedule.approve` for the baseline approval operation.
+2. Require `Project_Schedule.view` for schedule/calendar baseline context.
+3. Require `Modules.view`, `Activities.view`, `Tasks.view`, `Sub_Tasks.view` and `Schedule_Dependencies.view` for the corresponding source arrays included in the immutable snapshot.
+4. Validate Project assignment/ownership and active Project state, then capture the exact authorized source set under the existing lock and preserve the existing immutable snapshot, revision, read-back, audit and compensation safeguards.
+5. If any required source grant is missing, deny before the baseline record, snapshot or audit is written. Do not silently omit a source array and claim a complete baseline.
+
+This is an explicit approval plus source-read contract; Approve does not implicitly grant View of the data being approved.
+
+### C. Reporting and export distinction
+
+`apiGetProjectModuleReportData()` already requires the mapped resource Export action and filters the emitted rows to the Project. Retain that behavior. The Project Controls combined read endpoint is not an export endpoint and must not be used as an authorization shortcut for a download. Any future composite Project Controls export must require Export for each source resource actually emitted, as already required by the earlier composite schedule/EVM bundle findings.
+
+Static source inspection only. No endpoint was called, no baseline was created, and no live source rows, permission rows, TEST or Production resource were accessed or changed.
