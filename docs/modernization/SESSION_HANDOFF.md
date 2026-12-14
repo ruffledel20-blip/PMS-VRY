@@ -2326,3 +2326,17 @@ Continue the source-wide inventory of public, non-allowlisted Apps Script functi
 ### Exact next action
 
 Continue classifying the remaining public non-allowlisted functions and editor/trigger entry points, then inspect the full API/helper call graph for mutation helpers that rely on caller-side authorization. Resolve the duplicate bootstrap names through a proposed source change only after the authorization boundary and single bootstrap sequence are documented; do not edit application source in this audit phase. Do not execute bootstrap, migration, reset, email or deck functions; do not inspect live Script Properties or change deployment settings; do not touch TEST or Production without explicit authorization.
+
+
+## Public entry-point and mutation-helper inventory — 2026-12-14
+
+- Completed the source-wide top-level function comparison against the 107-entry API allowlist. Public helper dispositions and indirect mutation-helper coverage are recorded in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 24.
+- The active `index.html` has one direct `google.script.run` call, routed through `apiDispatchV2`; no direct UI call to unallowlisted bootstrap/diagnostic/trigger helpers was found. `ClientDeck.html` has no server RPC call.
+- Editor/trigger/public exceptions were classified: public deck token reader (intentional; PMS-SEC-008/012), scheduled digest trigger handler (trigger UID checked; duplicate-send gap PMS-API-004 remains), configured TEST/first-admin initializers and read-only schema audit have internal owner/target safeguards, while the permission seeder and duplicate first-Administrator declaration are separately recorded as PMS-SEC-018/DEP-107 and PMS-SEC-019/DEP-108.
+- Indirect gates confirmed: Change Set application uses Approvals.approve + active Project + verified actor and journal/baseline transaction controls; EVM mutations use Financials action + active Project + source ownership/ancestry helpers; Governance operations use dynamic per-action checks. Legacy Financials alias remains PMS-REP-001. Direct callable API wrappers' missing strict request-schema parity remains PMS-API-006.
+- Current register census: **95 unique nonblank audit findings** and **104 unique dependencies**. No further finding/dependency added in this tranche.
+- No Apps Script settings/file order/Script Properties/triggers/live data or permission rows were accessed. No API/helper, email, deck, backup, import, reset, migration, TEST or Production action was executed. No application source or data was changed.
+
+### Exact next action
+
+Continue the active `index.html` UI-to-endpoint action-gate matrix for Governance, Quality, EVM and remaining report/detail surfaces. Verify each rendered control's visibility condition, called API, backend resource/action, Project/record ownership and workflow-state guard; distinguish intentional role/Administrator safeguards from configurable actions under DEC-008/009/013. Reuse PMS-SEC-003, PMS-SEC-018/019, PMS-API-004/006 and existing WP-specific findings; add records only for genuinely new verified gaps. Keep this static/documentation-only and do not modify application source, deployment, grants, Script Properties, TEST or Production.
