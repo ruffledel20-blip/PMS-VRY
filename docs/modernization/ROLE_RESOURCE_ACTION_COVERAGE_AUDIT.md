@@ -640,3 +640,41 @@ Reviewed the current user-administration and Client Presentation endpoints in `C
 - No new finding or dependency was justified. Preserve the existing records: PMS-SEC-008 / DEP-072 (bearer-token lifecycle), PMS-SEC-012 (token exposure through View-scoped options), PMS-SCH-031 / DEP-071 (presentation database binding), and the existing role-permission contract findings/design items.
 - User/role safeguards above are source-level observations, not a declaration that the current permission contract is fully closed. The difference between delegated `Users_Admin.create/edit/view` operations and trusted-Administrator-only profile/reset/delete operations remains visible for the target action matrix; no grant or architecture was changed.
 - Static review only. No user, role, credential, session, assignment, permission, deck, Project or audit row was accessed; no password reset, user mutation, deck generation/publication or public-token request was executed. No Script Property, email, source/schema/grant, TEST or Production resource was changed; no tests or deployment were run.
+
+
+## 20. Report/export permission matrix and UI Import/Export/lifecycle action-gate census — 2026-12-14
+
+Reviewed `apiExportScopedDatasetCsv()`, the active `doGet()` route, `index.html`, `Presentation.html`, and the database-transfer UI/backend boundary.
+
+### 20.1 CSV export source/action crosswalk
+
+| UI dataset key | Backend resource/action gate | Source set / scope | Disposition |
+|---|---|---|---|
+| `portfolio` | `Projects.view` plus the current Projects Export check | Projects rows limited to global or assigned Project IDs | Keep the existing Project scope and export audit; reconcile the current check with the canonical fail-closed action resolver under PMS-SEC-001. |
+| `workload` | `Team_Workload.export` | Team_Workload rows for the selected Project | Single-resource export. |
+| `procurement` | legacy alias resolver for Procurement / Procurement_Logistics Export | Procurement rows for the selected Project | Existing alias drift remains PMS-REP-001; migrate only through approved permission mapping. |
+| `financials` | legacy alias resolver for Financial_Monitoring / Financials Export | Financial Monitoring rows for the selected Project | Existing alias drift remains PMS-REP-001. |
+| `schedule` | `WBS_Schedule.export` | Main WBS, Activities, Sub-Activities, Tasks, Dependencies, Baselines, Project Calendar Assignments, Milestones and Deliverables | Milestones and Deliverables are separately permissioned resources but are included without their own Export checks; existing PMS-SEC-016 / DEP-104 governs. |
+| `progress` | `Progress.export` | Progress_Log rows for the selected Project | Single-resource export. |
+| `weekly_reports` | `Weekly_Reports.export` | Weekly Reports rows for the selected Project | Single-resource export. |
+| `quality` | `Quality_Management.export` | Quality Inspections, NCRs, Actions and Acceptance rows for the selected Project | Single-resource resource-key gate across its registered tables. |
+| `evm` | Financials / Financial_Monitoring Export | EVM baselines, evidence, actual costs, period controls and period snapshots for the selected Project | Financial resource scope; retain the already reviewed EVM source contract. |
+
+The endpoint writes an EXPORT_CSV audit event after constructing the dataset. Project-scoped branches filter rows to the selected Project; portfolio output filters to the actor's global/assigned Project set. Missing tabs are reported rather than silently represented as complete coverage. The schedule bundle's cross-resource grant gap is not duplicated.
+
+### 20.2 UI visibility versus backend authorization
+
+- Both `index.html` and `Presentation.html` define the same nine Governance/Export CSV buttons. `renderGovernanceAdminContent_()` places the complete button block in the non-Administrator branch as well as the Administrator branch. The backend export endpoint remains the authorization boundary and denies callers without the required resource/action grant; the UI nevertheless advertises controls that may fail when clicked.
+- The module report/export visibility and Project/WBS lifecycle-control parity gaps are already within PMS-SEC-003. Keep that finding as the consolidated cross-template action-gate record; do not create a duplicate for the Governance modal.
+- Project Register Edit/Archive/Restore controls do not derive visibility from effective Projects action flags (PMS-SEC-003 / PMS-SEC-014). WBS Module/Activity and execution-node controls use role-derived `canManageWbs`; the UI archive call sites submit only `true` and do not expose Restore for archived WBS/execution records. Backend paths still apply the current role, WBS_Structure action, Project assignment, active-Project, ancestry/reference and audit checks. DEC-013's separate Archive/Restore actions remain binding but are not implemented in the current action vocabulary/path.
+
+### 20.3 Database Import/Export and active template boundary
+
+- The active `doGet()` serves `index.html` for the dashboard and `ClientDeck.html` for the public `page=deck` route. `ClientDeck.html` is therefore an active public-viewer dependency and must be preserved.
+- `index.html` contains the Administrator database-transfer modal for backup copy, blank template, Google Sheets import and Start Fresh. Each backend endpoint independently requires the trusted-Administrator database-transfer guard; import/reset also recheck under lock. This does not satisfy the open TEST-target isolation requirements in DEP-082/DEP-083.
+- The repository's `Presentation.html` file is not selected by `doGet()` and is not referenced by an include call in the active `index.html` or `Code.gs` read in this pass. It is a cleanup candidate, not deleted here: complete a repository-wide reference/build/deployment scan before removal. Do not confuse it with `ClientDeck.html`, which is actively served.
+
+### 20.4 Disposition and boundary
+
+- No new finding or dependency was justified. Existing records remain authoritative: PMS-SEC-001 (fail-closed configurable permission resolver), PMS-SEC-003 (cross-template UI/action-gate parity), PMS-SEC-014 (archived Project ordinary mutation), PMS-SEC-016 / DEP-104 (composite schedule export source grants), PMS-REP-001 (legacy export permission aliases), and DEP-082/DEP-083 (migration/reset TEST isolation).
+- This is a static source/UI census only. No export/import/backup/reset/archive/restore endpoint was invoked; no CSV was generated; no spreadsheet, Drive file, account, permission, business row, Script Property, trigger, TEST or Production resource was accessed or changed. No source was deleted or modified; no tests/deployment were run.
