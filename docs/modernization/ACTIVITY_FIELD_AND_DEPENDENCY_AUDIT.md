@@ -228,3 +228,19 @@ The existing PMO snapshot audit covers project/portfolio aggregation, snapshot s
 - No existing finding was closed or downgraded. Existing dependency IDs and test IDs remain authoritative; all tests remain NOT_STARTED.
 - The canonical targets remain `Modules/Module_ID`, `Activities/Activity_ID`, `Tasks/Task_ID`, and `Sub_Tasks/Sub_Task_ID`. Source names `Main_WBS`, `Activities_Schedule`, `Sub_Activities`, legacy `Tasks`, `Main_WBS_ID`, `Sub_Activity_ID`, and legacy `Task_ID` are migration-source semantics only.
 - This was static source/documentation review. No endpoint, spreadsheet row, baseline instance, export, TEST or Production resource was accessed. No runtime test, implementation, migration, deployment or production change occurred.
+
+
+## Activity revision and update-timestamp ownership — 2026-12-14
+
+### Source path reconciliation
+Traced every current Activity-table write path in `Code.gs` and the Activity Change Set adapter in `ChangeSet.gs`, including ordinary `apiSaveActivity`, Gantt quick-update, Progress Log linked Activity patches, and archive/restore paths.
+
+- `Record_Revision`: ordinary Activity creation does not initialize it; ordinary save, Gantt, Progress Log and lifecycle patch payloads do not write it. Generic Change Set create is disabled. On Change Set update, the adapter requires a positive integer next revision equal to the current stored revision plus one, reserves the field against caller-supplied arbitrary values, and writes the transaction revision during commit. A blank value on an ordinary-created Activity therefore remains blank until its first successful Change Set update.
+- `Updated_At`: ordinary Activity creation and the ordinary save/Gantt/Progress Log/lifecycle writers do not stamp it. Change Set update stamps `getNowTimestamp_()`. Other Activity row updates omit this field and therefore preserve its previous value; they do not guarantee a fresh Activity-wide last-modified timestamp.
+- The Change Set adapter performs after-image read-back and reconciliation for its committed Activity updates. This does not make Change Set the universal Activity writer and does not establish an ordinary-write timestamp/revision policy.
+
+### Dictionary and traceability disposition
+Updated both remaining Activity field rows in `FIELD_DICTIONARY_BASELINE.csv` to VERIFIED_SOURCE_REVIEW and synchronized their two Activity crosswalk metadata rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`. This resolves field behavior and writer ownership, not a programme decision about whether the future canonical model should retain these exact fields or adopt a new revision/timestamp service. Canonical target field decisions remain subject to the approved schema design and full writer contract; do not silently preserve legacy fields merely because they exist in source.
+
+### Status and limitations
+The Activity field dictionary is now 35/35 VERIFIED_SOURCE_REVIEW for source metadata. This does not mean the Activity audit is complete: typed relationship, graph, quality/EVM/PMO, baseline, import, lifecycle, reporting and acceptance traceability remain subject to their existing open findings and evidence requirements. No new finding was added; no test was run; all tests remain NOT_STARTED. Static source review only; no endpoint, row, TEST or Production resource was accessed or changed.
