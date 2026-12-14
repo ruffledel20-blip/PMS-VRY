@@ -560,3 +560,8 @@ Revalidated both immutable EVM snapshot source arrays end-to-end. The writer cap
 ## WP-03 Quality relationship and field contract reconciliation — 2026-12-14
 
 Completed Quality relationship writer/validator/reader/UI/report/export/progress/EVM/deletion consumer mapping. Updated Quality relationship-register evidence and source-proven field dictionary type/requiredness semantics. Existing PMS-GOV-001/002/003/004, PMS-HIE-007 and PMS-MIG-002 remain; no new finding/dependency. Five UNCLASSIFIED fields preserved; Quality NCR Containment_Status, Root_Cause and Disposition remain unclassified. Current census remains 99 findings / 108 dependencies. No live data, endpoint, export, TEST or Production resource accessed or changed.
+
+
+## WP-03 User identity and approval-assignee email-change finding — 2026-12-14
+
+Added PMS-GOV-010 / DEP-113: apiUpdateUser updates Users.Email and Project_Assignments.User_Email but leaves pending Change_Approvals.Assigned_To unchanged; approval decisions require exact current-email match, so pending approvals can become unactionable. Target contract requires stable Assigned_To_User_ID and an audited pending-assignment rebind or a block until Admin reassigns; completed actor/delegation snapshots remain immutable. Current register census: 100 findings / 109 dependencies. No live user, assignment or approval row accessed or changed.
