@@ -601,3 +601,16 @@ Reviewed current `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`, cover
 - No new finding or dependency was justified. Existing records remain authoritative: PMS-SEC-010 (global/blank snapshot visibility), PMS-API-004 (duplicate digest dispatch), PMS-REP-005/006 (snapshot and PMO read-state), PMS-REP-007/008/009 (snapshot scope and escalation integrity), and DEP-075/076/077/078/079/080/087/100.
 - Preserve positive source-specific View and Project-scope checks in Alert Thresholds, Schedule Risk and composite digest/candidate construction.
 - Static source review only. No PMO endpoint was invoked; no snapshot, escalation, Project, audit, permission, Script Property or trigger rows/state were read; no email was sent; no source/schema/permission/spreadsheet/TEST/Production resource changed; no tests or preflight were run.
+
+
+## 18. Non-idempotent privileged system endpoints and database-transfer boundary — 2026-12-14
+
+Reviewed the private API allowlist and the high-impact non-idempotent database/system operations in current `Code.gs` and `Security.gs`.
+
+- `PMS_API_ALLOWLIST_` is the dispatch allowlist; `apiDispatch()` rejects names outside it and requires an authenticated context for private calls. `installApiAuthenticationGuards_()` also wraps allowlisted functions against direct browser invocation. These are authentication/dispatch controls, not substitutes for endpoint authorization.
+- `apiCreateDatabaseBackupCopy()`, `apiCreateDatabaseTemplateCopy()`, `apiStartFreshDatabase()` and `apiImportDatabaseFromGoogleSheet()` each invoke `assertDatabaseTransferAdmin_()` internally. The destructive reset/import paths recheck Administrator authority inside the mutation lock. Backup/template creation also use lock protection and attempt rollback of created files/audit records when their operation fails.
+- `apiStartFreshDatabase()` requires exact typed confirmation and snapshots affected sheets before clearing them; `apiImportDatabaseFromGoogleSheet()` checks source/target tab coverage, exact ordered headers, captures target snapshots, checks source modification time and creates a pre-import backup before applying the import plan. These safeguards are source-level observations only; no operation was executed.
+- The existing TEST-target isolation gaps remain open and are not resolved by Administrator authorization: `PMS-SEC-018` / `DEP-082` (public migration wrapper/target authorization) and `PMS-SEC-019` / `DEP-083` (Start Fresh TEST-target identity and production-binding separation) remain governing records. Do not duplicate or close them.
+- No new finding or dependency was justified in this pass. Keep database transfer operations Administrator-only, preserve the safeguards above, and require explicit TEST-target isolation before any controlled destructive operation.
+
+Static review only. No endpoint, spreadsheet, Drive file, permission row, Script Property, trigger, TEST or Production resource was accessed or changed. No backup, import, reset, migration, test or deployment was run.
