@@ -197,3 +197,25 @@ These relationships are verified from source writers/readers and validation help
 - Permits.Required_Documents and Pending_Requirements are free-text descriptions, not Document_Register ID arrays. They must not be treated as deletion-blocking document references or converted to JSON without an approved data contract.
 - No separate Issues/Risks source-array contract was found in the current schema. Their Unified_Actions source relationship remains the existing polymorphic Source_Module/Source_Record_ID contract and is covered by UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md.
 - No new finding/dependency was added. Five unclassified fields remain unchanged.
+
+## 14. Current live-reference delete-safety matrix — 2026-12-14
+
+### Main WBS deletion
+
+Code.gs apiDeleteWbsRecord routes Module deletion through ChangeSet.gs changeSetValidateDeleteSafety_('scope'). The live scalar references checked are Activities, Progress_Updates, Weekly_Reports, Deliverables, Milestones, Sub_Activities, Tasks.Main_WBS_ID, Financial_Monitoring, Procurement_Logistics, Team_Workload, Risks.Related_Main_WBS_ID, Permits.Related_Main_WBS_ID, Issues.Related_Main_WBS_ID, Repository_Links.Related_Main_WBS_ID, Approvals.Related_Main_WBS_ID, Quality_Inspections.WBS_ID, Quality_Acceptance.WBS_ID, Quality_NCR.WBS_ID and EVM_Earned_Value_Evidence.WBS_ID. It separately checks Tasks.Parent_Type=MAIN_WBS/Parent_ID and Unified_Actions Source_Module=WBS_Structure. All direct live Main_WBS relationships in RELATIONSHIP_REGISTER are covered. changeSetHasProjectReference_ treats any matching ID as blocking, rejects an explicit different Project owner and blocks missing owner; it does not silently ignore ambiguous rows.
+
+### Activity deletion
+
+The schedule delete helper checks Dependencies.Predecessor_ID/Successor_ID (including inactive rows), Sub_Activities.Activity_ID, Tasks.Activity_ID, Progress_Updates.Activity_ID, EVM_Earned_Value_Evidence.Activity_ID, Quality_Inspections.Activity_ID, Quality_Acceptance.Activity_ID, Quality_NCR.Activity_ID, Tasks.Parent_Type=ACTIVITY/Parent_ID and Unified_Actions Source_Module=WBS_Schedule. Missing/inconsistent dependency Project ownership blocks deletion. Generic registry deletion of Main_WBS/Activities/Sub_Activities/Tasks is disabled; dedicated WBS lifecycle endpoints apply the helper. Sub-Activity/Task delete is not a generic action; lifecycle is controlled through archive/restore paths.
+
+### Project Control registry deletion
+
+- Risks and Issues: resource-specific delete grant, active Project and exact record Project ownership; linked Unified_Actions source references block deletion, including ambiguous ownership.
+- Permits, Repository_Links, Milestones and Deliverables: resource-specific delete grant, active Project and exact record ownership. They have outgoing Main_WBS references but no current downstream FK consumer; Main_WBS deletion is blocked while they exist.
+- Document_Register: delete is blocked by every current JSON evidence consumer (Change Requests, Unified Actions, Quality Inspection/NCR/Action/Acceptance, EVM Evidence/Actual Cost/Period Control) and by Supersedes_Document_Record_ID; malformed JSON and missing/inconsistent Project ownership fail closed; Approved revisions are immutable.
+- Change_Requests: submitted/decided requests are immutable; deletion is blocked by Change_Approvals, EVM_Cost_Baselines.Source_Change_Request_ID and Change_Set_Journal.Change_Request_ID.
+- Change_Approvals and Quality_Acceptance: permanent deletion disabled.
+- Quality_Inspections: Accepted rows immutable; NCR references block deletion. Quality_NCR: Quality_Action.NCR_ID references block deletion.
+- The five live Change Set provenance pointer domains remain mutable latest-transaction links; Document_Register/Quality_Inspections Change Set pointer schema gap is tracked separately as PMS-API-009 / DEP-114.
+
+Historical JSON snapshots such as Project_Baselines.Snapshot_JSON, Change_Requests.Affected_Records_JSON and Change_Set_Journal.Operations_JSON are preserved as event/baseline history, not treated as live FK blockers. No direct live Main_WBS relationship was found outside the delete helper's list. No new finding/dependency was added.
