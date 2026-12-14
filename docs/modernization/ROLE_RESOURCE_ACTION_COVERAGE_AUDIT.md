@@ -688,3 +688,20 @@ The user had explicitly confirmed that `Presentation.html` was not needed and au
 - Updated `SOURCE_INVENTORY.csv` to mark the row `REMOVED_UNUSED`; original size/line/locator counts are retained as historical metadata with the removal reason.
 - Historical audit/register text that names `Presentation.html` records the pre-removal source state; it is not a runtime dependency after this cleanup. Future UI parity work must target the active `index.html` and public `ClientDeck.html` as applicable.
 - This was a source-file cleanup action explicitly authorized by the user. No other source file was deleted or changed; no backend/schema/permission/data/Script Property/trigger/TEST/Production resource was changed. No deployment or test was run.
+
+
+## 22. Public role-permission bootstrap and indirect browser-callable entry points — 2026-12-14
+
+### 22.1 Verified source path
+
+- `initializeDefaultRolePermissions()` is declared as a public top-level Apps Script function without a trailing underscore and is absent from the 107-entry `PMS_API_ALLOWLIST_`.
+- `installApiAuthenticationGuards_()` wraps only names in that allowlist. The normal `apiDispatch()` also rejects names outside the allowlist. Neither boundary protects a direct client call to this separate public function.
+- The initializer's purported owner check compares the active user's email with the effective user's email. The application source documents the WebApp deployment mode as `Execute as: User accessing the web app`; in that mode, equality can hold for the accessing caller and does not establish script-owner identity.
+- The function calls `seedDefaultPermissions_()`, which can insert missing Role_Permissions role/module rows and fill blank `Can_*` fields using hard-coded role ceilings. Explicit TRUE/FALSE values are preserved. Blank fields previously resolve false in `getEffectiveRolePermissions_()`, so the seeding path can turn a blank deny into a default grant. It does not emit a dedicated audit event for the seed operation.
+- The actual deployment execution setting and any historical invocation were not inspected. This finding is a source-level exposure under the documented execute-as-user mode, not a claim that an unauthorized invocation has occurred.
+
+### 22.2 Disposition
+
+- Added **PMS-SEC-018** and **DEP-107** for this distinct public bootstrap entry point. Keep PMS-SEC-001 for fail-closed permission resolution/seed semantics and PMS-SEC-011 for the separate public database migration wrapper; do not merge away their distinct impacts.
+- Required control: make the initializer private/editor-only or verify the configured script-owner identity in a context that cannot be satisfied by an ordinary web-app caller. Keep any approved seed operation auditable and do not convert blank denies or infer Archive/Restore grants without explicit approval.
+- Static review only. No function was invoked; no Role_Permissions row, Script Property, deployment setting, user, credential, audit row, TEST or Production resource was read or changed. No test, migration, source behavior change or deployment was performed.
