@@ -746,3 +746,8 @@ Two distinct current-source gaps were added without duplicating existing finding
 - PMS-ESC-001 / DEP-122 / TST-REP-010 / XWP-058: the Escalation UI has finite Source_Type, Severity and Status choices, but the backend does not enforce them; Owner_Email is not resolved to a same-Project user or explicit external identity; aggregate counts can be distorted by unsupported values.
 
 Current register counts after this tranche: 108 audit findings, 118 component dependencies, 82 acceptance scenarios and 58 cross-work-package groups. All acceptance scenarios remain NOT_STARTED. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. Activity remains open pending its own design approvals and closure evidence. No application code, runtime, live rows, TEST or Production resource was changed or accessed.
+
+
+## Document revision rejection recovery — 2026-12-14
+
+Reconciled the branch-only Document Register lifecycle evidence against current Governance.gs, Code.gs and index.html. Confirmed that a Rejected latest revision prevents creation of the next sequential revision, while the application exposes no edit/reopen/resubmit endpoint or Document_Register delete path. Added PMS-DOC-002 / DEP-123 / TST-DOC-002 / XWP-059. The required recovery policy remains a user/business decision: preserve rejected evidence and provide a governed route to progress the same document-number series. No implementation or historical change is authorized.
