@@ -765,3 +765,8 @@ The 38 malformed master/dependency rows have been realigned to the declared CSV 
 Remaining register-data blockers: 15 master finding statuses are blank; 10 dependency types are blank; DEP-072 status is blank. These were not inferred. PMS-AUD-002 / DEP-124 remain OPEN pending source-backed resolution or explicit unresolved disposition. TST-AUD-002 remains NOT_STARTED.
 
 - Removed four empty quoted placeholder records from each master, dependency and acceptance register after confirming they contained no data; no non-empty finding, dependency or test row was deleted.
+
+
+## Canonical target metadata correction — 2026-12-14
+
+A scan of canonical target columns found 15 stale legacy relationship targets in FIELD_DICTIONARY_BASELINE and their 15 matching WP03 traceability targets, plus three stale candidate canonical field names for Module references. All 33 cells were corrected using LEGACY_TO_CANONICAL_MAPPING: Main_WBS.Main_WBS_ID→Modules.Module_ID; Sub_Activities.Sub_Activity_ID→Tasks.Task_ID; the execution node set→Activities/Tasks/Sub_Tasks; Related_Main_WBS_ID→Related_Module_ID. Source labels and explanatory evidence remain unchanged. No new application finding was added; the source relationship semantics remain tracked under existing PMS-SCH/DEP findings. TST-AUD-002 now checks canonical-target purity.
