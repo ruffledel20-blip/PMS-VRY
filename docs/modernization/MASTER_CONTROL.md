@@ -373,3 +373,8 @@ Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` after reconciling `Security.gs`
 ## DEC-008/009 endpoint and page-gate reconciliation — 2026-12-14
 
 Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with a source-backed first pass over the fixed PMO privileged-role guard, WBS `canManageWbs` capability and the independent role-derived page-access map. The four-role PMO allowlist and role-derived WBS/page visibility are additional policy layers beyond effective permission rows; Project assignment and trusted-Administrator safeguards remain independent invariants. The audit is a partial endpoint/page-gate pass, not complete resource/action closure. No source or permission data changed; no tests/live data access occurred.
+
+
+## High-risk endpoint authorization reconciliation — 2026-12-14
+
+Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 9 with source-confirmed endpoint details: Project Archive/Restore still share `Projects.edit`, the archived-Project write exception also leaves ordinary `apiUpdateProject` enabled, WBS Archive/Restore still share `WBS_Structure.edit` plus a fixed privileged-role guard, Portfolio CSV checks `Projects.export`, PMO snapshot/escalation paths rely on broad Projects grants without proving source-module View coverage, and Procurement/Financial writer/deleter call sites retain legacy aliases resolved by `assertPermission_()`. These are reconciliations of existing findings DEC-013 / PMS-SEC-014 / DEP-101 / DEP-100 and related PMO dependencies, not duplicate findings or new decisions. No source, schema or live permission data changed; no tests or preflight were run.
