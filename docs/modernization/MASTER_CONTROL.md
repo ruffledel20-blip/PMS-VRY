@@ -484,3 +484,8 @@ PMS-SEC-003 now also records Progress/Weekly CSV export visibility that ignores 
 ## WBS/Gantt and database-transfer UI gate census — 2026-12-14
 
 PMS-SEC-003 now includes Project Overview/WBS/Gantt/Progress/Weekly client-side report/print/export paths that ignore separate Export grants, role-only WBS/execution Archive controls with no Restore path, and PMO Tools visibility of the Admin-only database-transfer modal to all users. The module report export endpoint correctly enforces Export; database-transfer backend guards remain trusted-Administrator-only. DEP-082/DEP-083 TEST isolation remains open. No new finding/dependency added; census remains 97 findings and 106 dependencies. No transfer, export, print, archive/restore, source, data, grant, TEST or Production action was executed or changed.
+
+
+## WBS form action gates and Progress-to-schedule authorization — 2026-12-14
+
+PMS-SEC-003 now includes WBS Module/Activity/Task/Sub-Task UI action mismatches; PMS-UI-001 / DEP-109 includes WBS forms requiring DEC-010 drawers. Added PMS-SEC-021 / DEP-111 because Progress approval can update linked Activity progress without explicit WBS_Schedule.edit; require Progress.approve plus WBS_Schedule.edit for schedule synchronization. Current census is 98 unique findings and 107 dependencies. No API/data/grant/source/TEST/Production resource was accessed or changed.
