@@ -162,3 +162,65 @@ Disposition:
 ### Current scope of this pass
 
 This is a targeted first pass over the privileged PMO guard and WBS/page role gates, not a complete endpoint-to-resource matrix for all 27 current resources. It does not resolve the remaining endpoint guard, page consumer or role mapping inventory. No source, UI, permission row or schema was changed; no tests or live data access occurred.
+
+
+## 9. High-risk endpoint authorization reconciliation — 2026-12-14
+
+Source evidence:
+- `Code.gs` blob SHA `0531ce3706fa77fa894a5bec81caea1532874b84`.
+- `Security.gs` blob SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`.
+
+### 9.1 Project lifecycle: Edit currently authorizes Archive and Restore
+
+- `apiArchiveProject()` calls `assertPermission_('Projects', 'edit', projectId)` for both archive and restore branches.
+- `apiUpdateProject()` also calls `Projects.edit`.
+- `assertPermission_()` explicitly exempts the entire `Projects` resource from the archived-Project write block, with a comment that the exception is needed for restore. That exemption also permits ordinary `Projects.edit` operations against an archived Project.
+- This conflicts with DEC-013: lifecycle must be `Projects.archive` and `Projects.restore`, separate from `Projects.edit`. The archived-project exception must be narrowed to the restore path only; ordinary edits must remain blocked while archived.
+- Preserve existing assignment, lock, audit and restoration-status behavior. Do not map current Edit flags to Archive/Restore.
+
+### 9.2 WBS lifecycle: archive/restore currently use Edit plus a fixed role guard
+
+- `apiSetWbsRecordArchived()` calls `assertPrivilegedWbsRole_(projectId, 'edit')`.
+- `assertPrivilegedWbsRole_()` requires Project assignment, applies the four-role privileged allowlist, then checks `WBS_Structure.edit`.
+- The same endpoint handles both archive and restore through `archiveFlag`; the permission action is not differentiated.
+- DEC-013 requires `WBS_Structure.archive` and `WBS_Structure.restore` as distinct actions. The fixed role guard must be reconciled with DEC-009, while Project assignment and ancestry/reference-integrity checks remain independent invariants.
+
+### 9.3 Portfolio CSV export uses Projects.export, not resource-specific export grants
+
+- `apiExportScopedDatasetCsv()` handles the portfolio/default branch by calling `assertPermission_('Projects', 'view', pid || null)`, then checks `Projects.export` unless the caller is an admin/global viewer.
+- It exports the portfolio Project summary only, so this is a distinct `Projects.export` capability and should be explicit in the resource/action contract; it must not be confused with exports of module data.
+- The export is filtered to global-viewer or assigned Project IDs. Retain that scope and audit logging. The current code does not demonstrate a separate Portfolio.export check.
+
+### 9.4 PMO snapshots and escalations: broad Projects grants do not prove source-module access
+
+- `apiGetEscalationsData()` uses the privileged-role guard plus `Projects.view`, then returns stored escalation rows and derives candidate alerts from alert-threshold and schedule-risk readers. Those readers also use the fixed privileged-role guard, not dedicated resource View grants or a visible per-source-module View matrix.
+- `apiUpsertEscalationItem()` uses `Projects.edit` for both creation and update, despite checking whether the escalation exists and choosing CREATE vs UPDATE audit events.
+- `apiGetSnapshotsAndTemplatesData()` uses the privileged-role guard plus `Projects.view`, filters rows by Project assignment, and returns snapshot records. It does not establish that the caller has View access to each source module represented in the snapshot.
+- `apiCapturePmoSnapshot()` uses `Projects.edit` for a state-creating capture. The persisted snapshot contains Financial Monitoring and alert/escalation metrics. The capture/read authorization contract should be explicit and must retain exact Project/portfolio scope, source-module View eligibility, contributor-set consistency, provenance and idempotency requirements already tracked in DEP-078/079/080/087/100.
+- Do not infer snapshot or escalation access from Projects View/Edit alone. A dedicated PMO grant, if approved, supplements rather than replaces each source-module View and Project-scope check.
+
+### 9.5 Procurement / Financial legacy resource aliases
+
+- Procurement and Financial writers/deleters call `assertPermission_()` using `Procurement` and `Financials`.
+- `assertPermission_()` currently aliases those values to `Procurement_Logistics` and `Financial_Monitoring`, so the calls resolve today; the alias layer does not justify keeping stale resource names in endpoint code.
+- The shared export resolver tries canonical keys first for Procurement and Financial exports, then legacy aliases. Its final fallback to `Projects.view` is limited to Administrator/global-viewer contexts.
+- Canonicalize endpoint resource identifiers to `Procurement_Logistics` and `Financial_Monitoring` in a later controlled implementation, remove legacy aliases only after a source-wide call-site and compatibility check, and retain existing project assignment, record ownership and audit behavior. Do not interpret this finding as evidence that ordinary roles currently bypass the canonical resource grants.
+
+### 9.6 Resource-specific applicability status
+
+| Resource/action | Current source evidence | Target classification |
+|---|---|---|
+| `Projects.view/create/edit` | Project read/create/update endpoints | Applicable; lifecycle excluded from Edit |
+| `Projects.archive/restore` | One endpoint currently uses Edit for both | Required distinct DEC-013 actions; role mapping open |
+| `Projects.export` | Portfolio CSV branch checks Projects.export | Applicable to portfolio summary export; preserve assignment filter |
+| `WBS_Structure.edit` | WBS structure edit and current archive/restore guard | Applicable to edit only |
+| `WBS_Structure.archive/restore` | One WBS endpoint currently uses Edit for both | Required distinct DEC-013 actions; role mapping open |
+| `Procurement_Logistics.view/create/edit/delete/export` | Data reader, writer, deleter and CSV export | Applicable; source still has legacy call-site aliases on write/delete |
+| `Financial_Monitoring.view/create/edit/delete/export` | Data reader, writer, deleter and CSV export | Applicable; source still has legacy call-site aliases on write/delete |
+| Candidate PMO resources | PMO endpoints still use Projects grants plus fixed role guard | Proposal only; add no grant until source-module checks and scope contract are explicit |
+
+This table is limited to the inspected high-risk endpoints; it is not a declaration that all 27 resources have complete action applicability closure.
+
+### 9.7 Implementation boundary
+
+All findings above are source-level audit results. No application code, permission schema, live permission row, spreadsheet, Script Property, trigger, TEST or Production resource was changed or read. No tests, preflight or migration were run. Remediation requires a separately approved implementation plan and isolated TEST authorization.
