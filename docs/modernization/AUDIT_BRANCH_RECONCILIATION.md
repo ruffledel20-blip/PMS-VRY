@@ -313,3 +313,8 @@ The 1,237-ahead control head includes the first staged WP-03 field behavior tran
 ## Latest live branch comparison and register checkpoint — 2026-12-14
 
 Immediately before this documentation tranche, the verified control branch head was `747b3cf7ab1e465bc96cefae09d67d95abecc072` (commit date 2026-12-14T05:30:13Z). GitHub compare showed `modernization/control-baseline` 1,241 commits ahead / 421 behind `audit/repository-review`, and 1,241 ahead / 1 behind `main`. The branch inventory remained exactly `main`, `audit/repository-review` and `modernization/control-baseline`; no historical branch was changed. The control branch remains the authoritative programme record. This update adds a control-only documentation commit; refresh the comparison after the commit before relying on a new exact ahead/behind count.
+
+
+## Post-tranche GitHub verification — 2026-12-14
+
+The primary Module field-behavior documentation tranche is committed as `108c30ca09759a9b8745f60eb008d2824c1ae92b`. GitHub confirmed that SHA as the `modernization/control-baseline` head immediately after the update. The post-commit comparison was 1,242 ahead / 421 behind `audit/repository-review` and 1,242 ahead / 1 behind `main`. A follow-on commit records the verified handoff and branch-comparison evidence; refresh the live counts at the next session start. No other branch was modified.
