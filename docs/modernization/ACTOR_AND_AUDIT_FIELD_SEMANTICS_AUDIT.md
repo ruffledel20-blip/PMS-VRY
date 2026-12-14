@@ -143,3 +143,7 @@ Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milesto
 - Progress_Updates.Submitted_By and Submitted_By_Email are server-stamped for Team Members but caller-supplied for other roles (PMS-SEC-007). Approved_By is server-stamped only when status is Approved; on non-Approved statuses the writer accepts payload.Approved_By, which can create misleading approver attribution. PMS-SEC-007 acceptance criteria expanded; no new finding.
 - Risks.Updated_By is stamped by saveRecordAndAuditUnderLock_ from ctx.email.
 - Updated field dictionary types/requiredness and actor semantics. Five UNCLASSIFIED fields remain unchanged.
+
+## 13. Activities_Schedule Change Set actor field closure — 2026-12-14
+
+Activities_Schedule.Updated_By is confirmed as a string actor identity snapshot. ChangeSet.gs changeSetCleanPayload_ always assigns the authenticated Change Set actor to Updated_By and the apply envelope carries the same value; it is system-generated and not caller-editable. The last non-UNCLASSIFIED UNCONFIRMED field type/requiredness in the 771-field dictionary is now closed. The five intentionally UNCLASSIFIED fields remain unchanged.
