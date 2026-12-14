@@ -3374,3 +3374,12 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 - Added missing mappings for Permits.Related_Main_WBS_ID, Repository.Related_Main_WBS_ID and Approvals.Related_Main_WBS_ID → canonical Related_Module_ID → Modules. Verified writer validation, active UI fields and existing relationship-register targets.
 - HIERARCHY_FIELD_REFERENCE_MAP now has 49 rows and covers all 25 source hierarchy-reference fields identified in the dictionary. Canonical target columns remain free of legacy hierarchy labels.
 - No application source or live data was changed. No tests were executed; all 84 acceptance scenarios remain NOT_STARTED.
+
+
+## Exact next action — resume Activity closure
+
+1. Continue the Activity source-consumer and design-approval closure from `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`; do not repeat the completed 35/35 Activity field review or 124/124 relationship reconciliation.
+2. Use the corrected canonical target metadata and the complete 25/25 hierarchy-reference map as the current documentation baseline.
+3. Prepare the remaining Activity approval items (typed graph edge matrix, Activity status catalogue, duration basis, method-specific weight/limits and Remarks bound) as a concise approval package. Do not treat prior in-principle hierarchy approval as approval of these individual business rules.
+4. Keep the 15 blank finding statuses, 10 blank dependency types and DEP-072 blank status explicitly unresolved under PMS-AUD-002; no values are to be inferred. This does not block further read-only Activity audit work.
+5. Keep all 84 acceptance scenarios NOT_STARTED. Do not begin Task/Sub-Task audit until Activity is fully closed. No implementation, migration, TEST execution, deployment, merge or Production change without the applicable explicit authorization.
