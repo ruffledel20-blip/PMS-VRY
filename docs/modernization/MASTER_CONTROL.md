@@ -499,3 +499,8 @@ PMS-SEC-022 / DEP-112 records that Module/Activity and Task/Sub-Task lifecycle e
 ## WBS Structure hard-coded role-ceiling cross-check — 2026-12-14
 
 PMS-SEC-001 now also records that apiSaveMainWbs, apiSaveSubActivity and apiSaveTask require a hard-coded privileged-role check for WBS_Structure Create/Edit, blocking otherwise Administrator-configured grants to other roles under DEC-009. PMS-SEC-022 separately records Archive/Restore using Edit. No new finding/dependency was added; no source/grant/data/TEST/Production resource was changed.
+
+
+## WP-02 canonical permission contract checkpoint — 2026-12-14
+
+ROLE_PERMISSION_CONTRACT_AUDIT.md now cross-references the latest source findings and target implications. Current source has 27 resources, 7 roles, 7 actions and 10 Role_Permissions fields; Can_Archive/Can_Restore remain absent. PMS-SEC-001/003 and PMS-SEC-018–022/PMS-UI-001 cover resolver ceilings, UI parity, public bootstrap entry points, approval action gates, Progress-to-schedule sync and WBS lifecycle actions. The active Role Permissions Matrix remains read-only and hides Can_Import/Can_Export. Current register census is 99 unique findings and 108 dependencies. No source/schema/dictionary/permission row/grant/Script Property/TEST/Production resource was changed or accessed. Next tranche: WP-03 typed FK/consumer reconciliation.
