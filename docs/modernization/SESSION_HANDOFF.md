@@ -3146,3 +3146,28 @@ Activity field metadata and semantic acceptance links are both 35/35. The 77 acc
 
 ### Exact next action
 Complete the remaining Activity relationship/consumer trace by comparing every Activity and Schedule_Dependencies relationship row with the full schema inventory and actual source paths. Specifically verify Activity predecessor synchronization/precedence, dependency writer/update/deactivation ownership, typed graph readers and Gantt/export projections, archive/delete protections, import preflight and schemaVersion 3 baseline consumers. Reconcile each item against existing PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053; add only distinct evidence. Then produce a complete Activity closure matrix showing source field → canonical target field → writer → validator → reader/UI/report/export → lifecycle/import guard → acceptance scenario. Keep unresolved business rules explicitly open; do not start Task until the Activity closure matrix has no unclassified relationship or consumer. All tests remain NOT_STARTED; no TEST/Production access without explicit authorization.
+
+
+## WP-03 Activity relationship closure matrix and canonical FK reconciliation — 2026-12-14
+
+### Work completed
+- Built the Activity relationship-to-consumer closure matrix in `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`, including source relationship, canonical target, writer, validator, reader/UI/report/export, lifecycle/import guard and acceptance scenario.
+- Reconciled Activity Project ownership, Activity→Module parent, Activity CPM predecessor mirror, typed Schedule_Dependencies endpoints, canonical Task/Sub-Task ancestry, Quality Inspection/NCR/Acceptance, EVM evidence, Progress Logs and immutable Project baseline snapshots.
+- Canonicalized target relationships in `RELATIONSHIP_REGISTER.csv` and relationship rows of `WP03_ACCEPTANCE_TRACEABILITY.csv`. Added the missing Activity `Project_ID → Projects.Project_ID` relationship and required `Schedule_Dependencies.Relationship_Class` discriminator.
+- Corrected all hierarchy relationship targets to canonical entities/keys: `Modules.Module_ID`, `Activities.Activity_ID`, `Tasks.Task_ID`, `Sub_Tasks.Sub_Task_ID`. Legacy field/table names remain source labels only. The Activity source `Predecessor_ID` maps to a typed `Schedule_Dependencies` edge and is retired from the canonical Activity schema after evidence-backed cutover.
+- Updated `LEGACY_TO_CANONICAL_MAPPING.csv` with the Activity parent/predecessor mapping note and `SCHEMA_INVENTORY.csv` to distinguish the current 12-column dependency source schema from the typed canonical target.
+- Reconciled `RELATIONSHIP_REGISTER.csv` and the relationship crosswalk: 124 rows in each, exact match by source table, source field, canonical target entity and target key.
+- Added `TST-GOV-008`, `TST-GOV-009`, `TST-GOV-010` for Quality Inspection, NCR and Quality Acceptance ancestry consistency. Linked them to PMS-GOV-001/002/003 and PMS-HIE-007; linked typed graph scenarios to existing PMS-SCH/DEP findings.
+- Updated `MASTER_AUDIT_REGISTER.csv` and `DEPENDENCY_REGISTER.csv` only to add planned test references to existing records. No finding/dependency was added, closed or downgraded.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`.
+
+### Verified control counts and status
+- Activity dictionary: 35/35 fields VERIFIED_SOURCE_REVIEW.
+- Activity semantic acceptance links: 35/35 fields linked to planned scenarios.
+- Relationship register/crosswalk: 124/124 exact key matches.
+- Acceptance register: 80 unique scenarios; all 80 NOT_STARTED.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- No runtime tests, implementation, migration, deployment, live row, export, TEST or Production resource was accessed or changed.
+
+### Exact next action
+Finish the remaining Activity source-consumer proof by tracing the exact active schedule/Gantt/export projections and all schemaVersion 3 baseline readers/approval validators against the closure matrix. Then reconcile the Activity-specific open gates under PMS-SCH-016/029/032/036, DEP-044/045/081/120 and the already linked typed graph/Quality findings. Do not close Activity while any source consumer, relationship, historical mapping or acceptance dependency lacks an explicit disposition. After Activity is fully reconciled, proceed to Task, then Sub-Task. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
