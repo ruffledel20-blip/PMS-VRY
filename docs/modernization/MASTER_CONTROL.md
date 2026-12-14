@@ -533,3 +533,7 @@ Change Set apply/reconcile writer, validator, journal, business pointers, Audit_
 ## WP-03 task assignee and actor-snapshot consumer reconciliation — 2026-12-14
 
 Task assignee writer/UI/reader/export/deletion-guard trace and actor-snapshot crosswalk are recorded in USER_IDENTITY_AND_PERMISSION_AUDIT.md and ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md. Existing PMS-GOV-004/PMS-SCH-027 were expanded with the email-change/deletion-guard interaction; PMS-GOV-011 remains the pending Change Approval email-change finding. Actor fields are distinguished as live identity pairs, live assignee references, historical snapshots or polymorphic idempotency keys. Five unclassified fields preserved. Census remains 101 findings and 110 dependencies. No live rows or account actions accessed.
+
+## WP-03 Audit Log and API_Request_Ledger consumer reconciliation — 2026-12-14
+
+Audit_Logs writer/reader/UI trace and API_Request_Ledger lifecycle are recorded in ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md section 9. PMS-REP-010/TST-REP-009 now target active index.html only. API ledger retention is 90 days/batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned; IN_PROGRESS/INDETERMINATE persist without an Admin recovery API/UI. Added DEP-115. Existing PMS-SEC-013/DEP-098, DEP-058 and PMS-API-008/DEP-105 remain. Current census is 101 unique findings and 111 unique dependencies. No live audit/ledger row or endpoint accessed.
