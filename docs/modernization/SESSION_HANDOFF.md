@@ -1,6 +1,6 @@
 # PMS-VRY Session Handoff
 
-**Last updated:** 2026-12-14  
+**Last updated:** 2026-12-15  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
 **Current phase:** WP-03 source audit — typed dependency endpoint identity, EVM snapshot provenance, import preflight and remaining field/relationship semantics.  
@@ -3454,3 +3454,54 @@ ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32 now records the first source-b
 - Gantt quick-update mutates Activity records and requires Activities.edit; whether Project_Schedule.edit is additionally required remains open.
 
 Confirmed the current Security.assertPermission_ alias map, alias resolver and broad Projects.view fallback; the current role permission resolver also inherits role ceilings for missing rows and uses last-row-wins duplicate mapping. All conflict with the target contract and must not survive implementation. The full 28-resource endpoint/UI/report matrix, PMO candidate resources, action applicability and role-grant migration remain open. No code, permission rows or live/TEST/Production resources were changed.
+
+
+## Session checkpoint — 2026-12-15
+
+### Repository verification
+- Repository: `ruffledel20-blip/PMS-VRY`.
+- Default branch: `main`; authoritative programme branch verified as `modernization/control-baseline`.
+- Starting branch head verified before this documentation tranche: `556749fda15b52c7b9066aac9816929440c60369` (2026-12-14T09:54:54Z).
+- Remote branch inventory: `main`, `audit/repository-review`, `modernization/control-baseline`; branch API returned all three in the first page (no further page indicated).
+- All three recursive branch trees were retrieved without truncation. Branch comparison confirms the control-baseline branch contains the authoritative control set. `main` is missing that set and has the separate legacy-oriented 36-row relationship register; it is not used as the control source. `audit/repository-review` contains the historical audit collection under `docs/audit/`. No merge or branch governance change occurred.
+- The authoritative branch has no `Presentation.html`; the file is reported removed relative to the earlier branch state. This matches the user's explicit removal confirmation. No deletion was performed in this session.
+
+### Control records and checkpoint
+- Read `MASTER_CONTROL.md`, `DECISION_LOG.md`, `WORK_PACKAGE_STATUS.md`, this handoff, and the relevant audit/dependency entries, including PMS-SEC-021 / DEP-111.
+- Binding DEC-001 through DEC-014 remain in force. DEC-014 controls the canonical permission resource namespace; the target uses `Project_Schedule`, not source-era schedule permission names.
+- Current phase remains the canonical permission endpoint/action/page/report crosswalk. The latest prior handoff's exact next action is still controlling; this session continued that work rather than restarting Activity or repeating completed field/relationship audits.
+- No new user decision was required in this tranche. The Gantt second-resource action remains explicitly unresolved in the audit matrix; it is not silently decided.
+
+### Work actually performed
+1. Retrieved repository metadata and the complete remote branch list; verified default branch, branch heads and latest commit dates.
+2. Retrieved recursive directory trees for all three branches.
+3. Compared branch histories and changed-file sets; confirmed the authoritative control branch and the branch-only documentation differences. No branch was merged.
+4. Read the required programme control documents and checked the latest handoff against the actual branch head.
+5. Re-read `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 32 and source-scanned `Code.gs`, `Security.gs` and `index.html` for the Progress synchronization and Gantt quick-update paths.
+6. Revalidated PMS-SEC-021 / DEP-111. Confirmed both Progress Log save and review paths can update a linked Activity when synchronization is requested, but neither consistently enforces the schedule-edit permission. The save path uses a privileged-role helper; the review path does not.
+7. Confirmed Gantt quick update changes an Activity record, is called by the active Gantt quick-edit UI, and currently checks the source schedule Edit permission.
+8. Recorded the canonical target mapping and source evidence in section 33 of `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`; recorded the tranche in `WORK_PACKAGE_STATUS.md`.
+9. No application source, runtime configuration, permission grant, database, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### Findings, status and unresolved matters
+- Existing PMS-SEC-021 / DEP-111 remain OPEN; no duplicate finding/dependency was added.
+- Canonical target for linked Progress-to-Activity synchronization: `Progress.approve` plus `Project_Schedule.edit`, with all existing Project/ownership/ancestry/leaf/active-state safeguards preserved.
+- Gantt quick update's minimum target mutation gate is `Activities.edit`; whether `Project_Schedule.edit` is additionally required remains open pending the complete action-applicability matrix.
+- Full 28-resource endpoint/page/report matrix, PMO candidate classification, role-grant migration, fail-closed permission preflight, and Administrator permission-management API/UI remain outstanding.
+- Five explicitly unclassified dictionary fields remain preserved. Register missing-value exceptions tracked by PMS-AUD-002 / DEP-124 remain unresolved and must not be inferred.
+- All acceptance scenarios remain NOT_STARTED. WP-01/WP-02/WP-03/WP-05/WP-06/WP-07 remain AUDITING; WP-04/WP-08 remain NOT_STARTED. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- No user/business approval was requested or assumed in this tranche.
+
+### Documentation and change status
+- Updated: `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`, `WORK_PACKAGE_STATUS.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, and `SESSION_HANDOFF.md`.
+- No application source, schema, permission rows, spreadsheet, Script Property, deployment, migration, TEST or Production resource was changed.
+- The handoff and audit updates are documentation-only. The resulting commit SHA is reported in the session response after GitHub read-back; no merge was made.
+
+### Exact next action
+Continue the canonical permission endpoint/action/page/report crosswalk from `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`:
+1. Complete the remaining UI/action and page-visibility reconciliation for Projects, Modules, Activities, Tasks, Sub_Tasks, Project_Schedule and Schedule_Dependencies, including all archive/restore, Gantt, Progress synchronization and composite export paths.
+2. Reconcile every source-era permission call and audit attribution to the DEC-014 target resource/action; preserve source names only where needed to identify current implementation evidence.
+3. Complete the 28-resource supported-action applicability matrix and classify PMO capability candidates without adding unapproved resources/actions.
+4. Define the exact role-grant migration and trusted-Administrator management contract, including unique-row, strict-Boolean, deny-by-default preflight and auditable recovery.
+5. Update the existing findings/dependencies/tests only where new source evidence materially changes them; do not duplicate PMS-SEC-021 / DEP-111 or repeat completed audits.
+6. Keep implementation, permission-row migration and tests gated until the applicable audit/design gates are closed. No production change, migration, deployment or merge without explicit authorization.
