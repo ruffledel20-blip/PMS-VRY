@@ -2020,7 +2020,7 @@ Continue the canonical role/resource/action coverage contract: assemble the comp
 ## Audit branch divergence recheck — 2026-12-14
 
 - Rechecked `audit/repository-review` against `modernization/control-baseline`.
-- Current comparison: diverged; control branch is 879 commits ahead and 421 behind the historical audit branch. The earlier 509/421 figures in AUDIT_BRANCH_RECONCILIATION.md section 2 are the reconciliation-start snapshot.
+- At that earlier checkpoint, the comparison was 879 commits ahead / 421 behind. This historical snapshot is superseded; the latest live comparison immediately before the current handoff update is 1,192 ahead / 421 behind. See AUDIT_BRANCH_RECONCILIATION.md for the refreshed comparison snapshot.
 - The audit branch remains retained as a historical evidence source. No merge, cherry-pick, branch update or deletion was performed. Continue semantic crosswalk from AUDIT_BRANCH_RECONCILIATION.md; do not treat branch divergence as a reason to restart completed audits.
 
 
@@ -2673,3 +2673,17 @@ Corrections: EVM Period Controls baseline relation is TST-REF-003, not TST-REF-0
 ### Exact next action
 
 Continue semantic review of the remaining unreviewed field candidates and no-match fields/relationships, then extend the same adjudication discipline to all 53 XWP groups. Resolve the Task/Sub-Task identity mapping from authoritative source evidence before linking TST-REF-013. Expand TST-REP-002 evidence for title/owner promises and preserve scenario NOT_STARTED until actual evidence is produced.
+
+
+## Latest WP-03 traceability checkpoint — 2026-12-14
+
+The semantic adjudication columns are now present in `WP03_ACCEPTANCE_TRACEABILITY.csv`. The 893-row crosswalk retains its original source rows, raw candidate IDs, match basis and literal traceability status, with separate semantic links, false-positive IDs, review status and notes.
+
+Current semantic review read-back:
+- Field rows: 25 direct-literal candidates reviewed; 27 ambiguous candidates confirmed as scope candidates; 7 missing semantic links added; 5 evidence gaps recorded; 77 partial-review dispositions; 630 field rows remain unreviewed.
+- Relationship rows: 2 direct-literal candidates reviewed; 23 scenario-specific semantic candidates; 11 general TST-REF-003 typed-FK import-preflight links; 1 added semantic link; 1 Task/Sub-Task hierarchy mapping pending; 4 false-positive-only dispositions; 80 relationship rows remain unreviewed.
+- The 25 direct field and 2 direct relationship candidates remain subject to test-owner confirmation. All 66 acceptance scenarios remain NOT_STARTED. Gate 1 remains OPEN.
+- The six priority scenarios reviewed were TST-REP-002, TST-REF-012, TST-REF-007, TST-REP-007, TST-REP-008 and TST-API-005. TST-REP-002 still needs evidence for title/owner fields; EVM provenance arrays and Team_Workload.Assigned_Project_ID now have explicit semantic links.
+- No application code, schema, dictionary metadata, migration, TEST, spreadsheet, Apps Script or Production resource was changed or exercised. Five UNCLASSIFIED fields remain unchanged.
+
+Next: continue reviewing the 82 ambiguous field candidates not yet semantically adjudicated, then the 80 relationships without literal matches and the full 53-group XWP acceptance mapping. Resolve the legacy Tasks table's canonical Task/Sub-Task meaning before linking TST-REF-013 to its assignee relationship.
