@@ -751,3 +751,8 @@ Current register counts after this tranche: 108 audit findings, 118 component de
 ## Document revision rejection recovery — 2026-12-14
 
 Reconciled the branch-only Document Register lifecycle evidence against current Governance.gs, Code.gs and index.html. Confirmed that a Rejected latest revision prevents creation of the next sequential revision, while the application exposes no edit/reopen/resubmit endpoint or Document_Register delete path. Added PMS-DOC-002 / DEP-123 / TST-DOC-002 / XWP-059. The required recovery policy remains a user/business decision: preserve rejected evidence and provide a governed route to progress the same document-number series. No implementation or historical change is authorized.
+
+
+## Authoritative register CSV integrity — 2026-12-14
+
+Structural validation found 19 existing MASTER_AUDIT_REGISTER.csv rows that do not match the 11-column header and 19 existing DEPENDENCY_REGISTER.csv rows that do not match the 7-column header. The malformed rows include extra/missing fields and unescaped commas; empty quoted placeholder records are also present. The newly added rows in this tranche parse correctly. Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 and created REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No bulk repair or inferred status change was performed. All tests remain NOT_STARTED; WP-01/WP-03 remain AUDITING and Gate 1 remains OPEN.
