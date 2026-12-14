@@ -3366,3 +3366,11 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 - The source-evidence lookup for the 15 blank master statuses, 10 blank dependency types and DEP-072 status is complete. The reviewed supporting audits do not provide exact missing register values. Keep these cells blank and tracked under PMS-AUD-002 / DEP-124; do not infer them. This remains a documentation-control issue but does not prevent further read-only Activity audit work.
 - The canonical-target scan found 15 legacy hierarchy labels in FIELD_DICTIONARY relationship_target and 15 matching WP03 target_table_or_entity entries, plus three candidate canonical field-name errors. All 33 cells were corrected using the approved legacy-to-canonical mapping. A new scan of all 11 modernization CSV files finds no legacy hierarchy labels in canonical target columns. DEP-103's WBS_Schedule.view / MAIN_WBS text is source dependency evidence, not a target schema label.
 - Continue Activity source-consumer and approval-gate closure from ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. The remaining business/design choices remain non-binding until explicit user approval; do not freeze implementation or test expectations. Do not begin Task/Sub-Task audit until Activity is fully closed.
+
+
+## Ancillary hierarchy-reference map completion — 2026-12-14
+
+- Compared all 25 hierarchy-reference fields in FIELD_DICTIONARY_BASELINE.csv with HIERARCHY_FIELD_REFERENCE_MAP.csv and RELATIONSHIP_REGISTER.csv.
+- Added missing mappings for Permits.Related_Main_WBS_ID, Repository.Related_Main_WBS_ID and Approvals.Related_Main_WBS_ID → canonical Related_Module_ID → Modules. Verified writer validation, active UI fields and existing relationship-register targets.
+- HIERARCHY_FIELD_REFERENCE_MAP now has 49 rows and covers all 25 source hierarchy-reference fields identified in the dictionary. Canonical target columns remain free of legacy hierarchy labels.
+- No application source or live data was changed. No tests were executed; all 84 acceptance scenarios remain NOT_STARTED.
