@@ -3216,3 +3216,24 @@ Activity field metadata and semantic links remain 35/35; relationship register/c
 
 ### Exact next action
 Complete Activity closure by reconciling the remaining open date, status, weight, duration, critical-flag, variance and dependency design contracts against their current findings and acceptance tests. Prepare a concise approval-ready recommendation with explicit current behavior, recommended canonical rule, alternatives/impacts and affected test IDs. Keep recommendations non-binding until user approval; do not change DECISION_LOG, implementation, migration or test statuses. Only after all Activity relationships, consumers and approved acceptance rules have explicit disposition may Activity be marked audit-complete and Task begin. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity design approval package — 2026-12-14
+
+### Work completed
+- Prepared source-backed, non-binding recommendations in `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` for all remaining Activity design gates:
+  - Keep one unified Project graph with explicit `ACTIVITY_CPM` and `EXECUTION_SCHEDULE` classes and typed endpoints.
+  - Use strict date-only ISO `YYYY-MM-DD` and explicit chronology rules.
+  - Derive Baseline_Duration from baseline dates; recommendation is inclusive calendar days for Activity progress weighting, separate from CPM working days, unless the user selects Project working days with explicit calendar-version provenance.
+  - Preserve method-specific weight semantics from the current progress engine.
+  - Confirm current four-value Activity Status UI catalogue as canonical or provide additions.
+  - Enforce strict Boolean Is_Critical; preserve signed whole-number dependency lag/lead; represent unavailable variance distinctly from zero.
+  - Set a bounded Remarks length; proposed 2,000 Unicode code points.
+- The recommendation package preserves all binding controls: Project→Module→Activity→Task→Sub-Task, complete canonical naming replacement, zero-cost policy, no silent historical correction, TEST before Production and no Production changes without explicit authorization.
+- No DECISION_LOG entry was created because these recommendations are not yet user-approved. No findings were closed and no test was run.
+
+### Current control state
+Activity field metadata and semantic links: 35/35. Relationship register/crosswalk: 124/124 exact matches. Acceptance register: 80 unique scenarios, all NOT_STARTED. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No code, runtime, live data, TEST or Production resource was changed or accessed.
+
+### Exact next action / user input
+Review the Activity design recommendation package and approve or amend the proposed rules before any implementation or test expectation is frozen. The main user choices are: confirm the typed edge matrix; confirm the four Activity statuses; choose calendar-day or Project working-day duration weighting; confirm method-specific weight limits; and confirm the Remarks length bound. Strict ISO date validation, strict Boolean handling and explicit unavailable variance are recommended technical controls. Record only approved outcomes in DECISION_LOG.md, then reconcile TST-SCH-003/004/007/010/011/012/013 and TST-API-007. Until then, keep the related findings OPEN and all 80 tests NOT_STARTED. Do not begin Task audit until Activity has approved contract dispositions and complete evidence. No TEST or Production access without explicit authorization.
