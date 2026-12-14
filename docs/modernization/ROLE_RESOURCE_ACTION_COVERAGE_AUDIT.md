@@ -1317,3 +1317,61 @@ Existing PMS-SEC-003 / DEP-100 govern client-side export visibility and report a
 ### E. EVM export source-resource disposition
 
 The EVM CSV branch was rechecked against `Security.gs:assertPermission_()` and the EVM source audit. The source-era `Financials` key is normalized to `Financial_Monitoring`; the exported five tables and both referenced source ledgers belong to the EVM/Financial Monitoring dataset. The CSV does not emit raw schedule hierarchy or calendar source rows. Accordingly, the target authorization for this specific EVM CSV is `Financial_Monitoring.export` only; no additional hierarchy or Project_Schedule Export grant is justified by the stored source IDs alone. PMS-SCH-022 remains OPEN for immutable array member provenance validation. This refines section 39.A without closing the separate provenance finding.
+
+
+## 40. Governance Create/Edit/Approve action reconciliation and Change Approval stage defect — 2026-12-15
+
+### A. Backend endpoint action map
+
+| Workflow operation | Current backend gate | Target canonical gate |
+|---|---|---|
+| Create Change Request | Change_Management.create | Change_Management.create |
+| Submit/withdraw/ordinary Change Request transition | Change_Management.edit | Change_Management.edit |
+| Approve/reject Change Request | Approvals.approve | Approvals.approve |
+| Create/update Change Approval stage | Current code selects Approvals.edit for Pending regardless of record existence | New Pending stage: Approvals.create; existing Pending stage edit/delegation: Approvals.edit |
+| Decide Change Approval stage | Approvals.approve | Approvals.approve on an existing Pending stage only |
+| Create Unified Action | Action_Register.create | Action_Register.create |
+| Edit/transition Unified Action | Action_Register.edit | Action_Register.edit (preserve current workflow contract) |
+| Create Meeting | Meeting_Management.create | Meeting_Management.create |
+| Hold/cancel Meeting | Meeting_Management.edit | Meeting_Management.edit |
+| Close Meeting | Meeting_Management.approve | Meeting_Management.approve |
+| Create Document Revision | Document_Control.create | Document_Control.create |
+| Submit revision / acknowledge transmittal | Document_Control.edit | Document_Control.edit |
+| Approve/reject Document Revision | Document_Control.approve | Document_Control.approve |
+| Create Quality Inspection/NCR/Quality Action | Quality_Management.create | Quality_Management.create |
+| Record inspection result / verify Quality Action / record Acceptance | Quality_Management.approve | Quality_Management.approve |
+| Ordinary Quality Action transition | Quality_Management.edit | Quality_Management.edit |
+| NCR transition | Quality_Management.edit; Closing requires Quality_Management.approve | Preserve split: edit for ordinary transitions, approve for close |
+
+The `apiGetGovernanceData()` read path already applies separate View checks for Change_Management, Approvals, Action_Register, Meeting_Management, Document_Control and Quality_Management. Preserve those source-specific read gates.
+
+### B. New finding: PMS-SEC-026 — Change Approval stage lifecycle/action separation
+
+`apiRecordChangeApproval()` selects `Approvals.edit` when requested status is Pending and `Approvals.approve` for Approved/Rejected/Skipped. It performs the stage lookup only after this gate, then passes `Boolean(existing)` to the save helper. Therefore:
+- A caller with Approvals.edit but without Approvals.create can create a new Pending stage.
+- A caller with Approvals.approve can create a new stage directly in Approved/Rejected/Skipped state when the remaining assignment/role/order checks pass.
+- The stage endpoint does not enforce a two-step lifecycle of create Pending, then decide an existing Pending stage.
+
+Target policy:
+1. New stage must be created only in Pending state and requires Approvals.create.
+2. Existing Pending stage metadata/delegation updates require Approvals.edit.
+3. Approved/Rejected/Skipped decisions require Approvals.approve on an existing Pending stage. No decision-stage creation in the same request.
+4. Preserve required approver role and identity, assigned-user decision restriction, Administrator-only skip with reason, sequential stage completion, immutable decisions, requester/approver segregation, Project ownership and audit attribution.
+5. The preflight must identify the stage before selecting Create/Edit/Approve, while validating Project ownership before mutation.
+
+Registered PMS-SEC-026 / DEP-128 / TST-SEC-016 / XWP-064. Finding is OPEN; test is NOT_STARTED.
+
+### C. Governance UI action mismatch
+
+`renderGovernanceModule_()` calculates one `canCreate` flag and uses it to render every form group. This groups Create, Edit and Approve operations together:
+- Change Management: Create Change Request, Change Request transitions, and Approvals stage configuration/decision form are all shown only under Change_Management.create, even though stage operations require Approvals.create/edit/approve.
+- Action Register: Create and transition forms are both shown under Action_Register.create; transition endpoint requires Action_Register.edit.
+- Meetings: module-name mapping falls through to Quality_Management rather than Meeting_Management. Both Create and Held/Cancelled/Closed transition forms are gated by the wrong resource's Create flag; backend requires Meeting_Management.create/edit/approve.
+- Document Control: create, submit, transmittal receipt and approve/reject forms are all shown under Document_Control.create, although backend operations require Create, Edit and Approve respectively.
+- Quality Management: inspection/NCR/action/acceptance create, result, transition and verification forms are all shown under Quality_Management.create, although backend uses Create/Edit/Approve according to the operation.
+
+The data-read endpoint itself has correct per-resource View gates. The defect is in UI affordance and action visibility; backend authorization remains authoritative. These UI issues are already covered by PMS-SEC-003 / DEP-100; this section refines their exact action matrix and adds no duplicate UI finding.
+
+### D. Disposition and next work
+
+The target UI must derive each form/button independently from the exact resource/action gate used by its endpoint. Do not expose transition/approval controls to Create-only users, and do not hide permitted Edit/Approve actions from users who lack Create. Correct the Meeting_Management mapping. Preserve DEC-010 drawer behavior when refactoring forms. No application source was changed and no endpoint was invoked.
