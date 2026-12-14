@@ -1,6 +1,6 @@
 # Activity Field and Schedule-Dependency Audit
 
-**Scope:** `apiSaveActivity`, `normalizeScheduleDependencyInput_`, Activity readers in `Code.gs`, `index.html` and `Presentation.html`.  
+**Scope:** `apiSaveActivity`, `normalizeScheduleDependencyInput_`, Activity readers in `Code.gs` and active `index.html`.  
 **Status:** source-level findings; not a final schema approval.  
 **Safety:** read-only source inspection; no runtime or database changes.
 
@@ -71,7 +71,7 @@ The physical table name in the current runtime is **`Schedule_Dependencies`** (`
 
 - `apiGetProjectWbsAndSchedule()` returns every active project row from `Schedule_Dependencies` to the CPM summary adapter.
 - Activity Gantt rendering filters dependency rows by raw `Successor_ID = Activity_ID`, without checking relationship class or endpoint type.
-- The dependency table UI in both `index.html` and `Presentation.html` renders the supplied dependency collection without a relationship-class filter.
+- The active `index.html` dependency table renders the supplied dependency collection without a relationship-class filter. `ClientDeck.html` is a separate public deck viewer and contains no direct Activity, schedule dependency or schedule-variance consumer.
 - Activity archive and Change Set Activity deletion inspect all rows whose raw predecessor or successor ID matches the Activity ID. Execution archive also inspects all rows matching the raw execution record ID.
 - Change Set deletion treats all matching dependency rows as schedule dependency references to an Activity; it does not resolve typed endpoint identity.
 
@@ -136,7 +136,7 @@ A full root-source scan of the 16 application source files found one shared calc
 - `apiSaveActivity` calculates variance from `Baseline_Finish_Date` and `Actual_Finish_Date`, falling back to `Forecast_Finish_Date`.
 - `apiQuickUpdateGanttActivity` uses the same actual-then-forecast reference finish selection.
 - `calculateScheduleVarianceDays_` returns numeric zero when either date is blank or either parsed date is invalid; otherwise it returns the signed whole-calendar-day difference.
-- The field is rendered as a numeric day value in both `index.html` and `Presentation.html` schedule tables, and included in the hierarchical WBS export in `index.html`. Thus an unavailable calculation is presented as a genuine `0d` rather than an unavailable value.
+- The field is rendered as a numeric day value in active `index.html` schedule/Gantt tables and included in the hierarchical WBS export in `index.html`. `ClientDeck.html` contains no schedule-variance consumer. Thus an unavailable calculation is presented as a genuine `0d` rather than an unavailable value.
 - Generic Change Set updates do not provide an alternate write path: `Schedule_Variance_Days` is explicitly blocked as a derived schedule field.
 
 This is distinct from PMS-SCH-016, which concerns permissive input date validation. Even if input validation is tightened, the current helper's return contract still collapses missing inputs into zero. Added PMS-SCH-032, DEP-081, XWP-032 and TST-SCH-007. The future contract must represent unavailable/invalid variance separately from genuine zero, preserve the current sign convention, and prevent presentation/export from rendering unavailable as zero. Existing stored values must not be bulk-recalculated or rewritten during migration; historical rows require separate evidence-based handling.
