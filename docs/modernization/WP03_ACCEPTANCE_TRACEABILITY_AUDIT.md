@@ -184,7 +184,7 @@ Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` without changing its original 893 sou
 - `semantic_review_status`
 - `semantic_review_note`
 
-This keeps mechanical/literal candidate generation distinct from semantic scenario adjudication. The first pass records **87 rows with semantic links**: 33 field rows confirmed as scope candidates, 7 field rows with missing semantic links added, 5 field rows identified as evidence gaps, 11 relationship rows mapped to the general TST-REF-003 typed-FK import preflight, 23 relationship rows with scenario-specific semantic links, and 1 relationship row held pending hierarchy confirmation. An additional 77 field rows record partial review/false-positive dispositions, and 4 relationship rows are recorded as false-positive-only for the candidate scenarios.
+This keeps mechanical/literal candidate generation distinct from semantic scenario adjudication. Read-back records **87 rows with semantic links: 51 field rows and 36 relationship rows**. The 51 field rows comprise 33 confirmed scope candidates, 7 added semantic links, 5 evidence-gap links, and 6 partial-review rows that retain at least one valid semantic link while also recording false-positive candidate associations. A further 71 field rows have partial-review/false-positive dispositions only. The 36 relationship rows comprise 11 links to the general TST-REF-003 typed-FK import preflight, 23 scenario-specific links, 1 added semantic link, and 1 relationship held pending hierarchy confirmation. Four additional relationship rows are false-positive-only for their original candidate scenarios.
 
 Important corrections preserved in the semantic columns:
 - TST-REF-012 links to the three EVM source/snapshot `Cost_Baseline_ID` relationships only; EVM_Period_Controls baseline linkage is covered by TST-REF-003.
@@ -192,4 +192,4 @@ Important corrections preserved in the semantic columns:
 - TST-REF-003 is linked to applicable typed-FK relationships in the 40-row ambiguous relationship tranche.
 - Original raw candidate counts remain intact and must not be interpreted as the count of semantically confirmed links.
 
-The updated file parses as **893 rows, 16 columns**, with unique row keys and no malformed-width records. The five unclassified dictionary fields remain untouched. This is a documentation-only traceability update; no application code or test/runtime data was changed.
+The updated file parses as **893 rows, 16 columns**, with unique row keys and no malformed-width records. Of the 771 field rows, 649 remain unreviewed in the semantic columns; of the 122 relationship rows, 82 remain unreviewed (the 40 ambiguous relationship candidates received dispositions). Original literal-candidate classifications remain unchanged. The five unclassified dictionary fields remain untouched. This is a documentation-only traceability update; no application code or test/runtime data was changed.
