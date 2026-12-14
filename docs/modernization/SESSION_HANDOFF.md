@@ -2403,3 +2403,15 @@ Complete the remaining active UI-to-backend census for WBS Activity/Module creat
 ### Exact next action
 
 Complete the remaining WBS/Gantt and database-transfer UI parity check, then resume WP-02 permission-contract reconciliation and WP-03 typed FK/consumer reconciliation. Specifically verify all WBS action controls and server gates after accounting for PMS-SEC-003/021, then reconcile any indirect schedule/progress writer that updates Activities or project roll-ups. Preserve DEC-008/009/010/013 and existing finding IDs; do not repeat completed API inventory. Static/documentation-only; no API execution, data change, grant change, TEST or Production action.
+
+
+## WBS Archive/Restore backend permission finding — 2026-12-14
+
+- Confirmed `apiSetWbsRecordArchived()` (Module/Activity) and `apiArchiveExecutionRecord()` (Task/Sub-Task) both authorize archive and restore through `assertPrivilegedWbsRole_(projectId, 'edit')`. The helper checks the hard-coded privileged role and WBS_Structure.edit; neither endpoint uses WBS_Structure.archive or WBS_Structure.restore based on the requested operation.
+- Added PMS-SEC-022 / DEP-112. This is the backend action-gate gap under binding DEC-013, separate from PMS-SEC-003's role-only UI visibility/no-Restore controls and PMS-SEC-014's Project lifecycle finding. Keep all existing ownership, hierarchy, child/reference, active-Project, audit and rollback safeguards.
+- Current register census: **99 unique nonblank audit findings** and **108 unique dependencies**. No lifecycle API or data row was accessed or changed.
+- Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 30.
+
+### Exact next action
+
+Complete the remaining WBS UI/create/edit and database-transfer confirmation census. Then resume WP-02 canonical permission resolver and role/action data contract, explicitly mapping DEC-013 Archive/Restore without translating Edit grants, and WP-03 typed FK/consumer reconciliation from the recorded checkpoint. Do not execute archive/restore, migration, backup/import/reset, or any TEST/Production operation; do not modify source/schema/grants without authorization.
