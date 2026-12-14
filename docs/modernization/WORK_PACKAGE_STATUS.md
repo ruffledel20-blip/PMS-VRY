@@ -405,3 +405,8 @@ A source-to-template pass confirmed matching PMO endpoint call paths in both `in
 ## Seven-role resource/action coverage audit — 2026-12-14
 
 Completed a static reconciliation of all seven `REQUIRED_SYSTEM_ROLES`, 27 `SYSTEM_MODULES` resource keys and seven current `PERMISSION_ACTIONS_` against `getRolePermissionCeiling_()`. Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with role-specific source ceiling patterns, current-vs-proposed resource/action distinctions, PMO candidate resources, DEC-013 lifecycle action gaps and deny-by-default read-only coverage-report requirements. The current hard-coded ceilings are recorded as source behavior only, not approved target grants. PMO resource keys and `dispatch`, Archive/Restore role mapping, and the target grant matrix remain unapproved. No source/schema/permission row or spreadsheet changed; no live permission data was read; no tests or preflight were run. WP-02 remains AUDITING and the programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT.
+
+
+## DEC-008/009 endpoint and page-gate reconciliation — 2026-12-14
+
+Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with evidence that `assertPrivilegedManagementRole_()` hard-restricts PMO business endpoints to four named roles independently of resource/action grants; `apiGetWbsData` derives `canManageWbs` from role name rather than effective `WBS_Structure` grants; and `getRolePageAccess_()` remains a separate role-derived page policy. Project assignment and trusted-Administrator identity safeguards remain independent invariants. This is a first targeted pass, not a complete 27-resource endpoint/page matrix. WP-02 remains AUDITING. No source/schema/permission data or spreadsheet changed; no tests or live reads occurred.
