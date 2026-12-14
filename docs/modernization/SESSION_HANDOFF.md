@@ -3171,3 +3171,28 @@ Complete the remaining Activity relationship/consumer trace by comparing every A
 
 ### Exact next action
 Finish the remaining Activity source-consumer proof by tracing the exact active schedule/Gantt/export projections and all schemaVersion 3 baseline readers/approval validators against the closure matrix. Then reconcile the Activity-specific open gates under PMS-SCH-016/029/032/036, DEP-044/045/081/120 and the already linked typed graph/Quality findings. Do not close Activity while any source consumer, relationship, historical mapping or acceptance dependency lacks an explicit disposition. After Activity is fully reconciled, proceed to Task, then Sub-Task. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity active consumers and method-contract revalidation — 2026-12-14
+
+### Work completed
+- Verified `apiGetProjectWbsAndSchedule` and `apiGetGanttAndBaselines` use the unified execution CPM adapter and return raw untyped dependency rows. Active `index.html` renders raw predecessor/successor IDs without relationship class or endpoint type.
+- Verified `apiExportScopedDatasetCsv('schedule')` exports raw Project-scoped rows from the current source hierarchy/dependency/baseline/calendar/milestone/deliverable tabs with source record type; it does not produce canonical typed endpoint fields or remap legacy headers.
+- Verified `ClientDeck.html` contains no direct Activity, Schedule_Dependencies, predecessor/successor or schedule-variance consumer. Corrected stale `Presentation.html` references in PMS-SCH-020, PMS-SCH-032, DEP-048, DEP-081 and TST-SCH-007. Do not treat ClientDeck as a second schedule UI.
+- Verified schemaVersion 3 baseline capture is immutable and stores Project-filtered source arrays plus active untyped dependency rows. `buildAppsScriptBaselineSummary_` compares Activity/Task/Sub-Task IDs and dates but does not validate dependency endpoints. `assertChangeApprovalBaselineSnapshot_` checks schemaVersion 3 and only mainWbs/activities/dependencies array shape; it omits Task/Sub-Task arrays and embedded-row Project ownership checks (PMS-SCH-029). TST-SCH-004 remains NOT_STARTED.
+- Verified database import checks Administrator authority, table coverage, exact headers, source stability and backup/rollback, but does not preflight row-level primary-key uniqueness, typed FK/ancestry, dependency graph or embedded JSON/snapshot integrity before target writes (TST-REF-003 remains NOT_STARTED).
+- Revalidated method-specific progress semantics: Approved Activity Weights uses non-negative relative Activity_Weight coefficients in a weighted average; Manual WBS weights enforce 0–100 siblings totaling 100% ±0.01 with no auto-normalization; quantity methods use positive Target_Quantity; duration method uses positive Baseline_Duration. Current Baseline_Duration derivation counts inclusive calendar days and returns zero for invalid/reversed ranges; Gantt recalculates it without the assigned Project working calendar. Forecast dates default from baseline; UI status catalogue has four values while backend accepts arbitrary strings.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`, `WORK_PACKAGE_STATUS.md`, TST-SCH-011/012 and PMS-SCH-016. No new finding/dependency was added or closed.
+
+### Current control state
+- Activity dictionary 35/35 source-reviewed; Activity field semantic links 35/35.
+- Relationship register and relationship crosswalk: 124/124 exact source/target key matches.
+- Acceptance register: 80 unique scenarios; all 80 NOT_STARTED.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- No runtime tests, implementation, migration, deployment, live rows, export operation, TEST or Production resource was accessed or changed.
+
+### Pending design approvals (not silently decided)
+Technical recommendations are recorded, but the following are not binding until approved: (1) the typed unified graph class/edge matrix and typed endpoint migration; (2) whether Duration-Based Weighting uses inclusive calendar days or the assigned Project working calendar; (3) the complete Activity status catalogue (current UI candidates: Not Started, In Progress, Completed, Delayed); (4) the canonical Activity_Weight rules and Remarks maximum length. Strict date/chronology rules also remain open under PMS-SCH-016. These are design approvals, not blockers to further read-only audit work.
+
+### Exact next action
+Complete Activity disposition for the remaining source-backed design gaps and baseline consumer acceptance: reconcile PMS-SCH-029 with all baseline readers/approval/change consumers; define a recommended date-only ISO/chronology rule, status catalogue, Activity weight contract, duration basis and Remarks length bound for approval; ensure TST-SCH-003/004/007/010/011/012/013 and TST-API-007 precisely test the approved contracts. Do not change DECISION_LOG or mark a finding closed until the user-approved rule exists and the acceptance evidence is complete. After Activity is audit-complete, proceed to Task then Sub-Task. Keep all 80 tests NOT_STARTED and do not access TEST or Production without explicit authorization.
