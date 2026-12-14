@@ -605,3 +605,14 @@ Verified unique control counts at this checkpoint: 105 audit findings; 115 compo
 ## Activity field-behavior audit checkpoint — 2026-12-14
 
 The first Activity validation tranche source-reviewed the 35-field Activities_Schedule contract and confirmed the current physical-name mapping is a migration source only: canonical target is Activities / Activity_ID, with the parent mapped to Modules / Module_ID. Added PMS-SCH-036 / DEP-120 for truthiness-based Is_Critical conversion in apiSaveActivity and apiQuickUpdateGanttActivity; TST-SCH-010 and XWP-056 capture the cross-work-package acceptance contract. The Is_Critical dictionary row is now VERIFIED_SOURCE_REVIEW. Status enum drift remains within existing DEP-044. The Activity audit is partial: remaining fields, typed relationships and downstream consumers must be reconciled before this table is considered complete. No runtime or data operation was performed.
+
+
+## Canonical hierarchy and legacy-elimination rule — binding clarification
+
+The binding target hierarchy is Project → Module → Activity → Task → Sub-Task. This is a complete replacement of the legacy hierarchy throughout the modernized application, not a compatibility layer or dual-schema arrangement.
+
+The canonical target must contain only the approved entity names, identifiers, relationships and contracts. Legacy hierarchy names, IDs, tags, labels, strings, sheet/tab names, headers, API properties, code symbols, permission resources, report/export labels and compatibility aliases must not remain as active target structures or accepted runtime alternatives. Apply this rule across database schema and manifests, Google Sheets, Apps Script, backend, UI, permissions, integrations, imports/exports, reports, documentation describing the target, and tests.
+
+Legacy names and identifiers may appear only where necessary to identify and trace source evidence in audit records, migration mappings, reconciliation reports, exception records and immutable historical artifacts. Such references are not permission to preserve legacy target structures. Historical content must be mapped into the canonical model through evidence-backed migration; ambiguous identity or relationship cases remain explicit exceptions until resolved. Do not silently rewrite historical records, invent mappings, or perform global find/replace. Where old and new names collide (including physical tab-name collisions), use staged, collision-safe migration and retire the legacy target structure after verified cutover.
+
+This clarification makes explicit the application of DEC-001 and DEC-002; it does not create a new hierarchy decision, relax DEC-005, or authorize implementation, migration, TEST execution, deployment or Production changes.
