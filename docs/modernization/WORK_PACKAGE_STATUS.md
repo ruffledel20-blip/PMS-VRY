@@ -770,3 +770,8 @@ Remaining register-data blockers: 15 master finding statuses are blank; 10 depen
 ## Canonical target metadata correction — 2026-12-14
 
 A scan of canonical target columns found 15 stale legacy relationship targets in FIELD_DICTIONARY_BASELINE and their 15 matching WP03 traceability targets, plus three stale candidate canonical field names for Module references. All 33 cells were corrected using LEGACY_TO_CANONICAL_MAPPING: Main_WBS.Main_WBS_ID→Modules.Module_ID; Sub_Activities.Sub_Activity_ID→Tasks.Task_ID; the execution node set→Activities/Tasks/Sub_Tasks; Related_Main_WBS_ID→Related_Module_ID. Source labels and explanatory evidence remain unchanged. No new application finding was added; the source relationship semantics remain tracked under existing PMS-SCH/DEP findings. TST-AUD-002 now checks canonical-target purity.
+
+
+## Activity canonical-target reconciliation — 2026-12-14
+
+The canonical-target scan found and corrected 15 legacy hierarchy labels in the field dictionary and 15 matching WP03 target entries, plus three stale Related_Main_WBS_ID candidate canonical field names. The updated target columns now use Modules.Module_ID, Tasks.Task_ID, Activities.Activity_ID, Sub_Tasks.Sub_Task_ID and Related_Module_ID as applicable. A fresh scan across all 11 modernization CSVs finds no legacy hierarchy labels in canonical target columns. DEP-103 retains WBS_Schedule.view / MAIN_WBS only as current-source dependency evidence. The register's missing status/type cells remain explicitly unresolved; source-document lookup did not establish values. Continue read-only Activity closure while keeping PMS-AUD-002 OPEN.
