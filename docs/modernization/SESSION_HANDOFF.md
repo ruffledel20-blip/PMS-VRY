@@ -2228,3 +2228,20 @@ Read-back verification after the latest audit additions:
 - Latest dependencies: DEP-103, DEP-104, DEP-105 and DEP-106.
 - Work packages WP-01, WP-02, WP-03, WP-05, WP-06 and WP-07 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED.
 - Overall programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT. Acceptance scenarios have not been executed. Historical totals earlier in this handoff are dated checkpoints and are superseded by this read-back for the two live CSV registers.
+
+
+## PMO digest, escalation and snapshot authorization crosswalk — 2026-12-14
+
+- Continued the server-side PMO authorization audit using current `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`.
+- Reconciled Alert Thresholds and Schedule Risk readers: both require Projects View, constrain Projects to the caller's assigned/global set, and independently gate their contributing Team Workload, Financial Monitoring, Procurement, Milestones, Deliverables and Permits sources by their own View grants. Unified digest and escalation-candidate construction reuse these guarded readers; no new composite source bypass was found.
+- Confirmed `apiGetSnapshotsAndTemplatesData()` admits blank/PORTFOLIO snapshot rows for non-global privileged management readers. This is already PMS-SEC-010; no duplicate. Preserve its required correction: restrict global/legacy unscoped snapshots to trusted global Administrators, without relabelling or deleting historical values.
+- Confirmed manual digest email still uses privileged-management role + Projects View rather than a dedicated Dispatch action, and manual/scheduled duplicate-send protection remains absent. Existing PMO matrix, PMS-API-004 and DEP-087 govern; no duplicate finding.
+- Confirmed digest trigger configuration independently requires trusted Administrator context and scheduled handler validates installed trigger identity. Preserve this system-only safeguard; no Script Properties or triggers were accessed.
+- Confirmed snapshot capture still uses Projects Edit and escalation upsert uses Projects Edit for both create/update. Target PMO_Snapshots.create and PMO_Escalations.create/edit remain proposed, not approved or implemented. Existing DEP-100 and DEP-075 apply.
+- Confirmed source read-state, metric scope and escalation integrity are already covered by PMS-REP-005 through PMS-REP-009 and DEP-076 through DEP-080.
+- Added section 17 to `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`. No new finding/dependency was justified.
+- Static review only: no endpoint, snapshot/escalation/Project/audit/permission row, Script Property or trigger was accessed; no email was sent; no source/schema/permission/spreadsheet/TEST/Production resource changed; no tests/preflight were run.
+
+### Exact next action
+
+Continue the remaining API v2 non-idempotent endpoint and indirect-helper authorization crosswalk, then finish remaining report/export entry points and UI Import/Export/lifecycle action-gate parity. Preserve existing PMS-SEC-013 and PMS-API-008 distinctions. Do not modify source, grants or schema, inspect live permission/ledger rows, execute TEST, or touch Production without explicit authorization.
