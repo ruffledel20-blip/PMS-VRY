@@ -526,3 +526,34 @@ Disposition: extend PMS-SCH-024 / DEP-055 / XWP-011 / TST-REF-002 / TST-REF-003.
 - Import replaces Audit_Logs from the source plan but excludes API_Request_Ledger, snapshots the target ledger and invalidates completed replay responses. A pre-import backup supports rollback but does not merge target and source Audit_Logs history; migration design must explicitly preserve/classify both histories under DEC-005/012.
 
 No live PMO_Snapshots, Audit_Logs, API_Request_Ledger, Users or Project_Assignments rows were read; no idempotency replay was attempted; no account, permission, trigger or Script Property was changed or accessed. This is static source/manifest review only.
+
+
+## 19. EVM immutable source-array writer/validator/consumer reconciliation — 2026-12-14
+
+Re-fetched current `EVM.gs`, `Code.gs`, `RELATIONSHIP_REGISTER.csv` and `FIELD_DICTIONARY_BASELINE.csv` and traced both snapshot source arrays end-to-end.
+
+### 19.1 Writer and source scope
+
+- `apiCalculateEvmPeriod()` constructs the EV array from `allEvidence.map(EV_Evidence_ID)` and Actual Cost array from `allActualCosts.map(Actual_Cost_ID)`. Both source sets are filtered to the authenticated Project, current approved baseline ID/revision and cumulative periods through the selected control period; non-Rejected rows must be Approved and satisfy period dates/currency/method and completeness controls.
+- `evmAssertUniqueLedgerIdentities_()` rejects blank/duplicate IDs only within the rows supplied. The calculation path supplies the selected Project/baseline slice, not the entire source table. This is not a table-wide uniqueness proof.
+- `evmAssertFinancialSourceLinks_()` validates Actual Cost source Financial_ID ownership/category and active-link uniqueness within the selected baseline slice. EV evidence acceptance references are validated at evidence create/review; neither helper is invoked by the snapshot reader to resolve array members.
+
+### 19.2 Latest-snapshot reader and completeness claims
+
+- `buildLatestApprovedEvmPeriodForProject_()` parses baseline periods and `Earned_Value_Evidence_IDs_JSON`, then checks only that the EV value is an array. It does not validate member type, nonblank values, duplicates or resolve each ID to exactly one same-Project/baseline/revision/cumulative-period EV source row.
+- The reader does not parse `Actual_Cost_Record_IDs_JSON` at all. It does not resolve the Actual Cost members or compare them with approved ledger source rows.
+- The returned model sets `earnedValueSourceComplete: true` after array-shape validation only and returns an `actualCostSource` description without validating the stored Actual Cost array. These completeness descriptions are therefore stronger than the evidence supports.
+- The reader validates snapshot period, baseline revision, currency, cumulative PV, EV bound and calculated metrics, but those aggregate checks do not prove immutable source-array provenance.
+
+### 19.3 Consumer and import/export trace
+
+- Project Controls calls `apiGetProjectControlsInputs()`, which invokes `buildLatestApprovedEvmPeriodForProject_()` only when schedule and Financial Monitoring View are both allowed. It catches any reader error and sets `evmPeriod=null`; the UI therefore cannot distinguish absent snapshot from invalid provenance (existing PMS-SCH-024/reporting error-state concern).
+- `apiGetEvmProjectData()` is Project-view gated and returns raw EVM snapshot rows after ID uniqueness checks within the Project slice; it does not parse or validate either source array.
+- `apiExportScopedDatasetCsv('evm')` checks the Financials/Financial_Monitoring Export grant and exports the raw five EVM tables, including both JSON arrays; it does not validate their members. This is a valid export gate but not provenance validation.
+- Generic database import still lacks row-level JSON/typed-FK/provenance preflight (PMS-MIG-002 / XWP-008 / XWP-010). It must not be treated as a safe path for snapshot arrays until member-level reconciliation is implemented.
+
+### 19.4 Register reconciliation and disposition
+
+- Updated the two `EVM_Period_Snapshots` rows in `RELATIONSHIP_REGISTER.csv` and the corresponding two field-dictionary evidence notes to name the actual writer, scoped validator, latest reader, Project Controls consumer, raw EVM reader/export and missing import preflight. Field classification remains `JSON_PROVENANCE_ARRAY`; relationship type remains `JSON_REFERENCE_LIST`; no schema or semantics were changed.
+- This sharpens existing **PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TST-REF-012**. No duplicate finding or dependency was added. Required behavior remains member-by-member exact-one resolution of both immutable arrays against globally unique source IDs, matching Project, baseline ID/revision and cumulative approved Control_Period membership. Missing, malformed, duplicate, foreign, wrong-revision, wrong-period or non-approved members must be exceptions, never silently dropped or regenerated.
+- Static source/documentation review only. No EVM endpoint or source row was accessed; no snapshot was generated or modified; no import/export, TEST or Production resource was used. No source, schema or grant was changed.
