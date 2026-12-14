@@ -45,3 +45,26 @@ Rechecked Database.gs, Code.gs, Security.gs, index.html and Presentation.html ag
 - Permission follow-up: both UI clients hide the calendar setup flow unless ctx.isAdmin, while apiAssignProjectCalendar's backend path checks WBS_Schedule edit and Project assignment. The separate global catalog version creation endpoint requires trusted Administrator. Reconcile the combined UI gate under DEC-008/009; do not change it in this WP-03 FK audit.
 
 PMS-SCH-026, DEP-059 and TST-REF-009 remain the governing records. TST-REF-009 remains NOT_STARTED. No duplicate finding was added; no runtime/data/test action occurred.
+
+
+## Current WP-03 consumer and field-contract reconciliation — 2026-12-14
+
+### Writer, validator and reader
+
+- Global catalog creation: `createProjectCalendarVersion_()` requires trusted Administrator, validates normalized calendarId/version/timeZone/workingDays/hoursPerDay/holidays/exceptions, enforces a single immutable `Calendar_ID + Version` pair, requires sequential predecessor existence for version N, verifies predecessor/current definition hashes and requires nonblank Change_Reason. It appends `Calendar_Version_ID`, Created_By and Created_At; no update/delete path for existing definitions was found.
+- Project assignment: `assignProjectCalendarToProject_()` requires `WBS_Schedule.edit`, Project assignment and active Project; it validates exact-one catalog version and Definition_Hash, compare-and-set Assignment_Version, then appends a new row with Status Active, Effective_From, Assigned_By/At and Supersedes_Assignment_ID pointing to the prior assignment. It does not rewrite prior rows.
+- History validator: `validateProjectCalendarAssignmentHistory_()` checks nonblank/global-unique assignment IDs in the rows supplied, contiguous per-Project Assignment_Version and exact supersession chain. The assignment writer supplies only same-Project rows; the reader supplies the full table. This distinction remains PMS-SCH-026 / DEP-059.
+- Effective reader: `getProjectCalendarForProject_()` validates the full assignment chain, chooses the latest assignment, requires its Status Active, resolves exactly one matching Calendar_ID + Version, parses/normalizes Definition_JSON, checks embedded identity and Definition_Hash. It does not re-resolve every historical assignment's catalog reference; existing PMS-SCH-026 remains.
+
+### Schedule, baseline, UI and export consumers
+
+- `apiGetProjectCalendar()` is Project-assignment and WBS_Schedule.view gated. `apiGetProjectWbsAndSchedule()` returns the current effective scheduleCalendar and maps CPM activity working-day offsets to dates using that definition; the active `index.html` Gantt shows assignment status and Admin-only catalog setup.
+- `buildProjectBaselineSnapshotUnderLock_()` captures the exact current scheduleCalendar state in immutable `Project_Baselines.Snapshot_JSON`: status, calendarId, version, assignmentVersion, definitionHash and applied. The baseline approval validator's existing Snapshot_JSON structure gap remains PMS-SCH-029; the captured calendar metadata is not a live FK and must remain a historical snapshot.
+- The Project schedule CSV includes Project_Calendar_Assignments history but not the global Project_Calendars catalog. This is recorded as an export completeness consideration only; no requirement to export the global catalog was assumed.
+- Earlier audit text referred to both `index.html` and `Presentation.html` for the Gantt setup. `Presentation.html` was removed 2026-12-14; only `index.html` is active. The calendar setup is hidden unless `APP_STATE.ctx.isAdmin`; backend version creation independently requires trusted Administrator and assignment independently requires WBS_Schedule.edit.
+
+### Field dictionary and relationship register
+
+Updated the calendar relationship rows with writer, history validator, latest reader, Gantt/CPM consumer, baseline snapshot consumer, active UI and schedule CSV export. Updated source-proven field types/requiredness for Calendar_ID, Version, Calendar_Version_ID, Calendar_Assignment_ID, Calendar_Version, Status, Assigned_By, Created_By and Supersedes_Assignment_ID. Composite/historical uniqueness fields remain PARTIAL_EVIDENCE where full historical resolution is not proven. No unclassified field was changed.
+
+No new finding/dependency was added. PMS-SCH-026 / DEP-059 / TST-REF-009 remain; PMS-SCH-029 remains for baseline snapshot approval validation. No live calendar/assignment/baseline row was accessed; no calendar endpoint, export, TEST or Production resource was used.
