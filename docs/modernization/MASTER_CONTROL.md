@@ -419,3 +419,8 @@ Static review of all ten EVM endpoints confirms shared Financial_Monitoring acti
 ## Current audit register census — 2026-12-14
 
 Read-back of the live registers on this branch confirms 93 unique audit finding IDs and 102 unique dependency IDs. Latest findings PMS-SEC-015/016/017 and PMS-API-008 and dependencies DEP-103 through DEP-106 are recorded. WP-01/02/03/05/06/07 remain AUDITING; WP-04/08 remain NOT_STARTED. This remains audit/preparation only; no implementation, acceptance testing, migration, deployment or Production work has been authorized.
+
+
+## PMO authorization crosswalk checkpoint — 2026-12-14
+
+Static review of PMO Alert Thresholds, Schedule Risk, unified digest, digest dispatch/trigger, escalation and snapshot endpoints is recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 17. Positive per-source View and Project-scope checks were confirmed in composite alert/schedule/digest/candidate readers. Existing PMS-SEC-010 covers global/blank snapshot visibility; PMS-API-004 / DEP-087 cover duplicate digest dispatch; PMS-REP-005 through PMS-REP-009 cover snapshot and PMO read-state/scope integrity. Broad Projects View/Edit gates remain target permission-model gaps under the unapproved PMO resource/action matrix and DEP-100. Trusted-Administrator-only digest trigger configuration is a safeguard to preserve. No new finding/dependency was added. No runtime, source, schema, permission, spreadsheet, Script Property, trigger, TEST or Production state was changed or accessed; no tests/preflight were run.
