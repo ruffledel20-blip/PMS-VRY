@@ -641,3 +641,12 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 ## Canonical permission resource namespace — 2026-12-14
 
 Added source-confirmed finding PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061. Current source permission keys WBS_Structure, WBS_Schedule and Schedule_Activities conflict with the binding canonical hierarchy/resource naming rule. Recommended per-entity mapping preserves DEC-013's separate Archive/Restore semantics; exact target resource map is pending user approval. No code or permission data changed; DECISION_LOG is unchanged pending that approval.
+
+
+## 10. Canonical permission resource namespace — 2026-12-14
+
+DEC-014 binds the modernized permission namespace to the target application rather than source-era resource labels. The 28-resource base registry is defined in CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md. The hierarchy resources are Projects, Modules, Activities, Tasks and Sub_Tasks; schedule resources are Project_Schedule and Schedule_Dependencies. Gantt is included under Project_Schedule. Procurement and Financial Monitoring use Procurement_Logistics and Financial_Monitoring. No legacy hierarchy key, obsolete domain alias, compatibility fallback or dual-write is permitted in the target.
+
+DEC-013 is clarified so Archive and Restore are independently configurable for Projects, Modules, Activities, Tasks and Sub_Tasks, separate from Edit. The target Role_Permissions contract requires explicit Can_Archive and Can_Restore fields. Historical source permission grants require a reviewed role/resource/action mapping; broad source grants must not be automatically expanded and Edit must not imply lifecycle actions.
+
+This decision closes target resource naming only. Endpoint/action applicability, the full UI/report/export matrix, PMO candidate resources, role grant mapping, deny-by-default resolver, Administrator management API/UI and TEST acceptance remain open. WP-02 remains AUDITING and Gate 1 remains OPEN. No application code, permission rows, live data, TEST or Production resource was changed or accessed.
