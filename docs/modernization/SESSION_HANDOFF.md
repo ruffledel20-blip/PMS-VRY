@@ -2302,3 +2302,15 @@ Continue the remaining non-idempotent side-effecting API endpoint inventory and 
 ## Register census correction — 2026-12-14
 
 A fresh quote-aware CSV parse of the current `MASTER_AUDIT_REGISTER.csv` confirms **93 unique nonblank finding IDs** (97 parsed CSV records including the header, with four blank trailing records ignored). The current `DEPENDENCY_REGISTER.csv` contains **102 unique dependency IDs**. This supersedes the earlier 94-finding count in this handoff. No register rows were added, removed or changed during this recount.
+
+
+## Public role-permission bootstrap finding — 2026-12-14
+
+- Static endpoint/helper inventory found public `initializeDefaultRolePermissions()`, absent from the private 107-entry API allowlist and therefore not wrapped by `installApiAuthenticationGuards_()`. Its active/effective-user equality check is not a reliable owner test in the source-documented `Execute as: User accessing the web app` mode. It calls `seedDefaultPermissions_()`, which can add missing Role_Permissions rows and fill blank action flags from role ceilings without a dedicated audit event.
+- Added PMS-SEC-018 and DEP-107. Existing PMS-SEC-001 remains the fail-closed permission-resolution/seed semantics finding; PMS-SEC-011 remains the public database-migration wrapper finding. Actual deployment execution mode and invocation history were not inspected. No function or live permission row was accessed or modified.
+- Current register census after addition: **94 unique nonblank audit findings** and **103 unique dependencies**. Other inventory totals remain as last recorded; they were not re-counted in this tranche.
+- Detailed evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 22.
+
+### Exact next action
+
+Continue the source-wide inventory of public, non-allowlisted Apps Script functions and indirect write helpers, with special attention to the duplicate `initializeFirstAdministrator` declarations in `InitialSetup.gs` and `FreshDatabaseAdminBootstrap.gs`; establish actual Apps Script global-name resolution and owner/TEST-target protections before classifying any additional issue. Then close the remaining active `index.html` action-gate paths and reconcile the post-cleanup source inventory. Do not execute bootstrap/migration/reset functions, inspect live Script Properties or permission rows, alter deployment settings, or touch TEST/Production without explicit authorization.
