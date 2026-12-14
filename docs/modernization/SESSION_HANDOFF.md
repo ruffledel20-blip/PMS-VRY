@@ -2965,7 +2965,7 @@ Reviewed DatabaseSchemaManifest.gs, Code.gs Activity save/Gantt/read/archive/del
 - Previous checkpoint: 105 findings / 115 dependencies / 55 XWP groups / 72 acceptance scenarios / 771 dictionary fields.
 - This tranche adds one finding, one dependency, one XWP group and one acceptance scenario. Expected totals after commit: 106 findings / 116 dependencies / 56 XWP groups / 73 scenarios / 771 dictionary fields.
 - TST-SCH-010 remains NOT_STARTED; all acceptance scenarios remain NOT_STARTED. Gate 1 remains OPEN; WP-03 remains AUDITING. Five UNCLASSIFIED dictionary fields remain unchanged.
-- Historical malformed CSV rows and blank rows in MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv remain a separate controlled repair task; no historical row was reconstructed.
+- Historical malformed CSV rows in MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv were subsequently realigned to exact header widths. Remaining blank statuses/dependency types are explicitly unresolved and require source-backed disposition.
 
 ### Exact next action
 Continue WP-03 Activity field-behavior review from the remaining fields, starting with Activity_ID, Project_ID, Main_WBS_ID typed Module ownership, Activity_Name, Activity_Weight, Target_Quantity, Actual_Quantity, Unit_Of_Measure, date/duration fields, reported/derived progress, Status, Remarks, actor snapshots and Change Set revision/provenance. Reconcile each against actual writers, readers, validators, UI/report/export consumers, dependency/baseline/quality/PMO/EVM consumers and whole-database import. Update dictionary and crosswalk field rows only with source evidence. Preserve all prior findings and decisions; do not repeat Project/Module audits; keep tests NOT_STARTED; do not access TEST or Production.
@@ -3313,7 +3313,7 @@ Continue Activity relationship and consumer closure and reconcile the newly adde
 
 ### Work completed
 - Added `REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md` after quote-aware parsing of the authoritative control registers.
-- Confirmed 19 existing MASTER_AUDIT_REGISTER rows do not parse to the 11-column header and 19 existing DEPENDENCY_REGISTER rows do not parse to the 7-column header. The new rows added during this session parse to their expected widths. TEST, cross-work-package and field/relationship traceability registers also pass their declared row-width checks.
+- The initial scan found 19 malformed rows in each control register; all 38 were subsequently realigned. Current quote-aware validation confirms exact row-width parity for the master, dependency, acceptance, cross-work-package and field/relationship traceability registers.
 - Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060. No affected row was automatically shifted, rewritten or assigned an inferred status.
 
 ### Current verified control state
@@ -3323,11 +3323,11 @@ Continue Activity relationship and consumer closure and reconcile the newly adde
 - Cross-work-package dependency register: 60 groups.
 - Activity field metadata and semantic links: 35/35; Activity relationship register/crosswalk: 124/124.
 - WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
-- Register integrity is an active documentation-control blocker until the 38 affected rows are reconciled against source evidence and all registers pass exact-width validation.
+- Register structural alignment is complete. Register integrity remains OPEN only for 15 blank master finding statuses, 10 blank dependency types, DEP-072 blank status and final semantic/reference validation.
 - No code, runtime, live data, TEST or Production resource was changed or accessed.
 
 ### Exact next action
-Reconcile the 19 malformed master-audit rows and 19 malformed dependency rows one at a time against their source audit documents and the authoritative programme history. Preserve all IDs and evidence; do not infer missing statuses or bulk-shift columns. After the registers parse cleanly, continue the Activity relationship/consumer closure and the remaining Activity design approvals. Keep all 84 scenarios NOT_STARTED and do not begin Task/Sub-Task audit until Activity is closed. No implementation, migration, TEST or Production action without explicit authorization.
+Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072 missing status from their original supporting evidence. Do not guess. Then complete semantic/reference validation for the repaired registers and update the row-level reconciliation log. After register integrity closure, resume Activity relationship/consumer closure and its remaining design approvals. Keep all 84 tests NOT_STARTED and do not begin Task/Sub-Task audit until Activity is closed. No implementation, migration, TEST or Production action without explicit authorization.
 
 
 ## Register alignment repair and exact continuation — 2026-12-14
@@ -3335,7 +3335,7 @@ Reconcile the 19 malformed master-audit rows and 19 malformed dependency rows on
 ### Completed this tranche
 - Repaired all 38 malformed CSV records (19 master-audit + 19 dependency) on `modernization/control-baseline`. Original source wording was preserved; comma-containing fragments were recombined only where sentence continuity was unambiguous; all final rows now match their declared header widths.
 - Corrected PMS-SCH-027 by restoring its full recommendation text and preserving the complete required-behavior field; the final record has 11 columns.
-- Quote-aware validation: MASTER_AUDIT_REGISTER 110/110 rows × 11 columns; DEPENDENCY_REGISTER 120/120 × 7; TEST_AND_ACCEPTANCE_REGISTER 84/84 × 6; CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER 60/60 × 11; WP03_ACCEPTANCE_TRACEABILITY 895/895 × 16. Balanced quoting and no duplicate primary finding/dependency/test/XWP IDs.
+- Quote-aware validation: MASTER_AUDIT_REGISTER 110/110 rows × 11 columns; DEPENDENCY_REGISTER 120/120 × 7; TEST_AND_ACCEPTANCE_REGISTER 84/84 × 6; CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER 60/60 × 11; WP03_ACCEPTANCE_TRACEABILITY 894 data rows × 16 columns (895 total lines including header). Balanced quoting and no duplicate primary finding/dependency/test/XWP IDs.
 - Remaining unresolved values, intentionally blank: master finding status for PMS-SCH-009, PMS-SCH-010, PMS-SCH-011, PMS-SCH-031, PMS-SEC-008, PMS-SEC-010, PMS-REP-004, PMS-REP-005, PMS-REP-006, PMS-REP-007, PMS-REP-008, PMS-REP-009, PMS-API-004, PMS-GOV-010 and PMS-SEC-013; dependency_type for DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080; status for DEP-072. No unsupported value was inferred.
 - Updated PMS-AUD-002, DEP-124, TST-AUD-002 and XWP-060 to distinguish completed structural alignment from remaining semantic classification work. The audit finding remains OPEN; test remains NOT_STARTED.
 
