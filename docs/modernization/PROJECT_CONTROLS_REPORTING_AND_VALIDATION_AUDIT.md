@@ -57,3 +57,7 @@ No code, database, schema manifest, spreadsheet, binding, TEST data or productio
 ## 4. Active-template correction — 2026-12-14
 
 The schedule-risk and cross-work reporting APIs remain active, but their current UI caller is index.html only. Presentation.html was removed on 2026-12-14 after the source-reference scan; the PMO digest remains an independent consumer. PMS-REP-003 and TST-REP-002 therefore apply to the active index.html and digest paths, not to a second HTML client. The reporting field mismatch and registry backend validation gap remain open.
+
+## 5. Scalar Project Control references and external URL classification — 2026-12-14
+
+Issues, Risks, Permits and Repository_Links use optional scalar Related_Main_WBS_ID values; Milestones and Deliverables use scalar Main_WBS_ID. When supplied, the writer validates exact-one same-Project Main_WBS ownership. These are not JSON source arrays. Repository_Links.Repository_URL is an external HTTP(S) locator; the writer adds https:// when needed but does not verify syntax, destination existence or access. Permit Required_Documents/Pending_Requirements are free-text descriptions, not Document_Register ID arrays. Existing PMS-GOV-007 requiredness/enum/date validation and PMS-REP-003 report mapping remain open; no new finding/dependency was added. Presentation.html is removed; active report consumers are index.html and PMO digest.
