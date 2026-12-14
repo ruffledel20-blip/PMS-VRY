@@ -2590,3 +2590,16 @@ Verified Activities_Schedule.Updated_By as a system-generated string actor snaps
 ### Exact next action
 
 Reconcile the 771-field dictionary against WP-03 acceptance scenarios and the 122 relationship entries; identify any fields whose type/requiredness is source-confirmed but whose acceptance evidence is not yet mapped. Then complete the remaining cross-WP dependency/acceptance traceability and Gate 1 closure checklist. Keep implementation, migration and TEST/Production execution blocked until explicit Gate 1 closure and authorization.
+
+
+## WP-03 acceptance traceability crosswalk — 2026-12-14
+
+- Repaired CSV formatting only in `TEST_AND_ACCEPTANCE_REGISTER.csv` (TST-SEC-001 missing closing quote/status, TST-REF-009 unquoted comma-bearing fields, trailing stray quote) and `RELATIONSHIP_REGISTER.csv` (three rows with 9/13 columns instead of the declared eight). Scenario wording, expected behavior, IDs, relationship semantics and field metadata were preserved. Both files now parse cleanly: 66 six-column scenarios and 122 eight-column relationship rows.
+- Created `WP03_ACCEPTANCE_TRACEABILITY.csv` (893 rows: 771 dictionary fields + 122 relationships) and `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`.
+- Conservative literal matching: fields = **26 direct candidates / 189 field-name-only ambiguous / 556 no literal match**. Relationships = **2 direct candidates / 40 ambiguous / 80 no literal match**. These are candidate matches only, not proof of coverage. All **66** acceptance scenarios remain **NOT_STARTED**.
+- Added **PMS-TEST-001 / DEP-116 / XWP-053**. Five UNCLASSIFIED dictionary fields remain unchanged. No test was executed and no application source/schema/data/grant/TEST/Production resource was changed or accessed.
+- Current register census: **102 unique audit findings / 116 unique dependencies / 53 cross-WP dependencies / 122 relationships / 66 acceptance scenarios / 771 dictionary fields**.
+
+### Exact next action
+
+Review the 26 direct candidates against scenario expected results/evidence; resolve the 189 ambiguous field candidates and 40 ambiguous relationship candidates; assign scenarios or documented not-applicable rationale to the 556 fields and 80 relationships with no literal match. Then complete cross-WP dependency-to-acceptance traceability and the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence exists; no implementation, migration, TEST execution or Production action without explicit Gate 1 closure and authorization.
