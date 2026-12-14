@@ -3007,3 +3007,28 @@ Continue the existing WP-03 Activity field-behavior review from the remaining fi
 
 ### Persistence
 This session's only repository write is this handoff update on `modernization/control-baseline`. Verify its returned commit SHA, fetch the updated handoff from the same branch, and compare the branch again before reporting closure.
+
+
+## WP-03 Activity field-behavior review — second validation tranche — 2026-12-14
+
+### Work completed
+- Re-read the Activity ordinary writer and Gantt quick-update, API request wrapper, Change Set domain configuration/revision/payload handling, progress engines, active form, schema manifest, field dictionary and relationship register.
+- Updated 17 additional Activity fields in `FIELD_DICTIONARY_BASELINE.csv` to VERIFIED_SOURCE_REVIEW. The Activity table now has 33/35 fields at VERIFIED_SOURCE_REVIEW; only `Record_Revision` and `Updated_At` remain PARTIAL_EVIDENCE because their ordinary-create/update defaults and complete writer ownership are not established.
+- Synchronized declared type, requiredness and metadata status for 19 Activity rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`. This updates metadata only: it does not upgrade semantic traceability or test status.
+- Added the second tranche evidence and limitations to `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`.
+- No new finding or test scenario was justified. Existing findings and test IDs remain controlling and open.
+
+### Confirmed details and unresolved controls
+- Activity identity is generated on create; Project and immediate Module ownership are required and same-Project/active Module checks are performed by the ordinary writer.
+- Weight and quantity inputs are optional non-negative numbers. Weight-method semantics remain DEP-045; quantity aggregation and unit compatibility remain PMS-SCH-033/DEP-117.
+- Date inputs are trimmed strings without strict calendar/chronology validation; PMS-SCH-016 remains open. Baseline duration is optional non-negative or derived from baseline dates. Forecast dates default to baseline dates when absent.
+- Progress inputs are nullable 0–100 and are mirrored to Reported_* provenance fields; the progress engine may overwrite visible Planned_Progress / Actual_Progress with derived hierarchy values.
+- Change Set schedule domain permits only Activity_Name, Responsible_Person and Remarks as generic metadata. Dedicated workflow fields remain blocked. `Record_Revision` and `Updated_At` remain partial metadata.
+- Baseline schemaVersion 3 capture remains immutable and project-scoped; no historical snapshot rewriting or version change is authorized.
+- Existing typed dependency/ancestry, quality/EVM/PMO, export, archive/delete and import-preflight findings remain open. No historical values are corrected.
+
+### Current control state
+WP-01 and WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. All acceptance scenarios remain NOT_STARTED. Five UNCLASSIFIED dictionary fields remain unchanged. No runtime tests, endpoint calls, live rows, baseline records, TEST or Production resources were accessed or changed. No implementation, migration, deployment or merge occurred.
+
+### Exact next action
+Continue the Activity audit rather than declaring the table complete. Resolve source evidence for the two partial metadata fields only if all ordinary and Change Set writers can be traced. Then complete Activity cross-module consumer and import-preflight reconciliation: typed Module ownership and Project consistency; immutable baseline snapshot field/provenance behavior; quality acceptance/inspection/NCR references; EVM evidence and earned-value provenance; PMO/progress/report/export consumers; CPM typed endpoint identity; archive/delete and historical-reference guards; and field/relationship acceptance traceability. Reconcile against existing findings first; add only distinct evidence-backed findings and tests. Do not rerun the completed Project/Module audits. Once Activity's field and consumer review is complete, proceed to Task and then Sub-Task. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
