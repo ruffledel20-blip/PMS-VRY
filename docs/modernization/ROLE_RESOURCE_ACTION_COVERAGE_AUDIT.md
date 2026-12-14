@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-14  
 **Branch:** `modernization/control-baseline`  
-**Status:** CURRENT SOURCE RECONCILED; TARGET REGISTRY AND ROLE GRANTS NOT APPROVED  
+**Status:** CURRENT SOURCE RECONCILED; DEC-014 BASE RESOURCE NAMES BINDING; ROLE GRANTS AND ACTION APPLICABILITY OPEN  
 **Related controls:** DEC-008, DEC-009, DEC-013; `ROLE_PERMISSION_CONTRACT_AUDIT.md`; `ROLE_PERMISSION_PREFLIGHT_SPEC.md`; `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`; DEP-073, DEP-100, DEP-101, DEP-102
 
 ## 1. Purpose and decision boundary
@@ -12,7 +12,7 @@ This artifact reconciles the seven source-defined roles against the current reso
 - **Resource/action applicability**: whether the current source exposes a permission concept for the resource/action.
 - **Target grant**: a future, explicitly reviewed role/resource/action value.
 
-The source ceiling is evidence of current behavior only. It is **not** an approved target grant matrix. No role mapping, resource addition, action addition, permission schema extension, or migration is approved by this audit.
+The source ceiling is evidence of current behavior only. It is **not** an approved target grant matrix. DEC-014 binds the 28-resource base namespace. No role mapping, PMO candidate resource addition, candidate action addition, permission schema extension or migration is approved by this source-coverage audit.
 
 ## 2. Canonical source registries
 
@@ -63,7 +63,7 @@ The matrix below describes current source ceilings, not desired or approved gran
 For the 27 current resources, the current source exposes the seven-action vocabulary globally. Applicability is **not** the same as a role being allowed: each role/resource combination is constrained by the ceiling summarized above, then by configured flags, Project assignment, ownership, approval segregation and endpoint-specific checks.
 
 No blanket assertion is made that every action is semantically appropriate for every resource. The current source registry does not contain a resource-specific action applicability map. Therefore the target contract must add an explicit per-resource applicability classification before any role grants are approved. In particular:
-- `archive` and `restore` are mandatory separate lifecycle actions for `Projects` and `WBS_Structure` under DEC-013; they are not aliases for `edit`.
+- `archive` and `restore` are mandatory separate lifecycle actions for `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks` under DEC-013; they are not aliases for `edit`.
 - `dispatch` is a candidate action for `PMO_Digest` only, pending approval.
 - unsupported action/resource combinations must deny and be reported, not inferred from a broad role ceiling.
 
@@ -891,4 +891,33 @@ A source cross-check confirmed that `apiSaveMainWbs()`, `apiSaveSubActivity()` a
 
 ## Canonical permission resource naming — 2026-12-14
 
-A full root-source scan confirmed current resource keys `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities` and `Dependencies` in the permission registry and call sites. The user-approved canonical hierarchy rule means these legacy hierarchy-oriented names cannot remain as target permission keys. Added PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061. Recommended target map: WBS_Structure→Modules/Activities/Tasks/Sub_Tasks; Schedule_Activities→Activities; WBS_Schedule→Project_Schedule; Dependencies→Schedule_Dependencies. Gantt_Chart remains a separate feature resource only if separately configurable grants are required. This mapping is non-binding pending user approval; DEC-013 action semantics remain binding, but its WBS_Structure resource label must be reconciled before the target permission model is frozen. No permission rows or code were changed.
+DEC-014 now binds the 28-resource base namespace. The canonical hierarchy resources are Projects, Modules, Activities, Tasks and Sub_Tasks; Project_Schedule covers schedule, Gantt, baseline and calendar capability; Schedule_Dependencies governs typed dependency edges. The existing non-hierarchy feature resources remain as listed in CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md.
+
+The full 15-file root-source scan also identified non-registry aliases: Procurement and Financials, plus display aliases used by resolvePhase10PermCtx_. These are source-only identifiers; target checks and audit attribution must use Procurement_Logistics and Financial_Monitoring. The target must not retain legacy hierarchy keys, obsolete domain aliases, runtime fallbacks or dual-write.
+
+DEC-013 now assigns separate Archive/Restore actions to Projects, Modules, Activities, Tasks and Sub_Tasks. The base schema requires Can_Archive and Can_Restore; role grants and applicability remain open. The PMO capability candidates remain separate proposals pending source-to-endpoint and data-classification review. No source, permission row or runtime configuration was changed.
+
+
+## 31. Post-DEC-014 root-source resource identity census — 2026-12-14
+
+### Source scope and evidence
+A fresh read-only scan fetched all 15 root source files on `modernization/control-baseline`: ChangeSet.gs, ClientDeck.html, Code.gs, Database.gs, DatabaseSchemaAudit.gs, DatabaseSchemaManifest.gs, EVM.gs, ExecutionHierarchyProgress.gs, FreshDatabaseAdminBootstrap.gs, FreshDatabaseInitializer.gs, Governance.gs, InitialSetup.gs, Security.gs, WbsDiagnostic.gs and index.html.
+
+The source registry still declares 27 keys in Security.gs. The target registry is the 28-resource set in DEC-014. The literal `assertPermission_` census found source resource/action pairs including Projects.view/create/edit; Portfolio.view; WBS_Schedule.view/edit/approve; Schedule_Activities.edit; Dependencies.create/edit; Gantt_Chart.view; Progress.view/approve; Weekly_Reports.delete; Team_Workload.view/delete/export; Procurement_Logistics.view; Financial_Monitoring.view; Procurement.delete; Financials.delete; Users_Admin.view/create/edit; Quality_Management.view/create/edit/approve; Meeting_Management.create; Change_Management.create; Action_Register.edit; Document_Control.create/edit/approve; and Approvals.approve.
+
+Dynamic resource/action paths also exist:
+- Project Controls registry reads/writes/deletes use `CONTROLS_REGISTRY_CONFIG[registryKey].module`; current configured resources are Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals.
+- Project Controls reference-list visibility still reads `ctx.permissions.WBS_Schedule.view`; target resource is `Project_Schedule.view`.
+- Scoped exports use a dataset-specific configuration. Schedule export currently uses the source schedule key; EVM export currently uses the `Financials` alias. These must be remapped to `Project_Schedule` and `Financial_Monitoring` respectively, with each included dataset separately authorized where required.
+- `resolvePhase10PermCtx_` iterates source-era/display aliases for Procurement/Financials and has a broad `Projects.view` fallback for selected global/admin roles. The target resolver must use the exact canonical feature resource/action, with trusted Administrator authority handled explicitly—not alias iteration or a missing-grant fallback.
+- Governance change transitions select `Approvals.approve` for decision transitions and `Change_Management.edit` for ordinary transitions; Change Set execution separately requires `Approvals.approve`.
+
+### Immediate canonicalization obligations
+1. Replace every source-era hierarchy/schedule resource key with the exact DEC-014 resource and preserve the entity-specific boundary. The old combined structure helper cannot remain as a universal gate for all four entity types.
+2. Replace `Procurement` / `Financials` permission calls, export module labels and resolver aliases with `Procurement_Logistics` / `Financial_Monitoring`.
+3. Remove alias-iteration and implicit Project View fallback from the target permission resolver. Trusted Administrator is a separate identity-derived bypass, not a general feature grant.
+4. Ensure schedule export and EVM export use the correct canonical resource and enforce source-specific Export permissions for every table included in a composite file.
+5. Reconcile every audit `Module_Name` / resource attribution to the canonical resource that actually authorized the operation; preserve original source labels only in immutable history or migration evidence.
+6. Keep all project assignment, same-Project ownership, parent/ancestry, active/archived, approval segregation, source-module View, child/reference, locking, idempotency and audit controls independent of the resource rename.
+
+This census is read-only. It does not approve role grants, PMO candidate resources, the dispatch action or historical grant migration. No application source, permission row, TEST or Production resource was changed or accessed.
