@@ -607,3 +607,7 @@ Verified five Project Control person-label fields as optional string display lab
 ## WP-03 Project Control free-text field type closure — 2026-12-14
 
 Verified six Project Control Remarks/Description fields as optional strings and updated dictionary evidence. PMS-GOV-007 remains for backend requiredness/enums/dates. Five UNCLASSIFIED fields preserved. Census 101 findings / 111 dependencies. No live rows accessed; no new finding/dependency.
+
+## WP-03 hierarchy/progress/idempotency field type verification — 2026-12-14
+
+Verified source-backed types/requiredness for Main_WBS hierarchy fields, actor snapshots, API_Request_Ledger identifiers and Progress_Updates attribution. PMS-SEC-007 now includes caller-supplied Approved_By on non-Approved progress rows. Five UNCLASSIFIED fields preserved. Census 101 findings / 111 dependencies. No new finding/dependency.
