@@ -632,3 +632,5 @@ This clarification makes explicit the application of DEC-001 and DEC-002; it doe
 - Four empty quoted placeholder records were removed from each master, dependency and acceptance register after confirming they contained no identifiers or field content. No non-empty finding, dependency or acceptance record was removed.
 
 - The canonical-target scan and correction is recorded in ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md: 15 legacy target labels in the field dictionary and 15 matching WP03 target labels were replaced with canonical entity/key names; three stale candidate field names were corrected to Related_Module_ID. TST-AUD-002 now verifies canonical-target purity.
+
+- A full canonical-target scan across all 11 modernization CSVs corrected the stale dictionary/crosswalk target labels. The fresh scan found no legacy hierarchy names in canonical target columns; remaining legacy identifiers are confined to source-evidence fields and audit notes.
