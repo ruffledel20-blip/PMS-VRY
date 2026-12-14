@@ -2938,3 +2938,37 @@ No source code, configuration, spreadsheet, Apps Script property, live Project r
 
 ### GitHub persistence verification
 The Projects field-behavior documentation tranche was committed as `751dfe323ed12144257d9e527b60da46b57ba1da`; GitHub confirmed this SHA as the `modernization/control-baseline` head. Immediately after that commit, GitHub comparisons were 1,246 commits ahead / 1 behind `main` and 1,246 ahead / 421 behind `audit/repository-review`. The handoff verification is recorded in a follow-on control-only commit. At the next session start, verify the live branch head and compare counts again before proceeding.
+
+
+## Activity field-behavior continuation checkpoint — 2026-12-14
+
+### Branch and scope
+- Repository: `ruffledel20-blip/PMS-VRY`.
+- Authoritative branch: `modernization/control-baseline`.
+- Starting branch head verified: `6b41d091805954b2d6aee70b52458374339e3fc0`.
+- Live branch inventory: `main`, `audit/repository-review`, `modernization/control-baseline`.
+- Branch comparison before this tranche: 1,247 ahead / 1 behind `main`; 1,247 ahead / 421 behind `audit/repository-review`.
+
+### Completed in this tranche
+- Began the WP-03 Activity field-behavior review without repeating the Project or Module audits.
+- Confirmed the 35-field current manifest table is `ACTIVITIES / Activities_Schedule`; canonical target remains `Activities / Activity_ID`, and legacy `Main_WBS_ID` is the current Module-parent reference to be migrated to canonical `Module_ID`.
+- Traced `apiSaveActivity`, `apiQuickUpdateGanttActivity`, `apiGetProjectWbsAndSchedule`, Activity archive/delete guards, the API request wrapper, progress/variance helpers, execution progress calculator and active Activity form/edit/save behavior.
+- Confirmed Project_ID, Activity_Name and Module parent are required at the writer; Module must be active and same-Project; archived Activity updates are rejected; weight/quantity inputs are non-negative; reported progress inputs are nullable 0–100; baseline duration can be derived; forecast dates default from baseline dates.
+- Confirmed active Activity UI form is a static form panel and omits Actual_Quantity, actual dates, Forecast_Start_Date, explicit duration, progress inputs and Remarks. Update merge preserves unexposed fields. Carry drawer refactor into DEC-010 / WP-07; do not clear fields merely because the current form omits them.
+- Added PMS-SCH-036 / DEP-120: both Activity save paths use truthiness for Is_Critical; string FALSE is truthy and is persisted as TRUE. Added TST-SCH-010 (NOT_STARTED), XWP-056 and updated the Is_Critical dictionary row to VERIFIED_SOURCE_REVIEW.
+- Status values are not server-enforced to the four UI options; this is cross-referenced to existing DEP-044, not duplicated. Activity weight semantics remain under DEP-045; strict date behavior remains under PMS-SCH-016; schedule variance availability remains under PMS-SCH-032 / DEP-081 / TST-SCH-007.
+
+### Evidence and limitations
+Reviewed DatabaseSchemaManifest.gs, Code.gs Activity save/Gantt/read/archive/delete/dependency endpoints, Security.gs request wrapper, Database.gs progress and variance helpers, ExecutionHierarchyProgress.gs, index.html Activity form and handlers, FIELD_DICTIONARY_BASELINE.csv, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv and existing ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. This is a partial source-only field tranche. The remaining 34 Activity fields and their typed relationships, baseline/quality/EVM/PMO/report/export consumers and import preflight still require table-wide reconciliation. No live Activity rows or TEST/Production resources were accessed.
+
+### Current control state
+- Previous checkpoint: 105 findings / 115 dependencies / 55 XWP groups / 72 acceptance scenarios / 771 dictionary fields.
+- This tranche adds one finding, one dependency, one XWP group and one acceptance scenario. Expected totals after commit: 106 findings / 116 dependencies / 56 XWP groups / 73 scenarios / 771 dictionary fields.
+- TST-SCH-010 remains NOT_STARTED; all acceptance scenarios remain NOT_STARTED. Gate 1 remains OPEN; WP-03 remains AUDITING. Five UNCLASSIFIED dictionary fields remain unchanged.
+- Historical malformed CSV rows and blank rows in MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv remain a separate controlled repair task; no historical row was reconstructed.
+
+### Exact next action
+Continue WP-03 Activity field-behavior review from the remaining fields, starting with Activity_ID, Project_ID, Main_WBS_ID typed Module ownership, Activity_Name, Activity_Weight, Target_Quantity, Actual_Quantity, Unit_Of_Measure, date/duration fields, reported/derived progress, Status, Remarks, actor snapshots and Change Set revision/provenance. Reconcile each against actual writers, readers, validators, UI/report/export consumers, dependency/baseline/quality/PMO/EVM consumers and whole-database import. Update dictionary and crosswalk field rows only with source evidence. Preserve all prior findings and decisions; do not repeat Project/Module audits; keep tests NOT_STARTED; do not access TEST or Production.
+
+### Safety
+Documentation-only changes under docs/modernization/ on modernization/control-baseline. No application source, runtime, live data, Google Sheets, Apps Script properties, import, migration, deployment, TEST or Production operations were performed. Verify the final commit SHA, changed-file list and branch comparisons before closure.
