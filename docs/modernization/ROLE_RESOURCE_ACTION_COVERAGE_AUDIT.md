@@ -1277,3 +1277,38 @@ This is an explicit approval plus source-read contract; Approve does not implici
 `apiGetProjectModuleReportData()` already requires the mapped resource Export action and filters the emitted rows to the Project. Retain that behavior. The Project Controls combined read endpoint is not an export endpoint and must not be used as an authorization shortcut for a download. Any future composite Project Controls export must require Export for each source resource actually emitted, as already required by the earlier composite schedule/EVM bundle findings.
 
 Static source inspection only. No endpoint was called, no baseline was created, and no live source rows, permission rows, TEST or Production resource were accessed or changed.
+
+
+## 39. Composite report and CSV export source provenance — 2026-12-15
+
+### A. Server-side scoped CSV export inventory
+
+Static review of `apiExportScopedDatasetCsv()` confirms the following current bundle contracts:
+
+| Dataset key | Current single gate | Actual included source tables | Target export authorization |
+|---|---|---|---|
+| `schedule` | source-era schedule Export | Module, Activity, Task, Sub-Task, Schedule Dependencies, Baselines, Project Calendar Assignments, Milestones, Deliverables | Project_Schedule.export plus Modules.export, Activities.export, Tasks.export, Sub_Tasks.export, Schedule_Dependencies.export, Milestones.export and Deliverables.export for each included source. |
+| `progress` | Progress.export | Progress Logs | Progress.export |
+| `weekly_reports` | Weekly_Reports.export | Weekly Reports | Weekly_Reports.export |
+| `quality` | Quality_Management.export | Quality Inspections, NCRs, Quality Actions, Quality Acceptance | Quality_Management.export |
+| `evm` | source-era Financials Export | EVM Cost Baselines, Earned Value Evidence, Actual Costs, Period Controls, Period Snapshots | Financial_Monitoring.export plus every distinct source-resource Export grant required by the verified EVM provenance map; retain PMS-SCH-022 as the provenance authority. |
+| `workload` | Team_Workload.export | Team Workload assignments | Team_Workload.export |
+| `procurement` | alias resolver for Procurement_Logistics | Procurement records | Procurement_Logistics.export only |
+| `financials` | alias resolver including Financial_Monitoring | Financial records | Financial_Monitoring.export only |
+| portfolio default | Projects View plus conditional Projects Export check | Project records | Projects.export for all non-Administrator exports; no fallback from View to Export. |
+
+The schedule bundle is not a single-resource export: it emits multiple canonical entity and feature datasets. A single Project_Schedule.export check cannot authorize every included source. All required source grants must be checked before any rows are read or CSV is generated; if a required grant is missing, deny the composite bundle rather than silently omitting data and presenting a partial bundle as complete.
+
+The EVM bundle is not fully classified by this pass. Its source tables are identified, but their upstream provenance and distinct canonical resource ownership must be reconciled against PMS-SCH-022 before the complete target grant list is finalized. Do not infer that every EVM table belongs only to Financial_Monitoring merely because the current bundle is grouped under Financials.
+
+### B. Client-side report, print and CSV paths
+
+- `exportPhase8Csv()` serializes already-loaded Progress Logs or Weekly Reports directly in the browser. The action bar always renders CSV and Print/Save PDF controls; it does not use the returned `progressExport` / `weeklyExport` flags. The server read endpoint returns those flags but they are not applied to these controls. This remains under PMS-SEC-003 / DEP-100; target UI must gate each dataset's CSV/print/export affordance by its own Export action, and an auditable server export endpoint should recheck the grant.
+- `generateProjectOverviewReport_()` assembles Project KPIs, Module/Activity/Task/Sub-Task progress, weekly narratives, Risks, Issues and Deliverables from the current dashboard payload, then prints locally. Its target Export action must be determined by the exact selected report sections and the source resources emitted; no broad Projects.view grant can authorize all those source arrays.
+- `exportHierarchicalWbsTree_()` prints Module, Activity, Task, Sub-Task and Schedule Dependency data plus CPM results from the loaded schedule payload. Target export requires Project_Schedule.export and the corresponding Modules/Activities/Tasks/Sub_Tasks/Schedule_Dependencies export grants for all emitted source data.
+- `exportCurrentModuleReport_()` routes WBS/Gantt tabs to client-side print generation, while ordinary feature-module reports call `apiGetProjectModuleReportData()`, which already enforces the mapped feature resource Export grant. Preserve this backend gate; the WBS/Gantt client-side paths need equivalent source-specific Export checks.
+- Project Overview and Gantt print/PDF output are exports of data even when no CSV file is produced. Print, Save PDF, browser download, clipboard and generated report paths must all be classified as export actions, not treated as a free side effect of View.
+
+### C. Traceability and open boundary
+
+Existing PMS-SEC-003 / DEP-100 govern client-side export visibility and report action controls; PMS-SEC-023 / DEP-125 govern canonical resource mapping; PMS-SCH-022 governs EVM provenance. No duplicate finding was added. The source-level schedule bundle map is now known; the EVM map remains explicitly unresolved pending the authoritative provenance audit. Static source inspection only; no export endpoint was invoked and no file/data was downloaded.
