@@ -3241,3 +3241,25 @@ Review the Activity design recommendation package and approve or amend the propo
 
 ### Register integrity follow-up
 Repaired the column alignment of existing `PMS-HIE-007` and `PMS-SCH-032` rows in `MASTER_AUDIT_REGISTER.csv` so status and acceptance criteria occupy their correct columns. Finding status/scope did not change; all linked tests remain NOT_STARTED.
+
+
+## Canonical hierarchy and legacy-elimination clarification — 2026-12-14
+
+### Work completed
+- Re-read the authoritative MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, this handoff and the Activity field/dependency audit on modernization/control-baseline.
+- Confirmed DEC-001 and DEC-002 already bind the full hierarchy/naming refactor and canonical storage identities. No new decision number is needed and no binding decision was reopened.
+- Recorded an explicit canonical-target rule in MASTER_CONTROL.md and the Activity audit: all legacy hierarchy names, IDs, tags, labels, strings, sheet/tab names, headers, API properties, code/permission/report/export identifiers and compatibility aliases are migration-source evidence only and must not survive as active target structures, fallbacks or dual-write paths.
+- Clarified that historical source artifacts and audit/migration mappings may retain legacy labels solely for traceability; this is not permission to preserve legacy architecture. Ambiguous historical rows remain controlled exceptions under DEC-005.
+- Updated WORK_PACKAGE_STATUS.md to preserve the same rule and maintain the existing audit gates.
+
+### Verified control state
+- Branch inventory at this checkpoint: main, audit/repository-review, modernization/control-baseline. The authoritative modernization baseline remains modernization/control-baseline; other branches remain subject to reconciliation and are not presumed audited.
+- Activity source field metadata and semantic acceptance links: 35/35.
+- Activity relationship register/crosswalk: 124/124 exact key matches.
+- Acceptance scenarios: 80, all NOT_STARTED (subject to current register verification during the next reconciliation pass).
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- Activity design recommendations remain non-binding pending the specific user choices listed in ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. Activity is not closed; Task/Sub-Task audit must not begin before Activity closure.
+- No code, live data, runtime, TEST or Production resource was changed or accessed. No implementation, migration, deployment, merge or production action occurred.
+
+### Exact next action
+Continue the Activity closure work from the current source-backed approval package. First reconcile the complete current acceptance register and the exact pending Activity decisions against DEC-001/002 and the updated canonical-target rule. Then continue the read-only source audit of unresolved Activity dependencies and consumers; keep all unresolved recommendations non-binding, all tests NOT_STARTED, and the Activity audit OPEN until every relationship, consumer, migration disposition and approval dependency has an explicit outcome. In parallel, inventory and compare audit/repository-review and main against the authoritative branch so branch-specific work is not lost; do not merge or overwrite divergent work without a file-level reconciliation. No implementation, migration, TEST or Production operation without the required authorization.
