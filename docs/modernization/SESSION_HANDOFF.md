@@ -2078,3 +2078,17 @@ Continue the endpoint inventory beyond the high-risk slice: enumerate every back
 ### Exact next action
 
 Continue the endpoint-to-consumer matrix for the 56 functions: map each to the actual HTML page/control in both `index.html` and `Presentation.html`, classify View/Create/Edit/Delete/Approve/Import/Export (and DEC-013 lifecycle) by endpoint semantics, and document every indirect guard and source-table dependency. Prioritize `CONTROLS_REGISTRY_CONFIG` and composite report/export paths, then inspect all other server-side files for permission resolvers not present in Code.gs. Reconcile pageAccess and role-only controls against the effective action matrix. Do not modify source, grants or schema, access live permission rows, run seeds or execute TEST without explicit authorization.
+
+## User-confirmed obsolete template cleanup instruction — 2026-12-14
+
+- User explicitly confirmed that they have no use for `Presentation.html` and authorized its removal during the designated source-code cleanup stage.
+- Treat `Presentation.html` as an approved removal candidate, not as a target UI or a required deliverable. Do not delete it during the current audit tranche.
+- At cleanup time, perform a complete repository reference/dependency check first (server-side routing, `include()`/template includes, HTML links, client-side loaders, build/deployment configuration, scripts, tests and documentation). Record the evidence and remove the file only after confirming no required runtime or target feature depends on it.
+- Inspect other source files under the same evidence-based cleanup rule. Remove only demonstrably unused/obsolete code; preserve required Client Deck functionality and all approved modernization requirements.
+- `ClientDeck.html` is a separate published-deck viewer and is not covered by the user's confirmation to remove `Presentation.html`. Keep its future role under the Client Deck functional-design review.
+- Do not treat the current conditional Gemini integration or deterministic fallback as the approved target design. The binding zero-cost policy remains in force; no billable AI API may be enabled.
+- No source file was deleted or modified as part of recording this instruction.
+
+### Exact next action
+
+Resume the existing DEC-008/009 endpoint-to-consumer authorization matrix from the prior checkpoint. Carry the user-confirmed `Presentation.html` removal instruction forward to the later source-code cleanup tranche; before removal, complete the full reference/dependency census and document the cleanup evidence. Preserve the historical `audit/repository-review` branch and all existing audit evidence.
