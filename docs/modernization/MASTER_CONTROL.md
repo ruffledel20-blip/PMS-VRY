@@ -519,3 +519,8 @@ Quality relationships are now traced through writer, validator, reader, active U
 ## WP-03 User identity and approval-assignee email-change finding — 2026-12-14
 
 PMS-GOV-010 / DEP-113 records that User email changes update Project_Assignments.User_Email but leave pending Change_Approvals.Assigned_To unchanged, causing pending approval assignment mismatch against the current ctx.email. Target contract: stable Assigned_To_User_ID and explicit audited pending reassignment or block email change; preserve completed snapshots. Current census: 100 unique findings and 109 dependencies. No live user, assignment or approval row accessed or changed.
+
+
+## WP-03 Project Calendar/Assignment consumer reconciliation — 2026-12-14
+
+Project Calendar catalog/assignment writers, history validator, effective reader, Gantt/CPM, baseline snapshot, active UI and schedule CSV consumers are reconciled in PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md. Relationship-register and field-dictionary rows updated with source-proven evidence. PMS-SCH-026 / DEP-059 / TST-REF-009 and PMS-SCH-029 remain; no new finding/dependency. Five unclassified fields preserved. Census remains 100 findings / 109 dependencies. No live calendar, assignment, baseline, endpoint, export, TEST or Production resource accessed or changed.
