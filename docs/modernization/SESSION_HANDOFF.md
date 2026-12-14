@@ -2621,3 +2621,22 @@ Current source census: **102 unique findings / 112 unique dependencies / 53 uniq
 ### Exact next action
 
 Adjudicate the 189 ambiguous field candidates by named table and actual expected-result/evidence scope, starting with TST-REP-002, TST-REF-012, TST-REF-007, TST-REP-007, TST-REP-008 and TST-API-005. Then review the 40 ambiguous relationship candidates, account for the 557 fields and 80 relationships without literal matches, map all 53 XWP groups to acceptance scenarios or documented N/A, and reconcile the Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced and reviewed.
+
+
+## WP-03 ambiguous field semantic review — tranche 2 — 2026-12-14
+
+Reviewed the six priority scenarios against actual dictionary fields and their expected-result/evidence text. Detailed dispositions are recorded in `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`.
+
+Key outcomes:
+- **TST-REP-002:** eight field names are explicitly represented in its fixture/evidence list across Milestones, Deliverables and Permits. Its expected result also promises title/owner projection, but evidence omits Milestones.Milestone_Name, Permits.Permit_Name and explicit Responsible_Person checks. Add these to evidence before claiming complete parity.
+- **TST-REF-012:** missing explicit links include EVM_Period_Snapshots.Earned_Value_Evidence_IDs_JSON / Actual_Cost_Record_IDs_JSON, the source EV_Evidence_ID / Actual_Cost_ID keys, source Approval_Status fields, and the baseline/snapshot context fields. Generic Project_ID candidates outside the EVM domain are false positives.
+- **TST-REF-007:** relevant ambiguous actor fields include Auth_Credentials.User_ID, Auth_Sessions.User_ID, Project_Assignments.User_ID and Change_Set_Journal.Actor_ID; PMO_Snapshots.Snapshot_ID is relevant to after-image correlation. Unrelated Project_ID matches are false positives.
+- **TST-REP-007:** the source Project set includes Financial_Monitoring.Project_ID, Team_Workload.Assigned_Project_ID, Milestones.Project_ID, Deliverables.Project_ID, Permits.Project_ID and Escalations.Project_ID. Team_Workload.Assigned_Project_ID is missing from the crosswalk mapping and must be added.
+- **TST-REP-008:** Escalations.Status and PMO_Snapshots.Open_Escalations are valid semantic candidates; unrelated Project_ID matches are false positives.
+- **TST-API-005:** only Procurement_Logistics.Delivery_Status, Financial_Monitoring.Financial_Status and Team_Workload.Assignment_Status are in scope. Project_Assignments.Assignment_Status and generic Status fields are not.
+
+The generated crosswalk remains unchanged pending a controlled semantic-link update so raw literal-candidate counts are not confused with confirmed coverage. All 66 scenarios remain NOT_STARTED; no test was run. Gate 1 remains OPEN.
+
+### Exact next action
+
+Continue semantic adjudication of the remaining ambiguous field candidates outside the six reviewed scenarios, then make a controlled crosswalk update that adds the missing semantic links and removes confirmed false-positive scenario associations without changing source dictionary metadata. Next, review the 40 ambiguous relationship candidates and complete the 53-group XWP-to-acceptance mapping. Preserve all five UNCLASSIFIED fields.
