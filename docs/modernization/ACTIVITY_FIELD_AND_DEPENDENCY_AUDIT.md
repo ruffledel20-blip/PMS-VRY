@@ -444,3 +444,18 @@ The binding target is the complete Project → Module → Activity → Task → 
 Legacy identifiers in this audit are source-evidence labels only. For example, source Activities_Schedule and source Main_WBS_ID may be named to explain the existing writer/reader and migration mapping, but the target is Activities.Activity_ID with its canonical Module_ID parent. The source predecessor mirror and raw dependency endpoint fields are migration evidence; the target dependency contract uses typed node type/ID endpoints and an explicit relationship class. Historical schemaVersion 3 snapshots remain immutable source artifacts; future canonical snapshots require a separate versioned contract and readers.
 
 The existing relationship closure matrix and 124/124 relationship crosswalk remain evidence of source-to-target mapping, not approval to retain source names. Any unresolved source row must be classified and mapped, explicitly rejected, or held as a migration exception; it must not become a legacy compatibility feature. No source/runtime change or migration is authorized by this clarification.
+
+
+## Canonical target-field label audit and correction — 2026-12-14
+
+A targeted scan of canonical target columns found 15 legacy hierarchy references in `FIELD_DICTIONARY_BASELINE.csv.relationship_target` and the corresponding 15 entries in `WP03_ACCEPTANCE_TRACEABILITY.csv.target_table_or_entity`. It also found three stale `candidate_canonical_field` values for Permits, Repository and Approvals using `Related_Main_WBS_ID` rather than `Related_Module_ID`.
+
+All 33 affected cells were corrected against the approved `LEGACY_TO_CANONICAL_MAPPING.csv`:
+- `Main_WBS.Main_WBS_ID` → `Modules.Module_ID`.
+- `Sub_Activities.Sub_Activity_ID` → `Tasks.Task_ID`.
+- The execution-node target list → `Activities.Activity_ID | Tasks.Task_ID | Sub_Tasks.Sub_Task_ID`.
+- `Related_Main_WBS_ID` candidate canonical field → `Related_Module_ID` for Permits, Repository and Approvals.
+
+The source table names and source field names remain in source-identification columns, and source behavior may still be described in audit notes. Those are migration evidence, not target aliases. `RELATIONSHIP_REGISTER.csv`, `HIERARCHY_FIELD_REFERENCE_MAP.csv` and `LEGACY_TO_CANONICAL_MAPPING.csv` were cross-checked; their canonical target columns already used the approved entity names. The one `DEPENDENCY_REGISTER.target_component` occurrence of `WBS_Schedule.view` / `MAIN_WBS` describes the current source permission/reference dependency, not a canonical target schema column, and remains source evidence.
+
+No new application finding was added: the underlying relationship semantics remain under PMS-SCH-010/011/018 and existing dependency records. The documentation target-label defect is corrected. Acceptance coverage is added to TST-AUD-002 for canonical-target purity. No code, runtime, live data, TEST or Production resource was changed or accessed.
