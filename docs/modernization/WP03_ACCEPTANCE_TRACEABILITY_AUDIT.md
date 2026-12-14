@@ -242,3 +242,17 @@ TST-REF-007 was extended to explicitly verify `PMO_Snapshots.Captured_By` as an 
 Current relationship coverage is **121/122 rows linked to acceptance scenarios and 1/122 documented N/A**. All 771 fields link to TST-SCH-002 for structural header/runtime parity; 454 no-literal-match fields have only that structural link and still require field-specific behavior review or documented N/A. The 103 other no-literal-match fields have additional scenario-specific or import-preflight links.
 
 The acceptance register now contains **68 scenarios**, all NOT_STARTED. The XWP-053 meta-control maps all 68. Gate 1 remains OPEN; no test was run.
+
+
+## Field behavior review tranche 1 — identity, assignment and audit fields — 2026-12-14
+
+Reviewed the first 454-field header-parity-only tranche against the source-backed identity, permission, assignment and audit consumer audits. Added 38 field-specific planned behavior links without changing the original candidate basis or removing TST-SCH-002:
+
+- **TST-SEC-012 (new):** 22 fields across Users profile/lifecycle, Auth_Credentials and Auth_Sessions. Covers profile requiredness/alias parity, active-state lifecycle, credential uniqueness/format/secret handling/lockout, session identity/token digest/expiry/revocation and import identity checks.
+- **TST-SEC-010 (expanded):** seven Role_Permissions Boolean action flags plus Users.Role_ID. The role-registry scope now explicitly includes Users.Role_Name/Role_ID parity against the seven required roles; a role label alone never establishes trusted global Administrator authority.
+- **TST-REF-015 (new):** five Project_Assignments lifecycle/attribution fields: Is_Active, Assigned_By, Assigned_At, Assignment_Date and Last_Updated. Role snapshots remain covered separately by TST-SEC-011; canonical identity and email consistency remain covered by TST-REF-008.
+- **TST-REP-009 (expanded):** User_Name actor display snapshot and Previous_Value/Updated_Value before/after payload preservation. Audit_ID is not included in a uniqueness assertion because its key contract remains unconfirmed.
+
+The tranche covers 38 of the original 454 fields. **416 remain header-parity-only** for further review. The two System_Settings fields remain UNCLASSIFIED and are not marked N/A; Audit_Logs.Audit_ID also remains pending a separate key-contract review. The five UNCLASSIFIED dictionary fields were not changed. TST-SEC-010 role-registry scope is no longer an open mapping question; the new scenario coverage is explicit.
+
+The acceptance register now contains 70 scenarios; all remain NOT_STARTED. XWP-012 now maps the two new identity/assignment scenarios, and XWP-053 maps all 70 scenarios. This is planned traceability only: no tests, runtime endpoints, accounts, credentials, assignment rows, audit rows, spreadsheets, TEST or Production resources were accessed or changed. WP-03 remains AUDITING and Gate 1 remains OPEN.
