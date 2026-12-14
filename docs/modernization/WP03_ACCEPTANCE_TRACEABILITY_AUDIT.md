@@ -136,3 +136,40 @@ The only three status fields in scope are `Procurement_Logistics.Delivery_Status
 3. Amend TST-REP-002's evidence requirement to exercise the title and owner fields promised by its expected result.
 4. Preserve the distinction between workflow-specific status enums; never map all fields named Status to TST-API-005.
 5. All acceptance scenarios remain NOT_STARTED until the specified offline/TEST evidence is produced and reviewed. No test or runtime operation was performed in this tranche.
+
+
+## Ambiguous relationship semantic adjudication — first pass — 2026-12-14
+
+Reviewed all 40 relationship rows classified as ambiguous against the scenario expected results and evidence. These rows are field/target-only or field-name-only candidates; they are not automatically acceptance coverage.
+
+### Scenario links that are semantically supported
+
+- **TST-GOV-006:** `Unified_Actions.Source_Module + Source_Record_ID` is the intended typed polymorphic source reference and should be explicitly linked to the source-pair resolution, same-Project, UI projection and source-deletion-guard scenario.
+- **TST-REF-002 / TST-REF-003:** `EVM_Cost_Baselines.Source_Change_Request_ID`; `EVM_Earned_Value_Evidence.Source_Acceptance_ID`; `EVM_Actual_Costs.Source_Financial_ID`; `Change_Approvals.Change_Request_ID`; `Change_Set_Journal.Change_Request_ID`; and the business-row `Change_Request_ID` provenance references are relevant to cross-ledger validation. REF-002 covers the specific approval, ancestry, same-Project and uniqueness rules; REF-003 covers import preflight and no-write-on-failure.
+- **TST-REF-012:** the four `Cost_Baseline_ID` relationships from EVM Earned Value Evidence, Actual Costs, Period Controls and Period Snapshots to EVM Cost Baselines are relevant to the baseline/snapshot provenance chain.
+- **TST-REF-004 / TST-REF-013:** `Tasks.Assigned_To_User_ID` to Users is relevant to typed assignee identity; REF-013 must be added as a candidate because it explicitly tests stable-FK update preservation and explicit reassignment/unassignment.
+- **TST-REF-007:** `API_Request_Ledger.Actor_ID`, `Change_Set_Journal.Actor_ID`, `Audit_Logs.User_Email`, contextual `Audit_Logs.Record_ID`, and `PMO_Snapshots.Snapshot_ID` after-image correlation are relevant. The `Auth_Credentials.User_ID`, `Auth_Sessions.User_ID` and `Project_Assignments.User_ID` relationships are relevant to stable identity resolution; REF-008 is the dedicated Project_Assignment User_ID/User_Email consistency scenario.
+- **TST-REF-008:** `Project_Assignments.User_Email` to Users.Email is a missing explicit relationship candidate; its current association with TST-REP-009 is a false positive. `Project_Assignments.Project_ID` is part of the assignment's same-Project context and should be reviewed alongside the user identity pair.
+- **TST-REF-009:** `Project_Calendar_Assignments.Supersedes_Assignment_ID` is the historical assignment-chain relationship.
+- **TST-REF-011:** `Progress_Updates.Submitted_By` and `Submitted_By_Email` are relevant to submitter ownership/delegation. The email-to-Users relationship must be tested separately from the display-name snapshot.
+- **TST-REP-009:** `Audit_Logs.User_Email` and contextual `Audit_Logs.Record_ID` are relevant to the active Audit Log renderer's actor and record-context display contract.
+- **TST-REP-007 / TST-REP-008:** `PMO_Snapshots.Project_ID` is a conditional Project/portfolio-scope reference, not an unconditional ordinary FK. Keep the portfolio sentinel behavior explicit. REF-012 is not relevant to PMO scope.
+- **TST-REF-012:** `EVM_Period_Snapshots.Project_ID` is relevant to the selected EVM snapshot's same-Project source-array validation.
+
+### Candidate links that are false positives or need a different scenario
+
+- Generic `Project_ID` candidates must not be assigned to actor identity (TST-REF-007), EVM source-array provenance (TST-REF-012), or PMO contributor metrics (TST-REP-007/008) unless the specific table is in that scenario's source domain.
+- `Progress_Updates.Approved_By` is not covered by TST-GOV-002, which concerns Document revision approval segregation.
+- `Weekly_Reports.Submitted_By` is not covered by TST-REF-011, which is specifically the Progress Log submitter contract.
+- `Project_Baselines.Approved_By` is not covered by TST-GOV-002's Document revision approval scenario.
+- `Change_Approvals.Assigned_To` is not the Sub-Task assignee relationship in TST-REF-004.
+- `Project_Assignments.User_Email` is not an Audit Log renderer field; its relevant scenario is TST-REF-008, not TST-REP-009.
+- `Modules.Project_ID`, `Meetings.Project_ID`, `Project_Calendar_Assignments.Project_ID`, `Client_Presentations.Project_ID` and other ordinary Project FKs are not covered by the actor/EVM/PMO scenarios merely because they share the field name.
+
+### Important cross-cutting missing coverage
+
+TST-REF-003 explicitly promises validation of **every typed FK**, Project ownership, hierarchy ancestry, polymorphic schedule endpoints, calendar history and Change Set/audit journal links during import preflight. The current candidate-generation links do not consistently associate this scenario with all typed relationship rows. This is a systematic traceability gap: the next controlled crosswalk revision should map each applicable relationship to TST-REF-003, while retaining table-specific scenarios for additional business rules. Do not treat the generic import-preflight scenario as a replacement for writer-time validation or scenario-specific approval/ownership tests.
+
+The candidate pool also reveals gaps that need scenario-owner confirmation rather than guessed mapping: the exact-one Project and conditional portfolio-sentinel rules; actor display snapshots versus true user FKs; same-Project ownership for all EVM references; and the Change Request provenance fields on the Main WBS, Activities, Risks, Team Workload and Financial Monitoring records.
+
+The 40 ambiguous relationship rows have now been semantically reviewed at first pass. The generated crosswalk remains unchanged pending one controlled update that can add confirmed scenario links, remove false-positive associations, and retain unresolved cases. No relationship or field metadata was changed. All scenarios remain NOT_STARTED; no tests were run.
