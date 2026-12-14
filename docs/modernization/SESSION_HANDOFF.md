@@ -3581,3 +3581,36 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Finish the Unified Action source-type map across all supported source records, including Module, Activity and Meeting, and reconcile writer, validator, delete protection, UI selector, import and audit consumers.
 4. Complete remaining Governance and Project Controls action controls by exact Create/Edit/Approve grants, then continue the remaining PMO candidate classification.
 5. Update existing findings/dependencies/tests only where source evidence materially changes them. Keep all runtime implementation, permission migration and TEST/Production work gated.
+
+
+## Continuation checkpoint — 2026-12-15 (derived progress policy and Project Controls/Governance tranche)
+
+### Recommendation applied
+- Adopted the constrained system-derived write policy in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 36.
+- Only allowlisted derived progress outputs and narrowly required progress-input initialization metadata may be persisted by the trusted progress engine as an intrinsic consequence of an already-authorized initiating operation. This is not a grant of user Edit rights on Project/Module/Activity/Task/Sub-Task.
+- Explicit Projects.Progress_Method changes require Projects.edit. Explicit recalculation requires Project_Schedule.edit; Quality_Management.view is additionally required when accepted-quantity evidence is read.
+- Reported progress inputs must be preserved. Unrelated user-editable fields remain outside the engine's write allowlist.
+- PMS-SEC-025 is now OPEN rather than DESIGN_REQUIRED because the target policy is selected; writer-by-writer caller verification remains outstanding. TST-SEC-015 remains NOT_STARTED. No runtime implementation is authorized.
+
+### Work completed
+1. Re-read current branch control docs and source evidence for Project Controls, Governance and the action applicability audit.
+2. Verified generic Project Controls save/delete endpoints select Create/Edit/Delete from the configured registry resource. Complete registry-to-canonical resource mapping and UI action reconciliation remain outstanding.
+3. Confirmed Project Controls combined input reads currently use one source-era schedule View grant for hierarchy rows while other feature sources have separate View checks. Target reads require independent canonical entity and feature-resource View grants.
+4. Confirmed baseline creation uses a source-era schedule Approve gate while snapshot capture reads multiple source datasets; target requires Project_Schedule.approve plus source-specific View authorization for included snapshot data.
+5. Reconfirmed Project archive and restore currently share Projects.edit; target requires separate Projects.archive and Projects.restore.
+6. Confirmed Meeting creation uses Meeting_Management.create; Held/Cancelled transitions use Meeting_Management.edit; Closed uses Meeting_Management.approve. The UI Meetings mapping and shared Create form gate remain under PMS-SEC-003.
+7. Confirmed Change Request approval/rejection uses Approvals.approve; canonical audit attribution must reflect the approval action/resource.
+
+### Traceability and status
+- Updated ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 36, MASTER_AUDIT_REGISTER.csv (PMS-SEC-025), TEST_AND_ACCEPTANCE_REGISTER.csv (TST-SEC-015), CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv (XWP-063), WORK_PACKAGE_STATUS.md and this handoff.
+- DEP-127 remains OPEN. Existing Governance/UI, Project lifecycle and source-read findings remain the governing records; no duplicate finding was added.
+- No application source, schema, permission data, live/runtime resource, TEST or Production resource was modified or accessed. No test was executed.
+- WP-02 and dependent WP-03/WP-05/WP-07/WP-08 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+### Exact next action
+1. Complete the call-site census for every recalculateProjectProgressEngine_ caller and verify the adopted derived-field allowlist against each initiating action.
+2. Extract and reconcile every CONTROLS_REGISTRY_CONFIG entry to DEC-014 canonical resources; complete UI Create/Edit/Delete visibility and backend action checks for each registry.
+3. Finish source-by-source Project Controls View/Approve/Export contracts for combined inputs, baseline snapshots, reports and downloads.
+4. Complete Governance transition/action attribution, including approval-stage endpoints, and exact Create/Edit/Approve UI gating across all Governance modules.
+5. Continue PMO candidate classification only after the fixed 28-resource registry is reconciled. Do not promote candidate resources/actions without approval.
+6. Update only existing traceability records unless genuinely new, non-duplicate evidence is found. Keep implementation, permission migration, tests and TEST/Production work gated.
