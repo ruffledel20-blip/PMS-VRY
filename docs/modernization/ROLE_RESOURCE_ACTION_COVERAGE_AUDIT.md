@@ -954,3 +954,29 @@ Current `Security.assertPermission_` contains a source alias dictionary for Proc
 The Gantt quick-update endpoint changes an Activity row but is exposed through a schedule interaction. The target must at minimum require `Activities.edit`. Whether `Project_Schedule.edit` is an additional required capability must be decided from the final UI/page security boundary and applied consistently to every schedule mutation entry point. No separate Gantt permission resource is introduced by this crosswalk.
 
 This tranche does not yet close the full 28-resource endpoint/page/report matrix, the PMO candidate resource classification, role grant mapping, or the Administrator permission management API/UI. No source or permission rows were changed and no tests were run.
+
+
+## 33. Progress-to-Activity synchronization and Gantt action-boundary reconciliation — 2026-12-15
+
+### Source evidence revalidated
+
+Read the current authoritative-branch source at the recorded branch head:
+
+- `Code.gs:5062–5073`: `apiQuickUpdateGanttActivity()` currently checks the source schedule Edit permission, then resolves and updates an Activity owned by the supplied Project. It rejects archived Activities and performs progress recalculation, audit logging, read-back/rollback handling. The write target is the Activity record, not a separate Gantt data entity.
+- `index.html:2767–2768`: the Gantt quick-edit form invokes `apiQuickUpdateGanttActivity()`; no other UI caller was found in this targeted scan.
+- `Code.gs:5708–5776, 5801–5805, 5848–5870`: `apiSaveProgressLog()` checks Progress Create/Edit and, for an Approved status, Progress Approve. Whether it synchronizes an Activity is decided by `shouldApplyProgressLogToSchedule_(isPrivilegedProjectRole_(ctx.role), statusVal, applyToSchedule)`; that branch does not explicitly check the source schedule Edit grant. When it proceeds, it updates Activity progress/quantity/status fields and recalculates Project roll-up.
+- `Code.gs:5941–5978, 6002–6035`: `apiReviewProgressLog()` checks Progress Approve and Project activity/ownership/ancestry safeguards. If the decision is Approved and `applyToSchedule` is true, it sets `reviewActivity` and directly updates the linked Activity; this path does not invoke the privileged-role helper or explicitly check the source schedule Edit grant.
+- `index.html:4282–4314, 4317–4330`: the Progress Log form exposes an apply-to-schedule option and the review flow asks for confirmation before passing the synchronization flag. These controls do not independently establish the required schedule-edit capability.
+
+### Canonical target mapping and disposition
+
+- Existing **PMS-SEC-021 / DEP-111** remains the governing finding; no duplicate finding or dependency is created.
+- Under binding **DEC-014**, the old schedule permission identity maps to **Project_Schedule**. The required target authorization for an approved Progress Log that also mutates the linked schedule is therefore **Progress.approve plus Project_Schedule.edit**. Ordinary Progress approval without synchronization remains a Progress.approve operation and must not implicitly mutate an Activity.
+- Apply the same rule to both `apiSaveProgressLog()` and `apiReviewProgressLog()`. Remove role-name-based permission substitution from the target contract. The UI must not offer or submit synchronization unless the effective schedule-edit capability is present; the backend remains authoritative.
+- Preserve the existing active-Project, Project assignment, Progress ownership, Activity ownership, same-Module relationship, leaf-Activity, archived-state, lock, audit, read-back and rollback safeguards. Approval and schedule synchronization must be handled as distinct effects with a consistent atomicity/failure contract.
+- For Gantt quick update, the record being changed is an Activity. The canonical minimum mutation gate is **Activities.edit**; Gantt access remains within the **Project_Schedule** page/capability boundary under DEC-014. Whether Gantt mutation also requires **Project_Schedule.edit** as a second grant remains an action-applicability decision, not a new permission resource. Do not infer it from the legacy source gate; retain it as an explicit open matrix item until the full page/action boundary is approved.
+- The permission crosswalk must also reconcile audit attribution: new target audit events identify the canonical resource/action that authorized the mutation. Historical source labels remain only as immutable source evidence.
+
+### Scope and verification boundary
+
+This was a read-only source review of the named functions and active UI callers. No endpoint was invoked, no Progress/Activity/Audit row was accessed or changed, no source code or permission row was modified, and no test was executed. The findings remain OPEN; no implementation or acceptance is claimed.
