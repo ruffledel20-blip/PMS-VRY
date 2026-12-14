@@ -433,7 +433,7 @@ The latest static authorization pass reviewed the non-idempotent privileged data
 
 ## User/role and Client Presentation authorization checkpoint — 2026-12-14
 
-Static review of user/role administration and Client Presentation generation/public bearer-token lifecycle is recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 19. User create/status operations use Users_Admin grants with transaction safeguards, while profile update/password reset/permanent deletion require trusted Administrator authority. Client Presentation generation is Project-scoped and uses Projects Edit; existing PMS-SEC-012 governs bearer-token exposure through View-scoped options, PMS-SEC-008 / DEP-072 governs missing revoke/expiry lifecycle, and PMS-SCH-031 / DEP-071 governs the database binding mismatch. No new finding/dependency was added. Current live register census is 94 unique findings and 102 unique dependencies; older 93-count text above is a historical checkpoint. Programme remains AUDIT / PREPARATION, not ready for implementation or deployment. No application, account, permission, database, TEST or Production resource was changed.
+Static review of user/role administration and Client Presentation generation/public bearer-token lifecycle is recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 19. User create/status operations use Users_Admin grants with transaction safeguards, while profile update/password reset/permanent deletion require trusted Administrator authority. Client Presentation generation is Project-scoped and uses Projects Edit; existing PMS-SEC-012 governs bearer-token exposure through View-scoped options, PMS-SEC-008 / DEP-072 governs missing revoke/expiry lifecycle, and PMS-SCH-031 / DEP-071 governs the database binding mismatch. No new finding/dependency was added. Current live register census is 93 unique nonblank findings and 102 unique dependencies. The earlier 94 count was corrected by a quote-aware CSV parse; four blank trailing records are not finding IDs. Programme remains AUDIT / PREPARATION, not ready for implementation or deployment. No application, account, permission, database, TEST or Production resource was changed.
 
 
 ## Report/export and UI lifecycle gate census — 2026-12-14
@@ -444,3 +444,8 @@ The report/export permission crosswalk, both-template UI action-gate census and 
 ## Approved source cleanup — Presentation.html removed — 2026-12-14
 
 Root `Presentation.html` was removed under the user's prior explicit approval after a source-inventory-wide runtime reference scan found no include/template reference from the other inventoried source files. The active `doGet()` serves `index.html` and `ClientDeck.html`; ClientDeck remains required and was preserved. `SOURCE_INVENTORY.csv` now marks the old template `REMOVED_UNUSED` with historical counts and the removal reason. Historical audit references describe the pre-removal source state. No other application source, behavior, schema, permissions, data, TEST or Production resource was changed; no tests/deployment were run.
+
+
+## Register census correction — 2026-12-14
+
+The current `MASTER_AUDIT_REGISTER.csv` contains **93 unique nonblank finding IDs** and the current `DEPENDENCY_REGISTER.csv` contains **102 unique dependency IDs**. A quote-aware CSV parse identified four blank trailing records in the audit CSV; they are not findings. No register data was modified. This count supersedes earlier 94-finding statements in the control documentation.
