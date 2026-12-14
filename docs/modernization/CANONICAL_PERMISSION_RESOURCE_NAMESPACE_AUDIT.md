@@ -1,52 +1,92 @@
 # Canonical Permission Resource Namespace Audit
 
 **Date:** 2026-12-14  
-**Branch:** modernization/control-baseline  
-**Status:** OPEN — source-confirmed naming conflict; target mapping recommendation pending user approval.
+**Branch:** `modernization/control-baseline`  
+**Status:** TARGET NAMING RULE BINDING; FULL ACTION/ENDPOINT RECONCILIATION OPEN.
 
-## 1. Scope and governing rule
+## 1. Governing decisions
 
-The modernized permission namespace must align with the canonical Project → Module → Activity → Task → Sub-Task hierarchy. Legacy hierarchy/resource names may be retained only as source evidence and migration inputs; they must not survive as target resource keys, Role_Permissions values, API authorization aliases, UI capability keys, audit resource labels or runtime fallbacks.
+DEC-001/002 require the complete Project → Module → Activity → Task → Sub-Task hierarchy. DEC-014 now makes the permission namespace follow that target architecture. No legacy hierarchy/resource key, alias, compatibility fallback, dual-write or target permission-row identity is permitted. Source-era identifiers may appear only to identify current source evidence and explicit migration inputs.
 
-DEC-013's binding lifecycle semantics remain unchanged: Archive and Restore are separate Administrator-configurable actions, distinct from Edit. The current resource label used by DEC-013 is the part requiring reconciliation.
+DEC-013 remains binding and is clarified to apply Archive and Restore independently to Projects, Modules, Activities, Tasks and Sub_Tasks. These actions are separate from Edit. No Edit grant implies Archive or Restore.
 
-## 2. Current source evidence
+## 2. Canonical base resource namespace
 
-A scan of all 15 root `.gs`, `.html` and `.js` source files found the following literal occurrence counts. These are raw text occurrences, not unique permission-gate call-site counts.
+The target base registry is:
 
-| Current source resource key | Literal occurrences | Current role |
-|---|---:|---|
-| `WBS_Structure` | 13 | Structure lifecycle and related audit attribution for Module/Activity/Task/Sub-Task operations |
-| `WBS_Schedule` | 71 | Schedule access, reporting/export and schedule-related API/UI gates |
-| `Schedule_Activities` | 11 | Activity create/edit access and UI capabilities |
-| `Dependencies` | 26 | Dependency access and graph-related operations |
+| Resource key | Authorization boundary |
+|---|---|
+| `Portfolio` | Portfolio-level views and explicitly authorized portfolio operations |
+| `Projects` | Project records and Project lifecycle |
+| `Modules` | Module records |
+| `Activities` | Activity records, including Activity scheduling fields |
+| `Tasks` | Task records |
+| `Sub_Tasks` | Sub-Task records |
+| `Project_Schedule` | Cross-entity schedule views, baselines, calendars, Gantt presentation and schedule reporting |
+| `Schedule_Dependencies` | Typed schedule dependency graph and its edge operations |
+| `Progress` | Progress records and review workflow |
+| `Milestones` | Milestone records |
+| `Deliverables` | Deliverable records |
+| `Permits` | Permit records |
+| `Risks` | Risk records |
+| `Issues` | Issue records |
+| `Repository` | Repository records |
+| `Weekly_Reports` | Weekly report records |
+| `Team_Workload` | Workload views and records |
+| `Approvals` | Approval records and decisions |
+| `Change_Management` | Change requests and change workflow |
+| `Action_Register` | Unified action records |
+| `Meeting_Management` | Meeting records |
+| `Document_Control` | Controlled documents and revisions |
+| `Quality_Management` | Quality records and workflows |
+| `Procurement_Logistics` | Procurement records |
+| `Financial_Monitoring` | Financial records and monitoring |
+| `Excel_Import_Export` | Import/export orchestration, subject to per-source resource grants |
+| `Users_Admin` | User and role administration; trusted-Administrator controls remain separate |
+| `Audit_Logs` | Audit-log access |
 
-`Security.gs SYSTEM_MODULES` registers these resource keys. `Code.gs` uses `WBS_Structure` in `assertPrivilegedWbsRole_`, archive/restore/delete checks and `Audit_Logs.Module_Name`. `ChangeSet.gs` uses it for Unified Action reference checks. `WBS_Schedule` and `Schedule_Activities` are also used in role ceilings and effective permission gates.
+This is a 28-resource base namespace. The list is a resource registry, not a declaration that every action applies to every resource. Each resource must have an explicit supported-action set; unsupported actions deny.
 
-DEC-013 currently binds `WBS_Structure.archive` / `WBS_Structure.restore` for Module, Activity, Task and Sub-Task lifecycle operations. Existing findings PMS-SEC-001, PMS-SEC-003 and PMS-SEC-022 / DEP-112 already cover the fixed role gate, UI/action parity and separate lifecycle-action enforcement. This new finding is distinct: the target resource namespace itself must be canonical.
+## 3. Consolidation and decomposition rules
 
-## 3. Recommended target mapping — non-binding
+- Module, Activity, Task and Sub-Task are four independent resources. The former combined structure permission surface is decomposed; no broad parent structure grant substitutes for any entity grant.
+- Activity create/read/edit authorization is unified under `Activities`; there is no second Activity permission resource.
+- Schedule, baseline, calendar, Gantt and schedule-report presentation are under `Project_Schedule` unless a source-backed, independently governed security boundary is demonstrated. Gantt is not a separate base resource.
+- Typed dependency edges use `Schedule_Dependencies`, distinct from Activity record permissions and the general schedule presentation resource.
+- Project permissions remain separate from each child entity permission. Project assignment, same-Project ownership/ancestry and active/archived Project constraints are independently enforced.
+- Archive and Restore are independently configurable for each of Projects, Modules, Activities, Tasks and Sub_Tasks.
 
-| Current source key | Recommended canonical target | Rationale |
-|---|---|---|
-| `WBS_Structure` | `Modules`, `Activities`, `Tasks`, `Sub_Tasks` | Each canonical entity should have independently configurable View/Create/Edit/Delete/Archive/Restore actions as applicable. |
-| `Schedule_Activities` | `Activities` | Activity create/edit permissions belong to the canonical Activity entity. |
-| `WBS_Schedule` | `Project_Schedule` | Cross-entity schedule, baseline, Gantt, calendar and schedule-report capability; avoid WBS naming. |
-| `Dependencies` | `Schedule_Dependencies` | Explicitly names the typed schedule-graph resource. |
-| `Gantt_Chart` | Keep separate only if it requires an independent permission grant; otherwise include under `Project_Schedule`. | Avoid duplicate or conflicting schedule grants. |
+## 4. Action contract
 
-This proposal does not change the action semantics. In particular, Archive and Restore remain separate from Edit and must be independently configurable for each applicable canonical entity. Existing Edit grants must not imply Archive or Restore. Existing grants are migrated only through an explicit reviewed mapping; no automatic grant expansion, alias, dual-write or runtime fallback is allowed.
+The base permission contract must support the seven existing actions plus `archive` and `restore`. The Role_Permissions schema therefore requires explicit `Can_Archive` and `Can_Restore` fields. Applicability is resource-specific. A separate `dispatch` action remains a candidate for a proven side-effect capability and is not silently added to the common action vocabulary by this decision.
 
-## 4. Required user approval
+No role ceiling or missing-row inheritance may grant an action. Missing, duplicate, malformed or unknown role/resource/action identities fail closed. Trusted Administrator authority remains identity-derived and is not conferred by a permission row.
 
-The exact target permission resource names, including whether Gantt_Chart remains a separate resource, must be approved before DEC-013 is amended or the permission matrix is frozen. Until then, the proposal remains non-binding. No source code, permission rows or audit records are migrated by this audit.
+## 5. Source-to-target reconciliation
 
-## 5. Cross-work-package controls
+The source names `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart` are retained in this audit only to identify the current implementation being replaced. They are not target resource keys.
 
-- PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 track the canonical resource namespace requirement.
-- PMS-SEC-001 continues to cover fixed permission ceilings and WBS Create/Edit role gates.
-- PMS-SEC-003 continues to cover UI/action parity and role-only gates.
-- PMS-SEC-022 / DEP-112 continue to cover separate Archive/Restore action enforcement.
-- Trusted Administrator identity, Project assignment/scope, ownership, active-Project, ancestry, child/reference safeguards and audit traceability remain independent controls.
+The target reconciliation is:
+- Structure-level operations are split across `Modules`, `Activities`, `Tasks` and `Sub_Tasks`.
+- Activity schedule operations use `Activities` for Activity record actions and `Project_Schedule` for schedule-wide capabilities.
+- Schedule presentation, Gantt, baselines and calendar operations use `Project_Schedule`.
+- Typed graph edge operations use `Schedule_Dependencies`.
 
-All acceptance coverage remains planned and NOT_STARTED. No permission rows were read or changed, no endpoint was invoked, and no runtime, TEST or Production resource was accessed or modified.
+Historical permission grants require a deterministic, reviewed source-to-target mapping at the role/action level. No automatic expansion of one broad source grant into four entity grants; no Edit-to-Archive/Restore translation; no row-order selection; no legacy target row; no runtime fallback.
+
+## 6. Additional capability resources
+
+The PMO permission audit identifies additional candidate boundaries (digest dispatch, escalation, snapshots, cross-module work, readiness, client presentation metadata and bearer-token lifecycle). These are not silently inserted into the 28-resource base registry. Each must be source-to-endpoint traced, classified as an independent security boundary or part of an existing resource, and assigned only the actions required by its behavior. Trigger configuration and system readiness remain trusted-Administrator safeguards unless a separately justified scoped use case is approved.
+
+## 7. Required follow-through
+
+1. Reconcile every current endpoint, resolver call, UI capability, audit attribution and report/export consumer to the 28-resource base namespace.
+2. Reconcile resource-specific supported actions, including the nine-action permission schema and any separately approved capability action.
+3. Reconcile DEC-008/009 effective grants, fail-closed preflight, Administrator write API/UI, audit history and page visibility.
+4. Produce a role/resource/action migration matrix from source evidence; keep ambiguous or broad source grants as review exceptions, never silently fan them out.
+5. Update the canonical manifest, dictionary, permission schema and code only after the read-only contract is complete and implementation authorization is granted.
+6. Validate offline, then in isolated TEST. No Production permission rows, code or configuration may be changed without explicit authorization.
+
+## 8. Status and evidence
+
+PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 remain the traceability chain. The namespace rule and base names are now binding under DEC-014; action applicability, endpoint/UI parity, grant migration and implementation remain open. All acceptance scenarios remain NOT_STARTED. No application source, permission row, runtime configuration, TEST or Production resource was changed by this documentation decision.
