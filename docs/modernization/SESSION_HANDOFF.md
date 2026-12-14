@@ -2314,3 +2314,15 @@ A fresh quote-aware CSV parse of the current `MASTER_AUDIT_REGISTER.csv` confirm
 ### Exact next action
 
 Continue the source-wide inventory of public, non-allowlisted Apps Script functions and indirect write helpers, with special attention to the duplicate `initializeFirstAdministrator` declarations in `InitialSetup.gs` and `FreshDatabaseAdminBootstrap.gs`; establish actual Apps Script global-name resolution and owner/TEST-target protections before classifying any additional issue. Then close the remaining active `index.html` action-gate paths and reconcile the post-cleanup source inventory. Do not execute bootstrap/migration/reset functions, inspect live Script Properties or permission rows, alter deployment settings, or touch TEST/Production without explicit authorization.
+
+
+## Duplicate Administrator bootstrap declaration — 2026-12-14
+
+- Found two public top-level `initializeFirstAdministrator` declarations: one in `FreshDatabaseAdminBootstrap.gs` (explicit fresh database ID, configured-owner and target checks) and one in `InitialSetup.gs` (reads `PM_INITIAL_ADMIN_EMAILS`, initializes trusted-admin allowlist, deletes bootstrap property). Apps Script files share a global scope; the duplicate name creates a collision. Repository metadata does not establish which declaration currently resolves.
+- The no-argument version ultimately relies on active/effective-user equality through `setPMSuperAdminEmails_()`, which is not a reliable owner proof in the documented execute-as-user WebApp mode. Added PMS-SEC-019 / DEP-108. Keep distinct from PMS-SEC-018 (permission-matrix initializer) and PMS-SEC-011 (database migration wrapper).
+- Current register census: **95 unique nonblank audit findings** and **104 unique dependencies**. No bootstrap was invoked; no Script Property, deployment, account, permission row, TEST or Production resource was accessed or changed.
+- Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 23.
+
+### Exact next action
+
+Continue classifying the remaining public non-allowlisted functions and editor/trigger entry points, then inspect the full API/helper call graph for mutation helpers that rely on caller-side authorization. Resolve the duplicate bootstrap names through a proposed source change only after the authorization boundary and single bootstrap sequence are documented; do not edit application source in this audit phase. Do not execute bootstrap, migration, reset, email or deck functions; do not inspect live Script Properties or change deployment settings; do not touch TEST or Production without explicit authorization.
