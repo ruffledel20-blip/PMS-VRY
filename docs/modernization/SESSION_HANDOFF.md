@@ -2391,3 +2391,15 @@ Complete the remaining active `index.html` Gantt/WBS and database-transfer actio
 ### Exact next action
 
 Complete the remaining active UI-to-backend census for WBS Activity/Module create/edit forms, progress sync controls, report/export permissions and project archive/restore, then reconcile all findings with DEC-008/009/010/013 and the dependency register. After the UI census, return to WP-02 canonical permission resolver/Role Permissions data contract and WP-03 typed FK/consumer reconciliation without reopening completed audits. Static review only; do not invoke APIs, execute transfers, change source/schema/grants, run TEST or touch Production.
+
+
+## WBS action-gate and Progress-to-schedule authorization review — 2026-12-14
+
+- WBS Module form/row controls use role-only `canManageWbs`; Add Task/Add Sub-Task controls are always shown; Activity Edit can be shown while the Activity form remains hidden for Edit-only users. No Restore UI exists. Added these UI action mismatches to PMS-SEC-003.
+- Expanded PMS-UI-001 / DEP-109 to include inline Module, Activity, Task and Sub-Task forms, contrary to DEC-010.
+- Found Progress approval can sync linked Activity progress without explicit WBS_Schedule.edit. `apiSaveProgressLog` uses a privileged-role helper; `apiReviewProgressLog` does not, and neither requires WBS_Schedule.edit. Added PMS-SEC-021 / DEP-111. Schedule sync should require Progress.approve plus WBS_Schedule.edit; approval-only behavior remains distinct.
+- Current register census: **98 unique nonblank audit findings** and **107 unique dependencies**. Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 29. No endpoint/data/grant/source/TEST/Production resource was accessed or changed.
+
+### Exact next action
+
+Complete the remaining WBS/Gantt and database-transfer UI parity check, then resume WP-02 permission-contract reconciliation and WP-03 typed FK/consumer reconciliation. Specifically verify all WBS action controls and server gates after accounting for PMS-SEC-003/021, then reconcile any indirect schedule/progress writer that updates Activities or project roll-ups. Preserve DEC-008/009/010/013 and existing finding IDs; do not repeat completed API inventory. Static/documentation-only; no API execution, data change, grant change, TEST or Production action.
