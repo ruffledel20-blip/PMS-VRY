@@ -448,7 +448,7 @@ Root `Presentation.html` was removed under the user's prior explicit approval af
 
 ## Register census correction — 2026-12-14
 
-The current `MASTER_AUDIT_REGISTER.csv` contains **93 unique nonblank finding IDs** and the current `DEPENDENCY_REGISTER.csv` contains **102 unique dependency IDs**. A quote-aware CSV parse identified four blank trailing records in the audit CSV; they are not findings. No register data was modified. This count supersedes earlier 94-finding statements in the control documentation.
+At the pre-crosswalk read-back, `MASTER_AUDIT_REGISTER.csv` contained **93 unique nonblank finding IDs** and `DEPENDENCY_REGISTER.csv` contained **102 unique dependency IDs**. A quote-aware CSV parse identified four blank trailing records in the audit CSV; they were not findings. This was an earlier census and is superseded by the later post-crosswalk total of 102 findings / 112 dependencies / 53 XWP groups recorded below.
 
 
 ## Public role-permission bootstrap authorization finding — 2026-12-14
