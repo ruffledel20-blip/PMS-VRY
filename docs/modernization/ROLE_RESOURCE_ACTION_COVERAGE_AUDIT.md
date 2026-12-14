@@ -378,3 +378,48 @@ A focused inspection of `index.html` `renderGovernanceModule_()` confirms the fo
 This produces both directions of UI mismatch: Create-only users can see controls that the backend will deny, while users who have Edit/Approve but not Create cannot see workflows they are authorized to perform. No backend bypass was demonstrated; the endpoint action checks remain authoritative. This is a confirmed UI action-gate defect under existing DEP-100 / XWP-051, not a new duplicate finding.
 
 Target behavior: render each form/button against the exact resource/action required by the endpoint and current workflow state. Where a single form can dispatch to multiple actions (for example Document Control submit/approve/reject or meeting/NCR transition), gate the selected action separately before enabling submission; retain backend checks as the security boundary. Keep Project assignment, ownership, actor/recipient identity and approval-segregation checks independent.
+
+## 13. Target UI action-gate census — Project Register, WBS and exports — 2026-12-14
+
+### 13.1 Page visibility is a separate role policy, not an effective View grant
+
+Reviewed `Security.gs` `getRolePageAccess_()` and `assertPageAccess_()` against `index.html` `applyRoleNavigation_()`, `switchView()` and `selectProjectTab()`.
+
+- Project page visibility is computed from a fixed role map (known role, privileged role, Management, Member, Client), not from `ctx.permissions[module].view`.
+- `index.html` hides/shows project tabs using `ctx.pageAccess`; it does not compare each tab with the matching effective module View grant.
+- Server data endpoints still perform their own resource/action checks in the reviewed paths. The page map therefore controls navigation, not the security boundary.
+- This can expose a page/tab whose reader then denies the user for missing View, and can suppress a page even if a future approved configurable View grant would otherwise allow it. The target design must explicitly reconcile page navigation with effective View permissions while preserving any separately approved role/page policy (for example, administrator-only Users/Permissions and Audit Logs).
+
+### 13.2 Project Register actions
+
+`getRolePageAccess_()` grants Project Register page access to the fixed privileged-role set. `apiGetProjectRegisterData()` checks `assertPageAccess_('Project_Register')`, filters records by assignment and archived visibility, but does not require `Projects.view` as a resource action.
+
+In `index.html`, `renderRegisterTable()` always emits Edit and Archive/Restore buttons for every returned row; it does not bind them to `Projects.edit`, `Projects.archive` or `Projects.restore`. The Project form is likewise not split into Create/Edit action controls. Backend writers currently enforce `Projects.create` or `Projects.edit`, so no backend bypass was demonstrated. This is a confirmed control-visibility mismatch already covered by PMS-SEC-003 / PMS-SEC-014 and DEP-101. DEC-013 lifecycle actions remain unimplemented in the current endpoint: `apiArchiveProject()` still checks `Projects.edit` for both archive and restore.
+
+### 13.3 WBS Structure and Activity controls
+
+`apiGetProjectWbsAndSchedule()` returns:
+- `canManageWbs` from `isPrivilegedProjectRole_(ctx.role)` alone;
+- `canCreateActivities` from `Schedule_Activities.create`;
+- `canEditActivities` from `Schedule_Activities.edit`;
+- separate `WBS_Schedule.create` and role-only `canEdit` fields.
+
+The target `index.html`:
+- Shows the Module/Structure panel and Module/Activity row Edit/Archive controls from role-only `canManageWbs`, although backend WBS writes also require the relevant `WBS_Structure` action (and privileged role/Project assignment).
+- Shows the Activity entry panel only when `canCreateActivities` is true. An Edit-only user cannot reach the same form through that panel even though row Edit logic separately checks `canEditActivities`.
+- Uses role-only `canManageWbs` for Module and Activity Edit/Archive controls; backend archive endpoint still checks `WBS_Structure.edit`, not the DEC-013 Archive/Restore actions.
+- The WBS data reader returns active WBS records only; the reviewed UI exposes Archive but no Restore path for archived Module/Activity records.
+
+These are UI/action contract mismatches and a lifecycle discoverability gap, not proof of a backend authorization bypass. Existing PMS-SEC-003 and DEC-013 cover the role-only WBS controls and lifecycle split; do not create duplicates.
+
+### 13.4 Module report export
+
+`index.html` shows `btn-export-module-report` for a fixed list of tabs, without checking the selected module's effective Export grant. The server endpoint `apiGetProjectModuleReportData()` independently checks the corresponding resource's `export` action and Project assignment. This prevents the UI visibility condition from becoming the security boundary, but users without Export still see an unusable export control. Target UI should bind the button to the exact module Export grant and preserve the backend check.
+
+### 13.5 Findings and next review boundary
+
+- Extend existing PMS-SEC-003 / PMS-SEC-014 / DEP-100 / DEP-101 evidence; no duplicate finding is added in this pass.
+- Confirmed UI action-gate areas: Governance multi-action forms (section 12.5), Project Register controls, WBS Structure/Activity forms and controls, and module report export.
+- Page visibility remains a separate fixed role map and must be reconciled with configurable resource View without weakening true system-only page restrictions.
+- Positive backend patterns remain: module report export enforces Export; WBS writers enforce privileged role plus WBS_Structure action; Project Register writers enforce Projects Create/Edit; data readers retain resource View checks and Project assignment where applicable.
+- Static source review only. No endpoint was invoked, no live business or permission rows were read, no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed or was accessed, and no tests/preflight were run.
