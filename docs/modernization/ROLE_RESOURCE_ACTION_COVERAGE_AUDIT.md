@@ -325,3 +325,43 @@ The legacy `Presentation.html` contains a parallel copy of the registry UI but i
 ### 11.6 Remaining scope
 
 Continue semantic classification of the remaining Code.gs endpoints and the 20 Governance.gs functions, then inspect all remaining server-side files and helper guards. Map actual controls in the target `index.html` only; carry `Presentation.html` as an approved cleanup candidate and preserve its historical audit evidence until the cleanup-stage reference census is complete. Prioritize governance transitions, composite report/export paths, page visibility and API v2/idempotent replay authorization. Keep all proposed resource keys/grants and role mappings unapproved.
+
+## 12. Governance transition endpoint semantics — 2026-12-14
+
+### 12.1 Source and target consumer evidence
+
+Reviewed `Governance.gs` SHA `08079a638eb55b398ee9de947de6360ba09b8cbf` and target `index.html` SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`. The 20 permission-guarded Governance endpoints below each have a direct server-call reference in `index.html`. This confirms endpoint invocation paths, not that every corresponding control is hidden/disabled from users lacking the effective action grant.
+
+### 12.2 Endpoint resource/action classification
+
+| Endpoint | Current resource/action gate | Semantic operation |
+|---|---|---|
+| `apiSaveMeetingRecord` | `Meeting_Management.create` | Create meeting record |
+| `apiTransitionMeetingRecord` | `Meeting_Management.edit`; `approve` when target status is Closed | Edit meeting state; close is approval-like transition |
+| `apiSaveChangeRequest` | `Change_Management.create` | Create Change Request |
+| `apiRecordChangeApproval` | `Approvals.edit` for pending/non-decision stage; `Approvals.approve` for Approved/Rejected/Skipped | Maintain approval stages and record a decision |
+| `apiTransitionChangeRequest` | `Change_Management.edit` for ordinary transitions; `Approvals.approve` for Approved/Rejected | Submit/review/edit versus final decision |
+| `apiUpsertUnifiedAction` | `Action_Register.create/edit` by record identity | Create or update Unified Action |
+| `apiTransitionUnifiedAction` | `Action_Register.edit` | Status transition; not separately classified as Approve in current source |
+| `apiCreateDocumentRevision` | `Document_Control.create` | Create revision |
+| `apiSubmitDocumentRevisionForReview` | `Document_Control.edit` | Submit revision for review |
+| `apiAcknowledgeDocumentTransmittal` | `Document_Control.edit` | Recipient acknowledgement; authenticated recipient identity is separately checked |
+| `apiRejectDocumentRevision` / `apiApproveDocumentRevision` | `Document_Control.approve` | Review decision |
+| `apiSaveQualityInspection` / `apiCreateQualityNcr` / `apiCreateQualityAction` | `Quality_Management.create` | Create inspection, NCR or quality action |
+| `apiRecordQualityInspectionResult` | `Quality_Management.approve` | Record inspection result/acceptance decision |
+| `apiTransitionQualityAction` | `Quality_Management.edit` | Update action state |
+| `apiVerifyQualityAction` / `apiRecordQualityAcceptance` | `Quality_Management.approve` | Verification/acceptance decision |
+| `apiTransitionQualityNcr` | `Quality_Management.edit`; `approve` when target status is Closed | Ordinary transition versus closure decision |
+
+### 12.3 Common independent controls and unresolved classification
+
+- Each reviewed endpoint calls `assertProjectAssignment_(ctx, projectId)` in addition to its resource/action check. Preserve Project assignment as an independent scope control.
+- Several mutating endpoints repeat the permission and assignment check after acquiring the script lock. Preserve the recheck; do not collapse it into a pre-lock UI decision.
+- Change Request final decisions use the `Approvals` resource while ordinary transitions use `Change_Management`; this is an intentional current source distinction to reconcile with the final resource registry, not a basis to merge the two resources.
+- Meeting closure and Quality NCR closure are currently represented by `approve` even though the state transition is initiated through a general transition endpoint. Confirm the business meaning and approval segregation before deciding whether a dedicated action is required; do not add new global verbs by assumption.
+- Unified Action status transitions use `Action_Register.edit`; whether any terminal transition is an approval decision remains a workflow-specific open question.
+- The UI call sites are present, but effective-grant visibility/disable logic for each create/edit/approve action has not yet been verified. Backend gates remain authoritative. Continue control-by-control review in `index.html`; do not use the obsolete `Presentation.html` as a target parity requirement.
+
+### 12.4 Audit boundary
+
+This is a static source and UI call-site review. No Governance endpoint was invoked, no meeting/change/document/quality rows were read, and no source, schema, permission row, spreadsheet, Script Property, TEST or Production resource was changed or accessed. No tests or preflight were run. No new finding is added until control visibility and workflow-specific approval-segregation evidence are complete.
