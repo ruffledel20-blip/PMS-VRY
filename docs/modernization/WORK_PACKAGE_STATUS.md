@@ -579,3 +579,7 @@ Completed Change Set apply/reconcile writer, validator, journal reader, business
 ## WP-03 task assignee and actor-snapshot consumer reconciliation — 2026-12-14
 
 Completed Task assignee writer/UI/reader/export/deletion-guard trace and actor-snapshot crosswalk. Existing PMS-GOV-004/PMS-SCH-027 now include the email-change/deletion-guard interaction; PMS-GOV-011 remains the distinct pending Change Approval email-change issue. Actor fields are classified as live identity pairs, live assignee references, historical event snapshots or polymorphic idempotency keys; no generic User FK assumption. Updated relationship/dictionary evidence and actor audit. Five unclassified fields preserved. Current census remains 101 findings / 110 dependencies. No live rows or account actions accessed.
+
+## WP-03 Audit Log and API_Request_Ledger consumer reconciliation — 2026-12-14
+
+Audit_Logs writer/reader/UI trace confirmed PMS-REP-010: active index.html expects Entity/Module and Summary/Details while writer stores Module_Name/Reason_For_Change; only trusted Administrators receive audit rows. PMS-REP-010/TST-REP-009 corrected to active index.html only. API_Request_Ledger retention is 90 days/batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned; IN_PROGRESS/INDETERMINATE persist, no Admin recovery API/UI exists. Added DEP-115 for audited recovery. Existing PMS-SEC-013/DEP-098, DEP-058 and PMS-API-008/DEP-105 remain. Current census 101 findings / 111 dependencies. No ledger/audit row or endpoint was accessed.
