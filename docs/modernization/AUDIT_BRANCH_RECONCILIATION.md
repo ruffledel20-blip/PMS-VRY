@@ -343,3 +343,8 @@ GitHub confirmed the Projects field-behavior documentation commit `751dfe323ed12
 ## Activity field-behavior tranche — branch verification — 2026-12-14
 
 Starting authoritative head: `6b41d091805954b2d6aee70b52458374339e3fc0`. Starting comparisons: 1,247 ahead / 1 behind `main`; 1,247 ahead / 421 behind `audit/repository-review`. The Activity validation tranche is limited to documentation under docs/modernization/. It adds PMS-SCH-036 / DEP-120 / TST-SCH-010 / XWP-056 and records the Is_Critical writer-boundary evidence. Final commit SHA, changed-file list and post-commit comparisons are to be verified after the writes. No other branch is to be changed.
+
+
+## Post-commit Activity audit verification — 2026-12-14
+
+GitHub confirmed the ten-file Activity documentation tranche ending at `ec65059c64350fdd3b596b86bbd8e19e6b43d47a`. The handoff verification was committed as `ce422b714b0195b73439dc0aa1a3125a58793cee`; after that commit, GitHub compare showed 1,258 ahead / 1 behind `main` and 1,258 ahead / 421 behind `audit/repository-review`. The tranche changed only the ten listed files under docs/modernization/; no application source or other branch was changed. Register read-back: 106 findings, 116 dependencies, 56 cross-work-package groups, 73 acceptance scenarios, 771 dictionary fields and five UNCLASSIFIED fields. All acceptance scenarios remain NOT_STARTED. This reconciliation note is a final control-only follow-up; the resulting commit SHA and branch comparison must be verified after this write.
