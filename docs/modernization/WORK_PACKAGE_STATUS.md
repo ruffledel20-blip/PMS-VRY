@@ -570,3 +570,8 @@ Added PMS-GOV-010 / DEP-113: apiUpdateUser updates Users.Email and Project_Assig
 ## WP-03 Project Calendar/Assignment consumer reconciliation — 2026-12-14
 
 Completed calendar catalog/assignment writer, history validator, effective reader, Gantt/CPM, baseline snapshot, UI and export consumer trace. Updated Project_Calendars/Project_Calendar_Assignments relationship-register rows and source-proven field dictionary types/requiredness. Existing PMS-SCH-026 / DEP-059 / TST-REF-009 and PMS-SCH-029 remain; no new finding/dependency. Five unclassified fields preserved. Current census remains 100 findings / 109 dependencies. No live calendar/assignment/baseline row, endpoint, export, TEST or Production resource accessed or changed.
+
+
+## WP-03 Change Set provenance and schema reconciliation — 2026-12-14
+
+Completed Change Set apply/reconcile writer, validator, journal reader, business pointer, Audit_Logs, UI and export consumer trace. Updated five existing pointer-bearing domains in relationship register and field dictionary. Added PMS-API-009 / DEP-114 because ChangeSet.gs supports Document_Register and Quality_Inspections updates and stamps Change_Set_ID/Change_Request_ID, but canonical schemas lack those fields; updateRecordById_ ignores them and exact readback/rollback cannot match. Add fields or disable domains before writes, with preflight. Existing PMS-GOV-008/DEP-069 and DEP-070 remain. Current census: 101 findings / 110 dependencies. No Change Set API, live row, approval, baseline, export, TEST or Production resource accessed or changed.
