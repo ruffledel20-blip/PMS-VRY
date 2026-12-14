@@ -2023,3 +2023,16 @@ Continue the canonical role/resource/action coverage contract: assemble the comp
 - Current comparison: diverged; control branch is 879 commits ahead and 421 behind the historical audit branch. The earlier 509/421 figures in AUDIT_BRANCH_RECONCILIATION.md section 2 are the reconciliation-start snapshot.
 - The audit branch remains retained as a historical evidence source. No merge, cherry-pick, branch update or deletion was performed. Continue semantic crosswalk from AUDIT_BRANCH_RECONCILIATION.md; do not treat branch divergence as a reason to restart completed audits.
 
+
+
+## Seven-role resource/action coverage audit — 2026-12-14
+
+- Read the current handoff and control documents before continuing; resumed on `modernization/control-baseline`.
+- Reconciled `Security.gs` source hash `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`: seven exact roles, 27 exact `SYSTEM_MODULES` keys, seven current action verbs and role-specific source ceiling patterns.
+- Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`. It records each role's current ceiling by resource/action group, but explicitly does not treat those ceilings as approved future grants. It distinguishes the 27 current resources from PMO candidate resources, marks `dispatch` as a proposal, and records Archive/Restore as mandatory separate DEC-013 actions absent from current source/schema.
+- Defined coverage-report requirements for missing/duplicate role-resource pairs, unknown keys, missing/duplicate action columns, malformed Boolean values, unsupported resource/action grants, Permission_ID integrity and registry drift. Affected ambiguous/malformed grants deny; historical rows remain preserved and quarantined.
+- No live Role_Permissions rows or any Develop/TEST/Production spreadsheet were read. No seed, permission/schema/source mutation, tests or preflight were run. No implementation/deployment authorization is inferred.
+
+### Exact next action
+
+Continue the DEC-008/009 reconciliation from the coverage audit: build the resource-specific applicability registry from actual endpoint guards and page/UI consumers, including the existing 27 resources and the PMO candidates; classify each resource/action as applicable, unsupported or trusted-Administrator-only with source evidence. Reconcile role-only page gates and privileged-role guards against independent system invariants. Keep all target grants and PMO resource/action additions unapproved; do not read or mutate live permission rows, run seeds, or execute TEST until separately authorized. Then reconcile the DEC-013 Archive/Restore role mapping and the Administrator write/audit contract as explicit decision items.
