@@ -583,3 +583,7 @@ Completed Task assignee writer/UI/reader/export/deletion-guard trace and actor-s
 ## WP-03 Audit Log and API_Request_Ledger consumer reconciliation — 2026-12-14
 
 Audit_Logs writer/reader/UI trace confirmed PMS-REP-010: active index.html expects Entity/Module and Summary/Details while writer stores Module_Name/Reason_For_Change; only trusted Administrators receive audit rows. PMS-REP-010/TST-REP-009 corrected to active index.html only. API_Request_Ledger retention is 90 days/batch 20; only expired COMPLETED/RESET_INVALIDATED rows are pruned; IN_PROGRESS/INDETERMINATE persist, no Admin recovery API/UI exists. Added DEP-115 for audited recovery. Existing PMS-SEC-013/DEP-098, DEP-058 and PMS-API-008/DEP-105 remain. Current census 101 findings / 111 dependencies. No ledger/audit row or endpoint was accessed.
+
+## WP-03 Document Register and Change Request relationship consumer reconciliation — 2026-12-14
+
+Completed source-to-consumer trace for Document_Register revision chain, Change Request evidence/baseline pairs, Change_Approvals and Change_Set_Journal references. Updated relationship/dictionary evidence. Existing PMS-SCH-024/DEP-055, PMS-MIG-002, PMS-API-001, PMS-GOV-010/DEP-097, PMS-DOC-001, PMS-GOV-005, PMS-GOV-011/DEP-113 and PMS-API-009/DEP-114 remain; no new finding/dependency. Five unclassified fields preserved. Current census 101 findings / 111 dependencies. No live rows or Drive files accessed.
