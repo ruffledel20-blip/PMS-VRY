@@ -646,7 +646,7 @@ No source code, branch other than the authoritative branch, spreadsheet, Apps Sc
 
 Reviewed the 31 Module (`MAIN_WBS`) fields against the current writer, reader, validator, progress engine, active UI, archive/delete guards and migration/import boundary. Updated source-backed type/requiredness notes for 17 fields in `FIELD_DICTIONARY_BASELINE.csv`; `Record_Revision` and `Updated_At` remain PARTIAL_EVIDENCE pending full Change Set/default ownership evidence. Added PMS-SCH-033 / DEP-117 for the missing Module quantity aggregation basis, TST-SCH-008 (NOT_STARTED), XWP-054 and 13 field plus three relationship semantic links in the WP-03 crosswalk. The new scenario does not authorize adding a Module quantity column or summing heterogeneous units; that requires an approved business rule. Current unique control counts: 103 findings, 113 dependencies, 54 XWP groups and 71 scenarios; 122 relationship rows and 771 dictionary fields remain. Five UNCLASSIFIED fields remain unchanged. Crosswalk read-back: 432 field rows remain SCHEMA_HEADER_PARITY_ONLY. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No tests or runtime/data operations were executed.
 
-Register-integrity observation: existing rows in `MASTER_AUDIT_REGISTER.csv` and `DEPENDENCY_REGISTER.csv` include inconsistent CSV column counts caused by comma-containing text that is not consistently quoted, plus blank rows. New records added in this tranche are correctly quoted; historical malformed rows were not reconstructed or silently altered. A dedicated evidence-backed register repair remains outstanding.
+Register-integrity observation (initial checkpoint): 19 rows in each control register had inconsistent CSV column counts. A subsequent controlled repair realigned all 38 rows to the declared schemas while preserving wording. Remaining unresolved classifications are 15 blank master finding statuses, 10 blank dependency types and DEP-072 blank status; no values were inferred.
 
 
 ## WP-03 Project master-record field behavior review — 2026-12-14
@@ -755,7 +755,7 @@ Reconciled the branch-only Document Register lifecycle evidence against current 
 
 ## Authoritative register CSV integrity — 2026-12-14
 
-Structural validation found 19 existing MASTER_AUDIT_REGISTER.csv rows that do not match the 11-column header and 19 existing DEPENDENCY_REGISTER.csv rows that do not match the 7-column header. The malformed rows include extra/missing fields and unescaped commas; empty quoted placeholder records are also present. The newly added rows in this tranche parse correctly. Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 and created REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No bulk repair or inferred status change was performed. All tests remain NOT_STARTED; WP-01/WP-03 remain AUDITING and Gate 1 remains OPEN.
+Initial structural validation found 19 malformed rows in each control register. A controlled row-by-row structural repair has since restored exact header-width parity for all 110 master findings and 120 dependencies. Fifteen finding statuses, ten dependency types and DEP-072 status remain explicitly blank pending source evidence. Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 and created REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No value was inferred. All tests remain NOT_STARTED; WP-01/WP-03 remain AUDITING and Gate 1 remains OPEN.
 
 
 ## Register structural repair checkpoint — 2026-12-14
