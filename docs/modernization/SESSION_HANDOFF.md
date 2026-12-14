@@ -3514,3 +3514,40 @@ Continue the canonical permission endpoint/action/page/report crosswalk from `RO
 - PMS-SEC-021 and DEP-111 remain OPEN. Their target authorization wording now uses Project_Schedule.edit under DEC-014; source evidence still identifies the current source permission gate where necessary.
 - The session's documentation commits are reflected in the authoritative branch. No application code or live/runtime resources were changed.
 - Dependency register canonical-target follow-up commit: `5dee56eb05c88bbff6202b3d8febf7c368a4835c`.
+
+
+## Continuation checkpoint — 2026-12-15 (permission page/source-export tranche)
+
+### Source revision reviewed
+- Authoritative branch: `modernization/control-baseline`.
+- Starting head: `79151dd29fe840b804f626e8d857776e048e33e7`.
+- `Code.gs`: `0531ce3706fa77fa894a5bec81caea1532874b84`.
+- `Security.gs`: `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`.
+- `index.html`: `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+- Re-read MASTER_CONTROL, DECISION_LOG, WORK_PACKAGE_STATUS, SESSION_HANDOFF, canonical resource namespace, role permission contract, PMO candidate matrix, master audit and dependency entries before continuing.
+
+### Work completed
+1. Reconciled `getRolePageAccess_()`, `buildAuthenticatedUserContext_()`, the index page-key map and navigation consumers. Page access is a fixed role map independent of effective permission grants.
+2. Scanned all current `assertPermission_()` call sites in Code.gs and confirmed one direct `assertPageAccess_()` caller: `apiGetProjectRegisterData()`. Corrected the stale "no invocation" wording in PMS-SEC-004.
+3. Mapped Project Register/Overview, Project Schedule/Gantt, feature pages, Users & Permissions, Import/Export and Audit Logs to the DEC-014 resource namespace. Target navigation must not use source-era hierarchy/schedule keys; Gantt remains within Project_Schedule.
+4. Reconciled combined hierarchy/schedule read endpoints. Current schedule-wide View checks gate Module, Activity, Task, Sub-Task and dependency data together; target read responses must respect independent canonical entity and Schedule_Dependencies View grants, plus Project_Schedule presentation access and any included feature-resource grants.
+5. Reconciled Project Calendar, baseline capture, weighted-progress recalculation and Project Archive/Restore. Weighted-progress recalculation remains a composite mutation requiring a writer-by-writer entity/action trace; it is not treated as closed by one broad schedule grant.
+6. Reconciled Administrator permission reads. `apiGetRoleAccessAdminData()` currently checks Projects.view before returning rows only to Administrator context; target boundary is trusted Administrator plus Users_Admin.view.
+7. Reconciled CSV/report export. Schedule export currently includes hierarchy, dependency, baseline/calendar, Milestone and Deliverable sources under one source schedule Export gate; EVM uses a source Financials alias. The target requires per-source Export coverage and canonical audit attribution. The module report backend already checks the mapped module Export grant; its UI visibility remains separately gated by the existing UI finding.
+8. Recorded source locations, canonical target mappings, open composite-action requirements and verification limits in audit section 34 and WORK_PACKAGE_STATUS.
+
+### Traceability and corrections
+- PMS-SEC-004 / DEP-009 remain OPEN; the finding is corrected to state that `apiGetProjectRegisterData()` is the one direct `assertPageAccess_()` consumer, while the general page map remains role-derived.
+- Existing PMS-SEC-003 / DEP-100, PMS-SEC-014, PMS-SEC-021 / DEP-111 and PMS-SEC-023 / DEP-125 remain the governing records. No duplicate finding/dependency was added.
+- PMO resource candidates and `dispatch` remain proposals only. DEC-014's 28-resource base registry is unchanged.
+- No user decision was required in this read-only tranche.
+
+### Exact next action
+Continue the endpoint/action crosswalk with the remaining non-page endpoints and composite effects:
+1. Complete writer-by-writer mapping for weighted-progress recalculation and every hierarchy mutation, including Project-level fields and all affected entity rows.
+2. Complete the Change Set / Unified Action source-type map and audit attribution so each referenced entity resolves to the canonical resource and Project ownership rule.
+3. Reconcile all Project Controls registry and Governance module read/write/approve transitions to canonical entity resources and exact supported actions, including Meeting_Management versus Quality_Management UI mapping.
+4. Finish the per-source export matrix for every composite dataset, including EVM provenance and any Project Overview / Gantt / Progress / Weekly client-side downloads; retain the rule that View never implies Export.
+5. Reconcile remaining page/action visibility in the active UI against effective grants, without relying on role-name checks or combined Create/Edit flags.
+6. Complete PMO candidate classification separately; do not promote proposed resources or `dispatch` without approval.
+7. Update existing findings/dependencies/tests only where source evidence materially changes them; do not duplicate existing records. Keep all runtime implementation and TEST/Production work gated.
