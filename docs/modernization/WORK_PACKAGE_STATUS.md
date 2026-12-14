@@ -862,3 +862,12 @@ Completed a source inventory of `apiExportScopedDatasetCsv()` and active client-
 ## EVM export resource mapping resolved — 2026-12-15
 
 Reconciled the EVM CSV export gate against `Security.gs:assertPermission_()` alias normalization and the existing EVM writer/reader provenance audit. The source-era Financials key resolves to canonical Financial_Monitoring. The five exported tables and both referenced source ledgers are within the EVM/Financial Monitoring dataset; the CSV does not emit raw schedule hierarchy or calendar rows. The target gate for this specific export is therefore Financial_Monitoring.export only. PMS-SCH-022 remains OPEN for member-by-member immutable source-array validation; resolving export authorization does not close provenance. Details are recorded in EVM_AND_PMO_REPORTING_AUDIT.md section 19.5 and ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 39.E.
+
+
+## Governance action map and Change Approval lifecycle audit — 2026-12-15
+
+Completed a backend action map across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management. The Governance data reader already applies independent View grants. Most writer endpoints already distinguish Create/Edit/Approve correctly, including Change Request approval via Approvals.approve, Meeting close via Meeting_Management.approve, Document revision decisions via Document_Control.approve and Quality acceptance/verification via Quality_Management.approve.
+
+New finding PMS-SEC-026 / DEP-128 / TST-SEC-016 / XWP-064 records a Change Approval stage defect: apiRecordChangeApproval uses Approvals.edit for a new Pending stage and allows a new stage to be created directly in a decision status under Approvals.approve. Adopt target separation: create new Pending stage with Approvals.create; edit/delegate existing Pending stage with Approvals.edit; decide existing Pending stage with Approvals.approve; deny direct decision-stage creation. Preserve assignment, stage order, segregation and audit controls.
+
+The active Governance UI uses one Create flag for all Create/Edit/Approve forms, and its Meetings mapping incorrectly uses Quality_Management instead of Meeting_Management. These existing UI defects remain under PMS-SEC-003 / DEP-100 and are refined in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 40; no duplicate UI finding was added. No runtime code or data was modified and no tests were run.
