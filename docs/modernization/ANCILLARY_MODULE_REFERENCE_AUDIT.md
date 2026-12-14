@@ -223,3 +223,7 @@ Historical JSON snapshots such as Project_Baselines.Snapshot_JSON, Change_Reques
 ## 15. Project Control person-label field type and identity classification — 2026-12-14
 
 Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milestones.Responsible_Person and Deliverables.Responsible_Person are optional string labels accepted by the shared Project Control writer. They are not resolved to Users, do not require an active same-Project assignment and are not foreign keys. Updated the field dictionary type/requiredness and explicitly preserved their free-text semantics. This does not close PMS-GOV-007's backend requiredness/enum/date validation gaps. No new finding/dependency; the five unclassified dictionary fields remain untouched.
+
+## 16. Project Control Remarks/Description field type closure — 2026-12-14
+
+Verified Issues.Remarks, Risks.Remarks, Permits.Remarks, Milestones.Description, Milestones.Remarks and Deliverables.Remarks as optional string/free-text fields. The shared apiSaveProjectControlRecord copies supplied values and does not enforce requiredness or structured semantics; the active index.html registry form presents these as optional text fields. Updated their field dictionary type/requiredness and source evidence. This does not close PMS-GOV-007 for required business fields, status enums or date validation. The five UNCLASSIFIED fields (System_Settings.Setting_Key/Setting_Value and Quality_NCR.Containment_Status/Root_Cause/Disposition) were not changed.
