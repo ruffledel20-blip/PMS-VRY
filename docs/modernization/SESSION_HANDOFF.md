@@ -3091,3 +3091,25 @@ Activity source field metadata: 35/35 VERIFIED_SOURCE_REVIEW. Activity crosswalk
 
 ### Exact next action
 Resolve the six unlinked Activity field scenarios with source-backed N/A or test requirements, and finish typed dependency endpoint identity reconciliation across Activity writers/readers/archive/delete/baseline/import/UI. Reconcile existing PMS-SCH-003 / DEP-046–049 and TST-SCH-003 before any register change; do not duplicate their findings. Complete Activity acceptance coverage and mark Activity audit complete only when all relationship, consumer and test-link gaps have an explicit disposition. Then proceed to Task and Sub-Task in canonical hierarchy order. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity semantic acceptance links and typed graph revalidation — 2026-12-14
+
+### Work completed
+- Re-read current binding `MASTER_CONTROL.md` and `DECISION_LOG.md`, plus current work status, audit/dependency registers, Activity audit, field dictionary, acceptance crosswalk and schedule graph audit on `modernization/control-baseline`.
+- Resolved all six remaining Activity field-to-test gaps using source evidence from `Code.gs`, `ExecutionHierarchyProgress.gs`, `ChangeSet.gs` and active `index.html`. None was declared N/A:
+  - `Activity_Weight` → `TST-SCH-011`; method-specific behavior remains gated by DEP-045.
+  - `Baseline_Duration` → `TST-SCH-011` and `TST-SCH-012`.
+  - `Forecast_Start_Date`, `Actual_Start_Date` → `TST-SCH-012`; strict date/chronology behavior remains PMS-SCH-016.
+  - `Status` → `TST-SCH-013`; UI/backend catalogue parity remains DEP-044/PMS-SCH-016.
+  - `Remarks` → `TST-API-007`; canonical text bounds and rendering remain to be specified.
+- Added four scenarios to `TEST_AND_ACCEPTANCE_REGISTER.csv`: `TST-SCH-011`, `TST-SCH-012`, `TST-SCH-013`, `TST-API-007`. The register now contains 77 unique scenarios; all 77 remain NOT_STARTED.
+- Updated all six Activity rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`. All 35 Activity fields now have planned semantic acceptance links. This is traceability completeness only, not test completion or design closure.
+- Revalidated the typed schedule graph from current source: Activity CPM owns Activity→Activity edges; execution dependency writer accepts Activity/Task/Sub-Task predecessors with Task/Sub-Task successors; unified Project graph remains the intended architecture. Current raw-ID cycle traversal, same-table duplicate resolver, raw-ID UI, legacy raw-pair backfill and schemaVersion 3 untyped snapshot issues are already covered by PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053. No duplicate finding/dependency was added.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`.
+
+### Current control state
+Activity field metadata is 35/35 source-reviewed and Activity field semantic traceability is 35/35 linked to planned scenarios. The six previously unlinked fields are no longer traceability gaps, but the related design requirements remain open. Activity is NOT yet audit-complete: typed graph design/identity, complete relationship/consumer reconciliation, date/status/weight contracts, Quality/EVM/baseline/import, migration and canonical-schema acceptance remain open. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. All 77 acceptance scenarios remain NOT_STARTED. No runtime test, endpoint, live row, export, baseline instance, TEST or Production resource was accessed. No code, implementation, migration, deployment or production change occurred.
+
+### Exact next action
+Continue the typed unified dependency graph contract and Activity closure evidence against existing PMS-SCH-015/018/019/020/021/023, DEP-046/047/048/049/053 and TST-SCH-003/004. Reconcile every consumer and lifecycle path using typed endpoint identity, including import preflight, UI projections, exports and immutable snapshot versioning. Then resolve the gated Activity contracts under DEP-044/045 and PMS-SCH-016/032/036 without inventing status, weight, date or numeric limits. Do not create duplicate findings or mark any test complete. Only after all Activity relationships, consumers and acceptance criteria have explicit dispositions may Activity be marked audit-complete and the next canonical entity (Task) begin. Keep all tests NOT_STARTED and do not access TEST or Production without explicit authorization.
