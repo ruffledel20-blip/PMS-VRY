@@ -615,3 +615,8 @@ Verified source-backed types/requiredness for Main_WBS hierarchy fields, actor s
 ## WP-03 field dictionary type/requiredness census closure — 2026-12-14
 
 Activities_Schedule.Updated_By verified as a system-generated string actor snapshot. Current field dictionary contains 771 fields, five intentionally UNCLASSIFIED fields and zero remaining UNCONFIRMED field types/requiredness outside those five. This closes the current source-verification pass only; WP-03 remains AUDITING and Gate 1 remains OPEN. No live rows or tests accessed.
+
+
+## WP-03 acceptance traceability crosswalk — 2026-12-14
+
+Added `WP03_ACCEPTANCE_TRACEABILITY.csv` (893 rows) and its audit report. Current source inventory: 771 dictionary fields, 122 relationship rows and 66 unique acceptance scenarios. CSV structure was repaired without changing scenario wording/IDs or relationship semantics; the acceptance register now parses as 66 six-column records and the relationship register as 122 eight-column records. Conservative literal matching finds 26 direct / 189 ambiguous / 556 no-literal-match field candidates and 2 direct / 40 ambiguous / 80 no-literal-match relationship candidates. All 66 tests remain NOT_STARTED. Added PMS-TEST-001 / DEP-116 / XWP-053 for explicit field/relationship acceptance traceability. Five UNCLASSIFIED fields remain unchanged. Current counts: 102 findings / 116 dependencies / 53 XWP / 122 relationships / 66 scenarios / 771 dictionary fields. WP-03 remains AUDITING; Gate 1 remains OPEN. No tests or runtime/data operations were executed.
