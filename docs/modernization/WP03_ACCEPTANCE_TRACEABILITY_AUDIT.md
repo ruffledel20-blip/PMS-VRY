@@ -203,7 +203,7 @@ The 40/40 ambiguous relationship candidates also have semantic dispositions. The
 - TST-REF-003 now has semantic links on applicable key/reference fields and 102 relationship rows in the relationship register; this is import-preflight coverage only and does not replace writer-time validation.
 - All **771/771 dictionary fields** now link to TST-SCH-002 for structural canonical header/runtime parity. Of 557 fields with no literal match, 93 have additional semantic links to TST-REF-003 or scenario-specific tests; **464 are header-parity-only** and still require a field-behavior scenario or documented N/A where independent behavior testing is not applicable. Header parity does not prove requiredness, value validation, writer/reader semantics or migration behavior.
 - Of 80 relationships with no literal match, 74 now have semantic links (including 69 through TST-REF-003 plus scenario-specific identity/role/meeting links); **6 remain without a current scenario** and require a new acceptance scenario or documented N/A.
-- Six relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is linked to TST-REF-007 as an evidence gap; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001. Other relationship rows preserve valid links while recording false-positive associations.
+- Six relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is explicitly included in TST-REF-007; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001. Other relationship rows preserve valid links while recording false-positive associations.
 - One user-role mapping remains pending confirmation that TST-SEC-010 covers `Users.Role_Name;Role_ID`; one Task assignee mapping remains pending confirmation of the legacy `Tasks` table's canonical Task/Sub-Task meaning.
 
 The controlled crosswalk now contains 893 rows and 16 columns, with 225 field rows and 110 relationship rows carrying semantic test links. This is traceability mapping, not test execution. All 66 acceptance scenarios remain NOT_STARTED; Gate 1 remains OPEN. Five UNCLASSIFIED fields remain unchanged.
@@ -218,7 +218,7 @@ Added `acceptance_scenario_ids`, `semantic_mapping_status` and `semantic_mapping
 - **XWP-017** had broken CSV quoting that split one required-reconciliation field into multiple columns; the field was rejoined without changing its intended wording. Blank records were removed. The register now parses as 53 unique eight-column records plus three semantic columns.
 - XWP-018 and XWP-051 were updated to describe the active `index.html` administrative/reporting UI. `Presentation.html` remains removed; `ClientDeck.html` is a separate public viewer, not a replacement administrative dashboard. TST-SEC-001 evidence was aligned to the active `index.html` workflow.
 
-Current unresolved crosswalk items: 464 fields with structural header parity only and no field-specific semantic link; 6 relationships without a current scenario; one user-role field/relationship scope confirmation; one legacy Tasks-to-Task/Sub-Task assignee mapping; TST-REP-002 title/owner evidence expansion; PMO_Snapshots.Captured_By evidence expansion; and XWP-009 writer-time Quality NCR ancestry scenario. XWP-015's originating WP also remains unresolved.
+Current unresolved crosswalk items: 464 fields with structural header parity only and no field-specific semantic link; 6 relationships without a current scenario; one user-role field/relationship scope confirmation; one legacy Tasks-to-Task/Sub-Task assignee mapping; TST-REP-002 title/owner evidence expansion; XWP-009 writer-time Quality NCR ancestry scenario. XWP-015's originating WP also remains unresolved.
 
 
 ## Structural field-header coverage — 2026-12-14
@@ -226,3 +226,19 @@ Current unresolved crosswalk items: 464 fields with structural header parity onl
 Mapped `TST-SCH-002` to all **771/771 dictionary fields** as structural header/runtime parity evidence. The crosswalk notes explicitly that this is only a header-presence/schema alignment check; it does not validate field requiredness, accepted values, business rules, writer/reader behavior or migration semantics.
 
 Of the 557 rows that had no literal test-name match, 93 have additional semantic links to TST-REF-003 or scenario-specific acceptance contracts; the remaining 464 are currently covered only by TST-SCH-002 header parity. These 464 must still be reviewed for field-specific behavior or a documented N/A rationale. The original literal match basis and candidate IDs remain unchanged.
+
+
+## Final actor-snapshot and role-alias coverage additions — 2026-12-14
+
+Added two NOT_STARTED acceptance scenarios after reviewing the remaining relationship gaps:
+
+- **TST-REF-014 — Event-time actor snapshot provenance and preservation:** covers Activity creator/updater snapshots, Change Request requester/decision snapshots, Quality Acceptance attribution, Project Baseline approver and Progress Log approver snapshots. These are historical email snapshots, not live User FKs; preserve them across User email changes, deactivation, deletion and migration.
+- **TST-SEC-011 — Project assignment role snapshot and compatibility alias parity:** covers `Project_Assignments.Project_Role` and `Assigned_Role`, synchronization from canonical `Users.Role_Name` for active assignments, and preservation of inactive assignment history. These snapshots do not replace permission grants or Project-scope checks.
+
+TST-REF-007 was extended to explicitly verify `PMO_Snapshots.Captured_By` as an authenticated actor or explicit system event-time snapshot. TST-WKR-002 now explicitly maps the weekly-report original submitter snapshot. TST-MTG-001 covers Meeting Chair_Email and Attendees_JSON.
+
+`Escalations.Owner_Email` is explicitly documented as **NOT_APPLICABLE_RELATIONSHIP**: the relationship register defines it as optional contact metadata with no Users FK target. Do not enforce same-Project User resolution unless a future requirement changes its semantics.
+
+Current relationship coverage is **121/122 rows linked to acceptance scenarios and 1/122 documented N/A**. All 771 fields link to TST-SCH-002 for structural header/runtime parity; 454 no-literal-match fields have only that structural link and still require field-specific behavior review or documented N/A. The 103 other no-literal-match fields have additional scenario-specific or import-preflight links.
+
+The acceptance register now contains **68 scenarios**, all NOT_STARTED. The XWP-053 meta-control maps all 68. Gate 1 remains OPEN; no test was run.
