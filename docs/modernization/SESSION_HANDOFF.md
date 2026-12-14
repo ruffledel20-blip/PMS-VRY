@@ -2972,3 +2972,7 @@ Continue WP-03 Activity field-behavior review from the remaining fields, startin
 
 ### Safety
 Documentation-only changes under docs/modernization/ on modernization/control-baseline. No application source, runtime, live data, Google Sheets, Apps Script properties, import, migration, deployment, TEST or Production operations were performed. Verify the final commit SHA, changed-file list and branch comparisons before closure.
+
+
+### Verified documentation persistence — Activity first tranche
+The ten-file documentation tranche was persisted on `modernization/control-baseline`; the final tranche commit is `ec65059c64350fdd3b596b86bbd8e19e6b43d47a`. GitHub comparison at that head: 1,257 ahead / 1 behind `main`, and 1,257 ahead / 421 behind `audit/repository-review`. The exact changed-file set was limited to ten files under `docs/modernization/`: ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, FIELD_DICTIONARY_BASELINE.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv, WORK_PACKAGE_STATUS.md, MASTER_CONTROL.md, SESSION_HANDOFF.md and AUDIT_BRANCH_RECONCILIATION.md. Read-back confirms 106 findings, 116 dependencies, 56 cross-work-package groups, 73 acceptance scenarios and 771 dictionary fields; five fields remain UNCLASSIFIED. All 73 scenarios remain NOT_STARTED. The Is_Critical dictionary row is VERIFIED_SOURCE_REVIEW. The final AUDIT_BRANCH_RECONCILIATION update is a control-only follow-up; refresh the live head and comparisons at the next session start.
