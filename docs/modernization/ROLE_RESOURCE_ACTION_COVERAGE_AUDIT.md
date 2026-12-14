@@ -746,3 +746,28 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 
 - No additional finding/dependency was justified beyond PMS-SEC-018 / DEP-107 and PMS-SEC-019 / DEP-108 recorded in sections 22–23. Existing PMS-API-004, PMS-API-006, PMS-SEC-008, PMS-SEC-012 and PMS-REP-001 remain open and unchanged.
 - This remains source-only. No Apps Script project settings, file ordering, Script Properties, installed triggers, user/permission/business rows, Drive files, emails, deck tokens, TEST or Production resources were accessed or changed. No public helper, API endpoint, migration, backup, import, reset, deck generation or email dispatch was invoked. No application source was changed and no tests/deployment were run.
+
+
+## 25. Active Governance/Quality UI action gates and DEC-010 drawer compliance — 2026-12-14
+
+### 25.1 Data visibility and backend actions
+
+- `openGovernanceModule()` calls `apiGetGovernanceData(projectId)`. The backend requires an authenticated context and Project assignment, then returns each dataset only when the corresponding resource View flag is true (trusted Administrator is separately recognized). Restricted datasets are represented as null; no additional View bypass was found in this reader.
+- Backend mutation contracts remain resource/action-specific: Change Request create uses Change_Management.create; change transitions use Change_Management.edit or Approvals.approve; approval-stage changes use Approvals.edit/approve; Unified Actions use Action_Register.create/edit; Meetings use Meeting_Management.create/edit/approve; Document Control uses Document_Control.create/edit/approve; Quality Management uses Quality_Management.create/edit/approve.
+- `submitGovernanceForm_()` routes all form submissions through `PMS_SERVER_RUN` and V2 dispatcher, and uses idempotency keys for the reviewed create/transition/approval calls. Backend resource/action and Project/record/workflow checks remain in force.
+
+### 25.2 Confirmed active UI mismatches
+
+- `renderGovernanceModule_()` maps Change Management, Action Register and Document Control to their correct resource keys, but its fallback maps Meetings to `Quality_Management` instead of `Meeting_Management`. Consequently, the Meetings form group is hidden from a user with Meeting_Management.create but no Quality_Management.create, and may be displayed to a user with Quality_Management.create but no Meeting_Management.create. The backend still requires Meeting_Management.create. This is added to the existing consolidated PMS-SEC-003 finding; no duplicate authorization finding was created.
+- The same renderer computes one `canCreate` flag and uses it to show the entire form group for each module. The groups contain Create, Edit and Approve actions. This hides Edit/Approve controls from users who have only those grants and shows them to Create-only users whose submissions are then denied by backend gates. This is already covered by PMS-SEC-003 / DEP-100; preserve the backend as the security boundary.
+- The renderer appends `formHtml` directly to the workspace with the record table and approval history. These Governance/Quality forms are static inline panels, not button-triggered drawers/popups, contrary to DEC-010. Added the separate UI layout finding **PMS-UI-001 / DEP-109**. This does not duplicate the action-gate defect.
+
+### 25.3 EVM UI surface
+
+- The active `index.html` does not call the dedicated EVM mutation APIs (`apiCreateEvmCostBaseline`, `apiApproveEvmCostBaseline`, `apiCreateEvmEarnedValueEvidence`, `apiReviewEvmEarnedValueEvidence`, `apiCreateEvmActualCost`, `apiReviewEvmActualCost`, `apiSubmitEvmPeriodControl`, `apiApproveEvmPeriodControl`, `apiCalculateEvmPeriod`, or `apiGetEvmProjectData`). The Project Controls view displays a read-only EVM summary through its existing Project Controls input projection, but no dedicated baseline/evidence/actual-cost/period-control entry or approval workflow is present in the active UI.
+- This is recorded as an outstanding WP-07/WP-06 UI coverage item for the future implementation design, not a backend authorization bypass or a new finding in this audit pass. When designed, it must map each EVM operation to Financials/Financial_Monitoring action grants, Project assignment, source ownership and workflow-state gates.
+
+### 25.4 Disposition and boundary
+
+- Updated existing PMS-SEC-003 with the Meetings resource-key mismatch and action-specific form visibility evidence. Added PMS-UI-001 / DEP-109 for DEC-010 inline Governance/Quality form layout. No further finding was added.
+- Static UI/source review only. No form was submitted; no governance, quality, EVM or business record was read or changed; no API, email, deck, trigger, Script Property, TEST or Production resource was accessed. No application source or UI was changed; no tests or deployment were run.
