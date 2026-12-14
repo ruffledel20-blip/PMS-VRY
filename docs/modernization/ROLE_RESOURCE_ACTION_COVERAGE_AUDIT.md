@@ -475,3 +475,43 @@ Compared all 60 entries in `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` with the explici
 - The canonical payload fingerprint still includes the full argument list, including Project_ID, so a different Project payload using the same actor/endpoint/key conflicts rather than replaying another Project's response. No cross-Project response disclosure was demonstrated. However, the ledger loses the explicit Project scope and same key reuse across Projects is not independently scoped as designed.
 
 Target correction: add the endpoint's third argument to the explicit positional scope map and verify `Project_ID` in the resulting ledger reservation. Keep the endpoint's own privileged WBS role, WBS_Structure action, Project assignment, record ownership and active-Project checks. Treat this as a scope-integrity defect to reconcile with the existing API/idempotency dependency; do not broaden it into a replay-disclosure claim. No runtime ledger was read and no request was dispatched.
+
+## 15. Composite reader and export source authorization — 2026-12-14
+
+### 15.1 Positive source-filtering patterns
+
+Reviewed `apiGetProjectOverviewData()`, `apiGetPortfolioData()`, `apiGetExecutiveDashboardData()`, `apiGetPortfolioControlsSummary()`, `apiGetProjectControlsInputs()`, `apiGetProgressAndWeeklyReports()`, `apiGetProjectModuleReportData()` and `apiExportScopedDatasetCsv()`.
+
+Positive patterns to preserve:
+- Project Overview requires `Projects.view` and independently includes WBS, Milestones, Risks, Issues, Deliverables and Weekly Reports only when the corresponding source View grants exist.
+- Portfolio requires `Portfolio.view`, filters projects to assigned/global scope, and independently gates each source roll-up by that resource's View grant.
+- Executive Dashboard requires `Projects.view`, filters projects to assigned/global scope and independently gates workload, financial, procurement, progress and weekly-report sources. Audit log rows are returned only to trusted Administrator context.
+- Portfolio Controls Summary derives its Project set from the authorized Portfolio reader and filters each source table by that resource's View grant and Project IDs.
+- Project Controls Inputs requires `Projects.view`, then filters each optional source dataset by its corresponding View grant and Project ID.
+- Progress/Weekly Reports requires `Progress.view`; Weekly Reports, WBS and Project reference data are separately included only when their respective View flags are present.
+- Project module report export checks the selected resource's Export grant and Project assignment; Team Member Progress exports are further filtered to the caller's own submitted records.
+
+### 15.2 Confirmed WBS reference metadata exposure in Procurement/Financial reader
+
+`apiGetProcurementFinancialData()` requires both `Procurement_Logistics.view` and `Financial_Monitoring.view`, but unconditionally reads active `MAIN_WBS` records and returns their Module IDs/names in `mainWbs`. The target `index.html` consumes this list to populate optional Module selectors in Procurement and Financial forms.
+
+The endpoint does not check `WBS_Schedule.view` before reading/returning those WBS reference labels. A caller authorized for Procurement and Financial but not WBS Schedule can therefore receive Project-scoped WBS identifiers and names. This is a limited cross-resource metadata exposure; Project assignment and the two required source View grants remain enforced. Target behavior should either require WBS_Schedule.view before returning the list (return null/empty when denied) or use a separately approved minimal reference-data permission. Do not silently treat Procurement/Financial View as WBS View.
+
+### 15.3 Confirmed composite schedule CSV Export crosses resource boundaries
+
+`apiExportScopedDatasetCsv('schedule', projectId)` checks only `WBS_Schedule.export` for the schedule export bundle. The bundle includes:
+- Main WBS, Activities, Sub-Activities, Tasks, Dependencies and Baselines;
+- Project Calendar Assignments;
+- Milestones; and
+- Deliverables.
+
+Milestones and Deliverables are separate resources in `SYSTEM_MODULES` and have their own Export actions, but the composite schedule branch reads and exports those two tables without checking `Milestones.export` or `Deliverables.export`. A user with WBS Schedule Export but without one or both of those source Export grants can receive their records through the schedule CSV. This is a confirmed resource/action boundary mismatch in the current source.
+
+Target options: either remove Milestones/Deliverables from the WBS Schedule export bundle, or require the corresponding source Export grants before including each dataset (and disclose omitted datasets clearly). Preserve Project scoping, raw row provenance and existing CSV audit event. Do not infer Export from View.
+
+### 15.4 Findings and boundary
+
+- Record the Procurement/Financial reader's WBS reference list as a limited source View-gating defect.
+- Record the schedule CSV cross-resource Export as an authorization defect requiring a per-source Export decision.
+- Positive per-source View patterns above should be retained as target architecture examples.
+- No API was invoked and no Project, WBS, Procurement, Financial, Milestone, Deliverable or permission rows were read. Static source review only; no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed and no tests/preflight were run.
