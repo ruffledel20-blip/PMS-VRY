@@ -2354,3 +2354,14 @@ Continue the active `index.html` UI-to-endpoint action-gate matrix for Governanc
 ### Exact next action
 
 Continue the active `index.html` action-gate census for Project Controls registry, Progress/Weekly Reports, Procurement/Financial, Team Workload, Gantt/WBS and database-transfer surfaces. For each control, map visibility to its backend endpoint, resource/action, Project assignment, record ownership, state and side effects. Keep DEC-010 drawer compliance as a separate UI refactor requirement. Preserve PMS-SEC-003, PMS-UI-001, PMS-SEC-016, PMS-REP-001, PMS-API-004/006 and existing data findings; add only genuinely new verified gaps. No source implementation, API invocation, TEST execution or Production action is authorized in this audit pass.
+
+
+## Deliverables/Approvals generic-save authorization finding — 2026-12-14
+
+- Found that `apiSaveProjectControlRecord()` checks only Create or Edit and persists full payloads for Deliverables and Approvals. Their UI forms expose final approval outcomes (Approved/Approved with Comments/Rejected; and Approved/Approved with Conditions/Rejected), but the generic writer does not require the corresponding Deliverables.approve or Approvals.approve grant. Create/Edit-only callers can therefore record approval outcomes without Approve authority.
+- Added PMS-SEC-020 / DEP-110. This is separate from PMS-GOV-007 (field/enum validation) and PMS-SEC-003 (UI action visibility). Evidence is in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 26.
+- Current register census: **97 unique nonblank audit findings** and **106 unique dependencies**. No endpoint or registry record was accessed or changed.
+
+### Exact next action
+
+Continue the active UI action-gate census for Progress/Weekly Reports, Team Workload, Procurement/Financial and Gantt/WBS controls. In particular, inspect whether any generic writer can set approval/decision fields without Approve, whether Create/Edit-only forms expose inappropriate actions, and whether each form follows DEC-010. Reuse PMS-SEC-003, PMS-UI-001, PMS-SEC-020, PMS-GOV-007, PMS-API-004/006 and existing data findings; add only new verified gaps. No API invocation, source implementation, TEST or Production action is authorized in this audit pass.
