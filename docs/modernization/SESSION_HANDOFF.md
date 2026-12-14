@@ -2205,3 +2205,16 @@ Continue backend helper and endpoint coverage for composite reads and exports no
 ### Exact next action
 
 Continue remaining composite reporting/export and endpoint/helper authorization paths not yet classified. Prioritize EVM readers and export bundle, Project/Team Workload data source scope, PMO snapshot/digest readers and the remaining API v2 endpoint map. For each returned source field, distinguish source resource permission from Project assignment and role-only safeguards. Keep all changes at static audit/documentation level until explicit implementation authorization.
+
+## EVM authorization crosswalk — 2026-12-14
+
+- Reviewed `EVM.gs` SHA `ec161fd25af732afbcd511bc71765d3e142ca431`.
+- Classified all ten EVM endpoints: baseline/evidence/actual-cost/period-control creation and period calculation use Financial_Monitoring.create; baseline/evidence/actual-cost/period-control review/approval use Financial_Monitoring.approve; EVM ledger reader uses Financial_Monitoring.view.
+- Confirmed `evmRequireProject_()` applies canonical Financial_Monitoring action, Project assignment and active-Project checks for all paths.
+- Confirmed approval segregation (creator/submitter cannot approve own baseline/evidence/cost/period control) and independent baseline revision, period state, record ownership and evidence/source-link validations.
+- Confirmed EVM read and EVM CSV export remain within Financial_Monitoring resource scope; all ten EVM idempotent endpoints are explicitly Project-first-argument mapped.
+- No new authorization finding. Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 16, `WORK_PACKAGE_STATUS.md` and `MASTER_CONTROL.md`. No EVM endpoint or live data was accessed; no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed; no tests/preflight were run.
+
+### Exact next action
+
+Continue remaining report/export and API helper paths not yet semantically classified. Reconcile any composite export source tables to their individual Export grants; inspect remaining indirect authorization helpers and endpoint maps, including PMO snapshot/digest outputs and any non-idempotent EVM/report dispatch paths. Preserve the confirmed PMS-SEC-013 replay reauthorization gap and PMS-API-008 scope mapping correction. No source edits, live permission/ledger reads, seeds, TEST or Production actions without explicit authorization.
