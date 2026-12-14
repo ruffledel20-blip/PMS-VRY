@@ -838,3 +838,30 @@ A source-wide top-level function census across the inventoried `.gs` files compa
 
 - Updated existing PMS-SEC-003 with client-side Project Overview/WBS/Gantt/Progress/Weekly export/print gates, WBS lifecycle controls and database-transfer modal visibility. No new finding/dependency was added.
 - Static source review only. No report, CSV, print/PDF, archive, restore, backup, template, import or Start Fresh operation was executed. No API, data, Script Property, trigger, permission, TEST or Production resource was accessed or changed. No source, schema, grant or deployment was modified; no tests were run.
+
+
+## 29. WBS form action gates, DEC-010 drawer coverage and Progress-to-schedule synchronization — 2026-12-14
+
+### 29.1 WBS form and action visibility
+
+- `apiGetProjectWbsAndSchedule()` returns `canManageWbs` from the hard-coded privileged-role predicate, plus separate `canCreateActivities`, `canEditActivities`, `canCreate` and `canEdit` permission flags.
+- `loadProjectWbsSchedule()` shows the Module form panel only when `canManageWbs`; Module Edit/Archive/Delete row controls also use `canManageWbs` rather than the effective WBS_Structure action flags. The server's Create/Edit/Archive checks remain authoritative.
+- The Activity form panel is shown only when `canCreateActivities`, but Activity Edit buttons use `canEditActivities`. Therefore an Edit-only user can see an Edit button while the target form panel remains hidden. This is an active UI action-gate mismatch under PMS-SEC-003.
+- Add Task and Add Sub-Task buttons are always rendered in the execution-level section. They reveal the inline form without checking the corresponding create action. Execution Edit/Archive row controls use role-only `canManageWbs`; no Restore control is exposed. Backend checks still reject unauthorized operations and enforce ownership/ancestry/child/reference rules.
+- These mismatches are added to existing PMS-SEC-003; no duplicate finding was created.
+
+### 29.2 Progress approval and linked schedule synchronization
+
+- `apiSaveProgressLog()` requires Progress.create/edit, requires Progress.approve when the status is Approved/Rejected, and uses `shouldApplyProgressLogToSchedule_(isPrivilegedProjectRole_(ctx.role), ...)` to decide whether to update the linked Activity. The helper checks role, Approved status and the caller's apply flag, but not WBS_Schedule.edit.
+- `apiReviewProgressLog()` requires Progress.approve and active Project. When the caller supplies `applyToSchedule=true` for an Approved decision, it directly sets `reviewActivity` and updates Activity progress/recalculates Project roll-up; it does not call the privileged-role helper and does not require WBS_Schedule.edit.
+- Thus a caller with Progress.approve but without WBS_Schedule.edit can trigger a cross-resource schedule write. This is possible under current permission data if a privileged role's WBS_Schedule.edit grant is revoked while Progress.approve remains. The two paths also enforce different role restrictions.
+- Added **PMS-SEC-021 / DEP-111**. Required control is Progress.approve plus WBS_Schedule.edit for schedule synchronization, while preserving approval-only behavior when schedule editing is not granted. Keep existing Project assignment, record ownership, active Project, leaf Activity, archived state, lock, audit, read-back and rollback checks.
+
+### 29.3 DEC-010 coverage expansion
+
+- Expanded **PMS-UI-001 / DEP-109** to include Module, Activity, Task and Sub-Task forms. Module/Activity forms are static panels; Task/Sub-Task editor expands inline beneath the execution section. These are applicable entry/update workflows and must use button-triggered drawers/popups under DEC-010.
+
+### 29.4 Disposition and boundary
+
+- No other new issue was added. PMS-SEC-003 now includes WBS form action visibility and Add Task/Sub-Task visibility; PMS-SEC-021 / DEP-111 captures the cross-resource Progress-to-schedule authorization gap; PMS-UI-001 / DEP-109 includes WBS drawer compliance.
+- Static source review only. No Progress Log, Activity, WBS, permission or audit row was accessed or changed. No endpoint, export, archive, restore, email, Script Property, TEST or Production resource was invoked or modified. No application source, schema, grant or deployment was changed; no tests were run.
