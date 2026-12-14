@@ -138,3 +138,12 @@ Current source confirms a separate archived-state write bypass:
 - `apiArchiveProject()` uses the same `Projects.edit` permission for both archive and restore. The normal update endpoint does not write `Is_Archived`, but the broad central exception permits non-lifecycle updates.
 - This is recorded separately as PMS-SEC-014 / DEP-101 / XWP-052 / TST-SEC-009. The required behavior is archived read-only for ordinary updates, with a narrow authorized restore path. Archive/restore action semantics remain part of DEC-009 permission design; do not silently change existing grants or historical data.
 - No endpoint was invoked and no Project row was read or changed. The acceptance test remains NOT_STARTED.
+
+
+## 8. Pending Change Approval assignee and User email-change reconciliation — 2026-12-14
+
+- `Code.gs apiUpdateUser()` allows a trusted Administrator to change a User's email and updates the corresponding `Project_Assignments.User_Email` values through `syncUserProjectAssignments_()`. The update path does not rebind or block pending `Change_Approvals.Assigned_To` values for that User.
+- `Change_Approvals` stores the current assignee as email only; it has no stable `Assigned_To_User_ID`. `Governance.gs apiRecordChangeApproval()` resolves the assigned email to exactly one active same-Project User with the required role and requires `Assigned_To === ctx.email` for Approved/Rejected decisions. After a User email change, the pending approval remains assigned to the old email and cannot be decided by the same user under the new email until an Administrator manually reassigns/delegates the stage.
+- Completed `Assigned_To`, `Decision_By` and `Delegated_From` values are historical attribution and must remain immutable. The pending assignment is a live reference and needs separate handling.
+- Added **PMS-GOV-010 / DEP-113**. Target behavior: atomically rebind pending approvals to the stable User_ID/new email through an auditable reassignment, or block email change until explicit Administrator reassignment. Add stable `Assigned_To_User_ID` to the target schema; keep email as a mutable snapshot.
+- No live User/Project_Assignment/Change_Approval row was accessed or changed. No account update, delegation, email, TEST or Production action was performed.
