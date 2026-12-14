@@ -520,3 +520,8 @@ Active `index.html` Governance/Quality review found the Meetings form visibility
 ## Deliverables/Approvals approval-action authorization finding — 2026-12-14
 
 Added PMS-SEC-020 / DEP-110: generic `apiSaveProjectControlRecord` authorizes Deliverables and Approvals writes with Create/Edit only, while allowing approval outcomes in `Approval_Status` fields without requiring Deliverables.approve or Approvals.approve. This is distinct from PMS-GOV-007 enum/requiredness validation and PMS-SEC-003 UI action visibility. Current register census is 97 unique findings and 106 dependencies. No endpoint/record was accessed or changed; no source, grant, TEST or Production action occurred.
+
+
+## Progress/Weekly and Project Controls UI action-gate review — 2026-12-14
+
+Updated PMS-SEC-003 with Progress/Weekly CSV export visibility that ignores the returned Progress.export / Weekly_Reports.export flags, plus combined Create-or-Edit form visibility mismatches across Project Controls, Progress/Weekly, Team Workload and Procurement/Financial. Progress log decision endpoints independently enforce Progress.approve; no backend bypass was found there. Expanded PMS-UI-001 / DEP-109 to cover the inline static entry/update forms across those workspaces, contrary to DEC-010. No new finding/dependency added. Register census remains 97 findings / 106 dependencies. No export, API, form, data, source, grant, TEST or Production resource was changed or accessed.
