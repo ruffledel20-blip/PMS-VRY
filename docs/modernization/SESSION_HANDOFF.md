@@ -2497,3 +2497,14 @@ Complete Change Set Journal and business-row provenance consumer mapping. Trace 
 ### Exact next action
 
 Complete the remaining WP-03 identity/actor and Change Set provenance cross-checks, then resume table-specific typed FK/requiredness verification for the remaining relationship groups. Specifically inspect task assignee and actor snapshot readers/deletion guards, then reconcile any remaining Change_Set_Journal and Audit_Logs field consumers against the current dictionary. Preserve historical snapshots and the five unclassified fields; no live data access or TEST/Production activity.
+
+## WP-03 task assignee and actor-snapshot consumer reconciliation — 2026-12-14
+
+- Reconciled Task assignee writer, UI payload, reader/export and user-deletion guard. apiSaveTask accepts User_ID/email without validation; active index.html submits only email; omitted User_ID is materialized as an own undefined property and saved blank, clearing a previously populated stable ID. Deletion guard checks current User_ID/email only; after email change an old email-only assignment may no longer match. Existing PMS-GOV-004 and PMS-SCH-027 were expanded with this interaction; no duplicate finding.
+- Reconciled actor semantics: Project_Assignments User_ID/Email is a live identity pair; Change_Approvals.Assigned_To is a live pending email reference (PMS-GOV-011); Delegated_From/Decision_By, Audit_Logs actor labels, Change_Set_Journal.Actor_ID, API_Request_Ledger.Actor_ID and task/quality/calendar event actor fields are historical snapshots or idempotency keys, not generic User FKs. Updated actor audit and dictionary evidence.
+- Five unclassified fields remain untouched. Current register census remains 101 unique findings / 110 unique dependencies. No live user/task/assignment/approval/audit/ledger row was accessed or changed.
+- Evidence: USER_IDENTITY_AND_PERMISSION_AUDIT.md section 9; ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md section 8; updated relationship and field dictionary rows.
+
+### Exact next action
+
+Complete the remaining Audit_Logs and API_Request_Ledger reader/consumer census: reconcile writer fields, current active index.html Audit Log renderer, Code.gs audit readers, API ledger retention/prune/reset/import paths, idempotency replay scope and historical actor semantics. Confirm PMS-REP-010 and PMS-SEC-013 are correctly cross-linked; do not change audit or ledger data. Then continue remaining typed FK/consumer groups and Change Set audit provenance. Preserve the five unclassified fields and all historical actor snapshots.
