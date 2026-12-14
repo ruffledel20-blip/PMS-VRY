@@ -760,7 +760,7 @@ Initial structural validation found 19 malformed rows in each control register. 
 
 ## Register structural repair checkpoint — 2026-12-14
 
-The 38 malformed master/dependency rows have been realigned to the declared CSV schemas. Quote-aware validation now reports exact width and balanced quoting across all 11 docs/modernization CSV files: 110 master findings, 120 dependencies, 84 acceptance scenarios, 60 cross-work-package groups, 771 dictionary fields, 124 relationships, 46 hierarchy reference-map rows, 5 canonical mapping rows, 47 schema inventory rows, 16 source inventory rows and 895 traceability rows. No duplicate primary finding/dependency/test/XWP IDs were found.
+The 38 malformed master/dependency rows have been realigned to the declared CSV schemas. Quote-aware validation now reports exact width and balanced quoting across all 11 docs/modernization CSV files: 110 master findings, 120 dependencies, 84 acceptance scenarios, 60 cross-work-package groups, 771 dictionary fields, 124 relationships, 49 hierarchy reference-map rows, 5 canonical mapping rows, 47 schema inventory rows, 16 source inventory rows and 895 traceability rows. No duplicate primary finding/dependency/test/XWP IDs were found.
 
 Remaining register-data blockers: 15 master finding statuses are blank; 10 dependency types are blank; DEP-072 status is blank. These were not inferred. PMS-AUD-002 / DEP-124 remain OPEN pending source-backed resolution or explicit unresolved disposition. TST-AUD-002 remains NOT_STARTED.
 
