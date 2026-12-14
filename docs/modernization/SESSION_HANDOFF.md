@@ -3359,3 +3359,10 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 - Confirmed RELATIONSHIP_REGISTER, HIERARCHY_FIELD_REFERENCE_MAP and LEGACY_TO_CANONICAL_MAPPING canonical target columns were already canonical. Source labels and migration evidence remain unchanged. One WBS_Schedule.view/MAIN_WBS value in DEP-103 is a current-source dependency description, not a canonical target field.
 - No new application finding was added; relationship semantics remain under PMS-SCH-010/011/018 and existing dependencies. TST-AUD-002 now includes canonical-target purity checks.
 - No code, runtime, live data, TEST or Production resource was changed or accessed.
+
+
+## Latest continuation decision — 2026-12-14
+
+- The source-evidence lookup for the 15 blank master statuses, 10 blank dependency types and DEP-072 status is complete. The reviewed supporting audits do not provide exact missing register values. Keep these cells blank and tracked under PMS-AUD-002 / DEP-124; do not infer them. This remains a documentation-control issue but does not prevent further read-only Activity audit work.
+- The canonical-target scan found 15 legacy hierarchy labels in FIELD_DICTIONARY relationship_target and 15 matching WP03 target_table_or_entity entries, plus three candidate canonical field-name errors. All 33 cells were corrected using the approved legacy-to-canonical mapping. A new scan of all 11 modernization CSV files finds no legacy hierarchy labels in canonical target columns. DEP-103's WBS_Schedule.view / MAIN_WBS text is source dependency evidence, not a target schema label.
+- Continue Activity source-consumer and approval-gate closure from ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md. The remaining business/design choices remain non-binding until explicit user approval; do not freeze implementation or test expectations. Do not begin Task/Sub-Task audit until Activity is fully closed.
