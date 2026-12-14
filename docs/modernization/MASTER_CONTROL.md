@@ -439,3 +439,8 @@ Static review of user/role administration and Client Presentation generation/pub
 ## Report/export and UI lifecycle gate census — 2026-12-14
 
 The report/export permission crosswalk, both-template UI action-gate census and database-transfer/public-deck routing review are recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 20. Existing PMS-SEC-016 / DEP-104 governs the composite schedule export source-grant gap; PMS-SEC-003 governs cross-template UI/action-gate parity; PMS-REP-001 governs legacy export permission aliases; PMS-SEC-014 and DEC-013 govern Project lifecycle semantics; DEP-082/DEP-083 remain open for TEST isolation. The active `doGet()` serves `index.html` and `ClientDeck.html`; `Presentation.html` is a cleanup candidate only after a repository-wide reference/deployment scan. No new finding/dependency was added and no application source, data, grant, TEST or Production resource was changed. Programme remains AUDIT / PREPARATION and not ready for implementation/deployment.
+
+
+## Approved source cleanup — Presentation.html removed — 2026-12-14
+
+Root `Presentation.html` was removed under the user's prior explicit approval after a source-inventory-wide runtime reference scan found no include/template reference from the other inventoried source files. The active `doGet()` serves `index.html` and `ClientDeck.html`; ClientDeck remains required and was preserved. `SOURCE_INVENTORY.csv` now marks the old template `REMOVED_UNUSED` with historical counts and the removal reason. Historical audit references describe the pre-removal source state. No other application source, behavior, schema, permissions, data, TEST or Production resource was changed; no tests/deployment were run.
