@@ -3129,3 +3129,20 @@ The source-backed edge matrix remains: Activity→Activity for Activity CPM; Act
 
 ### Exact next action
 Continue final Activity relationship/consumer closure by reconciling typed edge fields and canonical migration mapping against `RELATIONSHIP_REGISTER.csv`, `SCHEMA_INVENTORY.csv`, `LEGACY_TO_CANONICAL_MAPPING.csv`, and every source writer/reader/export/import consumer. Reconcile the Activity CPM mirror and execution dependency ownership, all typed endpoint references and historical ambiguity handling. Resolve design gates DEP-044/045 and PMS-SCH-016/032/036 without inventing status, weight, date or numeric rules. Do not duplicate existing findings. Activity remains AUDITING; do not start Task until Activity has explicit disposition for every relationship, consumer and acceptance dependency. Keep tests NOT_STARTED and do not access TEST or Production without explicit authorization.
+
+
+## WP-03 Activity CPM mirror and typed relationship mapping — 2026-12-14
+
+### Work completed
+- Reconciled `Activities.Predecessor_ID` and `Schedule_Dependencies.Predecessor_ID/Successor_ID` against `RELATIONSHIP_REGISTER.csv`, `SCHEMA_INVENTORY.csv` and the canonical hierarchy mapping convention.
+- Updated the Activity predecessor relationship: legacy `Predecessor_ID` is migration-only evidence for the Activity editor's one Activity→Activity CPM mirror. It maps to the canonical typed edge tuple in `Schedule_Dependencies`; retire it from canonical Activities after evidence-backed backfill and consumer cutover. It is not an execution-parent FK.
+- Updated the two dependency endpoint relationships: raw source endpoint fields map to `Predecessor_Node_Type + Predecessor_Node_ID` and `Successor_Node_Type + Successor_Node_ID`. Added required `Relationship_Class` to distinguish `ACTIVITY_CPM` and `EXECUTION_SCHEDULE`. `Remarks` is descriptive/provenance only.
+- Updated the Schedule_Dependencies inventory alignment note to distinguish the current 12-column source schema from the future typed canonical target. The table name remains `Schedule_Dependencies`; no physical table rename is inferred.
+- Kept `LEGACY_TO_CANONICAL_MAPPING.csv` scoped to the four hierarchy entities; relationship field mapping belongs in `RELATIONSHIP_REGISTER.csv`.
+- Updated `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md` and `WORK_PACKAGE_STATUS.md`. No new finding/dependency was added.
+
+### Current control state
+Activity field metadata and semantic acceptance links are both 35/35. The 77 acceptance scenarios remain NOT_STARTED. Typed graph identity, canonical edge matrix approval, historical backfill, import preflight, all consumers and versioned snapshot design remain open. WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No source code, runtime manifest, live row, TEST or Production resource was modified or accessed.
+
+### Exact next action
+Complete the remaining Activity relationship/consumer trace by comparing every Activity and Schedule_Dependencies relationship row with the full schema inventory and actual source paths. Specifically verify Activity predecessor synchronization/precedence, dependency writer/update/deactivation ownership, typed graph readers and Gantt/export projections, archive/delete protections, import preflight and schemaVersion 3 baseline consumers. Reconcile each item against existing PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053; add only distinct evidence. Then produce a complete Activity closure matrix showing source field → canonical target field → writer → validator → reader/UI/report/export → lifecycle/import guard → acceptance scenario. Keep unresolved business rules explicitly open; do not start Task until the Activity closure matrix has no unclassified relationship or consumer. All tests remain NOT_STARTED; no TEST/Production access without explicit authorization.
