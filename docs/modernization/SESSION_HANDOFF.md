@@ -2750,3 +2750,21 @@ Immediately before this handoff/reconciliation update, live comparisons showed:
 - `modernization/control-baseline` versus `main`: **1,228 ahead / 1 behind**.
 
 The single main-only commit adds the initial 35-row relationship register, which is superseded by the control branch's 122-row relationship register and WP-03 crosswalk. All three branches remain intact; no merge, cherry-pick, force-update or audit-branch modification was performed. This documentation update adds one control-branch commit, so recheck exact counts after it.
+
+
+## Latest WP-03 field behavior review checkpoint — 2026-12-14
+
+The first tranche of the 454 fields previously linked only to TST-SCH-002 has been reviewed. **38 field rows now have behavior-specific planned acceptance links; 416 remain header-parity-only.**
+
+- TST-SEC-012 (new): 22 Users profile/lifecycle, Auth_Credentials and Auth_Sessions fields.
+- TST-SEC-010 (expanded): seven Role_Permissions Boolean action flags and Users.Role_ID; Users.Role_Name/Role_ID registry parity is now explicitly within scope, so this mapping question is resolved from source evidence.
+- TST-REF-015 (new): five Project_Assignments lifecycle, actor and timestamp fields.
+- TST-REP-009 (expanded): Audit_Logs.User_Name, Previous_Value and Updated_Value. Audit_ID remains outside uniqueness assertions pending key-contract evidence.
+
+The two System_Settings fields remain UNCLASSIFIED and are not N/A. Five UNCLASSIFIED dictionary fields remain unchanged. Role snapshots Project_Assignments.Project_Role/Assigned_Role remain mapped to TST-SEC-011; assignment identity consistency remains TST-REF-008. XWP-012 now includes TST-SEC-012 and TST-REF-015; XWP-053 maps all 70 scenario IDs.
+
+Acceptance register: **70 scenarios, all NOT_STARTED**. WP-03 remains AUDITING; Gate 1 remains OPEN. No test execution, application implementation, migration, spreadsheet/Apps Script operation, TEST or Production action occurred.
+
+### Exact next action
+
+Continue the 416 remaining fields by source-domain batches. Prioritize Project/Main_WBS/Activities/Sub_Activities/Tasks and schedule fields, preserving the open Task-versus-Sub-Task canonical mapping issue. Then reconcile baseline/calendar, Change Request/Approval, Quality, EVM/PMO, Project Controls, Weekly Reports, Procurement/Financial and Client Presentation fields. Keep schema parity distinct from behavior evidence and do not mark any field N/A without a source-backed reason. Reconcile XWP closure conditions only after field/relationship mappings are complete.
