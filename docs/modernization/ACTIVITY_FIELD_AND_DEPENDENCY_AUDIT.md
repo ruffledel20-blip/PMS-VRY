@@ -304,3 +304,16 @@ Updated the existing `TST-SCH-003` and `TST-SCH-004` criteria rather than creati
 - `TST-SCH-003` now explicitly covers the source-backed edge matrix; Activity CPM versus execution relationship class; exact-one typed endpoint identity; same-table duplicate IDs and cross-table collisions; typed active-pair uniqueness; unified typed cycle detection; Activity predecessor mirror ownership; historical edge classification; active-edge archive versus inactive-history delete protection; dependency selector/table/Gantt/CPM/export projections; and import preflight before the first write.
 - `TST-SCH-004` now explicitly requires immutable schemaVersion 3 snapshots and a future versioned canonical snapshot reader/writer that carries typed relationship identity. It adds byte/value immutability and typed snapshot round-trip coverage; no approved schemaVersion 3 snapshot may be rewritten.
 - Both scenarios remain NOT_STARTED. The typed graph contract and edge matrix remain design-gated; these criteria do not constitute implementation or user approval of unresolved business rules.
+
+
+## Activity CPM mirror and typed dependency register reconciliation — 2026-12-14
+
+Reconciled the Activity predecessor mirror and shared dependency endpoints against `RELATIONSHIP_REGISTER.csv`, `SCHEMA_INVENTORY.csv` and the hierarchy mapping convention.
+
+- The Activity source field `Predecessor_ID` is now explicitly documented as a migration-only mirror for one Activity→Activity CPM edge. It maps to the canonical typed edge tuple in `Schedule_Dependencies` and is retired from the canonical Activity schema after evidence-backed backfill and consumer cutover. It is not an Activity execution-parent FK.
+- The current dependency source fields `Predecessor_ID` and `Successor_ID` remain recorded as source evidence; their canonical target keys are `Predecessor_Node_Type + Predecessor_Node_ID` and `Successor_Node_Type + Successor_Node_ID`. `Relationship_Class` distinguishes `ACTIVITY_CPM` from `EXECUTION_SCHEDULE`; `Remarks` is descriptive/provenance only.
+- Added a relationship-register row for the required `Relationship_Class` discriminator. Updated the two endpoint relationship rows to record the canonical typed keys and exact-one same-Project resolution rules.
+- Updated the dependency row in `SCHEMA_INVENTORY.csv` to distinguish its current 12-column source contract from the canonical target design. The table name remains `Schedule_Dependencies`; the existing raw endpoint columns are migration-source fields, not target compatibility fields.
+- `LEGACY_TO_CANONICAL_MAPPING.csv` remains the four-entity hierarchy table map; no new hierarchy entity or physical dependency-table rename is inferred. The relationship register is the field-level source-to-target record for this polymorphic edge.
+
+This is a documented target contract proposal, not a runtime schema change or final schema approval. Existing graph findings and tests remain open/NOT_STARTED.
