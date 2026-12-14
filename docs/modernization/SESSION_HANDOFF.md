@@ -2695,8 +2695,8 @@ Completed semantic first-pass disposition of **all 189 ambiguous field candidate
 
 TST-REF-003 was mapped to applicable primary-key, typed-FK, ancestry, polymorphic, calendar/version and active JSON-reference contracts:
 - 557 no-literal-match fields: 93 now have semantic links; 464 still need a suitable scenario or documented N/A.
-- 80 no-literal-match relationships: 71 now have semantic links (69 through TST-REF-003 and 2 other scenario-specific links); 9 remain without a current scenario.
-- 9 relationship records are marked NO_CURRENT_SCENARIO; 4 relationship rows are false-positive-only for their original candidate tags.
+- 80 no-literal-match relationships: 74 now have semantic links (69 through TST-REF-003 plus scenario-specific identity/role/meeting links); 6 remain without a current scenario.
+- 6 relationship records are marked NO_CURRENT_SCENARIO; 4 relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is an evidence gap under TST-REF-007; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001.
 - TST-SEC-010 user-role coverage remains pending scope confirmation; TST-REF-013 linkage to Tasks.Assigned_To_User_ID remains pending authoritative Task/Sub-Task table mapping.
 
 The crosswalk now has 225 field rows and 110 relationship rows with semantic test links. This is documentation/traceability only. No tests executed; all 66 scenarios remain NOT_STARTED; Gate 1 remains OPEN; five unclassified fields remain unchanged.
@@ -2704,3 +2704,14 @@ The crosswalk now has 225 field rows and 110 relationship rows with semantic tes
 ### Exact next action
 
 Review the 9 relationship records with no current scenario and the 464 fields with no semantic link, distinguishing true N/A from uncovered acceptance requirements. Then map all 53 XWP groups to explicit scenarios or documented N/A and complete Gate 1 closure traceability. Do not mark scenarios complete without evidence.
+
+
+## WP-03 cross-work-package acceptance mapping — 2026-12-14
+
+The cross-work-package register now has semantic acceptance mappings for **all 53 XWP groups**. XWP-053 maps all 66 scenario IDs as a meta-crosswalk control; this does not mark any scenario complete. XWP-009 remains a partial coverage gap requiring a dedicated writer-time Quality NCR ancestry scenario.
+
+CSV structure repairs: XWP-015's missing originating WP is explicitly `UNRESOLVED` (not inferred); XWP-017's broken quoting was repaired; blank rows were removed. The register parses as 53 unique eight-column records with three semantic mapping columns. XWP-018/XWP-051 and TST-SEC-001 now refer to active `index.html` only; `Presentation.html` remains removed and `ClientDeck.html` remains a separate public viewer.
+
+### Exact next action
+
+Review the 464 fields still without semantic links and 6 relationships without a current scenario, distinguish genuine N/A from missing acceptance scenarios, resolve the role-registry and Task/Sub-Task identity questions from source evidence, expand TST-REP-002 and TST-REF-007 evidence, and add the XWP-009 NCR ancestry scenario. Then reconcile the final Gate 1 closure checklist. Keep all scenarios NOT_STARTED until evidence is produced.
