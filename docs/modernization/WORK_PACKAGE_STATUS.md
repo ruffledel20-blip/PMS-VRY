@@ -756,3 +756,10 @@ Reconciled the branch-only Document Register lifecycle evidence against current 
 ## Authoritative register CSV integrity — 2026-12-14
 
 Structural validation found 19 existing MASTER_AUDIT_REGISTER.csv rows that do not match the 11-column header and 19 existing DEPENDENCY_REGISTER.csv rows that do not match the 7-column header. The malformed rows include extra/missing fields and unescaped commas; empty quoted placeholder records are also present. The newly added rows in this tranche parse correctly. Added PMS-AUD-002 / DEP-124 / TST-AUD-002 / XWP-060 and created REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No bulk repair or inferred status change was performed. All tests remain NOT_STARTED; WP-01/WP-03 remain AUDITING and Gate 1 remains OPEN.
+
+
+## Register structural repair checkpoint — 2026-12-14
+
+The 38 malformed master/dependency rows have been realigned to the declared CSV schemas. Quote-aware validation now reports exact width and balanced quoting for all 110 master findings, 120 dependencies, 84 acceptance scenarios, 60 cross-work-package groups and 895 traceability rows. No duplicate primary finding/dependency/test/XWP IDs were found.
+
+Remaining register-data blockers: 15 master finding statuses are blank; 10 dependency types are blank; DEP-072 status is blank. These were not inferred. PMS-AUD-002 / DEP-124 remain OPEN pending source-backed resolution or explicit unresolved disposition. TST-AUD-002 remains NOT_STARTED.
