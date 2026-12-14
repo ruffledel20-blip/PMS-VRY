@@ -363,3 +363,8 @@ This is a binding design decision, not implementation authorization. No applicat
 ## PMO permission UI parity source pass — 2026-12-14
 
 The PMO permission matrix audit now includes a source-to-consumer pass confirming matching PMO endpoint call paths in both `index.html` and `Presentation.html` for alerts, schedule risk, digest build/dispatch, digest schedule, escalations, snapshots/templates, cross-module work, system readiness and Client Presentations. The endpoint/resource/action recommendations remain proposals; this does not verify effective permission-based UI visibility or authorize implementation. See `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` section 6. Source hashes and the endpoint/UI coverage are recorded there.
+
+
+## Seven-role resource/action coverage audit — 2026-12-14
+
+Created `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` after reconciling `Security.gs` source-defined roles, 27 current resource keys, seven action verbs and the seven role ceilings. The artifact records the exact current ceiling patterns for all seven roles and distinguishes those source ceilings from any approved target grants. It also classifies the PMO candidate resources/actions as proposals only, records DEC-013 Archive/Restore as separate required actions absent from the current schema, and extends the deterministic deny-by-default coverage-report contract. No role mapping, registry, schema, source code or permission data was changed. No live spreadsheet was read and no tests/preflight were run.
