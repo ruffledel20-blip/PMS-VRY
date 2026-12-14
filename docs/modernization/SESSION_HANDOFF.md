@@ -2286,3 +2286,14 @@ Continue the remaining externally visible/non-idempotent endpoint and indirect-h
 ### Exact next action
 
 Finish the repository-wide dependency/reference scan for `Presentation.html` and other cleanup candidates, including Apps Script template calls, includes, HTML navigation and deployment/build references; retain ClientDeck.html. Then reconcile any remaining non-idempotent side-effecting endpoints and update the UI/action-gate crosswalk only where evidence is new. Preserve the existing PMS-SEC-003, PMS-SEC-016, PMS-SEC-014, PMS-REP-001 and DEP-082/DEP-083 records. Continue static/documentation-only; do not delete source, run imports/exports/backups/resets, change grants/schema, execute TEST or touch Production without explicit authorization.
+
+
+## Approved unused-template cleanup — 2026-12-14
+
+- Completed the source inventory-wide reference scan for `Presentation.html`. No runtime include/template reference was found in the other inventoried source files. The active `doGet()` serves `index.html` for the dashboard and `ClientDeck.html` for public deck rendering.
+- Removed root `Presentation.html` under the user's prior explicit approval. Updated `SOURCE_INVENTORY.csv` to `REMOVED_UNUSED`, retaining original counts as historical metadata and recording the reason. `ClientDeck.html` was preserved. Historical audit text naming the old template remains historical evidence, not a current dependency.
+- Commit for deletion: `e534ee67335559cd9c22b671e0eb22f00b8fd9c9`. No other source file, application behavior, schema, permission, data, Script Property, trigger, TEST or Production resource was changed. No deployment/test was run.
+
+### Exact next action
+
+Continue the remaining non-idempotent side-effecting API endpoint inventory and indirect helper coverage not yet semantically classified. Then reconcile remaining UI controls in the active `index.html` and `ClientDeck.html` against backend resource/action gates, Project assignment, role-only safeguards and side effects. Preserve the existing audit/dependency IDs and do not duplicate completed findings. Keep static/documentation-only except for already-authorized cleanup; do not modify application behavior, schema or grants, access live data, execute TEST or touch Production without explicit authorization.
