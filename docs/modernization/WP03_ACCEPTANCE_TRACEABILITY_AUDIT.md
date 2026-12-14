@@ -256,3 +256,10 @@ Reviewed the first 454-field header-parity-only tranche against the source-backe
 The tranche covers 38 of the original 454 fields. **416 remain header-parity-only** for further review. The two System_Settings fields remain UNCLASSIFIED and are not marked N/A; Audit_Logs.Audit_ID also remains pending a separate key-contract review. The five UNCLASSIFIED dictionary fields were not changed. TST-SEC-010 role-registry scope is no longer an open mapping question; the new scenario coverage is explicit.
 
 The acceptance register now contains 70 scenarios; all remain NOT_STARTED. XWP-012 now maps the two new identity/assignment scenarios, and XWP-053 maps all 70 scenarios. This is planned traceability only: no tests, runtime endpoints, accounts, credentials, assignment rows, audit rows, spreadsheets, TEST or Production resources were accessed or changed. WP-03 remains AUDITING and Gate 1 remains OPEN.
+
+
+## Module quantity aggregation traceability update — 2026-12-14
+
+Added `TST-SCH-008` for Quantity-Based and Accepted Quantity-Based progress aggregation through Module. The crosswalk now links 13 previously structural-only field rows (Project.Progress_Method and overall progress outputs; Module.WBS_Weight; Activity/Task/Sub-Task target quantity, actual quantity and unit fields) and three immediate-parent relationship rows to this scenario. The scenario is planned only and remains NOT_STARTED.
+
+A direct read-back of the crosswalk at the start of this tranche found **445** field rows labelled `SCHEMA_HEADER_PARITY_ONLY`, not 416 as stated in the previous handoff/status narrative. After the 13 new field links, **432** remain labelled `SCHEMA_HEADER_PARITY_ONLY`. This count is taken from the crosswalk's `semantic_review_status` column; the previous 416 figure is not reproducible from that register and is corrected here. The five UNCLASSIFIED dictionary fields remain unchanged. No tests, runtime endpoints, live data, spreadsheets, TEST or Production resources were accessed.

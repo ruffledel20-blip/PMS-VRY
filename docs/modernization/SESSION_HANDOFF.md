@@ -2814,3 +2814,51 @@ The repository still has exactly three branches: `main`, `audit/repository-revie
 ### Exact next action
 
 Continue WP-03 field-behavior review on the remaining 416 header-parity-only fields, starting with the Project/Module/Activity/Task/Sub-Task and schedule-domain fields. For each field, trace writer, reader, validator, UI/report/export consumer, archive/delete guard and import/migration behavior; distinguish true hierarchy ownership from optional Module association. Update existing findings/dependencies only where evidence changes, add no duplicate IDs, and keep all tests NOT_STARTED until design closure and explicit TEST authorization.
+
+
+## Exact continuation checkpoint — Module field behavior and quantity aggregation — 2026-12-14
+
+### Session checkpoint
+- Authoritative programme branch: `modernization/control-baseline`.
+- Verified starting commit: `747b3cf7ab1e465bc96cefae09d67d95abecc072`.
+- Live branch inventory: `main`, `audit/repository-review`, `modernization/control-baseline`; default branch is `main`, but it is not the programme-control authority.
+- Previous handoff task: continue WP-03 field-behavior review on the remaining header-parity-only fields, beginning with Project/Module/Activity/Task/Sub-Task and schedule fields.
+
+### Work actually performed
+- Rechecked all three branch trees and all six mandatory programme control documents. Confirmed the previous handoff's hierarchy/typed-schedule audit tranche is recorded and did not repeat it.
+- Reviewed all 31 Module (`MAIN_WBS`) dictionary fields against the current manifest, `apiSaveMainWbs`, `apiGetProjectWbsAndSchedule`, `apiGetProjectOverviewData`, `recalculateProjectProgressEngine_`, `calculateExecutionHierarchyProgress_`, active `index.html`, archive/restore and delete guards, and the documented whole-database import boundary.
+- Updated 17 Module field metadata entries in `FIELD_DICTIONARY_BASELINE.csv`. `Record_Revision` and `Updated_At` remain PARTIAL_EVIDENCE; the five globally UNCLASSIFIED fields remain untouched.
+- Identified source-confirmed missing Module quantity basis for Quantity-Based and Accepted Quantity-Based progress. Added PMS-SCH-033, DEP-117, TST-SCH-008 (NOT_STARTED), XWP-054 and 13 field / three relationship semantic links.
+- Updated supporting audit, crosswalk audit, work-package status, programme-level XWP count and branch reconciliation checkpoint.
+
+### Evidence reviewed
+- `DatabaseSchemaManifest.gs` — `MAIN_WBS` headers (Module schema has no `Target_Quantity`).
+- `Code.gs` — `apiSaveMainWbs` (around lines 3431–3515); `apiGetProjectWbsAndSchedule` (around lines 2825–2900); `apiSetWbsRecordArchived` (around lines 3011–3090); `apiDeleteWbsRecord` (around lines 3369–3420); `apiGetProjectOverviewData` (around lines 2110–2220).
+- `Database.gs` — `recalculateProjectProgressEngine_` (around lines 1492–1865), including both the hierarchy-calculator and fallback quantity-weight paths.
+- `ExecutionHierarchyProgress.gs` — `calculateExecutionHierarchyProgress_`, especially Module weight selection and Project aggregation.
+- `index.html` — Module form, progress basis, Module list/edit and hierarchy export consumers.
+- Programme records — `FIELD_DICTIONARY_BASELINE.csv`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `TEST_AND_ACCEPTANCE_REGISTER.csv`, `WP03_ACCEPTANCE_TRACEABILITY.csv`, `CORE_EXECUTION_FIELD_AUDIT.md` and `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`.
+
+### Findings and technical conclusions
+- New **PMS-SCH-033** is OPEN / VERIFIED_CURRENT_SOURCE. The Module schema/writer has no Target_Quantity, but both backend quantity-based aggregation paths and the overview/UI projections read it from Module rows. Project-level quantity-based progress therefore lacks a declared Module basis. A child-quantity derivation cannot sum unlike units without an explicit compatibility/normalization rule.
+- Existing sequence coercion, Module status/date validation and method-specific weight semantics remain within the existing core field-validation review; no duplicate finding was created.
+- No binding architecture decision was reopened. No new user decision is required for the next read-only audit tranche.
+
+### Incomplete work and outstanding matters
+- The remaining Project/Activity/Task/Sub-Task/schedule field-behavior review is not complete.
+- Module `Record_Revision` and `Updated_At` ownership/default behavior remains partial.
+- All 71 acceptance scenarios remain NOT_STARTED; no tests or runtime endpoints were executed.
+- The prior handoff's 416 header-parity-only figure did not match the crosswalk: 445 rows were labelled `SCHEMA_HEADER_PARITY_ONLY` at session start; after 13 new field links, 432 remain. The corrected count is recorded in the crosswalk audit and WP status.
+- Existing historical rows in `MASTER_AUDIT_REGISTER.csv` and `DEPENDENCY_REGISTER.csv` include inconsistent CSV column counts and blank rows. New rows are validly quoted; historical rows require a separate controlled repair, not a blind rewrite.
+- Five UNCLASSIFIED dictionary fields remain preserved.
+
+### Documentation and register status
+- Updated: `FIELD_DICTIONARY_BASELINE.csv`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `TEST_AND_ACCEPTANCE_REGISTER.csv`, `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv`, `WP03_ACCEPTANCE_TRACEABILITY.csv`, `CORE_EXECUTION_FIELD_AUDIT.md`, `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`, `WORK_PACKAGE_STATUS.md`, `MASTER_CONTROL.md`, `AUDIT_BRANCH_RECONCILIATION.md` and this `SESSION_HANDOFF.md`.
+- `DECISION_LOG.md` inspected; no binding decision changed.
+- No source code, configuration, spreadsheets, Apps Script properties, live database rows, TEST or Production resources were changed or accessed. No import/export, migration, deployment, merge or runtime test was performed.
+
+### Exact next action
+Continue WP-03 field-behavior review with the **Projects** table before proceeding to Activity, Task, Sub-Task and remaining schedule fields. Trace each Project field through `apiCreateProject`, `apiUpdateProject`, project readers, validators, permission gates, UI/report/export consumers, archive/delete protections and import/migration behavior. Update the existing dictionary/findings/dependencies/crosswalk only where current source evidence changes; do not repeat completed audits, alter binding decisions, or change the five UNCLASSIFIED fields. Keep all tests NOT_STARTED. Also schedule a separate controlled repair of malformed historical CSV rows in the two control registers before relying on automated full-register parsing.
+
+### Commit discipline
+This handoff and the related documentation are being committed as one control-branch documentation change based on the verified starting commit above. The resulting commit SHA and post-commit branch comparison are to be verified against GitHub and reported in the session closure; no claim of persistence is made before that verification.

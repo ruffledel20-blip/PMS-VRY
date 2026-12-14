@@ -308,3 +308,8 @@ Immediately before this reconciliation note, GitHub compare showed:
 - `modernization/control-baseline` versus `main`: **1,237 ahead / 1 behind**.
 
 The 1,237-ahead control head includes the first staged WP-03 field behavior tranche: 38 field mappings, two new NOT_STARTED scenarios (TST-SEC-012 and TST-REF-015), expansions to TST-SEC-010/TST-REP-009, and updated crosswalk/XWP/audit/status/master-control/handoff documentation. The single main-only commit remains the initial 35-row relationship register, superseded by the control branch's 122-row relationship register and semantic crosswalk. No merge, cherry-pick, force update, branch deletion or audit-branch modification occurred. This note itself adds one control-branch commit; recheck exact counts after the next documentation update. Historical branch evidence remains retained and must be reconciled semantically, not merged wholesale.
+
+
+## Latest live branch comparison and register checkpoint — 2026-12-14
+
+Immediately before this documentation tranche, the verified control branch head was `747b3cf7ab1e465bc96cefae09d67d95abecc072` (commit date 2026-12-14T05:30:13Z). GitHub compare showed `modernization/control-baseline` 1,241 commits ahead / 421 behind `audit/repository-review`, and 1,241 ahead / 1 behind `main`. The branch inventory remained exactly `main`, `audit/repository-review` and `modernization/control-baseline`; no historical branch was changed. The control branch remains the authoritative programme record. This update adds a control-only documentation commit; refresh the comparison after the commit before relying on a new exact ahead/behind count.
