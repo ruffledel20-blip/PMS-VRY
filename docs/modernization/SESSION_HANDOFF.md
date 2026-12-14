@@ -3383,3 +3383,21 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 3. Prepare the remaining Activity approval items (typed graph edge matrix, Activity status catalogue, duration basis, method-specific weight/limits and Remarks bound) as a concise approval package. Do not treat prior in-principle hierarchy approval as approval of these individual business rules.
 4. Keep the 15 blank finding statuses, 10 blank dependency types and DEP-072 blank status explicitly unresolved under PMS-AUD-002; no values are to be inferred. This does not block further read-only Activity audit work.
 5. Keep all 84 acceptance scenarios NOT_STARTED. Do not begin Task/Sub-Task audit until Activity is fully closed. No implementation, migration, TEST execution, deployment, merge or Production change without the applicable explicit authorization.
+
+
+## Canonical permission resource namespace — 2026-12-14
+
+### Work completed
+- Scanned all 15 root source files for current permission resource names. `SYSTEM_MODULES` includes WBS_Structure, WBS_Schedule, Schedule_Activities and Dependencies; source occurrence counts are recorded in ROLE_PERMISSION_CONTRACT_AUDIT.md.
+- Added PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 and extended ROLE_PERMISSION_CONTRACT_AUDIT.md and ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md.
+- Recommended target mapping: WBS_Structure→Modules/Activities/Tasks/Sub_Tasks; Schedule_Activities→Activities; WBS_Schedule→Project_Schedule; Dependencies→Schedule_Dependencies. Gantt_Chart separation is conditional on whether it needs an independent grant.
+- DECISION_LOG was not changed. The mapping is non-binding pending user approval. DEC-013's separate Archive/Restore semantics remain binding; the legacy WBS_Structure resource label must be reconciled before target permission design is frozen.
+- No code, permission rows, runtime, live data, TEST or Production resource was changed or accessed.
+
+### Current control state
+- Audit findings: 111; dependencies: 125; acceptance scenarios: 85; cross-work-package groups: 61.
+- All 85 acceptance scenarios remain NOT_STARTED.
+- WP-01/WP-02/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+### Exact next action
+Prepare the canonical permission resource namespace decision for user review, preserving DEC-013 action semantics and all independent Project/ownership/ancestry/reference safeguards. Then continue Activity source-consumer/design closure from the approved checkpoint. Do not implement, migrate permission rows, run tests, deploy, merge or touch Production before explicit authorization.
