@@ -2222,7 +2222,7 @@ Continue remaining report/export and API helper paths not yet semantically class
 ## Current register census and programme state — 2026-12-14
 
 Read-back verification after the latest audit additions:
-- `MASTER_AUDIT_REGISTER.csv`: 93 unique finding IDs.
+- `MASTER_AUDIT_REGISTER.csv`: 94 unique finding IDs.
 - `DEPENDENCY_REGISTER.csv`: 102 unique dependency IDs.
 - Latest findings: PMS-SEC-015 (WBS reference metadata), PMS-SEC-016 (composite schedule export source grants), PMS-SEC-017 (Project-name metadata through Team Workload), PMS-API-008 (idempotency Project-scope mapping).
 - Latest dependencies: DEP-103, DEP-104, DEP-105 and DEP-106.
