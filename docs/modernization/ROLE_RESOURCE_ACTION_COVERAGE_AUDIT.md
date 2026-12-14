@@ -273,3 +273,55 @@ These are useful positive patterns but do not prove every composite endpoint is 
 ### 10.4 Remaining scope
 
 This scan does not yet map all 56 functions to both templates, enumerate every indirect permission resolver in all server-side files, or classify every action as applicable/unsupported for all 27 resources. It is the backend inventory baseline for the next consumer-parity pass. No source/schema/permission rows/spreadsheets changed; no live data, tests or preflight were used.
+
+## 11. Project Controls registry and composite-reader consumer pass — 2026-12-14
+
+### 11.1 Source and configuration evidence
+
+Reviewed current source:
+- `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`
+- `Security.gs` SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`
+- `index.html` SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`
+- `Presentation.html` SHA `532129a64ec145e9335c2243fecc9a6356a529ba`
+
+A cross-file static scan reconfirmed 67 direct `assertPermission_()` call sites across 56 enclosing functions in `Code.gs`. The same scan found additional direct checks in other server-side files: 40 references across 20 functions in `Governance.gs`, one internal resolver reference in `Security.gs`; the inspected `EVM.gs`, `ChangeSet.gs` and `Database.gs` also contain references. These are source-reference counts, not unique endpoint counts; nested helper calls and indirect gates still require semantic classification.
+
+### 11.2 Registry endpoint contract
+
+`CONTROLS_REGISTRY_CONFIG` maps seven registry keys to resource, ID column and physical tab:
+- Milestones → `Milestones`
+- Deliverables → `Deliverables`
+- Permits → `Permits`
+- Risks → `Risks`
+- Issues → `Issues`
+- Repository → `Repository` (physical tab `Repository_Links`)
+- Approvals → `Approvals`
+
+The shared endpoints implement these actions:
+- `apiGetProjectControlRegistry()`: `cfg.module.view`; returns Project-filtered records and effective create/edit/delete/approve booleans. WBS reference options are returned only when the caller also has `WBS_Schedule.view` (or is trusted Administrator).
+- `apiSaveProjectControlRecord()`: selects `create` for a new record and `edit` for an existing ID; validates Project ownership on update and active-Project state before writing/auditing.
+- `apiDeleteProjectControlRecord()`: checks `delete`, active-Project state, record Project ownership and governed-reference/deletion safeguards before deletion/audit.
+
+The shared registry path does not itself perform an Approve action. The read response includes an `approve` Boolean, but the reviewed `index.html` registry UI does not consume `permissions.approve`; do not infer an approval workflow from this unused response field. The separate governance approval endpoints require their own resource/action classification.
+
+### 11.3 Target UI consumer evidence
+
+`index.html` exposes the seven registry tabs and calls the three shared endpoints. The registry shell displays its entry form when Create or Edit is present; it displays Edit and Delete row controls only when their respective returned flags are true. The server independently chooses Create versus Edit from the submitted record ID and enforces Delete, so the UI flags are presentation gates, not the security boundary.
+
+The legacy `Presentation.html` contains a parallel copy of the registry UI but is now a user-confirmed removal candidate (see SESSION_HANDOFF.md). It is not a target UI to preserve. Its observed registry table differs from `index.html` in the reviewed path (the index template includes a View action; Presentation's row renderer exposes Edit/Delete only). Do not spend remediation effort maintaining parity with this obsolete candidate; retain the evidence only until the approved cleanup tranche removes it after a full reference/dependency census.
+
+### 11.4 Composite Project Controls reader
+
+`apiGetProjectControlsInputs()` establishes Project scope with `Projects.view`, then reads each optional source dataset only when the corresponding resource View grant is present; denied datasets are returned as null. This is a positive source-module filtering pattern. Preserve the independent Project scope and per-source View checks. The target UI must not infer backend access from tab visibility alone.
+
+### 11.5 Classification and open points
+
+- The seven registry resources have direct View/Create/Edit/Delete applicability through the shared endpoints, subject to resource-specific writer/read semantics and governed delete restrictions.
+- `approve` is not established as an action of the generic registry endpoints. Classify Approvals and other governance workflows from their dedicated transition/approval endpoints before assigning action applicability.
+- The current registry entry form remains a static inline panel. DEC-010's button-triggered drawer direction remains a separate UI modernization requirement; no UI change was made in this audit.
+- No new audit finding is added from this pass. The response-only unused `approve` flag is recorded for registry contract cleanup/reconciliation, not treated as a proven authorization bypass.
+- No source, schema, permission row, spreadsheet, Script Property, TEST or Production resource was changed or accessed. No tests or preflight were run.
+
+### 11.6 Remaining scope
+
+Continue semantic classification of the remaining Code.gs endpoints and the 20 Governance.gs functions, then inspect all remaining server-side files and helper guards. Map actual controls in the target `index.html` only; carry `Presentation.html` as an approved cleanup candidate and preserve its historical audit evidence until the cleanup-stage reference census is complete. Prioritize governance transitions, composite report/export paths, page visibility and API v2/idempotent replay authorization. Keep all proposed resource keys/grants and role mappings unapproved.
