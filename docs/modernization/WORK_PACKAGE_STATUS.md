@@ -415,3 +415,8 @@ Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with evidence that `assertPriv
 ## High-risk endpoint authorization reconciliation — 2026-12-14
 
 Source-level review extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 9. Confirmed the DEC-013 lifecycle mismatch: Project and WBS Archive/Restore both use Edit; `assertPermission_()` exempts the entire Projects resource from archived-Project write blocking, so ordinary `apiUpdateProject` remains possible on archived Projects. Confirmed Portfolio CSV's explicit `Projects.export` gate; PMO snapshot/escalation readers and writers use Projects View/Edit plus the fixed privileged-role gate without establishing source-module View coverage; Procurement/Financial writer/deleter call sites still use legacy aliases that currently resolve to canonical keys. These source confirmations refine existing DEC-013, PMS-SEC-014/DEP-101 and DEP-100/PMO findings; no duplicate register finding was added. WP-02 remains AUDITING; no source/schema/live permission rows/spreadsheets changed and no tests/preflight were run.
+
+
+## Direct backend permission-call inventory — 2026-12-14
+
+Static scan of current `Code.gs` source identified 67 direct `assertPermission_()` call sites across 56 enclosing functions. Recorded resource/action areas and positive module-View filtering patterns in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 10. This does not close the full endpoint inventory: indirect guards/resolvers, API v2 replay authorization, read/write side effects, all 27 resource applicability classifications and both-template control parity remain open. WP-02 remains AUDITING; no source/schema/permission data changed, no live reads, tests or preflight were performed.
