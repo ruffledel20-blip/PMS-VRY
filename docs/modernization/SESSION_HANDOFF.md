@@ -3287,3 +3287,23 @@ Continue the Activity closure work from the current source-backed approval packa
 
 ### Exact next action
 Continue the Activity audit from the approved checkpoint, while reconciling the two new cross-work-package findings into the detailed source-consumer and acceptance matrices. Separately verify the Document Register rejected-revision recovery/deletion path before deciding whether a new finding or policy choice is warranted. Keep all 82 tests NOT_STARTED; do not begin Task/Sub-Task audit until Activity closure; do not implement, migrate, deploy, merge or access TEST/Production without the required authorization.
+
+
+## Document revision rejection recovery — 2026-12-14
+
+### Work completed
+- Verified the rejected-revision path against current Governance.gs, Code.gs and index.html. A rejected revision is terminal in the exposed workflow; the next sequential revision is blocked unless the latest revision is Approved; no edit/reopen/resubmit or Document_Register delete path is exposed.
+- Added PMS-DOC-002 / DEP-123 / TST-DOC-002 / XWP-059 and extended DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md.
+- Linked TST-DOC-002 to the Document_Register lifecycle fields in WP03_ACCEPTANCE_TRACEABILITY.csv. This is planned semantic coverage only.
+
+### Current control state
+- Master audit register: 109 findings.
+- Dependency register: 119 component dependencies.
+- Acceptance register: 83 unique scenarios, all NOT_STARTED.
+- Cross-work-package dependency register: 59 groups.
+- WP-01/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- Rejected-revision recovery policy is unresolved and requires user/business approval before the canonical lifecycle and acceptance expectation are frozen.
+- No code, runtime, live data, TEST or Production resource was changed or accessed.
+
+### Exact next action
+Continue Activity relationship and consumer closure and reconcile the newly added Action provenance and Escalation contracts into their source-consumer/test crosswalks. Then return to the Activity approval package; do not begin Task/Sub-Task audit until Activity closure. Separately obtain the document-control recovery policy decision before implementation/test design closure. Keep all 83 scenarios NOT_STARTED and preserve all no-Production/no-migration constraints.
