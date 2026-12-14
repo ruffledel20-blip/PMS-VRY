@@ -469,3 +469,8 @@ The public function/allowlist census and indirect mutation-helper disposition ar
 ## Governance/Quality UI action-gate and DEC-010 review — 2026-12-14
 
 Active `index.html` review found the Meetings form visibility key maps to Quality_Management rather than Meeting_Management, and the single Create flag gates Edit/Approve forms; added evidence to PMS-SEC-003 / DEP-100. Governance/Quality forms are static inline panels rather than DEC-010 button-triggered drawers/popups; added PMS-UI-001 / DEP-109. Dedicated EVM mutation workflows are not surfaced in active index.html; only a read-only EVM summary is shown in Project Controls, remaining WP-07/WP-06 UI coverage. Current register census is 96 unique nonblank findings and 105 unique dependencies. No API/form/data/source/grant/TEST/Production action was executed or changed.
+
+
+## Deliverables/Approvals approval-action authorization finding — 2026-12-14
+
+PMS-SEC-020 / DEP-110 records that generic Project Controls create/edit can set final `Approval_Status` outcomes for Deliverables and Approvals without requiring the separate matching Approve action. This is distinct from PMS-GOV-007 validation and PMS-SEC-003 UI visibility. Current register census is 97 unique nonblank findings and 106 unique dependencies. No API, record, source, grant, TEST or Production resource was changed or accessed.
