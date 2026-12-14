@@ -2640,3 +2640,23 @@ The generated crosswalk remains unchanged pending a controlled semantic-link upd
 ### Exact next action
 
 Continue semantic adjudication of the remaining ambiguous field candidates outside the six reviewed scenarios, then make a controlled crosswalk update that adds the missing semantic links and removes confirmed false-positive scenario associations without changing source dictionary metadata. Next, review the 40 ambiguous relationship candidates and complete the 53-group XWP-to-acceptance mapping. Preserve all five UNCLASSIFIED fields.
+
+
+## WP-03 relationship candidate review — 2026-12-14
+
+First-pass semantic review of all 40 ambiguous relationship candidates is recorded in `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`. Key outcomes:
+- EVM baseline/source links align with TST-REF-002/003 and TST-REF-012.
+- Unified_Actions polymorphic source pair aligns with TST-GOV-006.
+- Task assignee identity aligns with TST-REF-004 and also needs TST-REF-013 added.
+- Calendar supersession aligns with TST-REF-009.
+- Actor identity, Audit Log context and PMO after-image references align with TST-REF-007; Audit Log display fields also align with TST-REP-009.
+- Project_Assignments.User_Email must map to TST-REF-008, not TST-REP-009.
+- Progress_Updates submitter identity aligns with TST-REF-011; Weekly_Reports.Submitted_By and unrelated approval actor snapshots are false positives.
+- PMO_Snapshots.Project_ID is conditional Project/portfolio scope, not an unconditional FK.
+- TST-REF-003's promise to validate every typed FK is not consistently reflected in relationship crosswalk links; add applicable relationships in the controlled crosswalk revision without substituting import checks for writer-time checks.
+
+The 40 relationship rows remain raw candidates until the crosswalk is revised. No relationship metadata or application code changed. All 66 scenarios remain NOT_STARTED; Gate 1 remains OPEN.
+
+### Exact next action
+
+Prepare one controlled crosswalk revision: add confirmed semantic field/relationship links (including EVM snapshot arrays, Team_Workload.Assigned_Project_ID, TST-REF-013 assignee relationship, Project_Assignments.User_Email to TST-REF-008 and applicable typed FKs to TST-REF-003); remove confirmed false-positive scenario associations; retain unresolved cases as ambiguous. Expand TST-REP-002 evidence for promised title/owner fields. Then map all 53 XWP groups to acceptance evidence or documented N/A and reconcile Gate 1.
