@@ -2164,3 +2164,16 @@ Continue server-side authorization coverage beyond the direct endpoint inventory
 ### Exact next action
 
 Complete endpoint-by-endpoint API v2 authorization coverage: validate every idempotent endpoint's Project-scope derivation, identify the exact current action/record/transition authorization needed for safe replay, and inventory non-idempotent endpoints that rely on endpoint guards. Then continue remaining indirect helpers and composite report/export readers. Extend existing PMS-SEC-013/other audit records without duplicates. Keep all changes at static-audit/documentation level; no source edits, live ledger/permission access, seeds, TEST or Production actions without explicit authorization.
+
+### Idempotency Project-scope derivation crosswalk — 2026-12-14
+
+- Compared all 60 `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` entries with `idempotencyProjectScope_()`.
+- 47 endpoints use explicit Project-first-argument mapping; five use explicit positional mapping. The remaining eight were reviewed: two are global operations (Create Project; Administrator-only calendar version creation), and five expose Project_ID in payload objects discovered by generic traversal.
+- Confirmed `apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason)` is missing from the positional mapping although Project_ID is argument 3. Its idempotency scope key and ledger Project_ID are therefore empty for this Project-scoped operation.
+- The canonical payload fingerprint includes all arguments, including Project_ID; a different Project payload with the same actor/endpoint/key conflicts rather than replaying another Project's response. No cross-Project response disclosure was demonstrated. This remains a scope-integrity/correctness defect, not an expansion of PMS-SEC-013's replay disclosure claim.
+- Target correction is to add argument index 2 (zero-based) for this endpoint and verify ledger Project_ID. Preserve existing WBS privileged-role, WBS_Structure action, Project assignment, record ownership and active-Project checks.
+- Recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 14.5 and `WORK_PACKAGE_STATUS.md`. No API request was dispatched and no live idempotency ledger was accessed.
+
+### Exact next action
+
+Continue composite report/export reader authorization review and remaining indirect helper coverage. In parallel, retain PMS-SEC-013 as the completed-response current-authorization gap and carry the `apiArchiveExecutionRecord` Project-scope mapping defect as a targeted idempotency correction. No source changes, ledger/permission access, seeds, TEST or Production work without explicit authorization.
