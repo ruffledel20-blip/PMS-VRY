@@ -261,3 +261,37 @@ The Activity field dictionary is now 35/35 VERIFIED_SOURCE_REVIEW for source met
 
 ### Disposition
 No new finding or dependency was added. Existing TST-HIE-001, TST-SCH-003/004/007/008/010, TST-REF-003/006/014 and TST-API-002/004 remain NOT_STARTED. Existing PMS-HIE, PMS-SCH, PMS-GOV, PMS-SEC, PMS-MIG and dependency records remain open. No live row, endpoint, export, baseline instance, TEST or Production resource was accessed; no runtime tests or application changes occurred.
+
+
+## Activity six-field acceptance closure and typed graph source revalidation — 2026-12-14
+
+### Six previously unlinked Activity fields
+Rechecked `Code.gs`, `ExecutionHierarchyProgress.gs`, `ChangeSet.gs`, active `index.html`, the Activity dictionary, existing PMS-SCH/DEP records and acceptance register. None of the six fields is genuinely N/A; each has a source-backed behavior or an unresolved business rule requiring an explicit acceptance scenario.
+
+| Field | Reconciled source contract | Acceptance link / unresolved control |
+|---|---|---|
+| `Activity_Weight` | Optional non-negative number. Used for Activity weighting under Approved Activity Weights and Manually Approved WBS Weights. The manual method enforces each sibling allocation 0–100 and total 100%; other method-specific range/relative-weight semantics are not approved by source behavior alone. | `TST-SCH-011`; DEP-045 remains OPEN and expected values are gated by an explicit method contract. |
+| `Baseline_Duration` | Optional non-negative number; if blank, derived from the baseline start/finish pair when calculable. Gantt quick-update recalculates it. It is the Activity basis under Duration-Based Weighting. | `TST-SCH-011` and `TST-SCH-012`; date validation and duration edge cases remain gated by PMS-SCH-016. |
+| `Forecast_Start_Date` | Trimmed optional string; ordinary save defaults it to Baseline_Start_Date when omitted/blank. Gantt and schedule projections consume it. | `TST-SCH-012`; strict date/chronology contract remains PMS-SCH-016. |
+| `Actual_Start_Date` | Trimmed optional string; ordinary save permits blank and Gantt update preserves/updates it. Schedule projections prefer actual start where present. | `TST-SCH-012`; strict date/chronology contract remains PMS-SCH-016. |
+| `Status` | Ordinary save defaults to Not Started; ordinary and Gantt writers accept arbitrary trimmed strings. Active UI offers Not Started, In Progress, Completed and Delayed. | `TST-SCH-013`; complete Activity-specific status domain remains open under DEP-044/PMS-SCH-016. Do not borrow another workflow's status catalogue. |
+| `Remarks` | Optional trimmed descriptive text; blank stored as empty. Change Set schedule domain permits it as descriptive metadata only. It is not a dependency discriminator, hierarchy key or workflow status. | `TST-API-007`; canonical text bounds and rendering/export behavior require validation. |
+
+Added four acceptance scenarios: `TST-SCH-011` (method-specific Activity weight/duration basis), `TST-SCH-012` (Activity date and baseline-duration contract), `TST-SCH-013` (Activity status catalogue parity), and `TST-API-007` (Activity Remarks descriptive-text behavior). Linked the six fields in `WP03_ACCEPTANCE_TRACEABILITY.csv`. All four tests are NOT_STARTED. This closes the crosswalk's missing semantic-link gap, not the underlying design decisions or runtime acceptance.
+
+### Typed schedule graph: Activity boundary revalidation
+Re-read the current `Code.gs` resolver, both dependency writers, cycle checker, execution CPM adapter, Activity archive/delete paths, active `index.html` dependency table and the current graph contract audit.
+
+- Activity predecessor save remains an Activity→Activity CPM relationship and synchronizes only the Activity editor's owned legacy predecessor edge; separately managed edges and inactive history are preserved.
+- `apiSaveExecutionDependency` rejects an Activity successor; its source-accepted execution successors are Task/Sub-Task, with Activity/Task/Sub-Task predecessor nodes. It resolves nodes through `findExecutionScheduleNode_`.
+- `findExecutionScheduleNode_` searches Activity, Task and Sub-Task source tables, rejects a raw ID found in more than one table, but uses `Array.find` and does not reject duplicate IDs within one table. This remains PMS-SCH-023 / DEP-053.
+- The cycle checker traverses every active Project dependency using raw IDs, not typed keys. Same-value IDs across different node types can therefore collide in the graph. The execution CPM adapter combines the hierarchy nodes into one graph; this unified graph is to be preserved, not split.
+- The active dependency table renders raw predecessor/successor IDs, dependency type and lag without relationship class or endpoint node type. It cannot disambiguate same-value typed nodes.
+- Activity archive blocks active dependency references; Activity permanent deletion delegates to Change Set schedule deletion preflight, which protects dependency references including inactive historical edges. Keep the distinction explicit until a governed canonical lifecycle policy covers both.
+- Existing graph contract audit records the legacy backfill's raw-ID pair de-duplication and Activity-ID object-map overwrite risk. Historical backfill must resolve typed endpoints and exact-one table-local IDs before any deduplication; ambiguous rows remain review exceptions.
+- SchemaVersion 3 Project baseline dependency arrays remain immutable and untyped. Canonical snapshots require a new versioned contract with typed edge identities; never rewrite approved schemaVersion 3 payloads.
+
+No new graph finding or dependency was added: PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053 already cover these conditions. `TST-SCH-003` remains the consolidated typed graph, writer/reader, cycle, archive/delete, baseline, import and historical-classification acceptance scenario; `TST-SCH-004` remains the immutable baseline snapshot scenario. Both remain NOT_STARTED.
+
+### Updated disposition
+All 35 Activity fields now have planned semantic acceptance links in `WP03_ACCEPTANCE_TRACEABILITY.csv`. This is traceability completeness only. DEP-044/045, PMS-SCH-016/032/033/036, typed graph findings, all migration and consumer dependencies remain open. No finding or dependency was closed; no test was executed. No runtime, live database, TEST or Production resource was accessed.
