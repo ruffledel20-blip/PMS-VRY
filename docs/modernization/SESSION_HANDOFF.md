@@ -2725,3 +2725,19 @@ Immediately before this handoff/branch-reconciliation update, the live compare s
 ## Structural field-header coverage update — 2026-12-14
 
 TST-SCH-002 is now mapped to all 771 dictionary field rows for structural header/runtime parity. This is not evidence of business validation. The 464 fields without literal matches that have no additional scenario link are explicitly header-parity-only and still require field-specific behavior review or documented N/A. The remaining relationship coverage gap is six rows with no current scenario; other 9 relationship rows have no semantic link overall when false-positive-only records are included.
+
+
+## Latest acceptance scenario and relationship coverage checkpoint — 2026-12-14
+
+Added **TST-REF-014** (event-time actor snapshot provenance/preservation) and **TST-SEC-011** (Project assignment role snapshot/compatibility alias parity). Extended TST-REF-007 for PMO_Snapshots.Captured_By and mapped TST-WKR-002 to Weekly_Reports.Submitted_By. TST-MTG-001 covers Meeting Chair_Email and Attendees_JSON.
+
+The 122 relationship rows now have **121 scenario links and 1 documented N/A**:
+- Escalations.Owner_Email is N/A for relational/FK enforcement because it is optional contact metadata with no Users FK target.
+- TST-REF-014 covers Activities.Created_By_Email/Updated_By_Email, Change_Requests.Requested_By/Decision_By, Quality_Acceptance.Accepted_By, Project_Baselines.Approved_By and Progress_Updates.Approved_By.
+- TST-SEC-011 covers Project_Assignments.Project_Role/Assigned_Role.
+- PMO_Snapshots.Captured_By is covered by the expanded TST-REF-007.
+- Weekly_Reports.Submitted_By is covered by TST-WKR-002.
+
+The acceptance register now has **68 scenarios**, all NOT_STARTED. XWP-053 references all 68. All 53 XWP groups have planned scenario mappings. XWP-009 remains a partial coverage gap requiring a dedicated writer-time Quality NCR ancestry scenario; XWP-015's originating WP remains unresolved and explicitly un-inferred.
+
+All 771 fields link to TST-SCH-002 for structural header/runtime parity. Of the 557 fields with no literal test-name match, 103 have additional semantic links; 454 are header-parity-only and still require field-specific behavior review or documented N/A. The five dictionary fields remain UNCLASSIFIED. Gate 1 remains OPEN; no test, migration or runtime operation was performed.
