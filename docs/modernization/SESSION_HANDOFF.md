@@ -3676,3 +3676,16 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Complete the DEC-014 endpoint/action crosswalk, including per-resource Archive/Restore and all combined read/write paths.
 4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
 5. Update existing traceability records only when source evidence materially changes them; keep implementation, permission migration, tests and TEST/Production work gated.
+
+
+### EVM export resource mapping resolved — 2026-12-15
+
+- Resolved the EVM CSV target resource gate: `Financial_Monitoring.export` only. The source-era Financials key normalizes to Financial_Monitoring; the exported five tables and referenced EV/Actual Cost ledgers are within this EVM feature dataset. The CSV does not emit raw schedule hierarchy or calendar rows.
+- PMS-SCH-022 remains OPEN for immutable source-array member provenance; export-gate resolution does not close that finding.
+- Evidence: EVM_AND_PMO_REPORTING_AUDIT.md section 19.5 and ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 39.E.
+
+### Updated exact next action
+1. Continue Governance transition/action attribution and exact Create/Edit/Approve UI controls across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management.
+2. Complete remaining DEC-014 endpoint/action crosswalk, including per-resource Archive/Restore and combined read/write paths; confirm no source-era alias, fallback or role-only control remains in the target design.
+3. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
+4. Update existing traceability records only where source evidence materially changes them. Keep implementation, permission migration, tests and TEST/Production work gated.
