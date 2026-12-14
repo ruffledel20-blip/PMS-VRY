@@ -3630,3 +3630,18 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 4. Close the direct caller authorization gaps identified in section 36.D as design requirements, then confirm the adopted derived-field allowlist against every caller before implementation.
 5. Continue PMO candidate classification only after the fixed 28-resource registry is reconciled. Do not promote candidate resources/actions without approval.
 6. Update only existing traceability records unless genuinely new, non-duplicate evidence is found. Keep implementation, permission migration, tests and TEST/Production work gated.
+
+
+### Project Controls registry inventory — 2026-12-15
+
+- Completed the exact backend/UI registry-key reconciliation: seven of seven match (Milestones, Deliverables, Permits, Risks, Issues, Repository, Approvals). All seven map to canonical feature resources; Repository's source tab is Repository_Links, while its permission identity remains Repository.
+- Identified three action-boundary items for existing traceability: Edit-only users see an Add/Create form due to the Create OR Edit condition (PMS-SEC-003 / DEP-100); Module reference options use source-era schedule View instead of Modules.view (PMS-SEC-003 / DEP-100 / DEP-125); and final Deliverables/Approvals decision statuses are writable through generic Create/Edit without Approve (PMS-SEC-020).
+- Generic backend registry save/delete checks, Project ownership, governed deletion/reference safety and audit/rollback protections remain mandatory.
+- No new finding or permission resource was added. No code, permission row, runtime data, TEST or Production resource was changed.
+
+### Updated exact next action
+1. Continue the source-specific Project Controls read contract: reconcile Module reference lists, combined hierarchy inputs, baseline snapshots, reports and exports against independent canonical View/Approve/Export grants.
+2. Complete Governance transition/action attribution and UI Create/Edit/Approve controls across Change Management, Approvals, Action Register, Meeting Management, Document Control and Quality Management.
+3. Continue endpoint-level reconciliation for the DEC-014 28-resource namespace and DEC-013 Archive/Restore actions; verify no alias, fallback or role-only control remains in the target design.
+4. Continue PMO candidate classification only after the fixed registry and endpoint crosswalk are reconciled. Do not promote unapproved resources/actions.
+5. Update only existing traceability records unless materially new, non-duplicate evidence is found. Keep runtime implementation, permission migration, tests and TEST/Production work gated.
