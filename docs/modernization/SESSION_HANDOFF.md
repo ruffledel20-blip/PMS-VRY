@@ -2340,3 +2340,17 @@ Continue classifying the remaining public non-allowlisted functions and editor/t
 ### Exact next action
 
 Continue the active `index.html` UI-to-endpoint action-gate matrix for Governance, Quality, EVM and remaining report/detail surfaces. Verify each rendered control's visibility condition, called API, backend resource/action, Project/record ownership and workflow-state guard; distinguish intentional role/Administrator safeguards from configurable actions under DEC-008/009/013. Reuse PMS-SEC-003, PMS-SEC-018/019, PMS-API-004/006 and existing WP-specific findings; add records only for genuinely new verified gaps. Keep this static/documentation-only and do not modify application source, deployment, grants, Script Properties, TEST or Production.
+
+
+## Governance/Quality UI action-gate and drawer review — 2026-12-14
+
+- Reviewed active `index.html` Governance/Quality renderer and form submission routing. `apiGetGovernanceData` applies Project assignment and resource View flags; submit calls route through `apiDispatchV2` with idempotency keys. Backend resource/action gates remain authoritative.
+- Found a Meetings visibility mapping defect: UI computes its form visibility from Quality_Management instead of Meeting_Management. Added evidence to existing PMS-SEC-003. The single Create flag also gates Edit/Approve forms across Governance/Quality; this remains within PMS-SEC-003 / DEP-100.
+- Governance/Quality forms are inline static panels rather than button-triggered drawers/popups, contrary to DEC-010. Added PMS-UI-001 / DEP-109. This is separate from authorization visibility.
+- No dedicated EVM entry/approval forms or EVM API calls exist in active index.html; Project Controls currently shows a read-only EVM summary. Record this as remaining WP-07/WP-06 UI coverage, not a backend authorization bypass.
+- Current register census: **96 unique nonblank audit findings** and **105 unique dependencies**. No form was submitted and no live data, EVM, governance, quality, Script Property, TEST or Production resource was accessed or changed.
+- Evidence: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 25.
+
+### Exact next action
+
+Continue the active `index.html` action-gate census for Project Controls registry, Progress/Weekly Reports, Procurement/Financial, Team Workload, Gantt/WBS and database-transfer surfaces. For each control, map visibility to its backend endpoint, resource/action, Project assignment, record ownership, state and side effects. Keep DEC-010 drawer compliance as a separate UI refactor requirement. Preserve PMS-SEC-003, PMS-UI-001, PMS-SEC-016, PMS-REP-001, PMS-API-004/006 and existing data findings; add only genuinely new verified gaps. No source implementation, API invocation, TEST execution or Production action is authorized in this audit pass.
