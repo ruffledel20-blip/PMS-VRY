@@ -553,3 +553,7 @@ Project Control WBS links, Repository_Links external URL semantics and Permit fr
 ## WP-03 Project Control and WBS delete-safety matrix — 2026-12-14
 
 Main_WBS/Activity delete helpers were compared against current live scalar relationships; all direct Main_WBS references in RELATIONSHIP_REGISTER and Activity dependencies/children/quality/EVM/Unified Action references are covered, with missing/inconsistent ownership blocking. Project Control child delete protections are documented in ANCILLARY_MODULE_REFERENCE_AUDIT.md section 14. No uncovered live WBS relationship or new finding/dependency identified. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies. No live row or delete executed.
+
+## WP-03 Project Control person-label field semantics — 2026-12-14
+
+Five Project Control responsible-person fields are verified as optional string display labels, not User FKs. Field dictionary and actor audit updated. PMS-GOV-007 remains for backend requiredness/enum/date validation. Five unclassified fields preserved. Census remains 101 findings and 111 dependencies.
