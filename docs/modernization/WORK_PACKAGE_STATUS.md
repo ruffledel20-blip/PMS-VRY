@@ -785,3 +785,8 @@ Added the three missing ancillary Module-reference mappings for Permits, Reposit
 ## Next work package action
 
 Resume Activity source-consumer and design-approval closure. Do not repeat the completed 35/35 Activity field review or 124/124 relationship reconciliation. Use the corrected canonical target metadata and complete 25/25 hierarchy-reference map. Keep remaining Activity business-rule approvals non-binding until explicitly approved. The register missing-value exceptions remain tracked under PMS-AUD-002 but do not block further read-only Activity audit work. All 84 acceptance scenarios remain NOT_STARTED; Task/Sub-Task audit remains gated on Activity closure.
+
+
+## Canonical permission resource namespace — 2026-12-14
+
+Current permission keys WBS_Structure, WBS_Schedule and Schedule_Activities cannot survive as modernized target resource names. Added PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061. Recommended canonical map is recorded in ROLE_PERMISSION_CONTRACT_AUDIT.md; it remains non-binding pending user approval. DEC-013's separate Archive/Restore action rule remains binding; only the resource namespace requires reconciliation. All 85 acceptance scenarios remain NOT_STARTED. No permission rows or code were changed.
