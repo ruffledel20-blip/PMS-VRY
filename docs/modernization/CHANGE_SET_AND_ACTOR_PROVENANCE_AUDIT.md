@@ -82,3 +82,34 @@ A targeted review of `Security.gs` `dispatchIdempotentMutationV2_`, `getIdempote
 - `Failure_Message`: optional diagnostic text, truncated by the writer; not a closed error-code vocabulary.
 
 The ledger uses exact header parity before mutation, verifies reservation and state-transition after-images by read-back, and refuses duplicate/missing Request_ID or Scope_Key values. This field pass does not inspect actual ledger rows or establish live-data uniqueness. No runtime or database changes were made.
+
+
+## 8. Change Set journal and business-row provenance consumer reconciliation — 2026-12-14
+
+### 8.1 Writer, validator and reader
+
+- `apiApplyApprovedChangeSet()` requires `Approvals.approve`, an active assigned Project, and a validated change-set envelope. `executeApprovedChangeSetAppsScript_()` verifies one transaction per approved Change Request, exact request fingerprint, approved same-Project Change Request, complete approval stages, source/target baseline identity/revisions and latest consecutive approved baseline history before writing.
+- The adapter acquires ScriptLock, checks the 17-column Change_Set_Journal schema, validates Project/actor identity and writes a Prepared journal with before-image/fingerprint before business operations. `changeSetCleanPayload_()` stamps reserved `Change_Set_ID` and `Change_Request_ID` fields on supported business rows; callers cannot supply or override them. The adapter performs exact read-back after each row write and compensates in reverse order on failure.
+- `apiReconcileChangeSetJournal()` is trusted-Administrator-only. It verifies one journal row, one same-Project request transaction, current approved Change Request/stages, approved baseline provenance, request fingerprint, before-image hash and Prepared audit evidence, then independently verifies business after-images/before-images. It never applies, restores or deletes business rows itself.
+- The Journal has no dedicated UI reader or standard CSV export. The active `index.html` Change Management view displays Change Requests and Approval Stage History only; no callsite for `apiApplyApprovedChangeSet` or `apiReconcileChangeSetJournal` was found. Audit_Logs carries Prepared/apply/reconciliation events keyed by Change_Set_ID. Business row pointers are present in raw module exports but are not displayed in ordinary UI tables.
+
+### 8.2 Existing pointer-bearing business domains
+
+The current manifest contains both pointer columns on five domains: Main_WBS, Activities_Schedule, Risks, Team_Workload and Financial_Monitoring. Their pointers are optional on ordinary records and stamped by the Change Set envelope. They are mutable latest-transaction pointers, not full history; the journal and Audit_Logs preserve attempt evidence. Updated their relationship-register and dictionary evidence with the writer, read-back validator, Admin reconciliation reader, UI/report/export consumers and snapshot semantics.
+
+### 8.3 Schema mismatch on Document_Register and Quality_Inspections
+
+- `changeSetDomainConfig_()` and `changeSetDomainEditableFields_()` explicitly support Document_Register metadata updates and Quality_Inspections metadata updates. `changeSetCleanPayload_()` unconditionally stamps Change_Set_ID/Change_Request_ID for these domains too.
+- The authoritative `DatabaseSchemaManifest.gs` headers and `FIELD_DICTIONARY_BASELINE.csv` contain neither pointer field on Document_Register or Quality_Inspections. The current relationship register consequently contains only five pointer-bearing domains.
+- `Database.gs updateRecordById_()` iterates the physical header list and silently ignores update keys that are not columns. The Change Set adapter nevertheless includes both pointer values in its expected after-image. Exact read-back therefore fails; the adapter's immediate compensation comparison also cannot match the expected after-image, and the coordinator can mark the journal Rollback_Failed after the descriptive metadata write has persisted.
+- Added **PMS-API-009 / DEP-114**. Before any business write, either add both provenance columns to the two tables' manifest/runtime header ensure/dictionary/relationship contract, or remove those domains from the Change Set allowlist. A preflight header assertion is required before Prepared/business writes. No assumption was made about live spreadsheet columns; this is a mismatch in the repository's canonical schema/source contract.
+
+### 8.4 Existing journal history caveats
+
+- The journal is one mutable row per Change_Set_ID. A fully Rolled_Back retry overwrites the same row's Operations_JSON, Request_Fingerprint and Before_Images_Hash; prior attempt payload is not retained in the journal. Existing DEP-070 remains; Audit_Logs preserve event hashes and affected-record envelopes.
+- Administrator reconciliation stores only a hash of the submitted evidence note, not the original note. Existing PMS-GOV-008 / DEP-069 remains.
+- Actor_ID and Reconciled_By are normalized email snapshots, not Users foreign keys. Preserve them as historical attribution. The five business pointers are not a substitute for immutable attempt history.
+
+### 8.5 Disposition and boundary
+
+Updated the five existing pointer relationship rows and field dictionary semantics. No missing fields were added to the live schema or dictionary; Document_Register/Quality_Inspections mismatch is tracked in PMS-API-009 / DEP-114. No other finding was added. No Change Set apply/reconcile endpoint, live journal/business row, baseline, approval row, export, TEST or Production resource was accessed or changed.
