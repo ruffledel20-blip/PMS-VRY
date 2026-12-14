@@ -365,3 +365,16 @@ Reviewed `Governance.gs` SHA `08079a638eb55b398ee9de947de6360ba09b8cbf` and targ
 ### 12.4 Audit boundary
 
 This is a static source and UI call-site review. No Governance endpoint was invoked, no meeting/change/document/quality rows were read, and no source, schema, permission row, spreadsheet, Script Property, TEST or Production resource was changed or accessed. No tests or preflight were run. No new finding is added until control visibility and workflow-specific approval-segregation evidence are complete.
+
+### 12.5 Governance UI action-gate mismatch — confirmed
+
+A focused inspection of `index.html` `renderGovernanceModule_()` confirms the form container is gated by one Boolean, `canCreate`, derived from the current module's Create grant (or trusted Administrator). The same container includes non-Create workflows:
+- Change Management: Change Request transition and Approval Stage create/decision forms are rendered under `Change_Management.create`; the decision endpoint requires `Approvals.approve`, and ordinary transition requires `Change_Management.edit`.
+- Action Register: status transition is rendered under `Action_Register.create`, although the endpoint requires `Action_Register.edit`.
+- Meetings: meeting transition/closure is rendered under `Meeting_Management.create`, although the endpoint requires Edit or Approve depending on target status.
+- Document Control: submit, approve/reject and transmittal acknowledgement are rendered under `Document_Control.create`, although their endpoints require Edit or Approve.
+- Quality Management: inspection result, Quality Action transition/verification, NCR transition/closure and acceptance are rendered under `Quality_Management.create`, although the endpoints require Edit or Approve.
+
+This produces both directions of UI mismatch: Create-only users can see controls that the backend will deny, while users who have Edit/Approve but not Create cannot see workflows they are authorized to perform. No backend bypass was demonstrated; the endpoint action checks remain authoritative. This is a confirmed UI action-gate defect under existing DEP-100 / XWP-051, not a new duplicate finding.
+
+Target behavior: render each form/button against the exact resource/action required by the endpoint and current workflow state. Where a single form can dispatch to multiple actions (for example Document Control submit/approve/reject or meeting/NCR transition), gate the selected action separately before enabling submission; retain backend checks as the security boundary. Keep Project assignment, ownership, actor/recipient identity and approval-segregation checks independent.
