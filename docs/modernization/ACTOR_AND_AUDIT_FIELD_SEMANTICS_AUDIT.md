@@ -88,3 +88,20 @@ No historical Audit_Logs rows were read. No endpoint, live spreadsheet, permissi
 The current actor/identity source review distinguishes `Change_Approvals.Assigned_To` from historical actor fields. `Assigned_To` is a live email-based authorization reference; `apiUpdateUser` changes `Users.Email` and Project_Assignment email snapshots but does not update pending approval assignees. `apiRecordChangeApproval` requires the pending assignee email to resolve to an active same-Project User and equal the current caller email. This is PMS-GOV-011 / DEP-113. By contrast, completed `Decision_By`, `Delegated_From`, `Audit_Logs.User_Email`, `API_Request_Ledger.Actor_ID`, `Change_Set_Journal.Actor_ID`, `Progress_Updates.Submitted_By_Email` and other event-time actor values are historical attribution snapshots and must not be silently rewritten on User email change or deletion.
 
 The current active Administrator UI is `index.html`; `Presentation.html` was removed on 2026-12-14. Historical references to that template in earlier audit text describe the pre-cleanup source state. `ClientDeck.html` remains the public deck viewer and is not an Administrator identity/permission surface.
+
+## 8. Actor snapshot and identity-consumer cross-check — 2026-12-14
+
+| Field/domain | Current semantics | Consumer/guard | Target treatment |
+|---|---|---|---|
+| Project_Assignments.User_ID + User_Email | Live identity pair; email remains an independent OR-match in current auth resolver (PMS-SEC-005). | buildAuthenticatedUserContext_(), assignment synchronization, deactivation and permission scoping. | Stable User_ID is canonical; email must match when present; mismatches deny rather than OR-match. |
+| Tasks.Assigned_To_User_ID + Assigned_To_Email | Optional unvalidated internal-user candidate plus free-text email; active UI submits email only and clears omitted User_ID (PMS-GOV-004/PMS-SCH-027). | WBS reader/UI, schedule export, user deletion guard. | Explicit internal/external identity type; stable User_ID and email pair validated; preserve on omitted edit. |
+| Change_Approvals.Assigned_To | Live pending assignee email reference; no stable User_ID; email change can orphan pending stage (PMS-GOV-011). | apiRecordChangeApproval(), delegation and pending-approval deletion guard. | Stable Assigned_To_User_ID; rebind pending assignment or block email change; preserve completed snapshots. |
+| Change_Approvals.Delegated_From, Decision_By | Previous assignee and decision actor email snapshots. | Approval history and audit. | Immutable event-time snapshots. |
+| Audit_Logs.User_Email, User_Name | Event-time actor identity/display labels; User_Email may be username:<name> under password login, not always an email. | Audit log reader/UI; current Module_Name/Reason_For_Change renderer mismatch is PMS-REP-010. | Preserve historical labels; do not join as mandatory Users FK. |
+| API_Request_Ledger.Actor_ID | User_ID when available, otherwise normalized email; polymorphic idempotency actor scope key. | Idempotency scope and replay ledger. | Keep explicit actor type in target schema; not a User FK. |
+| Change_Set_Journal.Actor_ID | Normalized authenticated email snapshot. | Change Set journal/reconciliation. | Preserve as historical actor snapshot. |
+| Tasks.Created_By/Updated_By, Quality/Calendar/Change Set actor fields | Authenticated event-time actor label/email snapshots. | Audit, row provenance and immutable history. | Preserve even after User email change/deactivation/deletion. |
+
+writeAuditLog_ stores User_Email from user.email, ctx.email, active-user email or fallback; password-login context may use username labels. dispatchIdempotentMutationV2_ stores User_ID when present, otherwise normalized email in API_Request_Ledger.Actor_ID. These fields are intentionally different semantics and must not be collapsed into one generic User FK. Historical actor values are not live assignee references.
+
+The active UI is index.html; Presentation.html was removed. ClientDeck.html is a public presentation viewer and does not consume administrative actor fields.
