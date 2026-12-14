@@ -459,3 +459,8 @@ Static review identified public `initializeDefaultRolePermissions()` outside the
 ## Duplicate Administrator bootstrap entry-point finding — 2026-12-14
 
 Two public `initializeFirstAdministrator` functions with incompatible signatures and responsibilities are declared in `FreshDatabaseAdminBootstrap.gs` and `InitialSetup.gs`. Apps Script project files share a global scope; the active declaration cannot be established from repository metadata. Added PMS-SEC-019 / DEP-108. Resolve with unique private/editor-only entry points and one documented owner-verified bootstrap sequence. Current register census is 95 unique nonblank findings and 104 unique dependencies. No bootstrap, Script Property, deployment, permission, TEST or Production resource was accessed or changed.
+
+
+## Public entry-point and indirect mutation-helper inventory — 2026-12-14
+
+The public function/allowlist census and indirect mutation-helper disposition are recorded in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 24. The active `index.html` routes its only direct `google.script.run` call through `apiDispatchV2`; no direct UI call to unallowlisted helpers was found. PMS-SEC-018/DEP-107 and PMS-SEC-019/DEP-108 record the public permission seeder and duplicate first-Administrator bootstrap declaration. Change Set and EVM mutation helpers have source-level action/Project/source guards; PMS-API-004, PMS-API-006 and PMS-REP-001 remain open. Current register census is 95 unique nonblank findings and 104 unique dependencies. No additional finding was added; no application source, settings, data, grants, TEST or Production resource was changed.
