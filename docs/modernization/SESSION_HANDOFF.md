@@ -3505,3 +3505,12 @@ Continue the canonical permission endpoint/action/page/report crosswalk from `RO
 4. Define the exact role-grant migration and trusted-Administrator management contract, including unique-row, strict-Boolean, deny-by-default preflight and auditable recovery.
 5. Update the existing findings/dependencies/tests only where new source evidence materially changes them; do not duplicate PMS-SEC-021 / DEP-111 or repeat completed audits.
 6. Keep implementation, permission-row migration and tests gated until the applicable audit/design gates are closed. No production change, migration, deployment or merge without explicit authorization.
+
+
+### Final read-back verification — 2026-12-15
+
+- Re-fetched the updated authoritative branch files after the documentation commits. The branch head matched the handoff commit returned by GitHub.
+- Quote-aware CSV read-back: MASTER_AUDIT_REGISTER.csv contains 111 unique finding IDs across 11 columns; DEPENDENCY_REGISTER.csv contains 121 unique dependency IDs across 7 columns. No malformed-width data rows were found.
+- PMS-SEC-021 and DEP-111 remain OPEN. Their target authorization wording now uses Project_Schedule.edit under DEC-014; source evidence still identifies the current source permission gate where necessary.
+- The session's documentation commits are reflected in the authoritative branch. No application code or live/runtime resources were changed.
+- Dependency register canonical-target follow-up commit: `5dee56eb05c88bbff6202b3d8febf7c368a4835c`.
