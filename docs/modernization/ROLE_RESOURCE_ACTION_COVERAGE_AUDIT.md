@@ -1173,3 +1173,30 @@ This policy closes the design choice recorded under PMS-SEC-025. It does not clo
 5. Continue PMO candidate classification only after the fixed 28-resource registry is fully reconciled; do not promote candidate resources or actions without approval.
 
 Static source inspection only. No endpoint, live row, permission row, TEST or Production resource was accessed or changed. No runtime code was modified.
+
+
+### D. Direct progress-engine caller census — Code.gs and Governance.gs
+
+A fresh function-boundary scan found these direct business-operation callers (the compensation/recalculation helpers are listed separately because they are rollback mechanics, not independent user operations):
+
+| Caller | Current initiating gate | Target action boundary under the adopted policy |
+|---|---|---|
+| `apiSetWbsRecordArchived()` (Module/Activity) | `assertPrivilegedWbsRole_(..., 'edit')` | Modules.archive/restore or Activities.archive/restore respectively; derived roll-up is a constrained system effect. |
+| `apiDeleteWbsRecord()` (Module/Activity) | `assertPrivilegedWbsRole_(..., 'delete')` | Modules.delete or Activities.delete respectively; derived roll-up is a constrained system effect. |
+| `apiSaveActivity()` | `Schedule_Activities` precheck plus `assertScheduleActivityPermission_` Create/Edit; dependency changes have a separate legacy Dependencies check | Activities.create/edit; Schedule_Dependencies.create/edit when dependency data changes; roll-up is a constrained system effect. |
+| `apiSaveSubActivity()` (Task target) | `assertPrivilegedWbsRole_` Create/Edit | Tasks.create/edit; roll-up is a constrained system effect. |
+| `apiSaveTask()` (Sub-Task target) | `assertPrivilegedWbsRole_` Create/Edit | Sub_Tasks.create/edit; roll-up is a constrained system effect. |
+| `apiArchiveExecutionRecord()` (Task/Sub-Task) | `assertPrivilegedWbsRole_(..., 'edit')` for both archive and restore | Tasks.archive/restore or Sub_Tasks.archive/restore; roll-up is a constrained system effect. |
+| `apiRecalculateWeightedProgress()` | source-era schedule Edit; additionally Quality_Management.view when switching to accepted-quantity method | Project_Schedule.edit for explicit recalculation; Projects.edit only when Progress_Method is changed; Quality_Management.view when accepted-quantity evidence is used. |
+| `apiQuickUpdateGanttActivity()` | source-era schedule Edit | Activities.edit for the Activity mutation; derived roll-up is a constrained system effect. |
+| `apiSaveProgressLog()` | Progress.create/edit; Progress.approve only when submitted status is Approved/Rejected; linked Activity write is conditional on privileged-role/status/apply flag | Progress.create/edit for the log. If linked Activity synchronization is requested/allowed, require Progress.approve plus Project_Schedule.edit before the Activity write, as already tracked by PMS-SEC-021 / DEP-111. |
+| `apiReviewProgressLog()` | Progress.approve; linked Activity write is conditional on Approved + applyToSchedule | Progress.approve plus Project_Schedule.edit before linked Activity synchronization, as tracked by PMS-SEC-021 / DEP-111. |
+| `apiRecordQualityAcceptance()` | Quality_Management.approve | Preserve Quality_Management.approve for the acceptance record; derived roll-up is a constrained system effect. |
+
+Rollback helpers `rollbackDeletedWbsRecordAndRecalculate_()` and `rollbackExecutionMutationAndRecalculate_()` also call the engine only to restore consistency after a failed transaction. They must execute as trusted compensation for the original operation, retain the original actor/correlation context and never become externally callable permission bypasses.
+
+### E. Caller-census findings
+
+- The target authorization policy is now explicit, but the current source callers do **not** uniformly satisfy it. Several hierarchy save/archive/delete endpoints use a privileged-role helper rather than the canonical per-resource grants. These must be converted to the target resource/action checks before implementation acceptance; do not treat privileged role identity as a substitute for a configured grant.
+- Progress synchronization remains a distinct cross-resource mutation and must be authorized before the linked Activity write, not after it. Existing PMS-SEC-021 / DEP-111 govern this issue; no duplicate finding is added.
+- The source scan found direct business callers in Code.gs and Governance.gs; the two rollback helpers are compensation paths. This census is source evidence, not implementation or test evidence.
