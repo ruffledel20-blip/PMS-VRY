@@ -525,3 +525,8 @@ Added PMS-SEC-020 / DEP-110: generic `apiSaveProjectControlRecord` authorizes De
 ## Progress/Weekly and Project Controls UI action-gate review — 2026-12-14
 
 Updated PMS-SEC-003 with Progress/Weekly CSV export visibility that ignores the returned Progress.export / Weekly_Reports.export flags, plus combined Create-or-Edit form visibility mismatches across Project Controls, Progress/Weekly, Team Workload and Procurement/Financial. Progress log decision endpoints independently enforce Progress.approve; no backend bypass was found there. Expanded PMS-UI-001 / DEP-109 to cover the inline static entry/update forms across those workspaces, contrary to DEC-010. No new finding/dependency added. Register census remains 97 findings / 106 dependencies. No export, API, form, data, source, grant, TEST or Production resource was changed or accessed.
+
+
+## WBS/Gantt and database-transfer UI gate census — 2026-12-14
+
+Updated PMS-SEC-003 with Project Overview/WBS/Gantt/Progress/Weekly client-side report/print/export paths that do not check Export grants, role-only WBS/execution Archive controls with no Restore path, and PMO Tools visibility of the Admin-only database-transfer modal to all users. Backend report export API checks and database-transfer Administrator guards remain enforced. No new finding/dependency added; DEP-082/DEP-083 TEST isolation remains open. Register census remains 97 findings / 106 dependencies. No report/export/print/archive/restore/backup/import/reset operation was run; no source/data/grant/TEST/Production resource changed.
