@@ -495,3 +495,8 @@ The user-approved cleanup removed root `Presentation.html` after a source-invent
 ## Register census correction — 2026-12-14
 
 A quote-aware parse of the current register files confirms **93 unique nonblank Master Audit finding IDs** and **102 unique Dependency IDs**. Four blank trailing records in the Master Audit CSV are ignored; no finding or dependency row was changed. This correction supersedes the earlier 94-finding census stated in this status file. Other recorded counts remain unchanged pending their own source read-back.
+
+
+## Public role-permission bootstrap authorization finding — 2026-12-14
+
+Added PMS-SEC-018 / DEP-107 after static source review found public `initializeDefaultRolePermissions()` outside the private API allowlist and not covered by the authentication wrapper. Its active/effective-user equality check does not prove script-owner identity under the documented execute-as-user deployment mode; it invokes a helper that can insert permission rows and fill blank action flags without a dedicated audit event. PMS-SEC-001 and PMS-SEC-011 remain distinct existing records. Current register census is 94 unique nonblank findings and 103 unique dependencies. Actual deployment execution mode and invocation history were not inspected; no initializer, permission row, Script Property, TEST or Production resource was accessed or changed. WP-02 remains AUDITING; no implementation or test was performed.
