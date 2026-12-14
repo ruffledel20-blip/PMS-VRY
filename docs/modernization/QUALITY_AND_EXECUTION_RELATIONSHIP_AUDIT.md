@@ -131,3 +131,29 @@ Revalidated the Tasks.Assigned_To_User_ID and Tasks.Assigned_To_Email relationsh
 Required contract: preserve the existing User_ID when an ordinary update omits it; explicit reassignment or unassignment must update the ID/email pair atomically; internal users must resolve to exactly one active same-Project User/assignment; external contacts must be explicitly typed. Historical rows remain unchanged until governed reconciliation.
 
 No application code or data was changed. No test was executed.
+
+
+## 9. Quality relationship writer/reader/validator/UI/report consumer reconciliation — 2026-12-14
+
+### 9.1 Read and report consumers
+
+- `Governance.gs apiGetGovernanceData()` requires Project assignment and the `Quality_Management.view` resource grant, filters all four Quality tables to the requested Project, checks per-Project primary-ID uniqueness, and returns raw rows without resolving their foreign keys. The active UI renders only a limited table projection (record IDs, status, description and Activity_ID); it does not join linked Inspection/NCR/User/Document records for display.
+- `Code.gs apiExportScopedDatasetCsv('quality')` requires `Quality_Management.export` and includes Quality_Inspections, Quality_NCR, Quality_Actions and Quality_Acceptance. This is the complete report/export consumer for the current Quality dataset.
+- `Code.gs apiGetProjectControlsInputs()` includes Quality_Acceptance rows for the accepted-quantity progress summary when Quality View is allowed. `Database.gs recalculateProjectProgressEngine_()` consumes accepted quantities to derive Activity/Task/Sub-Task and Project roll-ups. `EVM.gs evmValidateQualityAcceptance_()` resolves Source_Acceptance_ID to one same-Project Acceptance and verifies execution-node ancestry when EV evidence is created/updated.
+- `Code.gs assertDocumentRecordDeleteSafe_()` scans all four JSON evidence fields before document deletion; execution-node deletion guards block deletion of Activity/Sub-Activity/Task records referenced by Quality_Acceptance. Acceptance itself is append-only and cannot be permanently deleted.
+
+### 9.2 Relationship-by-relationship disposition
+
+- Inspection Activity_ID and WBS_ID are independently same-Project validated by `apiSaveQualityInspection()`; no comparison proves that the WBS_ID is the Module derived from Activity_ID. The UI exposes Activity_ID but not WBS_ID. Existing PMS-GOV-001 remains.
+- NCR Inspection_ID, Activity_ID and WBS_ID are each optional and individually Project-validated by `apiCreateQualityNcr()`; the writer does not prove that the Activity/Module links agree with the linked Inspection. The UI Raise NCR form exposes none of these optional references. Existing PMS-GOV-003 remains.
+- Quality Action NCR_ID is required and resolves to a same-Project NCR. Owner_Email is resolved to exactly one active User and one active same-Project assignment; Owner_User_ID is derived and checked if supplied. The UI collects Owner_Email, not User_ID; the stable User_ID is stored and returned/exported.
+- Acceptance requires exactly one selected Activity/Task/Sub-Task node. The writer derives parent Activity_ID, checks same-Project ancestry and active leaf status, and maps legacy Sub_Activity_ID to logical Task and Task_ID to logical Sub-Task. The UI selector labels this mapping; the canonical field-name mismatch remains PMS-HIE-007. Optional WBS_ID is independently Project-validated but not compared with the derived Module; PMS-GOV-002 remains.
+- Inspection/NCR/Action/Acceptance evidence arrays are validated as unique nonblank IDs resolving exactly once to same-Project Approved Document_Register records at the applicable request/result/closure/verification/acceptance stage. The UI captures comma-separated IDs; the shared deletion guard protects referenced documents.
+
+### 9.3 Field type and requiredness verification
+
+Updated only source-proven Quality field dictionary rows. Examples include NCR Description (required), NCR Status (Open plus validated transition domain), Quality Action NCR_ID (required FK), Owner_User_ID (derived required string FK), Quality Action Description (required), Quality Action Status (controlled transition state), Acceptance Execution_Node_Type/ID (required controlled/polymorphic pair), Accepted_Quantity (finite positive number), Unit and Acceptance_Type (required nonblank strings), and the event actor/timestamp fields. Inspection date/inspector remain conditionally required on result recording. The five fields marked UNCLASSIFIED were not modified; in particular, Quality NCR Containment_Status, Root_Cause and Disposition remain unclassified because no complete writer/domain evidence exists.
+
+### 9.4 Disposition
+
+Updated the Quality relationship-register evidence and corresponding dictionary field semantics to identify actual writers, exact-one validators, readers, UI projections, progress/EVM consumers, report/export and deletion guards. Existing PMS-GOV-001/002/003/004, PMS-HIE-007 and PMS-MIG-002 remain; no new finding/dependency was added. No live row was read or changed; no endpoint, export, TEST or Production resource was used.
