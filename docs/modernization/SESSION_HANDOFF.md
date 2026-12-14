@@ -1,6 +1,6 @@
 # PMS-VRY Session Handoff
 
-**Last updated:** 2026-12-13  
+**Last updated:** 2026-12-14  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
 **Current phase:** WP-03 source audit — typed dependency endpoint identity, EVM snapshot provenance, import preflight and remaining field/relationship semantics.  
@@ -2976,3 +2976,34 @@ Documentation-only changes under docs/modernization/ on modernization/control-ba
 
 ### Verified documentation persistence — Activity first tranche
 The ten-file documentation tranche was persisted on `modernization/control-baseline`; the final tranche commit is `ec65059c64350fdd3b596b86bbd8e19e6b43d47a`. GitHub comparison at that head: 1,257 ahead / 1 behind `main`, and 1,257 ahead / 421 behind `audit/repository-review`. The exact changed-file set was limited to ten files under `docs/modernization/`: ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, FIELD_DICTIONARY_BASELINE.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv, WORK_PACKAGE_STATUS.md, MASTER_CONTROL.md, SESSION_HANDOFF.md and AUDIT_BRANCH_RECONCILIATION.md. Read-back confirms 106 findings, 116 dependencies, 56 cross-work-package groups, 73 acceptance scenarios and 771 dictionary fields; five fields remain UNCLASSIFIED. All 73 scenarios remain NOT_STARTED. The Is_Critical dictionary row is VERIFIED_SOURCE_REVIEW. The final AUDIT_BRANCH_RECONCILIATION update is a control-only follow-up; refresh the live head and comparisons at the next session start.
+
+
+
+## Session resumption and Activity audit continuation — 2026-12-14
+
+### Resumption verification
+- Re-read the live `SESSION_HANDOFF.md`, `MASTER_CONTROL.md`, `DECISION_LOG.md` and `WORK_PACKAGE_STATUS.md` from `modernization/control-baseline`; rechecked the live audit/dependency registers and Activity supporting audit.
+- Reconfirmed the live branch inventory: `main`, `audit/repository-review`, `modernization/control-baseline`. No branch switch, merge or rewrite was performed.
+- Live comparison counts at resumption: `modernization/control-baseline` is 1,259 commits ahead / 1 behind `main`, and 1,259 ahead / 421 behind `audit/repository-review`. These are divergence counts, not a recommendation to merge.
+- The connector returned file/blob identities and comparison metadata but did not expose the current control-branch tip commit SHA in the branch-search response. Do not infer a branch-head SHA from a file blob SHA. The successful documentation write below will provide a new commit SHA and be verified by read-back.
+- Binding decisions DEC-001 through DEC-013 remain unchanged. In particular, canonical physical targets are mandatory; legacy storage names and identifiers are migration-source names only. Do not propose retaining legacy names in the canonical target schema.
+
+### Additional Activity writer/UI source reconciliation
+- Re-fetched the current `Code.gs`, `DatabaseSchemaManifest.gs`, `Security.gs`, `Database.gs`, `ExecutionHierarchyProgress.gs`, active `index.html`, Activity audit, field dictionary, acceptance crosswalk and acceptance register from the authoritative branch.
+- Reconfirmed the Activity writer's complete persisted field set: identity/Project/legacy Module parent; predecessor and dependency type/lag; actor email snapshots; name/responsible-person; weight/quantity/unit; baseline/forecast/actual dates and duration; reported progress inputs and initialization marker; derived schedule variance; critical flag; status and remarks.
+- Reconfirmed the ordinary Activity save path merges the existing row before applying submitted values. Fields omitted by the current UI form are therefore preserved on update; omission from the form is not evidence that a field is obsolete or may be dropped from the canonical contract.
+- Reconfirmed the active form submits only a subset of the stored Activity contract. In particular, Actual_Quantity, Actual_Start_Date, Actual_Finish_Date, Forecast_Start_Date, explicit Baseline_Duration, progress inputs and Remarks are not submitted by that form. Gantt quick-update separately owns date/progress/status/critical-flag patches and recalculates Project progress with compensating rollback on failure.
+- Reconfirmed Activity read consumers include the project schedule/WBS reader, progress aggregation, CPM projection, quality-accepted quantity projection, Gantt, execution hierarchy display, schedule export and baseline snapshots. Existing typed dependency, schedule-variance, status, weight, quality/EVM/PMO and archive/delete findings remain the controlling records; this pass did not create duplicates or close them.
+- Reconfirmed `TST-SCH-010` covers strict Boolean behavior for both Activity writers and remains NOT_STARTED. No test execution is claimed.
+- No additional finding was justified by this focused read-back. The prior Activity tranche remains partial; the 35-field table is not declared complete.
+
+### Current control state
+- WP-01 and WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- All acceptance scenarios remain NOT_STARTED. Five UNCLASSIFIED dictionary fields remain preserved. No source/runtime, spreadsheet, Apps Script property, live row, TEST or Production resource was changed or accessed.
+- No implementation, import/export, migration, deployment, merge or runtime test was performed.
+
+### Exact next action
+Continue the existing WP-03 Activity field-behavior review from the remaining field-by-field evidence gaps. Reconcile all 35 Activity fields against table-specific type/requiredness, Change Set revision/provenance ownership, baseline snapshot schema and consumers, quality/EVM/PMO/report/export paths, typed Module ownership, dependency graph identity, archive/delete guards and whole-database import preflight. Update existing dictionary/crosswalk/audit records only when the source evidence supports it; add findings only for distinct defects not already covered. Do not repeat the completed Project or Module audits. Keep all tests NOT_STARTED and do not access TEST or Production. After Activity is complete, proceed to Task and then Sub-Task field behavior in hierarchy order.
+
+### Persistence
+This session's only repository write is this handoff update on `modernization/control-baseline`. Verify its returned commit SHA, fetch the updated handoff from the same branch, and compare the branch again before reporting closure.
