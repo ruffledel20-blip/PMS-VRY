@@ -3395,7 +3395,7 @@ Resolve the 15 missing finding statuses, 10 missing dependency types and DEP-072
 - No code, permission rows, runtime, live data, TEST or Production resource was changed or accessed.
 
 ### Current control state
-- Audit findings: 111; dependencies: 125; acceptance scenarios: 85; cross-work-package groups: 61.
+- Audit findings: 111; dependency records: 121; acceptance scenarios: 85; cross-work-package groups: 61.
 - All 85 acceptance scenarios remain NOT_STARTED.
 - WP-01/WP-02/WP-03 remain AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
 
