@@ -2151,3 +2151,16 @@ Continue the DEC-008/009 target UI gate census in `index.html`: inspect the rema
 ### Exact next action
 
 Continue server-side authorization coverage beyond the direct endpoint inventory: inspect API v2 dispatch, completed idempotent replay, indirect helpers/resolvers and all remaining server-side files. In particular, reconcile PMS-SEC-013 replay reauthorization so a completed cached response cannot be disclosed after permission/assignment revocation; map each endpoint to the same current resource/action and Project-scope checks without re-executing mutations. Then complete composite report/export readers and the target UI control matrix for remaining module forms. Keep target grants and role mappings unapproved; no live permission-row access, seeds, source/schema changes, TEST execution or Production work without explicit authorization.
+
+## API v2 and idempotent replay authorization pass — 2026-12-14
+
+- Reviewed `Security.gs` SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`: `apiDispatchV2`, request/response validators, `apiDispatch`, private API allowlist/auth wrappers, idempotent endpoint list, Project-scope derivation and `dispatchIdempotentMutationV2_`.
+- Confirmed authentication, allowlisting, structural validation, actor/endpoint/Project/key/payload fingerprint binding, ledger uniqueness checks, IN_PROGRESS reservation, after-image verification and indeterminate recovery are present and should be preserved.
+- Confirmed PMS-SEC-013: a matching unexpired COMPLETED row returns parsed `Response_JSON` before `apiDispatch()` and before endpoint resource/action and Project-assignment checks. Current authentication is refreshed, but current authorization is not. A revoked yet still authenticated user may retrieve the cached response during the retention period.
+- Recorded required correction: a side-effect-free, endpoint/action/Project-specific authorization check must run before returning cached data; do not re-execute the mutation. Some endpoint authorization depends on record identity, transition state, recipient, ownership or approval segregation, so a static one-pair map may be insufficient.
+- Structural request/response validators and authentication wrappers are not authorization. Existing PMS-SEC-013 remains OPEN / VERIFIED_CURRENT_SOURCE; no duplicate finding.
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 14, `WORK_PACKAGE_STATUS.md` and `MASTER_CONTROL.md`. No API dispatch/replay was attempted, no idempotency ledger or business rows were read, and no source/schema/permission/spreadsheet/Script Property/TEST/Production resource changed or was accessed. No tests/preflight were run.
+
+### Exact next action
+
+Complete endpoint-by-endpoint API v2 authorization coverage: validate every idempotent endpoint's Project-scope derivation, identify the exact current action/record/transition authorization needed for safe replay, and inventory non-idempotent endpoints that rely on endpoint guards. Then continue remaining indirect helpers and composite report/export readers. Extend existing PMS-SEC-013/other audit records without duplicates. Keep all changes at static-audit/documentation level; no source edits, live ledger/permission access, seeds, TEST or Production actions without explicit authorization.
