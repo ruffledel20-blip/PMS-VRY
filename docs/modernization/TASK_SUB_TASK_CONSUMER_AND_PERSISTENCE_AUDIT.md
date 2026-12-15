@@ -678,3 +678,45 @@ Static source review only. The migration wrapper was not run. No endpoint, live 
 - Next WP-03 work is to close the 47 partial Task/Sub-Task field contracts against the approved Project → Module → Activity → Task → Sub-Task target: classify each as typed FK, derived ancestry, actor/time snapshot, scalar input, derived output or lifecycle field; define proposed target type/nullability/default/validation and the exact writer/read/UI/report/export/import behavior. Keep source-era identifiers only in migration evidence. Preserve the five unrelated UNCLASSIFIED dictionary fields and do not infer missing business rules.
 
 No new finding, dependency, relationship or acceptance ID is created by this checkpoint correction. Static documentation reconciliation only; no source/runtime/data/TEST/Production change or test execution.
+
+
+## 27. WP-03 Pass B — Task/Sub-Task identity and parent-field target classification (2026-12-15)
+
+### 27.1 Scope and evidence boundary
+This tranche converts the already-recorded source findings for identity, ownership and parent ancestry into a proposed canonical target-field classification. It does not repeat the source census, approve a physical schema, promote dictionary metadata, or authorize implementation. Source names below are used only to identify migration inputs.
+
+### 27.2 Canonical identity mapping
+| Source entity / source identity | Canonical target entity / identity | Proposed target classification | Contract direction |
+|---|---|---|---|
+| Source Sub_Activities / Sub_Activity_ID | Tasks / Task_ID | Primary key; immutable typed entity identity | Preserve each valid historical identity where possible. Keep ID format/prefix policy and malformed/duplicate collision handling open; do not derive target identity from display Code. |
+| Source Tasks / Task_ID | Sub_Tasks / Sub_Task_ID | Primary key; immutable typed entity identity | Preserve each valid historical identity where possible. Keep ID format/prefix policy and malformed/duplicate collision handling open; do not derive target identity from display Code. |
+
+The source-generated prefixes and physical key names are not target naming decisions. The canonical entities must have distinct typed key spaces; identical string values across Task_ID and Sub_Task_ID must not be treated as the same entity. A primary key must be required and unique in its own target entity. Update lookup, import preflight, relationship resolution, audit references and exports must retain entity type with the ID.
+
+### 27.3 Ownership and immediate-parent classification
+| Source field(s) | Canonical classification | Proposed target treatment | Evidence / unresolved boundary |
+|---|---|---|---|
+| Project_ID on both source child entities | Required typed Project FK / scope key | Retain as required Project_ID FK on Tasks and Sub_Tasks; enforce equality with the Project reached through the immediate-parent chain on every write/import. | Current writer schemas require it; writers verify active Project and same-Project parent ownership; readers filter by Project_ID. This is source-backed behavior. |
+| Source Sub_Activities.Activity_ID | Required immediate-parent FK | Map to Tasks.Activity_ID; this is the canonical Task → Activity relationship. | Current writer resolves and validates the Activity, its Module ancestry, Project ownership and active state. |
+| Source Tasks.Parent_Type + Parent_ID | Legacy discriminator + untyped parent reference | Do not carry as target fields. Replace with required typed Sub_Tasks.Task_ID FK to the immediate Task parent. | Current writer requires the discriminator for new rows and only accepts the source SUB_ACTIVITY value; Parent_ID is resolved through that discriminator. The typed target FK removes the untyped pair. Historical direct-parent rows require explicit classification/reconciliation, not silent remapping. |
+| Source Tasks.Sub_Activity_ID | Denormalized duplicate of immediate parent | Do not persist as a second parent field in the target. Its valid source value maps to Sub_Tasks.Task_ID. | Current writer derives it from the resolved immediate parent and also stores the same identity in Parent_Type/Parent_ID. |
+| Source Sub_Activities.Main_WBS_ID | Derived Module ancestry | Do not persist as an independent Task parent or duplicate ancestor FK in the target; derive Module through Activity → Module. | Current writer derives it from Activity_ID and does not accept it as parent input. |
+| Source Tasks.Activity_ID | Derived Activity ancestry | Do not persist as an independent Sub-Task parent or duplicate ancestor FK in the target; derive Activity through Task → Activity. | Current writer derives it from the immediate Task parent. |
+| Source Tasks.Main_WBS_ID | Derived Module ancestry | Do not persist as an independent Sub-Task parent or duplicate ancestor FK in the target; derive Module through Task → Activity → Module. | Current writer derives it through the immediate Task parent and verifies the active same-Project ancestry chain. |
+
+### 27.4 Integrity rules proposed from the evidence
+1. Tasks.Task_ID and Sub_Tasks.Sub_Task_ID are separate, required, immutable primary identities; never infer entity type from the raw ID string.
+2. Tasks.Project_ID and Sub_Tasks.Project_ID remain required typed Project references and must agree with the Project reached through the parent chain.
+3. Tasks.Activity_ID is the sole immediate-parent FK for a Task; Sub_Tasks.Task_ID is the sole immediate-parent FK for a Sub-Task.
+4. Module and higher-level Activity ancestry for Sub-Tasks is derived by traversing the typed parent chain. No duplicated source-era ancestor columns or polymorphic parent discriminator are target structures.
+5. Historical rows whose source parent identity is missing, duplicated, direct-parent, cross-Project, inactive or otherwise inconsistent must be staged as explicit migration exceptions. Do not auto-reparent, normalize or discard them.
+6. The target must validate uniqueness, existence, entity type, active/lifecycle eligibility and same-Project ownership before accepting writes or imported rows. Historical-reference and archive/restore rules remain governed by their existing findings and decisions.
+
+### 27.5 Open contract items
+- Exact target ID format/generator, collision policy and treatment of malformed historical IDs remain unresolved.
+- Whether any denormalized ancestry projection is required for performance/reporting must be demonstrated by consumer evidence; it must not be retained merely because it exists in the source.
+- Full field-level consumer, export/import and lifecycle acceptance closure remains outstanding for the other partial fields.
+- Direct-parent and malformed historical rows require a deterministic classification process and explicit exception evidence.
+
+### 27.6 Control alignment and status
+This is a technical target-contract recommendation within DEC-001 through DEC-005, not a new binding decision. It preserves the approved hierarchy and the prohibition on silent normalization. Reuse existing hierarchy, identity, import and relationship findings; no duplicate finding, dependency, relationship or acceptance ID is created. The 47 PARTIAL_EVIDENCE statuses and five unrelated UNCLASSIFIED dictionary fields remain unchanged. WP-03 remains AUDITING; Gate 1 remains OPEN. No source code, runtime data, database, spreadsheet, TEST or Production resource was changed or accessed; no tests, imports, exports, migrations or deployments were run.
