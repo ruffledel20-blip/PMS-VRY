@@ -5028,3 +5028,26 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 ### D. Exact next action
 - Continue WP-03 Pass B with the typed Schedule_Dependencies cross-module matrix: save writers, typed endpoint resolution, cycle detection, Gantt and dependency-table projections, archive/delete checks, baseline snapshot and scoped export. Reconcile against PMS-SCH-018/019/020/021/023, DEP-048 and TST-SCH-003. Preserve inactive historical edges; do not infer endpoint type from raw IDs or Remarks; keep source-era names as migration evidence only.
 - Reuse existing finding, dependency, relationship and acceptance IDs. Do not reopen binding architecture or begin implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
+
+
+## Session continuation — WP-03 Pass B typed Schedule_Dependencies source tranche (2026-12-15)
+
+### A. Source files and exact contracts re-read
+- Verified starting authoritative branch HEAD `59ad0f18a7c849f979451c6605ae4a5f52f8c92c` on `modernization/control-baseline`.
+- Re-read DatabaseSchemaManifest.gs DEPENDENCIES; Code.gs `apiSaveActivity`, `apiSaveExecutionDependency`, `findExecutionScheduleNode_`, `normalizeScheduleDependencyInput_`, `wouldCreateDependencyCycle_`, `buildAppsScriptExecutionCpmSummary_`, `buildAppsScriptCpmSummary_`, `apiSetWbsRecordArchived`, `apiArchiveExecutionRecord` and `apiDeleteWbsRecord`; and index.html Activity/Task/Sub-Task save forms, `renderDependenciesTable` and Gantt dependency projection.
+- Current dependency storage has raw predecessor/successor IDs only. Activity and execution-child writers distinguish their rows using Remarks markers, not stored relationship class or typed endpoint fields. The execution writer resolves node type at save time but does not persist it. Activity links are managed by the Activity writer; Task/Sub-Task links are managed through the execution dependency endpoint.
+- `findExecutionScheduleNode_` detects cross-table collisions but uses Array.find per table and does not detect same-table duplicate IDs. Cycle detection and CPM edges use raw IDs. The CPM node builder adds Node_Type metadata but its graph map remains keyed by raw ID.
+- The active WBS dependency table and Gantt labels omit endpoint node types. Archive blocks matching active edges; hard delete also blocks inactive dependency history. Schedule baseline and CSV consumers preserve raw untyped endpoint rows.
+
+### B. Existing control alignment
+- Refined existing **PMS-SCH-018/019/020/023**, **DEP-048** and the Schedule_Dependencies predecessor/successor relationship evidence. **TST-SCH-003** remains NOT_STARTED. No new finding, dependency, relationship or acceptance ID was created; no test status changed.
+- Target contract remains one approved Project schedule graph with explicit Relationship_Class and typed endpoint identity. Use typed `(Node_Type, Node_ID)` for resolution, cycle detection, archive/delete, CPM/Gantt, baseline, export and import. Preserve inactive history and the Activity predecessor mirror. Do not infer endpoint type from raw IDs or free-text Remarks.
+
+### C. Repository updates and safety
+- Updated TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md section 24, WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md; refined the four existing audit findings, DEP-048 and two relationship evidence rows. MASTER_CONTROL.md and DECISION_LOG.md did not require changes; no programme-level status or binding decision changed.
+- No source code, runtime data, database, Google Sheet, TEST or Production resource was changed or accessed. No tests, imports, exports, migrations or deployments were run.
+- WP-03 remains AUDITING; Gate 1 remains OPEN. No field dictionary status or unclassified field changed.
+
+### D. Exact next action
+- Continue WP-03 Pass B by reconciling the Activity predecessor mirror and dependency initialization/backfill lifecycle against all current Activity and execution-graph consumers. Verify the source backfill/deduplication function, how inactive/legacy rows are preserved, and whether the mirror can diverge from Schedule_Dependencies. Reuse PMS-SCH-018/019/020/021/023, DEP-046/047/048/053 and TST-SCH-003; do not create duplicates.
+- Then complete remaining relationship-register rows for historical baseline, Quality Acceptance and EVM evidence with typed identity and lifecycle semantics. No implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
