@@ -5051,3 +5051,22 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 ### D. Exact next action
 - Continue WP-03 Pass B by reconciling the Activity predecessor mirror and dependency initialization/backfill lifecycle against all current Activity and execution-graph consumers. Verify the source backfill/deduplication function, how inactive/legacy rows are preserved, and whether the mirror can diverge from Schedule_Dependencies. Reuse PMS-SCH-018/019/020/021/023, DEP-046/047/048/053 and TST-SCH-003; do not create duplicates.
 - Then complete remaining relationship-register rows for historical baseline, Quality Acceptance and EVM evidence with typed identity and lifecycle semantics. No implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
+
+
+## Session continuation — WP-03 Pass B Activity predecessor mirror and backfill (2026-12-15)
+
+### A. Source evidence
+- Verified starting branch HEAD `06fd3ef8bc1a16b6a9da8a38d526e0299db1461b` on `modernization/control-baseline`.
+- Re-read Code.gs `apiSaveActivity`, `buildAppsScriptCpmSummary_` and Database.gs `runPMSecurityMigration_` / public wrapper `runPMSecurityMigration`.
+- Activity writer persists Activity predecessor mirror fields and synchronizes the Activity-owned Schedule_Dependencies edge; removed owned edges become inactive. CPM reader treats any dependency row for the successor—including inactive rows—as normalized and suppresses fallback to Activity.Predecessor_ID.
+- Backfill builds Activity lookup by object assignment (duplicate IDs overwrite), reads dependencyRows once before the loop and does not refresh it after inserts, and deduplicates by Project_ID + raw endpoint pair only. It does not validate relationship marker/typed identity, exclude archived endpoints or strictly validate Dependency_Type/lag; malformed lag can become zero through Number(value) || 0. Duplicate Activity rows may produce repeated backfill inserts.
+- `runPMSecurityMigration` is a mutating migration wrapper that creates a backup and applies schema/permission migration work. It was inspected only and not executed.
+
+### B. Documentation and control alignment
+- Refined PMS-SCH-015 and PMS-SCH-021, DEP-049, the Activity predecessor relationship entry, SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md and TST-SCH-003 migration test detail. Added audit section 25 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md. No new finding/dependency/relationship/acceptance ID was created; no status changed.
+- No code, spreadsheet, runtime data, TEST or Production resource was changed or accessed. No migration, import, export or test was run.
+- WP-03 remains AUDITING; Gate 1 remains OPEN.
+
+### C. Exact next action
+- Continue WP-03 Pass B with EVM source-array provenance under PMS-SCH-022 / TST-REF-012. Trace each EVM source array from writer through validator, persisted JSON, baseline/period readers, approval and report/export consumers; distinguish source IDs from display labels and historical snapshots. Do not infer array membership or identity from labels, and preserve invalid/ambiguous historical evidence for review.
+- Reuse existing IDs and do not repeat completed dependency or baseline audits. No implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
