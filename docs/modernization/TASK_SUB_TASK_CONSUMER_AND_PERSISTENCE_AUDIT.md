@@ -648,3 +648,24 @@ Static source review and documentation reconciliation only. No endpoint, live da
 - Target storage must define one approved Project schedule graph with explicit Relationship_Class and typed predecessor/successor node identities, plus an approved edge matrix. Every endpoint must resolve exactly once within the same Project; table-local duplicate IDs and duplicate active typed pairs must be rejected. Cycle detection, archive/delete, CPM/Gantt, baseline, export and import must all use the same typed identity. Preserve inactive history and Activity predecessor mirror provenance; do not infer type from raw IDs or free-text Remarks.
 
 Static source review and documentation updates only. No endpoint, live data, spreadsheet, TEST or Production resource was accessed or changed. No tests, exports, imports, migrations or deployments were run.
+
+
+## 25. Activity predecessor mirror and legacy dependency backfill reconciliation — 2026-12-15
+
+### 25.1 Activity mirror and normalized-edge precedence
+- Re-read `Code.gs` `apiSaveActivity` and `buildAppsScriptCpmSummary_`. The Activity writer persists `Predecessor_ID`, `Dependency_Type` and `Lag_Or_Lead_Days` on the Activity row and synchronizes the Activity form's owned edge in Schedule_Dependencies. Removed owned edges are marked inactive; separately managed CPM edges are intended to be preserved.
+- The CPM adapter builds a Project-wide `normalizedSuccessors` map from every dependency row for the Project before filtering active edges. Therefore, any row for a successor—including an inactive historical row—suppresses fallback to the Activity predecessor mirror. The normalized dependency table has precedence once a successor has any row; the Activity fields are a source mirror/compatibility input, not a second graph.
+- Activity writer ownership is inferred from `Remarks = Linked via WBS & Schedule` or a raw predecessor ID matching the existing mirror. This remains source behavior only; the target contract uses explicit relationship class and typed endpoint identity.
+
+### 25.2 Legacy backfill behavior
+- Re-read `Database.gs` `runPMSecurityMigration_` and its public wrapper `runPMSecurityMigration`. The migration makes a spreadsheet backup, performs schema/permission migration work, then backfills legacy Activity predecessor fields into Schedule_Dependencies. This is a mutating migration entry point and was not executed.
+- The backfill builds `activityById` by object assignment, so duplicate Activity_ID values overwrite earlier rows. It reads `dependencyRows` once before the Activity loop and does not refresh that array after inserting rows; duplicate source Activity rows can therefore cause repeated inserts for the same raw edge.
+- The deduplication check uses any active row with the same Project_ID + raw Predecessor_ID + Successor_ID. It does not verify relationship class, typed endpoints or Remarks, and an unrelated active edge with a colliding raw pair can suppress the legacy Activity edge. Existing multiple active duplicates are not rejected or reconciled.
+- The migration does not exclude archived predecessor/successor Activities. It copies Dependency_Type without validating the FS/SS/FF/SF domain and coerces Lag_Or_Lead_Days with `Number(value) || 0`, which can turn malformed nonnumeric legacy input into zero. These are migration exception conditions, not values to silently normalize in the target.
+
+### 25.3 Existing control alignment and next action
+- **PMS-SCH-015** governs Activity mirror ownership and normalized-edge precedence; **PMS-SCH-021 / DEP-049** govern legacy backfill identity/deduplication; **PMS-SCH-018/019/020/023**, **DEP-046/047/048/053** and **TST-SCH-003** govern the typed graph. Existing controls were refined; no duplicate finding, dependency, relationship or acceptance ID was created.
+- TST-SCH-003 should explicitly exercise duplicate Activity_ID rows during backfill, stale pre-loop dependency snapshots, pre-existing raw-pair collisions, archived endpoints and malformed type/lag values. It must prove no duplicate/suppressed edge is silently accepted and ambiguous rows remain review exceptions.
+- Next, reconcile EVM source-array provenance under **PMS-SCH-022 / TST-REF-012** as a separate evidence contract; do not conflate EVM source-array identity with schedule dependency edge typing.
+
+Static source review only. The migration wrapper was not run. No endpoint, live data, spreadsheet, TEST or Production resource was accessed or changed. No tests, exports, imports, migrations or deployments were run.
