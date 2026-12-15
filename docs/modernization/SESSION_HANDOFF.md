@@ -5164,3 +5164,22 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Continue the remaining cross-module field-consumer reconciliation, focusing on baseline snapshot capture/overlay, PMO and Project Controls summaries, quality acceptance/EVM evidence, governance/change-set references, print output and all import/export paths. Existing completed EVM source-array census is not to be repeated; inspect only the specific Task/Sub-Task field consumption and typed-reference impact not already covered.
 - Then reconcile each field to its final target persisted/input/output/snapshot/lifecycle classification and update the field dictionary only when evidence is complete. Preserve all 47 PARTIAL_EVIDENCE and five UNCLASSIFIED statuses until closure.
 - WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. No implementation, test execution, TEST mutation or Production action is authorized.
+
+
+## Session continuation — WP-03 Pass B quality/EVM/lifecycle consumer reconciliation (2026-12-15)
+
+### A. Work completed
+- Inspected Governance.gs Quality Acceptance writer, EVM.gs execution-reference validators and submit/review paths, Code.gs reparent/archive reference guards, Database.gs acceptance-to-progress integration and index.html WBS/progress/hierarchical schedule print projections.
+- Confirmed Quality Acceptance targets one Activity, Task or Sub-Task and checks Project ownership, ancestry, active lifecycle and leaf eligibility in accepted-quantity mode. Current source stores redundant multi-column/typed-node identity fields; target should use one typed execution reference and derive ancestry.
+- Confirmed EVM evidence validates entity-specific Task/Sub-Task references, same-Project ancestry and active state at submission and revalidates at review; accepted source links must match the same typed execution reference. This does not reopen the completed EVM source-array audit.
+- Reconfirmed Progress_Updates, Quality_Inspections and Quality_NCR do not have direct Task/Sub-Task ID columns; scans against absent fields do not prove reference protection. Direct child references exist in Quality_Acceptance and EVM_Earned_Value_Evidence. Archive/reparent/delete protection needs an exhaustive typed-reference registry.
+- Reviewed UI report projections: hierarchy/progress print and schedule tree are partial DTOs, not full persistence/export contracts.
+
+### B. Documentation
+- Added section 30 to TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md and updated WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md.
+- Reused existing typed schedule, quality/EVM reference, lifecycle, archive/reparent and acceptance controls; no new IDs or status promotions.
+
+### C. Exact next action
+- Finish the remaining field-level consumer closure for Project Controls/PMO, baseline snapshots, governance references, and print/export DTOs, while preserving completed source audits. Produce the consolidated field-to-consumer matrix and identify every target typed reference, derived projection and lifecycle blocker.
+- Then close the remaining 47 partial dictionary field contracts and five unclassified items only where evidence supports it. No dictionary status promotion from this tranche.
+- WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. No implementation, tests, TEST mutation or Production action authorized.
