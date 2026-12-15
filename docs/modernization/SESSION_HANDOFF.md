@@ -5070,3 +5070,19 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 ### C. Exact next action
 - Continue WP-03 Pass B with EVM source-array provenance under PMS-SCH-022 / TST-REF-012. Trace each EVM source array from writer through validator, persisted JSON, baseline/period readers, approval and report/export consumers; distinguish source IDs from display labels and historical snapshots. Do not infer array membership or identity from labels, and preserve invalid/ambiguous historical evidence for review.
 - Reuse existing IDs and do not repeat completed dependency or baseline audits. No implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
+
+
+## Session continuation — checkpoint correction and next WP-03 action (2026-12-15)
+
+### EVM provenance status correction
+- The EVM source-array audit is already complete as a static source review in `EVM_AND_PMO_REPORTING_AUDIT.md` section 19 (2026-12-14), with section 19.5 clarifying EVM CSV export resource scope (2026-12-15). It traces both immutable arrays from `apiCalculateEvmPeriod` through scoped source validation, persisted JSON, `buildLatestApprovedEvmPeriodForProject_`, Project Controls, `apiGetEvmProjectData`, EVM CSV export and generic import. Do not repeat this census without contradictory source evidence.
+- The source audit does **not** mean provenance validation is implemented: the latest reader still validates only the EV array container, ignores the Actual Cost array, and resolves neither array member-by-member. This remains PMS-SCH-022 / DEP-052 / XWP-010/XWP-011. TST-REF-012 remains NOT_STARTED; no live EVM rows were inspected and no historical snapshot was regenerated or changed.
+
+### Current Task/Sub-Task field contract checkpoint
+- Current 64-field dictionary status is unchanged: 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9 verified / 21 partial; Sub-Task 8 verified / 26 partial). The recent source tranches cover identity/parent, text, numeric, quantity, date/duration, status/progress, read DTO/import, actor/lifecycle, baseline snapshot, typed dependency, Activity mirror and backfill behavior. No metadata status was promoted.
+- The next exact action is to close the 47 partial field contracts against the canonical hierarchy. For every field, distinguish typed FK, derived ancestry, actor/time snapshot, scalar input, derived output or lifecycle state; establish proposed target type, requiredness, nullability, default, validation, persistence, reader, UI, report/export and import behavior. Do not carry source-era physical names, hierarchy aliases, duplicate ancestor fields or Remarks-based relationship semantics into the target. Keep the five UNCLASSIFIED dictionary fields unchanged pending evidence.
+
+### Safety and gates
+- Latest verified branch HEAD before this checkpoint correction: `7121b48d67b6cc40694126f51ced8edc42800d59`.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. All 89 acceptance scenarios remain NOT_STARTED. No application source, schema, database, Google Sheet, TEST or Production resource was changed or accessed. No tests, imports, exports, migrations or deployments were run.
+- MASTER_CONTROL.md and DECISION_LOG.md do not require changes: no programme-level status or binding decision changed. No new finding, dependency, relationship or acceptance ID was created.
