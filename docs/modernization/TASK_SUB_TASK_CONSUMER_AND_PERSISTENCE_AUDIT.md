@@ -773,3 +773,41 @@ The read endpoints return active Project-scoped hierarchy rows as records; Gantt
 - No dictionary metadata status is promoted. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. This tranche gives proposed classifications for scalar/operational groups but does not claim complete field-level consumer/import/export closure.
 - WP-03 remains AUDITING; Gate 1 remains OPEN. This is a target-contract recommendation, not a binding decision, physical schema approval or implementation authorization.
 - Static source review only. No source code, runtime data, database, spreadsheet, TEST or Production resource was changed or accessed. No tests, imports, exports, migrations or deployments were run.
+
+
+## 29. WP-03 Pass B — reporting, scoped export and generic import boundary (2026-12-15)
+
+### 29.1 Source scope
+At the current branch HEAD, performed a lexical field-reference inventory across all 15 application source files (.gs/.html/.js) and then inspected the relevant source bodies for Code.gs `apiGetProjectWbsAndSchedule`, `apiGetGanttAndBaselines`, `apiExportScopedDatasetCsv`, `apiImportDatabaseFromGoogleSheet`, `apiGetProjectModuleReportData`, `apiGetProjectControlsInputs`, `apiGetPortfolioControlsSummary`, `apiGetProgressAndWeeklyReports`; index.html execution-child editor, edit-population, save payload and print/export actions; plus existing schema, ChangeSet, Governance, EVM and progress source files. The lexical counts are navigation evidence only; they are not treated as a semantic consumer audit by themselves.
+
+### 29.2 Read and reporting boundary
+- `apiGetProjectWbsAndSchedule` returns active, Project-filtered Module/Activity/Task/Sub-Task rows and active schedule dependencies. `apiGetGanttAndBaselines` likewise returns Project-filtered active hierarchy rows and baseline records when WBS Schedule view is permitted. Both expose the current row objects rather than a separately versioned canonical Task/Sub-Task DTO.
+- `apiGetProgressAndWeeklyReports` reads Progress_Updates and Weekly_Reports, with module permission checks and Project scoping; it also consults WBS Schedule visibility for schedule-related context. Its source is a governed progress-log/report consumer, not a substitute for the full Task/Sub-Task field contract.
+- `apiGetProjectModuleReportData` maps named Project modules to their own Project-scoped tables. It does not provide a dedicated canonical Task/Sub-Task report DTO. The project-controls and portfolio summary endpoints have separate module-permission and Project-scope rules; their hierarchy-specific Task/Sub-Task usage must be tracked by the existing PMO/report audit rather than inferred from a generic field-name match.
+- The active execution-child editor exposes only a subset of fields. It displays and submits code/name/description, owner label, weight, quantities, unit, baseline dates, actual progress and status. It hardcodes Sequence blank and omits Planned_Progress, Actual_Start_Date, Actual_Finish_Date and Actual_Duration from its save payload. The edit population reads the same limited set. This directly intersects PMS-SCH-038 and PMS-SCH-027.
+- The hierarchical WBS/Gantt and print/report paths are not a complete persistence interface: the field dictionary and prior source audit already record that code and description are omitted from the WBS tree/hierarchical print, while weighting and selected dates/progress values have specific consumers. No unsupported claim is made that every field is visible in every report.
+
+### 29.3 Scoped CSV export contract
+`apiExportScopedDatasetCsv('schedule', Project_ID)` selects the current schedule source tables for Module, Activity, Task, Sub-Task, dependency, baseline, Project calendar assignment, milestone and deliverable records. It filters each table by Project_ID, copies each source record's full set of properties (except the internal row index), adds an export record-type marker and converts the union of observed keys into CSV columns. It does not translate source fields to a new canonical Task/Sub-Task schema, transform polymorphic references into typed target references, or distinguish source-only derived fields from target fields.
+
+Consequences for the target contract:
+1. Schedule export must be versioned against the approved target schema and emit canonical entity names, typed identity and typed immediate-parent references.
+2. Export must explicitly decide which values are persisted inputs, derived outputs, immutable snapshots and lifecycle/audit data. Derived ancestry must not be re-exported as an independently authoritative parent relationship.
+3. Export must preserve typed entity identity even where raw string IDs collide across entity types.
+4. Export must include a stable schema/version marker and explicit null/empty semantics. A union-of-keys CSV inferred from row objects is not a stable schema contract.
+5. Project scoping and export authorization must remain enforced at the server boundary; export must not become a bypass for cross-Project references.
+
+### 29.4 Generic database import boundary
+`apiImportDatabaseFromGoogleSheet` is a whole-database transfer utility, not a canonical migration engine. It requires exact source/destination header count, names and order for each matching tab, sanitizes imported cell rows, snapshots destination data, creates a backup, clears and replaces matching destination rows, and rolls back from snapshots if an exception occurs. It excludes the API request ledger from the generic import and invalidates completed idempotency replay responses after import.
+
+The inspected path does not perform per-row typed-FK validation, parent-chain integrity checks, entity-type-aware ID resolution, canonical field mapping, historical duplicate/orphan classification or Task/Sub-Task business-rule validation before replacement. Exact header equality protects a same-schema transfer; it does not establish target-schema or relationship correctness. It must not be used as the modernization migration path without a separately designed and accepted preflight/transform/validate/rollback process.
+
+### 29.5 Required target consumer and transfer contract
+- Define stable read DTOs for Project, Module, Activity, Task and Sub-Task rather than exposing physical storage rows directly.
+- Reconcile all Task/Sub-Task fields against WBS editor, WBS tree, Gantt/CPM, schedule baseline capture/overlay, Project Controls, progress rollup, PMO summaries, quality acceptance, EVM evidence, governance/change-set references, print views, scoped CSV export and generic database transfer.
+- For every consumer, identify whether it reads an input, calculated output, typed relationship, immutable snapshot, actor attribution or lifecycle state. Record the exact required projection and permission/Project-scope rule.
+- Replace same-schema header-only import as the target migration process with a versioned import contract: source extraction; explicit source-to-target mapping; typed identity resolution; row/relationship validation; exception report; dry-run totals; approved application; read-back reconciliation; audit and rollback. No row is silently reparented, coerced, discarded or assigned a guessed default.
+- Preserve the existing backup/rollback and transfer authorization safeguards, but do not treat them as substitutes for semantic validation.
+
+### 29.6 Status and control alignment
+This tranche refines existing schema-authority, import, export, hierarchy, EVM/quality reference and Task/Sub-Task field findings, including PMS-SCH-027/PMS-SCH-038/PMS-SCH-037, PMS-AUD-003, DEP-129/DEP-130 and the existing schema/import acceptance controls. No duplicate finding, dependency, relationship or acceptance ID is created. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. WP-03 remains AUDITING; Gate 1 remains OPEN; no acceptance scenario is marked complete. Static source review only; no source, database, Google Sheet, TEST or Production resource was changed or accessed, and no test/import/export/migration/deployment was executed.
