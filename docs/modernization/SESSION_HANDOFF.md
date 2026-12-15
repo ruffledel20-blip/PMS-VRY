@@ -4326,6 +4326,31 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 4. Only after schema and migration approval, design the offline preflight and TEST validation plan. No schema, grant, endpoint, UI, runtime, TEST or Production change is authorized.
 
 
-## WP-02/WP-03 assignment grant schema and Administrator contract — 2026-12-15
+## Session continuation checkpoint — 2026-12-15 (assignment grant schema and Admin API/UI contract)
 
-Completed the assignment-scoped grant storage and management contract proposal in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 61, ROLE_PERMISSION_CONTRACT_AUDIT.md section 14 and ROLE_PERMISSION_PREFLIGHT_SPEC.md section 12. Proposed a candidate Project_Assignment_Permissions table keyed by Assignment_ID + Resource_Key, 28 rows per assignment, nine explicit Boolean actions initialized FALSE, Grant_Version, actor/timestamp/reason metadata, and trusted-Administrator-only read/write with lock, before/after audit, read-back and rollback. Project/User scope derives from Assignment_ID; grants remain unchanged on role change, become ineffective on deactivation, and do not transfer to a new Assignment_ID. The physical table name, manifest/dictionary and migration mapping remain unapproved. No schema, source, UI, permission, assignment, TEST or Production changes; no endpoint or test run.
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: d3270232b637875eea4e014ef1807be5610662d7.
+- Continued from Assignment_ID lifecycle and identity preflight; no source Role_Permissions rows were migrated.
+
+### B. Design proposal completed
+- Candidate relation: Project_Assignment_Permissions (not an approved physical table name).
+- Key: Assignment_ID + canonical Resource_Key; exactly 28 rows per assignment.
+- Nine explicit Boolean action fields, all FALSE on new assignments.
+- Project_ID/User_ID derived through Assignment_ID; role snapshots are descriptive.
+- Grant_Version, actor/timestamp/reason metadata, trusted-Administrator-only read/write, ScriptLock, expected-version check, before/after audit, read-back and rollback.
+- N/A/SYS cells cannot be assignment-granted; C cells require exact record-state checks.
+- Deactivation makes grants ineffective but preserves rows; role changes do not mutate grants; new Assignment_ID receives all-FALSE grants and never inherits old assignment values.
+- Source Role_Permissions is migration evidence only; no role fan-out.
+
+### C. Documentation
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 61.
+- Added ROLE_PERMISSION_CONTRACT_AUDIT.md section 14.
+- Added ROLE_PERMISSION_PREFLIGHT_SPEC.md section 12.
+- No new finding/dependency/test/decision ID created. No schema, manifest, dictionary, source, UI, permission row, assignment, grant, TEST or Production resource was changed. No endpoint or test was run.
+
+### D. Exact next action
+1. Conduct a read-only source-to-target field reconciliation for the candidate assignment grant table, including exact header names/types/order, ID generation, audit event schema, concurrency version and FK validation.
+2. Reconcile Role_Permissions historical source rows to active/inactive Project_Assignments without applying role fan-out; classify any ambiguous mapping as deny/review.
+3. Define the offline target preflight report and acceptance tests for assignment identity, 28-row coverage, all nine flags, default-deny, role changes, deactivation/reactivation and no cross-Project grant inheritance.
+4. Submit the proposed table name/schema and Admin grant editor contract for user approval before any manifest, dictionary, spreadsheet or source change.
