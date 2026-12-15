@@ -332,3 +332,26 @@ Existing `TST-REF-005` and `TST-REF-009` are linked to the five relationship rec
 The closure matrix now contains 524 records: 94 incomplete dictionary fields, 385 parity-only crosswalk FIELD records, 40 retained metadata reconciliation records, and five relationship-register records. The five calendar relationship rows are fully specified as target contracts, with PMS-SCH-026 / DEP-059 and one duplicate relationship-register representation explicitly retained as design/implementation blockers.
 
 Next action: continue the matrix with the remaining incomplete fields and parity-only crosswalk rows, starting with the typed Quality Inspection/NCR/Acceptance execution-node and ancestry contracts. Reuse existing Governance, EVM, hierarchy and ancillary consumer audits; preserve the five unclassified fields until direct evidence supports classification.
+
+
+## 7. Additional cross-domain field contract reconciliation — 2026-12-15
+
+Converted 24 existing partial-evidence field records into explicit target dispositions using their already-recorded writer/reader/consumer evidence. Updated all 24 WP-03 field crosswalk rows and their 24 dictionary/crosswalk closure-matrix records; 12 previously unrepresented crosswalk field records were added. The closure matrix now contains 739 unique records. No source dictionary metadata status was promoted. The two System_Settings fields remain UNCLASSIFIED.
+
+### 7.1 Identity, audit and revision fields
+- Project_Assignments.User_Email is a mutable identity-consistency/display value, not an authorization key. When User_ID is present it must match that User's current email; no OR-match fallback. Legacy blank User_ID rows require unique controlled review.
+- Audit_Logs.Module_Name is a resource-attribution label, not a FK. Target candidate is canonical Resource_Key; every audit writer must map to the 28-resource namespace and system/non-resource events need explicit treatment. This target decision remains open.
+- Main_WBS.Record_Revision and Risks.Record_Revision are positive integer Change Set concurrency tokens; increment once on committed Change Set and reject stale revisions. Their initial/default and non-ChangeSet writer behavior remains open. Updated_At is a server-generated timestamp; all writer ownership and UTC precision policy remain open.
+- Schedule_Dependencies.Project_ID is required and must agree with both typed endpoint Projects.
+
+### 7.2 Change Request, Approval and Document history
+- Change_Requests.Title and Rationale are required nonblank text; Description is optional text; Decision is optional transition-reason text and is distinct from Status. Rejected transitions require a nonblank reason; no invented length limits or enums.
+- Change_Approvals.Assigned_To is a source email lookup, not a stable identity. Target candidate is required Assigned_To_User_ID resolved to one active same-Project User with matching Required_Role; email is a mutable display/snapshot value. Pending email changes must rebind with audit or block; completed decision/delegation snapshots remain immutable. Decision and Comments are optional text, separate from the Status workflow enum.
+- Document_Register.Supersedes_Document_Record_ID is a self-reference to the immediate preceding Approved revision with the same Project and Document_Number, consecutive Revision and no cycle. Full chain validation (gaps, duplicates, broken links) is required before extension/migration; preserve predecessor deletion protection.
+
+### 7.3 API idempotency and Progress Log
+- API_Request_Ledger.Actor_ID is a typed idempotency actor-scope value (stable User_ID when available, otherwise normalized event-time email), not a single-type User FK. Target needs explicit actor type/value; preserve source token and do not infer email-to-User mapping. Project_ID is required for Project-scoped endpoints and may be empty only for approved global mutations; it is a scope snapshot, not authorization. Status is a separate controlled ledger state: IN_PROGRESS, COMPLETED, RESET_INVALIDATED and INDETERMINATE; replays must reauthorize before returning stored responses.
+- Progress_Updates.Project_ID is required. Source Main_WBS_ID maps to optional canonical Module_ID; if Activity_ID is supplied, Module_ID is required and must match the Activity parent. Activity_ID is optional, same-Project and active; applying to schedule has additional leaf/approval rules. Log_Date is a required persisted date-only value with a source server-date default; Project timezone policy remains open. Quantity_Accomplished is optional nullable finite non-negative; Reported_Progress_Pct is optional nullable finite 0–100. No minimum-one-field rule is invented.
+
+### 7.4 Evidence and open boundary
+Reused existing TST-REF-002/003/006/008/011/015, TST-SCH-003, TST-SEC-008/011/016, TST-REP-009, TST-GOV-002/007, TST-DOC-002 and TST-AUD-001 where relevant. All remain NOT_STARTED. No new test, finding or dependency ID was created. The closure matrix has 739 unique records and 20 columns; WP-03 retains 771 FIELD and 124 RELATIONSHIP records with 16 columns. The 24 dictionary statuses remain PARTIAL_EVIDENCE; System_Settings.Setting_Key and Setting_Value remain UNCLASSIFIED. No source code/runtime schema/data/TEST/Production resource changed.
