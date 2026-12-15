@@ -669,3 +669,12 @@ Static source review and documentation updates only. No endpoint, live data, spr
 - Next, reconcile EVM source-array provenance under **PMS-SCH-022 / TST-REF-012** as a separate evidence contract; do not conflate EVM source-array identity with schedule dependency edge typing.
 
 Static source review only. The migration wrapper was not run. No endpoint, live data, spreadsheet, TEST or Production resource was accessed or changed. No tests, exports, imports, migrations or deployments were run.
+
+
+## 26. Checkpoint reconciliation — EVM source-array review already complete; next field-contract closure — 2026-12-15
+
+- The EVM immutable source-array writer/reader/consumer review is already completed in `EVM_AND_PMO_REPORTING_AUDIT.md` section 19 (2026-12-14), with source revalidation in section 18 and export-resource clarification in section 19.5 (2026-12-15). It traces both arrays from writer through scoped validation, latest reader, Project Controls, raw EVM reader, CSV export and generic import. Do not repeat this source census absent contradictory source changes. The member-by-member validator remains a design/implementation gap under PMS-SCH-022 / DEP-052 / XWP-010/XWP-011 / TST-REF-012; TST-REF-012 remains NOT_STARTED and no live rows were inspected.
+- Current Task/Sub-Task dictionary remains 64 fields: 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9/21; Sub-Task 8/26). The recent identity, text/numeric/date/status, read DTO/import, actor/lifecycle, baseline, typed dependency and backfill tranches add source evidence but do not by themselves close every field's complete target type, requiredness, nullability, default, validation, persistence, consumer and import contract. No metadata status is promoted.
+- Next WP-03 work is to close the 47 partial Task/Sub-Task field contracts against the approved Project → Module → Activity → Task → Sub-Task target: classify each as typed FK, derived ancestry, actor/time snapshot, scalar input, derived output or lifecycle field; define proposed target type/nullability/default/validation and the exact writer/read/UI/report/export/import behavior. Keep source-era identifiers only in migration evidence. Preserve the five unrelated UNCLASSIFIED dictionary fields and do not infer missing business rules.
+
+No new finding, dependency, relationship or acceptance ID is created by this checkpoint correction. Static documentation reconciliation only; no source/runtime/data/TEST/Production change or test execution.
