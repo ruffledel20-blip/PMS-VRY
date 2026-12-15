@@ -1,4 +1,15 @@
 
+## LATEST CONTINUATION CHECKPOINT — permission/action readiness consolidation — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 37133451421ff6607649b320033430fc03fc2235.
+
+**Completed:** consolidated permission/action implementation readiness against binding DEC-008/009/013/014 in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 64. The existing 28-resource × nine-action matrix (252 explicit applicability cells), Assignment_ID-scoped grant model, proposed storage/API/UI contract, assignment lifecycle checks and read-only source migration inventory are treated as established design baselines, not reopened.
+
+**Outstanding blockers:** target schema approval; canonical fail-closed resolver; trusted-Administrator grant API/UI; both-template page/action parity; stable Assignment_ID/User_ID/Project_ID preflight; per-endpoint and composite-operation action checks; lifecycle audit reason; and row-level TEST/DEVELOP/PRODUCTION source snapshots. Google Drive is disabled by organization policy in this workspace; no live Sheets data was accessed. No role grant, code, schema, TEST or Production resource changed.
+
+**Exact next action:** proceed with evidence-backed closure of the remaining typed reference contracts and row-level migration mapping. In parallel, prepare the first bounded permission implementation package but do not execute it until Gate 1/2/3 design/readiness conditions and offline/TEST authorization are met. Preserve all binding decisions and zero-cost/TEST-before-Production constraints.
+
+
 
 ## LATEST CONTINUATION CHECKPOINT — canonical typed reference registry — 2026-12-15
 
