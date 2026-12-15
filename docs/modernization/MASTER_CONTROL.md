@@ -655,3 +655,18 @@ This decision closes target resource naming only. Endpoint/action applicability,
 ## Source-code-driven target database design — 2026-12-15
 
 The target database design is governed by the approved modernized architecture and complete source-code/business-consumer reconciliation, not by the current Production tabs, headers or source-era physical schema. Existing database structures are migration evidence only. The five binding hierarchy storage targets remain Projects/Project_ID, Modules/Module_ID, Activities/Activity_ID, Tasks/Task_ID and Sub_Tasks/Sub_Task_ID under DEC-001/002. All other target tables and headers must be derived from verified entity ownership, writers, readers, validators, typed relationships, UI/report/export consumers and lifecycle rules before approval. The current 47-table runtime manifest is explicitly non-authoritative for fresh initialization and marks hierarchy storage alignment pending; it must not be adopted wholesale as the target schema. See TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md. This clarification does not authorize source changes, schema changes, TEST mutation, migration or Production activity.
+
+
+## Authoritative control totals — 2026-12-15
+
+This read-back supersedes earlier dated totals in this document. Counts were parsed from the current control-branch CSV files with quoted-field handling:
+
+- Master audit findings: **115** (11-column rows; all rows structurally aligned).
+- Component dependencies: **125** (7-column rows; all rows structurally aligned).
+- Relationship register entries: **124**.
+- Cross-work-package dependency groups: **64**.
+- Field dictionary entries: **771**, with **5 UNCLASSIFIED** fields unchanged.
+- Acceptance scenarios: **88**, all **NOT_STARTED**.
+- WP03 acceptance crosswalk: **385** FIELD rows remain `SCHEMA_HEADER_PARITY_ONLY` at this read-back.
+
+Programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. The newly added PMS-SCH-037 / DEP-129 and source-driven schema reconciliation work do not close Gate 1 or authorize implementation, TEST mutation, migration or Production activity.
