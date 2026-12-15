@@ -294,3 +294,16 @@ The matrix deliberately does not infer target type, requiredness, nullability, d
 ### Next bounded action
 
 Resolve the 40 dictionary/crosswalk metadata conflicts against their cited source evidence and supporting audits. Update both source artifacts only where the evidence rule is met; otherwise preserve the conflict with a named unresolved disposition. Then close the 94 incomplete dictionary contracts and 385 parity-only crosswalk fields by reference to existing source audits, recording only actual target decisions and remaining blockers. Do not repeat already-completed source discovery or semantic adjudication. Do not publish canonical schema JSON or alter runtime code until the complete target contract and required approvals are closed.
+
+
+## Canonical schema closure — exact metadata-status reconciliation (2026-12-15)
+
+Reconciled the 40 exact field-key metadata disagreements between `FIELD_DICTIONARY_BASELINE.csv` and the FIELD rows of `WP03_ACCEPTANCE_TRACEABILITY.csv`. The disagreement population was independently recomputed by matching the crosswalk's `source_table` key prefix and `source_field` to the dictionary's `table_key` and `field_name`; all 40 had dictionary status `VERIFIED_SOURCE_REVIEW` and crosswalk status `PARTIAL_EVIDENCE`.
+
+Evidence basis: the existing `CORE_EXECUTION_FIELD_AUDIT.md` contains the source-contract review of all 27 Project fields and all 31 Module fields, including the affected Project master-record and Module writer/reader contracts. The crosswalk metadata status is a carried-forward snapshot; it did not reflect the already-recorded dictionary source-review completion. The 40 crosswalk `metadata_status` values were therefore synchronized to the exact matching dictionary status. No dictionary status was changed or promoted. The crosswalk's candidate, traceability, semantic-review and semantic-test fields were preserved unchanged.
+
+The closure matrix retains all 40 reconciliation records and now records both the prior crosswalk status (`PARTIAL_EVIDENCE`) and current synchronized status (`VERIFIED_SOURCE_REVIEW`). This closes only the duplicated metadata-status inconsistency. It does **not** approve target field semantics, types, nullability, defaults, keys, relationships, lifecycle, persisted/derived/snapshot/source-only disposition, migration mapping or acceptance completion. The 89 acceptance scenarios remain `NOT_STARTED`; no test or runtime operation was performed.
+
+Validation: 771 dictionary FIELD rows; 771 crosswalk FIELD rows; zero remaining exact-key metadata-status disagreements; dictionary and crosswalk status counts now agree at 677 `VERIFIED_SOURCE_REVIEW`, 89 `PARTIAL_EVIDENCE`, and five `UNCLASSIFIED`. Matrix remains 519 records (94 incomplete dictionary fields, 385 header-parity-only crosswalk fields, 40 retained reconciliation records). All matrix rows retain their original unique IDs and widths after the two new reconciliation columns were added.
+
+Next action: close the 94 incomplete dictionary field contracts and 385 header-parity-only crosswalk FIELD contracts by referencing existing source/consumer audits; investigate only specific missing target-contract evidence. Preserve the five unclassified fields and do not publish the canonical schema or change runtime code until target contracts and required approvals are closed.
