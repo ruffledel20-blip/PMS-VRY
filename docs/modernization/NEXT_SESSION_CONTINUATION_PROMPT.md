@@ -60,6 +60,9 @@ Recorded pre-reset branch:
 Recorded pre-reset HEAD:
 `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`
 
+Execution Reset documentation commit:
+`7c1068530a8270311c24fbaec4a435f6578d06f3`
+
 Recorded control baseline:
 - 117 master audit findings.
 - 127 component dependencies.

@@ -9,6 +9,7 @@
 ## CURRENT EXECUTION RESET CHECKPOINT — authoritative for continuation
 
 **Verified pre-reset branch HEAD:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`  
+**Execution Reset commit:** `7c1068530a8270311c24fbaec4a435f6578d06f3`  
 **Current phase:** EXECUTION RESET / DESIGN CLOSURE — not yet implementation-ready.  
 **Programme architecture:** Project → Module → Activity → Task → Sub-Task. Binding decisions remain binding; no architecture change is proposed.
 
