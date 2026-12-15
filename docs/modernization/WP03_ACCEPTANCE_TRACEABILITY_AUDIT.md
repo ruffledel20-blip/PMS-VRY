@@ -360,3 +360,17 @@ Reused existing TST-REF-002/003/006/008/011/015, TST-SCH-003, TST-SEC-008/011/01
 ## 8. Cross-domain semantic-status reconciliation — 2026-12-15
 
 All 24 cross-domain field contracts from section 7 now have matching semantic-review classifications in WP03_ACCEPTANCE_TRACEABILITY.csv and the closure matrix. Twelve formerly SCHEMA_HEADER_PARITY_ONLY rows were advanced to CONFIRMED_SCOPE_CANDIDATE or REVIEWED_PARTIAL; the other twelve had already received semantic classifications and were aligned to the more detailed target/consumer contract. No dictionary metadata status or acceptance status changed. This is semantic review status, not completed acceptance evidence or physical schema approval.
+
+
+## 9. EVM 62-field semantic crosswalk and target-contract reconciliation — 2026-12-15
+
+Reused the existing EVM source review in EVM_AND_PMO_REPORTING_AUDIT.md sections 17–19 and the verified EVM field dictionary; no writer/reader census was repeated. Updated 62 field crosswalk rows across EVM_Cost_Baselines (10), EVM_Earned_Value_Evidence (9), EVM_Actual_Costs (8), EVM_Period_Snapshots (20) and EVM_Period_Controls (15). All 62 now have target field, role/type/requiredness, consumer evidence, migration/validation rule and existing test links. Two source-era hierarchy fields map to canonical target names: Sub_Activity_ID→Task_ID, Task_ID→Sub_Task_ID and WBS_ID→Module_ID. No EVM entity/table is renamed by this tranche.
+
+### 9.1 Field and relationship contracts
+The crosswalk distinguishes immutable IDs, required Project/baseline/revision references, typed execution associations, optional Acceptance/Financial provenance, document evidence arrays, Control_Period configuration references, currency/date/money fields, actor/time snapshots, workflow states, revision tokens and derived EVM outputs. EVM_Period_Snapshots.Earned_Value_Evidence_IDs_JSON and Actual_Cost_Record_IDs_JSON are immutable provenance arrays: every member must resolve exactly once to the correct same-Project/baseline/revision/cumulative period. The existing reader validates only EV array shape and does not validate the Actual Cost array; PMS-SCH-022/DEP-052 remain open. Source Acceptance and Financial links require exact-one same-Project/category/ancestry validation and revalidation at review. Document evidence requires same-Project Approved records and deletion protection.
+
+### 9.2 Acceptance crosswalk correction
+Removed false-positive candidate links TST-REF-011 (Progress Log submitter ownership) and TST-GOV-002 (Document revision approval segregation) from EVM field candidates where they did not test EVM behavior; preserved them as false-positive dispositions. Added only relevant existing scenarios TST-REF-001/002/003/012, TST-HIE-001, TST-SCH-004, TST-REP-003 and TST-NUM-001 as applicable by field/table. All remain NOT_STARTED.
+
+### 9.3 Coverage effect and controls
+This tranche advances 62 former SCHEMA_HEADER_PARITY_ONLY field rows to CONFIRMED_SCOPE_CANDIDATE or REVIEWED_PARTIAL; 0 remain explicitly partial because member-level provenance/source revalidation is incomplete, and 62 have source-verified candidate semantics. The remaining crosswalk count is 244 SCHEMA_HEADER_PARITY_ONLY fields. EVM dictionary metadata remains unchanged; no finding, dependency or test ID was created; PMS-SCH-022/DEP-052/XWP-010/XWP-011 remain open. No runtime code, schema, EVM data, TEST or Production resource changed; no test executed.
