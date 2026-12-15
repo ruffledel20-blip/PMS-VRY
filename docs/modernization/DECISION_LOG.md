@@ -57,3 +57,8 @@ The target physical permission table/schema and migration mapping remain subject
 ## DEC-008/009 system-administration safeguard clarification
 
 The following previously approved safeguard remains binding alongside the Project Assignment-scoped grant interpretation: user administration, Project Assignment management, permission matrix/grant administration, audit access, system settings/readiness, triggers, Script Properties and database backup/import/reset are trusted-Administrator-only. Users_Admin is not a configurable non-Administrator assignment grant. The grant-management interface/API is itself trusted-Administrator-only and cannot be authorized by the grant rows it edits. This is an implementation clarification, not a new decision ID.
+
+
+## DEC-003 application clarification — source-code-driven target schema
+
+DEC-003 requires the canonical JSON schema/data dictionary and dependency inventory to precede runtime schema changes. The target schema is to be derived from the approved architecture and complete source-code/business-consumer contracts; current Production tabs, headers and source-era physical structures are migration evidence only and do not constrain target naming or structure. The five hierarchy tab/ID pairs in DEC-002 remain binding. All other target tabs/headers require source-backed entity, field, relationship, lifecycle and consumer reconciliation before approval. The current 47-table runtime manifest is not an approved target schema. This is an interpretation of DEC-003, not a new architecture decision or authorization to implement.
