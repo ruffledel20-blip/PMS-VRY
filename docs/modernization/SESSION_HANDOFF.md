@@ -3808,3 +3808,9 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Reconcile schedule calendar creation/assignment and baseline endpoints to Project_Schedule actions, retaining trusted Administrator-only definition controls where source contract requires them and exact Project-scoped assignment/baseline gates.
 4. Revisit PMO capability candidates only after this source/UI matrix is complete; retain proposed PMO resource/action keys as unapproved until a formal decision.
 5. Update existing finding/dependency/test/XWP rows only when source evidence materially changes them. Keep implementation, permission migration, tests, TEST and Production work gated.
+
+
+### G. Persistence verification addendum — 2026-12-15
+- Documentation tranche commit: `07e3a7905d5b01c0960e4c53bc1b1df202a85e76`.
+- This commit follows the preceding documentation commit `3c7b955e46e9455fc613cedf3b7540422dd079fe`; the final net diff against the session starting checkpoint `d078dd2e578e96175b223697f9db9bb674cab181` is five intended files: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, MASTER_AUDIT_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md. The two CSV registers retain their existing all-fields-quoted convention; the final net diff changes one existing row in each register, not every row.
+- GitHub branch reference was advanced without force and the resulting commit/branch head was verified. No unrelated files or branches were changed.
