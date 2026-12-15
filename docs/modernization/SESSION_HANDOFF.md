@@ -4297,3 +4297,30 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 3. Define the read-only migration preflight from Role_Permissions to specific Assignment_ID/resource grants. Never fan role grants out to every assignment with that role.
 4. Revalidate the 28×9 applicability matrix with Users_Admin and all system capabilities structurally excluded from non-Administrator assignment grants.
 5. No schema, source, UI, permission row, assignment grant, TEST or Production change is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (Assignment_ID lifecycle and identity preflight)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 4de1f66a5534fb74f1bf70c1e5cd358b22a67642.
+- Continued from the assignment grant administration contract; no global role matrix or permission writer was implemented.
+
+### B. Source evidence
+- Project_Assignments primary key is Assignment_ID (ASG-####); User_ID is the canonical principal; Project_ID is the scope; Project_Role/Assigned_Role are snapshots.
+- syncUserProjectAssignments_ preserves Assignment_ID on role change and updates role snapshots; target grant rows must remain unchanged.
+- Removing a Project deactivates its assignment. Re-adding creates a new Assignment_ID; old grants must not transfer.
+- User deactivation deactivates active assignments and revokes sessions. Reactivation does not restore historical assignments; explicit reassignment is required.
+- Current isProjectAssignmentActive_ treats blank Assignment_Status and missing/blank Is_Active as active; Security.gs identity resolution OR-matches User_ID/User_Email. Target must require stable User_ID, explicit Active/TRUE and exact Project Assignment identity; legacy email-only rows require controlled unique resolution.
+- Refined PMS-SEC-005 and added audit sections 60 / 13 / 11 / 17 in the respective documents.
+
+### C. Findings and status
+- Reused PMS-SEC-005 / TST-SEC-001; no duplicate finding/dependency/test/decision ID created and no finding resolved.
+- No live user, assignment, session, permission or grant rows were read or changed. No schema, source, TEST or Production changes. No endpoint or test was run.
+- WP-02 remains AUDITING; WP-03 remains at its recorded status; gates and acceptance scenarios unchanged.
+
+### D. Exact next action
+1. Finish the assignment-scoped permission schema and Administrator management contract, including grant record identity, action field names/types, audit event shape, version/concurrency behavior, and grant history retention.
+2. Define source migration preflight from Role_Permissions into assignment-specific grants without role fan-out; legacy email-only assignments and malformed lifecycle rows remain review-only/deny.
+3. Validate the 28×9 action applicability matrix against assignment-level grant eligibility; Users_Admin, audit, assignment administration, system and transfer capabilities remain trusted-Administrator-only.
+4. Only after schema and migration approval, design the offline preflight and TEST validation plan. No schema, grant, endpoint, UI, runtime, TEST or Production change is authorized.

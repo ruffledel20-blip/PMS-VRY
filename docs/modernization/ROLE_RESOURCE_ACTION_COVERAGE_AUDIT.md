@@ -2382,3 +2382,55 @@ A future write endpoint should:
 The Administrator UI must select a specific Project Assignment, then show the 28 canonical resources and nine action columns for that assignment only. Show the role snapshot as non-authoritative metadata. Do not present a six-role global grant matrix, role ceiling, role template, or bulk "apply to every assignment with this role" operation. All changes require a reason and visible before/after review. The UI must display unsupported, conditional, system-only and Administrator-only actions as non-grantable, not as ordinary toggles.
 
 This is a design contract only. No new endpoint, UI, schema, permission row or grant is implemented.
+
+
+## 60. Assignment lifecycle and identity-integrity effects on permission grants
+
+### A. Exact source identity
+
+DatabaseSchemaManifest.gs and FIELD_DICTIONARY_BASELINE.csv confirm the current Project_Assignments identity:
+- Primary key: Assignment_ID (generated ASG-####).
+- User identity: User_ID; User_Email is a mutable consistency/reference value and legacy email-only fallback.
+- Project scope: Project_ID.
+- Project_Role and Assigned_Role: synchronized role snapshots, not permission keys.
+- Lifecycle: Assignment_Status plus Is_Active.
+- Provenance: Assigned_By, Assigned_At, Assignment_Date and Last_Updated.
+
+Do not rename Assignment_ID to Project_Assignment_ID or invent a different source identifier. The recommended permission key uses the exact Assignment_ID FK.
+
+### B. Current lifecycle behavior
+
+- syncUserProjectAssignments_ validates requested Project_ID values and enforces one active assignment per User/Project pair and unique active Assignment_ID.
+- Existing active assignments retain their Assignment_ID when the user role changes; Project_Role and Assigned_Role snapshots are updated. The target assignment grant rows must remain unchanged.
+- Removing a Project from the user's assignedProjectIds changes the assignment to Inactive / Is_Active=FALSE; the historical assignment row remains.
+- Re-adding a previously removed Project creates a new Assignment_ID. Grants from the old inactive Assignment_ID must never transfer to the new assignment.
+- apiToggleUserStatus deactivation deactivates active Project_Assignments and revokes Auth_Sessions. Reactivation does not reactivate historical assignments; an Administrator must explicitly assign Projects again.
+- apiAdminDeleteUser is trusted-Administrator-only and preserves governed references/assignment history; deletion is not a normal assignment lifecycle operation.
+
+### C. Source gaps and target authorization predicate
+
+Current isProjectAssignmentActive_ treats blank Assignment_Status as active and missing/blank Is_Active as true. buildAuthenticatedUserContext_ and syncUserProjectAssignments_ also match assignments by User_ID OR User_Email, so a mismatched identity pair can be selected through either identifier (PMS-SEC-005).
+
+Target grant resolution must:
+1. Resolve the authenticated stable User_ID.
+2. Resolve exactly one Assignment_ID with that User_ID and requested Project_ID.
+3. Require exact canonical Assignment_Status=Active and explicit Is_Active=true. Blank, malformed, unknown, terminal or contradictory lifecycle values deny; preserve the source row for review rather than silently normalize it.
+4. Require User_Email to match the same User_ID when present. A legacy blank User_ID may be mapped only after unique email resolution in controlled migration; a row with a nonblank mismatched User_ID/User_Email must never authorize through OR matching.
+5. Require exactly one grant row for Assignment_ID + canonical Resource_Key and validate the explicit action flag.
+6. Require the Project_ID to resolve to an active Project; archived Projects remain read-only and only the separately authorized restore path may change lifecycle state.
+7. On assignment deactivation or user deactivation, all grants become ineffective immediately while grant/audit history is retained.
+8. On reactivation or re-assignment, do not restore or copy old grants. A new Assignment_ID starts all denied and requires explicit Administrator grants.
+
+### D. Identity and lifecycle test cases
+
+Extend the existing PMS-SEC-005 / TST-SEC-001 evidence to cover:
+- valid stable User_ID + matching email + explicit Active/TRUE assignment;
+- mismatched User_ID/User_Email pair (deny);
+- legacy blank User_ID with exactly one email match (migration review only; no automatic broad grant);
+- duplicate Assignment_ID, duplicate active User/Project pair, missing Project_ID or missing Assignment_ID (deny);
+- blank/unknown/terminal Assignment_Status, blank/malformed Is_Active or contradictory flags (deny);
+- assignment removed, user deactivated, assignment re-added with a new Assignment_ID, and user reactivated without explicit reassignment;
+- role change updates display snapshots but leaves grants unchanged;
+- grant on one Assignment_ID never authorizes another Assignment_ID or Project_ID.
+
+Static source inspection only. No user, assignment, session, permission or grant row was read from a live spreadsheet or changed. No endpoint or test was run.

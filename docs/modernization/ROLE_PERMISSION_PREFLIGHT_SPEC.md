@@ -109,3 +109,16 @@ No target assignment-grant preflight can be run until the target permission sche
 ## 10. Trusted-Administrator-only source and grant management
 
 The target preflight and grant editor are not ordinary Project Assignment capabilities. Trusted Administrator identity is required to inspect or change Users_Admin, Project_Assignments, assignment grants, Audit_Logs, System Readiness, triggers, Script Properties and database transfer/reset. Users_Admin action flags cannot be granted to non-Administrators; the assignment grant editor itself is Administrator-only and cannot be authorized by a grant it administers.
+
+
+## 11. Assignment lifecycle and identity preflight
+
+Before any assignment grant can be effective, the target preflight must validate the parent Project_Assignments row:
+- Assignment_ID is present, unique and stable.
+- User_ID resolves to exactly one Users record; User_Email, when present, matches that same User_ID.
+- Project_ID resolves to exactly one active Project.
+- Assignment_Status is exactly Active and Is_Active is explicitly true; blank, unknown, terminal, malformed or contradictory values deny.
+- There is no duplicate active Assignment_ID or duplicate active User_ID/Project_ID pair.
+- Role snapshots are not used as authorization inputs.
+- Inactive assignment grant rows remain historical and cannot authorize. A new Assignment_ID after re-assignment starts with no effective grants.
+- Legacy email-only assignment rows require controlled unique resolution and explicit migration review; do not automatically fan out Role_Permissions rows to them.

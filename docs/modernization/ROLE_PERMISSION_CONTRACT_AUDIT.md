@@ -217,3 +217,19 @@ The previously approved security boundary keeps user administration, Project Ass
 The future assignment-grant reader/writer must authenticate trusted Administrator identity directly. Projects.view, Users_Admin.view or a role label is not sufficient. The writer targets one Assignment_ID + canonical Resource_Key record, requires a reason, validates the exact active Project_Assignments row, and audits actor/Assignment_ID/User_ID/Project_ID/resource/action/before/after. It must not bulk-grant by role or mutate other assignments. The UI selects one Project Assignment and displays role snapshots only as non-authoritative metadata.
 
 No grant editor, API, schema or runtime change is implemented.
+
+
+## 13. Assignment lifecycle integration and identity fail-closed requirements
+
+The target permission resolver must use Project_Assignments.Assignment_ID as the grant parent identity and stable User_ID as the authenticated principal. Project_ID is resolved through the assignment. Project_Role/Assigned_Role remain display snapshots only.
+
+An assignment grant is effective only while its exact assignment is valid:
+- Assignment_ID is unique and resolves to one Project_Assignments row.
+- User_ID matches the authenticated user; User_Email, when present, matches the same user.
+- Project_ID matches the requested active Project.
+- Assignment_Status is exactly Active and Is_Active is explicitly true.
+- One unique grant row exists for Assignment_ID + canonical Resource_Key and the requested action is explicitly true and applicable.
+
+Current source behavior is more permissive: blank Assignment_Status and blank/missing Is_Active are treated active; identity matching uses User_ID OR User_Email. Reuse PMS-SEC-005 and fail closed in the target. Do not silently repair historical rows.
+
+When a user role changes, existing Assignment_ID values remain and role snapshots update; grant rows do not. When an assignment is removed or a User is deactivated, its grants become ineffective immediately and historical grant rows remain. Reactivation does not restore prior assignments; re-assignment creates a new Assignment_ID with no inherited grants.

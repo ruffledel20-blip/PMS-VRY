@@ -160,3 +160,17 @@ Current source confirms a separate archived-state write bypass:
 ## Meeting chair identity classification correction — 2026-12-14
 
 Meeting Chair_Email is checked against exactly one active same-Project User at record creation, but no User_ID is stored and meeting transition paths do not re-resolve or update it. It is therefore an immutable event-time chair identity snapshot, not a live User FK. Meeting user deletion is protected independently by Project_Assignments history, because every valid chair had an active same-Project assignment at creation. Attendees_JSON remains a bounded free-text list and may include external participants.
+
+
+## 17. Target permission grant integration with Project_Assignments — 2026-12-15
+
+The target authorization grant parent is the exact source Project_Assignments.Assignment_ID (ASG identifier), not a role name. User_ID is the canonical principal; Project_ID is the scope; Project_Role and Assigned_Role are descriptive snapshots.
+
+Current-source lifecycle findings relevant to grant effectiveness:
+- syncUserProjectAssignments_ updates Project_Role/Assigned_Role on existing active assignments when a user's role changes; target grants must remain unchanged.
+- Removing a Project marks its assignment Inactive and Is_Active=FALSE. Re-adding that Project creates a new Assignment_ID; prior grants must not transfer.
+- User deactivation deactivates active assignments and revokes sessions. User reactivation does not restore old assignments; explicit reassignment is required.
+- isProjectAssignmentActive_ currently treats blank status and missing/blank Is_Active as active. Target grant resolution must require explicit Active and true values; malformed/unknown/blank lifecycle data denies pending controlled review.
+- Security identity and assignment resolution currently OR-match User_ID and User_Email. Reuse PMS-SEC-005: stable User_ID must govern target authorization; mismatched nonblank identity pairs deny. Legacy email-only rows may be resolved only when unique and explicitly reviewed.
+
+This section defines target authorization behavior only. It does not normalize historical assignment rows or change the current schema/runtime.
