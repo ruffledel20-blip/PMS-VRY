@@ -1060,3 +1060,12 @@ Completed the source-backed identifier, Project ownership, immediate-parent and 
 Both writers require Project_ID and verify active Project and same-Project active parent ancestry. Target schema should retain required typed Project_ID FKs on both entities and derive/verify ownership from the canonical parent chain. Canonical immediate parents remain Task → Activity and Sub-Task → Task; source polymorphic parent/discriminator and duplicated ancestor columns are not target structures. Source business codes are optional; no uniqueness scope or case-normalization rule is evidenced, so code uniqueness remains a target-design decision rather than an assumed source rule.
 
 No dictionary classification or register status changed. WP-03 remains AUDITING; Gate 1 remains OPEN. No endpoint, test, import, migration, source change, schema change, TEST mutation or Production activity occurred.
+
+
+## WP-03 Pass B — Task/Sub-Task text contract and editor parity — 2026-12-15
+
+Completed the source-backed text-field pass for Task and Sub-Task. Name is required, string-typed and trimmed/nonblank; Code is optional, string-typed and trimmed. Description, Unit and Task.Responsible_Person are not enumerated in the nested API schemas and do not receive explicit type/length validation in the shared normalizer/writers. The active editor has no maxlength constraints, renders Description as a single-line input, and overloads one Owner field for a free-text Task responsible-person label and a Sub-Task assignee email.
+
+Target design must define field-specific bounded text, Unicode/control-character, trim, empty/null and multiline rules consistently across API, UI, import, persistence and reporting. Keep descriptive Task responsibility separate from stable Sub-Task assignee identity; existing PMS-GOV-004/PMS-SCH-027 govern the latter. Keep Code optional unless a workflow requires it; uniqueness/pattern policy and controlled Unit catalogue remain open rather than assumed. Existing PMS-SCH-014/DEP-042 and PMS-SCH-038/DEP-130 govern validation and omission behavior. No new finding/dependency was justified and no dictionary status changed.
+
+WP-03 remains AUDITING; Gate 1 remains OPEN. No endpoint, test, import, migration, source/schema change, TEST mutation or Production activity occurred.

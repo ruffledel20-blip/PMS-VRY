@@ -225,3 +225,42 @@ The source Task and Sub-Task business-code fields are optional and the nested AP
 No field dictionary status was promoted. The 64 Task/Sub-Task field classifications remain 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9/21; Sub-Task 8/26); the five UNCLASSIFIED dictionary fields elsewhere remain unchanged. No endpoint, import, test, migration or data read was executed. No source, schema, sheet, permission, TEST or Production resource was changed.
 
 Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+
+## 14. Task/Sub-Task text-field type, requiredness and UI contract — 2026-12-15
+
+### 14.1 Current writer and request-schema evidence
+
+| Logical field | Current source behavior | Evidence gap / target question |
+|---|---|---|
+| Task.Name / Sub-Task.Name | Both nested request schemas require a string. The shared normalizer converts to String, trims, and rejects blank. | No maximum length or character policy is established by the writer/schema/UI. |
+| Task.Code / Sub-Task.Code | Optional; nested schemas accept a string including empty. Writers trim before persistence. | No pattern, maximum length, case-normalization or uniqueness scope is established. |
+| Description | Optional and copied by the normalizer; not enumerated in either nested request schema. Writer stores the supplied value without an explicit string/length check. | No type, maximum length, multiline or whitespace contract is established. |
+| Unit | Optional and copied by the normalizer; not enumerated in either nested request schema. Writer stores the supplied value without an explicit string/length check. | No type, maximum length or controlled-unit catalogue is established. |
+| Task.Responsible_Person | Optional free-text label; writer persists the supplied value. It is not a User FK and the writer does not resolve it to a same-Project user. | Keep separate from authenticated/assigned identity; define whether it is a descriptive role/person label or replace it with a typed identity model. |
+| Sub-Task.Assigned_To_User_ID / Assigned_To_Email | Both are listed as optional strings in the nested schema. The writer persists them without validating active User identity, same-Project assignment or internal/external pair consistency. | Existing PMS-GOV-004 / PMS-SCH-027 govern the identity and preservation gap; email syntax/length alone is not identity validation. |
+
+The active editor renders Code, Name, Owner, Unit and Description as ordinary text inputs without `maxlength` attributes. Description is a single-line input, not a multiline text area. The shared Owner input is labelled “Responsible Person / Assignee Email” for both entity kinds, although Task.Responsible_Person is a free-text label while Sub-Task assignment has separate User_ID/email semantics. The active editor therefore does not express the two entity-specific ownership contracts clearly.
+
+The API V2 nested schemas validate only the fields explicitly enumerated. Description, Unit and Task.Responsible_Person are not listed in the relevant nested schemas. The shared normalizer copies own-properties but does not enforce string types or length limits for these fields. The writer trims Name and Code, but does not define a common text-normalization contract for Description, Unit or Responsible_Person.
+
+### 14.2 Target contract recommendations
+
+1. Define a bounded string contract for every persisted text field, including maximum length, Unicode handling, permitted control characters, trimming and empty/null semantics. Do not invent numeric limits in this audit; approve field-specific limits before freezing schema/API/UI contracts.
+2. Keep Name required and nonblank for both entities. Apply the same canonical normalization and length rules at direct API, UI, import and persistence boundaries.
+3. Keep Description optional and support multiline text if the target business contract requires it. Use a multiline UI control and safe output encoding in reports/exports; do not let display formatting change stored content.
+4. Keep Code optional unless a workflow requires it. If it is a governed business identifier, approve its pattern, normalization and uniqueness scope before enforcement; do not infer uniqueness from the current source.
+5. Keep Unit as descriptive text unless a controlled unit catalogue is independently justified and approved. If controlled, use a typed reference and explicit catalogue-version semantics rather than an unvalidated free-text look-up.
+6. Separate Task's descriptive Responsible_Person label (if retained) from Sub-Task's accountable assignee identity. Internal assignees require a stable User FK and same-Project active assignment; external assignees require an explicitly typed external-contact identity. Do not use one overloaded free-text field as both contracts.
+7. Ensure every API schema field, persisted field, UI control and reader/report/export projection uses the same canonical type, requiredness and clear/omission semantics. PMS-SCH-038 / DEP-130 continues to govern omitted-versus-explicit-empty behavior.
+
+### 14.3 Existing control alignment
+
+- PMS-SCH-014 / DEP-042 govern core execution field-specific validation and the incomplete shared child normalizer.
+- PMS-SCH-038 / DEP-130 govern partial-update preservation and explicit clearing.
+- PMS-GOV-004 / PMS-SCH-027 / DEP-057 / DEP-060 govern typed assignee identity and same-Project validation.
+- No new finding or dependency is created: the inspected source establishes incomplete field validation, but no approved target maximum lengths, code pattern, unit catalogue or business-code uniqueness rule exists from which to define a separate defect.
+
+No dictionary status was promoted. No endpoint, test, import or data read was executed. No source/runtime/schema/TEST/Production resource was changed.
+
+Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.

@@ -4642,7 +4642,43 @@ This session's documentation writes and resulting commit must be read back from 
 Continue WP-03 Pass B with the remaining Task/Sub-Task field-level contract and consumer reconciliation. Prioritize text constraints, numeric unit/precision/bounds, date and status rules, progress inputs/outputs, lifecycle actor semantics, and the remaining read/import/report/export/print consumers. Reuse existing findings; do not create duplicate IDs or promote dictionary statuses without complete evidence. Keep the five UNCLASSIFIED fields unchanged. Do not publish ordered target headers or begin implementation before the applicable audit and architecture gates close. No TEST mutation or Production action is authorized.
 
 ### H. Starting checkpoint and source evidence
-- Source files reviewed at the starting checkpoint: Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+- Source files reviewed at the starting checkpoint: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
 - Current field status: 64 Task/Sub-Task fields; 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9/21; Sub-Task 8/26).
 - TST-SCH-014 remains NOT_STARTED; TST-REF-003 remains NOT_STARTED.
 - No finding was resolved and no test evidence was created.
+
+
+## WP-03 continuation checkpoint — Task/Sub-Task text contract and editor parity — 2026-12-15
+
+### A. Starting checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD: `572f8ddd109a29884d0bbbb17c21d257402b90b6`.
+
+### B. Work performed
+- Inspected the Task/Sub-Task writer payload normalization and record projections, nested API V2 object schemas, and active execution-child editor markup. Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+- Compared Name, Code, Description, Unit, Task.Responsible_Person and Sub-Task assignee fields across writer, request schema and UI.
+- Confirmed Name is required/string/trimmed; Code is optional/string/trimmed; Description, Unit and Task.Responsible_Person are not enumerated in the nested schemas and have no explicit writer type/length checks.
+- Confirmed the active editor has no maxlength constraints, uses a single-line Description input, and overloads one Owner input across two distinct entity identity models.
+
+### C. Conclusions
+- Field-specific bounded text and normalization rules remain design requirements; do not invent maximum lengths before the target field contract is approved.
+- Keep Code optional unless required by a defined workflow; code pattern/uniqueness remains undecided.
+- Keep Unit descriptive unless a controlled catalogue is justified.
+- Separate Task descriptive responsibility from Sub-Task typed internal/external assignee identity.
+- Reuse PMS-SCH-014 / DEP-042, PMS-SCH-038 / DEP-130 and PMS-GOV-004 / PMS-SCH-027 / DEP-057 / DEP-060. No duplicate finding/dependency/test/decision ID was created.
+
+### D. Documentation changes
+- Appended section 14 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Appended the WP-03 checkpoint to `WORK_PACKAGE_STATUS.md`.
+- Appended this continuation checkpoint to `SESSION_HANDOFF.md`.
+- Corrected the duplicated “Source blobs reviewed” phrase in the previous handoff checkpoint.
+- No update to programme-level control/decision records or audit/dependency/relationship/dictionary/acceptance registers was justified.
+
+### E. Remaining work
+Continue the remaining 64-field contract with numeric units/precision/ranges, date and status domains, progress input/output provenance, actor/audit semantics, archive lifecycle, and the remaining import/read/API/report/export/print/historical consumers. Reconcile each with existing findings and acceptance scenarios. Keep five UNCLASSIFIED fields unchanged; do not publish ordered canonical headers or begin implementation before audit and architecture gates close.
+
+### F. Safety
+No source/runtime/schema/data/spreadsheet/permission/TEST/Production resource changed or was accessed. No endpoint, test, import, migration or deployment was executed.
+
+### G. Exact next action
+Continue Task/Sub-Task numeric and date/status field review. Reconcile target units, precision, bounds, optionality, calendar/duration semantics and status catalogues against all writers, progress methods, UI, imports, reports and historical consumers. Reuse PMS-SCH-014 and related existing findings; do not duplicate them.
