@@ -5183,3 +5183,18 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Finish the remaining field-level consumer closure for Project Controls/PMO, baseline snapshots, governance references, and print/export DTOs, while preserving completed source audits. Produce the consolidated field-to-consumer matrix and identify every target typed reference, derived projection and lifecycle blocker.
 - Then close the remaining 47 partial dictionary field contracts and five unclassified items only where evidence supports it. No dictionary status promotion from this tranche.
 - WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. No implementation, tests, TEST mutation or Production action authorized.
+
+
+## Session continuation — WP-03 Pass B Project Controls/portfolio and baseline target projection (2026-12-15)
+
+### A. Work completed
+- Inspected Project Controls and portfolio summary endpoint bodies. Neither directly projects Task/Sub-Task scalar fields; Project Controls consumes the hierarchy indirectly through the execution CPM summary.
+- Reviewed execution CPM node projection: target CPM DTO requires entity-type + ID composite identity, typed immediate-parent references, stable node name and consistent duration/calendar semantics. Do not assume raw IDs are globally unique across entity tables.
+- Reconciled baseline comparison target projection only. The baseline source-array census is already complete and was not repeated. Target snapshot DTO still requires versioned typed identity and collision-safe entity matching.
+- Inspected ChangeSet.gs; no direct Task/Sub-Task field identifiers were found. Compatibility with the eventual target schema and typed reference registry remains a pre-implementation check.
+- Added consolidated consumer matrix in section 31 of TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md.
+
+### B. Exact next action
+- Consolidate all 64 Task/Sub-Task dictionary rows into a field-to-consumer matrix with explicit evidence status per reader, writer, UI, CPM, baseline, quality, EVM, print, export and import path. Identify remaining fields for which source evidence is incomplete; do not mark them complete merely because they appear in a broad record object or lexical scan.
+- Resolve remaining target nullability/default/date/calendar/sequence/status/assignment rules from approved decisions or explicit business-owner approval. Do not invent them. Preserve 47 PARTIAL_EVIDENCE and five UNCLASSIFIED fields until complete.
+- Update relevant supporting audits and existing register rows only where new source evidence changes a finding; do not create duplicates. WP-03 remains AUDITING; Gate 1 OPEN; all acceptance scenarios NOT_STARTED. No implementation or TEST/Production action is authorized.
