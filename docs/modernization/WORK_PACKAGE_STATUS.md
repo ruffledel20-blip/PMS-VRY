@@ -1210,3 +1210,8 @@ Resolved the 20 initially generic relationship classifications using existing so
 ### Row-level migration exception contract — 2026-12-15
 
 MIGRATION_PLAN.md now defines the immutable row-level exception record and required classes for identity, FK, ancestry, typed references, JSON references, version history, assignment identity, actor snapshots, status domains, scope sentinels and provenance. The 124-reference registry and Task/Sub-Task field contracts are design candidates only; no source row values were read. Exception counts are NOT YET MEASURED, not zero. Live environment snapshots remain a prerequisite; no migration or runtime operation occurred.
+
+
+### Additional cross-domain field contract reconciliation — 2026-12-15
+
+Mapped 24 existing partial-evidence fields across Project Assignments, Audit Logs, Modules, Schedule Dependencies, Change Requests, Change Approvals, Document Register, API Request Ledger, Progress Updates and Risks. Updated all 24 crosswalk rows and their matrix entries; added 12 previously unrepresented crosswalk matrix records. Matrix now contains 739 unique records. Stable User_ID versus email snapshot, audit Resource_Key, revision tokens, document succession, idempotency actor/scope and Progress Log scope/date/numeric rules are explicitly distinguished. No dictionary metadata promotion; System_Settings two fields remain UNCLASSIFIED. Tests remain NOT_STARTED; no code or environment changes.
