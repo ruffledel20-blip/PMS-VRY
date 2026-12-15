@@ -3703,3 +3703,59 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 2. Reconcile PMO candidate resource/action proposals against the fixed 28-resource registry; retain proposals as unapproved until explicitly decided.
 3. Continue source-wide UI action-gate reconciliation across active application screens and supporting templates; preserve DEC-010 drawer requirements.
 4. Update only existing records unless materially new, non-duplicate evidence is found. Keep runtime implementation, permission migration, tests and TEST/Production work gated.
+
+
+## Session continuation checkpoint — 2026-12-15 (branch recovery and lifecycle action crosswalk)
+
+### A. Repository and branch verification
+- Repository: `ruffledel20-blip/PMS-VRY`; default branch: `main`.
+- Complete remote branch listing returned three branches (one page, 100-per-page request; result contained all three):
+  - `main` — `b66f6c3e8c7a65596de997957c2379d5fcba1172`, commit date 2026-12-12T01:57:01Z.
+  - `audit/repository-review` — `280f04197e8967b16d51897aeeeeeab2e3944c8d`, commit date 2026-12-12T01:05:25Z.
+  - `modernization/control-baseline` — `6d2168f37a882658bbc004d50e7347e0123c07c1`, commit date 2026-12-14T17:40:41Z.
+- Recursive Git tree inventory completed for all three branches; all responses reported `truncated=false`.
+- `main` has 19 tree entries and only `docs/modernization/RELATIONSHIP_REGISTER.csv`; it does not contain the coherent control set.
+- `audit/repository-review` has 169 tree entries, including the earlier `docs/audit/` series (00–150) and application source; it does not contain the current `docs/modernization/` control set.
+- `modernization/control-baseline` has 69 tree entries, the latest branch commit, the complete coherent control set and the current supporting audit artifacts. It remains the authoritative programme branch. No branch was created, merged or changed during discovery.
+- Source tree discrepancy: `Presentation.html` exists on `main` and `audit/repository-review`, but is absent from the authoritative branch. The authoritative `SOURCE_INVENTORY.csv` records it as `REMOVED_UNUSED` after a runtime reference scan. Do not restore it or delete it elsewhere without a separate branch/source reconciliation and evidence review.
+- The control branch's current commit metadata identifies parent `cfe0a3539d81eec664e5268c5d78b77eae51e0ab`. The handoff file blob read at this checkpoint was `614da8d5588c4de511bf73a3de6c695191c3239c`.
+
+### B. Programme records and exact prior checkpoint
+- Read `MASTER_CONTROL.md`, `DECISION_LOG.md`, `WORK_PACKAGE_STATUS.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `SESSION_HANDOFF.md`, `SOURCE_INVENTORY.csv`, `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` and `CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md`.
+- DEC-007 through DEC-014 remain binding, including zero-cost, trusted Administrator/global authority, configurable action grants, DEC-010 drawers, independent Archive/Restore, and the canonical 28-resource namespace.
+- The prior handoff's latest task was to continue DEC-014 endpoint/action reconciliation for remaining feature resources, including per-resource Archive/Restore, approval attribution and composite read/write paths. Governance backend action mapping and PMS-SEC-026 / DEP-128 were already completed; do not repeat that audit.
+- Current WP state remains WP-01/WP-02/WP-03/WP-05/WP-06 AUDITING; WP-04/WP-07/WP-08 NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED. Acceptance scenarios remain NOT_STARTED.
+- Control register structural checkpoint remains 110 audit findings, 120 dependencies, 84 acceptance scenarios, 60 cross-work-package groups, 771 dictionary fields, 124 relationships, 49 hierarchy-reference mappings, 47 schema inventory rows, 16 source inventory rows and 895 WP03 traceability rows. Fifteen audit finding statuses, ten dependency types and DEP-072 status remain blank pending source evidence; do not infer values.
+
+### C. Work performed this session
+- Re-verified all remote branches, default branch, latest commit SHAs/dates and complete recursive tree inventories.
+- Compared programme-control artifact distribution and confirmed `modernization/control-baseline` remains authoritative.
+- Re-read the current programme control documents and handoff; verified the handoff's latest exact action against the current source and registers.
+- Completed a read-only Archive/Restore source crosswalk for all five canonical entities:
+  - Project: `Code.gs:2798-2815`, `apiArchiveProject`, currently uses `Projects.edit` for both transitions.
+  - Module and Activity: `Code.gs:2932-2938` and `3011-3068`, `assertPrivilegedWbsRole_` applies a fixed role allowlist then `WBS_Structure.edit`.
+  - Task and Sub-Task: `Code.gs:4524-4661`, same fixed-role / `WBS_Structure.edit` gate; source discriminator `SUB_ACTIVITY` is logical Task and `TASK` is logical Sub-Task.
+  - Central resolver: `Security.gs:2401-2437`, supports only seven actions and has no Archive/Restore action support.
+  - Current audit attribution: Projects is canonical; Module/Activity use `WBS_Structure`; Task/Sub-Task use `WBS_Schedule`.
+- Recorded the target per-entity action matrix and evidence in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 41; refined existing PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 and appended this checkpoint to the work-package status and handoff. No duplicate finding was created.
+
+### D. Findings and target disposition
+- PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061 remain the governing traceability chain and remain OPEN / NOT_STARTED as applicable.
+- Target actions must be independent: `Projects.archive/restore`, `Modules.archive/restore`, `Activities.archive/restore`, `Tasks.archive/restore`, `Sub_Tasks.archive/restore`.
+- Non-Administrator authorization must use the exact configured canonical grant plus independent Project assignment/ownership; fixed role-name allowlists must not substitute for DEC-009 configurable permissions. Trusted Administrator remains the only global authority.
+- Preserve active-Project checks, ancestry/parent resolution, active-child checks, schedule dependency checks, historical Progress/Quality/EVM references, Unified Action references, mutation locks, audit before/after evidence, read-back and rollback/recalculation safeguards.
+- Lifecycle audit resource attribution must be canonical for all five entities. Existing historical audit rows must not be rewritten.
+- Static source review only; no endpoint was invoked and no runtime behavior was tested.
+
+### E. Files/registers changed and verification
+- Updated: `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `TEST_AND_ACCEPTANCE_REGISTER.csv`, `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv`, `WORK_PACKAGE_STATUS.md`, and `SESSION_HANDOFF.md`.
+- Inspected without modification: `MASTER_CONTROL.md`, `DECISION_LOG.md`, `SOURCE_INVENTORY.csv`, `CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md`, application source `Code.gs` and `Security.gs`.
+- No application source, runtime configuration, permission row, database, Google Sheet, Apps Script project, TEST or Production resource was changed or accessed. No tests were executed.
+- Starting verified branch HEAD: `6d2168f37a882658bbc004d50e7347e0123c07c1`. The session documentation commit must be verified from GitHub after persistence; report its resulting SHA separately rather than guessing it here.
+
+### F. Exact next approved action
+1. Continue the DEC-014 endpoint/action crosswalk for the remaining non-hierarchy feature resources and combined operations. Reconcile each endpoint's actual Create/Edit/Delete/Approve/Import/Export action, source reads/writes, Project scope, audit attribution and UI action gate against the fixed 28-resource namespace.
+2. Specifically inspect remaining archive/restore-like lifecycle or state-transition operations outside the five hierarchy entities; do not create new Archive/Restore actions or resources unless DEC-013/DEC-014 and source evidence establish applicability.
+3. Continue the source-wide UI action-gate reconciliation for active screens and supporting templates, preserving DEC-010 drawer behavior.
+4. Reconcile PMO capability candidates against the fixed 28-resource registry only after the endpoint crosswalk; retain candidates as unapproved and do not promote new resources/actions without a formal decision.
+5. Update only existing findings/dependencies/tests/XWP rows where evidence materially changes. Keep runtime implementation, permission migration, tests, TEST and Production work gated.

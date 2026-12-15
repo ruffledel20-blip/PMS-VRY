@@ -1375,3 +1375,39 @@ The data-read endpoint itself has correct per-resource View gates. The defect is
 ### D. Disposition and next work
 
 The target UI must derive each form/button independently from the exact resource/action gate used by its endpoint. Do not expose transition/approval controls to Create-only users, and do not hide permitted Edit/Approve actions from users who lack Create. Correct the Meeting_Management mapping. Preserve DEC-010 drawer behavior when refactoring forms. No application source was changed and no endpoint was invoked.
+
+
+## 41. Canonical per-entity Archive/Restore endpoint and audit-attribution crosswalk — 2026-12-15
+
+### A. Source endpoints and current authorization
+
+The current source implements five logical entity lifecycles through three endpoints:
+
+| Canonical target entity | Current endpoint / discriminator | Current authorization path | Required target authorization |
+|---|---|---|---|
+| Project | `apiArchiveProject(projectId, archiveFlag, reason)` | `assertPermission_('Projects', 'edit', projectId)` for both values of `archiveFlag` | `Projects.archive` when archiving; `Projects.restore` when restoring |
+| Module | `apiSetWbsRecordArchived(...)`, `recordType='main'` | `assertPrivilegedWbsRole_(projectId, 'edit')` → `WBS_Structure.edit` | `Modules.archive` / `Modules.restore` |
+| Activity | `apiSetWbsRecordArchived(...)`, `recordType='activity'` | Same privileged-role and `WBS_Structure.edit` path | `Activities.archive` / `Activities.restore` |
+| Task | `apiArchiveExecutionRecord(...)`, `recordType='SUB_ACTIVITY'` | Same privileged-role and `WBS_Structure.edit` path | `Tasks.archive` / `Tasks.restore` |
+| Sub-Task | `apiArchiveExecutionRecord(...)`, `recordType='TASK'` | Same privileged-role and `WBS_Structure.edit` path | `Sub_Tasks.archive` / `Sub_Tasks.restore` |
+
+Source evidence:
+- `Code.gs:2798-2815`: Project archive and restore share the Projects Edit grant.
+- `Code.gs:2932-2938`: `assertPrivilegedWbsRole_()` requires project assignment, applies a fixed privileged-role allowlist, and then requests the source-era `WBS_Structure` action.
+- `Code.gs:3011-3068`: Module/Activity lifecycle uses the shared privileged WBS Edit gate; the audit module attribution is `WBS_Structure`.
+- `Code.gs:4524-4661`: Task/Sub-Task lifecycle uses the same shared privileged WBS Edit gate; audit module attribution is `WBS_Schedule`.
+- `Security.gs:2401-2437`: the current central resolver recognizes only View/Create/Edit/Delete/Approve/Import/Export, normalizes Procurement/Financials aliases, and applies configured permission checks after the Administrator shortcut. It has no Archive/Restore action support.
+
+### B. Target contract and safeguards
+
+1. Select the action from the requested lifecycle transition before any mutation: true means Archive; false means Restore. Reject missing/invalid transition values rather than coercing an ambiguous request.
+2. Authorize the exact canonical resource/action pair in the table above. Archive and Restore are independent grants and never derive from Edit, Create, Delete, role name or another hierarchy entity's grant.
+3. Retain trusted Administrator identity as the only global authority. For other users, preserve independent Project assignment and same-Project record ownership. Do not use a fixed Project Director/Project Manager/Assistant Project Manager allowlist as a substitute for the DEC-009 configurable grant.
+4. Preserve all existing lifecycle safeguards: active Project restrictions; Module/Activity/Task/Sub-Task ancestry checks; active-child blocking; schedule dependency checks; historical Progress, Quality and EVM reference protection; Unified Action references; restore-parent validation; mutation lock; audit write/read-back; and rollback/recalculation behavior.
+5. Canonicalize lifecycle audit attribution to `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`, respectively. Preserve the existing action event, actor identity, reason, before/after images and historical audit records; do not rewrite history.
+6. The endpoint's existing shared implementation may remain a shared internal mechanism only if it selects and enforces the exact canonical entity/action pair server-side. UI visibility is not an authorization boundary.
+
+### C. Existing traceability and verification boundary
+
+This evidence refines **PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061**; it does not create a duplicate finding. The finding remains OPEN because the current runtime still uses Edit/role-based lifecycle gates and source-era attribution. This is static source inspection only: no endpoint was invoked, no permission row or application source was changed, and no test was executed. TST-SEC-013 remains NOT_STARTED pending authorized implementation and isolated TEST.
+
