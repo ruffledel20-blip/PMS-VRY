@@ -1486,3 +1486,46 @@ The PMO Quick Access panel is itself shown through `canManageProject_()`, but th
 This tranche refines existing **PMS-SEC-003 / DEP-100 / TST-SEC-001**, canonical namespace **PMS-SEC-023 / DEP-125**, and digest duplicate-send **PMS-API-004 / TST-API-003**. No new finding, dependency, test ID or PMO resource/action.
 
 Static inspection only. No endpoint, email, trigger, Script Property, permission row, spreadsheet, database, TEST or Production resource was accessed. No application source/runtime configuration was changed and no test was executed.
+
+
+## 44. Source-by-source report, print and composite export authorization reconciliation — 2026-12-15
+
+### A. Active report/print/download surfaces
+
+| Surface | Current read/generation path | Current gap | Required target Export authorization |
+|---|---|---|---|
+| Project Overview report | `apiGetProjectOverviewData` (`Code.gs:2110`) requires `Projects.view`; it separately View-gates schedule hierarchy, Weekly Reports narratives, Risks, Issues and Deliverables. `generateProjectOverviewReport_` (`index.html:5941`) builds the selected report sections from `APP_STATE.projectOverviewData` and prints locally through `openPrintDocument_`. | No Export recheck for any selected section. View-loaded arrays can be assembled into a printable report. | Require `Projects.export` for Project fields; `Modules.export`, `Activities.export`, `Tasks.export`, `Sub_Tasks.export` for the hierarchy section; `Project_Schedule.export` for included schedule-derived KPIs/graphs; `Weekly_Reports.export` for narratives; and `Risks.export`, `Issues.export`, `Deliverables.export` for the respective selected sections. Derive the exact grant set from selected sections and deny the selected report atomically if any required grant is absent. |
+| WBS hierarchy / schedule tree print | `apiGetProjectWbsAndSchedule` (`Code.gs:2825`) requires the current schedule View grant and returns Module, Activity, Task, Sub-Task, dependency and CPM data. `exportHierarchicalWbsTree_` (`index.html:5972`) renders the loaded data locally and prints it. | No Export action is checked before browser-side report generation. | Require `Modules.export`, `Activities.export`, `Tasks.export`, `Sub_Tasks.export`, `Schedule_Dependencies.export` and `Project_Schedule.export` for the corresponding emitted hierarchy/graph data. |
+| Gantt print/PDF | `apiGetGanttAndBaselines` (`Code.gs:4672`) currently requires Gantt View and separately loads schedule hierarchy, dependencies, baselines and calendar data under schedule View. `exportCurrentModuleReport_` (`index.html:5993-5998`) clones the rendered workspace and prints locally. | The report path does not recheck Export for Project details, hierarchy, dependency graph, baselines or calendar content. | Require the applicable `Projects.export`, `Modules.export`, `Activities.export`, `Tasks.export`, `Sub_Tasks.export`, `Schedule_Dependencies.export` and `Project_Schedule.export` grants for the selected emitted content. No separate Gantt resource is permitted under DEC-014. |
+| Daily Progress Logs / Weekly Reports CSV and print | `apiGetProgressAndWeeklyReports` (`Code.gs:5446`) requires `Progress.view`, separately reads Weekly Reports only when `Weekly_Reports.view` is granted, and returns `progressExport` and `weeklyExport` flags. `exportPhase8Csv` and `printPhase8View` (`index.html:4538-4576`) serialize/print browser-loaded rows. | Both controls are always rendered and neither function checks the returned Export flag. The reader is not an export endpoint. | For the active sub-tab, require `Progress.export` or `Weekly_Reports.export` respectively before producing CSV or print/PDF output. Prefer a server-side export/print payload endpoint that rechecks the exact grant and records the export audit event. |
+| Ordinary feature-module report | `apiGetProjectModuleReportData` (`Code.gs:10172 onward`) maps the selected feature to its resource and calls `assertPermission_(resource, 'export', projectId)` before returning rows. | Positive backend control. The UI button is shown from a fixed tab-name list rather than the selected effective Export flag. The list includes `Meetings`, but the endpoint map has no `Meetings` entry, so that visible action fails with “Report export is not available for this module.” | Preserve the per-feature Export endpoint. Bind button visibility to the exact mapped resource Export flag. For Meetings, either provide the intended report mapped to `Meeting_Management.export` or do not render an unsupported report button. |
+| Scoped CSV datasets | `apiExportScopedDatasetCsv` (`Code.gs:7179-7310`) handles Portfolio, Team Workload, Procurement, Financial, schedule, Progress, Weekly Reports, Quality and EVM dataset keys. | Workload, Progress, Weekly Reports and Quality have one corresponding resource gate; Procurement/Financial aliases and EVM identity are governed by existing PMS-REP-001/section 42 and the previously resolved EVM mapping. Portfolio checks Projects View and then tests its Export flag. Schedule is a composite bundle with multiple source resources but only one current schedule Export gate. | Use `Projects.export`, `Team_Workload.export`, `Procurement_Logistics.export`, `Financial_Monitoring.export`, `Progress.export`, `Weekly_Reports.export` and `Quality_Management.export` for their respective single-resource datasets. EVM remains `Financial_Monitoring.export` as already resolved in EVM_AND_PMO_REPORTING_AUDIT.md section 19.5; do not reopen that finding here. Portfolio must fail closed on `Projects.export`. The schedule bundle requires every exact source grant listed below. |
+
+### B. Schedule CSV bundle — exact current source inventory and canonical target grants
+
+The current `schedule` branch of `apiExportScopedDatasetCsv` emits nine table groups:
+1. Module records.
+2. Activity records.
+3. Task records.
+4. Sub-Task records.
+5. Schedule Dependency records.
+6. Schedule Baseline records.
+7. Project Calendar Assignment records.
+8. Milestone records.
+9. Deliverable records.
+
+The current implementation checks only the source-era schedule Export grant before reading all nine groups. DEC-014's 28-resource target namespace separates these emitted datasets across **Modules.export**, **Activities.export**, **Tasks.export**, **Sub_Tasks.export**, **Schedule_Dependencies.export**, **Project_Schedule.export**, **Milestones.export** and **Deliverables.export**. Baseline and calendar-assignment rows belong to Project_Schedule; the other seven named datasets retain their own canonical resource identity. No one broad schedule grant authorizes the other source resources.
+
+Target contract: preflight every required source grant before reading any source rows or generating the composite CSV. If any required grant is absent, deny the entire bundle atomically; do not silently return a partial schedule export or expose which restricted source rows exist. Preserve exact Project filtering, uniqueness checks, source-row fidelity and export audit attribution. This expands the existing **PMS-SEC-016 / DEP-104** finding; no duplicate record is created.
+
+### C. Additional source-contract observations
+- The Project Overview API's View gates are independent and useful for dashboard composition, but do not constitute Export permission. Its report builder has selectable sections, so its export preflight must derive source grants from the actual selected sections rather than assume every dashboard source is included.
+- The WBS and Gantt report functions use browser-loaded View data. Hiding their buttons is necessary for UI parity but is not sufficient; a server-side report/export boundary must recheck the exact source grants.
+- The Progress/Weekly reader already returns distinct Export flags. The current browser action bar ignores them; retain those separate flags and do not infer Weekly Reports Export from Progress Export or vice versa.
+- The module report API is a positive control: it checks the mapped resource's Export action and Project scope before returning records. Keep this exact backend pattern and align the UI to it. The Meetings button/map mismatch is a separate completeness issue within the same existing reporting/export finding.
+- `ClientDeck.html` has print CSS but no report/download action; `Presentation.html` is removed and is not an active consumer. Database backup/template transfer remains a separate trusted-Administrator system operation, not a normal feature Export grant.
+
+### D. Existing traceability and verification
+This tranche refines **PMS-SEC-003 / DEP-100 / TST-SEC-001** for browser-side UI parity, **PMS-SEC-016 / DEP-104** for complete schedule bundle source authorization, and **PMS-REP-001 / TST-REP-001** for feature export mapping and report-route completeness. Existing EVM provenance remains **PMS-SCH-022 / TST-REF-012**; existing EVM CSV authorization resolution is preserved. No new finding, dependency or test ID is created.
+
+Static inspection only. No report, CSV, print/PDF, endpoint, spreadsheet, permission row or runtime data was accessed or generated. No application source or runtime configuration was changed; no tests were executed.
