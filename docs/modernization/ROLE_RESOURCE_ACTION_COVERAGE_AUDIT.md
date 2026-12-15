@@ -1664,8 +1664,8 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Activities | view, create, edit, delete, archive, restore, export | Independent Activity grants; dependency-edge mutations additionally require Schedule_Dependencies actions where applicable. |
 | Tasks | view, create, edit, delete, archive, restore, export | Independent Task grants and same-Project Module/Activity ancestry. |
 | Sub_Tasks | view, create, edit, delete, archive, restore, export | Independent Sub-Task grants and immediate-parent validation. |
-| Project_Schedule | view, edit, approve, export | Includes Gantt, baselines and calendars. Baseline/calendar create/update semantics and any additional action need endpoint-level classification; Gantt is not a separate resource. |
-| Schedule_Dependencies | view, create, edit, delete, export | Typed graph edge authorization remains distinct from Activity record authorization. |
+| Project_Schedule | view, edit, approve, export | Baseline capture currently uses Approve; Project Calendar assignment uses Edit; calendar-definition version creation is trusted-Administrator-only. Gantt is not a separate resource; Gantt Activity quick-update also requires Activities.edit. |
+| Schedule_Dependencies | view, create, edit, delete, export | Edge clearing is implemented as logical deactivation with an audit record; classify it as Delete while preserving the historical edge row. Do not hard-delete without separate evidence. |
 | Progress | view, create, edit, approve, export | Linked Activity synchronization additionally requires Project_Schedule.edit; constrained derived writes follow the adopted policy in section 36. |
 | Milestones | view, create, edit, delete, export | Generic Project Controls registry writer exposes Create/Edit/Delete; report/publication requires Export. |
 | Deliverables | view, create, edit, delete, approve, export | Generic registry exposes Create/Edit/Delete; approval outcomes require Deliverables.approve, not Create/Edit alone (PMS-SEC-020). |
@@ -1683,8 +1683,8 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Quality_Management | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Quality_Management.delete preauthorization. Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
 | Procurement_Logistics | view, create, edit, delete, export | Use only this canonical resource for procurement CRUD/export; no source alias or Projects fallback. |
 | Financial_Monitoring | view, create, edit, delete, approve, export | EVM submit/review/approval paths use the Financial Monitoring authorization boundary; use only this canonical resource for financial/EVM export, with no source alias or Projects fallback. |
-| Excel_Import_Export | import, export | Database backup/template/import safeguards remain trusted-Administrator-only. Feature dataset export still requires each source resource's Export grant. |
-| Users_Admin | view, create, edit | Trusted-Administrator identity and user-administration safeguards remain independent; exact delete/deactivation semantics need classification. |
+| Excel_Import_Export | system-only import/export orchestration | Database backup/template/import safeguards remain trusted-Administrator-only; no ordinary role Import grant is established. Feature dataset export still requires each source resource's Export grant. |
+| Users_Admin | view, create, edit | User deactivation uses Edit. Account hard deletion is separately trusted-Administrator-only and must not be converted to a configurable Users_Admin.delete grant. |
 | Audit_Logs | unclassified | Current source confirms append/write audit infrastructure but no active Audit_Logs reader or Export endpoint was found in the inspected API allowlist. Define the target reader, audience and supported actions before granting access. |
 
 Matrix limitation: this table is not yet the frozen resource-specific applicability registry. It does not approve role grants, assign defaults, or authorize schema changes. Before implementation, complete the remaining endpoint/action census and explicitly classify every one of the nine actions as applicable or unsupported for every resource. Unsupported combinations must deny. Do not convert an unclassified action into an implicit grant.
@@ -1784,3 +1784,56 @@ The current source uses dynamic resource/action arguments and source-era aliases
 No action is approved merely because the current source exposes it in the global seven-action list. Unclassified combinations remain denied pending evidence and formal applicability approval.
 
 Static source inspection only. No API endpoint, spreadsheet, permission row, Script Property, trigger, TEST or Production resource was accessed or changed. No runtime test was executed. No new finding, dependency, test or decision ID was created.
+
+
+## 50. Schedule lifecycle, dependency-edge and system-administration action boundaries — 2026-12-15
+
+### A. Project Schedule baseline and calendar operations
+
+| Endpoint / helper | Current source authorization | Target action classification |
+|---|---|---|
+| apiGetProjectCalendar | WBS_Schedule.view plus explicit Project assignment | Project_Schedule.view. |
+| apiCreateProjectBaseline | WBS_Schedule.approve before immutable Project_Baselines snapshot creation | Project_Schedule.approve is source-evidenced. Whether a separate Project_Schedule.create grant is also required remains open; do not infer it from record creation alone. |
+| apiAssignProjectCalendar / assignProjectCalendarToProject_ | WBS_Schedule.edit, repeated after lock, plus Project assignment and active-Project validation | Project_Schedule.edit. Preserve compare-and-set assignment version, immutable calendar version, exact Project scope and audit. |
+| apiCreateProjectCalendarVersion | assertAdministrator_() | Keep calendar definition/version creation trusted-Administrator-only. Do not expose it as ordinary Project_Schedule.create without a separate decision. |
+| apiQuickUpdateGanttActivity | WBS_Schedule.edit, then updates Activity schedule fields | Activities.edit is mandatory because the persisted record is an Activity. Whether Project_Schedule.edit is an additional required boundary remains the existing PMS-SEC-021 action-boundary question. |
+| apiRecalculateWeightedProgress | WBS_Schedule.edit; adds Quality_Management.view for Accepted Quantity-Based Accomplishment | Project_Schedule.edit for the schedule roll-up; preserve Quality_Management.view for accepted-quantity source data. Any additional Progress action must be supported by a distinct source operation, not inferred. |
+
+The baseline snapshot captures Module, Activity, Task, Sub-Task, dependency, baseline and calendar source state. The Project_Schedule view boundary does not replace the independent canonical entity grants required when a caller directly reads or exports those source records.
+
+### B. Schedule dependency edge deactivation
+
+apiSaveExecutionDependency currently checks whether the caller has either Dependencies.create or Dependencies.edit before reading the requested schedule node. It then determines whether the managed edge is new or existing. When the user clears/replaces a predecessor, the endpoint sets Is_Active to FALSE and writes an ARCHIVE_EXECUTION_DEPENDENCY audit event; it preserves the dependency row rather than hard-deleting it.
+
+Target classification:
+- New edge: Schedule_Dependencies.create.
+- Existing edge update/reactivation: Schedule_Dependencies.edit.
+- Removal from the active graph: Schedule_Dependencies.delete, implemented as a soft deactivation retaining the historical edge and audit evidence.
+- The current Create-OR-Edit precheck is too broad for a removal operation; the target must require the exact action before reading or mutating the edge.
+- No hard-delete operation was identified in this endpoint. Do not equate logical deactivation with physical row deletion.
+
+This is an action-boundary refinement of the existing namespace/endpoint coverage work. Reuse PMS-SEC-003 / DEP-100 / TST-SEC-001 and the existing typed dependency relationship evidence; do not create a duplicate finding without a separate source-backed defect record.
+
+### C. User administration and audit access
+
+- apiGetUsersList uses Users_Admin.view.
+- apiCreateUser uses Users_Admin.create.
+- apiUpdateUser and apiToggleUserStatus use Users_Admin.edit.
+- apiAdminDeleteUser uses assertAdministrator_() and independent last-trusted-Administrator, identity-reference and rollback safeguards. It does not use Users_Admin.delete; retain the trusted-Administrator-only boundary.
+- apiGetRoleAccessAdminData uses Projects.view to authenticate/scope the call, then returns role/user administration rows only when the caller is a trusted Administrator. This read path must be reconciled to the future Administrator permission-management contract; Projects.view must not become the target authority for editing role grants.
+- The inspected active API allowlist contains no apiGetAuditLogs reader. Existing writeAuditLog_ confirms append-only audit creation and before/after/actor fields, but does not establish a user-facing Audit_Logs View or Export action. Keep Audit_Logs action applicability unclassified until a reader and audience contract are source-backed.
+
+### D. Import/export and system safeguards
+
+Database import, backup, template creation and fresh-database operations use dedicated trusted-Administrator guards. They are not evidence of ordinary role-level Excel_Import_Export.import/export grants. Preserve the separate system safeguard. Feature exports remain gated by each canonical source resource and, for composite output, by the full required source grant set.
+
+### E. Remaining action decisions
+
+1. Project_Schedule baseline creation: confirm whether Approve alone is the intended action or whether a separate Create+Approve precondition is required.
+2. Gantt quick update: confirm whether Activities.edit alone is sufficient or whether Project_Schedule.edit is also required; Activities.edit is mandatory either way.
+3. Schedule dependency removal: approve the recommended mapping to Schedule_Dependencies.delete while retaining the row as inactive historical evidence.
+4. Audit_Logs: define the target reader, trusted audience and supported View/Export behavior before any grant matrix entry is assigned.
+
+These are explicit applicability questions, not permission to add new action verbs or resource keys. The target remains the seven existing actions plus DEC-013 Archive/Restore.
+
+Static source inspection only. No baseline, calendar, dependency, user, audit or import/export endpoint was invoked. No source, runtime data, permission row, TEST or Production resource was changed. No test was run.

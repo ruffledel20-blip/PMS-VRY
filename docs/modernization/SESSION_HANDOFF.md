@@ -4007,3 +4007,32 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Reconcile every remaining composite reader/export source set against its exact per-Project source grants and preserve existing findings/tests.
 3. Once the action applicability map is evidence-complete, prepare the six-role grant proposal and PMO capability decision package. Keep all PMO candidates blocked; do not add resource keys or action verbs.
 4. No permission schema, role grant, registry, application source, runtime, TEST or Production change is authorized by this audit tranche.
+
+
+## Session continuation checkpoint — 2026-12-15 (schedule lifecycle and system-action classification)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting branch HEAD verified: 46cccb8aff646172ecb5fbbcd835ac75def2aa7f.
+- Continued from the backend permission-call census; no completed audit was repeated.
+
+### B. Work performed and evidence
+- Inspected Code.gs and Database.gs for Project Calendar, Project Baseline, Gantt update, weighted-progress recalculation and schedule dependency endpoints.
+- Confirmed apiGetProjectCalendar uses WBS_Schedule.view; apiCreateProjectBaseline uses WBS_Schedule.approve; assignProjectCalendarToProject_ uses WBS_Schedule.edit plus Project assignment and compare-and-set history; apiCreateProjectCalendarVersion is trusted-Administrator-only.
+- Confirmed apiQuickUpdateGanttActivity uses WBS_Schedule.edit but mutates an Activity row. Activities.edit is mandatory in the target; whether Project_Schedule.edit is additionally required remains open.
+- Confirmed apiRecalculateWeightedProgress uses WBS_Schedule.edit and additionally Quality_Management.view for Accepted Quantity-Based Accomplishment.
+- Confirmed apiSaveExecutionDependency checks Create OR Edit, then uses soft deactivation (Is_Active=FALSE) with ARCHIVE_EXECUTION_DEPENDENCY audit when an edge is cleared/replaced. Recommended target action is Schedule_Dependencies.delete for logical removal while retaining the historical row.
+- Confirmed Users_Admin View/Create/Edit paths; apiAdminDeleteUser is separately trusted-Administrator-only. No apiGetAuditLogs reader appears in the inspected active API allowlist.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 50 and refined section 48 action candidates. Updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
+
+### C. Findings and status
+- No new finding, dependency, test or decision ID was created; no existing finding was marked resolved.
+- Four action-boundary questions remain: baseline Create versus Approve, Gantt Activity Edit versus additional Project_Schedule Edit, Schedule_Dependencies Delete for soft deactivation, and Audit_Logs reader/audience/action scope.
+- WP-02 remains AUDITING; WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 remain at their recorded statuses. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all acceptance scenarios NOT_STARTED.
+- No application source, runtime configuration, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Inspect remaining Project and hierarchy delete/lifecycle paths and classify whether each destructive operation is hard delete, soft archive or immutable-history transition; preserve the five entity Archive/Restore requirements.
+2. Finish the nine-action applicability map for Project_Schedule, Schedule_Dependencies, Users_Admin, Audit_Logs and Excel_Import_Export using source evidence and existing acceptance scenarios.
+3. Resolve only the action-boundary questions that cannot be determined from source/approved decisions, then prepare the explicit six-role grant proposal and PMO capability decision package.
+4. Keep all PMO candidates blocked and make no permission schema, role grant, registry, application source, runtime, TEST or Production changes.
