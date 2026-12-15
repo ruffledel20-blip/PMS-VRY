@@ -4934,3 +4934,39 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Do not change the target hierarchy, carry source naming into target design, invent types for the five UNCLASSIFIED fields, promote PARTIAL_EVIDENCE statuses prematurely, or begin implementation before Gate 1 and architecture gates close.
 - No TEST mutation or Production action is authorized.
 
+
+
+## Session continuation — WP-03 Pass B field behavior tranche (2026-12-15)
+
+### A. Source verification
+- Re-read current branch source files Code.gs, Security.gs, ExecutionHierarchyProgress.gs, index.html and DatabaseSchemaManifest.gs.
+- Completed source-level review of 16 logical Task/Sub-Task fields: Code, Name, Description, Sequence, Unit, Target_Quantity, Actual_Quantity and Activity_Weight/Task_Weight for each entity.
+- Reconciled `normalizeExecutionChildPayload_`, `apiSaveSubActivity`, `apiSaveTask`, nested API request schemas, `calculateExecutionHierarchyProgress_`, active execution-child editor, WBS tree, Project Overview WBS report and `exportHierarchicalWbsTree_`.
+
+### B. Key findings and existing control alignment
+- Code is converted to String and trimmed before persistence. Name is checked for non-empty after trimming, but the original untrimmed value is persisted.
+- Description and Unit pass through the normalizer without type validation in the reviewed nested endpoint schemas or shared normalizer.
+- Sequence, quantity, duration and weight inputs use Number coercion and non-negative finite checks in the shared normalizer; Weight is not capped there. PMS-SCH-014 remains governing for numeric/weight semantics.
+- Confirmed the exact PMS-SCH-038 mechanism: both writers construct object literals containing every mapped field even when payload properties are undefined; the normalizer copies own-properties; preserveExecutionFields_ therefore does not preserve omitted fields. Ordinary updates may blank values that were not supplied. The active UI hardcodes Sequence to an empty string. No duplicate finding was created.
+- The progress engine uses Target_Quantity as a weighting basis for quantity-based methods; Quantity-Based Accomplishment derives actual progress from Actual_Quantity / Target_Quantity, while Accepted Quantity-Based Accomplishment uses accepted evidence as the actual numerator. Task/ Sub-Task weighting uses Activity_Weight / Task_Weight except in quantity/duration methods.
+- The progress engine does not inspect Unit for quantity compatibility. Mixed-unit quantity aggregation requires an explicit business rule and must not be assumed safe.
+- WBS tree and print reports show selected name/weight/progress/date/duration/status fields but omit Code, Description, Sequence, Unit and quantities. The editor supplies several of these fields but hardcodes Sequence blank. The full CSV export/import and all report consumers remain open.
+
+### C. Documentation changes
+- Updated 16 evidence cells in FIELD_DICTIONARY_BASELINE.csv. All original metadata statuses remain unchanged.
+- Added section 21 to TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md.
+- Updated the WP-03 row in WORK_PACKAGE_STATUS.md.
+- PMS-SCH-014 and PMS-SCH-038 remain the governing findings. No finding/dependency/relationship/acceptance ID was added or resolved.
+- No MASTER_CONTROL.md or DECISION_LOG.md change was warranted.
+
+### D. Safety
+- Read-only source inspection and documentation updates only.
+- No application source, runtime data, database, Google Sheet, TEST or Production resource was changed or accessed.
+- No runtime/automated test, import, export, migration or deployment was run.
+
+### E. Exact next action
+- Continue WP-03 Pass B with date, duration, status and reported-versus-derived progress fields for both Task and Sub-Task.
+- Trace exact request schemas, writer normalization, baseline-duration derivation, field preservation/clearing, progress initialization/provenance, progress engine writes, active UI, read APIs and lifecycle transitions.
+- Reuse PMS-SCH-014 and PMS-SCH-038 where applicable; do not duplicate them. Keep all PARTIAL_EVIDENCE statuses unchanged until full consumer coverage is complete.
+- After that, finish field-specific CSV export, import/preflight, report/print and historical-reference consumers. Preserve the approved Project → Module → Activity → Task → Sub-Task target hierarchy. No TEST mutation or Production action is authorized.
+
