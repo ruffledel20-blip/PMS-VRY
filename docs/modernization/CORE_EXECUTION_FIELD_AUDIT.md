@@ -172,3 +172,37 @@ The writer still constructs normalized properties for the omitted fields. Conseq
 PMS-SCH-038 / DEP-130 records the omitted-field overwrite defect. TST-SCH-014 has been added to verify partial-update semantics across both writers, UI and direct API paths. Existing assignee-specific findings and date/status validation findings remain separate and are not duplicated.
 
 No field dictionary status was promoted; the five UNCLASSIFIED fields remain unchanged. No source code, database, spreadsheet, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+
+## Task/Sub-Task consumer and lifecycle reconciliation — 2026-12-15
+
+### Read paths
+
+- `apiGetProjectOverviewData` returns Project-filtered active Task/Sub-Task rows when the caller has schedule visibility; rows are passed through as full records.
+- `apiGetProjectWbsAndSchedule` returns active Project-filtered Activity, Task and Sub-Task rows to the WBS/Gantt workspace and builds the execution CPM summary from all three node levels.
+- `apiGetGanttAndBaselines` loads active execution rows and baseline snapshots for the Gantt/report surface; baseline snapshot construction and restoration paths preserve the Task/Sub-Task row populations.
+- `buildAppsScriptExecutionCpmSummary_` builds typed in-memory nodes for Activity, Task and Sub-Task and resolves ancestry, but current persisted dependency edges still use untyped raw IDs; the typed-edge design remains governed by PMS-SCH-018/019/020/023.
+- Active `index.html` consumes the records in the WBS tree, Gantt, Project Overview, schedule CSV and print/export builders. The tree helper still recognizes direct Module→Sub-Task and Activity→Sub-Task source shapes even though the ordinary Sub-Task writer rejects them; this is already registered as PMS-HIE-006 and must be removed from the target UI, not retained as a target compatibility path.
+
+### Derived progress and rollback
+
+- `ExecutionHierarchyProgress.calculateExecutionHierarchyProgress_` requires unique IDs per entity type, same-Project ownership, immediate Activity parent for Task, immediate Task parent for Sub-Task, and consistent source ancestry. It derives hierarchy progress from child rows and quantity/weight/duration/progress inputs.
+- `Database.gs recalculateProjectProgressEngine_` snapshots Task/Sub-Task rows before recalculation, applies derived progress outputs and restores snapshots if the transaction fails. Its allowlisted derived-write authorization remains governed by PMS-SEC-025/DEP-127 and the approved constrained system-effect policy.
+- `apiSaveSubActivity` and `apiSaveTask` invoke progress recalculation after persistence and attempt rollback/recalculation on failure. This write-set and rollback contract must be preserved in the target service boundary.
+
+### Cross-domain identity and lifecycle consumers
+
+- `Governance.gs apiRecordQualityAcceptance` resolves Activity, Task and Sub-Task identities, checks Project ownership and ancestry, and stores the selected execution node in source-era fields. Target Quality Acceptance must reference canonical Activity_ID, Task_ID or Sub_Task_ID with exactly-one-node semantics; existing PMS-HIE-003/PMS-HIE-007/PMS-GOV-002 remain authoritative.
+- `EVM.gs` validates optional Activity, Task and Sub-Task evidence references against the owning Project and immediate ancestry; target EVM evidence must use canonical entity IDs and preserve exact source provenance. Reuse PMS-SCH-022 and the existing EVM source-array/relationship audits.
+- Archive and delete guards inspect active children, Progress Updates, Quality Inspections, Quality NCR, Quality Acceptance, Earned Value evidence, schedule dependencies and Unified Actions. The target model must distinguish live foreign keys from immutable historical snapshots and preserve the existing fail-closed ownership behavior. Existing PMS-HIE-005, PMS-SCH-020, PMS-SCH-024 and registered deletion/retention findings cover these controls; no duplicate finding was added.
+- `Database.gs` contains explicit source header creators for the two source child tabs, while `DatabaseSchemaManifest.gs` separately defines their manifest headers. These duplicate schema declarations reinforce PMS-SCH-037: all such creators must be replaced by one target schema contract, not copied into target tabs.
+
+### Target design implications
+
+1. Canonical immediate parents remain Tasks.Activity_ID → Activities.Activity_ID and Sub_Tasks.Task_ID → Tasks.Task_ID.
+2. Project_ID scope, denormalized ancestry, audit provenance and derived progress fields must each have explicit target semantics. Do not retain duplicated ancestor columns merely because current readers use them; migrate/recompute only under an approved, non-silent migration rule.
+3. Quality Acceptance and EVM evidence must reference typed canonical nodes; schedule edges and baseline snapshots require versioned typed node identities under their existing audit decisions.
+4. The target service must preserve transactional progress recalculation and archive/delete reference safeguards without preserving source-era names or polymorphic parent fields.
+5. Existing field/status validation, assignee identity, baseline snapshot and typed schedule graph findings remain separate. This consumer pass created no duplicate audit/dependency record.
+
+No application source, database, spreadsheet, TEST or Production resource was changed or accessed. No endpoint or test was executed.
