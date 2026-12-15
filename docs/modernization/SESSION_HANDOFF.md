@@ -4405,3 +4405,36 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. In parallel, validate the candidate 28-row-per-Assignment_ID grant structure and target preflight using synthetic fixtures only; do not infer or write real grants.
 3. Reconcile every source row and identity exception; unresolved/ambiguous records remain deny/review.
 4. Present the physical schema and migration mapping for user approval before any manifest, dictionary, sheet or source change.
+
+
+
+## Session continuation checkpoint — 2026-12-15 (source-code-driven target database design)
+
+### A. Authoritative repository state
+- Programme control branch: modernization/control-baseline.
+- Repository branches enumerated: main, audit/repository-review, modernization/control-baseline. Core schema/runtime files are present across the three branches. The branch trees differ materially; audit/repository-review contains extensive historical audit artifacts, main is a smaller branch, and modernization/control-baseline contains the active programme control records. Branch-specific source diffs still need semantic reconciliation before selecting final source evidence.
+- The current control-branch HEAD observed during this session was 90f15dd063384acb1289d43a57dd0fdd92e85125. This supersedes the older HEAD recorded in earlier handoff entries for continuation purposes.
+
+### B. Recommendation now governing the next WP-03 tranche
+- Design the target database from the approved modernized architecture and verified source-code/business-consumer contracts, not from current Production tabs, headers or source-era physical schema.
+- The five hierarchy storage targets remain binding under DEC-001/002: Projects/Project_ID, Modules/Module_ID, Activities/Activity_ID, Tasks/Task_ID, Sub_Tasks/Sub_Task_ID.
+- No complete target tab/header list is approved yet for the remaining domains. Do not infer it from the current manifest or Production snapshot.
+
+### C. Initial source evidence completed
+- DatabaseSchemaManifest.gs declares 47 table definitions, authoritativeForFreshInitialization=false, manifestVersion 2026-12-10-hierarchy-storage-alignment-pending, and hierarchy storageAlignmentStatus=PENDING. Its internal hierarchy mapping still points to source-era physical structures.
+- FreshDatabaseInitializer.gs validates the manifest against DB_CONFIG.TABS and expects/seeds the current role-permission structure. Manifest-only changes would not update the generator contract.
+- DatabaseSchemaAudit.gs performs owner-controlled read-only tab/header and selected hierarchy checks against the same manifest; retain its safety properties but regenerate its expected contract from the approved target schema later.
+- Database.gs contains header-driven generic access and specialized helper header declarations; all callers and consumers must be reconciled, not just DB_CONFIG or the manifest.
+- Added TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md, PMS-SCH-037 and DEP-129. No existing audit was repeated and no finding was resolved.
+
+### D. Next exact action
+1. Complete Pass A in TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md: inventory every schema authority and generator path, including DB_CONFIG.TABS, manifest JSON/runtime projection, initializer, auxiliary table creation, schema migration helpers, read-only diagnostics, import/template/backup generation and specialized header declarations.
+2. Compare the relevant schema/runtime source files across all three branches and record branch-specific divergences before relying on a source implementation as current.
+3. Begin Pass B: reconcile every logical entity/table against actual writers, readers, validators, typed FK relationships, UI forms, reports, exports, snapshots and lifecycle behavior. Preserve existing source findings; add IDs only for genuinely new gaps.
+4. Keep the five unclassified dictionary fields unclassified.
+5. Do not change application source, manifests, sheets, schema, permissions, assignments, TEST or Production. No Production mutation or migration is authorized.
+
+### E. Status
+- WP-03: AUDITING; target schema authority/generator census in progress.
+- WP-04: supporting migration-readiness only; Production snapshots remain source evidence, not target schema.
+- No implementation, endpoint execution, runtime test, TEST mutation or Production activity occurred.
