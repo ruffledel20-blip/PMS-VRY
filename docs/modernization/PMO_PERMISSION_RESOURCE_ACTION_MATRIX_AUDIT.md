@@ -149,3 +149,32 @@ Additional target controls:
 4. Derived PMO reads must retain their existing per-source View gates and Project scope. A PMO label does not override or replace source permissions.
 
 No PMO resource key, action verb, role grant or registry expansion is approved by this audit. Any expansion beyond DEC-014's 28-resource base requires a formal decision. This section updates source classification only; no code, schema, permissions, triggers, token, spreadsheet, TEST or Production resource was changed.
+
+
+## 9. Exact PMO clipboard and Client Presentation source authorization — 2026-12-15
+
+The source review in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 56 refines the earlier PMO source matrix with exact clipboard and presentation scopes.
+
+### Clipboard report outputs
+- Executive Report Text requires the Export union for Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports.
+- Alerts Digest requires Projects, Team_Workload, Financial_Monitoring and Procurement_Logistics Export.
+- Schedule Risk Digest requires Projects, Milestones, Deliverables and Permits Export.
+- Unified PMO Digest composes those readers and requires the atomic union of Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress, Weekly_Reports, Milestones, Deliverables and Permits Export. The current unified digest does not include the persisted Escalations ledger.
+- Snapshot templates include an open-escalation metric sourced through the Escalations reader; Escalations and PMO_Snapshots remain unapproved, so do not expose this copy path until their scope is decided.
+- Cutover Checklist copies system-readiness metadata and must be trusted-Administrator-only.
+
+Every clipboard output is a report export. The current client copy functions have no separate Export preflight. Target must authorize the exact source union on the server before returning the text; UI button visibility is not sufficient.
+
+### Client Presentations
+- Required Export sources depend on the selected focus scope; see section 56.C in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md.
+- The current generator checks Projects.edit and a privileged-role allowlist, reads multiple source arrays before scope filtering, and publishes a bearer-token deck without per-source Export preflight.
+- Client_Presentations publication and Client_Presentation_Tokens remain unapproved and outside DEC-014's fixed 28-resource base. No resource/action is added by this audit.
+- Scope-option reader currently returns Share_Token/shareUrl under Projects.view. Separate ordinary deck metadata from bearer-token issuance/retrieval/rotation/revocation.
+- Public token reader returns presentation-ready slides only; preserve rawMetrics and presenter-note exclusion.
+- Deterministic local slide generation is the permitted zero-cost path. The external Gemini call is gated by two Script Properties including PMS_ALLOW_BILLABLE_GEMINI_USAGE; DEC-007 prohibits billable usage. Runtime property values were not inspected.
+
+### System boundaries and traceability
+- System Readiness currently uses privileged-role plus Projects.view but exposes spreadsheet and trigger metadata; target is trusted Administrator only.
+- PMO Escalations/Snapshots and digest dispatch remain blocked pending formal capability decisions; no Projects.view/edit substitution is allowed.
+- Audit_Logs has a trusted-Administrator-only composite reader in apiGetExecutiveDashboardData; no standard CSV Export route exists. Non-Administrator View/Export remains unsupported pending audience approval.
+- Reuses PMS-SEC-003 / PMS-SEC-010 / PMS-REP-001 / PMS-REP-006 / PMS-REP-007, DEP-075 / DEP-078 / DEP-079, XWP-028 / XWP-029 and TST-REP-005 / TST-REP-006. No new IDs or permission namespace expansion.

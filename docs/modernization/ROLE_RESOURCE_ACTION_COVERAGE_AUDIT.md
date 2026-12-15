@@ -1685,7 +1685,7 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Financial_Monitoring | view, create, edit, delete, approve, export | EVM submit/review/approval paths use the Financial Monitoring authorization boundary; use only this canonical resource for financial/EVM export, with no source alias or Projects fallback. |
 | Excel_Import_Export | system-only import/export orchestration | Database backup/template/import safeguards remain trusted-Administrator-only; no ordinary role Import grant is established. Feature dataset export still requires each source resource's Export grant. |
 | Users_Admin | view, create, edit | User deactivation uses Edit. Account hard deletion is separately trusted-Administrator-only and must not be converted to a configurable Users_Admin.delete grant. |
-| Audit_Logs | unclassified | Current source confirms append/write audit infrastructure but no active Audit_Logs reader or Export endpoint was found in the inspected API allowlist. Define the target reader, audience and supported actions before granting access. |
+| Audit_Logs | trusted-Administrator-only view; system append | apiGetExecutiveDashboardData returns scoped Audit_Logs rows only when ctx.isAdmin === true; no standard CSV Export route exists. Do not grant non-Administrator View or Export until an explicit audience/redaction/retention contract is approved. writeAuditLog_ remains system-generated; no ordinary Create/Edit/Delete. |
 
 Matrix limitation: this table is not yet the frozen resource-specific applicability registry. It does not approve role grants, assign defaults, or authorize schema changes. Before implementation, complete the remaining endpoint/action census and explicitly classify every one of the nine actions as applicable or unsupported for every resource. Unsupported combinations must deny. Do not convert an unclassified action into an implicit grant.
 
@@ -1762,7 +1762,7 @@ The scan enumerated literal assertPermission_ calls, variable/dynamic permission
 | Composite schedule CSV | The schedule export emits nine groups across Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables, while the current branch checks one source-era schedule Export grant. | Preflight all eight canonical source Export grants before any source read/output; deny atomically. Reuse PMS-SEC-016 / DEP-104 / TST-REP-001. |
 | EVM CSV | EVM CSV currently uses the Financials alias. | Financial_Monitoring.export; preserve the already-resolved mapping. EVM source-array provenance remains separate under PMS-SCH-022 / TST-REF-012. |
 | Database transfer and readiness | Import/backup/template paths use dedicated trusted-Administrator guards rather than ordinary feature permission calls. | Preserve trusted-Administrator-only system safeguards. Do not turn database transfer into ordinary Excel_Import_Export grants. |
-| Audit trail | writeAuditLog_ appends Audit_Logs records; no active Audit_Logs reader or Export endpoint was found in the inspected API allowlist. | Audit_Logs is a binding resource name, but its target reader, audience and action applicability remain unclassified. Do not infer a View/Export grant from the presence of audit writes. |
+| Audit trail | writeAuditLog_ appends Audit_Logs records; apiGetExecutiveDashboardData also returns scoped audit rows when ctx.isAdmin === true. No standard CSV Export route was found. | Preserve trusted-Administrator-only audit reading; do not infer configurable non-Administrator View or Export. Audit creation remains a system-generated append, not an ordinary user Create action. |
 
 ### C. Action applicability corrections to section 48
 
@@ -1821,7 +1821,7 @@ This is an action-boundary refinement of the existing namespace/endpoint coverag
 - apiUpdateUser and apiToggleUserStatus use Users_Admin.edit.
 - apiAdminDeleteUser uses assertAdministrator_() and independent last-trusted-Administrator, identity-reference and rollback safeguards. It does not use Users_Admin.delete; retain the trusted-Administrator-only boundary.
 - apiGetRoleAccessAdminData uses Projects.view to authenticate/scope the call, then returns role/user administration rows only when the caller is a trusted Administrator. This read path must be reconciled to the future Administrator permission-management contract; Projects.view must not become the target authority for editing role grants.
-- The inspected active API allowlist contains no apiGetAuditLogs reader. Existing writeAuditLog_ confirms append-only audit creation and before/after/actor fields, but does not establish a user-facing Audit_Logs View or Export action. Keep Audit_Logs action applicability unclassified until a reader and audience contract are source-backed.
+- apiGetExecutiveDashboardData is an active composite reader for Audit_Logs: it returns scoped audit rows only when ctx.isAdmin === true. No dedicated Audit_Logs reader or standard CSV Export route was found. Keep audit reading trusted-Administrator-only by default; do not add configurable non-Administrator View or Export without a separately approved audience/redaction/retention contract. writeAuditLog_ remains a system append.
 
 ### D. Import/export and system safeguards
 
@@ -1921,7 +1921,7 @@ Target contract:
 ### C. Progress, Weekly Reports and dashboard readers
 
 - apiGetProgressAndWeeklyReports starts with Progress.view, conditionally reads Weekly Reports under Weekly_Reports.view, hierarchy context under WBS_Schedule.view and Project metadata under Projects.view. Target grants are Progress.view, Weekly_Reports.view, the relevant canonical hierarchy View grants, and Projects.view for Project metadata. Do not use one resource as a proxy for another.
-- apiGetExecutiveDashboardData starts with Projects.view and conditionally reads Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports under their own View grants. This is a positive source-specific gate pattern; preserve the independent Project assignment filter and mark metrics unavailable when a source is denied.
+- apiGetExecutiveDashboardData starts with Projects.view and conditionally reads Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports under their own View grants. It also returns scoped Audit_Logs rows only to ctx.isAdmin === true. Preserve the source-specific feature gates and the trusted-Administrator-only audit reader; do not treat the audit tab as an ordinary configurable View or Export route.
 - apiGetPortfolioData starts with Portfolio.view and separately gates Milestones, Risks, Issues, Deliverables, Permits, Approvals, Team_Workload, Procurement_Logistics and Financial_Monitoring. Preserve those source gates and the visible-Project contributor filter. Any hierarchy/schedule data still gated by WBS_Schedule must be split into the canonical hierarchy and Project_Schedule source grants.
 - apiGetPortfolioControlsSummary composes Risks, Issues, Milestones, Activities, Tasks, Sub-Tasks, Baselines and Financial Monitoring. Target gates must be Risks.view, Issues.view, Milestones.view, Activities.view, Tasks.view, Sub_Tasks.view, Project_Schedule.view and Financial_Monitoring.view respectively; Module/Activity/Task/Baseline completeness must be represented explicitly.
 - apiGetGovernanceData already gates Approval, Change Management, Action Register, Meeting Management, Document Control and Quality datasets independently. Preserve this exact-resource pattern and its Project assignment check.
@@ -2123,8 +2123,8 @@ Neither resource has source-evidenced Archive/Restore. No separate Approve path 
 ### F. Audit_Logs
 
 - writeAuditLog_ is the source-backed append-only system writer used by business operations.
-- No active user-facing Audit_Logs reader or Export endpoint was found in the inspected API allowlist and Code.gs function inventory.
-- Do not convert system audit writes into ordinary Audit_Logs.create grants; do not assign View/Export or other configurable actions until a reader, audience, redaction and retention contract is approved.
+- apiGetExecutiveDashboardData returns Audit_Logs rows only when ctx.isAdmin === true; this is a trusted-Administrator-only composite reader, not a dedicated Audit_Logs endpoint. No standard CSV Export route was found.
+- Do not convert system audit writes into ordinary Audit_Logs.create grants. Keep the existing reader trusted-Administrator-only; non-Administrator View and Export remain unsupported until a separate audience, redaction and retention contract is approved.
 - Audit history must remain protected from generic update/delete and from application users.
 
 ### G. Excel_Import_Export
@@ -2140,10 +2140,73 @@ The endpoint evidence supports the following target classifications without addi
 1. Baseline capture = Project_Schedule.approve only; no separate Project_Schedule.create precondition.
 2. Gantt quick update = Activities.edit only because it mutates an Activity row; Project_Schedule.edit is not an additional proxy gate.
 3. Dependency graph removal = Schedule_Dependencies.delete, implemented as soft deactivation with retained history.
-4. Audit_Logs View/Export = unsupported pending a separately approved reader/audience contract; system append-only write remains outside configurable grants.
+4. Audit_Logs View = trusted-Administrator-only through the Executive Dashboard composite reader; non-Administrator View and Export remain unsupported pending a separately approved audience contract; system append-only write remains outside configurable grants.
 
 These are evidence-based target recommendations for the role/action matrix. They do not amend DEC-008/009/013/014 or authorize implementation. If formal policy approval is required, present the four recommendations in the consolidated decision package rather than silently changing a binding decision.
 
 ### I. Traceability and limits
 
 Reuses PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125, and existing TST-SEC-001 / TST-REP-001 coverage. No duplicate finding, dependency, test or decision ID was created; no finding was marked resolved. Static source inspection only; no endpoints, user rows, permission rows, audit rows, TEST or Production resources were accessed or changed. No tests were executed.
+
+
+## 56. PMO clipboard, snapshot, system-readiness and Client Presentation authorization — 2026-12-15
+
+### A. Clipboard report source sets
+
+The active UI exposes Copy actions that copy already-loaded report text without a separate Export preflight. These are report exports even though they use the browser clipboard rather than a CSV file.
+
+| Copy output | Current source reader / exact data sources | Required canonical Export preflight |
+|---|---|---|
+| Executive Report Text | apiGetExecutiveDashboardData: Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports. The separate Audit tab is trusted-Administrator-only and is not included in reportText. | Projects.export, Team_Workload.export, Financial_Monitoring.export, Procurement_Logistics.export, Progress.export and Weekly_Reports.export. |
+| Alerts Digest | apiGetAlertThresholdsData: Projects, Team_Workload, Financial_Monitoring and Procurement_Logistics. | Projects.export, Team_Workload.export, Financial_Monitoring.export and Procurement_Logistics.export. |
+| Schedule Risk Digest | apiGetScheduleRiskData: Projects, Milestones, Deliverables and Permits. | Projects.export, Milestones.export, Deliverables.export and Permits.export. |
+| Unified PMO Digest | apiBuildUnifiedPmoDigest composes Executive Dashboard, Alert Thresholds and Schedule Risk. It does not read the persisted Escalations ledger. | Atomic union: Projects.export, Team_Workload.export, Financial_Monitoring.export, Procurement_Logistics.export, Progress.export, Weekly_Reports.export, Milestones.export, Deliverables.export and Permits.export. |
+| Snapshot report templates | buildPhase19TemplateText_ uses current metrics from computePhase19CurrentMetrics_, which composes Executive Dashboard, Alerts, Schedule Risk and Escalations. The template includes financial, workload/alert, overdue and open-escalation metrics. | Exact feature-source Export union plus an approved Escalations capability for the open-escalation metric. The Escalations and PMO Snapshots capabilities remain unapproved; keep this composite copy blocked until their scope is decided. |
+| Cutover Checklist | apiGetSystemReadinessStatus returns connected spreadsheet identity, sheet/tab presence and trigger metadata; it is system-readiness metadata, not a feature dataset. | Trusted Administrator only. Do not substitute Projects.export or Excel_Import_Export.export. |
+
+The current copy functions do not call a server-side Export authorization endpoint. UI visibility is not an authorization boundary. Target must preflight every selected source grant server-side before returning clipboard-ready text and deny the entire composite when any required grant is missing. Preserve source completeness and Project contributor scope.
+
+### B. PMO ledger and dispatch boundaries
+
+- apiGetEscalationsData reads the separate persisted Escalations ledger under privileged-role plus Projects.view and composes suggested candidates from Alerts and Schedule Risk. apiUpsertEscalationItem uses privileged-role plus Projects.edit. Escalations remains an unapproved PMO capability outside DEC-014's fixed 28 resources; do not map it silently to Projects or create a new resource/action.
+- apiCapturePmoSnapshot persists a separate PMO snapshot ledger under privileged-role plus Projects.edit. apiGetSnapshotsAndTemplatesData reads snapshot rows and computed current metrics under privileged-role plus Projects.view. PMO_Snapshots remains unapproved; keep capture and ledger access blocked until scope, owner, lifecycle, contributor provenance and completeness are decided.
+- computePhase19CurrentMetrics_ combines Executive Dashboard, Alert Thresholds, Schedule Risk and Escalations. Preserve PMS-REP-006 source completeness requirements and PMS-REP-007 / DEP-078 Project-versus-portfolio contributor scope. Do not persist mixed-scope or incomplete metrics as a complete Project snapshot.
+- apiDispatchPmoDigestEmail uses privileged-role plus Projects.view, accepts caller-supplied body text, sends before best-effort audit logging and has no source Export preflight or durable idempotency boundary. Keep email dispatch blocked: DEC-009 has no approved dispatch action. Any future proposal must use a server-generated source manifest, exact source Export union, validated recipients, durable idempotency and mandatory audit outcome.
+
+### C. Client Presentation selected-source Export map
+
+apiGenerateClientPresentation currently authorizes Projects.edit plus a privileged-role allowlist, then reads Project, Module, Activity, Permit, Milestone, Deliverable, Risk and Issue rows. It does not perform selected-source Export preflight before reading and publishing. Its current focus-scope source map is:
+
+| Focus scope | Sources included in generated fact packet | Required canonical Export preflight |
+|---|---|---|
+| OVERALL | Project, Module summary, Milestones, Deliverables, Permits, Risks, Issues | Projects.export, Modules.export, Milestones.export, Deliverables.export, Permits.export, Risks.export, Issues.export |
+| WBS | Project, selected Modules, Activities, Deliverables, Milestones, Risks | Projects.export, Modules.export, Activities.export, Deliverables.export, Milestones.export, Risks.export |
+| PERMITTING | Project, Permits | Projects.export, Permits.export |
+| MILESTONES_DELIVERABLES | Project, Milestones, Deliverables | Projects.export, Milestones.export, Deliverables.export |
+| CUSTOM | Project plus only selected custom modules | Projects.export plus the union of selected source grants: WBS = Modules.export + Activities.export; PERMITS = Permits.export; MILESTONES = Milestones.export; DELIVERABLES = Deliverables.export; RISKS = Risks.export + Issues.export. |
+
+The current implementation reads all source arrays before applying the selected focus-scope filter. Target must validate the selected scope, preflight every required Export grant, and only then read the selected sources. Deny atomically; never publish partial or unauthorized content. The source arrays do not establish a separate Project_Schedule export requirement because the fact packet uses Project, Module and Activity fields rather than Project_Baselines or calendar records.
+
+Publication is a separate externally visible capability. Client_Presentations is not in DEC-014's fixed 28-resource base and no publication action is approved. Keep generation/publication blocked until a formal decision defines the owner, audience, publication authority, revocation, retention and audit contract. Do not add a new resource or action in this audit.
+
+### D. Presentation scope and bearer-token handling
+
+- apiGetPresentationScopeOptions currently uses Projects.view plus a privileged-role allowlist, reads Module/Permit/Milestone/Deliverable/Risk options and counts, and returns Share_Token/shareUrl for existing published decks.
+- Target source-option metadata requires Projects.view and the matching Modules/Permits/Milestones/Deliverables/Risks View grants. Return only stable IDs or omit a source option when its View grant is absent.
+- Do not return Share_Token or bearer shareUrl in ordinary scope metadata. Token retrieval, issuance, rotation and revocation are a separate Client_Presentation_Tokens capability that remains unapproved and outside DEC-014's fixed resource base.
+- apiGetPublishedClientDeckByToken is a public bearer-link reader. It requires a unique token match and PUBLISHED state and returns presentation-ready slides only; rawMetrics and presenter-only speaker notes remain excluded. Preserve these redaction and state checks.
+- apiGenerateClientPresentation returns shareToken/shareUrl to the caller after publication; this return path is blocked with publication until the token-management contract is approved.
+
+### E. Zero-cost constraint for presentation generation
+
+generateAiSlideDeckWithGemini_ uses the deterministic local slide builder unless both PMS_ENABLE_GEMINI_PRESENTATION_GENERATION and PMS_ALLOW_BILLABLE_GEMINI_USAGE are true. When both are true it reads GEMINI_API_KEY and calls the external Gemini API through UrlFetchApp. DEC-007 is binding: billable Gemini usage must remain disabled. The deterministic local path is the only permitted default unless a separately approved zero-cost service is evidenced. No live Script Properties were inspected or changed; the runtime flag values are unknown.
+
+### F. Audit and system-readiness clarification
+
+The earlier matrix entries stating that no Audit_Logs reader exists are superseded by this source finding: apiGetExecutiveDashboardData returns scoped Audit_Logs rows only to trusted Administrators (ctx.isAdmin === true). No dedicated Audit_Logs reader or standard CSV Export route was found. Retain trusted-Administrator-only audit reading; non-Administrator View and Export remain unsupported pending a separately approved audience/redaction/retention contract. writeAuditLog_ remains a system-generated append.
+
+apiGetSystemReadinessStatus currently uses privileged-role plus Projects.view and returns spreadsheet ID/name, sheet/tab checks and active trigger count. Target must require trusted Administrator, not merely a privileged management role or Projects.view. The Cutover Checklist copy action inherits this system-metadata boundary.
+
+### G. Traceability and limits
+
+This reconciliation refines PMS-SEC-003 / PMS-SEC-010 / PMS-REP-001 / PMS-REP-006 / PMS-REP-007, DEP-075 / DEP-078 / DEP-079, XWP-028 / XWP-029 and TST-REP-005 / TST-REP-006, and existing PMO matrix sections 7–8. No new PMO resource, action, finding, dependency, test or decision ID was created; no finding was marked resolved. No code, Script Property, token, trigger, spreadsheet, permission row, TEST or Production resource was changed or accessed. No endpoint, email, publication or test was executed.

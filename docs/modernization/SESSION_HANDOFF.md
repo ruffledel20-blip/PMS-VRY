@@ -4180,3 +4180,35 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Validate the complete 28-resource × nine-action applicability matrix for contradictions, unsupported action leakage, conditional record-state rules and the five Archive/Restore resources.
 3. Prepare the six-role initial TRUE/FALSE grant proposal and PMO capability decision package, including the four action-boundary recommendations in section 55.
 4. Do not implement permission schema, grants, registry, source or runtime changes. TEST and Production remain untouched.
+
+
+## Session continuation checkpoint — 2026-12-15 (PMO clipboard and Client Presentation source authorization)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 310b39d2c5c628f48e789fd46a9e039d01c3647d.
+- Continued from the exact prior handoff; no registry or generic permission work was repeated.
+
+### B. Work performed and evidence
+- Re-inspected Code.gs and index.html clipboard, PMO digest, snapshot, system-readiness and Client Presentation paths; cross-checked PMO matrix and existing findings.
+- Mapped exact source Export sets for Executive Report Text, Alerts Digest, Schedule Risk Digest and Unified PMO Digest. Unified digest composes Executive/Alert/Schedule Risk readers and does not include the persisted Escalations ledger.
+- Confirmed Snapshot templates include open-escalation metrics via computePhase19CurrentMetrics_; Escalations and PMO_Snapshots remain unapproved capabilities, so the template-copy path must remain blocked pending scope decision.
+- Confirmed Cutover Checklist copies system-readiness metadata. apiGetSystemReadinessStatus currently uses privileged-role plus Projects.view and exposes spreadsheet identity, tab checks and trigger count; target must require trusted Administrator.
+- Confirmed apiGenerateClientPresentation uses Projects.edit plus privileged-role checks, reads Project/Module/Activity/Permit/Milestone/Deliverable/Risk/Issue source arrays before applying focus scope, and publishes a bearer-token deck without selected-source Export preflight.
+- Recorded exact focus-scope Export sets in section 56.C. Client_Presentations and Client_Presentation_Tokens remain unapproved and outside DEC-014's fixed 28-resource base.
+- Confirmed apiGetPresentationScopeOptions returns Share_Token/shareUrl under Projects.view; token disclosure must be separated from ordinary deck metadata. Public token reader returns presentation-ready slides only, excluding rawMetrics and presenter-only notes.
+- Confirmed external Gemini API use occurs only when both PMS_ENABLE_GEMINI_PRESENTATION_GENERATION and PMS_ALLOW_BILLABLE_GEMINI_USAGE are true; DEC-007 prohibits billable use. Deterministic local generation is the zero-cost path.
+- Corrected Audit_Logs reader classification: apiGetExecutiveDashboardData returns scoped audit rows only when ctx.isAdmin === true; no standard CSV Export route exists.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 56 and PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md section 9; updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
+
+### C. Findings and status
+- Reused PMS-SEC-003 / PMS-SEC-010 / PMS-REP-001 / PMS-REP-006 / PMS-REP-007, DEP-075 / DEP-078 / DEP-079, XWP-028 / XWP-029 and TST-REP-005 / TST-REP-006. No duplicate IDs were created and no finding was marked resolved.
+- PMO Escalations, PMO_Snapshots, Client_Presentations, Client_Presentation_Tokens and digest dispatch remain unapproved. No PMO key/action was added.
+- WP-02 remains AUDITING; other work-package statuses/gates remain unchanged.
+- No code, Script Property, token, trigger, spreadsheet, permission row, TEST or Production resource was changed or accessed. No endpoint, email, publication or test was executed.
+
+### D. Exact next action
+1. Perform a consistency audit of the full 28-resource × nine-action applicability matrix, including every supported, conditional, trusted-Administrator-only and unsupported combination; reconcile the corrections in sections 48–56.
+2. Check that every resource row has source evidence, reader/writer/validator/consumer mapping, exact Export source sets, lifecycle constraints and a fail-closed disposition for unsupported actions.
+3. Prepare the six-role initial TRUE/FALSE grant proposal and the PMO capability decision package, including only decisions genuinely requiring user approval.
+4. Do not implement schema, role grants, UI/backend changes, PMO keys/actions, or runtime changes. TEST and Production remain untouched.
