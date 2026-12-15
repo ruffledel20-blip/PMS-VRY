@@ -493,3 +493,59 @@ No new finding, dependency, relationship or test ID was created. This is a corre
 - Do not change dictionary metadata status based solely on this identity tranche: the relevant source rows remain `PARTIAL_EVIDENCE` until all required writers, validators, read APIs, UI/report/export/import and historical-reference consumers have been reconciled.
 - No new finding, dependency, relationship or acceptance ID was created. Existing controls remain governing; no source code, runtime data, TEST or Production resource was changed.
 - Next pass: reconcile the 47 remaining PARTIAL_EVIDENCE fields by consumer family, beginning with the non-identity fields (business code/name/text and sequence/quantity/weight/unit), then date/duration/status and progress provenance. In parallel, complete the identity fields' export/import and cross-module consumer map before promoting any field status.
+
+
+## 21. Task/Sub-Task code, text, sequence, quantity, weight and unit source pass — 2026-12-15
+
+### 21.1 Source scope
+- Re-read `Code.gs` `apiSaveSubActivity`, `apiSaveTask`, `normalizeExecutionChildPayload_` and `preserveExecutionFields_`.
+- Re-read `Security.gs` nested request schemas and `validateApiV2Request_`.
+- Re-read `ExecutionHierarchyProgress.gs` `calculateExecutionHierarchyProgress_`.
+- Re-read active `index.html` execution-child editor, WBS tree, Project Overview WBS report and `exportHierarchicalWbsTree_`.
+- The source pass covers 16 fields: Task/Sub-Task Code, Name, Description, Sequence, Unit, Target_Quantity, Actual_Quantity and the corresponding Weight field. It does not close date/duration/status/progress fields or the complete report/export/import consumer matrix.
+
+### 21.2 Writer normalization and request validation
+
+| Field family | Current source behavior | Evidence / unresolved point |
+|---|---|---|
+| Code | Both writers map the table-specific code to normalized `Code`, then persist `String(Code || '').trim()`. Security declares each code as an optional string allowing empty. | Code is string-coerced and trimmed at persistence. Omission can still clear it because the writer constructs the mapped property even when absent; see PMS-SCH-038. |
+| Name | Security declares each name required as a string. The shared normalizer checks `String(Name || '').trim()` is non-empty. | The normalizer does not replace `result.Name` with the trimmed value; the writer persists the original value. Leading/trailing whitespace can remain. |
+| Description | Passed through the normalizer and persisted as `normalized.Description || ''`. | Description is not declared in either child endpoint's nested Security field schema and has no type validation in the shared normalizer. |
+| Sequence | Optional numeric field. Non-empty values are Number-coerced and must be finite and non-negative. | The active UI always sends `Sequence: ''`. The normalizer retains that own-property, and the writer persists blank. |
+| Unit | Passed through the normalizer and persisted as `normalized.Unit || ''`. | Unit is not declared in either child endpoint's nested Security field schema and has no type validation in the shared normalizer. |
+| Target_Quantity / Actual_Quantity | Optional numeric fields. Non-empty values are Number-coerced and must be finite and non-negative. | Empty values are permitted as blank. Unit compatibility is not checked by the shared normalizer or the progress engine. |
+| Activity_Weight / Task_Weight | Mapped to normalized `Weight`; non-empty values are Number-coerced and must be finite and non-negative. | The shared normalizer does not cap Weight at 100. Manual-weight progress calculation separately requires each applicable weight to be at most 100 and sibling totals to equal 100. PMS-SCH-014 remains governing. |
+
+### 21.3 Partial-update preservation — confirmed existing finding PMS-SCH-038
+- Both `apiSaveSubActivity` and `apiSaveTask` construct normalized input object literals containing every mapped field, including properties whose payload values are `undefined`.
+- `normalizeExecutionChildPayload_` copies every own-property from that object. Consequently, `preserveExecutionFields_` sees the field as supplied and does not restore the existing value, even when the original API payload omitted it.
+- This applies to Code, Description, Sequence, Unit, Target_Quantity, Actual_Quantity and Weight as well as the other mapped fields. Name is required and omission is rejected.
+- The active UI explicitly sends blank Sequence. For other optional editor fields, blank strings are also supplied and are persisted as blanks. This is an explicit blank payload, not an omitted property.
+- This behavior is already recorded under PMS-SCH-038 (OPEN / VERIFIED_CURRENT_SOURCE). Do not create a duplicate finding. The current evidence notes in the 16 corresponding dictionary rows now point to PMS-SCH-038 and do not claim omitted-field preservation.
+- The target partial-update contract must distinguish omitted from explicit clear. Do not infer that a blank UI value means preserve, and do not allow an ordinary edit to erase an unsubmitted value.
+
+### 21.4 Progress-engine consumers and unit semantics
+- `calculateExecutionHierarchyProgress_` validates Task/Sub-Task/Activity/Module identities and ancestry before calculating progress.
+- For Quantity-Based Accomplishment and Accepted Quantity-Based Accomplishment, positive `Target_Quantity` is used as the row weighting basis.
+- For Quantity-Based Accomplishment, `Actual_Quantity / Target_Quantity` supplies the leaf actual progress (capped at 100%). For Accepted Quantity-Based Accomplishment, accepted quantity evidence supplies actual progress and Target_Quantity remains the denominator.
+- For other progress methods, Task weighting uses `Activity_Weight` and Sub-Task weighting uses `Task_Weight`; Duration-Based Weighting uses `Baseline_Duration`.
+- The progress engine does not inspect `Unit` when it validates or aggregates quantity-based progress. No same-unit compatibility check was found in this source pass. The business rule for mixed units must be explicitly established before treating quantity-based sibling aggregation as safe.
+- `Sequence`, Code and Description are not used by this progress calculation.
+
+### 21.5 Active UI and report/print consumers
+- The Task/Sub-Task editor exposes Code, Name, owner label, Weight, Target_Quantity, Actual_Quantity, Unit, baseline dates, Actual_Progress, Status and Description. It does not expose Sequence; it sends Sequence as an empty string.
+- The WBS tree displays IDs, Names, owner/assignee labels, Weight, baseline start/finish, baseline duration and Status. It does not display Code, Description, Sequence, Unit or quantities.
+- The Project Overview WBS report builds a selected hierarchy projection with ID, Name, Weight, Actual/Planned progress and Status; it omits Code, Description, Sequence, Unit and quantities.
+- `exportHierarchicalWbsTree_` creates a print/PDF-style hierarchy table with ID, Name, Responsible/assignee label, Weight, Progress, baseline dates, duration and Status. It omits Code, Description, Sequence, Unit and quantities.
+- The generic `reportTable_` renderer only renders keys supplied by the caller; it does not add the omitted dictionary fields.
+- This is browser-side print/report evidence, not a complete CSV export review. The scoped CSV and whole-database import/export contracts remain to be reconciled field by field.
+
+### 21.6 Dictionary and control disposition
+- Updated evidence notes for the 16 corresponding Task/Sub-Task dictionary fields. All original metadata statuses remain unchanged; no PARTIAL_EVIDENCE row was promoted.
+- PMS-SCH-014 continues to govern numeric field ranges and weight semantics. PMS-SCH-038 continues to govern partial-update preservation. Existing quantity aggregation, progress provenance and UI controls remain in force; no new finding, dependency or acceptance ID was created in this tranche.
+- No application source, database, Google Sheet, TEST or Production resource was changed. No runtime or automated test was executed.
+
+### 21.7 Next source pass
+- Continue with date, duration, status and reported-versus-derived progress fields. Reconcile request schema, writer normalization, baseline-duration derivation, update after-image, progress provenance and lifecycle transitions.
+- Then complete field-specific CSV export, import/preflight, report/print and historical-reference consumer maps. Preserve existing IDs and acceptance scenarios; do not duplicate PMS-SCH-014 or PMS-SCH-038.
+- Do not publish target headers or begin implementation until the audit and architecture gates close.
