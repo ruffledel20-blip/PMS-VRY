@@ -1,5 +1,17 @@
 
 
+## LATEST CONTINUATION CHECKPOINT — canonical typed reference registry — 2026-12-15
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this tranche:** `de4fe95775898db858e10c0d9531404e55f531b7`.
+
+**Completed:** created `CANONICAL_TYPED_REFERENCE_REGISTER.csv` with all 124 source relationship records and exact existing crosswalk links. It classifies reference semantics, canonical hierarchy target candidates, Project-scope/ancestry rules, lifecycle/delete/reparent evidence, migration exception classes and fail-closed handling. The closure matrix now has 727 unique records and includes all 124 registered relationships. Existing 20 Calendar/Quality relationship matrix rows were refreshed; 104 missing relationship rows were added. The 64 Task/Sub-Task field/consumer tranche remains recorded.
+
+**Important boundary:** this is an inventory and exception-control register, not final physical FK/schema approval. Actor snapshots, role snapshots, free-text lists, immutable snapshots, audit correlations and typed assignments are not automatically converted into relational FKs. Non-hierarchy target names and unsupported type/nullability/cardinality decisions remain open. No source relationship row, audit finding, dependency or test ID was changed or created. All acceptance tests remain NOT_STARTED.
+
+**Next action:** close remaining reference-specific target contracts and exact row-level migration mapping, then consolidate permission/action implementation readiness against binding DEC-008/009/013/014. The 28-resource × nine-action applicability matrix and assignment-scoped grant model are already documented; do not reopen them. Permission implementation still requires endpoint/UI parity, grant preflight and environment snapshots. No runtime implementation or TEST/Production operation is authorized.
+
+
+
 ## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task target and consumer consolidation — 2026-12-15
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this tranche:** `f151959998c54a20e6f5f72b007684be82261125`. No branch switch or merge.
