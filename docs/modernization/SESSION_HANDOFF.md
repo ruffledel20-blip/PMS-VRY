@@ -4877,3 +4877,12 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Reuse existing findings and acceptance scenarios; create no duplicate IDs. Keep the five UNCLASSIFIED fields unchanged and do not publish ordered target headers or begin implementation until audit and architecture gates close.
 - Reconcile each tranche against RELATIONSHIP_REGISTER.csv, WP03_ACCEPTANCE_TRACEABILITY.csv, TEST_AND_ACCEPTANCE_REGISTER.csv and existing PMS-SCH/PMS-HIE/PMS-GOV/PMS-MIG controls. No TEST mutation or Production action is authorized.
 
+
+
+### Addendum — WP-03 crosswalk count reconciliation (2026-12-15)
+- During final control consistency checks, identified that the current WP-03 status paragraph and XWP-053 repeated a superseded 409 header-only field count, while the latest WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md read-back and the actual crosswalk show 385.
+- Reparsed the current 895-row WP03_ACCEPTANCE_TRACEABILITY.csv using quoted-field handling. Confirmed 771 FIELD rows and 124 RELATIONSHIP rows; 385 FIELD rows have semantic_review_status `SCHEMA_HEADER_PARITY_ONLY`.
+- Reconciled the current WP-03 status narrative to state that earlier 445/432/409 counts are historical and superseded by 385. Reconciled XWP-053 current evidence from 122 to 124 relationship rows, 893 to 895 crosswalk rows and 409 to 385 header-only field rows. Updated its relationship closure count to 124.
+- Recounted relationship semantic links: 123 of 124 have scenario links; Escalations.Owner_Email is the single documented N/A. Of 63 `NO_LITERAL_MATCH` relationships, 62 have semantic scenario links and the same Owner_Email row is N/A.
+- The corrected WP-03 status and XWP-053 were read back from GitHub and agree with the crosswalk. No finding/test status or semantic field classification was changed.
+- Latest authoritative branch HEAD before this handoff append: `efe4ad62b124e0502d69afc9d4606e2e7606503a`.
