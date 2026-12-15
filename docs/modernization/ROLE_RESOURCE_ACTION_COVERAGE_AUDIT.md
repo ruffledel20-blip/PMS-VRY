@@ -1599,3 +1599,126 @@ DEC-014's 28-resource base remains unchanged. The PMO candidate labels in PMO_PE
 This section reconciles source evidence and target disposition only; it does not approve any new resource key or action verb and does not alter DEC-008/009/014. It refines PMS-SEC-003 / PMS-REP-001 / DEP-100 and existing TST-SEC-001 / TST-REP-001. No duplicate finding, dependency or test ID.
 
 Static source inspection only. No digest email, trigger, snapshot, escalation, presentation, bearer token, spreadsheet, permission row, TEST or Production resource was accessed or changed. No endpoint was invoked and no tests were run.
+
+
+## 48. Consolidated target role/resource/action matrix and implementation dependency map — 2026-12-15
+
+### A. Binding registry and role model
+
+This consolidation uses DEC-008, DEC-009, DEC-013 and DEC-014 only. It does not create a new permission architecture or reopen the approved namespace.
+
+The exact 28-resource target registry is:
+
+| # | Canonical resource | Target boundary |
+|---:|---|---|
+| 1 | Portfolio | Portfolio-level projections; record exports remain source-resource gated. |
+| 2 | Projects | Project records and Project lifecycle. |
+| 3 | Modules | Module records. |
+| 4 | Activities | Activity records, including Activity scheduling fields. |
+| 5 | Tasks | Task records. |
+| 6 | Sub_Tasks | Sub-Task records. |
+| 7 | Project_Schedule | Cross-entity schedule, baseline, calendar, Gantt and schedule-report presentation. |
+| 8 | Schedule_Dependencies | Typed schedule dependency graph and edge operations. |
+| 9 | Progress | Progress records and review workflow. |
+| 10 | Milestones | Milestone records. |
+| 11 | Deliverables | Deliverable records and approval status boundary. |
+| 12 | Permits | Permit records. |
+| 13 | Risks | Risk records. |
+| 14 | Issues | Issue records. |
+| 15 | Repository | Repository records. |
+| 16 | Weekly_Reports | Weekly report records. |
+| 17 | Team_Workload | Workload records and views. |
+| 18 | Approvals | Approval stages and decisions. |
+| 19 | Change_Management | Change requests and change workflow. |
+| 20 | Action_Register | Unified action records. |
+| 21 | Meeting_Management | Meeting records and meeting workflow. |
+| 22 | Document_Control | Controlled documents and revisions. |
+| 23 | Quality_Management | Quality records and workflows. |
+| 24 | Procurement_Logistics | Procurement records. |
+| 25 | Financial_Monitoring | Financial records and monitoring. |
+| 26 | Excel_Import_Export | Import/export orchestration; source-resource grants remain independently required. |
+| 27 | Users_Admin | User and role administration, subject to trusted-Administrator safeguards. |
+| 28 | Audit_Logs | Audit-log access. |
+
+No source-era hierarchy resource, domain alias, compatibility fallback or dual-write is part of the target registry. In particular, old hierarchy/schedule permission names and Procurement/Financial aliases remain migration-source evidence only.
+
+The seven source-defined roles remain the exact role registry: Administrator, Project Director, Project Manager, Assistant Project Manager, Management, Project Team Member and Client. Under DEC-008, trusted Administrator global authority is identity-derived. The other six roles require explicit configurable grants and independent Project scope. The current hard-coded role ceilings are not target grants.
+
+### B. Action vocabulary and lifecycle separation
+
+The target common action vocabulary is the seven existing actions — view, create, edit, delete, approve, import and export — plus the two separately required lifecycle actions — archive and restore.
+
+DEC-013 mandates archive and restore independently for each of Projects, Modules, Activities, Tasks and Sub_Tasks. Neither action may be inferred from edit, another entity's grant or a role name.
+
+No dispatch, publish, manage_links or other additional action is approved. In particular, PMO_Digest.dispatch remains a proposal and Can_Dispatch must not be added to the target common schema unless formally approved.
+
+### C. Initial resource/action applicability crosswalk
+
+The following is a consolidated source-evidence and design-candidate crosswalk, not an approved grant matrix. It records minimum action paths already evidenced in the current source/audit records or mandated by binding decisions. It is deliberately not a claim that the listed actions are the complete supported set. Any action not established below remains unclassified and must not be enabled by inference.
+
+| Canonical resource | Evidence-backed candidate actions | Qualification / remaining classification |
+|---|---|---|
+| Portfolio | view | Portfolio record output must be authorized by exact source-resource Export grants for selected datasets; do not treat Projects.export as blanket authority. |
+| Projects | view, create, edit, archive, restore | Archive/Restore are separate under DEC-013. Ordinary metadata edit on archived Projects remains restricted. |
+| Modules | view, create, edit, delete, archive, restore, export | Independent Module grants; schedule composite export includes Module rows. Preserve Module parent/Project ancestry and child/reference guards. |
+| Activities | view, create, edit, delete, archive, restore, export | Independent Activity grants; dependency-edge mutations additionally require Schedule_Dependencies actions where applicable. |
+| Tasks | view, create, edit, delete, archive, restore, export | Independent Task grants and same-Project Module/Activity ancestry. |
+| Sub_Tasks | view, create, edit, delete, archive, restore, export | Independent Sub-Task grants and immediate-parent validation. |
+| Project_Schedule | view, edit, approve, export | Includes Gantt, baselines and calendars. Baseline/calendar create/update semantics and any additional action need endpoint-level classification; Gantt is not a separate resource. |
+| Schedule_Dependencies | view, create, edit, delete, export | Typed graph edge authorization remains distinct from Activity record authorization. |
+| Progress | view, create, edit, approve, export | Linked Activity synchronization additionally requires Project_Schedule.edit; constrained derived writes follow the adopted policy in section 36. |
+| Milestones | view, create, edit, export | Source Export is required when included in reports/publication; exact deletion/approval applicability remains to be confirmed. |
+| Deliverables | view, create, edit, approve, export | Approval outcomes require Deliverables.approve, not Create/Edit alone (PMS-SEC-020). |
+| Permits | view, create, edit, export | Source Export required when included in composite reporting/publication; remaining action applicability needs endpoint census. |
+| Risks | view, create, edit, export | Source Export required when included in report/publication; remaining action applicability needs endpoint census. |
+| Issues | view, create, edit, export | Source Export required when included in report/publication; remaining action applicability needs endpoint census. |
+| Repository | view, create, edit, export | Exact report/export and destructive-operation applicability remains to be confirmed. |
+| Weekly_Reports | view, create, edit, delete, export | CSV/print requires its own Export grant, distinct from Progress. |
+| Team_Workload | view, create, edit, delete, export | Cross-Project roll-ups require the corresponding resource grant for every contributing Project and a canonical identity key. |
+| Approvals | view, create, edit, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. |
+| Change_Management | view, create, edit, approve | Preserve Change Request transition, stage ordering, assignment and segregation rules. |
+| Action_Register | view, create, edit, delete | Source mapping must preserve canonical source entity identity and same-Project scope. |
+| Meeting_Management | view, create, edit, approve | Meeting close/decision paths require the exact action; unsupported Meetings report selector remains tracked separately. |
+| Document_Control | view, create, edit, approve, export | Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
+| Quality_Management | view, create, edit, approve, export | Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
+| Procurement_Logistics | view, create, edit, delete, export | Use only this canonical resource for procurement CRUD/export; no source alias or Projects fallback. |
+| Financial_Monitoring | view, create, edit, delete, export | Use only this canonical resource for financial/EVM export; no source alias or Projects fallback. |
+| Excel_Import_Export | import, export | Database backup/template/import safeguards remain trusted-Administrator-only. Feature dataset export still requires each source resource's Export grant. |
+| Users_Admin | view, create, edit | Trusted-Administrator identity and user-administration safeguards remain independent; exact delete/deactivation semantics need classification. |
+| Audit_Logs | view, export | Audit access must not be inferred from a general management role; exact audience and export behavior remain subject to source/decision review. |
+
+Matrix limitation: this table is not yet the frozen resource-specific applicability registry. It does not approve role grants, assign defaults, or authorize schema changes. Before implementation, complete the remaining endpoint/action census and explicitly classify every one of the nine actions as applicable or unsupported for every resource. Unsupported combinations must deny. Do not convert an unclassified action into an implicit grant.
+
+### D. Role/resource grant matrix status
+
+The six configurable non-Administrator roles across the 28-resource base produce 168 explicit role/resource pairs. The target grant matrix must contain one unambiguous row per approved pair and explicit Boolean values for every approved action column. The actual TRUE/FALSE values remain unapproved and are not inferred from the seven current role ceilings.
+
+Trusted Administrator global authority is not one of those 168 configurable grant rows. Any retained Administrator display row cannot confer or restrict global authority.
+
+### E. Implementation dependency map
+
+| Sequence | Dependency / workstream | Required deliverable and gate |
+|---:|---|---|
+| 1 | Registry and schema — WP-02/WP-03 | Freeze the 28 canonical resources and nine action fields; update Role_Permissions manifest and field dictionary together. Add Can_Archive and Can_Restore; do not add Can_Dispatch without approval. |
+| 2 | Endpoint/action contract — WP-02/WP-05/WP-06 | Map every endpoint, mutation, composite read/export and audit attribution to exact canonical resource/action pairs. Preauthorize every operation before any write; preserve Project scope, ownership, ancestry, approval segregation and trusted system safeguards. |
+| 3 | Resolver and preflight — WP-02/WP-03 | Replace fixed role ceilings and missing-row inheritance with one unique explicit role/resource row; missing, duplicate, unknown, malformed or unsupported values deny. Keep the preflight read-only and deterministic. |
+| 4 | Administrator management — WP-02/WP-07 | Add trusted-Administrator-only permission writer and schema-driven UI; require reason, actor, before/after values, lock, read-back and audit. No browser-only authorization. |
+| 5 | Page and action UI parity — WP-02/WP-07 | Derive page visibility and action affordances from effective View/action grants; remove role-name-only business gates. Preserve trusted-Administrator-only system pages and applicable DEC-010 drawer workflows. |
+| 6 | Audit and change traceability — WP-02/WP-05 | Reuse existing Audit_Logs fields where sufficient: Action, Module_Name, Record_ID, Previous_Value, Updated_Value, Reason_For_Change and actor fields. Do not add columns unless a source-backed gap is demonstrated. |
+| 7 | Historical grant reconciliation — WP-02/WP-04 | Snapshot/fingerprint source permission rows; classify aliases, duplicates, missing pairs and ambiguous broad grants. No automatic fan-out, Edit-to-Archive/Restore conversion, row selection, deletion or normalization. |
+| 8 | Acceptance and TEST — WP-08 | Reuse TST-SEC-001, TST-SEC-010, TST-SEC-013, TST-SEC-014–016, TST-REP-001 and linked XWP dependencies. Offline fixtures precede separately authorized isolated TEST validation. No Production work. |
+
+### F. Minimum formal decision package before grant migration
+
+1. Initial role grants: approve the explicit TRUE/FALSE grant values for the six configurable roles across the 28-resource matrix, including separate Archive/Restore treatment. No current role ceiling is an acceptable substitute.
+2. PMO capability disposition: either formally approve the exact independent resource/action boundaries for Escalations, Snapshots, Client Presentations and bearer-token operations, including whether a digest dispatch action is required, or explicitly defer/block those capabilities outside the 28-resource base. No candidate key or dispatch action is approved today.
+
+The following do not require reopening: target hierarchy, the 28-resource namespace, trusted Administrator global authority, zero-cost policy, separate Archive/Restore semantics, fail-closed handling of missing/duplicate/unknown rows, and source-specific Export checks. The recommended missing-row behavior is deny; a trusted Administrator may create an explicit row with all actions initially FALSE, then grant only reviewed actions with a reason and audit event.
+
+The current Audit_Logs fields can represent permission changes through a canonical action/resource/record reference, structured before/after values, reason and actor attribution. Reuse this contract unless later source evidence demonstrates a concrete retention or queryability gap.
+
+### G. Status and verification boundary
+
+This section consolidates existing evidence and technical recommendations; it does not approve grants, add resources/actions, amend DEC-008/009/013/014, or authorize implementation. The PMO candidates remain blocked. WP-02 remains AUDITING; dependent WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 work remains at its recorded status. All acceptance scenarios remain NOT_STARTED.
+
+Static repository inspection and documentation design only. No source code, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.

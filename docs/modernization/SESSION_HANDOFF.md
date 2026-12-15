@@ -3939,3 +3939,41 @@ Continue the final source/action coverage check for remaining composite report c
 
 ### C. Next action
 Prepare the consolidated target role/resource/action matrix and implementation dependency map using the fixed 28-resource namespace and approved DEC-008/009/013/014 only. Keep unresolved Escalation/Snapshot and Client Presentation capabilities explicitly blocked for formal decision; do not add PMO keys or new action verbs. Identify the minimum formal decisions needed before any authorization implementation design can be baselined. Continue zero-cost, data-preservation and TEST-before-Production constraints; no implementation or TEST/Production activity is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (consolidated permission matrix and dependency map)
+
+### A. Starting repository checkpoint and branch verification
+- Repository: ruffledel20-blip/PMS-VRY; GitHub default branch: main; authoritative programme branch: modernization/control-baseline.
+- Starting authoritative branch HEAD verified as 76cdf9c20d795e1be85ef30a01ea24bf95ff98e8 (commit date 2026-12-15T03:28:02Z).
+- Complete remote branch inventory: audit/repository-review at 280f04197e8967b16d51897aeeeeeab2e3944c8d; main at b66f6c3e8c7a65596de997957c2379d5fcba1172; modernization/control-baseline at 76cdf9c20d795e1be85ef30a01ea24bf95ff98e8. The branches API returned no second-page entries.
+- Tree inventory: audit branch 169 tree entries, with 151 files under docs/audit/ and no docs/modernization/; main 19 tree entries, with only the docs/modernization/ directory and no control files; authoritative branch 69 tree entries, with 52 files under docs/modernization/ and the complete control set. All three branches share the current application root source set except that the authoritative branch no longer contains Presentation.html.
+- Verified the six required control documents on the authoritative branch: MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md, MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv. Read the current handoff and supporting permission, namespace, PMO, acceptance and register records. The handoff's recorded next action was the consolidated target role/resource/action matrix and implementation dependency map; this session continued that task.
+
+### B. Source evidence and analysis completed
+- Read DEC-008/009/013/014 and confirmed the 28-resource namespace in CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md.
+- Reconciled the seven exact roles and current seven-action source vocabulary against ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md and ROLE_PERMISSION_CONTRACT_AUDIT.md.
+- Verified source files at the recorded blobs: Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; DatabaseSchemaManifest.gs current fetched blob recorded during this session.
+- Inspected the existing Role_Permissions ten-column source contract, current fixed role ceilings, missing-row inheritance, duplicate last-row-wins behavior, read-only Administrator matrix and absent authenticated permission write endpoint.
+- Confirmed Audit_Logs currently has ten fields, including Action, Module_Name, Record_ID, Previous_Value, Updated_Value, Reason_For_Change, User_Email and User_Name. The existing generic audit writer serializes before/after values and records actor identity; reuse is recommended unless a concrete evidence gap is found.
+- Reconciled current PMO candidate disposition: derived Alerts/Digest/Cross-Module Work retain source View/Export gates; Escalations and Snapshots remain unclassified separate ledgers; Client Presentation publication requires selected-source Export; bearer-token disclosure must be separated; digest dispatch is not an approved action; trigger configuration remains trusted-Administrator-only; System Readiness target must be trusted-Administrator-only.
+
+### C. Work completed and documentation changes
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 48: exact 28-resource target list, nine-action vocabulary, source-evidenced action candidate crosswalk, six-role/168-pair grant status, implementation dependency map and minimum formal decision package.
+- Updated WORK_PACKAGE_STATUS.md with the read-only permission matrix/dependency consolidation tranche.
+- Updated this SESSION_HANDOFF.md with the exact session work, evidence, status, unresolved decisions and next action.
+- No new finding, dependency, test or decision ID was created. MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, MASTER_CONTROL.md and DECISION_LOG.md were inspected and not changed because no finding, dependency, test, programme-level status or binding decision changed.
+
+### D. Findings, decisions and remaining matters
+- No existing finding was marked resolved. Existing PMS-SEC-003/PMS-SEC-009/PMS-SEC-020/PMS-SEC-023/PMS-SEC-026, DEP-073/DEP-100/DEP-125/DEP-128 and TST-SEC-001/TST-SEC-010/TST-SEC-013/TST-SEC-016/TST-REP-001 remain the relevant traceability records.
+- The 28-resource namespace and trusted Administrator boundary remain binding. The action candidate table is not a frozen applicability registry and does not approve grants.
+- Two formal decision packages remain before grant migration: (1) explicit initial TRUE/FALSE role grants for the six configurable roles across the 28-resource matrix, including Archive/Restore; (2) approve or explicitly defer the independent PMO Escalation/Snapshot/Client Presentation/token capabilities and any digest dispatch action. No PMO key or dispatch action is approved.
+- The fail-closed missing/duplicate/unknown row behavior remains the recommended target. A trusted Administrator-created missing row should begin with all actions FALSE and require explicit reasoned grants. The existing Audit_Logs schema appears sufficient for permission change actor/resource/record/before-after/reason evidence; no schema expansion is proposed.
+- WP-02 remains AUDITING. WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 remain at their recorded statuses. Gate 1 OPEN; Gates 2–6 NOT_STARTED. All acceptance scenarios remain NOT_STARTED.
+- No application source, manifest, dictionary, Role_Permissions row, live spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint, migration, deployment or test was executed.
+
+### E. Exact next action
+1. Continue the remaining endpoint-by-endpoint action applicability classification for the 28 canonical resources, using current Code.gs, Security.gs, Governance.gs, ChangeSet.gs, EVM.gs, index.html and existing audit sections. Explicitly classify each of the nine actions as applicable or unsupported per resource; do not infer from the current global seven-action source list.
+2. Reconcile each cross-resource mutation and composite read/export against its complete required grant set, reusing existing finding/dependency/test IDs.
+3. Prepare the explicit six-role grant proposal and PMO capability decision package for user review only after the action applicability matrix is evidence-complete. Until then, no permission schema, role grant, registry, source or runtime change is authorized.
+4. Preserve the zero-cost policy, canonical hierarchy, fixed 28-resource namespace, trusted Administrator identity, Project scope, separate Archive/Restore, source-specific Export checks, TEST-before-Production and no-production-change constraints.
