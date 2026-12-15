@@ -109,3 +109,18 @@ A source-to-template pass was completed against the same `modernization/control-
 8. System Readiness remains trusted-Administrator-only by default until a redacted project-scoped use case is justified.
 
 This pass confirms UI call-site parity only. It does **not** establish that the current UI hides controls by effective permissions; existing hard-coded page access and backend role gates remain subject to DEP-100 and the wider DEC-008/009 reconciliation. The proposed resource keys and grants remain unapproved. No source code, schema, permissions, Script Properties, triggers or spreadsheet data were changed.
+
+
+## 7. Clipboard report outputs — source Export boundary and system metadata separation — 2026-12-15
+
+A further active-index trace identified five record-bearing clipboard outputs: Executive Report Text, Alerts Digest, Schedule Risk Digest, Unified PMO Digest and Snapshot report templates. Their current producers are the Projects/View-gated Executive Dashboard, Alert Threshold, Schedule Risk, Unified Digest and Snapshot readers. The readers preserve useful source-specific View checks, but the client copy actions do not perform a separate Export authorization check.
+
+Target disposition:
+- Treat clipboard-ready report text as report export, not as a free consequence of View.
+- Require the union of exact canonical source Export grants for the data actually represented. Executive report sources include Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports. Alert digest sources include Projects, Team_Workload, Financial_Monitoring and Procurement_Logistics. Schedule Risk sources include Projects, Milestones, Deliverables and Permits. Unified Digest requires the union of its component report source grants.
+- Snapshot templates use Executive, Alert, Schedule Risk and Escalation metrics. Keep Escalation and Snapshot resource/action candidates unapproved; do not create PMO_Digest/PMO_Snapshots permission keys or derive Export from Projects.view. Resolve the Escalation source through this existing PMO matrix and the formal DEC-008/009 decision process.
+- Preflight all required source grants before returning clipboard-ready composite text. Preserve Project scope, source completeness, redaction and audit evidence.
+
+The Cutover Checklist copies connected-spreadsheet and system-readiness metadata, not an ordinary feature dataset; retain the separate trusted system-metadata authorization classification. Copy Presentation Link copies only a URL and remains under the separate Client Presentation token contract. These do not create new feature Export actions.
+
+This evidence refines the existing source/action and UI matrix only. The proposed PMO resources/actions remain unapproved; no code, permission schema, Script Property, trigger, spreadsheet, TEST or Production resource was changed.
