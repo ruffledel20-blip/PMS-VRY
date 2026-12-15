@@ -670,3 +670,17 @@ This read-back supersedes earlier dated totals in this document. Counts were par
 - WP03 acceptance crosswalk: **385** FIELD rows remain `SCHEMA_HEADER_PARITY_ONLY` at this read-back.
 
 Programme remains AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT. WP-01/02/03/05/06 remain AUDITING; WP-04/07/08 remain NOT_STARTED. The newly added PMS-SCH-037 / DEP-129 and source-driven schema reconciliation work do not close Gate 1 or authorize implementation, TEST mutation, migration or Production activity.
+
+
+## Authoritative control totals — 2026-12-15 (after PMS-SCH-038)
+
+Latest quoted-CSV read-back on the control branch:
+- MASTER_AUDIT_REGISTER: **116** findings, all 11-column rows.
+- DEPENDENCY_REGISTER: **126** dependencies, all 7-column rows.
+- RELATIONSHIP_REGISTER: **124** relationship rows.
+- CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER: **64** groups.
+- FIELD_DICTIONARY_BASELINE: **771** fields, with **5 UNCLASSIFIED** unchanged.
+- TEST_AND_ACCEPTANCE_REGISTER: **89** scenarios; all **NOT_STARTED**.
+- WP03_ACCEPTANCE_TRACEABILITY: **895** rows total (771 FIELD and 124 relationship rows); **385** FIELD rows remain `SCHEMA_HEADER_PARITY_ONLY`.
+
+PMS-SCH-038 / DEP-130 / TST-SCH-014 are control records only. The new finding remains OPEN; no code fix or test has been performed. Programme remains AUDIT / PREPARATION and is not ready for implementation or deployment.
