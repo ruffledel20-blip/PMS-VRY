@@ -1443,3 +1443,46 @@ Preserve independent Procurement_Logistics and Financial_Monitoring grants; Proj
 
 Static source review only. No endpoint was invoked, no export was generated, no permission row or runtime data was accessed, no code was changed and no test was executed.
 
+
+
+## 43. Active index.html action-gate reconciliation — Procurement/Financial Monitoring, Project Schedule, PMO and EVM — 2026-12-15
+
+### A. Procurement and Financial Monitoring
+- `index.html:5145` and `5270` derive shared form visibility from `create || edit`. Row Edit/Delete controls use individual flags, but an Edit-only user still sees a blank Add/Create form.
+- `apiSaveProcurementItem` (`Code.gs:6661`) and `apiSaveFinancialItem` (`Code.gs:6752`) select Create when no record ID is supplied and Edit when an existing ID is supplied. Thus the Edit-only user is offered a Create path that the backend correctly denies. Create-only users do not receive Edit row controls.
+- The backend still checks source-era Procurement/Financials identities. Section 42 already records target identities Procurement_Logistics and Financial_Monitoring; do not duplicate that namespace finding.
+- Target UI: separate button-triggered Create and Edit drawers, each visible only for its exact action, under DEC-010. Keep independent Delete controls and backend authorization. This refines PMS-SEC-003 / DEP-100 and PMS-UI-001.
+
+### B. Project Schedule, Gantt, baseline and calendar controls
+
+| UI / operation | Current source behavior | Target action gate |
+|---|---|---|
+| Gantt workspace read | `apiGetGanttAndBaselines` is gated by `Gantt_Chart.view` (`Code.gs:4670`), although DEC-014 makes Gantt part of the single schedule authorization boundary. | `Project_Schedule.view`; no independent Gantt grant. |
+| Gantt weighted-progress recalculation | The response returns `canEdit` from the schedule Edit grant and `canManageControls` from `isPrivilegedProjectRole_`. UI hides roll-up controls using only `canManageControls` (`index.html:2350-2356`); `apiRecalculateWeightedProgress` requires `WBS_Schedule.edit` (`Code.gs:4978`). | `Project_Schedule.edit`; no fixed role allowlist substitute. |
+| Schedule baseline capture | The same role-only flag controls the button, while `apiCreateProjectBaseline` requires `WBS_Schedule.approve` (`Code.gs:4871`). Returned `canApprove` is not used. | `Project_Schedule.approve`; show the button from the effective Approve flag. |
+| Calendar definition version | `apiCreateProjectCalendarVersion` calls `assertAdministrator_` (`Code.gs:4798`; `Database.gs:392`). The Project Work Calendar panel is shown only when `APP_STATE.ctx.isAdmin` (`index.html:2120, 2153`). | Preserve trusted-Administrator-only calendar-definition creation as an independent system safeguard. |
+| Project calendar assignment | `assignProjectCalendarToProject_` requires `WBS_Schedule.edit` and Project assignment, then checks active-Project state and compare-and-set assignment version (`Database.gs:463` onward). The only UI assignment path is inside the Administrator-only definition form (`index.html:2290-2343`). | `Project_Schedule.edit` for assignment of an existing immutable version. Separate assignment UI from Administrator-only definition creation; retain concurrency, active-Project and ownership checks. |
+
+The Gantt response supplies separate Edit and Approve flags; the active UI ignores them in favor of a role-derived flag. The current helper admits Administrator, Project Director, Project Manager and Assistant Project Manager, not a substitute for DEC-009 configurable actions. This refines PMS-SEC-003 / DEP-100 and PMS-SEC-023 / DEP-125. No new finding.
+
+### C. PMO Digest, Escalations and Snapshots
+
+| Operation | Current backend gate / UI evidence | Target disposition |
+|---|---|---|
+| Build/read PMO Digest | `apiBuildUnifiedPmoDigest` and source reads require `Projects.view` plus `assertPrivilegedManagementRole_` (`Code.gs:7767` onward). | Keep Project scope and source-module View checks; resolve dedicated PMO capability classification only through the existing PMO matrix/decision process. |
+| Manual email dispatch | `apiDispatchPmoDigestEmail` requires `Projects.view` plus the same role allowlist (`Code.gs:7868`). Send Digest is rendered without a dispatch action flag (`index.html:6803`). `sendUnifiedDigestEmail_` calls the endpoint without an explicit idempotency key (`index.html:6820-6846`); this remains under PMS-API-004 / TST-API-003. | A read grant must not by itself authorize an email side effect. Keep dispatch candidates unapproved until the existing PMO decision; retain durable duplicate-send protection and audit outcomes. |
+| Scheduled trigger configuration | UI hides Schedule unless `APP_STATE.ctx.isAdmin` and shows the form only when `res.isAdmin` (`index.html:6904` onward). Backend combines `Projects.view` with `isPhase17Admin_` (`Code.gs:7998`). | Preserve trusted Administrator-only trigger/system configuration; verify trusted identity rather than role labels under DEC-008. |
+| Escalation create/update/resolve | UI always renders Save, Edit and Resolve controls (`index.html:7095-7250`). `apiUpsertEscalationItem` distinguishes new/existing records, but both require `Projects.edit` (`Code.gs:8274` onward). | Separate Create and Edit affordances/actions in the approved model; do not promote proposed PMO_Escalations or new keys without a formal decision. Preserve Project ownership, lock, audit and rollback. |
+| Snapshot capture | Capture Snapshot is always rendered (`index.html:7495-7508`); `apiCapturePmoSnapshot` requires `Projects.edit` after the privileged-role check (`Code.gs:8535`). | Bind visibility to the approved action model. PMO_Snapshots remains a proposal, not an approved resource. Preserve immutable snapshot, actor, audit and rollback safeguards. |
+
+The PMO Quick Access panel is itself shown through `canManageProject_()`, but that role-based visibility does not provide per-operation Create/Edit/dispatch authorization. Keep proposed PMO resources/actions unapproved until existing classification and decision work is complete. These mismatches refine PMS-SEC-003 / DEP-100; no duplicate finding or dependency.
+
+### D. EVM UI integration boundary
+- Active `index.html` contains no call to `apiGetEvmProjectData` or any EVM create/submit/review/approve/calculation endpoint. Its only EVM presentation is a read-only summary from `res.evmPeriod` when schedule and Financial Monitoring access are both present (`index.html:2994-3025`), plus an EVM CSV export control (`index.html:6146-6148`).
+- `EVM.gs` describes the operational APIs as source-only until deployed with the matching database migration (`EVM.gs:1-7`). No active EVM authoring controls exist to reconcile; do not infer availability or invent a UI path.
+- At implementation readiness, wire EVM operations to canonical `Financial_Monitoring` View/Create/Approve actions as applicable, preserving Project ownership, baseline revision, evidence, segregation-of-duties and source-link safeguards. EVM CSV remains `Financial_Monitoring.export` as resolved in sections 39/42.
+
+### E. Traceability and verification
+This tranche refines existing **PMS-SEC-003 / DEP-100 / TST-SEC-001**, canonical namespace **PMS-SEC-023 / DEP-125**, and digest duplicate-send **PMS-API-004 / TST-API-003**. No new finding, dependency, test ID or PMO resource/action.
+
+Static inspection only. No endpoint, email, trigger, Script Property, permission row, spreadsheet, database, TEST or Production resource was accessed. No application source/runtime configuration was changed and no test was executed.
