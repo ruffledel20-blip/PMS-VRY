@@ -5086,3 +5086,33 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Latest verified branch HEAD before this checkpoint correction: `7121b48d67b6cc40694126f51ced8edc42800d59`.
 - WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. All 89 acceptance scenarios remain NOT_STARTED. No application source, schema, database, Google Sheet, TEST or Production resource was changed or accessed. No tests, imports, exports, migrations or deployments were run.
 - MASTER_CONTROL.md and DECISION_LOG.md do not require changes: no programme-level status or binding decision changed. No new finding, dependency, relationship or acceptance ID was created.
+
+
+## Session continuation — WP-03 Pass B identity and parent-field target classification (2026-12-15)
+
+### A. Verified starting checkpoint
+- Authoritative branch: `modernization/control-baseline`; starting HEAD: `9db277d8d43ff022c417f860cdf65883af0c2025`.
+- Reverified the full remote branch list (three branches), default branch (`main`), commit dates and recursive tree inventories. The authoritative six-document control set and supporting modernization artifacts are present on this branch; neither `main` nor `audit/repository-review` contains that control set.
+- Read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md, MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv. Rechecked the Task/Sub-Task field dictionary and consumer audit required by the current handoff.
+- Latest recorded next action was closure of 47 PARTIAL_EVIDENCE Task/Sub-Task field contracts. The EVM source-array census is already complete; do not repeat it. The member-level validator remains open under PMS-SCH-022 / DEP-052 / XWP-010/XWP-011 / TST-REF-012.
+
+### B. Work performed
+- Converted the already source-recorded identity/parent evidence into a proposed canonical target classification in TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md section 27.
+- Mapped source Sub_Activities identity to canonical Tasks.Task_ID and source Tasks identity to canonical Sub_Tasks.Sub_Task_ID, retaining distinct typed identity spaces and leaving target ID format/collision policy unresolved.
+- Recommended required Project_ID scope FKs, Tasks.Activity_ID and Sub_Tasks.Task_ID as the sole typed immediate-parent FKs, and derivation of higher ancestry by traversal. Recommended removing source Parent_Type/Parent_ID and duplicated ancestor fields from the target contract, with explicit migration exceptions for ambiguous historical rows.
+- This is design classification only; no schema decision, implementation, migration or test was performed.
+
+### C. Documentation updates
+- Updated TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md (section 27), WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md.
+- MASTER_CONTROL.md and DECISION_LOG.md were inspected; no programme-level status or binding decision changed, so neither required modification.
+- MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv were inspected; no new finding/dependency was justified. Existing IDs remain in force. No relationship or acceptance IDs were added. The 47 PARTIAL_EVIDENCE statuses and five UNCLASSIFIED fields remain unchanged.
+
+### D. Safety and verification
+- Read-only GitHub repository inspection followed by documentation-only commits on the existing authoritative branch.
+- No application source, runtime database, Google Sheet, TEST or Production resource was changed or accessed. No tests, imports, exports, migrations or deployments were run. No branch was created, merged or deleted.
+- Before commit, the proposed changes were limited to the three named documentation files; unrelated files and branches were not targeted.
+
+### E. Current status and exact next action
+- WP-03 remains AUDITING; Gate 1 remains OPEN. WP-01/02/05/06 remain AUDITING; WP-04/08 NOT_STARTED; WP-07 AUDITING. All acceptance scenarios remain NOT_STARTED.
+- Continue WP-03 Pass B by classifying the remaining Task/Sub-Task scalar and operational fields in coherent groups: business/display text and sequence; assignee identity; quantities/weights; date/duration; progress/status; generated actor/time and lifecycle fields. For each, specify canonical field name, type, requiredness/nullability/default, validation, persistence, consumer and import/export contract. Reuse PMS-SCH-014/016/027/028/032/038, PMS-GOV-004/011 and existing dependency/test IDs. Do not infer business rules or promote dictionary status without complete evidence. Keep the five UNCLASSIFIED fields unchanged.
+- After field groups, complete cross-module reference/lifecycle and acceptance traceability. Do not repeat the completed typed schedule graph, Activity mirror/backfill or EVM source-array census absent contradictory source changes. No implementation before Gate 1 and architecture/design closure; no TEST mutation or Production action is authorized.
