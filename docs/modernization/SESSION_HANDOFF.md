@@ -3977,3 +3977,33 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Reconcile each cross-resource mutation and composite read/export against its complete required grant set, reusing existing finding/dependency/test IDs.
 3. Prepare the explicit six-role grant proposal and PMO capability decision package for user review only after the action applicability matrix is evidence-complete. Until then, no permission schema, role grant, registry, source or runtime change is authorized.
 4. Preserve the zero-cost policy, canonical hierarchy, fixed 28-resource namespace, trusted Administrator identity, Project scope, separate Archive/Restore, source-specific Export checks, TEST-before-Production and no-production-change constraints.
+
+
+## Session continuation checkpoint — 2026-12-15 (backend permission-call census)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting branch HEAD verified: a761cdf4c45c46d86d6cd88d8928077b1117b051.
+- Continued from the prior committed section 48 matrix consolidation; no completed audit was repeated.
+
+### B. Work performed and evidence
+- Re-scanned current Code.gs, Security.gs, Governance.gs, ChangeSet.gs, EVM.gs and ExecutionHierarchyProgress.gs using the authoritative branch source blobs.
+- Enumerated static and dynamic assertPermission_ call sites, Project Controls registry configuration, EVM action arguments, report/export mappings, Change Set domain configuration and the API allowlist.
+- Confirmed Project Controls generic registry View/Create/Edit/Delete paths for Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals.
+- Confirmed Governance action paths for Meeting_Management, Change_Management, Approvals, Action_Register, Document_Control and Quality_Management.
+- Confirmed EVM action paths pass View/Create/Approve through the Financial Monitoring authorization boundary, currently via the source-era Financials alias.
+- Reconfirmed Change Set's missing per-operation resource Edit/Delete preauthorization; reused PMS-SEC-024 / DEP-126 / TST-SEC-014.
+- Corrected section 48: portfolio CSV is Projects.export, not Portfolio.export; Project Controls Delete applicability was added; Financial_Monitoring includes EVM Approve; Audit_Logs read/export remains unclassified because no active reader was found in the inspected API allowlist.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 49 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
+
+### C. Findings and status
+- No new finding, dependency, test or decision ID was created. Existing traceability records remain unchanged.
+- No finding was marked resolved. The action applicability registry is still incomplete; no role grants or unsupported-action map has been approved.
+- WP-02 remains AUDITING; WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 remain at their recorded statuses. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all acceptance scenarios NOT_STARTED.
+- No application source, runtime configuration, manifest, dictionary, Role_Permissions row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Continue the nine-action applicability review for the remaining canonical resource boundaries, prioritizing Project_Schedule baseline/calendar lifecycle, Schedule_Dependencies edge deactivation/deletion, Project and entity hard-delete versus Archive/Restore, Users_Admin and Audit_Logs read/write scope, and import behavior.
+2. Reconcile every remaining composite reader/export source set against its exact per-Project source grants and preserve existing findings/tests.
+3. Once the action applicability map is evidence-complete, prepare the six-role grant proposal and PMO capability decision package. Keep all PMO candidates blocked; do not add resource keys or action verbs.
+4. No permission schema, role grant, registry, application source, runtime, TEST or Production change is authorized by this audit tranche.

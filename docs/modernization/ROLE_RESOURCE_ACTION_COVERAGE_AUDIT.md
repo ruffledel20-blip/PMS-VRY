@@ -1658,8 +1658,8 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 
 | Canonical resource | Evidence-backed candidate actions | Qualification / remaining classification |
 |---|---|---|
-| Portfolio | view, export | The current portfolio CSV contains Project summary records only and therefore uses Projects.export with per-Project assignment filtering; composite reports must additionally require the exact Export grant for every other source resource actually included. No separate Portfolio.export is established. |
-| Projects | view, create, edit, archive, restore | Archive/Restore are separate under DEC-013. Ordinary metadata edit on archived Projects remains restricted. |
+| Portfolio | view | Portfolio projections use Portfolio.view. The portfolio CSV contains Project summary records only and is authorized by Projects.export with per-Project assignment filtering; composite reports require the exact Export grant for every additional source resource actually included. No separate Portfolio.export is established. |
+| Projects | view, create, edit, export, archive, restore | Projects.export authorizes the Project-summary portfolio CSV. Archive/Restore are separate under DEC-013. Ordinary metadata edit on archived Projects remains restricted. |
 | Modules | view, create, edit, delete, archive, restore, export | Independent Module grants; schedule composite export includes Module rows. Preserve Module parent/Project ancestry and child/reference guards. |
 | Activities | view, create, edit, delete, archive, restore, export | Independent Activity grants; dependency-edge mutations additionally require Schedule_Dependencies actions where applicable. |
 | Tasks | view, create, edit, delete, archive, restore, export | Independent Task grants and same-Project Module/Activity ancestry. |
@@ -1667,25 +1667,25 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Project_Schedule | view, edit, approve, export | Includes Gantt, baselines and calendars. Baseline/calendar create/update semantics and any additional action need endpoint-level classification; Gantt is not a separate resource. |
 | Schedule_Dependencies | view, create, edit, delete, export | Typed graph edge authorization remains distinct from Activity record authorization. |
 | Progress | view, create, edit, approve, export | Linked Activity synchronization additionally requires Project_Schedule.edit; constrained derived writes follow the adopted policy in section 36. |
-| Milestones | view, create, edit, export | Source Export is required when included in reports/publication; exact deletion/approval applicability remains to be confirmed. |
-| Deliverables | view, create, edit, approve, export | Approval outcomes require Deliverables.approve, not Create/Edit alone (PMS-SEC-020). |
-| Permits | view, create, edit, export | Source Export required when included in composite reporting/publication; remaining action applicability needs endpoint census. |
-| Risks | view, create, edit, export | Source Export required when included in report/publication; remaining action applicability needs endpoint census. |
-| Issues | view, create, edit, export | Source Export required when included in report/publication; remaining action applicability needs endpoint census. |
-| Repository | view, create, edit, export | Exact report/export and destructive-operation applicability remains to be confirmed. |
+| Milestones | view, create, edit, delete, export | Generic Project Controls registry writer exposes Create/Edit/Delete; report/publication requires Export. |
+| Deliverables | view, create, edit, delete, approve, export | Generic registry exposes Create/Edit/Delete; approval outcomes require Deliverables.approve, not Create/Edit alone (PMS-SEC-020). |
+| Permits | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
+| Risks | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
+| Issues | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
+| Repository | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
 | Weekly_Reports | view, create, edit, delete, export | CSV/print requires its own Export grant, distinct from Progress. |
 | Team_Workload | view, create, edit, delete, export | Cross-Project roll-ups require the corresponding resource grant for every contributing Project and a canonical identity key. |
-| Approvals | view, create, edit, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. |
-| Change_Management | view, create, edit, approve | Preserve Change Request transition, stage ordering, assignment and segregation rules. |
+| Approvals | view, create, edit, delete, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. Generic registry Delete is source-exposed but must be reconciled with immutable approval-history safeguards. |
+| Change_Management | view, create, edit | Preserve Change Request transition, stage ordering, assignment and segregation rules; decision authority is separately Approvals.approve. |
 | Action_Register | view, create, edit, delete | Source mapping must preserve canonical source entity identity and same-Project scope. |
 | Meeting_Management | view, create, edit, approve | Meeting close/decision paths require the exact action; unsupported Meetings report selector remains tracked separately. |
-| Document_Control | view, create, edit, approve, export | Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
-| Quality_Management | view, create, edit, approve, export | Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
+| Document_Control | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Document_Control.delete preauthorization. Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
+| Quality_Management | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Quality_Management.delete preauthorization. Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
 | Procurement_Logistics | view, create, edit, delete, export | Use only this canonical resource for procurement CRUD/export; no source alias or Projects fallback. |
-| Financial_Monitoring | view, create, edit, delete, export | Use only this canonical resource for financial/EVM export; no source alias or Projects fallback. |
+| Financial_Monitoring | view, create, edit, delete, approve, export | EVM submit/review/approval paths use the Financial Monitoring authorization boundary; use only this canonical resource for financial/EVM export, with no source alias or Projects fallback. |
 | Excel_Import_Export | import, export | Database backup/template/import safeguards remain trusted-Administrator-only. Feature dataset export still requires each source resource's Export grant. |
 | Users_Admin | view, create, edit | Trusted-Administrator identity and user-administration safeguards remain independent; exact delete/deactivation semantics need classification. |
-| Audit_Logs | view, export | Audit access must not be inferred from a general management role; exact audience and export behavior remain subject to source/decision review. |
+| Audit_Logs | unclassified | Current source confirms append/write audit infrastructure but no active Audit_Logs reader or Export endpoint was found in the inspected API allowlist. Define the target reader, audience and supported actions before granting access. |
 
 Matrix limitation: this table is not yet the frozen resource-specific applicability registry. It does not approve role grants, assign defaults, or authorize schema changes. Before implementation, complete the remaining endpoint/action census and explicitly classify every one of the nine actions as applicable or unsupported for every resource. Unsupported combinations must deny. Do not convert an unclassified action into an implicit grant.
 
@@ -1722,3 +1722,65 @@ The current Audit_Logs fields can represent permission changes through a canonic
 This section consolidates existing evidence and technical recommendations; it does not approve grants, add resources/actions, amend DEC-008/009/013/014, or authorize implementation. The PMO candidates remain blocked. WP-02 remains AUDITING; dependent WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 work remains at its recorded status. All acceptance scenarios remain NOT_STARTED.
 
 Static repository inspection and documentation design only. No source code, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+
+## 49. Backend permission-call census and action applicability refinements — 2026-12-15
+
+### A. Source set and method
+
+Read-only source scan against the authoritative branch:
+- Code.gs — blob SHA 0531ce3706fa77fa894a5bec81caea1532874b84.
+- Security.gs — blob SHA f84b6c4c27f0cd1170181066627b4fd3a8723eb2.
+- Governance.gs — blob SHA 08079a638eb55b398ee9de947de6360ba09b8cbf.
+- ChangeSet.gs — blob SHA f27072f036c5f55b7709a8ed7081349796ca5c03.
+- EVM.gs — blob SHA ec161fd25af732afbcd511bc71765d3e142ca431.
+- ExecutionHierarchyProgress.gs — blob SHA bdbef2dcc8bc5851efb8b0e41fb3203598916a0b.
+
+The scan enumerated literal assertPermission_ calls, variable/dynamic permission calls, registry configurations, EVM action arguments, report/export maps and the current API allowlist. This is a static call-site census; it does not prove runtime behavior or close every action's semantic applicability.
+
+### B. Source-to-target action evidence
+
+| Current source path / contract | Current source action evidence | Canonical target disposition |
+|---|---|---|
+| Module writer and lifecycle | apiSaveMainWbs uses WBS_Structure Create/Edit behind a fixed privileged-role helper; apiSetWbsRecordArchived uses WBS_Structure.edit for both archive and restore. | Modules.create/edit and Modules.archive/restore. Remove the role-name ceiling; lifecycle is separate from Edit. |
+| Activity writer and lifecycle | apiSaveActivity uses Schedule_Activities Create/Edit behind a fixed role/ownership helper; archive uses WBS_Structure.edit. | Activities.create/edit and Activities.archive/restore. Activity dependency changes additionally require Schedule_Dependencies actions. |
+| Task and Sub-Task writers/lifecycle | apiSaveSubActivity and apiSaveTask use the WBS structure helper for Create/Edit; apiArchiveExecutionRecord uses the same legacy Edit gate for both lifecycle directions. | Tasks and Sub_Tasks have independent Create/Edit and Archive/Restore grants. Do not share one entity grant. |
+| Schedule and Gantt readers | apiGetProjectWbsAndSchedule uses WBS_Schedule.view; apiGetGanttAndBaselines uses Gantt_Chart.view and then WBS_Schedule.view; Project Controls inputs also use one WBS_Schedule.view for multiple hierarchy/schedule datasets. | Project_Schedule.view governs schedule/Gantt/baseline/calendar presentation. Modules, Activities, Tasks, Sub_Tasks and Schedule_Dependencies require their own View grants for separately exposed entity datasets. |
+| Schedule dependency writer | apiSaveExecutionDependency uses Dependencies Create/Edit. | Schedule_Dependencies.create/edit. Delete applicability remains unconfirmed by this direct-call scan and must be checked against every edge deactivation/deletion path. |
+| Project Controls registry | CONTROLS_REGISTRY_CONFIG includes Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals. The generic registry endpoints use the configured resource for View, Create/Edit and Delete. | All seven resources require explicit View/Create/Edit/Delete classification. Report output additionally requires the exact resource Export grant. Deliverables approval outcomes require Deliverables.approve. Approvals stage creation/edit/decision are distinct Create/Edit/Approve operations. Approval Delete must be reconciled with immutable history safeguards. |
+| Progress and weekly reports | Progress reader/writer/reviewer use Progress View/Create/Edit/Approve; Weekly Reports writer/deleter use Weekly_Reports Create/Edit/Delete; Project Overview also composes Progress and Weekly Reports. | Keep Progress and Weekly_Reports independent. Progress-linked Activity synchronization additionally requires Project_Schedule.edit. CSV/print requires each respective Export grant. |
+| Team Workload | Team Workload readers/writer/deleter use Team_Workload View/Create/Edit/Delete. | Team_Workload View/Create/Edit/Delete; Export remains separately gated. Cross-Project aggregation requires the grant for each contributing Project and a canonical identity key. |
+| Procurement and Financial Monitoring | Procurement/Financial writers and deleters use source aliases; readers use canonical View; EVM passes Create/Approve/View through the Financials alias; scoped exports use alias resolution. | Use Procurement_Logistics and Financial_Monitoring only. Financial_Monitoring must cover EVM View/Create/Approve and Export as applicable. Remove aliases/fallbacks during controlled implementation. |
+| Governance — Meetings | Governance endpoints use Meeting_Management Create/Edit/Approve. | Meeting_Management.view/create/edit/approve; preserve transition rules and Project scope. |
+| Governance — Change Requests and Approvals | Change request creation/edit uses Change_Management; decisions use Approvals.approve; approval stages use Approvals.edit/approve, with the new-stage defect already tracked. | Change_Management.view/create/edit and Approvals.view/create/edit/approve. Reuse PMS-SEC-026 / DEP-128 / TST-SEC-016. |
+| Governance — Unified Actions | Unified Action create/update/transition uses Action_Register Create/Edit. | Action_Register.view/create/edit. No separate delete action was established in this scan. |
+| Governance — Document Control | Document revision endpoints use Document_Control Create/Edit/Approve. | Document_Control.view/create/edit/approve; Change Set deletion also requires Document_Control.delete before any write. |
+| Governance — Quality | Quality inspection/NCR/action/acceptance endpoints use Quality_Management Create/Edit/Approve. | Quality_Management.view/create/edit/approve; Change Set deletion also requires Quality_Management.delete before any write. |
+| Change Set execution | apiApplyApprovedChangeSet currently requires Approvals.approve, then applies update/delete operations across Module, Activity, Financial Monitoring, Team Workload, Risk, Document Control and Quality domains without matching per-operation resource Edit/Delete checks. | Preauthorize each operation against the exact canonical resource Edit/Delete action before Prepared journal or business writes. Reuse PMS-SEC-024 / DEP-126 / TST-SEC-014. |
+| Portfolio export | apiExportScopedDatasetCsv portfolio branch checks Projects.view and Projects.export, then filters Project summary rows by global/assigned Project scope. | Projects.export authorizes the Project-summary CSV; no separate Portfolio.export is established. Preserve per-Project scope. |
+| Feature module reports | apiGetProjectModuleReportData uses an explicit resource map and each mapped resource's Export action. | Retain exact per-resource Export. The supported selector list and Meetings mismatch remain under PMS-REP-001 / TST-REP-001. |
+| Composite schedule CSV | The schedule export emits nine groups across Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables, while the current branch checks one source-era schedule Export grant. | Preflight all eight canonical source Export grants before any source read/output; deny atomically. Reuse PMS-SEC-016 / DEP-104 / TST-REP-001. |
+| EVM CSV | EVM CSV currently uses the Financials alias. | Financial_Monitoring.export; preserve the already-resolved mapping. EVM source-array provenance remains separate under PMS-SCH-022 / TST-REF-012. |
+| Database transfer and readiness | Import/backup/template paths use dedicated trusted-Administrator guards rather than ordinary feature permission calls. | Preserve trusted-Administrator-only system safeguards. Do not turn database transfer into ordinary Excel_Import_Export grants. |
+| Audit trail | writeAuditLog_ appends Audit_Logs records; no active Audit_Logs reader or Export endpoint was found in the inspected API allowlist. | Audit_Logs is a binding resource name, but its target reader, audience and action applicability remain unclassified. Do not infer a View/Export grant from the presence of audit writes. |
+
+### C. Action applicability corrections to section 48
+
+The Project Controls registry configuration confirms Delete endpoints for Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals. Change Set domains additionally require explicit Delete/Edit preauthorization for Modules, Activities, Financial_Monitoring, Team_Workload, Risks, Document_Control and Quality_Management. These are target action requirements even though the current Change Set executor does not enforce the per-operation grants.
+
+Financial Monitoring also carries EVM Create/Approve/View paths, not only financial CRUD and Export. The portfolio summary CSV is a Projects.export operation, not Portfolio.export. Audit_Logs remains unclassified for read/export because the inspected active API surface only establishes audit writes.
+
+### D. Remaining classification boundary
+
+The current source uses dynamic resource/action arguments and source-era aliases. Before the applicability registry is frozen, continue checking:
+- all nine actions against every canonical resource, including unsupported combinations;
+- Project_Schedule baseline/calendar create, edit, approve and delete boundaries;
+- Schedule_Dependencies edge deactivation versus hard deletion;
+- Project and entity delete semantics versus Archive/Restore and historical-reference guards;
+- Users_Admin and Audit_Logs read/write audience and system safeguards;
+- import applicability outside trusted-Administrator-only database transfer;
+- composite reader and export source sets, including the per-Project contributor set.
+
+No action is approved merely because the current source exposes it in the global seven-action list. Unclassified combinations remain denied pending evidence and formal applicability approval.
+
+Static source inspection only. No API endpoint, spreadsheet, permission row, Script Property, trigger, TEST or Production resource was accessed or changed. No runtime test was executed. No new finding, dependency, test or decision ID was created.
