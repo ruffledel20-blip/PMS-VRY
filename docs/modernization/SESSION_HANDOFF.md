@@ -3,7 +3,9 @@
 
 ## LATEST CONTINUATION CHECKPOINT — 2026-12-15
 
-**Verified authoritative branch HEAD before this tranche:** `3ec2f4a7b880c0163abbe897b021b8b5a99f5e94`. This tranche closes a bounded Project Calendar target-contract group using existing field, schema, relationship, acceptance and source/consumer evidence; no branch switch or merge occurred.
+**Verified authoritative branch HEAD before this tranche:** `3ec2f4a7b880c0163abbe897b021b8b5a99f5e94`.
+
+**Resulting schema-closure tranche commit:** `2a95db1e9978b82826b134d1f8458e6cc26f707e`. The five files changed in that tranche were `WP03_ACCEPTANCE_TRACEABILITY.csv`, `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`, `SESSION_HANDOFF.md` and `WORK_PACKAGE_STATUS.md`. This tranche closes a bounded Project Calendar target-contract group using existing field, schema, relationship, acceptance and source/consumer evidence; no branch switch or merge occurred.
 
 **Completed:** defined six field contracts and five relationship contracts for immutable Project Calendar versions and Project Calendar assignment history. The matrix now records the persisted Calendar_Version_ID and Calendar_Assignment_ID identities, required Project FK, composite (Calendar_ID, Calendar_Version) catalog FK, and append-only same-Project supersession chain. It preserves both source relationship-register entries for the same composite catalog reference while specifying exactly one target FK. Existing TST-REF-003, TST-REF-005 and TST-REF-009 links are mapped as planned coverage; no new test ID was created.
 
