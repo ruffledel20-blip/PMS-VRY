@@ -135,3 +135,17 @@ Classify historical edges from writer provenance, endpoint resolution, Project o
 SchemaVersion 3 baseline snapshots remain immutable. A future approved snapshot version must serialize typed relationship identity and validate all consumers. Existing PMS-SCH-015/018/019/020/021/023 and DEP-046/047/048/049/053 remain open; TST-SCH-003 and TST-SCH-004 remain NOT_STARTED. EVM source-array provenance under PMS-SCH-022 / TST-REF-012 is separate and must not be conflated with dependency-edge typing.
 
 No live dependency rows, database, TEST/Production resource, import/export, endpoint or runtime test was accessed.
+
+
+## 9. Activity predecessor mirror and backfill source revalidation — 2026-12-15
+
+Re-read `Code.gs` `apiSaveActivity` and `buildAppsScriptCpmSummary_`, plus `Database.gs` `runPMSecurityMigration_` / `runPMSecurityMigration`.
+
+- The Activity writer stores the legacy predecessor fields on the Activity row and synchronizes the Activity form-owned edge in Schedule_Dependencies. Removed owned edges are made inactive; other separately managed edges are intended to remain.
+- The CPM adapter considers any dependency row for a successor, including inactive history, sufficient to mark that successor normalized. It then suppresses fallback to the Activity mirror. This is the current precedence rule; the target retires the mirror after controlled reconciliation.
+- The backfill's `activityById` map overwrites duplicate Activity_ID rows. It captures dependencyRows once before the loop and does not refresh after insertion, so duplicate source Activity rows may insert duplicate raw-pair edges. Its existence check uses Project_ID plus raw predecessor/successor IDs only; it does not check typed node identity, relationship marker or Remarks, and a different active edge with a colliding raw pair can suppress the Activity edge.
+- Backfill does not exclude archived Activity endpoints and does not strictly validate Dependency_Type or Lag_Or_Lead_Days; `Number(value) || 0` can silently turn malformed lag input into zero. The routine is part of the mutating `runPMSecurityMigration` entry point and was not executed.
+
+Refine PMS-SCH-015 and PMS-SCH-021 / DEP-049; no new finding or dependency. Migration must classify duplicates, inactive history, archived endpoints and invalid edge values as explicit review exceptions. No silent deduplication, edge suppression, reactivation, deletion or value correction. TST-SCH-003 must cover the identified cases.
+
+No runtime migration, endpoint, live dependency row, TEST or Production resource was accessed or changed.
