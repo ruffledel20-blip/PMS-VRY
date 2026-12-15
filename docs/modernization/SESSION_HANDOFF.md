@@ -4596,3 +4596,53 @@ Continue the 64-field Task/Sub-Task review from the dictionary rows, starting wi
 
 ### H. Starting checkpoint verification
 This session's documentation writes and resulting commit must be read back from GitHub before claiming persistence.
+
+
+## Session continuation checkpoint — 2026-12-15 (Task/Sub-Task identity and ownership reconciliation)
+
+### A. Starting repository checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD verified from the branch-specific commits endpoint: `2f5c28cf76ccab52b59f44174709267c19910f36`.
+- Programme default branch remains `main`; it is not the authoritative control branch.
+
+### B. Work performed
+- Re-read the current Task/Sub-Task audit, WP-03 status, handoff and applicable audit/dependency/relationship/acceptance records.
+- Inspected current `Code.gs`, `Database.gs`, `Security.gs` and `index.html` source. Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+- Traced both child save writers through `saveRecordAndAuditUnderLock_` and `insertRecordWithGeneratedId_`.
+- Verified current source ID prefixes/padding, ScriptLock behavior, max-suffix selection, exact candidate collision loop, row read-back, audit append and compensation behavior.
+- Reconciled writer-time Project and parent checks against the canonical Task → Activity and Sub-Task → Task target relationships.
+- Confirmed source business-code fields are optional and no uniqueness scope/case rule is established by the inspected writer/schema path.
+
+### C. Conclusions
+- Target IDs remain typed immutable Task_ID and Sub_Task_ID; do not adopt source-era prefixes or physical field names as target policy. Target prefix/format and historical malformed/duplicate ID handling remain open.
+- Keep required typed Project_ID ownership FKs on both target entities and validate/derive ownership from the immediate-parent chain.
+- Use only the canonical immediate-parent FK for each execution entity. Do not retain polymorphic parent discriminators or duplicated ancestor columns in the target execution tables.
+- Keep business codes optional unless a separately approved workflow requires them. If uniqueness is adopted, define Project/entity scope, normalization and historical collision handling first.
+- Reused PMS-SCH-023 / DEP-053, TST-REF-003, PMS-HIE-002/003/005, PMS-SCH-014 and DEP-006/007; no duplicate finding, dependency, test or decision ID was created.
+
+### D. Documentation changes
+- Appended section 13 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Appended the WP-03 checkpoint to `WORK_PACKAGE_STATUS.md`.
+- Appended this exact checkpoint to `SESSION_HANDOFF.md`.
+- No change to MASTER_CONTROL.md or DECISION_LOG.md: no programme-level status or binding architecture decision changed.
+- No changes to MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, RELATIONSHIP_REGISTER.csv, FIELD_DICTIONARY_BASELINE.csv or TEST_AND_ACCEPTANCE_REGISTER.csv; existing IDs and classifications remain authoritative.
+
+### E. Remaining work
+- Continue the 64-field Task/Sub-Task field contract: table-specific type, requiredness, defaults, text bounds, numeric units/precision/ranges, date/status semantics, progress provenance and actor/lifecycle fields.
+- Complete API response, import, UI, report, CSV, print, historical-reference and archive/delete consumer mapping.
+- Resolve target ID format, business-code uniqueness policy (if required), Project ownership enforcement and all FK/provenance semantics before publishing ordered canonical headers.
+- Reconcile the remaining dependencies and acceptance crosswalk; do not close WP-03 while Gate 1 is open.
+
+### F. Safety and execution status
+- No application source, runtime, schema, database, spreadsheet, permission, assignment, TEST or Production resource was changed or accessed.
+- No endpoint, test, import, migration, deployment or production operation was executed.
+- No branch was created, merged, rebased or force-updated.
+
+### G. Exact next action
+Continue WP-03 Pass B with the remaining Task/Sub-Task field-level contract and consumer reconciliation. Prioritize text constraints, numeric unit/precision/bounds, date and status rules, progress inputs/outputs, lifecycle actor semantics, and the remaining read/import/report/export/print consumers. Reuse existing findings; do not create duplicate IDs or promote dictionary statuses without complete evidence. Keep the five UNCLASSIFIED fields unchanged. Do not publish ordered target headers or begin implementation before the applicable audit and architecture gates close. No TEST mutation or Production action is authorized.
+
+### H. Starting checkpoint and source evidence
+- Source files reviewed at the starting checkpoint: Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+- Current field status: 64 Task/Sub-Task fields; 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9/21; Sub-Task 8/26).
+- TST-SCH-014 remains NOT_STARTED; TST-REF-003 remains NOT_STARTED.
+- No finding was resolved and no test evidence was created.

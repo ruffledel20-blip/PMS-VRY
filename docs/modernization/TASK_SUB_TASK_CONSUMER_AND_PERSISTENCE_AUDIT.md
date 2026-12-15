@@ -169,3 +169,59 @@ Inspected `Security.gs` `API_V2_OBJECT_SCHEMAS_` and `validateApiV2Request_` for
 Continue field-by-field through the 64 rows, with particular attention to generated identifier format/uniqueness, required Project ownership, canonical immediate-parent FK, code uniqueness, text constraints, numeric unit/range/precision, date semantics, status domain, actor snapshot semantics, archive lifecycle, progress input/provenance and consumer-specific projections. Only promote a dictionary classification when the writer, reader, validator, import, UI and historical consumers provide sufficient evidence.
 
 No source code, schema, database, spreadsheet, permission, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+
+## 13. Task/Sub-Task identifier, Project ownership and immediate-parent contract — 2026-12-15
+
+### 13.1 Generated identity — current source evidence
+
+The current writer-to-storage mapping is:
+
+| Canonical logical entity | Source writer | Source storage/primary key (migration evidence only) | Current generated ID rule |
+|---|---|---|---|
+| Task | `apiSaveSubActivity` | `Sub_Activities.Sub_Activity_ID` | Prefix `SAC`, four-digit minimum padding |
+| Sub-Task | `apiSaveTask` | `Tasks.Task_ID` | Prefix `TSK`, four-digit minimum padding |
+
+Both writers call `saveRecordAndAuditUnderLock_`, which delegates new-row identity creation to `insertRecordWithGeneratedId_`. The helper holds the Apps Script ScriptLock (or reuses the caller's lock), reads the table's ID column, finds the maximum numeric suffix matching the supplied prefix, increments it, pads the number, and increments again while the exact candidate already exists. It then appends the row. The save transaction reads the row back, verifies the after-image, appends the audit event and attempts compensation if a later step fails.
+
+The separate `generateNextId_` helper is not the generator used by these two save paths. The child-writer generator is sequential and table-local; it is not a UUID generator. Malformed values outside the exact prefix-and-numeric-suffix pattern do not contribute to the maximum sequence. The generator's candidate loop avoids an exact collision with the candidate, but it does not perform a full-table duplicate-ID audit before every create. `findRecordRowById_` rejects an ID when more than one row matches. The general import preflight acceptance contract TST-REF-003 requires nonblank, table-wide unique primary keys before import; same-table duplicate schedule endpoint resolution is already tracked by PMS-SCH-023 / DEP-053. These existing controls govern the gap; no duplicate finding is created here.
+
+**Target disposition:** Task_ID and Sub_Task_ID are separate typed, immutable primary keys with entity-specific generation and exact-one table-local identity. Preserve existing historical identifiers where safely possible and record every mapping/exception. Do not carry the source prefixes or source physical key names forward as binding target policy. The canonical ID prefix/format, sequence reset/continuation policy, and handling of malformed or duplicate historical IDs remain open design decisions; do not publish target headers or an ID-generation implementation yet.
+
+### 13.2 Required Project ownership
+
+Both source writers require a nonblank Project_ID, verify that the Project exists and is active, and use that Project_ID when resolving the parent. On update, the existing row must already belong to the requested Project. Parent resolution checks the parent record's Project ownership and rejects archived parents; higher ancestry is also checked against the same Project and active state.
+
+The current source writer stores Project_ID supplied in the request rather than deriving the stored value directly from the parent. The consistency is established through the Project and parent-resolution checks. Project overview and WBS/schedule readers also use Project_ID to scope the returned Task/Sub-Task rows.
+
+**Target disposition:** retain a required typed Project_ID FK on both Tasks and Sub_Tasks. On create/import, derive Project ownership from the canonical parent chain or compare any supplied Project_ID to the Project reached through that chain and reject disagreement. On update/re-parent, do not permit a record to cross Projects through a parent change. This reinforces the existing recommendation in section 2.2; it does not authorize duplicate Module/Activity ancestry columns.
+
+### 13.3 Canonical immediate-parent integrity
+
+The source Task writer resolves an Activity parent and verifies same-Project ownership through its Module ancestor. The source Sub-Task writer requires parent type SUB_ACTIVITY, resolves that immediate Task parent, and verifies its Activity and Module ancestry. Although the shared source resolver still understands three parent types for other call sites, the Sub-Task writer explicitly rejects direct Module or Activity parentage.
+
+The source stores Parent_Type/Parent_ID and duplicated Module/Activity/Task ancestry fields. Those are source migration evidence only. The canonical relationships remain:
+
+- Task.Activity_ID → Activities.Activity_ID.
+- Sub_Tasks.Task_ID → Tasks.Task_ID.
+- Both entities retain Project_ID → Projects.Project_ID as the explicit ownership FK.
+
+The target relationship is typed by the FK column and entity table; it does not need a polymorphic Parent_Type field. Higher ancestry is derived by traversal. Import and all other writers/readers must enforce the same exact-one parent, active-state, ancestry and same-Project rules. Existing hierarchy findings PMS-HIE-002/003/005 and the registered relationship/import acceptance contracts remain in force.
+
+### 13.4 Business-code contract
+
+The source Task and Sub-Task business-code fields are optional and the nested API schemas allow empty strings. The two child writers trim and persist the supplied code but do not establish uniqueness within a Project, parent, or table. The reviewed source does not establish an approved uniqueness scope or case-normalization rule.
+
+**Target recommendation:** keep business codes optional unless a workflow explicitly requires them. Decide whether each code is merely descriptive or a governed business identifier. If uniqueness is required, define its scope (recommended starting point: within Project and entity type), trimming/case normalization, historical duplicate handling and import preflight behavior before enforcing it. Do not invent a global uniqueness rule or silently rewrite existing codes.
+
+### 13.5 Existing controls and unresolved design items
+
+- PMS-SCH-023 / DEP-053 and TST-REF-003 govern exact-one table-local primary-key identity and import duplicate detection.
+- PMS-HIE-002/003/005 and the relationship register govern immediate-parent, ancestry, restore and lifecycle integrity.
+- PMS-SCH-014 governs the broader core execution field validation contract.
+- DEP-006/007 preserve the two separate source-to-target table mappings; the two source tables must not be merged or mistaken for each other during migration.
+- No separate business-code uniqueness finding is added because the reviewed source does not establish that uniqueness is a binding business requirement. The uniqueness scope remains an explicit target-design decision.
+
+No field dictionary status was promoted. The 64 Task/Sub-Task field classifications remain 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE (Task 9/21; Sub-Task 8/26); the five UNCLASSIFIED dictionary fields elsewhere remain unchanged. No endpoint, import, test, migration or data read was executed. No source, schema, sheet, permission, TEST or Production resource was changed.
+
+Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
