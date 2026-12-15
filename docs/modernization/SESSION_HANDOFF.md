@@ -3,6 +3,21 @@
 
 ## LATEST CONTINUATION CHECKPOINT — 2026-12-15
 
+**Verified authoritative branch HEAD before this tranche:** `3ec2f4a7b880c0163abbe897b021b8b5a99f5e94`. This tranche closes a bounded Project Calendar target-contract group using existing field, schema, relationship, acceptance and source/consumer evidence; no branch switch or merge occurred.
+
+**Completed:** defined six field contracts and five relationship contracts for immutable Project Calendar versions and Project Calendar assignment history. The matrix now records the persisted Calendar_Version_ID and Calendar_Assignment_ID identities, required Project FK, composite (Calendar_ID, Calendar_Version) catalog FK, and append-only same-Project supersession chain. It preserves both source relationship-register entries for the same composite catalog reference while specifying exactly one target FK. Existing TST-REF-003, TST-REF-005 and TST-REF-009 links are mapped as planned coverage; no new test ID was created.
+
+**Remaining blocker:** PMS-SCH-026 / DEP-059 remains OPEN. Writer-side history preflight is Project-filtered and may miss global assignment-ID collisions; reader-side catalog/hash resolution covers only the latest assignment. Target contract requires global identity validation and exact-one catalog/hash validation for every historical assignment. The five calendar relationship rows remain traceable, including the duplicate representation; no source history is altered.
+
+**Readiness:** closure matrix now has 524 records (94 incomplete dictionary fields, 385 parity-only FIELD crosswalk rows, 40 retained metadata reconciliation rows, five relationship rows). The six dictionary metadata statuses remain unchanged. All 89 acceptance scenarios remain NOT_STARTED. WP-01/02/03/05/06/07 AUDITING; WP-04/08 NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED. No runtime code, TEST or Production changes; no tests or migration performed.
+
+**Exact next action:** continue schema closure for the typed Quality Inspection/NCR/Acceptance execution-node and ancestry contracts using the existing Governance, EVM, hierarchy and ancillary consumer audits. Preserve the five UNCLASSIFIED fields until direct source evidence supports classification. Then complete remaining permission/action and migration design prerequisites before defining the first bounded implementation package. No runtime schema changes or Production action are authorized.
+
+The previous continuation checkpoint is retained below as historical evidence and is superseded by this checkpoint.
+
+
+## PRIOR CONTINUATION CHECKPOINT — 2026-12-15
+
 **Verified authoritative branch HEAD before this documentation tranche:** `25b42ebe6307470bf52de7dc87d44a5adbe6224a`. The branch is two commits ahead and zero behind the previously recorded schema-closure checkpoint `02f2b7ed86a20c66b17b56aa96db03d02148b216`. Current branch heads were separately resolved: `main` = `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` = `280f04197e8967b16d51897aeeeeeab2e3944c8d`. No branch switch or merge was made.
 
 **Completed in this tranche — exact metadata-status reconciliation:** all 40 exact FIELD-key disagreements between the field dictionary and acceptance crosswalk were resolved. Each had dictionary `VERIFIED_SOURCE_REVIEW` and crosswalk `PARTIAL_EVIDENCE`. Existing `CORE_EXECUTION_FIELD_AUDIT.md` evidence covers all 27 Project fields and all 31 Module fields. The 40 crosswalk metadata values were synchronized to the matching dictionary statuses; dictionary statuses were not changed. Candidate IDs, traceability status, semantic review status and planned test links were preserved. The closure matrix retains all 40 reconciliation rows and now records both prior and current crosswalk metadata statuses.
