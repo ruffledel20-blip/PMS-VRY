@@ -1553,3 +1553,20 @@ These clipboard actions are report exports even though they do not create files.
 This evidence refines **PMS-REP-001 / TST-REP-001** for clipboard report output and **PMS-SEC-003 / DEP-100 / TST-SEC-001** for PMO/system UI parity. Proposed PMO resource/action keys remain unapproved. No new finding, dependency, test ID or PMO permission key is created.
 
 Static source inspection only. No clipboard operation was invoked, no report text copied, no endpoint called, no email sent, and no snapshot or system readiness action executed. No application source/runtime configuration or data was changed; no tests were run.
+
+
+## 46. Final active report-selector and source-file export census — 2026-12-15
+
+### A. Module report selector parity
+The active `index.html` module-report tab allowlist contains 16 labels:
+- Two special client-side report routes: `WBS and Schedule` and `Gantt Chart`.
+- Thirteen ordinary feature report selectors, all present in the `apiGetProjectModuleReportData` backend map: Project Progress, Milestones, Deliverables, Permits, Risks, Issues, Repository, Weekly Reports, Team Workload, Approvals, Procurement and Logistics, Procurement & Logistics, and Financial Monitoring.
+- One unsupported selector: `Meetings`. It appears in the UI allowlist but is absent from the backend map, so the visible report button reaches the endpoint's unsupported-module error. This remains within PMS-REP-001 / TST-REP-001; no duplicate finding.
+
+### B. Scoped CSV selector parity
+The active CSV UI exposes nine dataset keys — `portfolio`, `workload`, `procurement`, `financials`, `schedule`, `progress`, `weekly_reports`, `quality` and `evm` — matching the nine backend branches in `apiExportScopedDatasetCsv`. No unmatched UI dataset key was found. Their current/target gates and composite-source caveats are recorded in sections 39 and 44; EVM CSV authorization remains resolved under EVM_AND_PMO_REPORTING_AUDIT.md section 19.5.
+
+### C. Remaining source-file scan
+Searched the remaining inventoried source files for report/export/CSV/print/download producers: Governance.gs, ChangeSet.gs, Database.gs, ExecutionHierarchyProgress.gs, DatabaseSchemaManifest.gs, ClientDeck.html, DatabaseSchemaAudit.gs, FreshDatabaseInitializer.gs, FreshDatabaseAdminBootstrap.gs and WbsDiagnostic.gs. No additional report/download/CSV/print endpoint or browser export action was identified. ChangeSet's fingerprint helper is not an export producer. ClientDeck.html contains print styling only, with no report/download action. Presentation.html remains removed. Database backup/template transfer remains a distinct trusted-Administrator system operation.
+
+This closes the active report-selector and source-file export census for the current inventoried source set. It does not close the outstanding permission implementation, composite-export acceptance tests, EVM source-array provenance or PMO candidate decision gates. No new finding, dependency or test ID was created. Static source inspection only; no exports, endpoints, data, TEST or Production resources were accessed.
