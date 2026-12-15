@@ -549,3 +549,49 @@ No new finding, dependency, relationship or test ID was created. This is a corre
 - Continue with date, duration, status and reported-versus-derived progress fields. Reconcile request schema, writer normalization, baseline-duration derivation, update after-image, progress provenance and lifecycle transitions.
 - Then complete field-specific CSV export, import/preflight, report/print and historical-reference consumer maps. Preserve existing IDs and acceptance scenarios; do not duplicate PMS-SCH-014 or PMS-SCH-038.
 - Do not publish target headers or begin implementation until the audit and architecture gates close.
+
+
+## 22. Task/Sub-Task date, duration, status and progress provenance source pass — 2026-12-15
+
+### 22.1 Source scope
+- Re-read both child writers and nested request schemas, `normalizeExecutionChildPayload_`, `resolveExecutionBaselineDuration_`, Database.gs `calculateDurationDays_` and `recalculateProjectProgressEngine_`, ExecutionHierarchyProgress.gs `calculateExecutionHierarchyProgress_`, and the active execution-child editor.
+- Reviewed the 24 corresponding dictionary fields across both logical entities: baseline start/finish/duration, actual start/finish/duration, planned/actual progress, status, reported planned/actual progress and Progress_Input_Initialized.
+- This is a source-behavior tranche only. It does not complete all readers, print/export/import, or historical-consumer tracing.
+
+### 22.2 Date and duration behavior
+- Security nested schemas accept Baseline_Start_Date, Baseline_Finish_Date, Actual_Start_Date and Actual_Finish_Date as optional/empty-allowed strings. The shared child normalizer copies them without checking real `YYYY-MM-DD` validity, chronology or date ordering.
+- `resolveExecutionBaselineDuration_` accepts a supplied non-empty Baseline_Duration after numeric normalization. It does not compare that value with the supplied baseline dates.
+- If Baseline_Duration is missing/empty and both baseline dates are present, the helper calls Database.gs `calculateDurationDays_(start, finish, false)`, which calculates inclusive calendar days.
+- `calculateDurationDays_` returns zero when either date cannot be parsed or when finish precedes start; the child writer therefore does not fail closed on those invalid/reversed date pairs. A missing start or finish leaves derived duration undefined/blank.
+- Actual_Duration is separately Number-coerced and checked finite/non-negative. The reviewed child writer does not derive it from Actual_Start_Date and Actual_Finish_Date.
+- The active Task/Sub-Task editor exposes baseline start/finish only. It omits actual start/finish and actual duration; due the already-recorded PMS-SCH-038 writer construction behavior, these unsubmitted fields can be blanked during an ordinary update.
+
+### 22.3 Status behavior
+- Security declares Status as an optional/empty-allowed string. `normalizeExecutionChildPayload_` does not enforce an allowed status domain.
+- The writer uses the supplied non-empty status, then the existing status, then `Not Started` as fallback. It does not reject arbitrary non-empty status values supplied directly through the API.
+- The active editor limits the user-facing list to `Not Started`, `In Progress`, `Completed` and `Delayed`. The UI list is not equivalent to backend validation.
+- Status-domain closure remains part of PMS-SCH-014; no new finding was created.
+
+### 22.4 Reported and derived progress provenance
+- The child writers validate non-empty Planned_Progress and Actual_Progress as finite numbers from 0 through 100.
+- Each writer copies normalized Planned_Progress and Actual_Progress into Reported_Planned_Progress and Reported_Actual_Progress, respectively, and sets Progress_Input_Initialized to true.
+- ExecutionHierarchyProgress uses Reported_* values when Progress_Input_Initialized is true; only uninitialized historical rows fall back to Planned_Progress/Actual_Progress as the reported inputs.
+- The progress engine validates the Project-scoped hierarchy before writing. It derives parent progress from children and writes derived values to the appropriate Activity, Task and Module progress fields; it does not replace the preserved reported-input fields during normal roll-up.
+- The active editor sends Actual_Progress but does not expose or send Planned_Progress. Both writers nevertheless construct Planned_Progress and Reported_Planned_Progress properties. Because the normalizer copies own-properties, the absent Planned_Progress arrives as an own-property with undefined value; the writer can persist blank Reported_Planned_Progress while setting Progress_Input_Initialized=true. The engine then treats the planned input as initialized-but-empty and returns null rather than falling back to the prior value. This is a concrete interaction of the already-open PMS-SCH-038 partial-update defect with progress provenance; do not create a duplicate finding.
+- The active editor also omits actual dates and Actual_Duration. The UI does not provide a planned-progress input control in this Task/Sub-Task form.
+
+### 22.5 UI/read/report coverage observed
+- The Task/Sub-Task editor exposes baseline dates, Actual_Progress and Status, but not actual dates, actual duration or Planned_Progress.
+- The WBS tree displays baseline dates/duration and Status; it does not show actual dates/duration or a distinct planned progress input.
+- Project Overview WBS report and hierarchical print report use selected progress/date fields; neither provides a complete display of the full date/duration/provenance field set. CSV export and import/preflight consumers remain open.
+- Read API `apiGetProjectWbsAndSchedule` returns the active child records under Project scope; the full set of read/report consumers has not yet been reconciled.
+
+### 22.6 Existing finding and dictionary updates
+- Refined existing PMS-SCH-014 in MASTER_AUDIT_REGISTER.csv with the verified date parsing, duration and status-domain behaviors. PMS-SCH-014 remains OPEN / VERIFIED_CURRENT_SOURCE.
+- Updated evidence notes for the 24 corresponding dictionary rows. All existing metadata statuses were preserved; no PARTIAL_EVIDENCE status was promoted.
+- PMS-SCH-038 remains OPEN and governs omitted-field clearing/progress provenance. No new finding, dependency, relationship or acceptance ID was created.
+- No application source, runtime data, TEST or Production resource was changed; no tests were executed.
+
+### 22.7 Next source pass
+- Continue with full read/report/export/import and historical-reference consumers for the 64-field matrix. In particular, reconcile the active Gantt reader, hierarchy tree, Project Overview report, hierarchical print, scoped CSV export and whole-database import/preflight field-by-field.
+- Then reconcile every remaining cross-module reference and lifecycle guard against the relationship register. Keep all unclassified fields unchanged and do not begin implementation before Gate 1 and architecture closure.
