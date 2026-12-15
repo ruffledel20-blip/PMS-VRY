@@ -4354,3 +4354,28 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Reconcile Role_Permissions historical source rows to active/inactive Project_Assignments without applying role fan-out; classify any ambiguous mapping as deny/review.
 3. Define the offline target preflight report and acceptance tests for assignment identity, 28-row coverage, all nine flags, default-deny, role changes, deactivation/reactivation and no cross-Project grant inheritance.
 4. Submit the proposed table name/schema and Admin grant editor contract for user approval before any manifest, dictionary, spreadsheet or source change.
+
+
+## Session continuation checkpoint — 2026-12-15 (assignment grant field and audit schema reconciliation)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 7ac73e862b8791c6c09961793b9b1db6504d79de.
+- Continued from the assignment grant storage/Admin API proposal; no schema or migration was applied.
+
+### B. Work performed
+- Reconciled the current Role_Permissions ten-column schema, Project_Assignments.Assignment_ID identity, Audit_Logs ten-column schema, insertRecordWithGeneratedId_ and writeAuditLog_.
+- Proposed Assignment_Permission_ID + Assignment_ID + Resource_Key, nine strict Boolean fields, Grant_Version, actor/timestamp/reason metadata and unique Assignment_ID + Resource_Key.
+- Proposed target Audit_Logs fields for Actor_User_ID, Project_ID, Assignment_ID, Resource_Key, Event_Type, Record_ID, before/after values and mandatory reason; source Module_Name is not retained as target authorization attribution.
+- Defined ScriptLock, expected-version, read-back, audit append and rollback requirements.
+- Added sections 62 / 15 / 13 in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, ROLE_PERMISSION_CONTRACT_AUDIT.md and ROLE_PERMISSION_PREFLIGHT_SPEC.md.
+
+### C. Status
+- No new finding, dependency, test or decision ID created.
+- No manifest, dictionary, sheet header, ID prefix, Audit_Logs schema, source, permission, assignment, TEST or Production resource was changed. No endpoint or test was run.
+
+### D. Exact next action
+1. Prepare the read-only Role_Permissions-to-Assignment_ID migration inventory: classify every source row, role/resource alias, action flag and every active/inactive Project_Assignments identity without fan-out.
+2. Build a deterministic offline target preflight design showing expected 28 grant rows per assignment, all nine action flags, unsupported/conditional/system-only restrictions, parent identity and audit coverage.
+3. Present the candidate physical table name, field order/types, ID prefix and Audit_Logs target schema for approval before any manifest/dictionary change.
+4. No source, manifest, dictionary, sheet, permission, assignment, UI, TEST or Production implementation is authorized.

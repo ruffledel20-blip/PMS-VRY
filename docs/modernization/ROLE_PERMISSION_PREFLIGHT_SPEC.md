@@ -140,3 +140,20 @@ The target preflight must also:
 - keep all source checks read-only and deterministic.
 
 The candidate table name and field list in section 61 are not approved until the schema/manifest/dictionary review is complete.
+
+
+## 13. Grant row field/type and audit integrity preflight
+
+The target preflight must verify:
+- exact approved header order and no duplicate/missing/unknown headers;
+- Assignment_Permission_ID nonblank, unique and immutable;
+- Assignment_ID + Resource_Key unique and Assignment_ID FK valid;
+- Resource_Key is one exact canonical key;
+- all nine Can_* fields are actual Boolean values and satisfy the applicability matrix;
+- Grant_Version is a positive integer;
+- Created_By/Updated_By actor snapshots and timestamps are present where required;
+- every successful grant mutation has exactly one matching append-only Audit_Logs event with actor, Assignment_ID, Project_ID, Resource_Key, before/after values, version and reason;
+- no successful write can persist without audit read-back; failed partial writes restore the before-image or surface a controlled rollback failure;
+- stale Expected_Grant_Version requests deny without mutation.
+
+The source Role_Permissions and current Audit_Logs schemas are migration evidence only. Target field order/types and audit columns must be approved in the canonical manifest and field dictionary before implementation.

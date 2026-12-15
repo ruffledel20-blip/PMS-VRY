@@ -248,3 +248,10 @@ ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 61 defines the candidate Project_
 - Role_Permissions remains source migration evidence and is never fanned out by role.
 
 All names and fields are proposals pending schema approval. No manifest, dictionary, code, UI, permission or assignment row was changed.
+
+
+## 15. Field-level grant and audit schema proposal
+
+See ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 62 for the exact source-to-target crosswalk. The proposed grant row uses Assignment_Permission_ID, Assignment_ID, Resource_Key, nine strict Boolean action fields, Grant_Version and actor/timestamp/reason metadata. Assignment_ID + Resource_Key is the unique business key. The target audit event replaces source Module_Name with Resource_Key and records Actor_User_ID, Project_ID, Assignment_ID, Event_Type, Record_ID, before/after JSON and mandatory reason.
+
+The existing generated-ID helper and writeAuditLog_ behavior are source evidence only. The target transaction must hold ScriptLock across validation, grant update, audit append, read-back and rollback, with Expected_Grant_Version conflict detection. Exact table/audit field names, ID prefix and field order remain unapproved.

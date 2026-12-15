@@ -2526,3 +2526,62 @@ Recommended write contract (endpoint name illustrative only):
 ### G. Status
 
 This contract completes the design proposal for assignment grant identity, nine action fields, Administrator-only management, concurrency, audit, rollback and lifecycle integration. It does not authorize a schema change, grant migration, UI/API implementation or TEST execution. The exact physical table name, manifest order, field dictionary entries, ID-generation convention and audit event schema remain subject to the next schema review.
+
+
+## 62. Field-level schema and audit-event reconciliation for assignment grants
+
+### A. Source-to-target field crosswalk
+
+| Current source | Target proposal | Disposition |
+|---|---|---|
+| Role_Permissions.Permission_ID | Assignment_Permission_ID | New generated immutable row ID; do not reuse or reinterpret source permission IDs. |
+| Role_Permissions.Role_Name | Assignment_ID | Replace role identity with exact Project_Assignments FK. |
+| Role_Permissions.Module_Name | Resource_Key | Exact canonical 28-resource enum; no source alias/display name. |
+| Can_View / Can_Create / Can_Edit / Can_Delete / Can_Approve / Can_Import / Can_Export | Same seven Can_* flags | Preserve action meaning but require strict Boolean type. |
+| Not present in source | Can_Archive / Can_Restore | Add as independent strict Boolean fields; applicable only to five DEC-013 resources. |
+| Not present in source | Grant_Version | Positive integer for optimistic concurrency; starts at 1 and increments on each accepted update. |
+| Not present in source | Created_By_User_ID / Created_At | Immutable grant-row creation actor snapshot and timestamp. |
+| Not present in source | Updated_By_User_ID / Updated_At | Latest accepted grant-change actor snapshot and timestamp. |
+| Not present in source | Last_Change_Reason | Required non-empty reason for latest grant update; full history remains in Audit_Logs. |
+
+The current Role_Permissions schema has ten headers and only seven actions; it is a migration-source shape, not the target schema. The Project_Assignments source primary key is Assignment_ID. The current generic generated-ID helper holds ScriptLock, checks existing IDs and appends with rollback; it can support a generated Assignment_Permission_ID once the prefix/width and manifest contract are approved. Do not choose or deploy a new prefix during this audit.
+
+### B. Audit event schema crosswalk
+
+Current Audit_Logs fields are Audit_ID, Timestamp, User_Email, User_Name, Action, Module_Name, Record_ID, Previous_Value, Updated_Value and Reason_For_Change. writeAuditLog_ serializes before/after values to JSON and generates AUD IDs, but it does not store stable Actor_User_ID, Project_ID or Assignment_ID as dedicated fields and uses source-era Module_Name.
+
+Target audit contract for permission changes:
+- Preserve immutable Audit_ID and Timestamp.
+- Add stable Actor_User_ID as an actor identity snapshot, plus Actor_Email and Actor_Name snapshots.
+- Replace Module_Name with canonical Resource_Key; distinguish Event_Type (e.g. PERMISSION_GRANT_INITIALIZE / PERMISSION_GRANT_CHANGE / PERMISSION_GRANT_REVOKE) from the permission action being changed.
+- Add Assignment_ID and Project_ID scope; User_ID is resolved from the assignment and may be stored as a snapshot for audit search.
+- Record_ID identifies Assignment_Permission_ID.
+- Previous_Value and Updated_Value contain the complete before/after grant row, including Grant_Version and all nine action flags.
+- Reason_For_Change is mandatory for every grant change.
+- Audit_Logs remains append-only and trusted-Administrator-readable. Audit rows are not ordinary assignment grants.
+
+This is a target field contract proposal. The exact audit schema change must be reconciled across all audit writers/consumers and the field dictionary; do not add fields only for this one endpoint or leave mixed Module_Name/Resource_Key attribution in the target.
+
+### C. ID, version and concurrency contract
+
+- Assignment_Permission_ID is generated under ScriptLock using the approved ID helper and a separately approved prefix/width; it is immutable and globally unique.
+- Assignment_ID + Resource_Key is the unique business key even when a generated row ID exists.
+- Grant_Version begins at 1 and increments exactly once per successful update to that grant row. The client supplies Expected_Grant_Version; stale updates reject without mutation.
+- A write transaction holds one ScriptLock across re-authentication, assignment validation, uniqueness/version preflight, before-image capture, grant write, audit append, read-back and rollback.
+- The helper functions must not release the outer lock; use their existing lock ownership semantics.
+- If the grant write or audit append fails, restore the grant before-image and verify the restored row. If rollback is incomplete, return a failure that explicitly reports the incomplete rollback and preserve evidence for Administrator reconciliation.
+- No-op patches do not increment Grant_Version or emit a successful-change audit event.
+
+### D. Type and integrity constraints
+
+- All nine Can_* fields are actual Boolean values, never text "TRUE"/"FALSE", 0/1, null or blank.
+- Resource_Key must exactly match one canonical registry key and the applicability matrix version.
+- Assignment_ID must reference exactly one Project_Assignments row with stable User_ID, matching User_Email when present, explicit Active/TRUE lifecycle and an active Project_ID.
+- Grant_Version must be a positive integer; stale or malformed versions deny.
+- The generated row ID and composite Assignment_ID + Resource_Key pair must each be unique.
+- Created_By_User_ID and Updated_By_User_ID are immutable event-time actor snapshots; do not make audit history depend on the continued existence of the User row.
+- Do not store independently writable User_ID/Project_ID columns in the grant row; derive them through Assignment_ID to prevent scope mismatch.
+
+### E. No implementation or migration
+
+This crosswalk is a read-only design recommendation. No manifest, dictionary, sheet header, ID prefix, Audit_Logs schema, Script Property, source code, permission row, assignment, grant, TEST or Production resource was changed. The exact physical table and audit field names remain pending schema approval.
