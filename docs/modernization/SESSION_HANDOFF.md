@@ -3,6 +3,23 @@
 
 ## LATEST CONTINUATION CHECKPOINT — 2026-12-15
 
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this tranche:** `2977ee007c6a2019e0bcf45051f29d48c7ce63d4`. Branch heads remain `audit/repository-review` = `280f04197e8967b16d51897aeeeeeab2e3944c8d` and `main` = `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; no merge or branch switch.
+
+**Completed this tranche:** converted existing Quality Inspection/NCR/Acceptance evidence into target contracts for all 45 fields (14 Inspection, 16 NCR, 15 Acceptance), 15 registered/inbound relationship contracts, and one canonical typed execution-node composite reference. Updated all 45 Quality field crosswalk rows and 15 related relationship crosswalk rows. The closure matrix now has 559 unique records: 94 incomplete dictionary-field records, 404 crosswalk-field records, 40 retained metadata reconciliation records, five Calendar relationship records, 15 Quality-related relationship records and one canonical typed execution relationship.
+
+**Target contract:** Inspections and NCR retain optional same-Project Activity/Module context; source WBS_ID maps to canonical Module_ID. If both Activity and Module are supplied, they must match ancestry. NCR Inspection_ID remains optional and standalone NCR remains valid; when linked, any supplied execution context must agree with the Inspection. Quality Acceptance requires one typed execution pair with canonical discriminator ACTIVITY/TASK/SUB_TASK. Source SUB_ACTIVITY maps to Task; source TASK maps to Sub-Task. Source Activity_ID and WBS_ID are derived ancestry evidence, not duplicate target FKs. Conflicts are migration exceptions, not corrected or reparented. Actor emails remain event snapshots; evidence arrays remain validated same-Project Approved-document reference lists.
+
+**Preserved uncertainty:** Quality_NCR.Containment_Status, Root_Cause and Disposition remain UNCLASSIFIED. No dictionary metadata status changed. Existing PMS-GOV-001/002/003, PMS-HIE-007, PMS-MIG-002 and PMS-SCH-024 remain OPEN. Existing TST-GOV-008/009/010, TST-HIE-001, TST-REF-002/003/014 are linked; all 89 tests remain NOT_STARTED. No test executed.
+
+**Programme readiness:** WP-01/02/03/05/06/07 AUDITING; WP-04/08 NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED. Canonical schema is not approved. No runtime/source/schema/data/Spreadsheet/Apps Script/TEST/Production resource changed or accessed. No migration, import/export, deployment or Production operation.
+
+**Exact next action:** continue the 64-field Task/Sub-Task target and consumer contract closure by consolidating existing audit sections 27–31 against the dictionary, crosswalk and acceptance register. Reuse completed source reviews; resolve only outstanding type/requiredness/nullability/default/validation/lifecycle and migration exception decisions. Then continue remaining field/FK migration and permission/action closure before defining the first bounded implementation package. No runtime schema change before applicable design/readiness gates.
+
+The previous Project Calendar checkpoint is retained below as historical evidence and is superseded by this checkpoint.
+
+
+## PRIOR CONTINUATION CHECKPOINT — Project Calendar tranche — 2026-12-15
+
 **Verified authoritative branch HEAD before this tranche:** `3ec2f4a7b880c0163abbe897b021b8b5a99f5e94`.
 
 **Resulting schema-closure tranche commit:** `2a95db1e9978b82826b134d1f8458e6cc26f707e`. The five files changed in that tranche were `WP03_ACCEPTANCE_TRACEABILITY.csv`, `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md`, `SESSION_HANDOFF.md` and `WORK_PACKAGE_STATUS.md`. This tranche closes a bounded Project Calendar target-contract group using existing field, schema, relationship, acceptance and source/consumer evidence; no branch switch or merge occurred.
