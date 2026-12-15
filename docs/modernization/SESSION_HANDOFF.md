@@ -4446,3 +4446,12 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - Code.gs contains independent auxiliary-tab creation and database-template generation. Template generation copies current source header rows where available and therefore is not yet an independent target-schema generator.
 - Database.gs contains additional specialized header creation/migration logic. Schema authority must be consolidated across all these paths after target contracts are reconciled.
 - Continue with complete Pass A inventory of all schema-mutating helpers and then Pass B writer/reader/validator/UI/report/export/FK consumer reconciliation. No source changes or initializer/test execution.
+
+
+### G. Pass B continuation — core Task/Sub-Task field contract
+- Reviewed current writers apiSaveSubActivity/apiSaveTask, normalizeExecutionChildPayload_, calculateExecutionHierarchyProgress_, archive/reference guards and active execution-child form.
+- Canonical target mapping: source logical Task → Tasks/Task_ID with immediate Activities.Activity_ID parent; source logical Sub-Task → Sub_Tasks/Sub_Task_ID with immediate Tasks.Task_ID parent.
+- Source Parent_Type/Parent_ID and duplicate Main_WBS_ID/Activity_ID ancestry are migration evidence, not approved target fields. Project_ID persistence remains unresolved pending full consumer and security/query reconciliation.
+- Current dictionary still has 21/30 Task fields and 26/34 Sub-Task fields at PARTIAL_EVIDENCE. No field status was promoted; five UNCLASSIFIED fields remain untouched.
+- Next: finish field-by-field types/requiredness and writer/reader/validator/UI/report/export mapping for these two entities, then reconcile their FK and historical-reference consumers. Reuse existing actor, assignee, schedule, quality and relationship audits rather than repeating them.
+- No source/runtime/schema/data/TEST/Production change and no endpoint/test execution.
