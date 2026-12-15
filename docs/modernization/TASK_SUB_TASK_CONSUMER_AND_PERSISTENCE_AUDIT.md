@@ -123,3 +123,49 @@ The current dictionary contains 30 source Task fields and 34 source Sub-Task fie
 - Reconcile all findings/dependencies and acceptance scenarios before publishing ordered canonical Task/Sub-Task headers.
 
 No source code, schema, dictionary, register, spreadsheet, permission, TEST or Production data was modified by this audit tranche. No endpoint, test, migration or runtime operation was executed.
+
+
+## 12. Task/Sub-Task writer, request-schema and validation contract pass — 2026-12-15
+
+### 12.1 Logical entity and source-table alignment
+The dictionary's 30-field `SUB_ACTIVITIES` source-table record represents the logical **Task** in the approved hierarchy. The 34-field `TASKS` source-table record represents the logical **Sub-Task**. This source mapping must not be confused with the target entity names or used to preserve source physical table names. Canonical parent relationships remain Task → Activity and Sub-Task → Task.
+
+### 12.2 Exact field-review status read-back
+The current `FIELD_DICTIONARY_BASELINE.csv` was parsed by its declared table key and field columns:
+
+| Logical target entity | Source table used only for evidence mapping | Fields | VERIFIED_SOURCE_REVIEW | PARTIAL_EVIDENCE |
+|---|---|---:|---:|---:|
+| Task | SUB_ACTIVITIES | 30 | 9 | 21 |
+| Sub-Task | TASKS | 34 | 8 | 26 |
+| **Total** | | **64** | **17** | **47** |
+
+This corrects the prior session's per-entity split (which was reported as 7/23 and 10/24). The aggregate 17 verified / 47 partial count was correct; the table-level allocation was not. No dictionary status was changed by this read-back. The five globally UNCLASSIFIED fields remain untouched.
+
+### 12.3 Request schema versus actual writer behavior
+Inspected `Security.gs` `API_V2_OBJECT_SCHEMAS_` and `validateApiV2Request_` for `apiSaveSubActivity` and `apiSaveTask`, together with the complete `Code.gs` writer functions and shared normalizer.
+
+- Both endpoints are exposed as object-payload calls in the dispatcher. Their nested schemas require Project_ID and the entity name. Task creation additionally requires Parent_Type and Parent_ID through a separate conditional check. The Task writer resolves the selected immediate parent and same-Project ancestry; it rejects direct Module/Activity parentage for Sub-Task.
+- The nested request schemas type-check only enumerated fields. They do not constitute a complete field contract for every persisted field: for example Description, Unit and the Task-side UI owner label are not all represented in the relevant schema field lists. Unknown/unlisted payload properties are not rejected by the shown nested-schema validator.
+- The shared writer normalizer independently checks a nonblank Name; converts Sequence, quantities, Weight and durations to finite non-negative numbers; and constrains Planned_Progress/Actual_Progress to 0–100. It does not establish strict calendar-date parsing, status-enum membership, field-specific weight ceilings, or uniqueness of business codes in this child-writer path.
+- The writer requires an active Project, resolves and checks parent ownership and archived state, and derives ancestor IDs from the resolved parent. Task and Sub-Task persistence still writes source ancestry/discriminator columns; these are not approved target columns.
+- The save functions set Is_Archived false on ordinary save, stamp Updated_By/Updated_At, stamp Created_By/Created_At on creation, write audit records, recalculate project progress and attempt rollback if recalculation fails. Archived records are blocked from ordinary edit and have a separate archive/restore workflow.
+- Baseline_Duration is derived from baseline dates only when no explicit nonempty duration is supplied. Explicit values take precedence in the current writer; the target rule for inclusive/exclusive calendar days, manual overrides, date chronology and actual-duration derivation remains open.
+
+### 12.4 Field-contract consequences
+1. The API nested schemas, normalizer, writer record projection, active UI form and persisted dictionary are separate contracts and must be reconciled field by field; do not treat any one as authoritative in isolation.
+2. Persisted Description, Unit, Responsible_Person/assignee, Sequence, actual dates/duration and planned/actual progress need explicit source/target validation and omission semantics. The active UI's missing fields and blank Sequence behavior remain governed by PMS-SCH-038; stable User_ID behavior remains governed by PMS-SCH-027/PMS-GOV-004.
+3. The current child writer's numeric rules are evidence of source behavior, not automatic target approval. The target must define units, precision, bounds, weight semantics, quantity constraints and whether duration may be fractional.
+4. Date and Status validation gaps remain within existing PMS-SCH-014; do not create duplicate findings. The Task/Sub-Task contract must define canonical status domains and date parsing/chronology while preserving historical values for explicit classification rather than silent normalization.
+5. The target must use stable typed User identity for internal assignees and explicitly typed external contacts; an email text field alone is not an equivalent User FK. Existing PMS-SCH-027 and PMS-GOV-004 remain open.
+
+### 12.5 Existing finding/test alignment
+- PMS-SCH-014 remains the governing core execution field validation finding.
+- PMS-SCH-038 / DEP-130 remain the governing omitted-versus-explicit-empty partial-update defect.
+- PMS-SCH-027 / PMS-GOV-004 remain the governing stable assignee identity and same-Project user validation findings.
+- PMS-HIE-003/005/006/007 and PMS-SCH-018/019/020/022/024 remain the governing hierarchy, consumer, progress and historical-reference constraints.
+- TST-SCH-014 remains NOT_STARTED. No test was run, no finding was resolved, and no new finding/dependency/test ID was created.
+
+### 12.6 Next field-level pass
+Continue field-by-field through the 64 rows, with particular attention to generated identifier format/uniqueness, required Project ownership, canonical immediate-parent FK, code uniqueness, text constraints, numeric unit/range/precision, date semantics, status domain, actor snapshot semantics, archive lifecycle, progress input/provenance and consumer-specific projections. Only promote a dictionary classification when the writer, reader, validator, import, UI and historical consumers provide sufficient evidence.
+
+No source code, schema, database, spreadsheet, permission, TEST or Production resource was changed or accessed. No endpoint or test was executed.
