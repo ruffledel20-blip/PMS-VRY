@@ -5003,3 +5003,28 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Reconcile each field to the exact source function and behavior, including whether it is displayed, omitted, transformed, derived, exported/imported, validated or used as a historical reference. Reuse existing findings and acceptance IDs; no lexical-only evidence.
 - After consumer reconciliation, finish the cross-module reference/lifecycle matrix. Keep all PARTIAL_EVIDENCE and UNCLASSIFIED statuses unchanged until their required evidence is complete. No TEST mutation or Production action is authorized.
 
+
+
+## Session continuation — WP-03 Pass B read/import, lifecycle-reference and baseline-snapshot reconciliation (2026-12-15)
+
+### A. Checkpoint and documentation reconciliation
+- Verified authoritative branch `modernization/control-baseline` at starting HEAD `ee3cb837dd2b04d211ad648720df371303ed1f15`.
+- Re-read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, RELATIONSHIP_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv and TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md. WORK_PACKAGE_STATUS.md already contained the read-DTO/import and actor/lifecycle-reference tranches and the correction to archive-reference evidence; the prior handoff's section 22 still described these as future work. This append reconciles the handoff to the later authoritative work-package/audit records without repeating those reviews.
+- The read-API/import pass is recorded in audit section 17: WBS, Gantt and Project Overview return raw Project-filtered active child rows rather than a canonical typed DTO. The Administrator-only whole-database import checks populated-tab coverage and exact header/order parity, sanitizes formula-like strings, snapshots, backs up and replaces rows with rollback; it does not perform Task/Sub-Task row-level PK/FK/ancestry/type/domain/assignee preflight or semantic read-back. PMS-MIG-002 / DEP-050 / XWP-008 / TST-REF-003 govern this gap.
+- Actor/lifecycle evidence is recorded in audit sections 18–19: Created_By/Updated_By are actor snapshots, not Users FKs; direct Task/Sub-Task cross-module references are in Quality_Acceptance and EVM_Earned_Value_Evidence; Progress_Updates, Quality_Inspections and Quality_NCR have Activity references but no direct Task/Sub-Task child columns. Active Sub-Tasks, nonterminal acceptance, non-rejected EVM evidence and active dependency matches block relevant child archive. Restore validates parent ancestry. Existing PMS-AUD-003 / DEP-131 and PMS-SEC-022 / DEP-112 remain separate.
+
+### B. Baseline snapshot source pass completed
+- Re-read Code.gs `buildProjectBaselineSnapshotUnderLock_`, `apiGetGanttAndBaselines`, `apiGetProjectControlsInputs`, `buildAppsScriptBaselineSummary_`, `apiGetPortfolioControlsSummary`; Governance.gs `assertChangeApprovalBaselineSnapshot_` and `getApprovedProjectBaselines_`; and index.html `renderInteractiveGantt`.
+- Confirmed schemaVersion 3 snapshots contain five Project-filtered schedule arrays plus explicit calendar provenance. Module/Activity/Task/Sub-Task arrays include archived Project-owned rows at capture time; dependency rows are filtered to active dependencies.
+- Approval/history validation requires only mainWbs, activities and dependencies and does not validate embedded row Project_ID or require Task/Sub-Task arrays. Project Controls/portfolio baseline diagnostics require only activities, default missing Task/Sub-Task arrays to empty and do not validate schemaVersion or embedded Project ownership.
+- Gantt overlay uses one raw-ID-keyed lookup across Module, Activity, Task and Sub-Task snapshots; same-value IDs across entity tables overwrite earlier date entries. The target lookup must use typed (Node_Type, Node_ID) identity.
+- Scoped schedule CSV retains raw Snapshot_JSON; the generic import path does not validate snapshot JSON structure or embedded ownership. Existing PMS-SCH-029 / DEP-066 / TST-SCH-004 govern these issues. Audit section 23 and the existing finding/dependency/relationship rows were refined; no new ID or status promotion.
+
+### C. Repository updates and safety
+- Updated TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md section 23, WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md; refined PMS-SCH-029, DEP-066 and the Project_Baselines.Snapshot_JSON relationship evidence. MASTER_CONTROL.md and DECISION_LOG.md did not require changes; no programme-level status or binding decision changed.
+- No application source, runtime data, database, Google Sheet, TEST or Production resource was accessed or changed. No tests, imports, exports, migrations or deployments were run.
+- WP-03 remains AUDITING; Gate 1 remains OPEN. The 64 Task/Sub-Task dictionary statuses and five UNCLASSIFIED fields remain unchanged.
+
+### D. Exact next action
+- Continue WP-03 Pass B with the typed Schedule_Dependencies cross-module matrix: save writers, typed endpoint resolution, cycle detection, Gantt and dependency-table projections, archive/delete checks, baseline snapshot and scoped export. Reconcile against PMS-SCH-018/019/020/021/023, DEP-048 and TST-SCH-003. Preserve inactive historical edges; do not infer endpoint type from raw IDs or Remarks; keep source-era names as migration evidence only.
+- Reuse existing finding, dependency, relationship and acceptance IDs. Do not reopen binding architecture or begin implementation before Gate 1 and architecture closure. No TEST mutation or Production action is authorized.
