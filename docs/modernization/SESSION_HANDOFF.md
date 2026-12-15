@@ -2,6 +2,18 @@
 
 ## LATEST CONTINUATION CHECKPOINT — Change Set and Document field contracts — 2026-12-15
 
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this documentation tranche:** 97e5246cb60b8ee1933e3f36026c606ec525af80.
+
+**Completed:** reconciled all 17 Change_Set_Journal and 26 Document_Register field crosswalks against existing source audits. The target proposal separates stable Change Set parent from immutable attempt child to prevent retry overwrite; prior attempt history already lost from the mutable source row and discarded reconciliation notes remain exceptions. Document Register target semantics include Project-scoped revision key, strict workflow/date rules, transmittal issue/receipt events, stable recipient User_ID plus email snapshot and actor snapshots. Six Change Set and ten Document previously unrepresented crosswalk field records were added to the matrix; 26 former parity-only fields were semantically classified. Matrix now contains 755 unique records; parity-only count is 218.
+
+**Open findings:** PMS-SCH-030/DEP-070, PMS-GOV-008/DEP-069, PMS-DOC-001, PMS-GOV-005 and PMS-SCH-024 remain open. TST-SCH-005, TST-GOV-005, TST-DOC-001/002, TST-GOV-002, TST-REF-002/006/007/014 remain NOT_STARTED. No dictionary metadata promoted; no new finding/dependency/test IDs. No source/runtime code, schema, data, TEST or Production resource changed.
+
+**Next action:** continue targeted semantic adjudication of remaining parity-only fields using existing source audits, prioritizing PMO snapshots, Change Requests/Approvals, Reporting, Weekly Reports and operational ledgers. Do not repeat completed EVM, Change Set, Document, Task/Sub-Task, Quality, Calendar or typed-reference reviews. Reconcile control-register integrity and XWP ownership before Gate 1 closure.
+
+
+
+## LATEST CONTINUATION CHECKPOINT — Change Set and Document field contracts — 2026-12-15
+
 **Authoritative branch:** modernization/control-baseline. **Verified HEAD before this documentation tranche:** fafc0938afa85ef584eef409cdf9094263863587.
 
 **Completed:** reconciled all 17 Change_Set_Journal and 26 Document_Register field crosswalks against existing source audits. The target proposal separates stable Change Set parent from immutable attempt child to prevent retry overwrite; prior attempt history already lost from the mutable source row and discarded reconciliation notes remain exceptions. Document Register target semantics include Project-scoped revision key, strict workflow/date rules, transmittal issue/receipt events, stable recipient User_ID plus email snapshot and actor snapshots. Six crosswalk fields were newly represented in the matrix; 26 former parity-only fields were semantically classified. Matrix now contains 745 unique records; parity-only count is 218.
