@@ -1411,3 +1411,35 @@ Source evidence:
 
 This evidence refines **PMS-SEC-023 / DEP-125 / TST-SEC-013 / XWP-061**; it does not create a duplicate finding. The finding remains OPEN because the current runtime still uses Edit/role-based lifecycle gates and source-era attribution. This is static source inspection only: no endpoint was invoked, no permission row or application source was changed, and no test was executed. TST-SEC-013 remains NOT_STARTED pending authorized implementation and isolated TEST.
 
+
+
+## 42. Canonical Procurement / Financial Monitoring and EVM endpoint identity crosswalk — 2026-12-15
+
+### A. Verified source paths
+
+| Capability | Source endpoint/helper | Current authorization identity | Required target identity |
+|---|---|---|---|
+| Procurement read | `apiGetProcurementFinancialData` (Code.gs:6559-6565) | `Procurement_Logistics.view` and `Financial_Monitoring.view` | Same two independent canonical View grants |
+| Procurement create/update | `apiSaveProcurementItem` (Code.gs:6661 onward) | `Procurement.create/edit` | `Procurement_Logistics.create/edit` |
+| Procurement delete | `apiDeleteProcurementItem` (Code.gs:6734 onward) | `Procurement.delete` | `Procurement_Logistics.delete` |
+| Financial create/update | `apiSaveFinancialItem` (Code.gs:6752 onward) | `Financials.create/edit` | `Financial_Monitoring.create/edit` |
+| Financial delete | `apiDeleteFinancialItem` (Code.gs:6835 onward) | `Financials.delete` | `Financial_Monitoring.delete` |
+| EVM operations | `evmRequireProject_` (EVM.gs:10-14), shared by EVM create/approve/review/calculation endpoints | `Financials` plus active-Project check | `Financial_Monitoring` with resource-specific action and existing active-Project/ownership/source-reference safeguards |
+| Procurement/Financial CSV | `apiExportScopedDatasetCsv` (Code.gs:7179-7310) | Alias arrays via `resolvePhase10PermCtx_`; audit labels `Procurement` / `Financials` | `Procurement_Logistics.export` / `Financial_Monitoring.export` and canonical audit attribution |
+| Module report exports | `apiGetProjectModuleReportData` (Code.gs:10172 onward) | Already maps Procurement/Financial display selectors to canonical resources and requires Export | Preserve canonical gates; do not reintroduce display aliases as permission identities |
+
+### B. Alias/fallback mechanism
+
+- `resolvePhase10PermCtx_` (Code.gs:6532-6554) iterates `Financials`, `Financial Monitoring`, `Budget & Financials`, `Procurement & Financials` and `Procurement` aliases by default.
+- If those checks fail, it attempts `Projects.view` and returns that context for Administrator/global-viewer role labels. This is an unnecessary authorization fallback in the target contract; trusted Administrator authority is already identity-derived in the central resolver.
+- `assertPermission_` (Security.gs:2401-2437) currently normalizes Procurement and Financials aliases to the canonical resources at runtime. This is a source compatibility behavior, not an approved target-state resource identity.
+- The EVM helper calls the Financials alias for every EVM action. Its action argument does distinguish create/approve/etc.; the target must retain the exact action distinction while changing the resource identity to Financial_Monitoring.
+
+### C. Existing traceability and safeguards
+
+This evidence refines **PMS-REP-001** (report/export permission identity) and **PMS-SEC-023 / DEP-125** (canonical permission resource namespace). It does not create a new finding or dependency. The current backend source has correct separate View gates for the combined Procurement/Financial reader and canonical feature Export in the module report endpoint, but CRUD/EVM/CSV paths still contain source aliases and the CSV resolver fallback.
+
+Preserve independent Procurement_Logistics and Financial_Monitoring grants; Project assignment and active-Project checks; record Project ownership; Procurement Module reference validation; EVM baseline, financial source-link and ancestry validation; duplicate-ID guards; mutation locks; audit attribution and rollback. Do not automatically fan out historical grants or treat aliases as target permission rows.
+
+Static source review only. No endpoint was invoked, no export was generated, no permission row or runtime data was accessed, no code was changed and no test was executed.
+

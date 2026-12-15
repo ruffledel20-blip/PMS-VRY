@@ -3759,3 +3759,52 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 3. Continue the source-wide UI action-gate reconciliation for active screens and supporting templates, preserving DEC-010 drawer behavior.
 4. Reconcile PMO capability candidates against the fixed 28-resource registry only after the endpoint crosswalk; retain candidates as unapproved and do not promote new resources/actions without a formal decision.
 5. Update only existing findings/dependencies/tests/XWP rows where evidence materially changes. Keep runtime implementation, permission migration, tests, TEST and Production work gated.
+
+
+## Session continuation checkpoint — 2026-12-15 (canonical feature endpoint reconciliation)
+
+### A. Repository recovery
+- Verified remote branch list: `main` at `b66f6c3e8c7a65596de997957c2379d5fcba1172`; `audit/repository-review` at `280f04197e8967b16d51897aeeeeeab2e3944c8d`; `modernization/control-baseline` at `d078dd2e578e96175b223697f9db9bb674cab181`. Default branch remains `main`; the modernization branch remains the authoritative programme branch. The branch HEAD exactly matches the prior handoff commit; no post-handoff commit was present.
+- Re-read the latest SESSION_HANDOFF, MASTER_CONTROL, WORK_PACKAGE_STATUS, DECISION_LOG, CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT, ROLE_RESOURCE_ACTION_COVERAGE_AUDIT and SOURCE_INVENTORY. Existing Governance action map, composite export map, EVM export-gate resolution and five-entity Archive/Restore crosswalk were already recorded; they were not repeated as new work.
+
+### B. Work performed
+- Performed source-wide endpoint declaration/authorization census across Code.gs, Security.gs, Governance.gs, ChangeSet.gs, EVM.gs and Database.gs.
+- Reconciled Procurement and Financial Monitoring CRUD, combined reader, module-report export and scoped CSV paths:
+  - Code.gs:6532-6554 `resolvePhase10PermCtx_` iterates source aliases and has a Projects.view fallback for global/Administrator role labels.
+  - Code.gs:6559-6565 `apiGetProcurementFinancialData` correctly requires both canonical feature View grants.
+  - Code.gs:6672 and 6741 `apiSaveProcurementItem` / `apiDeleteProcurementItem` use `Procurement` alias.
+  - Code.gs:6763 and 6842 `apiSaveFinancialItem` / `apiDeleteFinancialItem` use `Financials` alias.
+  - EVM.gs:10-14 `evmRequireProject_` uses `Financials` for every EVM action; action distinctions are passed through and must remain distinct when resource identity is canonicalized.
+  - Code.gs:7179-7310 `apiExportScopedDatasetCsv` uses alias arrays and source-era Procurement/Financials audit labels.
+  - Code.gs:10172 onward `apiGetProjectModuleReportData` already maps the two feature exports to canonical resources and requires Export.
+- Inspected PMO source operations and compared them with the existing PMO permission/action matrix. Digest email dispatch remains a side effect under Projects.view; snapshot capture uses Projects.edit; escalation create/update share Projects.edit; PMO reads use broad Projects.view plus existing source-module checks. These are already governed by PMS-SEC-003 / DEP-100 and the PMO candidate matrix; no duplicate finding or unapproved resource/action was created.
+- Inspected Users_Admin writer paths and database-transfer entry points. User creation/status use Users_Admin action gates; user update/password reset/permanent deletion and database backup/template/import/reset retain trusted Administrator-only guards. Preserve these independent high-risk system safeguards; do not replace them with ordinary role grants.
+- Reviewed the central resolver Security.gs:2401-2437: aliases are normalized at runtime and only the existing seven action verbs are supported; no source code was changed.
+
+### C. Findings and traceability
+- Refined existing PMS-REP-001 and TST-REP-001 with exact canonical Procurement_Logistics / Financial_Monitoring endpoint and export requirements.
+- PMS-SEC-023 / DEP-125 remain the governing namespace and alias-removal dependency. No duplicate record created.
+- PMS-SEC-003 / DEP-100 continue to govern PMO broad Project gates and UI action parity. PMO_Digest dispatch, PMO_Snapshots, PMO_Escalations and other candidates remain unapproved pending the existing decision process.
+- Existing PMS-API-004 continues to govern durable duplicate-send protection for manual and scheduled digest email.
+- Canonical reader View and module report Export paths are source-confirmed; CRUD, EVM and CSV alias paths remain non-compliant with the target namespace.
+- Static source review only. No API endpoint, email, export, live sheet, permission row, Script Property or trigger was accessed/executed. No automated or runtime test was performed.
+
+### D. Documentation updated
+- Updated `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 42.
+- Refined existing `PMS-REP-001` in `MASTER_AUDIT_REGISTER.csv`.
+- Expanded existing `TST-REP-001` in `TEST_AND_ACCEPTANCE_REGISTER.csv`.
+- Updated `WORK_PACKAGE_STATUS.md` and this `SESSION_HANDOFF.md`.
+- Inspected without modification: `MASTER_CONTROL.md`, `DECISION_LOG.md`, `DEPENDENCY_REGISTER.csv`, `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv`, `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`, `EVM_AND_PMO_REPORTING_AUDIT.md`, and source files `Code.gs`, `Security.gs`, `Governance.gs`, `ChangeSet.gs`, `EVM.gs`, `Database.gs`.
+- No application source, runtime configuration, permissions, database, Google Sheet, Apps Script project, TEST or Production resource was changed or accessed. No tests were run.
+
+### E. Current programme status and unresolved matters
+- WP-01/WP-02/WP-03/WP-05/WP-06 remain AUDITING; WP-04/WP-07/WP-08 remain NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios remain NOT_STARTED.
+- No implementation, migration, permission-row change, TEST validation, Production change, deployment or merge is authorized or claimed.
+- Open: canonical permission namespace and alias removal; per-entity lifecycle gates and audit attribution; feature CRUD/EVM/CSV resource canonicalization; PMO candidate resource/action approval and PMO dispatch/snapshot/escalation action separation; source-by-source composite export enforcement; active UI action-gate parity; remaining endpoint coverage and role/resource/action migration mapping. Keep all unknown register classifications blank until evidence supports them.
+
+### F. Exact next approved action
+1. Continue active frontend action-gate reconciliation in `index.html`, starting with Procurement/Financial Monitoring, Project Schedule/Calendar, EVM, PMO Digest dispatch, Escalations and Snapshot controls. Compare each visible button/form/transition/export to the exact backend endpoint action and returned permission flags.
+2. Trace remaining report/export and composite operations against the 28-resource registry, including any client-side download/print paths that use View-loaded data without an Export recheck. Reuse PMS-SEC-003 / PMS-REP-001 / DEP-100 and existing tests; do not duplicate.
+3. Reconcile schedule calendar creation/assignment and baseline endpoints to Project_Schedule actions, retaining trusted Administrator-only definition controls where source contract requires them and exact Project-scoped assignment/baseline gates.
+4. Revisit PMO capability candidates only after this source/UI matrix is complete; retain proposed PMO resource/action keys as unapproved until a formal decision.
+5. Update existing finding/dependency/test/XWP rows only when source evidence materially changes them. Keep implementation, permission migration, tests, TEST and Production work gated.
