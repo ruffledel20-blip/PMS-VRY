@@ -1,12 +1,27 @@
 # PMS-VRY Session Handoff
 
+
+## LATEST CONTINUATION CHECKPOINT — 2026-12-15
+
+**Verified authoritative branch HEAD before this documentation tranche:** `25b42ebe6307470bf52de7dc87d44a5adbe6224a`. The branch is two commits ahead and zero behind the previously recorded schema-closure checkpoint `02f2b7ed86a20c66b17b56aa96db03d02148b216`. Current branch heads were separately resolved: `main` = `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` = `280f04197e8967b16d51897aeeeeeab2e3944c8d`. No branch switch or merge was made.
+
+**Completed in this tranche — exact metadata-status reconciliation:** all 40 exact FIELD-key disagreements between the field dictionary and acceptance crosswalk were resolved. Each had dictionary `VERIFIED_SOURCE_REVIEW` and crosswalk `PARTIAL_EVIDENCE`. Existing `CORE_EXECUTION_FIELD_AUDIT.md` evidence covers all 27 Project fields and all 31 Module fields. The 40 crosswalk metadata values were synchronized to the matching dictionary statuses; dictionary statuses were not changed. Candidate IDs, traceability status, semantic review status and planned test links were preserved. The closure matrix retains all 40 reconciliation rows and now records both prior and current crosswalk metadata statuses.
+
+**Read-back validation:** 771 dictionary fields and 771 crosswalk FIELD rows; zero remaining exact-key metadata-status disagreements. Both status distributions now match: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED. Closure matrix: 519 records — 94 incomplete dictionary fields, 385 header-parity-only crosswalk fields, 40 retained status-reconciliation records. This closes only duplicated metadata status; it does not approve target schema semantics.
+
+**Still open:** 89 PARTIAL_EVIDENCE plus five UNCLASSIFIED fields; 385 crosswalk FIELD rows with only structural header-parity review; complete field/FK and consumer contract; permission/action contract under DEC-008/009/013/014; migration staging/reconciliation/rollback; canonical schema specification; first bounded implementation package. All 89 acceptance scenarios remain NOT_STARTED. WP-01/02/03/05/06/07 remain AUDITING; WP-04/08 NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED. No runtime code, spreadsheet, Apps Script project, TEST or Production resource was changed or accessed. No tests, migration or deployment were performed.
+
+**Exact next action:** continue the canonical schema closure matrix from the 94 incomplete dictionary records and 385 header-parity-only FIELD rows. Reuse the completed Project and Module source-contract reviews and all existing consumer audits; do not repeat them. Resolve only missing type/requiredness/nullability/default/key/FK/validation/lifecycle/consumer/migration decisions. Then close the remaining permission/action and migration design prerequisites and define the first bounded implementation package. Do not create canonical schema JSON or modify runtime schema until design closure and applicable readiness gates are satisfied.
+
+The prior reset checkpoint below is retained as historical evidence; this latest checkpoint supersedes its next-action text.
+
 **Last updated:** 2026-12-15  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
 **Current phase:** EXECUTION RESET / DESIGN CLOSURE — canonical schema, permission contract, migration mapping and implementation-entry preparation.  
 **Production status:** Untouched; no production action authorized.
 
-## CURRENT EXECUTION RESET CHECKPOINT — authoritative for continuation
+## PRIOR EXECUTION RESET CHECKPOINT — retained historical snapshot
 
 **Verified pre-reset branch HEAD:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`  
 **Execution Reset commit:** `7c1068530a8270311c24fbaec4a435f6578d06f3`  
