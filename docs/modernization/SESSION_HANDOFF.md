@@ -4682,3 +4682,39 @@ No source/runtime/schema/data/spreadsheet/permission/TEST/Production resource ch
 
 ### G. Exact next action
 Continue Task/Sub-Task numeric and date/status field review. Reconcile target units, precision, bounds, optionality, calendar/duration semantics and status catalogues against all writers, progress methods, UI, imports, reports and historical consumers. Reuse PMS-SCH-014 and related existing findings; do not duplicate them.
+
+
+## WP-03 continuation checkpoint — Task/Sub-Task numeric, progress, date and status review — 2026-12-15
+
+### A. Starting checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD: `191c6a5b27d2f6c5e3908b384997f0a661aae299`.
+- Source evidence: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; ExecutionHierarchyProgress.gs bdbef2dcc8bc5851efb8b0e41fb3203598916a0b; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+### B. Work performed
+- Inspected `normalizeExecutionChildPayload_`, both Task/Sub-Task writers, `resolveExecutionBaselineDuration_`, `calculateDurationDays_`, and the pure `calculateExecutionHierarchyProgress_` engine.
+- Reconciled Project Progress_Method behavior, numeric bases, leaf progress, parent roll-ups, baseline/actual duration and status handling against the active editor and nested API request schemas.
+- Re-read PMS-SCH-014/016/032, DEP-042/045/081/130 and TST-SCH-011/012/013/014.
+
+### C. Findings / decisions
+- Weight semantics are method-specific: relative non-negative coefficients under Approved Activity Weights; 0–100 sibling allocation totaling 100% under Manually Approved WBS Weights; positive Target_Quantity for quantity methods; positive Baseline_Duration for Duration-Based Weighting.
+- Quantity-derived actual progress is capped at 100%; missing/invalid calculation bases yield unavailable values. Parent progress is derived from children, while leaf inputs use Reported_* provenance where applicable.
+- Current baseline duration derivation is inclusive calendar days and not Project-calendar based; explicit zero is retained. Actual duration is not derived by this child writer. Strict date validation, chronology, precision/range and calendar basis remain unresolved.
+- Status defaults to Not Started but unknown non-empty values are not rejected by the child writer. The target must preserve workflow-specific catalogues under DEC-011.
+- Null numeric inputs can become zero while empty strings remain blank. The target must explicitly distinguish omitted, null, blank and zero; PMS-SCH-038 governs update omission behavior.
+- No new finding, dependency, test or decision ID was created. Existing controls remain open.
+
+### D. Documentation changes
+- Appended section 15 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Appended the WP-03 checkpoint to `WORK_PACKAGE_STATUS.md`.
+- Appended this continuation checkpoint to `SESSION_HANDOFF.md`.
+- No register/dictionary/acceptance status change was justified.
+
+### E. Remaining work
+Continue field-level review of progress provenance and actor/audit semantics, numeric precision/magnitude and quantity-unit compatibility, strict date handling, status transition/lifecycle rules, and remaining import/API/report/export/print/historical consumers. Reconcile all results against existing findings and tests; keep five UNCLASSIFIED fields unchanged. Do not publish ordered target headers or implement before the applicable gates close.
+
+### F. Safety
+No source/runtime/schema/database/spreadsheet/permission/TEST/Production resource changed or was accessed. No endpoint, test, import, migration or deployment was executed.
+
+### G. Exact next action
+Continue Task/Sub-Task progress provenance, actor/audit and lifecycle consumer reconciliation, then complete remaining read/import/report/export/print mappings. Keep WP-03 AUDITING and Gate 1 OPEN.

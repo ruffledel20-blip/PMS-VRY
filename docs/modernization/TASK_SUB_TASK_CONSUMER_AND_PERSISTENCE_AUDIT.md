@@ -264,3 +264,58 @@ The API V2 nested schemas validate only the fields explicitly enumerated. Descri
 No dictionary status was promoted. No endpoint, test, import or data read was executed. No source/runtime/schema/TEST/Production resource was changed.
 
 Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+
+## 15. Task/Sub-Task numeric, progress, date and status contract — 2026-12-15
+
+### 15.1 Numeric writer behavior
+
+The shared child normalizer applies the same source checks to both logical Task and Sub-Task:
+- Sequence, Target_Quantity, Actual_Quantity, Weight, Baseline_Duration and Actual_Duration are optional finite non-negative numbers.
+- Planned_Progress and Actual_Progress are optional finite numbers from 0 through 100 inclusive.
+- No decimal precision, maximum magnitude, integer-only Sequence rule, or field-specific unit is established by the normalizer. The UI uses step 0.01 for Weight and quantities, but that presentation hint is not a server-side precision contract.
+- Optional null numeric values pass the nested request validator's “not supplied” branch but are then converted by the writer normalizer through Number(null) to numeric zero. An empty string bypasses numeric conversion and remains blank. This means null, blank and zero do not have the same source behavior. The target API must define these states explicitly rather than inherit coercion accidentally.
+
+### 15.2 Progress-method-specific bases
+
+The pure hierarchy progress calculator uses the Project's Progress_Method for every hierarchy level, including Task and Sub-Task:
+
+| Project progress method | Basis used for Task/Sub-Task weighting or leaf actual progress | Source rule |
+|---|---|---|
+| Approved Activity Weights | Task uses its Activity_Weight source field; Sub-Task uses its Task_Weight source field | Non-negative relative coefficient; no 0–100 cap or persisted normalization. Missing/invalid weight or non-positive total weight makes the roll-up unavailable. |
+| Manually Approved WBS Weights | Same entity-specific weight fields | Each sibling allocation must be 0–100 and sibling totals must equal 100% within 0.01. No automatic normalization. |
+| Quantity-Based Accomplishment | Target_Quantity is the weight/basis; leaf actual progress uses Actual_Quantity / Target_Quantity | Target quantity must be positive; actual quantity must be non-negative. Calculated percentage is capped at 100 even when actual quantity exceeds target. |
+| Accepted Quantity-Based Accomplishment | Target_Quantity is the weight/basis; leaf actual progress uses accepted quantity evidence / Target_Quantity | Target quantity must be positive; accepted quantity must be non-negative. Calculated percentage is capped at 100. |
+| Duration-Based Weighting | Baseline_Duration is the weight/basis | Duration must be positive for a usable weighting basis. Actual_Duration is not the weighting basis in the current engine. |
+
+For Approved Activity Weights, the engine performs a relative weighted average and does not require sibling weights to total 100. For Manually Approved WBS Weights, the explicit 0–100 and 100%-sum rules apply at each sibling allocation. These are different business methods and must not be collapsed into a single generic Weight percentage rule. Parent progress is derived from immediate children; leaf progress uses the preserved Reported_* input unless the selected quantity method derives actual progress from quantity/evidence. The existing source direct-parent compatibility branches are not valid target hierarchy paths and remain excluded from target design.
+
+### 15.3 Duration and date behavior
+
+- Baseline_Duration is accepted as an explicit non-negative number. It is derived only when omitted/blank and both baseline dates are present.
+- The current derivation uses inclusive calendar days (same-day start/finish yields one day); it does not use the Project working calendar. Reversed or unparseable ranges return zero from the current helper, rather than a distinct validation error/unavailable result.
+- Explicit zero Baseline_Duration takes precedence over date-derived duration. The writer accepts fractional duration values; no precision or rounding policy is established.
+- Actual_Duration is accepted as an optional non-negative input by the child writers; this path does not derive it from Actual_Start_Date/Actual_Finish_Date.
+- Date strings are passed through the child normalizer without strict date parsing or chronology validation. The duration helper parses the first ten characters through JavaScript Date construction; it does not prove strict YYYY-MM-DD calendar validity. Actual date fields are stored independently.
+- The UI uses date inputs for baseline dates, but direct API/import paths are not protected by that browser control. The editor does not expose actual dates, actual duration or Planned_Progress, and the known omitted-field clearing defect remains PMS-SCH-038 / DEP-130.
+
+**Target decisions still required:** canonical date-only format and invalid-date handling; timezone interpretation; start/finish chronology; inclusive/exclusive duration; Project-calendar versus calendar-day duration basis; whether explicit duration may override date-derived duration (including zero); actual-duration derivation/override; numeric precision and magnitude bounds; and the ownership/meaning of Sequence (including integer and sibling-order rules). Do not freeze test expectations for duration until the calendar basis is approved.
+
+### 15.4 Status behavior
+
+The current child writers default Status to `Not Started` on creation and preserve an existing status when the incoming value is falsy. A non-empty unknown status string is not rejected by the child writer. The active editor offers Not Started, In Progress, Completed and Delayed, but this UI list is not a backend-enforced canonical catalogue.
+
+The target must approve Task and Sub-Task status domains separately where their workflows differ, align UI/API/import/transition validation, and preserve unclassified historical values without silent normalization. DEC-011 remains binding: do not impose one global status catalogue across different workflows.
+
+### 15.5 Existing control alignment
+
+- PMS-SCH-014 / DEP-042 govern child numeric/date/status field validation.
+- DEP-045 and TST-SCH-011 govern progress-method-specific weight and duration basis; TST-SCH-011 remains NOT_STARTED.
+- PMS-SCH-016 and TST-SCH-012 / TST-SCH-013 govern strict date/duration and status writer/UI parity; these Activity scenarios remain NOT_STARTED and do not replace Task/Sub-Task coverage in TST-SCH-014.
+- PMS-SCH-032 / DEP-081 govern unavailable-versus-zero schedule variance semantics for Activity schedule outputs; do not transfer its numeric-zero behavior into the target Task/Sub-Task date contract.
+- PMS-SCH-038 / DEP-130 and TST-SCH-014 continue to govern omission, explicit empty/null and UI field preservation.
+- No new finding/dependency/test/decision ID is created in this pass. Existing source behavior and design gaps are reconciled to current controls.
+
+No dictionary status was promoted. No endpoint, test, import or data read was executed. No source/runtime/schema/TEST/Production resource was changed.
+
+Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; ExecutionHierarchyProgress.gs bdbef2dcc8bc5851efb8b0e41fb3203598916a0b; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
