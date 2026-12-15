@@ -270,3 +270,27 @@ A direct read-back of the crosswalk at the start of this tranche found **445** f
 Added **TST-SCH-009** and linked all 27 `PROJECTS / Projects` field rows to it. The scenario covers source-backed field behavior, defaults, requiredness, mutability, derived progress, readers, Project Register UI, reports and import boundary. The crosswalk retains all original candidate classifications and structural TST-SCH-002 links; the 23 Project fields previously marked `SCHEMA_HEADER_PARITY_ONLY` now have a planned semantic link. The other four Project fields retain their prior reviewed/mapped statuses and gain the new planned scenario link.
 
 Project field source review identified PMS-SCH-034 (Project_Name can be cleared on update) and PMS-SCH-035 (ordinary create/update does not enforce the five supported Progress_Method values). Both findings are OPEN / VERIFIED_CURRENT_SOURCE; DEP-118 and DEP-119 record their dependencies. No test was executed; TST-SCH-009 remains NOT_STARTED. Crosswalk header-only field count reduces from 432 to 409. The five UNCLASSIFIED dictionary fields remain unchanged.
+
+
+## 10. Canonical schema closure matrix — first evidence-bounded pass (2026-12-15)
+
+Created `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` from the current field dictionary and WP-03 acceptance crosswalk. This is a work-control matrix, not an approved canonical schema and not permission to promote metadata statuses.
+
+The matrix currently contains 519 records:
+- 94 dictionary records: all 89 `PARTIAL_EVIDENCE` fields and five `UNCLASSIFIED` fields from the 771-row dictionary.
+- 385 crosswalk records whose `semantic_review_status` is `SCHEMA_HEADER_PARITY_ONLY`. This is a semantic-review status, not the crosswalk `traceability_status`; a fresh read-back confirms 385 FIELD records.
+- 40 explicit metadata-conflict records where the same source field has `VERIFIED_SOURCE_REVIEW` in `FIELD_DICTIONARY_BASELINE.csv` but `PARTIAL_EVIDENCE` in the crosswalk's `metadata_status`.
+
+The 40 conflicts are all exact field-key matches, not count-only inference. They span Project and Module source fields. Both source artifacts are preserved unchanged; the matrix records the conflict and requires evidence-based reconciliation. Neither status is treated as authoritative over the other pending review.
+
+Important read-back distinction:
+- Field dictionary: 771 fields = 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Crosswalk FIELD metadata: 771 fields = 637 VERIFIED_SOURCE_REVIEW, 129 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Exact field-key comparison: 40 status disagreements; no missing FIELD key was found between the two 771-field populations.
+- Crosswalk `SCHEMA_HEADER_PARITY_ONLY`: 385 FIELD rows under `semantic_review_status`, not `traceability_status`.
+
+The matrix deliberately does not infer target type, requiredness, nullability, defaults, key/FK behavior, validation, lifecycle role, or persisted/derived/snapshot/source-only disposition from candidate names, API schema declarations, or header parity. It retains source evidence and specifies the closure action. The five UNCLASSIFIED fields remain unclassified.
+
+### Next bounded action
+
+Resolve the 40 dictionary/crosswalk metadata conflicts against their cited source evidence and supporting audits. Update both source artifacts only where the evidence rule is met; otherwise preserve the conflict with a named unresolved disposition. Then close the 94 incomplete dictionary contracts and 385 parity-only crosswalk fields by reference to existing source audits, recording only actual target decisions and remaining blockers. Do not repeat already-completed source discovery or semantic adjudication. Do not publish canonical schema JSON or alter runtime code until the complete target contract and required approvals are closed.
