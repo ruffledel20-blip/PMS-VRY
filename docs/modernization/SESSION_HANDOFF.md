@@ -1,3 +1,29 @@
+## LATEST CONTINUATION CHECKPOINT — PMO snapshot field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this checkpoint update:** `8111904de8e8a9db57f68cba090f8b53378c0d77`.
+
+### Work completed
+- Verified the live branch and current commit before work; reviewed the mandatory continuation prompt, control documents, registers, execution reset plan and the existing schema closure artifacts.
+- Reused the existing `PMO_SNAPSHOT_SCHEMA_AUTHORITY_AUDIT.md` and 13-field PMO dictionary evidence. Closed the nine remaining PMO snapshot crosswalk fields that were still parity-only: Label, Captured_At, Total_Budget, Total_Committed, Total_Actual, Budget_Variance, Overdue_Items, High_Alerts and Notes.
+- Updated nine corresponding rows in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with target disposition, evidence, contract status, exact remaining physical-schema/acceptance gap and field-specific closure rule.
+- Updated the nine matching FIELD rows in `WP03_ACCEPTANCE_TRACEABILITY.csv` to `CONFIRMED_SCOPE_CANDIDATE`. Existing TST-REP-004/007/008 remain NOT_STARTED; structural TST-SCH-002 is not behavioral evidence.
+- No dictionary metadata was promoted. Five UNCLASSIFIED fields remain preserved. No new finding, dependency, relationship or test ID was created.
+
+### Verified result
+- Matrix: 755 records, 20 columns (no duplicate matrix records introduced).
+- Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP.
+- Crosswalk semantic `SCHEMA_HEADER_PARITY_ONLY`: reduced from 218 to 209.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+- The nine field semantics are now classified, but the PMO physical target schema remains subject to canonical type/nullability/default/precision/timestamp approval and manifest/initializer/consumer parity. This tranche does not approve the schema or authorize implementation.
+
+### Safety and non-actions
+Documentation-only updates on the authoritative branch. No source code, runtime schema, spreadsheet, Apps Script, TEST or Production resource changed or was accessed. No tests, import/export, migration, deployment or production action was performed. No branch switch, branch merge or new branch was created. Binding hierarchy, zero-cost, preservation, TEST-before-Production and explicit Production authorization constraints remain unchanged.
+
+### Exact next action
+Continue with the remaining 209 parity-only field contracts using existing source audits, prioritizing Reporting, Weekly Reports and operational ledgers. Close only evidence-backed semantics; retain unresolved fields as explicit blockers. Then reconcile the remaining type/nullability/default/FK/consumer/acceptance decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not repeat completed PMO, Task/Sub-Task, Quality, Calendar, EVM, Change Set, Document or typed-reference reviews. Do not begin runtime schema changes until the applicable design and implementation-readiness gates are satisfied.
+
+---
+
 
 ## LATEST CONTINUATION CHECKPOINT — canonical field and migration design progress — 2026-12-15
 
