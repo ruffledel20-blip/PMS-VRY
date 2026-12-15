@@ -841,3 +841,35 @@ The WBS tree renders canonical hierarchy labels and currently displays IDs, name
 
 ### 30.6 Status and control alignment
 Reuse the existing quality/EVM reference, typed schedule graph, archive/reparent, schema and acceptance controls, including PMS-SCH-018/019/020/023, PMS-SCH-022, PMS-AUD-003 and related DEP/TST records. No duplicate finding, dependency, relationship or acceptance ID is created. No acceptance scenario is promoted. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. WP-03 remains AUDITING; Gate 1 remains OPEN. Static source review only; no source/data/TEST/Production change or test execution.
+
+
+## 31. WP-03 Pass B — Project Controls, portfolio/PMO and baseline comparison projection (2026-12-15)
+
+### 31.1 Project Controls and portfolio/PMO
+Inspected Code.gs `apiGetProjectControlsInputs` and `apiGetPortfolioControlsSummary` bodies. Neither directly projects Task/Sub-Task scalar fields in its own returned Project Controls/portfolio summary contract. Project Controls obtains a CPM summary through the execution CPM helper; the CPM helper separately resolves active Activity/Task/Sub-Task nodes and validates their parent ancestry. Therefore the Project Controls relationship is an indirect schedule-network projection, not evidence that every Task/Sub-Task field is a PMO summary field. Portfolio controls aggregates project/module-level business measures and does not directly consume Task/Sub-Task field values in the inspected function.
+
+The CPM adapter builds nodes from active hierarchy records, derives node name/type/parent metadata, and uses baseline duration (or derives it from baseline dates where missing) for schedule calculations. The target CPM DTO should use an explicit composite identity (entity type + entity ID), typed immediate-parent references and a stable display name; it must not rely on raw IDs as globally unique across entity tables. Baseline duration units and date/calendar interpretation must be consistent with the approved Project calendar and schedule contract.
+
+### 31.2 Baseline comparison
+The baseline snapshot writer/reader and Task/Sub-Task array provenance census were already completed and documented in the existing baseline audit sections. This tranche did not repeat that census. The remaining target projection requirement is to version the snapshot DTO and preserve typed identity for every Module/Activity/Task/Sub-Task record, including archived rows intentionally captured by the existing snapshot rule. Baseline comparison must match records by entity type + identity, not raw string ID alone; missing Task/Sub-Task arrays, duplicate IDs across entity types and malformed snapshot ancestry must fail closed or be surfaced as explicit review exceptions. Reuse the existing PMS-SCH-029 / PMS-SCH-022 controls and associated acceptance scenarios.
+
+### 31.3 Governance/change-set and remaining cross-module scope
+A lexical/source inspection of ChangeSet.gs found no direct Task/Sub-Task field identifiers. No direct Task/Sub-Task consumer is claimed for that module based on the inspected source. Generic prepared change-set behavior must still be checked against the eventual target schema and typed reference registry; absence of direct source field references does not waive schema-generation or import/export validation.
+
+### 31.4 Consolidated consumer status
+| Consumer | Evidence status | Target contract still required |
+|---|---|---|
+| WBS read/editor/tree | Direct; current DTO returns full source rows and editor submits a partial field set | Stable canonical DTO, complete field editing and omitted/clear semantics |
+| Gantt/CPM | Direct hierarchy nodes; uses typed source tables but CPM node metadata is derived | Entity-type + ID composite identity, typed parent references, date/duration/calendar contract |
+| Baseline snapshot/compare | Source census already complete | Versioned typed target DTO and collision-safe entity matching |
+| Quality Acceptance | Direct typed Activity/Task/Sub-Task references | One typed execution target, derived ancestry, leaf and lifecycle rules |
+| EVM evidence | Direct typed references; source-array audit already complete | Typed target reference and immutable provenance preservation |
+| Progress/quality inspection/NCR | No direct Task/Sub-Task ID columns in inspected schemas | Preserve Activity-level semantics; do not fabricate child references |
+| Project Controls/portfolio summary | No direct Task/Sub-Task scalar projection; Project Controls uses CPM indirectly | Stable CPM node DTO; avoid claiming unused scalar fields as report inputs |
+| Hierarchical print/export | Partial selected fields | Versioned canonical projection; no source physical names |
+| Schedule CSV export | Full source rows, no canonical mapping | Versioned target export, typed identities and explicit field classification |
+| Generic database import | Same-header/order whole-tab replacement, no semantic migration preflight | Dedicated versioned transform, typed validation, exceptions and read-back |
+| Governance ChangeSet | No direct Task/Sub-Task field identifiers found in inspected source | Verify compatibility against target schema/typed reference registry before implementation |
+
+### 31.5 Status
+This closes the inspected Project Controls/portfolio and governance source-scope check, but not the entire 64-field consumer matrix. Reuse existing PMS-SCH-022/PMS-SCH-029 and schema/import/export controls; no new finding/dependency/relationship/acceptance ID is created. No dictionary status is promoted. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. WP-03 remains AUDITING; Gate 1 OPEN. Static source review only; no source/data/TEST/Production change or tests/migrations/deployments.
