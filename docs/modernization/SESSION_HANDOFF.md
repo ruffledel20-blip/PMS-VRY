@@ -3852,3 +3852,36 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 - Compare against the verified starting checkpoint `44a760b251342538831416a3751ab74682d57f4c` reports six commits ahead, zero behind, and exactly six modified files: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
 - Both CSV registers retain their existing all-fields-quoted convention and unchanged column widths. No unrelated files, application source, or other branches were changed.
 - This handoff persistence addendum is committed separately; verify the resulting branch HEAD before the next continuation.
+
+
+## Session continuation checkpoint — 2026-12-15 (source-by-source report/export authorization)
+
+### A. Starting repository checkpoint
+- Repository: `ruffledel20-blip/PMS-VRY`; authoritative branch: `modernization/control-baseline`; default branch remains `main`.
+- Verified the branch was identical to the previous handoff HEAD `0ffe107023114cc4df1ad4ab9f3354f41a9bffff` before reading/writing this tranche.
+- Re-read SESSION_HANDOFF, MASTER_CONTROL, WORK_PACKAGE_STATUS, DECISION_LOG, the current role/resource/action audit, audit/dependency/test registers, source inventory and existing EVM/PMO reporting audit. Continued the recorded report/export task; did not repeat the earlier UI gate or EVM CSV authorization work.
+
+### B. Completed source trace
+- `apiGetProjectOverviewData` (`Code.gs:2110`) is a Projects View reader with independent View gates for schedule hierarchy, Milestones, Risks, Issues, Deliverables and the combined Progress/Weekly Reports narrative source. The local Project Overview report builder (`index.html:5941`) prints selected report sections from this payload without a source Export preflight.
+- `apiGetProjectWbsAndSchedule` (`Code.gs:2825`) returns Module, Activity, Task, Sub-Task, dependency and CPM data under the current schedule View gate. `exportHierarchicalWbsTree_` (`index.html:5972`) prints that loaded data without Export rechecks.
+- `apiGetGanttAndBaselines` (`Code.gs:4672`) returns hierarchy, dependency, baseline, calendar and CPM data under current Gantt/Schedule View gates. `exportCurrentModuleReport_` (`index.html:5993-5998`) clones the rendered Gantt view and prints it without Export rechecks.
+- `apiGetProgressAndWeeklyReports` (`Code.gs:5446`) returns distinct Progress and Weekly Reports Export flags, but `exportPhase8Csv` and `printPhase8View` (`index.html:4538-4576`) ignore both flags and operate directly on browser-loaded rows.
+- `apiGetProjectModuleReportData` (`Code.gs:10172 onward`) remains a positive control: it maps a feature to its resource and checks that resource's Export grant and Project scope. However, the UI fixed tab allowlist includes Meetings while the endpoint has no Meetings mapping; the visible route fails as unsupported.
+- `apiExportScopedDatasetCsv` (`Code.gs:7179-7310`) schedule configuration emits nine groups: Module, Activity, Task, Sub-Task, Schedule Dependency, Schedule Baseline, Project Calendar Assignment, Milestone and Deliverable. Current implementation checks only one schedule Export grant. Under DEC-014, those groups span eight canonical target resources: Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables. Every grant must be checked before any row read or CSV generation; denial is atomic.
+- Scoped CSV single-resource gates for Workload, Progress, Weekly Reports and Quality are present. Procurement/Financial canonical identity is already tracked in section 42; EVM CSV authorization was resolved separately in EVM_AND_PMO_REPORTING_AUDIT.md section 19.5 as Financial_Monitoring.export. Do not reopen it. EVM immutable source-array integrity remains open under PMS-SCH-022 / TST-REF-012.
+- `ClientDeck.html` contains print styling but no report/download action; `Presentation.html` is removed. Database backup/template transfer remains a separate trusted-Administrator system operation.
+
+### C. Documentation and traceability
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 44 with exact report/print/export source matrix and target grants.
+- Expanded existing PMS-SEC-016 / DEP-104 to all eight canonical schedule-export source resources and atomic preflight denial.
+- Refined PMS-SEC-003 / DEP-100 / TST-SEC-001 for section-specific Overview grants and browser-side print/download action parity.
+- Refined PMS-REP-001 / TST-REP-001 for module-report route support and complete source-specific export tests. No new finding, dependency or test ID created.
+- Updated WORK_PACKAGE_STATUS.md; WP-02 and WP-06 remain AUDITING. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; acceptance scenarios remain NOT_STARTED.
+- Inspected only: active `index.html`, `Code.gs`, `Security.gs`, `EVM.gs`, `ClientDeck.html`, DECISION_LOG.md, source inventory and relevant existing audit/PMO/EVM documents.
+- No application source/runtime configuration, permissions, database, Google Sheets, Apps Script projects, Script Properties, triggers, TEST or Production resource was changed or accessed. No report, CSV, print/PDF or endpoint was generated/invoked. No tests were executed.
+
+### D. Next action
+1. Continue the remaining report/export census against the fixed 28-resource target registry, verifying every module selector and dataset route against its exact backend Export gate and audit attribution. Reuse PMS-SEC-003, PMS-SEC-016, PMS-REP-001, DEP-100, DEP-104 and existing test IDs.
+2. Complete the source/action matrix for remaining composite report consumers and identify any print, download or clipboard action that emits record data rather than a simple link/token copy. Do not re-audit paths already mapped in sections 39 and 44 absent new evidence.
+3. Once the source/UI matrix is complete, reconcile PMO capability candidates against the fixed registry and existing PMO matrix. Keep candidates unapproved until a formal decision.
+4. Preserve zero-cost, target hierarchy, Project scope, trusted Administrator system safeguards and no-production-change gates. No implementation or test execution is authorized.
