@@ -2252,7 +2252,7 @@ This matrix classifies applicability, not whether current source enforcement is 
 | Procurement_Logistics | S | S | S | S | N | N | S | N | N |
 | Financial_Monitoring | S | S | S | S | S | N | S | N | N |
 | Excel_Import_Export | N | N | N | N | N | A | A | N | N |
-| Users_Admin | S | S | S | A | N | N | N | N | N |
+| Users_Admin | A | A | A | A | N | N | N | N | N |
 | Audit_Logs | A | SYS | N | N | N | N | N | N | N |
 
 ### B. Conditional and Administrator-only boundaries
@@ -2331,3 +2331,54 @@ Recommended target grant identity:
 ### F. Programme and decision status
 
 No new resource key, action verb or decision ID is created. DEC-008/009/013/014 remain binding. This clarification carries forward the previously approved Project Assignment-level grant requirement and identifies that the current role-keyed source contract does not yet represent it. The exact physical permission table name and schema remain design work; no schema, manifest, dictionary, Role_Permissions row, Project Assignment, grant, application source, TEST or Production resource was changed. No endpoint or test was run.
+
+
+### G. Administrator-only system capabilities
+
+The following remain outside ordinary Project Assignment grant rows, consistent with the previously approved security boundary:
+- Users_Admin: all user list/create/status/profile/credential/delete operations are trusted-Administrator-only. The source's Users_Admin.view/create/edit checks are not a target authorization path for non-Administrators.
+- Project_Assignments: creation, update, deactivation, synchronization and identity repair are trusted-Administrator-only. Assignment management must not be delegated through a project role or a permission grant on the assignment being administered.
+- Permission matrix/grant administration: trusted Administrator only. A user cannot grant, revoke or edit their own assignment permissions through ordinary project feature grants.
+- Audit_Logs: reading remains trusted-Administrator-only; append is system-generated.
+- Excel_Import_Export, database backup/template/import/reset, Script Properties, triggers and System Readiness metadata remain trusted-Administrator-only.
+- The candidate Project_Assignment_Permissions writer is trusted-Administrator-only and must validate Assignment_ID, User_ID, Project_ID and assignment lifecycle before any change.
+
+
+## 59. Trusted-Administrator-only management contract for assignment grants
+
+### A. Current source and target boundary
+
+The current source has no authenticated permission-grant writer. apiGetRoleAccessAdminData is a trusted-Administrator-only read endpoint but currently requires Projects.view and returns Role_Permissions plus user rows. The active UI renders a read-only role matrix and truncates the displayed columns. Current user list/create/status endpoints use Users_Admin.view/create/edit; profile/role update and account deletion already require trusted Administrator.
+
+The target boundary is stricter and follows the previously approved safeguard:
+- Only trusted Administrator may view or change user administration, Project Assignments, assignment grants, permission matrix, audit history, system settings/readiness, triggers and database transfer.
+- Users_Admin is Administrator-only across View/Create/Edit/Delete. It is not a configurable non-Administrator Project Assignment grant.
+- The permission grant editor itself is Administrator-only; assignment-scoped grants cannot authorize a caller to administer their own or another user's grants.
+
+### B. Administrator read contract
+
+A future read endpoint should:
+1. Authenticate through the trusted Administrator identity path; do not require Projects.view as the authority for system administration.
+2. Return Project Assignments using stable Assignment_ID, User_ID, Project_ID, lifecycle state and role snapshots as display-only context.
+3. Return assignment grant rows keyed by Assignment_ID + canonical Resource_Key, with all nine action fields and schema/applicability metadata.
+4. Reject duplicate/missing Assignment_ID, User_ID mismatch, Project_ID mismatch, inactive/terminal assignment, duplicate grant rows and unknown resource keys; never guess which row is authoritative.
+5. Strip passwords, hashes, credentials, session tokens, bearer tokens and unnecessary personal fields.
+6. Distinguish source Role_Permissions migration rows from target assignment grant rows; never render source role grants as effective assignment permissions.
+
+### C. Administrator write contract
+
+A future write endpoint should:
+1. Require trusted Administrator identity on the server for every call.
+2. Accept one Assignment_ID + canonical Resource_Key target and an explicit before/after action state; do not accept role-wide or all-assignments-by-role fan-out.
+3. Validate that the Assignment_ID resolves exactly once to the expected User_ID and Project_ID and is active; reject terminal/inactive assignments and mismatched identity pairs.
+4. Validate every action against section 57. N, A and SYS cells cannot be granted as ordinary assignment actions. C cells require their exact record-state/operation safeguards in the business endpoint.
+5. Require a non-empty reason; record actor, timestamp, Assignment_ID, User_ID, Project_ID, resource, action, previous value and new value in Audit_Logs.
+6. Use ScriptLock, deterministic uniqueness checks, before-image capture, atomic write, read-back verification and rollback on partial failure.
+7. Preserve existing grants on unrelated Assignment_ID/resource rows. A role change, user email change or another Project Assignment must not mutate this grant.
+8. Deactivation makes grants ineffective immediately but preserves grant history; reactivation does not silently restore access unless the existing assignment's grants remain valid and the assignment lifecycle policy explicitly permits it.
+
+### D. UI contract
+
+The Administrator UI must select a specific Project Assignment, then show the 28 canonical resources and nine action columns for that assignment only. Show the role snapshot as non-authoritative metadata. Do not present a six-role global grant matrix, role ceiling, role template, or bulk "apply to every assignment with this role" operation. All changes require a reason and visible before/after review. The UI must display unsupported, conditional, system-only and Administrator-only actions as non-grantable, not as ordinary toggles.
+
+This is a design contract only. No new endpoint, UI, schema, permission row or grant is implemented.

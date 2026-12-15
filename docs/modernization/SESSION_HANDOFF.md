@@ -4270,3 +4270,30 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 3. Validate the 28×9 action applicability matrix against DEC-008/009/013/014 and the source evidence; conditional, Administrator-only, system-only and unsupported cells cannot become ordinary assignment grants.
 4. Prepare a Project Assignment-level grant proposal only after the storage identity and source migration rules are approved. Do not prepare a six-role global grant matrix.
 5. No permission schema, Role_Permissions row, assignment grant, application source, UI, runtime, TEST or Production changes are authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (trusted-Administrator-only grant management)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: fabb40178b5395a50c13d6d7e9ecf8f433297c4f.
+- Continued from the assignment-scoped grant model; no role-wide grant matrix was prepared.
+
+### B. Binding safeguards preserved
+- User/admin, Project Assignment management, permission matrix/grant management, audit access, system settings/readiness, triggers, Script Properties and backup/import/reset remain trusted-Administrator-only.
+- Users_Admin is not an ordinary non-Administrator assignment grant; all its user-management actions are Administrator-only or unsupported.
+- The grant editor itself is trusted-Administrator-only and cannot use the grant rows it manages as its own authorization.
+- Assignment grant identity uses exact source field Assignment_ID plus canonical Resource_Key; Project_Role/Assigned_Role are display-only snapshots.
+
+### C. Documentation
+- Updated ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 57 Users_Admin row and added section 59.
+- Added ROLE_PERMISSION_CONTRACT_AUDIT.md section 12 and ROLE_PERMISSION_PREFLIGHT_SPEC.md section 10.
+- Added a DEC-008/009 system-administration safeguard clarification without creating a new decision ID.
+- No implementation, schema, user, assignment, permission, TEST or Production changes were made; no endpoint or test was run.
+
+### D. Exact next action
+1. Complete the assignment-scoped permission storage and Admin UI/API contract, including Assignment_ID identity validation, default-deny, no role fan-out, audit, locking, read-back and rollback.
+2. Reconcile all Project_Assignment lifecycle paths and identity-integrity rules so inactive/deactivated assignments immediately deny grant use while preserving history.
+3. Define the read-only migration preflight from Role_Permissions to specific Assignment_ID/resource grants. Never fan role grants out to every assignment with that role.
+4. Revalidate the 28×9 applicability matrix with Users_Admin and all system capabilities structurally excluded from non-Administrator assignment grants.
+5. No schema, source, UI, permission row, assignment grant, TEST or Production change is authorized.

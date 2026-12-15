@@ -208,3 +208,12 @@ The previously approved target requirement is Project Assignment-scoped:
 The current Role_Permissions table remains a source migration artifact keyed by Role_Name + Module_Name. Its rows must be snapshotted and classified, not copied or fanned out to all assignments with the same role. Any migration requires explicit per-assignment evidence and approved mapping. The candidate physical target table name Project_Assignment_Permissions is not approved by this audit and must not be implemented before schema review.
 
 DEC-008 and DEC-009 remain binding: Administrator-configurable module/action permissions are retained, but the grant scope is the Project Assignment rather than a global role label. The 28-resource × nine-action applicability matrix is independent of assignment grant values. No role-specific TRUE/FALSE matrix is authorized.
+
+
+## 12. Administrator-only system administration and assignment grant editor
+
+The previously approved security boundary keeps user administration, Project Assignment management, permission matrix/grant administration, Audit_Logs, System Readiness, triggers, Script Properties and database backup/import/reset trusted-Administrator-only. Users_Admin is not an ordinary assignment-grant resource for non-Administrators; all Users_Admin actions are classified Administrator-only or unsupported by section 57.
+
+The future assignment-grant reader/writer must authenticate trusted Administrator identity directly. Projects.view, Users_Admin.view or a role label is not sufficient. The writer targets one Assignment_ID + canonical Resource_Key record, requires a reason, validates the exact active Project_Assignments row, and audits actor/Assignment_ID/User_ID/Project_ID/resource/action/before/after. It must not bulk-grant by role or mutate other assignments. The UI selects one Project Assignment and displays role snapshots only as non-authoritative metadata.
+
+No grant editor, API, schema or runtime change is implemented.

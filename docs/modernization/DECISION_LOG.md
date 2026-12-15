@@ -52,3 +52,8 @@ This is a clarification of the existing binding decisions, not a new decision ID
 - Trusted Administrator global authority remains identity-derived under DEC-008.
 
 The target physical permission table/schema and migration mapping remain subject to schema review; no implementation is authorized by this clarification.
+
+
+## DEC-008/009 system-administration safeguard clarification
+
+The following previously approved safeguard remains binding alongside the Project Assignment-scoped grant interpretation: user administration, Project Assignment management, permission matrix/grant administration, audit access, system settings/readiness, triggers, Script Properties and database backup/import/reset are trusted-Administrator-only. Users_Admin is not a configurable non-Administrator assignment grant. The grant-management interface/API is itself trusted-Administrator-only and cannot be authorized by the grant rows it edits. This is an implementation clarification, not a new decision ID.

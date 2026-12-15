@@ -104,3 +104,8 @@ Target acceptance:
 7. Trusted Administrator global authority is checked independently of assignment grant rows.
 
 No target assignment-grant preflight can be run until the target permission schema and source-to-assignment migration contract are approved. No implementation or TEST authorization is implied.
+
+
+## 10. Trusted-Administrator-only source and grant management
+
+The target preflight and grant editor are not ordinary Project Assignment capabilities. Trusted Administrator identity is required to inspect or change Users_Admin, Project_Assignments, assignment grants, Audit_Logs, System Readiness, triggers, Script Properties and database transfer/reset. Users_Admin action flags cannot be granted to non-Administrators; the assignment grant editor itself is Administrator-only and cannot be authorized by a grant it administers.
