@@ -1205,3 +1205,8 @@ The binding permission architecture is not reopened. The 28-resource × nine-act
 ### Typed-reference classification refinement — 2026-12-15
 
 Resolved the 20 initially generic relationship classifications using existing source evidence. All 124 entries in CANONICAL_TYPED_REFERENCE_REGISTER.csv now have an explicit reference kind; specialized cases include revision authorization, baseline/document/calendar succession, EVM provenance, stable assignment/approver identity, contact metadata and conditional Project/portfolio scope. This is classification closure only, not physical FK/schema approval or closure of source findings. No new IDs, tests or runtime changes.
+
+
+### Row-level migration exception contract — 2026-12-15
+
+MIGRATION_PLAN.md now defines the immutable row-level exception record and required classes for identity, FK, ancestry, typed references, JSON references, version history, assignment identity, actor snapshots, status domains, scope sentinels and provenance. The 124-reference registry and Task/Sub-Task field contracts are design candidates only; no source row values were read. Exception counts are NOT YET MEASURED, not zero. Live environment snapshots remain a prerequisite; no migration or runtime operation occurred.
