@@ -4455,3 +4455,14 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - Current dictionary still has 21/30 Task fields and 26/34 Sub-Task fields at PARTIAL_EVIDENCE. No field status was promoted; five UNCLASSIFIED fields remain untouched.
 - Next: finish field-by-field types/requiredness and writer/reader/validator/UI/report/export mapping for these two entities, then reconcile their FK and historical-reference consumers. Reuse existing actor, assignee, schedule, quality and relationship audits rather than repeating them.
 - No source/runtime/schema/data/TEST/Production change and no endpoint/test execution.
+
+
+### H. Verified control totals at handoff — 2026-12-15
+- MASTER_AUDIT_REGISTER: 115 rows, 11 columns.
+- DEPENDENCY_REGISTER: 125 rows, 7 columns.
+- RELATIONSHIP_REGISTER: 124 rows, 8 columns.
+- CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER: 64 rows, 11 columns.
+- FIELD_DICTIONARY_BASELINE: 771 rows, 11 columns; five UNCLASSIFIED fields remain unchanged.
+- TEST_AND_ACCEPTANCE_REGISTER: 88 scenarios, all NOT_STARTED.
+- WP03_ACCEPTANCE_TRACEABILITY: 385 FIELD rows remain SCHEMA_HEADER_PARITY_ONLY. This verified count supersedes older narrative counts, including 409.
+- Register rows are audit/control evidence, not resolved findings or completed implementation. Gate 1 remains OPEN; programme is not ready for implementation or deployment.
