@@ -2146,4 +2146,4 @@ These are evidence-based target recommendations for the role/action matrix. They
 
 ### I. Traceability and limits
 
-Reuses PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-003 / DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125, and existing TST-SEC-001 / TST-REP-001 coverage. No duplicate finding, dependency, test or decision ID was created; no finding was marked resolved. Static source inspection only; no endpoints, user rows, permission rows, audit rows, TEST or Production resources were accessed or changed. No tests were executed.
+Reuses PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125, and existing TST-SEC-001 / TST-REP-001 coverage. No duplicate finding, dependency, test or decision ID was created; no finding was marked resolved. Static source inspection only; no endpoints, user rows, permission rows, audit rows, TEST or Production resources were accessed or changed. No tests were executed.

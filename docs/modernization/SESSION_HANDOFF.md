@@ -4171,7 +4171,7 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 
 ### C. Findings and status
 - Recommended target classification: baseline capture uses Project_Schedule.approve only; Gantt quick update uses Activities.edit only; dependency edge removal uses Schedule_Dependencies.delete with soft deactivation; Audit_Logs View/Export remain unsupported until a reader/audience contract is approved.
-- Reused PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-003 / DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125 and existing acceptance coverage. No duplicate IDs created; no finding marked resolved.
+- Reused PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125 and existing acceptance coverage. No duplicate IDs created; no finding marked resolved.
 - WP-02 remains AUDITING; other work-package statuses/gates remain unchanged.
 - No application source, runtime, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, audit/user record, TEST or Production resource was changed or accessed. No endpoint or test was run.
 
