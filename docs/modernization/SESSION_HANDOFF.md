@@ -3814,3 +3814,33 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 - Documentation tranche commit: `07e3a7905d5b01c0960e4c53bc1b1df202a85e76`.
 - This commit follows the preceding documentation commit `3c7b955e46e9455fc613cedf3b7540422dd079fe`; the final net diff against the session starting checkpoint `d078dd2e578e96175b223697f9db9bb674cab181` is five intended files: ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md, MASTER_AUDIT_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md. The two CSV registers retain their existing all-fields-quoted convention; the final net diff changes one existing row in each register, not every row.
 - GitHub branch reference was advanced without force and the resulting commit/branch head was verified. No unrelated files or branches were changed.
+
+
+## Session continuation checkpoint — 2026-12-15 (active UI action-gate reconciliation)
+
+### A. Repository and exact starting checkpoint
+- Repository: `ruffledel20-blip/PMS-VRY`; authoritative branch: `modernization/control-baseline`; default branch remains `main`.
+- Compared branch ref with persistence commit `44a760b251342538831416a3751ab74682d57f4c`; status was identical. Branch HEAD at the start of this tranche was therefore verified at that SHA.
+- Read latest SESSION_HANDOFF, MASTER_CONTROL, WORK_PACKAGE_STATUS, DECISION_LOG, ROLE_RESOURCE_ACTION_COVERAGE_AUDIT, MASTER_AUDIT_REGISTER, DEPENDENCY_REGISTER, TEST_AND_ACCEPTANCE_REGISTER and SOURCE_INVENTORY. The exact next task was active frontend action-gate reconciliation; no prior audit was repeated.
+
+### B. Completed source/UI reconciliation
+- Procurement and Financial Monitoring: `index.html:5145` and `5270` use Create OR Edit for shared forms. Row Edit/Delete controls use individual flags, while `apiSaveProcurementItem` (`Code.gs:6661`) and `apiSaveFinancialItem` (`Code.gs:6752`) select Create or Edit from whether an existing ID is supplied. Edit-only users therefore see a blank Add/Create path that the backend denies. Canonical target resources remain Procurement_Logistics and Financial_Monitoring; source aliases are recorded in section 42.
+- Project Schedule/Gantt: `apiGetGanttAndBaselines` is gated by `Gantt_Chart.view` and returns canEdit/canApprove flags plus role-derived canManageControls. Active index.html hides recalculation and baseline capture using only canManageControls; `apiRecalculateWeightedProgress` requires current Schedule Edit (`Code.gs:4978`) and `apiCreateProjectBaseline` requires current Schedule Approve (`Code.gs:4871`). DEC-014 target is one Project_Schedule View/Edit/Approve boundary; no separate Gantt grant.
+- Calendar: definition version creation is protected by trusted Administrator (`apiCreateProjectCalendarVersion`, `Code.gs:4798`; `createProjectCalendarVersion_`, `Database.gs:392`). Assignment helper `assignProjectCalendarToProject_` (`Database.gs:463`) separately checks current Schedule Edit and Project assignment, then active-Project and assignment-version safeguards. The only assignment UI is nested in the Administrator-only definition panel (`index.html:2120, 2153, 2290-2343`), so a non-Administrator with Project_Schedule Edit cannot assign an existing calendar version. Separate assignment UI from Administrator-only definition creation.
+- PMO: Digest Send, Escalation Save/Edit/Resolve and Snapshot Capture controls are rendered without per-action permission flags. Backend dispatch and digest read use Projects.view plus a fixed privileged-role guard; Escalation create/update and snapshot capture both use Projects.edit plus the same class of guard. Do not create or approve new PMO resource/action keys; continue using the existing PMO matrix. Manual Send Digest calls `apiDispatchPmoDigestEmail` without an explicit idempotency key; PMS-API-004 / TST-API-003 govern durable duplicate-send protection.
+- EVM: active index.html has no call to `apiGetEvmProjectData` or EVM create/submit/review/approve/calculation endpoints. It displays only a read-only EVM summary when schedule and Financial Monitoring access are present and provides an EVM CSV export control. EVM.gs labels its APIs source-only pending matching schema migration. Do not infer active EVM authoring UI or invent controls.
+- Exact endpoint/UI matrix, source evidence and target dispositions are in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 43.
+
+### C. Traceability and documentation
+- Refined existing PMS-SEC-003 / DEP-100 / TST-SEC-001; no duplicate finding, dependency or test ID created.
+- Corrected target-state lifecycle names in PMS-SEC-003 acceptance criteria, DEP-100 decision summary, TST-SEC-001 scenarios and WP-02 status wording to Projects, Modules, Activities, Tasks and Sub_Tasks. Source-era names remain only where needed to describe current source evidence.
+- Updated ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 43, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md.
+- Inspected without modification: active `index.html`, `Code.gs`, `Database.gs`, `Security.gs`, `EVM.gs`, DECISION_LOG.md and SOURCE_INVENTORY.csv.
+- No application source, runtime configuration, permission row, database, Google Sheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint was invoked, email sent, export generated or test executed.
+
+### D. Programme status and next action
+- WP-01/WP-02/WP-03/WP-05/WP-06/WP-07 remain AUDITING; WP-04/WP-08 remain NOT_STARTED. Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios remain NOT_STARTED.
+- Continue remaining report/export and composite-source action reconciliation across the fixed 28-resource registry, including client-side download/print paths and exact source-level Export rechecks. Reuse PMS-SEC-003 / PMS-REP-001 / DEP-100 and existing test IDs; do not duplicate findings.
+- After the export/source matrix is complete, reconcile PMO candidate resources/actions against the fixed registry and existing PMO matrix. Keep all candidates unapproved until formal decision.
+- Continue schedule calendar/baseline endpoint and action reconciliation where any endpoints remain unmapped. Preserve trusted Administrator-only definition/system controls and Project-scoped assignment.
+- Update only existing audit/dependency/test/XWP rows when evidence materially changes. Keep implementation, permission migration, tests, TEST and Production work gated.
