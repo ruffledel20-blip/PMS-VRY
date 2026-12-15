@@ -1,4 +1,16 @@
 
+
+## LATEST CONTINUATION CHECKPOINT — typed-reference classification closure — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** d5a0f6baa01aef97538975b617ebbc63dd6e7ccb.
+
+**Completed:** classified all 124 registered typed references. The 20 specialized source relationship types initially marked generic/open now have explicit semantic classes and rules: schedule-edge mirror, revision authorization, EVM acceptance/financial provenance, source/approved baseline provenance, document/calendar succession, credential/user FK, owner/approver assignment identity, assignment email consistency, contact metadata, creator snapshot and conditional Project/portfolio/idempotency scope. Matrix remains 727 records; no duplicate IDs.
+
+**Boundary:** classification closure is not physical schema approval or migration execution. Historical chains, exact target types/nullability/cardinality, row-level exception inventory, source permission snapshots and runtime authorization remain open. No source data, application code, TEST or Production resource changed.
+
+**Next action:** continue with evidence-backed closure of the remaining reference target contracts and migration exception mapping. Do not repeat completed source reviews. Permission design baselines are consolidated; implementation remains gated by canonical schema approval, endpoint/action readiness and TEST authorization.
+
+
 ## LATEST CONTINUATION CHECKPOINT — permission/action readiness consolidation — 2026-12-15
 
 **Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 37133451421ff6607649b320033430fc03fc2235.
