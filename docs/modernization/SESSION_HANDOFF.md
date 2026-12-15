@@ -1,5 +1,17 @@
 
 
+## LATEST CONTINUATION CHECKPOINT — EVM field semantic crosswalk — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 2388636ba7c6c45a3c89a895961d372d503a9822.
+
+**Completed:** reconciled 62 EVM field crosswalk rows using existing EVM source audit sections 17–19 and verified field dictionary. Tables covered: Cost Baselines 10, Earned Value Evidence 9, Actual Costs 8, Period Snapshots 20, Period Controls 15. Canonical field mapping includes Sub_Activity_ID→Task_ID, Task_ID→Sub_Task_ID and WBS_ID→Module_ID. Removed false-positive TST-REF-011/TST-GOV-002 candidate links and preserved their false-positive dispositions. Existing EVM acceptance scenarios were linked; all remain NOT_STARTED.
+
+**Remaining:** 0 EVM field contracts remain REVIEWED_PARTIAL due known source-array/provenance or reference validation gaps; PMS-SCH-022/DEP-052/XWP-010/XWP-011 remain open. EVM dictionary statuses unchanged. Crosswalk parity-only count is now 244. Gate 1 remains OPEN due other parity-only/ambiguous fields, control-register integrity exceptions and XWP ownership review. No code/schema/data/TEST/Production changes.
+
+**Next action:** continue targeted semantic evidence-gap adjudication using existing audit evidence, prioritizing the remaining EVM/Change Set/Document/PMO fields and their consumer/test mappings. Do not repeat completed EVM source reviews or create duplicate findings/tests. Reconcile register integrity and XWP ownership before Gate 1 closure.
+
+
+
 ## LATEST CONTINUATION CHECKPOINT — Gate 1 evidence-readiness assessment — 2026-12-15
 
 **Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 70b133a90015bb0d493bf807926243ba044fbf1a.
