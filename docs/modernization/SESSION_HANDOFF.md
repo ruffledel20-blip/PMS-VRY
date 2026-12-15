@@ -1,4 +1,37 @@
 
+## LATEST CONTINUATION CHECKPOINT — canonical field and migration design progress — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this handoff refresh:** d5c0716cc81ab7dc1dfba6561322c32646a0c94c.
+
+### Completed in this continuation
+- Reconciled all 64 Task/Sub-Task field contracts and consumers using existing audit sections 27–31.
+- Reconciled all 45 Quality Inspection/NCR/Acceptance field contracts, 15 related relationships and one typed execution-node composite contract. The three Quality_NCR fields remain UNCLASSIFIED.
+- Reconciled six Project Calendar field contracts and five relationship records, with one physical composite version FK represented once.
+- Created CANONICAL_TYPED_REFERENCE_REGISTER.csv with 124 classified references and explicit migration exception classes.
+- Defined row-level migration exception inventory requirements in MIGRATION_PLAN.md. Actual exception counts remain NOT YET MEASURED because no source environment rows were accessed.
+- Reconciled 24 cross-domain fields across Project Assignments, Audit Logs, Modules, Schedule Dependencies, Change Requests/Approvals, Document Register, API Request Ledger, Progress Updates and Risks.
+- Reconciled 62 EVM field crosswalk rows using existing EVM audit evidence.
+- Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks. Proposed immutable Change_Set_Attempts child preserves per-attempt evidence; this is a candidate design, not an approved table.
+- Consolidated permission/action readiness against DEC-008/009/013/014 without reopening the binding architecture.
+
+### Current schema/traceability position
+- Canonical schema closure matrix: 755 unique records, 20 columns.
+- WP-03 crosswalk: 771 FIELD and 124 RELATIONSHIP records.
+- All 89 PARTIAL_EVIDENCE dictionary fields have explicit target/consumer dispositions; five UNCLASSIFIED fields remain preserved (three Quality_NCR, two System_Settings).
+- Crosswalk semantic statuses: 218 SCHEMA_HEADER_PARITY_ONLY; 174 REVIEW_AMBIGUOUS; 440 NOT_EXPLICITLY_MAPPED in the separate traceability dimension. Do not treat TST-SCH-002 structural parity as business-behavior validation.
+- All 124 registered typed references are classified; physical target FK/schema approval remains outstanding.
+- All 89 acceptance scenarios remain NOT_STARTED. No tests executed.
+
+### Gate/readiness decision
+Gate 1 remains OPEN. Remaining blockers are the 218 parity-only and 174 ambiguous field rows; 15 blank finding statuses, one whitespace status, ten blank dependency types, DEP-072 blank status and DEP-100/DEP-124 status-column shifts; all 64 XWP groups remain OPEN pending final ownership/sequence read-across; and source row-level exception counts are unmeasured. See WORK_PACKAGE_STATUS.md and REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md section 9. Gates 2–6 remain NOT_STARTED.
+
+### Environment and safety boundary
+The Google Drive connector is disabled by organization policy in this workspace; no live Google Sheet was accessed. No application source code, runtime schema, data, Apps Script project, TEST or Production resource changed. No migration, import/export, deployment or production operation was run. Production remains untouched. Zero-cost, TEST-before-Production and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Continue targeted semantic adjudication of remaining parity-only/ambiguous fields by reusing existing source audits, beginning with PMO snapshots, Reporting, Weekly Reports and remaining operational ledgers. Do not repeat Task/Sub-Task, Quality, Calendar, EVM, Change Set, Document or typed-reference source reviews. Then reconcile register-integrity exceptions from direct source evidence and complete the 64 XWP ownership/sequence read-across before requesting Gate 1 closure. Do not begin runtime implementation until applicable design/readiness gates and TEST authorization are met.
+
+
 
 ## LATEST CONTINUATION CHECKPOINT — Change Set and Document field contracts — 2026-12-15
 
