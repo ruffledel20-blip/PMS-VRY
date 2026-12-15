@@ -4212,3 +4212,31 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Check that every resource row has source evidence, reader/writer/validator/consumer mapping, exact Export source sets, lifecycle constraints and a fail-closed disposition for unsupported actions.
 3. Prepare the six-role initial TRUE/FALSE grant proposal and the PMO capability decision package, including only decisions genuinely requiring user approval.
 4. Do not implement schema, role grants, UI/backend changes, PMO keys/actions, or runtime changes. TEST and Production remain untouched.
+
+
+## Session continuation checkpoint — 2026-12-15 (28-resource × nine-action matrix)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 974e83666f11269227f8e214207c52c20c469231.
+- Continued from the exact prior next action; PMO and Client Presentation source/export work was not repeated.
+
+### B. Work performed and evidence
+- Revalidated the 28-resource target registry and all nine action dimensions: View, Create, Edit, Delete, Approve, Import, Export, Archive and Restore.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 57 with explicit S/C/A/SYS/N status for all 252 resource/action combinations.
+- Corrected Action_Register applicability: no active Delete or Export endpoint was found; removed unsupported Action_Register.delete.
+- Explicitly classified trusted-Administrator-only database Import/Export and account Delete; system-only Audit_Logs append; Administrator-only Audit_Logs View; conditional Delete boundaries for Schedule_Dependencies, Approvals, Document_Control and Quality_Management.
+- Confirmed DEC-013 Archive/Restore applies only to Projects, Modules, Activities, Tasks and Sub_Tasks.
+- No source or permission implementation changes were made.
+
+### C. Findings and status
+- Matrix completeness: 28 resources × 9 actions = 252 explicit dispositions.
+- Existing findings/dependencies/tests remain open and unchanged; no duplicate IDs or resolutions.
+- WP-02 remains AUDITING; gates and acceptance scenarios remain unchanged.
+- No source, runtime, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, token, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Validate the 252 matrix cells against the current source and binding DEC-008/009/013/014, checking every S/C/A/SYS/N cell against its source evidence and the supporting sections 48–56.
+2. Check that the role/resource/action TRUE/FALSE proposal cannot accidentally grant N, C, A or SYS cells to configurable non-Administrator roles; conditional actions require explicit state and operation safeguards.
+3. Prepare the six-role initial grant proposal with all unsupported/system-only/Administrator-only combinations denied or structurally excluded, plus the PMO capability decision package.
+4. Stop before permission schema or Role_Permissions changes. No application code, UI, TEST or Production implementation is authorized.

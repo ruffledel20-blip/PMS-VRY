@@ -1677,7 +1677,7 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Team_Workload | view, create, edit, delete, export | Cross-Project roll-ups require the corresponding resource grant for every contributing Project and a canonical identity key. |
 | Approvals | view, create, edit, delete, approve, export | Covers both Project Approvals registry rows and Change_Approvals workflow stages. Delete applies only to eligible Project Approvals registry rows; Change_Approvals stages are immutable and explicitly non-deletable. Export is source-evidenced by the Project module report route. New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. |
 | Change_Management | view, create, edit | No active Change_Management hard-delete or Export endpoint was found. Preserve Change Request transition, stage ordering, assignment and segregation rules; decision authority is separately Approvals.approve. |
-| Action_Register | view, create, edit, delete | Source mapping must preserve canonical source entity identity and same-Project scope. |
+| Action_Register | view, create, edit | No active Action_Register Delete or Export endpoint was found. Preserve canonical source entity identity and same-Project scope. |
 | Meeting_Management | view, create, edit, approve | Meeting close/decision paths require the exact action; unsupported Meetings report selector remains tracked separately. |
 | Document_Control | view, create, edit, delete, approve | Create/Edit/Approve are endpoint-backed; eligible non-approved revision deletion is exposed through the Change Set documents domain and requires Document_Control.delete preauthorization. No current Document_Control Export endpoint was found. Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
 | Quality_Management | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Quality_Management.delete preauthorization. Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
@@ -2210,3 +2210,70 @@ apiGetSystemReadinessStatus currently uses privileged-role plus Projects.view an
 ### G. Traceability and limits
 
 This reconciliation refines PMS-SEC-003 / PMS-SEC-010 / PMS-REP-001 / PMS-REP-006 / PMS-REP-007, DEP-075 / DEP-078 / DEP-079, XWP-028 / XWP-029 and TST-REP-005 / TST-REP-006, and existing PMO matrix sections 7–8. No new PMO resource, action, finding, dependency, test or decision ID was created; no finding was marked resolved. No code, Script Property, token, trigger, spreadsheet, permission row, TEST or Production resource was changed or accessed. No endpoint, email, publication or test was executed.
+
+
+## 57. Complete 28-resource × nine-action applicability matrix — 2026-12-15
+
+### A. Status codes
+
+- S — source-supported and applicable under the canonical target contract, subject to Project scope and ordinary record safeguards.
+- C — conditional applicability: record type/state or operation semantics constrain the action; exact preauthorization and immutable-history/reference guards are mandatory.
+- A — trusted Administrator only; not an ordinary configurable non-Administrator grant.
+- SYS — system-generated operation only; not an ordinary user permission grant.
+- N — unsupported by current source/approved target; deny by default. Do not infer applicability from the global action vocabulary.
+
+This matrix classifies applicability, not whether current source enforcement is already correct. Existing defects remain open under their recorded findings/dependencies.
+
+| Canonical resource | View | Create | Edit | Delete | Approve | Import | Export | Archive | Restore |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Portfolio | S | N | N | N | N | N | N | N | N |
+| Projects | S | S | S | N | N | N | S | S | S |
+| Modules | S | S | S | S | N | N | S | S | S |
+| Activities | S | S | S | S | N | N | S | S | S |
+| Tasks | S | S | S | N | N | N | S | S | S |
+| Sub_Tasks | S | S | S | N | N | N | S | S | S |
+| Project_Schedule | S | N | S | N | S | N | S | N | N |
+| Schedule_Dependencies | S | S | S | C | N | N | S | N | N |
+| Progress | S | S | S | N | S | N | S | N | N |
+| Milestones | S | S | S | S | N | N | S | N | N |
+| Deliverables | S | S | S | S | C | N | S | N | N |
+| Permits | S | S | S | S | N | N | S | N | N |
+| Risks | S | S | S | S | N | N | S | N | N |
+| Issues | S | S | S | S | N | N | S | N | N |
+| Repository | S | S | S | S | N | N | S | N | N |
+| Weekly_Reports | S | S | S | S | N | N | S | N | N |
+| Team_Workload | S | S | S | S | N | N | S | N | N |
+| Approvals | S | S | S | C | S | N | S | N | N |
+| Change_Management | S | S | S | N | N | N | N | N | N |
+| Action_Register | S | S | S | N | N | N | N | N | N |
+| Meeting_Management | S | S | S | N | S | N | N | N | N |
+| Document_Control | S | S | S | C | S | N | N | N | N |
+| Quality_Management | S | S | S | C | S | N | S | N | N |
+| Procurement_Logistics | S | S | S | S | N | N | S | N | N |
+| Financial_Monitoring | S | S | S | S | S | N | S | N | N |
+| Excel_Import_Export | N | N | N | N | N | A | A | N | N |
+| Users_Admin | S | S | S | A | N | N | N | N | N |
+| Audit_Logs | A | SYS | N | N | N | N | N | N | N |
+
+### B. Conditional and Administrator-only boundaries
+
+- Schedule_Dependencies.delete means logical removal from the active graph through soft deactivation; preserve the historical edge row and audit event.
+- Deliverables.approve is required for approval outcomes; the current generic registry writer bypasses it (DEP-110 / PMS-SEC-020). Until corrected, this is a required target gate, not a claim of current enforcement.
+- Approvals.delete applies only to eligible Project Approvals registry rows; never delete Change_Approvals workflow stages.
+- Document_Control.delete applies only to eligible non-approved revisions through the Change Set documents domain; approved revisions are immutable and per-operation preauthorization remains open under DEP-126.
+- Quality_Management.delete applies only to eligible non-accepted inspection records through the Change Set quality domain; accepted inspections and Quality Acceptance evidence are immutable. It does not establish deletion of NCR, Quality Action or Acceptance records.
+- Users_Admin.delete is trusted-Administrator-only account hard deletion; full user profile/role/credential updates are also separately trusted-Administrator-only. Users_Admin.edit covers the source-evidenced status toggle.
+- Excel_Import_Export Import/Export operations are dedicated trusted-Administrator system transfer operations. They are not configurable role grants and do not replace source-resource Export checks.
+- Audit_Logs.view is currently available only through the Executive Dashboard composite reader to trusted Administrators. Audit append is system-generated; there is no ordinary Audit_Logs.create or standard Audit_Logs.export route.
+- Project_Schedule baseline capture uses Approve only; no separate Create action is evidenced. Gantt quick update is Activities.edit because it mutates Activity rows.
+- Action_Register has no active Delete or Export endpoint. Change Management has no active Delete or Export endpoint. Document_Control has no active Export endpoint. Meeting_Management has no active Export route.
+
+### C. Consistency checks and remaining implementation dependencies
+
+1. The table has exactly 28 canonical resources and nine action columns. Every cell has an explicit S/C/A/SYS/N disposition.
+2. Archive/Restore is applicable only to Projects, Modules, Activities, Tasks and Sub_Tasks under DEC-013.
+3. No Portfolio.export is introduced; Project-summary portfolio CSV remains Projects.export. Composite exports require the union of exact source Export grants.
+4. No PMO resource/action is added beyond DEC-014's fixed 28-resource base. Escalations, PMO_Snapshots, Client_Presentations, Client_Presentation_Tokens and digest dispatch remain blocked pending formal decisions.
+5. Existing implementation defects remain open: source aliases/fallbacks, action preauthorization gaps, generic approval-status bypass, PMO source/export boundaries, UI action parity and permission resolver migration. This applicability table does not resolve those findings.
+
+The matrix is an evidence-backed target recommendation and does not authorize permission-row migration or runtime implementation. Existing DEC-008/009/013/014 remain binding. No new finding, dependency, test or decision ID was created.
