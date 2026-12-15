@@ -191,3 +191,20 @@ This is namespace reconciliation, not permission-grant migration. Existing role/
 The first high-risk endpoint crosswalk is recorded in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 32. It establishes separate Modules/Activities/Tasks/Sub_Tasks CRUD and lifecycle grants; Activity dependency changes require Schedule_Dependencies actions; calendar assignment uses Project_Schedule; and Module reference lists use Modules.view. Procurement and Financial Monitoring create/edit/delete/export paths must use their canonical feature resources without aliases or Projects.view fallback.
 
 The target permission resolver must not preserve the current source behavior of missing-row role-ceiling inheritance or last-row-wins duplicate handling. Every configurable action must derive from one unique explicit role/resource row; missing, duplicate, unknown, blank or malformed data denies. Trusted Administrator authority remains separate.
+
+
+## 11. Assignment-scoped grant identity — target clarification
+
+This section supersedes the earlier target-design assumptions in this audit that a unique Role_Name + Module_Name row is the effective non-Administrator grant identity. That composite key accurately describes the current source Role_Permissions table, but it is not the target grant identity.
+
+The previously approved target requirement is Project Assignment-scoped:
+- Effective grant key = Project_Assignment_ID + exact canonical Resource_Key.
+- Each of the nine actions is an explicit Boolean value on that assignment/resource grant.
+- Project_Role and Assigned_Role are descriptive snapshots only. A role change does not alter grants.
+- A new Project Assignment receives no grants by default; missing grant records/actions deny.
+- Each Project Assignment is evaluated independently. A grant on one Project cannot confer access to another.
+- Trusted Administrator global authority remains identity-derived and outside ordinary assignment grants.
+
+The current Role_Permissions table remains a source migration artifact keyed by Role_Name + Module_Name. Its rows must be snapshotted and classified, not copied or fanned out to all assignments with the same role. Any migration requires explicit per-assignment evidence and approved mapping. The candidate physical target table name Project_Assignment_Permissions is not approved by this audit and must not be implemented before schema review.
+
+DEC-008 and DEC-009 remain binding: Administrator-configurable module/action permissions are retained, but the grant scope is the Project Assignment rather than a global role label. The 28-resource × nine-action applicability matrix is independent of assignment grant values. No role-specific TRUE/FALSE matrix is authorized.

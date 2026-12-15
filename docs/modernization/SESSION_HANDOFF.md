@@ -4240,3 +4240,33 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Check that the role/resource/action TRUE/FALSE proposal cannot accidentally grant N, C, A or SYS cells to configurable non-Administrator roles; conditional actions require explicit state and operation safeguards.
 3. Prepare the six-role initial grant proposal with all unsupported/system-only/Administrator-only combinations denied or structurally excluded, plus the PMO capability decision package.
 4. Stop before permission schema or Role_Permissions changes. No application code, UI, TEST or Production implementation is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (Project Assignment-scoped grant model)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: ee0ee0b19e8cc0847510cff7f26acf475defbcba.
+- Continued from the completed 28×9 applicability matrix. The earlier planned six-role grant proposal was paused because it did not preserve the previously approved Project Assignment-scoped grant requirement.
+
+### B. Binding scope preserved
+- Each non-Administrator grant belongs to a specific Project_Assignment_ID and canonical resource/action.
+- Project_Role and Assigned_Role are descriptive snapshots only; role changes do not change permissions.
+- New Project Assignments start with all actions denied.
+- Grants are evaluated independently for each Project Assignment; no cross-Project or same-role inheritance.
+- Trusted Administrator global authority remains identity-derived.
+- The current Role_Permissions table keyed by Role_Name + Module_Name is migration-source evidence only, not the target grant store.
+
+### C. Documentation changes
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 58; corrected section 48 so 168 role/resource pairs are no longer represented as the target grant model.
+- Added ROLE_PERMISSION_CONTRACT_AUDIT.md section 11 and ROLE_PERMISSION_PREFLIGHT_SPEC.md section 9.
+- Added a DEC-008/009 implementation clarification without creating a new decision ID.
+- The 28-resource × nine-action matrix remains valid as action applicability, independent of assignment-specific grant values.
+- No source, schema, manifest, dictionary, permission row, Project Assignment, grant, TEST or Production resource was changed. No endpoint or test was run.
+
+### D. Exact next action
+1. Design the assignment-scoped permission storage and Administrator management contract: unique Project_Assignment_ID + canonical Resource_Key identity, nine explicit actions, default-deny initialization, audit reason/actor/before-after, assignment deactivation and role-change behavior.
+2. Define the read-only source migration map from Role_Permissions to specific Project Assignments without role-based fan-out; ambiguous legacy rows require explicit review.
+3. Validate the 28×9 action applicability matrix against DEC-008/009/013/014 and the source evidence; conditional, Administrator-only, system-only and unsupported cells cannot become ordinary assignment grants.
+4. Prepare a Project Assignment-level grant proposal only after the storage identity and source migration rules are approved. Do not prepare a six-role global grant matrix.
+5. No permission schema, Role_Permissions row, assignment grant, application source, UI, runtime, TEST or Production changes are authorized.

@@ -38,3 +38,17 @@ This file records binding programme decisions. New decisions must have a stable 
 | Alternatives | Material alternatives considered |
 | Approval | User / technical within existing authority |
 | Status | PROPOSED / BINDING / SUPERSEDED |
+
+
+## DEC-008/009 implementation interpretation — Project Assignment-scoped grants
+
+This is a clarification of the existing binding decisions, not a new decision ID or a change to trusted Administrator global authority:
+
+- Administrator-configurable module/action grants are attached to a specific Project_Assignment_ID and canonical resource/action.
+- Project_Role and Assigned_Role are descriptive only and do not confer permissions.
+- New Project Assignments start with all actions denied; changing a role does not change grants.
+- A grant on one Project Assignment does not transfer to another Project or assignment.
+- The current Role_Permissions Role_Name + Module_Name table is source migration evidence, not the target grant identity.
+- Trusted Administrator global authority remains identity-derived under DEC-008.
+
+The target physical permission table/schema and migration mapping remain subject to schema review; no implementation is authorized by this clarification.

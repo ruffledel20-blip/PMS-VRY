@@ -73,7 +73,7 @@ Each exception includes stable code, severity, row reference(s), role/resource/a
 - Same input snapshot and registry version produce byte-for-byte deterministic diagnostics.
 - No spreadsheet mutation, permission write, seed, ID generation or normalization occurs.
 - Every missing, duplicate, unknown or malformed identity/value is reported and resolves DENY.
-- All configurable non-Administrator role/resource pairs have exactly one valid row in the approved target snapshot.
+- The source Role_Permissions snapshot has structurally classified Role_Name + Module_Name pairs; this is source integrity only and does not establish target authorization coverage.
 - Administrator global authority is never inferred from Role_Permissions.
 - Report does not expose credentials, bearer tokens or unnecessary personal data.
 - Preflight output can be retained as audit evidence and compared across Develop, TEST and Production without conflating their data.
@@ -81,3 +81,26 @@ Each exception includes stable code, severity, row reference(s), role/resource/a
 ## 8. Status
 
 This is a read-only design specification. No live permission rows were inspected, and no preflight was run. No code, sheet, permission, Script Property, TEST data or production resource was changed.
+
+
+## 9. Target assignment-grant preflight boundary
+
+This specification's current Role_Permissions input and Role_Name + Module_Name checks apply only to the legacy source snapshot. They must not be reused as the target authorization identity.
+
+The target preflight, after schema approval, must consume:
+- active and inactive Project_Assignments with stable Project_Assignment_ID, User_ID, Project_ID and lifecycle status;
+- the approved canonical 28-resource registry and nine-action applicability matrix;
+- assignment grant records keyed by Project_Assignment_ID + canonical Resource_Key;
+- exact Boolean values for the nine action fields;
+- trusted Administrator identity allowlist status as a separate input, never inferred from role label or grant rows.
+
+Target acceptance:
+1. Every effective non-Administrator authorization resolves exactly one active Project Assignment for the authenticated User_ID and requested Project_ID.
+2. Every assignment/resource grant identity is unique; duplicate, missing, unknown or malformed identity/value resolves DENY.
+3. New assignments have no effective grants; explicit all-FALSE rows are permitted but never imply a grant.
+4. Project_Role/Assigned_Role changes do not create, revoke, reset or inherit grants.
+5. No grant crosses Project_Assignment_ID or Project_ID boundaries.
+6. Unsupported, conditional, trusted-Administrator-only and system-only action cells in the 28×9 applicability matrix cannot become ordinary assignment grants.
+7. Trusted Administrator global authority is checked independently of assignment grant rows.
+
+No target assignment-grant preflight can be run until the target permission schema and source-to-assignment migration contract are approved. No implementation or TEST authorization is implied.
