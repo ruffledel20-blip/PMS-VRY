@@ -1,7 +1,24 @@
-| WP-06 | Reporting, exports and integrations | AUDITING | Reports/exports/integrations are being reconciled to canonical contracts. Existing open items include stale schedule-risk fields (PMS-REP-003), masked EVM/PMO read states (PMS-REP-004/005/006), PMO scope/archived-Project consistency (PMS-REP-007/008/009), Client Presentation binding (PMS-SCH-031), and Audit_Logs UI field mapping (PMS-REP-010). No reporting or integration work package is closed; acceptance tests remain NOT_STARTED. |
+# PMS-VRY Work Package Status
+
+**Last updated:** 2026-12-15
+**Current phase:** EXECUTION RESET / DESIGN CLOSURE
+**Authoritative branch:** `modernization/control-baseline`
+**Verified checkpoint before reset commit:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`
+
+## Current operational checkpoint
+
+**Overall programme status:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+This reset changes delivery control, not the approved architecture or scope. Audit findings and dependencies are not being treated as completed work. Gate 1 remains OPEN; Gate 2 and Gate 3 remain NOT_STARTED. WP-01, WP-02, WP-03, WP-05 and WP-06 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED; WP-07 remains AUDITING. All 89 acceptance scenarios remain NOT_STARTED. No application implementation, test execution, migration, TEST mutation or Production action occurred in this reset.
+
+The next bounded design deliverable is a canonical schema closure matrix derived from the existing 771-row field dictionary, 47-table schema inventory, 124-row relationship register, five-row entity mapping and WP-03 acceptance crosswalk. It must resolve only remaining target-contract/evidence gaps, not repeat completed source audits or semantic adjudications. The first implementation package is not authorized until its schema, permission, dependency and acceptance prerequisites are explicit and Gate 2/Gate 3 are satisfied for that scope.
+
+**Verified register baseline (2026-12-15):** 117 audit findings; 127 component dependencies; 124 relationships; 64 cross-work-package dependencies (all OPEN); 89 acceptance scenarios (all NOT_STARTED); 771 dictionary fields (677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED). The separate 64-field Task/Sub-Task subset is 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE.
+
+## Work-package status
 
 **Baseline:** 1.0  
-**Overall programme status:** AUDIT / PREPARATION — NOT READY FOR IMPLEMENTATION OR DEPLOYMENT
+**Overall programme status:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
 
 | WP | Work package | Current status | Exit condition |
 |---|---|---|---|

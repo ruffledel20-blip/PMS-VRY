@@ -3,8 +3,49 @@
 **Last updated:** 2026-12-15  
 **Programme baseline:** 1.0  
 **Current branch:** `modernization/control-baseline`  
-**Current phase:** WP-03 source audit — typed dependency endpoint identity, EVM snapshot provenance, import preflight and remaining field/relationship semantics.  
+**Current phase:** EXECUTION RESET / DESIGN CLOSURE — canonical schema, permission contract, migration mapping and implementation-entry preparation.  
 **Production status:** Untouched; no production action authorized.
+
+## CURRENT EXECUTION RESET CHECKPOINT — authoritative for continuation
+
+**Verified pre-reset branch HEAD:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`  
+**Current phase:** EXECUTION RESET / DESIGN CLOSURE — not yet implementation-ready.  
+**Programme architecture:** Project → Module → Activity → Task → Sub-Task. Binding decisions remain binding; no architecture change is proposed.
+
+### Verified state
+
+- WP-01, WP-02, WP-03, WP-05 and WP-06: AUDITING.
+- WP-04 and WP-08: NOT_STARTED. WP-07: AUDITING.
+- Gate 1: OPEN. Gates 2–6: NOT_STARTED.
+- Registers: 117 findings; 127 component dependencies; 124 relationships; 64 cross-WP dependencies (all OPEN); 89 acceptance scenarios (all NOT_STARTED).
+- Field dictionary: 771 rows — 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Separate Task/Sub-Task dictionary subset: 64 rows — 17 VERIFIED_SOURCE_REVIEW, 47 PARTIAL_EVIDENCE.
+- Canonical target schema JSON is not yet finalized/approved. Entity-level mapping has five rows; full field/FK mapping is not closed.
+- No application implementation, tests, migration, TEST mutation or Production action has been performed in this reset.
+
+### Execution Reset rules
+
+1. Stop expanding audit documents unless a specific evidence gap blocks a target contract, migration safety, permission decision or acceptance scenario.
+2. Treat Gate 1 as inventory/evidence completeness, not as a demand to resolve every defect. Findings may remain OPEN for implementation once fully identified, scoped and traceable. Gate 1 remains OPEN until its evidence-coverage exit criteria are demonstrated.
+3. Preserve all existing IDs, statuses and evidence. Do not infer missing status/type/default/enum/nullability/identity mappings. The register integrity audit records 15 blank master-finding statuses, one whitespace-prefixed status, ten blank dependency types, blank DEP-072 status, and malformed status-column content in DEP-100 and DEP-124. Do not silently repair these.
+4. Do not repeat completed EVM source-array census, Activity predecessor mirror/backfill review, typed dependency source review, WP03 semantic adjudication of the 25 direct field and 2 direct relationship candidates, or the 189 ambiguous field / 40 ambiguous relationship candidate dispositions unless contradictory source changes are found.
+5. Do not introduce legacy-oriented names or structures into the target. Legacy identifiers are permitted only as source-mapping evidence.
+6. Zero-cost policy remains binding. Preserve historical data and IDs wherever possible. No silent data correction. TEST before Production. Production requires explicit user authorization.
+
+### Exact next action
+
+Create the **canonical schema closure matrix** from existing evidence; do not restart source discovery. Reconcile the 771 dictionary rows, 47 schema definitions, 124 relationships, five entity mappings, WP03 acceptance crosswalk and supporting audits into field/table-level target decisions: canonical target entity/field, target type, requiredness/nullability/default, PK/FK/typed relationship, validation, persisted vs derived vs snapshot vs actor/audit vs lifecycle role, consumers, migration source mapping, evidence and unresolved approval. Focus only on the 89 PARTIAL_EVIDENCE and five UNCLASSIFIED dictionary fields and the 385 crosswalk FIELD rows currently marked SCHEMA_HEADER_PARITY_ONLY, while validating already-verified fields by reference rather than repeating their audits. Preserve all metadata statuses until their evidence rules are satisfied.
+
+Then close the remaining target permission/action contract under DEC-008/009/013/014 and the migration/acceptance dependencies. Publish the canonical schema artifact only when all required target fields and relationships are supported or explicitly dispositioned as excluded/derived/snapshot/source-only with evidence. Define the first bounded implementation package and its offline tests. Do not begin runtime schema changes until the target schema is approved and the applicable design/readiness gates are satisfied.
+
+### Required repository updates on every continuation
+
+Read this checkpoint and the governing files first. After work, update this handoff, WORK_PACKAGE_STATUS.md and the relevant supporting audit/register entries. Update MASTER_CONTROL.md only for programme-level status or gate changes. Update DECISION_LOG.md only for an actual binding decision change. Never promote a finding, dependency, dictionary field or test without evidence. Record exact commit SHA, files changed, tests performed/not performed, environment impact and next action.
+
+**Detailed reset plan:** `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`  
+**Reusable next-chat prompt:** `NEXT_SESSION_CONTINUATION_PROMPT.md`
+
+The historical session entries below are retained as evidence. They are not the current next-action instruction when they conflict with this checkpoint.
 
 ## Governing references
 

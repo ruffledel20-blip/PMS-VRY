@@ -140,3 +140,33 @@ The supporting audit documents for Client Presentation, EVM/PMO, User Identity/P
 ### Canonical relationship-map parity check
 
 The hierarchy map now contains 49 rows and covers all 25 hierarchy-reference fields identified in FIELD_DICTIONARY_BASELINE.csv (25/25, no missing map rows or canonical-field mismatches). RELATIONSHIP_REGISTER.csv and the 124 relationship records in WP03_ACCEPTANCE_TRACEABILITY.csv match exactly on source table/field and target table/key (124/124). These checks are now part of TST-AUD-002; it remains NOT_STARTED.
+
+
+## 9. Execution-reset register validation — 2026-12-15
+
+A fresh quote-aware read-back was performed against the current `modernization/control-baseline` branch. This validates structure and status semantics only; it does not close PMS-AUD-002 or any application finding.
+
+| Register | Current records | Structural result | Current status/evidence result |
+|---|---:|---|---|
+| MASTER_AUDIT_REGISTER.csv | 117 | All rows parse to 11 columns; IDs unique | 15 blank finding statuses; one status is whitespace-prefixed `AUDITING`; no status inferred |
+| DEPENDENCY_REGISTER.csv | 127 | All rows parse to 7 columns; IDs unique | Ten blank dependency types; DEP-072 has blank status; DEP-100 and DEP-124 have prose in the status column and require row-level source reconciliation |
+| CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv | 64 | All rows parse to 11 columns; IDs unique | 64 OPEN |
+| TEST_AND_ACCEPTANCE_REGISTER.csv | 89 | All rows parse to 6 columns; IDs unique | 89 NOT_STARTED |
+| FIELD_DICTIONARY_BASELINE.csv | 771 | All rows parse to 11 columns | 677 VERIFIED_SOURCE_REVIEW; 89 PARTIAL_EVIDENCE; five UNCLASSIFIED |
+| RELATIONSHIP_REGISTER.csv | 124 | All rows parse to 8 columns | Relationship evidence remains subject to its linked acceptance/design closure |
+| SCHEMA_INVENTORY.csv | 47 | All rows parse to 7 columns | Inventory only; not an approved target schema |
+| LEGACY_TO_CANONICAL_MAPPING.csv | 5 | All rows parse to 9 columns | Entity-level mapping only; field/FK mapping remains open |
+
+### Semantic integrity exceptions
+
+- The 15 blank master finding statuses remain exactly as listed in section 7. One additional master status contains leading whitespace before `AUDITING`; retain its semantic value and correct formatting only with an auditable, non-semantic normalization.
+- The ten blank dependency types remain DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080.
+- DEP-072 has no status.
+- DEP-100 has a long action/UI recommendation embedded in the status column. DEP-124 has a closure instruction embedded in the status column. Both rows are seven columns wide, so width-only validation does not detect the semantic column shift. Reconstruct each row only from the source audit and original evidence; do not infer the intended status or dependency type.
+- The 64 cross-work-package records are all OPEN; the 89 acceptance scenarios are all NOT_STARTED. Their presence and mapping do not constitute completed work or passed tests.
+
+### Control disposition
+
+No finding, dependency, cross-work-package item, dictionary field or acceptance scenario was promoted or closed by this validation. Existing IDs were retained; no duplicate IDs were added. TST-AUD-002 remains NOT_STARTED and must eventually execute the schema, width, uniqueness, status-domain and cross-register checks as an acceptance test. This static read-back is not a substitute for that test.
+
+This validation confirms why the execution reset must include control-record repair as a bounded activity, but must not delay target design for unrelated defect resolution. Only the semantic integrity defects that affect reliable traceability are to be reconciled before their affected records are used as implementation controls.

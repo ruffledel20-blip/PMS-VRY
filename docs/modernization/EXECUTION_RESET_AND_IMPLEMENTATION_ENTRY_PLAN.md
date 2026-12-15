@@ -1,0 +1,195 @@
+# PMS-VRY Execution Reset and Implementation Entry Plan
+
+**Date:** 2026-12-15  
+**Repository:** https://github.com/ruffledel20-blip/PMS-VRY  
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified pre-reset HEAD:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`  
+**Status:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+## 1. Purpose
+
+This plan corrects the programme's delivery-control approach. The repository has substantial source audits and architecture decisions, but no implemented canonical target schema, modernized runtime foundation, migration rehearsal or executed acceptance tests. Continuing to expand audits without converting the evidence into approved implementation contracts would prolong preparation without delivering the application.
+
+The reset does **not** reduce scope, abandon audit evidence, change the approved architecture, reopen binding decisions or authorize production work. It establishes a bounded transition from evidence to design closure, implementation readiness and controlled delivery.
+
+## 2. Binding architecture and constraints
+
+The target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. The target physical hierarchy storage remains Projects/Project_ID, Modules/Module_ID, Activities/Activity_ID, Tasks/Task_ID and Sub_Tasks/Sub_Task_ID.
+
+- The complete application remains in scope: database, IDs/FKs, backend, security, permissions, workflows, reporting, integrations, UI, migration, documentation and tests.
+- Target names, tabs, headers, identifiers, tags, UI labels and code structures must align to the approved target architecture. Legacy-oriented names are migration-source identifiers only.
+- Zero-cost policy remains binding; do not add paid services, subscriptions, licenses or paid APIs.
+- Preserve historical records and IDs wherever possible. No silent correction, inferred reassignment, status normalization or unsupported default.
+- TEST validation precedes Production. Production remains untouched until explicit user authorization.
+- Trusted Administrator safeguards, Project assignment scoping, permission/action separation and Archive/Restore separation under the binding decisions remain intact.
+- No architecture change or reopening of binding decisions without contradictory evidence.
+
+## 3. Verified repository baseline
+
+| Artifact | Current verified state |
+|---|---:|
+| Master audit findings | 117 |
+| Component dependencies | 127 |
+| Relationship records | 124 |
+| Cross-work-package dependencies | 64 (all OPEN) |
+| Acceptance scenarios | 89 (all NOT_STARTED) |
+| Schema inventory | 47 table definitions |
+| Entity-level hierarchy mapping | 5 rows |
+| Field dictionary | 771 rows: 677 verified, 89 partial, 5 unclassified |
+| Task/Sub-Task dictionary subset | 64 rows: 17 verified, 47 partial |
+
+The counts are records, not completion percentages. An OPEN finding is not a fix; a mapped scenario is not a passed test; a source-reviewed field is not automatically an approved target field.
+
+The current source/runtime manifest is not an approved target schema. The five-row entity mapping is not a complete field/FK mapping. The existing generic whole-tab import utility is not the canonical modernization migration process.
+
+### Control-record integrity
+
+All current rows parse to their declared widths, but semantic defects remain:
+- 15 master-finding statuses are blank and one has leading whitespace before AUDITING.
+- Ten dependency types are blank; DEP-072 has a blank status.
+- DEP-100 and DEP-124 have prose in the status column despite valid row widths.
+- All 64 XWP rows remain OPEN; all 89 acceptance scenarios remain NOT_STARTED.
+
+These defects must be reconciled against source evidence. No guessed values or silent repairs are allowed. See `REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md`.
+
+## 4. Why the programme is not yet executing
+
+The blocking issue is not a lack of audit volume. The evidence has not yet been converted into a complete, approved, machine-readable target contract and a bounded implementation package.
+
+The principal design gaps are:
+
+1. **Canonical schema:** complete target tables, fields, types, nullability, defaults, keys, typed relationships, validation, lifecycle and consumer contracts are not yet approved.
+2. **Permission contract:** the binding permission decisions exist, but endpoint/action applicability, effective permission resolution, role/grant mapping, UI parity and PMO candidate treatment still require bounded contract closure.
+3. **Migration specification:** entity mapping exists, but complete field/FK mapping, collision-safe transformation, exception policy, read-back reconciliation and rollback evidence are not complete.
+4. **Acceptance linkage:** 89 scenarios are recorded but not executed. The exact initial implementation package must have linked offline and TEST acceptance coverage.
+5. **Operational entry:** the Develop/TEST/Production environments exist as separately created Apps Script projects and Sheets, but this review did not inspect or modify them. No test or migration operation was performed.
+
+## 5. Gate interpretation and bounded exit criteria
+
+### Gate 1 — Audit completeness: inventory and evidence coverage
+
+Gate 1 is not a requirement to resolve every defect before implementation planning. It may close when:
+- all in-scope runtime components, data surfaces, writers, readers, validators, UI/report/export consumers and external integrations are inventoried;
+- every known issue is traceable to an existing finding/dependency and a relevant acceptance scenario, or explicitly marked as an evidence gap/N/A with rationale;
+- cross-work-package effects and ownership/closure conditions are visible;
+- unresolved facts that affect schema, authorization, preservation, migration safety or test expectations are isolated as design blockers;
+- no unrecorded critical/high-risk surface remains in the defined scope.
+
+Findings may remain OPEN for scheduled implementation after Gate 1. Gate 1 remains OPEN until the inventory/evidence conditions above are demonstrated. This interpretation does not waive evidence or promote any current status.
+
+### Gate 2 — Architecture and design closure
+
+Required outputs:
+- approved canonical schema specification and complete field/relationship contracts;
+- target identity and typed-reference contract, including cross-entity collision policy;
+- binding permission/resource/action contract aligned to DEC-008/009/013/014;
+- canonical API/read/write/derived-output/report/export DTO contracts;
+- complete field/FK migration mapping and exception classification;
+- explicit data-preservation, staging, reconciliation and rollback design;
+- acceptance scenarios linked to each initial implementation requirement.
+
+### Gate 3 — Implementation readiness
+
+Required outputs for the first package:
+- bounded scope, dependencies and non-goals;
+- exact source files/interfaces and canonical schema version;
+- deterministic offline fixtures and expected results;
+- TEST deployment/binding procedure and test evidence template;
+- rollback/recovery procedure;
+- no unresolved design question that could cause destructive or ambiguous data changes;
+- explicit authorization for any TEST mutation.
+
+Gates 2 and 3 may be assessed per coherent implementation package only if the governing programme controls allow that scope and cross-package dependencies are satisfied. They do not authorize Production.
+
+## 6. Bounded work sequence
+
+### ER-01 — Control stabilization
+
+**Purpose:** make the control plane reliable without restarting audits.
+
+- Keep one concise current checkpoint at the top of SESSION_HANDOFF.md.
+- Maintain one current work-package/gate summary.
+- Reconcile DEP-100 and DEP-124 semantic column alignment from source evidence; retain unresolved values where evidence is absent.
+- Preserve the 15 blank master statuses and ten blank dependency types until evidenced; normalize formatting only through an auditable change.
+- Rerun structural/status/uniqueness/cross-reference validation after corrections.
+- Keep historical audit entries as evidence, not as competing next-action instructions.
+
+**Exit:** control records parse correctly, status semantics are trustworthy or explicitly unresolved, and current checkpoint is concise.
+
+### ER-02 — Canonical schema closure
+
+**Purpose:** convert existing schema evidence into one approved target contract.
+
+Use, do not recreate:
+- FIELD_DICTIONARY_BASELINE.csv (771 rows);
+- SCHEMA_INVENTORY.csv (47 table definitions);
+- RELATIONSHIP_REGISTER.csv (124 relationships);
+- LEGACY_TO_CANONICAL_MAPPING.csv (five entity mappings);
+- WP03_ACCEPTANCE_TRACEABILITY.csv and its audit;
+- completed source-consumer audits.
+
+Focus only on the 89 PARTIAL_EVIDENCE and five UNCLASSIFIED dictionary fields, the 385 FIELD crosswalk rows currently marked SCHEMA_HEADER_PARITY_ONLY, and unresolved target type/requiredness/nullability/default/key/FK/validation/consumer decisions. Reference verified rows without repeating their audits. For every source field, explicitly classify whether it becomes a target persisted field, transformed field, derived output, snapshot/evidence field, actor/time snapshot, lifecycle field, or is retired as source-only. Retired/source-only disposition requires evidence and migration traceability; it is not a silent deletion.
+
+**Deliverable:** canonical schema closure matrix and, only after closure, the approved canonical schema JSON/manifest. No runtime manifest or initializer change before approval.
+
+### ER-03 — Permission/action contract closure
+
+Use binding DEC-008/009/013/014 and existing role/resource/action audits. Complete:
+- endpoint-to-canonical-resource/action mapping;
+- independent Project assignment and object ownership checks;
+- trusted-Administrator-only safeguards;
+- Archive/Restore as distinct actions;
+- UI/page/report/export parity;
+- role/grant migration mapping without invented grants;
+- PMO candidate disposition under the binding resource namespace.
+
+Do not create new permission keys or role grants merely because an audit proposes them. Record the exact evidence and approval requirement.
+
+### ER-04 — Migration and acceptance closure
+
+- Complete field-level and typed FK migration mappings.
+- Specify the legacy Tasks / canonical Tasks name collision staging approach.
+- Define duplicate, orphan, cross-Project, ambiguous and invalid-record exceptions.
+- Define row counts, key-set checks, checksums, relationship reconciliation, read-back and rollback.
+- Link each initial implementation requirement to existing acceptance IDs; add scenarios only where a real coverage gap exists.
+- Keep all tests NOT_STARTED until they are actually executed in an authorized environment.
+
+### ER-05 — First implementation package and controlled delivery
+
+After relevant Gate 2 and Gate 3 criteria are satisfied, prepare the first bounded package. Recommended entry order:
+1. canonical schema contract and versioned schema representation;
+2. schema registry/initializer/diagnostics parity;
+3. typed identity and reference validation foundation;
+4. permission resolver and trusted Administrator/Project assignment boundaries;
+5. entity writers/readers and derived-output contracts;
+6. UI workflows and reporting/integration adapters;
+7. migration tooling, TEST rehearsal and end-to-end acceptance.
+
+This order is a delivery sequence, not permission to implement before its prerequisites. The first package must be explicitly scoped and testable. Implement in the authorized development workflow, then validate in TEST before any Production activity.
+
+## 7. Work not to repeat
+
+Do not repeat completed source audits absent contradictory changes, including:
+- EVM immutable source-array census;
+- Activity predecessor mirror/backfill review;
+- typed Schedule_Dependencies endpoint/consumer source review;
+- WP03 semantic adjudication of the 25 direct field and two direct relationship candidates;
+- disposition of the 189 ambiguous field and 40 ambiguous relationship candidates;
+- completed Task/Sub-Task identity/parent and scalar source passes already recorded in sections 27–31 of TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md.
+
+Do not reopen WP-01/WP-02 binding architecture or permission decisions without new contradictory evidence. Do not retain source-era hierarchy names or structures in the target.
+
+## 8. Explicit non-actions in this reset
+
+- No application source code changed.
+- No canonical schema JSON was fabricated or approved.
+- No spreadsheet, Apps Script project, database or Script Properties were accessed or modified.
+- No tests were executed.
+- No migration, import, export, deployment or Production operation was performed.
+- No finding, dependency, dictionary status, XWP item or acceptance scenario was promoted/closed.
+- No branch merge or branch switch occurred.
+
+## 9. Exact next action
+
+Build the canonical schema closure matrix from existing artifacts, beginning with the 89 partial and five unclassified dictionary rows and the 385 header-parity-only FIELD crosswalk rows. Do not restart source discovery or repeat completed semantic adjudication. For each unresolved field/relationship, identify the exact missing evidence or approval, the target disposition and the affected acceptance/migration contract. Produce a finite unresolved-decision list. Once that matrix is complete, close the permission/action contract and migration acceptance prerequisites, then publish the canonical schema specification and assess Gates 1–3.
+

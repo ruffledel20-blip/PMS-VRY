@@ -5,7 +5,7 @@
 **Repository:** https://github.com/ruffledel20-blip/PMS-VRY  
 **Baseline branch:** `modernization/control-baseline`  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
-**Status:** CONTROL BASELINE ESTABLISHED — AUDIT IN PROGRESS
+**Status:** CONTROL BASELINE ESTABLISHED — EXECUTION RESET / DESIGN CLOSURE
 
 ## 1. Purpose and authority
 
@@ -74,7 +74,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `DECISION_LOG.md` — binding decisions.
 - `MASTER_AUDIT_REGISTER.csv` — stable findings and status.
 - `DEPENDENCY_REGISTER.csv` — source/component dependencies.
-- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (fifty-four groups currently registered at the 2026-12-14 checkpoint).
+- `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` — explicit dependencies and closure conditions linking findings across work packages (64 groups verified at the 2026-12-15 execution-reset checkpoint).
 - `SCHEMA_INVENTORY.csv` — manifest tab/header inventory and current/target mapping.
 - `HIERARCHY_FIELD_REFERENCE_MAP.csv` — evidence-based candidate mappings for hierarchy fields and consuming workflows.
 - `RELATIONSHIP_REGISTER.csv` — parent/foreign-key relationships, denormalized ancestry and unresolved cardinality rules.
@@ -698,3 +698,29 @@ Latest quoted-CSV read-back from `modernization/control-baseline`:
 - WP03_ACCEPTANCE_TRACEABILITY: **895** rows (771 FIELD and 124 relationship rows).
 
 These totals supersede the preceding 116/126 checkpoint where it conflicts. PMS-AUD-003 / DEP-131 and Task/Sub-Task consumer refinements are documentation/control updates only. No code fix or acceptance test has been performed. Programme remains AUDIT / PREPARATION, not ready for implementation or deployment; WP-03 remains AUDITING and Gate 1 remains OPEN.
+
+
+## 10. Execution reset and bounded transition to implementation — 2026-12-15
+
+The programme is now in **EXECUTION RESET / DESIGN CLOSURE**. This is a delivery-control change, not a change to the approved architecture, scope, permission decisions or safety constraints. The authoritative operational plan is `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`; the concise continuation prompt is `NEXT_SESSION_CONTINUATION_PROMPT.md`.
+
+### Gate 1 interpretation
+
+Gate 1 is an inventory-and-evidence-completeness gate, not a requirement to resolve every identified defect before implementation planning. Gate 1 may close when all in-scope runtime components, data surfaces, consumers and cross-work-package dependencies have been inventoried; every known issue is traceable to a stable finding/dependency and acceptance scenario or explicitly recorded as an evidence gap; and the remaining uncertainty is visible and bounded. Findings may remain OPEN for scheduled implementation. A missing fact that changes target schema, data preservation, authorization, migration safety or acceptance behavior remains a design blocker for the affected workstream; it must not be guessed.
+
+Gate 1 remains OPEN until its inventory/evidence exit criteria are demonstrated. This clarification does not close the gate, waive any required evidence or authorize runtime changes.
+
+### Delivery sequence
+
+1. **Control stabilization:** maintain one current status and handoff; retain historical audit entries as evidence, not as competing current instructions; validate register schemas and status semantics without inventing missing values.
+2. **Design closure:** complete the canonical field/relationship contract, target schema, typed reference and consumer contracts, permission/action contract, migration mapping and acceptance traceability. Use existing evidence and perform only targeted gap review.
+3. **Implementation readiness:** define the first bounded implementation package, exact files/interfaces, dependencies, offline tests, rollback and TEST entry criteria. Gate 2 and Gate 3 must be satisfied for the relevant scope.
+4. **Controlled delivery:** implement in the authorized development workflow, validate in TEST before Production, and require separate explicit Production authorization.
+
+### Current verified control baseline
+
+At the 2026-12-15 reset read-back: 117 master audit findings; 127 component dependencies; 124 relationship records; 64 cross-work-package dependencies; 89 acceptance scenarios; 47 schema table definitions; five entity-level hierarchy mapping rows; and 771 field dictionary rows (677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED). All 64 cross-work-package dependencies are OPEN and all 89 acceptance scenarios are NOT_STARTED. The 64 Task/Sub-Task dictionary entries separately comprise 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE; do not confuse that subset with the 771-row overall dictionary.
+
+The register read-back also found unresolved semantic integrity issues: 15 blank master-finding statuses and one whitespace-prefixed AUDITING value; ten blank dependency types; DEP-072 with blank status; and DEP-100/DEP-124 with prose in the status column. These values are not to be inferred or silently normalized. See the appended 2026-12-15 validation in REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No register status was promoted by this reset.
+
+No application source, schema, live data, Apps Script project, TEST or Production resource was changed or tested during the reset. No migration or deployment was executed. Production remains untouched and unauthorized.
