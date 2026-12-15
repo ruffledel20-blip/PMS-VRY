@@ -4036,3 +4036,32 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Finish the nine-action applicability map for Project_Schedule, Schedule_Dependencies, Users_Admin, Audit_Logs and Excel_Import_Export using source evidence and existing acceptance scenarios.
 3. Resolve only the action-boundary questions that cannot be determined from source/approved decisions, then prepare the explicit six-role grant proposal and PMO capability decision package.
 4. Keep all PMO candidates blocked and make no permission schema, role grant, registry, application source, runtime, TEST or Production changes.
+
+
+## Session continuation checkpoint — 2026-12-15 (Project and hierarchy delete/lifecycle classification)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 56d31a1aca6a5972cb0d223e4ca1a593f2107576.
+- Continued from the exact next action in the preceding handoff; no completed permission-call census or schedule lifecycle review was repeated.
+
+### B. Work performed and source evidence
+- Inspected Code.gs, ChangeSet.gs and Governance.gs active delete/archive/restore functions and the generic registry deletion safety helper.
+- Confirmed apiArchiveProject is soft Archive/Restore; no Project hard-delete endpoint was found.
+- Confirmed apiSetWbsRecordArchived handles Module/Activity soft Archive/Restore, while apiDeleteWbsRecord handles guarded hard Delete for Module/Activity only.
+- Confirmed apiArchiveExecutionRecord handles Task/Sub-Task soft Archive/Restore; generic registry deletion explicitly rejects all hierarchy tables; no Task/Sub-Task hard-delete endpoint was found.
+- Confirmed generic registry hard Delete is guarded for Milestones, Deliverables, Permits, Risks, Issues and Repository. Approval stages and Quality Acceptance are explicitly non-deletable. Approved Document revisions and accepted Quality Inspections are immutable. Draft Change Requests may be deleted subject to references; submitted/decided Change Requests are blocked.
+- Refined ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 48 and 51 and updated WORK_PACKAGE_STATUS.md and this handoff.
+
+### C. Findings and status
+- Removed unsupported action candidates Projects.delete, Tasks.delete, Sub_Tasks.delete and Approvals.delete from the target applicability rows.
+- Modules.delete and Activities.delete remain distinct from Archive/Restore.
+- Document_Control, Quality_Management and Change_Management Delete remain conditional by record state and subject to exact per-operation authorization; DEP-126 / PMS-SEC-024 / TST-SEC-014 remain open and unchanged.
+- No new finding, dependency, test or decision ID was created; no existing finding was marked resolved.
+- WP-02 remains AUDITING. Other work-package statuses and gates remain as previously recorded. No source/runtime/schema/permission data, spreadsheets, Apps Script projects, Script Properties, triggers, TEST or Production resources were changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Continue the nine-action applicability matrix for the remaining canonical resources and cross-resource mutation/read/export paths, with particular attention to all direct and Change Set operations for Document_Control, Quality_Management, Change_Management, Deliverables and Approvals.
+2. Confirm every Delete candidate against the actual configured registry table and every record-state/reference guard; do not generalize generic endpoint existence into unrestricted Delete.
+3. Complete composite reader/export source grant reconciliation, including Progress/Weekly Reports, Team Workload, schedule composite CSV and Project Overview.
+4. Once the applicability map is evidence-complete, prepare the explicit six-role grant proposal and PMO capability decision package. Keep PMO candidates blocked and make no permission schema, role grant, registry, source, runtime, TEST or Production changes.

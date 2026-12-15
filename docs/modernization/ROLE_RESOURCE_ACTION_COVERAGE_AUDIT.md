@@ -1659,11 +1659,11 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Canonical resource | Evidence-backed candidate actions | Qualification / remaining classification |
 |---|---|---|
 | Portfolio | view | Portfolio projections use Portfolio.view. The portfolio CSV contains Project summary records only and is authorized by Projects.export with per-Project assignment filtering; composite reports require the exact Export grant for every additional source resource actually included. No separate Portfolio.export is established. |
-| Projects | view, create, edit, export, archive, restore | Projects.export authorizes the Project-summary portfolio CSV. Archive/Restore are separate under DEC-013. Ordinary metadata edit on archived Projects remains restricted. |
-| Modules | view, create, edit, delete, archive, restore, export | Independent Module grants; schedule composite export includes Module rows. Preserve Module parent/Project ancestry and child/reference guards. |
-| Activities | view, create, edit, delete, archive, restore, export | Independent Activity grants; dependency-edge mutations additionally require Schedule_Dependencies actions where applicable. |
-| Tasks | view, create, edit, delete, archive, restore, export | Independent Task grants and same-Project Module/Activity ancestry. |
-| Sub_Tasks | view, create, edit, delete, archive, restore, export | Independent Sub-Task grants and immediate-parent validation. |
+| Projects | view, create, edit, export, archive, restore | Projects.export authorizes the Project-summary portfolio CSV. Archive/Restore are separate under DEC-013. No Project hard-delete endpoint was found in the inspected active source; do not infer Projects.delete. Ordinary metadata edit on archived Projects remains restricted. |
+| Modules | view, create, edit, delete, archive, restore, export | Dedicated endpoint supports guarded hard Delete as well as separate Archive/Restore. Preserve Module parent/Project ancestry, child/reference guards and progress rollback. |
+| Activities | view, create, edit, delete, archive, restore, export | Dedicated endpoint supports guarded hard Delete as well as separate Archive/Restore. Preserve Activity parent/Project ancestry, dependency/reference guards and progress rollback. |
+| Tasks | view, create, edit, archive, restore, export | Current source exposes Archive/Restore only; no Task hard-delete endpoint was found, and generic registry deletion explicitly blocks hierarchy records. Do not infer Tasks.delete. |
+| Sub_Tasks | view, create, edit, archive, restore, export | Current source exposes Archive/Restore only; no Sub-Task hard-delete endpoint was found, and generic registry deletion explicitly blocks hierarchy records. Do not infer Sub_Tasks.delete. |
 | Project_Schedule | view, edit, approve, export | Baseline capture currently uses Approve; Project Calendar assignment uses Edit; calendar-definition version creation is trusted-Administrator-only. Gantt is not a separate resource; Gantt Activity quick-update also requires Activities.edit. |
 | Schedule_Dependencies | view, create, edit, delete, export | Edge clearing is implemented as logical deactivation with an audit record; classify it as Delete while preserving the historical edge row. Do not hard-delete without separate evidence. |
 | Progress | view, create, edit, approve, export | Linked Activity synchronization additionally requires Project_Schedule.edit; constrained derived writes follow the adopted policy in section 36. |
@@ -1675,7 +1675,7 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Repository | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
 | Weekly_Reports | view, create, edit, delete, export | CSV/print requires its own Export grant, distinct from Progress. |
 | Team_Workload | view, create, edit, delete, export | Cross-Project roll-ups require the corresponding resource grant for every contributing Project and a canonical identity key. |
-| Approvals | view, create, edit, delete, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. Generic registry Delete is source-exposed but must be reconciled with immutable approval-history safeguards. |
+| Approvals | view, create, edit, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. Generic registry Delete is explicitly rejected because approval stages are controlled governance history. Do not grant Approvals.delete. |
 | Change_Management | view, create, edit | Preserve Change Request transition, stage ordering, assignment and segregation rules; decision authority is separately Approvals.approve. |
 | Action_Register | view, create, edit, delete | Source mapping must preserve canonical source entity identity and same-Project scope. |
 | Meeting_Management | view, create, edit, approve | Meeting close/decision paths require the exact action; unsupported Meetings report selector remains tracked separately. |
@@ -1837,3 +1837,51 @@ Database import, backup, template creation and fresh-database operations use ded
 These are explicit applicability questions, not permission to add new action verbs or resource keys. The target remains the seven existing actions plus DEC-013 Archive/Restore.
 
 Static source inspection only. No baseline, calendar, dependency, user, audit or import/export endpoint was invoked. No source, runtime data, permission row, TEST or Production resource was changed. No test was run.
+
+
+## 51. Project and hierarchy deletion/lifecycle endpoint classification — 2026-12-15
+
+### A. Project lifecycle
+
+- apiArchiveProject sets Is_Archived and Project_Status, records ARCHIVE_PROJECT / RESTORE_PROJECT and retains the Project row.
+- The endpoint currently authorizes both directions with Projects.edit; target actions remain separate Projects.archive and Projects.restore under DEC-013.
+- No Project hard-delete endpoint was found in the inspected active Code.gs function inventory. Do not infer Projects.delete from generic resource action vocabulary or from archive semantics.
+- Project hard deletion is therefore unsupported by current source evidence and remains denied unless a separately approved target lifecycle is designed.
+
+### B. Module and Activity lifecycle
+
+- apiSetWbsRecordArchived performs soft Archive/Restore for Module and Activity records. It retains the row, enforces child/reference and parent ancestry safeguards, writes an audit event and recalculates progress with rollback.
+- apiDeleteWbsRecord accepts only recordType main (Module) or activity (Activity). It performs physical row deletion through deleteRecordWithAuditRollbackUnderLock_, with Project ownership, active-Project, child/reference and Change Set delete-safety preflight; it recalculates progress and restores the captured record/audit state if recalculation fails.
+- Target actions are independent Modules.delete / Activities.delete plus the five-entity DEC-013 Archive/Restore actions. Delete must not be substituted for Archive; Archive must not be substituted for Delete. Preserve all existing guards and transactional rollback.
+
+### C. Task and Sub-Task lifecycle
+
+- apiArchiveExecutionRecord accepts TASK and SUB_ACTIVITY and performs soft Archive/Restore. It checks parent ancestry, child existence, progress/quality/acceptance/EVM references, Unified Action references and active schedule dependency references.
+- Generic Project Controls deletion explicitly rejects Module, Activity, Task and Sub-Task hierarchy tables and directs callers to dedicated workflows.
+- apiDeleteWbsRecord does not accept Task or Sub-Task record types. No other active Task/Sub-Task hard-delete endpoint was found in the inspected Code.gs inventory, and Change Set domain configuration contains only Module and Activity hierarchy domains.
+- Therefore current evidence supports Tasks.archive/restore and Sub_Tasks.archive/restore, but does not support Tasks.delete or Sub_Tasks.delete. Keep those action combinations unsupported/denied; do not invent a hard-delete lifecycle or silently equate Archive with Delete.
+
+### D. Project Controls and governed record deletion
+
+The generic Project Controls registry exposes a Delete operation for configured records, but applicability is conditional on record type and immutable-history rules:
+- Milestones, Deliverables, Permits, Risks, Issues and Repository records have a generic hard-delete path with Project ownership, active-Project, audit and rollback checks; Risk and Issue deletion also preserve Unified Action reference safeguards.
+- Approval stages map to Change_Approvals and are explicitly rejected by assertGovernedRegistryRecordDeleteSafe_ as controlled governance history. Approvals.delete is unsupported; preserve Create/Edit/Approve stage semantics.
+- Quality Acceptance records are explicitly non-deletable; they are progress evidence resolved through the governed quality workflow.
+- Approved Document Control revisions are immutable and cannot be deleted; create a superseding revision. Non-approved document revision deletion is source-exposed through the Change Set documents domain, subject to reference checks and per-operation authorization being added.
+- Submitted or decided Change Requests are non-deletable; Draft records may be deleted subject to reference checks. Change_Management.delete is therefore conditional and cannot be treated as an unrestricted record-level delete.
+- Accepted Quality Inspection records are immutable. Non-accepted inspection records and Quality NCR/Action records have Change Set delete-domain support, subject to relationship guards and the missing per-operation authorization already tracked under DEP-126 / PMS-SEC-024 / TST-SEC-014.
+- These are record-state safeguards, not new resource keys or action verbs. A resource Delete grant never overrides immutable-history or foreign-key protections.
+
+### E. Target applicability matrix corrections
+
+- Projects: no source-evidenced hard Delete; retain View/Create/Edit/Export/Archive/Restore only.
+- Modules and Activities: Delete is source-evidenced independently of Archive/Restore.
+- Tasks and Sub_Tasks: Delete is not source-evidenced; retain Archive/Restore and deny Delete.
+- Approvals: Delete is explicitly blocked; retain View/Create/Edit/Approve.
+- Document_Control and Quality_Management: Delete is conditional for eligible record states and remains subject to exact operation-level authorization, provenance and immutable-history checks.
+- Change_Management: Delete is conditional to Draft Change Requests only; submitted/decided records are immutable.
+- The remaining generic registry resources retain their guarded Delete path; all cross-reference and rollback protections remain mandatory.
+
+### F. Method and limitations
+
+This tranche inspected the authoritative Code.gs, ChangeSet.gs and Governance.gs source blobs and enumerated active delete/archive/restore functions. It is static source evidence, not runtime proof. The function inventory did not establish a Project hard-delete path or Task/Sub-Task hard-delete path; do not infer that an uninspected external integration cannot exist. No source, database row, schema, permission grant, spreadsheet, Script Property, TEST or Production resource was changed or accessed. No endpoint or test was run. No new finding, dependency, test or decision ID was created.
