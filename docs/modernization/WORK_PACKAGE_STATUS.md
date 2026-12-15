@@ -1025,3 +1025,8 @@ A new source-confirmed data-loss finding was identified while tracing the Task/S
 - Acceptance register: 89 rows; all NOT_STARTED.
 - WP03 acceptance crosswalk: 895 rows (771 FIELD + 124 relationship rows); 385 FIELD rows remain SCHEMA_HEADER_PARITY_ONLY.
 - New records: PMS-SCH-038 / DEP-130 / TST-SCH-014. The finding/dependency remain OPEN and the test remains NOT_STARTED. No source edits or tests.
+
+
+## WP-03 Pass B — Task/Sub-Task downstream consumer census — 2026-12-15
+
+Completed an initial consumer pass across Project overview, WBS/Gantt readers, execution CPM, baseline snapshot capture/restore, Database.gs progress recalculation/rollback, Quality Acceptance, EVM evidence, archive/delete reference guards and active UI report/export surfaces. Canonical immediate-parent FKs remain Tasks.Activity_ID → Activities.Activity_ID and Sub_Tasks.Task_ID → Tasks.Task_ID. Consumer constraints include unique typed identity, same-Project scope, ancestry integrity, transactional derived progress, typed historical references and fail-closed archive/delete safeguards. Existing findings PMS-HIE-003/005/006/007, PMS-SCH-018/019/020/022/024 and PMS-SEC-025 govern these concerns; no duplicate finding was created. Details added to CORE_EXECUTION_FIELD_AUDIT.md and TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md. Next WP-03 tranche: complete field-by-field read/consumer/export mapping and resolve the target treatment of Project_ID, ancestry and progress input/output fields before publishing a canonical Task/Sub-Task header specification.
