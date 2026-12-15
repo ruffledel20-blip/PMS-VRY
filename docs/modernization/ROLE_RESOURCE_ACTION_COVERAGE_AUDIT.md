@@ -2015,3 +2015,51 @@ The active index.html renderGovernanceModule_ currently derives one canCreate fl
 - Confirmed Change_Management.delete remains unsupported because the inspected helper is not reachable through the active registry/API route.
 - Reused PMS-SEC-003 / PMS-SEC-020 / PMS-SEC-026, DEP-110 / DEP-126 / DEP-128, and TST-SEC-001 / TST-SEC-014 / TST-SEC-016. No duplicate finding, dependency, test or decision ID was created.
 - Static source inspection only. No endpoint, registry row, approval record, document, quality record, permission row, TEST or Production resource was accessed or changed. No test was run.
+
+
+## 54. Project Controls registry configuration, endpoint and UI parity — 2026-12-15
+
+### A. Exact seven-key registry reconciliation
+
+The active CONTROLS_REGISTRY_CONFIG and REGISTRY_SCHEMAS contain the same seven keys and corresponding record identity:
+
+| Registry key / canonical resource | Configured table | Identity field | Generic actions / additional rule |
+|---|---|---|---|
+| Milestones | Milestones | Milestone_ID | View/Create/Edit/Delete; Export through selected module report. |
+| Deliverables | Deliverables | Deliverable_ID | View/Create/Edit/Delete; Approve must be a separate decision transition; Export through selected module report and schedule composite. |
+| Permits | Permits | Permit_ID | View/Create/Edit/Delete; Export through selected module report. |
+| Risks | Risks | Risk_ID | View/Create/Edit/Delete; Delete must preserve Risk-to-Unified-Action and source-reference safeguards; Export through selected module report. |
+| Issues | Issues | Issue_ID | View/Create/Edit/Delete; Delete must preserve Issue-to-Unified-Action and source-reference safeguards; Export through selected module report. |
+| Repository | Repository_Links | Repository_ID | View/Create/Edit/Delete; Export through selected module report. |
+| Approvals | Approvals | Approval_ID | View/Create/Edit/Delete for Project Approval registry rows; Approve is a separate decision action; Export through selected module report. Never apply Project Approvals Delete to Change_Approvals stages. |
+
+The seven configured keys match the seven active UI REGISTRY_SCHEMAS. No additional registry key is evidenced or approved.
+
+### B. Backend endpoint contract
+
+- apiGetProjectControlRegistry requires the configured resource View action, returns that table's Project-scoped records and returns Create/Edit/Delete/Approve flags. It also returns Module reference choices, currently gated by source-era WBS_Schedule.view; target reference choices require Modules.view.
+- apiSaveProjectControlRecord chooses Create for a new record and Edit for an existing record, validates Project ownership and Module references, and writes with audit/rollback. It does not use the Approve flag for status fields.
+- apiDeleteProjectControlRecord requires the configured resource Delete action, checks Project ownership and active-Project status, applies governed/reference safeguards, and uses audited deletion with rollback.
+- apiGetProjectModuleReportData has selected-resource Export routes for all seven registry resources. Keep the exact resource Export grant and Project scope.
+- The generic endpoint contract does not make every Delete permissible for every record state; record-level reference and immutable-history rules remain authoritative.
+
+### C. Action and UI parity gaps
+
+- The Deliverables and Project Approvals UI schemas include Approval_Status fields directly in the generic Create/Edit form. The shared writer can persist Approved/Rejected-like outcomes under Create/Edit without Approve. Reuse DEP-110 / PMS-SEC-020; separate descriptive editing from state-validated Approve transitions.
+- apiGetProjectControlRegistry returns an approve permission flag, but renderControlsRegistryShell/renderControlsRegistryTable do not expose a separate Approve action. The UI instead leaves decision status inside the generic form.
+- Registry form visibility uses Create OR Edit for one shared form. The table Edit button is separately gated by Edit and Delete button by Delete, but the blank form remains visible to Edit-only users and can submit as a new record (backend then denies Create). Split Add and Edit entry points and gate each by its exact action; retain server authorization.
+- Module reference choices are currently gated by WBS_Schedule.view rather than Modules.view. Reuse the existing source crosswalk and DEP-103 / PMS-SEC-003 evidence.
+- The UI shows Delete buttons based on the resource Delete flag; the backend remains responsible for rejecting records with protected references or immutable state. Preserve this defense-in-depth behavior.
+
+### D. Target implementation contract
+
+1. Keep the exact seven registry keys and table/ID crosswalk as source migration evidence only; the target uses the canonical resource names and target-aligned record contracts, not source tab/header naming.
+2. Split Create and Edit into distinct entry/update flows and gate each independently.
+3. Add explicit Approve controls and server-side transition endpoints for Deliverables and Project Approvals; generic Create/Edit must not set decision outcomes.
+4. Require Modules.view for Module reference options; if absent, omit Module names/options and do not leak Module metadata.
+5. Preserve resource-specific Delete, Project ownership, active-Project, reference, immutable-history, audit and rollback safeguards.
+6. Keep selected-resource Export authorization for all seven report routes; schedule composite export still requires the eight-source atomic preflight from DEP-104.
+
+### E. Traceability and limits
+
+This is a source/UI reconciliation of the exact configured registry map and active template. Reuse PMS-SEC-003 / PMS-SEC-020, DEP-103 / DEP-110 and existing TST-SEC-001 / TST-REP-001 coverage. No new finding, dependency, test or decision ID was created; no finding was resolved. No source, runtime, registry row, permission data, spreadsheet, TEST or Production resource was changed or accessed. No endpoint or test was run.

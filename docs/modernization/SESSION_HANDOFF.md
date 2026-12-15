@@ -4123,3 +4123,31 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Complete the remaining nine-action applicability classification for the other canonical resources, including Project_Schedule, Schedule_Dependencies, Financial_Monitoring, Procurement_Logistics, Team_Workload, Users_Admin, Audit_Logs and Excel_Import_Export.
 3. Reconcile PMO clipboard and Client Presentation publication against exact source Export grants and trusted-Administrator/system boundaries without creating PMO keys or actions.
 4. Once evidence coverage is complete, prepare the six-role initial grant proposal and PMO capability decision package. Do not implement grants, schema, registry, source or runtime changes; keep TEST and Production untouched.
+
+
+## Session continuation checkpoint — 2026-12-15 (Project Controls registry endpoint/UI parity)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 62bf215de6fe43109310c301f0c4e0f18cc45edf.
+- Continued from the exact handoff next action; no Governance workflow audit was repeated.
+
+### B. Work performed and evidence
+- Compared Code.gs CONTROLS_REGISTRY_CONFIG with index.html REGISTRY_SCHEMAS and renderControlsRegistryShell/renderControlsRegistryTable.
+- Confirmed the same seven configured keys on backend and UI: Milestones, Deliverables, Permits, Risks, Issues, Repository and Approvals, each with matching table/identity mapping.
+- Verified apiGetProjectControlRegistry (View), apiSaveProjectControlRecord (Create/Edit), apiDeleteProjectControlRecord (Delete) and apiGetProjectModuleReportData (selected-resource Export).
+- Confirmed Approvals registry table is DB_CONFIG.TABS.APPROVALS; Change Approval workflow stages are a separate DB_CONFIG.TABS.CHANGE_APPROVALS store and remain immutable.
+- Reconfirmed DEP-110/PMS-SEC-020: Deliverables and Project Approvals generic Create/Edit forms can write approval decision statuses without Approve; returned Approve flags are not used as dedicated UI actions.
+- Reconfirmed the registry form's Create OR Edit visibility, and Module reference choices gated by WBS_Schedule.view instead of Modules.view (DEP-103/PMS-SEC-003).
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 54 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
+
+### C. Findings and status
+- Reused PMS-SEC-003 / PMS-SEC-020, DEP-103 / DEP-110 and existing TST-SEC-001 / TST-REP-001. No duplicate IDs were created and no finding was marked resolved.
+- WP-02 remains AUDITING; WP-05/WP-07 remain at their recorded statuses. No gates or acceptance scenarios changed.
+- No application source, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Continue the remaining canonical resource/action applicability review for Project_Schedule, Schedule_Dependencies, Financial_Monitoring, Procurement_Logistics, Team_Workload, Users_Admin, Audit_Logs and Excel_Import_Export.
+2. Reconcile PMO clipboard and Client Presentation publication against exact source Export grants and trusted-Administrator/system boundaries without creating PMO resource/action keys.
+3. Complete the 28-resource × nine-action applicability matrix with explicit supported, conditional and unsupported classifications.
+4. Only after evidence completion, prepare the six-role initial grant proposal and PMO capability decision package. No permission schema, grant, registry, application source, runtime, TEST or Production change is authorized.
