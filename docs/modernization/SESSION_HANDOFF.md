@@ -1,3 +1,20 @@
+
+
+## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task target and consumer consolidation — 2026-12-15
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this tranche:** `f151959998c54a20e6f5f72b007684be82261125`. No branch switch or merge.
+
+**Completed:** consolidated 64 Task/Sub-Task field contracts against existing audit sections 27–31; updated all 64 field crosswalk rows and eight existing typed relationship crosswalk rows; added the 23 missing field crosswalk matrix records. Matrix now contains 623 unique records. Canonical Task has required Activity_ID immediate parent; canonical Sub-Task has required Task_ID immediate parent; Project_ID remains required and same-Project; higher ancestry is derived, not duplicated. Source polymorphic parent pair is migration evidence only. Task/Sub-Task IDs remain distinct typed key spaces.
+
+**Unresolved target decisions deliberately preserved:** exact ID generator/collision policy; Task free-text assignment classification; physical typed assignment representation; Sequence ordering semantics; Task/Sub-Task weighting rules; Project calendar/date/duration semantics; Execution_Status domain/transitions; progress provenance migration; typed-reference/lifecycle registry. Conflicting/missing/duplicate/cross-Project source rows remain migration exceptions. No silent reparenting, identity repair or guessed assignment mapping.
+
+**Validation:** matrix 623 unique IDs/20 columns; crosswalk 771 FIELD + 124 RELATIONSHIP/16 columns; 64 field rows and eight relationship rows updated. Dictionary metadata unchanged: Task/Sub-Task 47 PARTIAL_EVIDENCE and 17 VERIFIED_SOURCE_REVIEW. Acceptance tests remain NOT_STARTED. No source code, runtime DB, spreadsheet, Apps Script, TEST or Production resource changed/accessed; no tests, import/export, migration or deployment.
+
+**Programme status:** WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Canonical schema is not approved and implementation is not yet authorized.
+
+**Exact next action:** complete remaining evidence-backed field decisions and the canonical typed FK/reference registry plus migration exception mapping; close permission/action contract prerequisites against DEC-008/009/013/014 and existing audits. Do not repeat completed source reviews or mutate runtime schema before applicable design and TEST authorization gates.
+
+The Quality and Calendar checkpoints below are retained as historical records; this checkpoint supersedes them.
 # PMS-VRY Session Handoff
 
 
