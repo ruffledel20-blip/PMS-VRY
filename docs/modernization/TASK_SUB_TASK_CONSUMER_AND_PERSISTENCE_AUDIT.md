@@ -344,3 +344,43 @@ Added **PMS-AUD-003 / DEP-131**. Reused **TST-SEC-013**, which already covers ca
 No source code or dictionary field was changed. No lifecycle endpoint was invoked and no TEST or Production resource was accessed or modified.
 
 Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+
+## 17. Task/Sub-Task read API and import preflight reconciliation — 2026-12-15
+
+### 17.1 Read API contracts observed
+
+The current source exposes Task/Sub-Task rows through three Project-scoped schedule consumers:
+
+- `apiGetProjectWbsAndSchedule` filters both child collections by Project_ID and active archive state, then returns each source row object without a field projection. The WBS tree client consumes these collections.
+- `apiGetGanttAndBaselines` applies the same Project/active filters and returns raw child row objects to the Gantt/baseline client and CPM builder.
+- `apiGetProjectOverviewData` filters by Project_ID and active archive state, then copies each complete child row object into the Project Overview response. The overview report builder consumes these collections for its hierarchy print projection.
+
+The three endpoints are gated by their respective Project/schedule visibility controls. The filters establish Project and active-state scope, but the raw row response shape carries source-era field names and duplicated ancestry columns. The read APIs do not independently rebuild or return a normalized typed Task/Sub-Task DTO from the immediate-parent relationship. This is current source behavior, not an approved target contract.
+
+### 17.2 Target read/API disposition
+
+1. Use one canonical typed Task and Sub-Task response contract across WBS, Gantt, Project Overview, progress and downstream consumers. Return stable entity IDs, required Project ownership and immediate-parent FK; derive higher ancestry by traversing parents rather than exposing duplicate ancestor columns.
+2. Apply same-Project, exact-one immediate-parent, active/archive and reference-integrity checks consistently at read/import boundaries. A malformed row must not be silently attached through a source-only ancestor column.
+3. Keep API response DTOs explicit and versioned. Do not return arbitrary persisted row objects as the public contract; exclude internal row indexes, source-only compatibility fields and fields not authorized for that resource.
+4. Preserve Project scoping and resource-specific View authorization. The read projection and export projection are different contracts; Export must be independently authorized.
+5. Keep human-readable print/report projection distinct from canonical typed API and complete data export already reconciled in section 11.
+
+### 17.3 Import/preflight evidence
+
+The generic `apiImportDatabaseFromGoogleSheet` path is Administrator-only and lock-protected. It checks populated-tab coverage, requires exact header-text/order equality for each matching source/target tab, escapes imported strings that could be interpreted as formulas, snapshots target values/formulas, creates a full backup, replaces matching target rows and attempts rollback on failure. It excludes the API request ledger from source import and invalidates completed idempotency replay rows.
+
+However, the import path does not perform a Task/Sub-Task-specific row-level preflight for nonblank/unique primary keys, canonical immediate-parent and same-Project ancestry, duplicate/orphan references, field types/domains or stable assignee identity. It also lacks successful-write semantic read-back of row counts, key sets and referential integrity.
+
+The importer matches tabs by current source physical names and requires current headers to match. It does not map source-era records into the approved target Task/Sub-Task entities or stage a canonical target dataset. Current tabs and headers remain migration evidence only, not target schema authority.
+
+### 17.4 Existing control alignment
+
+- **PMS-MIG-002 / DEP-050 / XWP-008 / TST-REF-003** remain the governing generic import row-level integrity and preflight controls. No duplicate migration finding is created.
+- **PMS-HIE-002/003/005**, **PMS-SCH-023 / DEP-053**, and registered relationship acceptance scenarios govern parent ancestry and table-local key integrity.
+- **PMS-SCH-014 / DEP-042 / TST-SCH-014** govern Task/Sub-Task field validation and cross-layer parity. TST-SCH-014 should explicitly verify canonical read DTOs, Project/active scope, immediate-parent integrity and separation of data export from print projection.
+- Existing Section 11 remains authoritative for current print/export field projections and target distinction.
+
+No dictionary classification, relationship status, new finding, dependency or test ID was added. No endpoint, import, export, print operation or data read was executed. No source, schema, spreadsheet, TEST or Production resource was changed.
+
+Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2.
