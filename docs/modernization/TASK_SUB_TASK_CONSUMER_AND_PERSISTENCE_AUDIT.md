@@ -89,3 +89,37 @@ For date/duration fields, define date-only format, timezone policy, inclusive/ex
 5. Then publish the canonical ordered Task and Sub-Task headers, types, nullability, FK constraints, uniqueness, validation, defaults and UI/API contracts.
 
 No field dictionary status was promoted by this review. The five explicitly UNCLASSIFIED dictionary fields remain unchanged. No source code, schema, database, spreadsheet, permission, TEST or Production resource was changed or accessed. No endpoint or test was executed. PMS-SCH-038 remains open; TST-SCH-014 remains NOT_STARTED.
+
+
+## 11. Task/Sub-Task export and print consumer reconciliation — 2026-12-15
+
+### 11.1 Source evidence inspected
+- `Code.gs` `apiExportScopedDatasetCsv` (current source lines 7179–7270), especially the schedule export configuration and row assembly.
+- `index.html` `generateProjectOverviewReport_` and `exportHierarchicalWbsTree_` (current source lines 5940–5992).
+- `index.html` `editExecutionChild_` / `handleSaveExecutionChild_` (current source lines 1935–2120).
+- `FIELD_DICTIONARY_BASELINE.csv` Task/Sub-Task field rows and `RELATIONSHIP_REGISTER.csv` immediate-parent/ancestry entries.
+
+### 11.2 Distinct output contracts
+The current scoped schedule CSV path reads the configured schedule tables, filters rows by Project_ID, and appends an Export_Record_Type discriminator before serializing the complete source row objects. Its current source configuration names the Task/Sub-Task source tables and source-era record labels. These are evidence of current behavior only; neither physical table names nor record labels are approved target structures.
+
+The Project Overview print projection selects hierarchy fields for Module, Activity, Task and Sub-Task. For Task it currently displays the source Task ID/name, responsible-person label, weight, actual/planned progress and status. For Sub-Task it displays the source Sub-Task ID/name, assignee email, weight, actual/planned progress and status.
+
+The WBS/Schedule print projection additionally displays baseline start/finish and baseline duration for Task and Sub-Task. It also prints typed hierarchy level labels and schedule dependency rows. These projections are intentionally narrower than the full source-row CSV export and are not interchangeable with a complete data export.
+
+### 11.3 Target contract implications
+- Define a canonical, typed Task/Sub-Task export projection using canonical entity and field names; do not carry source-era physical names or Export_Record_Type values forward as target identifiers.
+- Define the human-readable report/print projection separately from the complete data export. Explicitly identify which fields are included, omitted, derived, or formatted for display.
+- Keep Project scoping, per-resource Export authorization, audit attribution, incomplete-source behavior and typed entity identity explicit in the target contract.
+- Reconcile export/report consumers against the final field and relationship contracts before ordered target headers are approved.
+- Do not infer that a field is unnecessary because it is absent from a print projection. Conversely, do not infer that every source-row field belongs in a user-facing report.
+
+### 11.4 Field-review read-back
+The current dictionary contains 30 source Task fields and 34 source Sub-Task fields (64 total). Seventeen are marked VERIFIED_SOURCE_REVIEW and 47 remain PARTIAL_EVIDENCE (Task: 7 verified / 23 partial; Sub-Task: 10 verified / 24 partial). This is a metadata-status count, not a claim that the canonical target schema is approved. No dictionary status was promoted in this tranche; the five UNCLASSIFIED fields elsewhere in the dictionary remain unchanged.
+
+### 11.5 Remaining work
+- Complete source-backed type, requiredness, validation and persistence decisions for all 64 fields.
+- Finish exact API response, UI edit, report, CSV, print, lifecycle and historical-reference consumer mapping.
+- Resolve immediate-parent FK and required Project_ID ownership semantics, progress input/provenance versus derived outputs, actual-date/duration semantics, sequence ownership and assignee identity.
+- Reconcile all findings/dependencies and acceptance scenarios before publishing ordered canonical Task/Sub-Task headers.
+
+No source code, schema, dictionary, register, spreadsheet, permission, TEST or Production data was modified by this audit tranche. No endpoint, test, migration or runtime operation was executed.
