@@ -4438,3 +4438,11 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - WP-03: AUDITING; target schema authority/generator census in progress.
 - WP-04: supporting migration-readiness only; Production snapshots remain source evidence, not target schema.
 - No implementation, endpoint execution, runtime test, TEST mutation or Production activity occurred.
+
+
+### F. Additional Pass A evidence — 2026-12-15
+- Ten selected core source files were compared by blob SHA across all three branches and are identical at the observed tips. This is selected-file parity, not a complete semantic diff of every branch file.
+- FreshDatabaseInitializer hard-codes 47 required manifest tables, 44 DB_CONFIG.TABS entries and three auxiliary tabs; it also blocks initialization unless the manifest is authoritative and hierarchy storage is ALIGNED. The present manifest fails those authority/alignment gates, so fresh initialization is currently fail-closed.
+- Code.gs contains independent auxiliary-tab creation and database-template generation. Template generation copies current source header rows where available and therefore is not yet an independent target-schema generator.
+- Database.gs contains additional specialized header creation/migration logic. Schema authority must be consolidated across all these paths after target contracts are reconciled.
+- Continue with complete Pass A inventory of all schema-mutating helpers and then Pass B writer/reader/validator/UI/report/export/FK consumer reconciliation. No source changes or initializer/test execution.
