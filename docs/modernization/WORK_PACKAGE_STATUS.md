@@ -1013,3 +1013,15 @@ The current control-branch CSVs were parsed with quoted-field handling and exact
 ## WP-03 continuation — Task/Sub-Task partial-update integrity — 2026-12-15
 
 A new source-confirmed data-loss finding was identified while tracing the Task/Sub-Task writers. Both writers construct normalized objects with all mapped properties even when the request omits them; the normalizer copies those own-properties and the preservation helper therefore fails to restore omitted existing values. The active UI omits actual start/finish dates, actual duration and planned progress, and always submits blank Sequence. Ordinary edits can silently clear existing values. Registered **PMS-SCH-038 / DEP-130** and added **TST-SCH-014**. Updated CORE_EXECUTION_FIELD_AUDIT.md, TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md and the WP03 acceptance crosswalk (TST-SCH-014 linked to the Task/Sub-Task field rows). Existing PMS-SCH-027/PMS-GOV-004 assignee-ID behavior and PMS-SCH-014/PMS-SCH-016 date/status validation remain separate. WP-03 remains AUDITING; no code was changed and no tests were executed.
+
+
+## Latest control-register read-back — 2026-12-15 (after PMS-SCH-038)
+
+- Audit findings: 116 (11 columns; structurally aligned).
+- Component dependencies: 126 (7 columns; structurally aligned).
+- Relationship register: 124 rows.
+- Cross-work-package dependency register: 64 rows.
+- Field dictionary: 771 rows; five UNCLASSIFIED fields unchanged.
+- Acceptance register: 89 rows; all NOT_STARTED.
+- WP03 acceptance crosswalk: 895 rows (771 FIELD + 124 relationship rows); 385 FIELD rows remain SCHEMA_HEADER_PARITY_ONLY.
+- New records: PMS-SCH-038 / DEP-130 / TST-SCH-014. The finding/dependency remain OPEN and the test remains NOT_STARTED. No source edits or tests.
