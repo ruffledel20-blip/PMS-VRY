@@ -4819,3 +4819,61 @@ Perform the final Task/Sub-Task consumer matrix reconciliation: enumerate each o
 ## WP-03 continuation correction — Task/Sub-Task archive reference map — 2026-12-15
 
 Reconciled the archive endpoint's generic child-reference scan against the registered field dictionary and relationship register. Progress_Updates, Quality_Inspections and Quality_NCR contain Activity_ID but no direct Sub_Activity_ID/Task_ID columns; they are not current Task/Sub-Task archive protections. Direct child references are present in Quality_Acceptance and EVM_Earned_Value_Evidence. Schedule dependency archive matching currently uses raw endpoint IDs without typed endpoint discrimination; target validation must use the registered endpoint type+ID. Unified_Actions currently allows WBS_Schedule source references to Activities only, not Task/Sub-Task. Updated Task/Sub-Task audit section 18.2 and added section 19. No new finding/dependency/test ID; existing PMS-HIE/PMS-SCH/PMS-ACT controls remain governing.
+
+
+## Session checkpoint — 2026-12-15 (branch/control reconciliation and Task/Sub-Task matrix continuation)
+
+### A. Repository checkpoint
+- Repository: `ruffledel20-blip/PMS-VRY`.
+- Default branch: `main`; this is not the authoritative modernization control branch.
+- Complete remote branch inventory verified (one API page; page 2 empty):
+  - `audit/repository-review` — `280f04197e8967b16d51897aeeeeeab2e3944c8d`, 2026-12-12T01:05:25Z.
+  - `main` — `b66f6c3e8c7a65596de997957c2379d5fcba1172`, 2026-12-12T01:57:01Z.
+  - `modernization/control-baseline` — starting HEAD `c15811c8ca348babe0b374a6047ba7db4a696659`, 2026-12-15T08:15:58Z.
+- All three recursive Git trees were retrieved without truncation. `audit/repository-review` contains the earlier `docs/audit/` series and source files but not the current control set; `main` contains source files and only `docs/modernization/RELATIONSHIP_REGISTER.csv`; `modernization/control-baseline` contains the complete current `docs/modernization/` control set and supporting audits. No branch governance or branch refs were changed.
+- After the WP status correction below, the authoritative branch HEAD became `a7732914c9811a870a0efb90244aba11baf6fdff`. The handoff update is the next sequential commit and must be read back to verify its resulting SHA.
+
+### B. Work performed
+- Re-read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md and the current master/dependency registers on `modernization/control-baseline`.
+- Verified all required control files exist on that branch and inspected supporting field dictionary, relationship register, acceptance register, cross-work-package register, Task/Sub-Task consumer audit and source inventory.
+- Reconciled current register counts from the actual CSV files: 117 master findings, 127 component dependencies, 124 relationships, 64 cross-work-package groups, 771 dictionary fields, 89 acceptance scenarios and 895 WP-03 acceptance-traceability rows.
+- Confirmed five dictionary fields remain UNCLASSIFIED: System_Settings.Setting_Key, System_Settings.Setting_Value, Quality_NCR.Containment_Status, Quality_NCR.Root_Cause and Quality_NCR.Disposition.
+- Re-read the latest Task/Sub-Task audit sections 11–19 and the 64 field dictionary rows. Logical Task maps to the 30-field SUB_ACTIVITIES source evidence set (9 VERIFIED_SOURCE_REVIEW / 21 PARTIAL_EVIDENCE); logical Sub-Task maps to the 34-field TASKS source evidence set (8 VERIFIED_SOURCE_REVIEW / 26 PARTIAL_EVIDENCE). Combined: 17 verified / 47 partial. No dictionary classification was promoted.
+- Performed a read-only exact-name occurrence census across Code.gs, Database.gs, Security.gs, ExecutionHierarchyProgress.gs, DatabaseSchemaManifest.gs, Governance.gs, EVM.gs and index.html. This is a lexical locator only; it does not establish writer/reader semantics or complete the required per-field consumer matrix.
+- Source blobs inspected:
+  - Code.gs: `0531ce3706fa77fa894a5bec81caea1532874b84`
+  - Database.gs: `c28b30830499fd75019b2d094eefc797baa9411d`
+  - Security.gs: `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`
+  - ExecutionHierarchyProgress.gs: `bdbef2dcc8bc5851efb8b0e41fb3203598916a0b`
+  - DatabaseSchemaManifest.gs: `39c38170a057ff4df22b498095b140a82f4f58dd`
+  - Governance.gs: `08079a638eb55b398ee9de947de6360ba09b8cbf`
+  - EVM.gs: `ec161fd25af732afbcd511bc71765d3e142ca431`
+  - index.html: `99db8255043f6a05628e4c6732a2efb227a7a30f`
+
+### C. Reconciliation and documentation changes
+- Identified stale WP-03 control totals in WORK_PACKAGE_STATUS.md: it stated 116 findings and 126 dependencies while the current registers contain 117 and 127.
+- Updated only that current-total statement in WORK_PACKAGE_STATUS.md. The update was committed on the authoritative branch as `a7732914c9811a870a0efb90244aba11baf6fdff`.
+- No update to MASTER_CONTROL.md or DECISION_LOG.md was warranted: programme architecture and binding decisions did not change.
+- MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, RELATIONSHIP_REGISTER.csv, FIELD_DICTIONARY_BASELINE.csv, TEST_AND_ACCEPTANCE_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv and WP03_ACCEPTANCE_TRACEABILITY.csv were inspected without modification.
+- No new finding, dependency, relationship, acceptance scenario or decision ID was created. Existing findings remain OPEN; all 89 acceptance scenarios remain NOT_STARTED.
+
+### D. Current programme and audit position
+- WP-01, WP-02, WP-03, WP-05 and WP-06 remain AUDITING; WP-04 and WP-08 remain NOT_STARTED. WP-07 remains in the state recorded in the current WP table; no work-package closure or gate transition occurred.
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- The 64-field Task/Sub-Task contract is not closed. The 47 PARTIAL_EVIDENCE fields still require table-specific evidence and semantic reconciliation across writer, validator, reader, UI, report/print, export, import and historical-reference consumers.
+- Five UNCLASSIFIED dictionary fields remain unchanged. Do not infer their types or semantics.
+- Existing Task/Sub-Task controls remain governing, including PMS-SCH-014, PMS-SCH-023, PMS-SCH-038, PMS-GOV-004, PMS-SCH-027/028, PMS-AUD-003, PMS-SEC-022, PMS-HIE/PMS-SCH relationship controls and TST-SCH-014 / TST-SEC-013.
+
+### E. Safety and execution status
+- Read-only GitHub repository inspection and documentation reconciliation only.
+- No application source code, schema, database, spreadsheet, permission rows, assignments, TEST or Production resources were changed or accessed.
+- No endpoint, runtime test, automated test, import, export, migration, deployment, production operation, branch creation, merge or rebase was performed.
+- No implementation readiness or runtime verification is claimed.
+
+### F. Exact next action
+- Continue WP-03 Pass B: complete the semantic 64-field Task/Sub-Task consumer matrix, not another broad source census.
+- For each of the 30 Task and 34 Sub-Task fields, reconcile exact table-specific writer, request validator, persistence/read-back, read API, active UI, report/print, CSV export, import/preflight and historical-reference/lifecycle consumers. Record exact source functions and field-specific evidence; distinguish no consumer, derived-only, system-generated and unverified cases.
+- Prioritize the 47 PARTIAL_EVIDENCE fields. Start with typed identity/Project ownership/immediate-parent references, then name/code/text, sequence/quantity/weight/unit, date/duration/status, reported-versus-derived progress and assignee identity. Do not use mere token occurrence as proof of behavior.
+- Reuse existing findings and acceptance scenarios; create no duplicate IDs. Keep the five UNCLASSIFIED fields unchanged and do not publish ordered target headers or begin implementation until audit and architecture gates close.
+- Reconcile each tranche against RELATIONSHIP_REGISTER.csv, WP03_ACCEPTANCE_TRACEABILITY.csv, TEST_AND_ACCEPTANCE_REGISTER.csv and existing PMS-SCH/PMS-HIE/PMS-GOV/PMS-MIG controls. No TEST mutation or Production action is authorized.
+
