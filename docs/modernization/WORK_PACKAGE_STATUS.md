@@ -1,3 +1,27 @@
+# Current operational checkpoint — PMO snapshot field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `8111904de8e8a9db57f68cba090f8b53378c0d77`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reconciled the nine PMO_Snapshots FIELD crosswalk entries previously marked `SCHEMA_HEADER_PARITY_ONLY` against the existing source-reviewed dictionary and `PMO_SNAPSHOT_SCHEMA_AUTHORITY_AUDIT.md`.
+- Added explicit target dispositions/contracts for Label, Captured_At, Total_Budget, Total_Committed, Total_Actual, Budget_Variance, Overdue_Items, High_Alerts and Notes in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`.
+- Updated the nine matching `WP03_ACCEPTANCE_TRACEABILITY.csv` semantic review statuses to `CONFIRMED_SCOPE_CANDIDATE`. Existing TST-REP-004/007/008 remain planned evidence only; TST-SCH-002 is structural parity only.
+- Matrix remains 755 records; WP-03 crosswalk remains 771 FIELD + 124 RELATIONSHIP records. Semantic parity-only count reduced from 218 to 209. No field dictionary status was promoted; all five UNCLASSIFIED fields remain unchanged.
+- Reused the existing PMO schema authority audit and PMO dictionary source evidence; no duplicate audit, dependency, relationship or acceptance IDs created.
+
+### Remaining status and boundaries
+- WP-03 remains AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. All 89 acceptance scenarios remain NOT_STARTED.
+- The PMO physical target schema still requires approval of complete ordered headers, types, nullability/defaults, numeric precision, timestamp contract and manifest/initializer/consumer parity. The nine semantic classifications are not schema approval or implementation.
+- All 64 XWP groups remain OPEN pending ownership/sequence read-across. Register semantic exceptions and row-level migration exception counts remain unresolved/unmeasured.
+- No application source, schema runtime, live sheet, Apps Script project, TEST or Production resource was changed or accessed. No tests, migration, import/export, deployment or Production operation occurred. Zero-cost and explicit authorization constraints remain binding.
+
+### Exact next action
+Continue the remaining 209 parity-only field contracts by using existing source audits for Reporting, Weekly Reports and operational ledgers; update only rows whose complete semantics are evidenced. Then reconcile field/relationship type, nullability/default, consumer and acceptance gaps, followed by register-integrity and XWP ownership closure. Do not repeat PMO, Task/Sub-Task, Quality, Calendar, EVM, Change Set, Document or typed-reference source reviews.
+
+---
+
 # PMS-VRY Work Package Status
 
 **Last updated:** 2026-12-15
