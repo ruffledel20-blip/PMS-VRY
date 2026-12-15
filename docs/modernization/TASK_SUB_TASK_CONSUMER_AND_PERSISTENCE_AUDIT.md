@@ -398,7 +398,7 @@ The Task assignee pair is a different relationship: Assigned_To_User_ID/Assigned
 
 Static review of `apiArchiveExecutionRecord` confirms:
 - A Task cannot be archived while active Sub-Tasks remain attached.
-- Task/Sub-Task archive checks historical Progress Updates, Quality Inspections and Quality NCR references; Quality Acceptance references are blocked unless their status is one of the terminal rejected/cancelled/withdrawn/superseded values.
+- The archive helper scans Progress Updates, Quality Inspections and Quality NCR using a generic child-ID field, but their registered schemas contain no Sub_Activity_ID or Task_ID column; those records currently reference Activity only and cannot provide Task/Sub-Task archive protection. Quality Acceptance does contain both child reference fields; its Task/Sub-Task references block archive unless the status is terminal rejected/cancelled/withdrawn/superseded. EVM Earned Value Evidence also contains both fields, and non-rejected references block archive.
 - Unified Actions and non-rejected EVM Earned Value Evidence references block archive.
 - Active schedule dependencies block archive; any matching reference with missing or inconsistent Project ownership is treated as an error rather than ignored.
 - Restore resolves the immediate parent and validates the stored ancestry against the resolved chain before restoring.
@@ -409,3 +409,33 @@ The endpoint does not provide a Task/Sub-Task hard-delete branch: `apiDeleteWbsR
 The Archive/Restore reason-discard defect remains separately recorded as PMS-AUD-003 / DEP-131. The authorization defect remains PMS-SEC-022 / DEP-112. No duplicate lifecycle or permission finding is created.
 
 No field classification was promoted and no new finding, dependency or test ID was created. Static source review only; no endpoint, data or lifecycle event was executed.
+
+
+## 19. Cross-domain Task/Sub-Task reference and archive-guard precision — 2026-12-15
+
+### 19.1 Registered execution-node references
+
+The current relationship register identifies two cross-domain ledgers with direct Task/Sub-Task reference fields:
+- Quality_Acceptance: legacy Sub_Activity_ID maps to canonical Task; legacy Task_ID maps to canonical Sub-Task. The writer requires exactly one selected execution node, resolves ancestry, validates same-Project ownership and active leaf status, and the progress/EVM readers consume the accepted record.
+- EVM_Earned_Value_Evidence: optional legacy Sub_Activity_ID and Task_ID map to canonical Task and Sub-Task references. The EVM validator resolves typed execution ancestry and same-Project ownership.
+
+Progress_Updates, Quality_Inspections and Quality_NCR have Activity_ID references but no Sub_Activity_ID or Task_ID fields in the registered dictionary. The archive endpoint's generic scan of those tables for a child-ID field is therefore not evidence of Task/Sub-Task reference protection. These three ledgers currently protect Activity-level relationships, not direct Task/Sub-Task relationships.
+
+### 19.2 Unified Action and schedule dependency typing
+
+The current Unified Action source allowlist maps WBS_Schedule to Activity records; it does not support Task or Sub-Task source identities. The Task/Sub-Task archive path calls a generic WBS_Schedule + record-ID check, but the existing writer does not establish Task/Sub-Task Unified Action references. The target must use an explicit typed source entity plus ID; it must not rely on source-era ID prefixes or an untyped ID-only comparison. Reuse the canonical source-type controls in UNIFIED_ACTION_SOURCE_RELATIONSHIP_AUDIT.md, including PMS-ACT-002.
+
+Schedule dependency rows currently persist raw Predecessor_ID/Successor_ID values for execution hierarchy edges. The archive guard compares those raw values without checking a typed endpoint discriminator. The target relationship contract already requires endpoint type + ID, exact-one resolution and same-Project ownership under PMS-SCH-018/019/020/023 and DEP-046/047/048/053. Archive/reference validation must use that same typed endpoint identity rather than an untyped ID comparison.
+
+### 19.3 Corrected archive-protection statement
+
+For Task/Sub-Task archive, the current source-backed direct-reference protections are:
+- active Sub-Tasks prevent archiving their parent Task;
+- active or accepted Quality Acceptance references prevent archive (terminal rejected/cancelled/withdrawn/superseded references do not);
+- non-rejected EVM Earned Value Evidence references prevent archive;
+- active schedule dependency rows whose raw endpoint IDs match prevent archive;
+- the generic Unified Action check can match WBS_Schedule source IDs, but current valid WBS_Schedule source identity is Activity-only, not Task/Sub-Task.
+
+Progress Updates, Quality Inspections and Quality NCR must not be listed as current Task/Sub-Task archive protections because their registered schemas do not carry direct child references. Existing Activity-level reference protections remain governed by the relevant Activity relationship and deletion controls.
+
+No new finding, dependency, relationship or test ID was created. This is a correction and precision refinement of the existing lifecycle/relationship evidence. No endpoint or data was accessed; no lifecycle operation was executed.

@@ -4814,3 +4814,8 @@ No source, schema, database, spreadsheet, permission, assignment, TEST or Produc
 
 ### F. Exact next action
 Perform the final Task/Sub-Task consumer matrix reconciliation: enumerate each of the 64 fields against writer, validator, reader, UI, report/print, export, import and historical-reference consumers; identify remaining PARTIAL_EVIDENCE rows and blockers without promoting classifications prematurely. Keep WP-03 AUDITING and Gate 1 OPEN.
+
+
+## WP-03 continuation correction — Task/Sub-Task archive reference map — 2026-12-15
+
+Reconciled the archive endpoint's generic child-reference scan against the registered field dictionary and relationship register. Progress_Updates, Quality_Inspections and Quality_NCR contain Activity_ID but no direct Sub_Activity_ID/Task_ID columns; they are not current Task/Sub-Task archive protections. Direct child references are present in Quality_Acceptance and EVM_Earned_Value_Evidence. Schedule dependency archive matching currently uses raw endpoint IDs without typed endpoint discrimination; target validation must use the registered endpoint type+ID. Unified_Actions currently allows WBS_Schedule source references to Activities only, not Task/Sub-Task. Updated Task/Sub-Task audit section 18.2 and added section 19. No new finding/dependency/test ID; existing PMS-HIE/PMS-SCH/PMS-ACT controls remain governing.
