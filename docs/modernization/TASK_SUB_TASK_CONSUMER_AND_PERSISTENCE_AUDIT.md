@@ -439,3 +439,57 @@ For Task/Sub-Task archive, the current source-backed direct-reference protection
 Progress Updates, Quality Inspections and Quality NCR must not be listed as current Task/Sub-Task archive protections because their registered schemas do not carry direct child references. Existing Activity-level reference protections remain governed by the relevant Activity relationship and deletion controls.
 
 No new finding, dependency, relationship or test ID was created. This is a correction and precision refinement of the existing lifecycle/relationship evidence. No endpoint or data was accessed; no lifecycle operation was executed.
+
+
+## 20. Task/Sub-Task identity, Project ownership and immediate-parent source verification — 2026-12-15
+
+### 20.1 Source files and functions re-read
+- `Code.gs`: `apiSaveSubActivity`, `apiSaveTask`, `resolveExecutionParent_`, `assertExecutionProjectActive_`, `assertRecordProjectOwnership_`, `apiGetProjectWbsAndSchedule`.
+- `Database.gs`: `saveRecordAndAuditUnderLock_`, `insertRecordWithGeneratedId_`, `getTableRecords_`.
+- `Security.gs`: `API_V2_OBJECT_SCHEMAS_` entries for `apiSaveSubActivity` and `apiSaveTask`, plus `validateApiV2Request_`.
+- `index.html`: `setExecutionChildKind_`, `editExecutionChild_`, `populateExecutionChildParentOptions_`, `taskHasParent_`, `handleSaveExecutionChild_`.
+- `DatabaseSchemaManifest.gs`: physical headers for `SUB_ACTIVITIES` and `TASKS`.
+- This pass is limited to identity, Project ownership and immediate-parent/ancestry behavior. It is not a complete 64-field consumer matrix.
+
+### 20.2 Identity and ownership field evidence
+
+| Logical entity | Source field | Source-backed writer / validation / persistence behavior | Current evidence disposition |
+|---|---|---|---|
+| Task (`SUB_ACTIVITIES`) | `Sub_Activity_ID` | `apiSaveSubActivity` treats it as an optional update key. Create uses `saveRecordAndAuditUnderLock_` → `insertRecordWithGeneratedId_` with prefix `SAC`, four-digit padding. Update lookup is by this key. The Security object schema does not declare it as a validated field, although the endpoint consumes it. | Identity generation and lookup verified; full external consumer map remains open. |
+| Task | `Project_ID` | Required in the Security object schema. The writer calls `assertPrivilegedWbsRole_` and `assertExecutionProjectActive_`; update calls `assertRecordProjectOwnership_`. The WBS read endpoint filters active Task rows by this Project ID. | Writer, validation, update ownership and WBS read scope verified. |
+| Task | `Main_WBS_ID` | Not accepted as the immediate parent input. `apiSaveSubActivity` resolves the submitted/existing `Activity_ID` through `resolveExecutionParent_('ACTIVITY', ...)`; the resolver verifies the Activity and Module belong to the same Project and are active, then returns Module ancestry. | Derived ancestry behavior verified; direct client mutability is not supported by this writer. |
+| Task | `Activity_ID` | Required in the Security object schema. `apiSaveSubActivity` resolves it through `resolveExecutionParent_('ACTIVITY', ...)`; Project ownership, active state and Module ancestry are checked before persistence. | Immediate parent writer and resolver verified. |
+| Sub-Task (`TASKS`) | `Task_ID` | `apiSaveTask` treats it as an optional update key. Create uses `insertRecordWithGeneratedId_` with prefix `TSK`, four-digit padding; update lookup is by this key. The Security object schema does not declare it as a validated field, although the endpoint consumes it. | Identity generation and lookup verified; full external consumer map remains open. |
+| Sub-Task | `Project_ID` | Required in the Security object schema. The writer calls `assertPrivilegedWbsRole_` and `assertExecutionProjectActive_`; update calls `assertRecordProjectOwnership_`. The WBS read endpoint filters active Sub-Task rows by this Project ID. | Writer, validation, update ownership and WBS read scope verified. |
+| Sub-Task | `Parent_Type` | Security accepts an optional string. `validateApiV2Request_` requires it for a new Sub-Task. `apiSaveTask` can infer it from the existing row on update when omitted, but then rejects any value other than `SUB_ACTIVITY`. | Source discriminator behavior verified; not a target typed-FK design. |
+| Sub-Task | `Parent_ID` | Security accepts an optional string. `validateApiV2Request_` requires it for a new Sub-Task. The writer resolves it only when `Parent_Type` is `SUB_ACTIVITY`; resolver checks same-Project ownership and active Task/Activity/Module ancestry. | Immediate-parent identity behavior verified; current representation is an untyped ID paired with a discriminator. |
+| Sub-Task | `Main_WBS_ID` | Not accepted as parent input. It is returned by `resolveExecutionParent_` from the immediate Task parent after same-Project and active-ancestor checks. | Derived ancestry behavior verified. |
+| Sub-Task | `Activity_ID` | Not accepted as parent input. It is returned by `resolveExecutionParent_` from the immediate Task parent after same-Project and active-ancestor checks. | Derived ancestry behavior verified. |
+| Sub-Task | `Sub_Activity_ID` | The resolved immediate Task parent is stored both as `Parent_Type='SUB_ACTIVITY'/Parent_ID` and as `Sub_Activity_ID`. The latter is a denormalized ancestry/reference field. | Writer behavior verified; consistency across all consumers and migration normalization remain open. |
+
+### 20.3 Generated identity and transaction/read-back behavior
+- `insertRecordWithGeneratedId_` scans existing values matching the configured prefix and numeric suffix, chooses the next available number, pads it to the configured width and writes the generated ID into the record before append.
+- Task IDs use `SAC-####`; Sub-Task IDs use `TSK-####` in the current source.
+- `saveRecordAndAuditUnderLock_` verifies the created row can be read back with the same identity and that each intended record field matches the after-image. Updates similarly verify the stored after-image.
+- These are current source implementation facts, not approval to retain the present prefixes or names in the target data model. Target identifiers and field names remain subject to the approved canonical hierarchy and schema design.
+
+### 20.4 Immediate-parent enforcement and historical source rows
+- `resolveExecutionParent_` is a generic resolver that can resolve `MAIN_WBS`, `ACTIVITY` or `SUB_ACTIVITY` parent types and checks Project ownership and active ancestry.
+- `apiSaveTask` applies a stricter rule after resolving the submitted/inferred parent: only `SUB_ACTIVITY` is accepted. Therefore current new Sub-Task writes require an immediate Task parent; direct Module/Activity parent writes are rejected.
+- Existing-row updates infer a missing discriminator/reference from existing ancestry, but still reject a resolved parent type other than `SUB_ACTIVITY`. This does not silently normalize old parent relationships.
+- `apiGetProjectWbsAndSchedule` returns active child rows filtered by `Project_ID` and archive flag. It does not independently validate every returned child-parent chain before returning the rows.
+- In `index.html`, `taskHasParent_` supports explicit discriminator/reference matching and fallback matching against ancestry columns. The tree can therefore display historical direct-parent rows. `editExecutionChild_` attempts to prefill the row's existing parent type, while `setExecutionChildKind_` exposes only the immediate Task-parent option for a new Sub-Task. A row with a historical direct Module/Activity parent cannot be safely edited through the current Sub-Task form/save path; it requires controlled migration/reparenting under verified evidence, not a silent UI correction.
+
+### 20.5 Request-schema and UI contract observations
+- `apiSaveSubActivity` request schema requires `Project_ID`, `Activity_ID` and `Sub_Activity_Name`; it does not list `Sub_Activity_ID` as a declared nested field even though the endpoint consumes it as the update key.
+- `apiSaveTask` request schema requires `Project_ID` and `Task_Name`; `Parent_Type` and `Parent_ID` are optional string fields in the nested schema. A separate custom validator requires both for new Sub-Tasks (identified by missing `Task_ID`), and the endpoint enforces the immediate Task parent.
+- The generic execution-child UI sends `Parent_Type` and `Parent_ID` for both child kinds; the Task writer uses `Activity_ID` as its immediate parent and does not rely on those generic discriminator fields.
+- The active tree UI displays Task and Sub-Task rows, their names, responsible/assignee labels, weight, baseline dates/duration and status. The reviewed UI paths do not expose all 64 dictionary fields (for example, actual dates, actual duration, separate planned progress, actor stamps or initialization flags) in this editor.
+- This pass has not yet completed report/print, CSV export, import/preflight, all cross-module historical-reference and every downstream read consumer for these identity fields.
+
+### 20.6 Target-aligned disposition and remaining work
+- Preserve the approved Project → Module → Activity → Task → Sub-Task hierarchy. Target Sub-Task parentage must be a typed, same-Project reference to exactly one Task; do not carry forward a generic untyped parent model as the target contract.
+- Treat current source table names, ID prefixes, discriminator values and field labels only as source evidence for migration mapping. They are not a target naming recommendation.
+- Do not change dictionary metadata status based solely on this identity tranche: the relevant source rows remain `PARTIAL_EVIDENCE` until all required writers, validators, read APIs, UI/report/export/import and historical-reference consumers have been reconciled.
+- No new finding, dependency, relationship or acceptance ID was created. Existing controls remain governing; no source code, runtime data, TEST or Production resource was changed.
+- Next pass: reconcile the 47 remaining PARTIAL_EVIDENCE fields by consumer family, beginning with the non-identity fields (business code/name/text and sequence/quantity/weight/unit), then date/duration/status and progress provenance. In parallel, complete the identity fields' export/import and cross-module consumer map before promoting any field status.
