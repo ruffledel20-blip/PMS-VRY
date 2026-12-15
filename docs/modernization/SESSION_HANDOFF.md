@@ -3906,3 +3906,13 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 
 ### C. Next action
 Continue the final source/action coverage check for remaining composite report consumers and all supported module-report selectors against the fixed 28-resource target registry. Reuse the existing findings and matrices; do not duplicate sections 39, 44 or 45 absent new evidence. After the report/export source map is complete, reconcile PMO candidate capabilities against the existing PMO matrix and formal decision process. Keep all proposed PMO resources/actions unapproved, and do not start implementation or TEST/Production work.
+
+
+## Session continuation checkpoint — 2026-12-15 (final report-selector/source-file census)
+
+- Verified all nine active scoped CSV UI dataset keys match the backend branches.
+- Compared active module-report selectors with the backend map: thirteen ordinary selectors are supported; WBS and Gantt use special local print paths; Meetings remains an unsupported visible selector and is already tracked under PMS-REP-001 / TST-REP-001.
+- Scanned the remaining inventoried source files (Governance.gs, ChangeSet.gs, Database.gs, ExecutionHierarchyProgress.gs, DatabaseSchemaManifest.gs, ClientDeck.html, DatabaseSchemaAudit.gs, FreshDatabaseInitializer.gs, FreshDatabaseAdminBootstrap.gs and WbsDiagnostic.gs). No additional report/export/CSV/print/download producer was identified. ClientDeck contains print styling only; Presentation.html is removed; database backup/template transfer remains a separate trusted-Administrator system operation.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 46 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md. No new finding/dependency/test ID.
+- Current export census is complete for the inventoried source set. Remaining programme work includes formal PMO candidate classification/decision, canonical authorization implementation planning, acceptance-test design/execution gates, and separate EVM source-array provenance validation. WP-02/WP-06 remain AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. No implementation, tests, migration, TEST or Production activity is authorized.
+- Next action: reconcile PMO capability candidates and their exact source/action gates against the existing PMO matrix and DEC-008/009, keeping every proposed PMO key unapproved pending formal decision. Continue to preserve the fixed 28-resource target namespace and do not duplicate prior export/UI findings.
