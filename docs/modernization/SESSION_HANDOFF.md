@@ -4886,3 +4886,51 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Recounted relationship semantic links: 123 of 124 have scenario links; Escalations.Owner_Email is the single documented N/A. Of 63 `NO_LITERAL_MATCH` relationships, 62 have semantic scenario links and the same Owner_Email row is N/A.
 - The corrected WP-03 status and XWP-053 were read back from GitHub and agree with the crosswalk. No finding/test status or semantic field classification was changed.
 - Latest authoritative branch HEAD before this handoff append: `efe4ad62b124e0502d69afc9d4606e2e7606503a`.
+
+
+## Session continuation — WP-03 Pass B identity and immediate-parent source tranche (2026-12-15)
+
+### A. Checkpoint verification
+- Re-verified authoritative branch `modernization/control-baseline` at starting HEAD `ee8c849061de11ade0ca6d7d78e8e276a2425750`.
+- Re-read current SESSION_HANDOFF.md, WORK_PACKAGE_STATUS.md, TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md, FIELD_DICTIONARY_BASELINE.csv and RELATIONSHIP_REGISTER.csv before continuing.
+- Re-read source blobs on the same branch:
+  - Code.gs `0531ce3706fa77fa894a5bec81caea1532874b84`
+  - Security.gs `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`
+  - Database.gs `c28b30830499fd75019b2d094eefc797baa9411d`
+  - DatabaseSchemaManifest.gs `39c38170a057ff4df22b498095b140a82f4f58dd`
+  - index.html `99db8255043f6a05628e4c6732a2efb227a7a30f`
+  - ExecutionHierarchyProgress.gs `bdbef2dcc8bc5851efb8b0e41fb3203598916a0b`
+  - Governance.gs `08079a638eb55b398ee9de947de6360ba09b8cbf`
+  - EVM.gs `ec161fd25af732afbcd511bc71765d3e142ca431`
+- The field dictionary has 771 data rows and 11 columns. The Task/Sub-Task matrix still has 64 rows: 30 logical Task fields (SUB_ACTIVITIES) and 34 logical Sub-Task fields (TASKS).
+
+### B. Source-level conclusions for the identity tranche
+- Reconciled 11 identity/ownership/parent fields: SUB_ACTIVITIES.Sub_Activity_ID, Project_ID, Main_WBS_ID, Activity_ID; TASKS.Task_ID, Project_ID, Parent_Type, Parent_ID, Main_WBS_ID, Activity_ID and Sub_Activity_ID.
+- Logical Task ID is currently generated with prefix `SAC` and four-digit padding; logical Sub-Task ID with prefix `TSK` and four-digit padding. Both are generated through `saveRecordAndAuditUnderLock_` → `insertRecordWithGeneratedId_`; updates locate the record by its ID.
+- Both writers require Project_ID in the nested request schema and enforce active Project/role context. Updates also verify immutable Project ownership through `assertRecordProjectOwnership_`.
+- Task parent is Activity_ID; Module ancestry is derived through `resolveExecutionParent_('ACTIVITY', ...)`.
+- Sub-Task writer uses Parent_Type/Parent_ID, requires the resolved type to be `SUB_ACTIVITY` and derives Module/Activity/Task ancestry through `resolveExecutionParent_`. The resolver itself can resolve Module, Activity or Task types, but `apiSaveTask` rejects direct Module/Activity parents.
+- The WBS read API returns active child rows filtered by Project_ID/archive flag without validating every returned parent chain. The active UI's tree matching has fallbacks that can display historical direct-parent Sub-Task rows; the editor/save path does not normalize them and cannot safely edit them as current immediate-Task relationships.
+- Security nested schemas do not declare the two generated child ID fields as validated fields even though the save endpoints consume them as optional update keys. The Task/Sub-Task request-schema and response-contract details are recorded in audit section 20.
+- Database create/update helper verifies identity and intended after-image read-back. This does not establish downstream report/export/import correctness.
+- Target remains Project → Module → Activity → Task → Sub-Task. Existing physical table names, source prefixes and discriminator labels are migration evidence only, not target naming or data-model recommendations.
+
+### C. Documentation changes committed
+- Updated 11 evidence cells in `FIELD_DICTIONARY_BASELINE.csv` with source-backed writer, validator, generated identity, Project ownership and ancestry evidence. No metadata status was promoted; relevant partial rows remain PARTIAL_EVIDENCE.
+- Added section 20 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`, recording source functions, the 11-field matrix, read API/UI behavior, immediate-parent enforcement and remaining consumers.
+- Updated the WP-03 row in `WORK_PACKAGE_STATUS.md` with the identity tranche summary. WP-03 remains AUDITING; Gate 1 remains OPEN.
+- No change to MASTER_CONTROL.md or DECISION_LOG.md was warranted. No new finding/dependency/relationship/acceptance ID was created.
+
+### D. Scope and execution safety
+- Documentation and read-only source review only.
+- No application source was changed. No Apps Script deployment, database, Google Sheet, TEST or Production resource was accessed or mutated.
+- No runtime or automated tests, imports, exports, migrations or deployments were run. No data correction or parent reparenting was performed.
+- No field status was promoted because report/print, export, import/preflight and all cross-module historical-reference consumers are not yet fully reconciled.
+
+### E. Exact next action
+- Continue WP-03 Pass B with the remaining non-identity Task/Sub-Task fields, beginning with business code/name/description and sequence, then unit/quantity/weight. Trace exact writer normalization, requiredness, update omission/preservation behavior, UI fields, read/report/print/export/import consumers and any derived calculations.
+- Keep logical Task (SUB_ACTIVITIES) and logical Sub-Task (TASKS) distinct in the audit crosswalk.
+- Reconcile field-specific consumers against the dictionary, manifest, relationship register, dependency register and existing acceptance scenarios. Do not use field-name occurrence alone as evidence.
+- Do not change the target hierarchy, carry source naming into target design, invent types for the five UNCLASSIFIED fields, promote PARTIAL_EVIDENCE statuses prematurely, or begin implementation before Gate 1 and architecture gates close.
+- No TEST mutation or Production action is authorized.
+
