@@ -4501,3 +4501,52 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - Exact Task/Sub-Task export and print projections remain not fully evidenced and open. No field dictionary classification was promoted; five UNCLASSIFIED fields remain unchanged.
 - Next: finish the exact export/print mapping and the 64-field Task/Sub-Task field contract, then close FK, validation, provenance and UI/API semantics before publishing ordered target headers.
 - No source/schema/database/TEST/Production change; no endpoint/test execution. PMS-SCH-038 remains OPEN and TST-SCH-014 remains NOT_STARTED.
+
+
+## Session continuation checkpoint — 2026-12-15 (Task/Sub-Task export and print consumer reconciliation)
+
+### A. Starting and ending repository checkpoint
+- Authoritative programme branch: `modernization/control-baseline`.
+- Starting HEAD verified: `e7eaec931b4e6f1641e97c8ab61b2c83575d684a`.
+- Repository default branch remains `main`; it is not the programme control branch.
+- Branch inventory verified: `main`, `audit/repository-review`, `modernization/control-baseline`; branch-search pagination returned no additional branches.
+- The previously recorded `90f15dd063384acb1289d43a57dd0fdd92e85125` is an ancestor of the starting HEAD; GitHub comparison reports 36 commits ahead and 0 behind.
+
+### B. Work actually performed
+- Re-verified repository metadata, all three remote branch names, latest branch commit SHAs/dates and recursive tree inventories.
+- Confirmed the control branch contains all six required programme control documents and the active modernization supporting artifacts. main contains only a limited documentation set; audit/repository-review contains the extensive historical audit collection.
+- Read MASTER_CONTROL.md, DECISION_LOG.md, WORK_PACKAGE_STATUS.md, SESSION_HANDOFF.md, MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv, and inspected the Task/Sub-Task persistence and target-schema reconciliation audits.
+- Continued WP-03 by inspecting Code.gs apiExportScopedDatasetCsv and index.html Project Overview / WBS-Schedule print projections and Task/Sub-Task edit/save UI.
+- Parsed the Task/Sub-Task dictionary rows: 64 total (30 Task, 34 Sub-Task), 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE. Five UNCLASSIFIED dictionary fields remain unchanged.
+- Confirmed CSV and print/report outputs are distinct source contracts: CSV serializes Project-filtered full source rows with a source-era record-type discriminator; print paths use narrower selected-field projections.
+
+### C. Findings and conclusions
+- Canonical Task and Sub-Task export/report contracts must use target entity/field names and typed identity. Current source physical names and record labels are migration evidence only.
+- Define complete data export separately from human-readable report/print projections; absence from a print projection does not establish that a persisted field is unnecessary.
+- Preserve Project scoping, resource-specific Export authorization, audit attribution and explicit incomplete-source behavior in the target design.
+- No new finding, dependency, test or decision ID was created; no existing finding was marked resolved.
+
+### D. Documentation changes in this session
+- TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md: append export/print source evidence and target implications.
+- WORK_PACKAGE_STATUS.md: append the WP-03 export/print reconciliation checkpoint.
+- SESSION_HANDOFF.md: append this exact continuation record.
+- MASTER_CONTROL.md and DECISION_LOG.md: no programme-level status or binding decision changed; no update required.
+- MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv, relationship register, field dictionary and acceptance register: no new row/status change was justified by this tranche; existing findings and test IDs remain in force.
+
+### E. Incomplete work and outstanding matters
+- Complete field-by-field type, requiredness, validation and persistence review for all 64 Task/Sub-Task fields.
+- Complete API response, UI edit, report, CSV, print, lifecycle and historical-reference mapping.
+- Close typed immediate-parent FKs, required Project ownership FK, ancestry derivation, progress input/provenance versus calculated outputs, actual date/duration rules, sequence ownership and assignee identity.
+- Reconcile applicable acceptance scenarios and dependencies before publishing ordered canonical headers.
+- WP-03 remains AUDITING; Gate 1 remains OPEN. The programme is not ready for implementation or deployment.
+
+### F. Safety and execution status
+- No application source, runtime, schema, dictionary, spreadsheet, permission, assignment, TEST or Production resource was changed.
+- No endpoint, automated test, migration, deployment or production operation was executed.
+- No branches were created, merged or otherwise changed.
+
+### G. Exact next action
+Continue WP-03 Pass B in `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`, `CORE_EXECUTION_FIELD_AUDIT.md`, `TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md`, `FIELD_DICTIONARY_BASELINE.csv` and `WP03_ACCEPTANCE_TRACEABILITY.csv`: finish the 64-field Task/Sub-Task contract against actual writers, readers, validators, typed FK relationships, UI forms, API projections, exports, print reports and lifecycle consumers. Reuse existing findings; add IDs only for genuinely new gaps. Keep all five UNCLASSIFIED fields unchanged. Do not publish ordered target headers or implement until the audit and architecture gates are closed. No TEST mutation or Production action is authorized.
+
+### H. Commit and persistence
+This handoff is being committed to the existing authoritative branch only. Verify the resulting commit SHA and file contents after the write; do not claim persistence until GitHub confirms it.
