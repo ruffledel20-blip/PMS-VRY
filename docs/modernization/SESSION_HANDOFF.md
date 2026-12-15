@@ -4970,3 +4970,36 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Reuse PMS-SCH-014 and PMS-SCH-038 where applicable; do not duplicate them. Keep all PARTIAL_EVIDENCE statuses unchanged until full consumer coverage is complete.
 - After that, finish field-specific CSV export, import/preflight, report/print and historical-reference consumers. Preserve the approved Project → Module → Activity → Task → Sub-Task target hierarchy. No TEST mutation or Production action is authorized.
 
+
+
+## Session continuation — WP-03 Pass B date/duration/status/progress provenance tranche (2026-12-15)
+
+### A. Source evidence re-read
+- Re-read Code.gs child writers, `normalizeExecutionChildPayload_` and `resolveExecutionBaselineDuration_`; Security.gs nested request schemas and `validateApiV2Request_`; Database.gs `calculateDurationDays_` and `recalculateProjectProgressEngine_`; ExecutionHierarchyProgress.gs `calculateExecutionHierarchyProgress_`; and the active index.html execution-child editor.
+- Reviewed 24 dictionary rows across Task and Sub-Task: Baseline_Start_Date, Baseline_Finish_Date, Baseline_Duration, Actual_Start_Date, Actual_Finish_Date, Actual_Duration, Planned_Progress, Actual_Progress, Status, Reported_Planned_Progress, Reported_Actual_Progress and Progress_Input_Initialized.
+
+### B. Verified source behavior
+- Date request fields are optional/empty-allowed strings without strict real-date or chronology validation in the child schema/normalizer.
+- Explicit Baseline_Duration is accepted without comparison to baseline dates. If absent and both dates exist, duration is derived as inclusive calendar days. Database.gs calculateDurationDays_ returns zero for invalid or reversed date pairs rather than rejecting them.
+- Actual_Duration is a separate finite non-negative numeric input; the reviewed child writer does not derive it from actual dates.
+- Status is an optional string with no backend enum validation; the active editor's options are Not Started, In Progress, Completed and Delayed. The writer falls back to existing status or Not Started for empty input.
+- Planned/Actual progress inputs are finite 0–100 values and are copied into Reported_* fields. Each save sets Progress_Input_Initialized=true. ExecutionHierarchyProgress uses Reported_* when initialized, falling back to the older progress fields only for uninitialized historical rows.
+- The active editor sends Actual_Progress but omits Planned_Progress, actual dates and Actual_Duration. Due to the already-recorded PMS-SCH-038 object-literal/own-property issue, an omitted Planned_Progress can be persisted as blank Reported_Planned_Progress while setting Progress_Input_Initialized=true; the engine then sees initialized-but-empty input and returns null rather than falling back. Do not create a duplicate finding.
+- WBS tree/print/report consumers display only selected date/progress fields; the full CSV export/import and historical-reference consumer map remains open.
+
+### C. Documentation changes
+- Updated 24 evidence cells in FIELD_DICTIONARY_BASELINE.csv; no metadata status was promoted.
+- Refined existing PMS-SCH-014 in MASTER_AUDIT_REGISTER.csv with the verified date parsing, duration and status-domain behavior. It remains OPEN / VERIFIED_CURRENT_SOURCE.
+- Added section 22 to TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md.
+- Updated the WP-03 row in WORK_PACKAGE_STATUS.md. No change to MASTER_CONTROL.md or DECISION_LOG.md was warranted.
+- No new finding, dependency, relationship or acceptance ID was created; PMS-SCH-014 and PMS-SCH-038 remain governing.
+
+### D. Safety
+- Read-only source inspection and documentation changes only.
+- No source code, live data, Google Sheet, TEST or Production resource was changed or accessed. No runtime/automated tests, imports, exports, migrations or deployments were run.
+
+### E. Exact next action
+- Continue WP-03 Pass B by tracing the complete consumer surface for the 64 Task/Sub-Task fields: active WBS and Gantt readers, Project Overview report, hierarchical print, module reports, scoped CSV export and whole-database import/preflight.
+- Reconcile each field to the exact source function and behavior, including whether it is displayed, omitted, transformed, derived, exported/imported, validated or used as a historical reference. Reuse existing findings and acceptance IDs; no lexical-only evidence.
+- After consumer reconciliation, finish the cross-module reference/lifecycle matrix. Keep all PARTIAL_EVIDENCE and UNCLASSIFIED statuses unchanged until their required evidence is complete. No TEST mutation or Production action is authorized.
+
