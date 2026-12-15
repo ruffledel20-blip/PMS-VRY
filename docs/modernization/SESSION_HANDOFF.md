@@ -4379,3 +4379,29 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Build a deterministic offline target preflight design showing expected 28 grant rows per assignment, all nine action flags, unsupported/conditional/system-only restrictions, parent identity and audit coverage.
 3. Present the candidate physical table name, field order/types, ID prefix and Audit_Logs target schema for approval before any manifest/dictionary change.
 4. No source, manifest, dictionary, sheet, permission, assignment, UI, TEST or Production implementation is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (read-only Role_Permissions migration inventory design)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 7bcc9461735c88dc897b33582aaa8ec74aa2b0d2.
+- Continued from the assignment grant field/audit schema proposal; no migration was performed.
+
+### B. Work performed
+- Defined source snapshot requirements for Role_Permissions, Project_Assignments, Users and Projects in TEST, DEVELOP and PRODUCTION.
+- Defined row-level inventory fields, raw value/type preservation, fingerprints, alias mapping, duplicate/malformed/unknown classification and Assignment_ID-specific review.
+- Explicitly prohibited role/resource fan-out to every assignment with the same role.
+- Defined cross-environment comparison without synchronization or Production writes.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 63 and ROLE_PERMISSION_PREFLIGHT_SPEC.md section 14.
+
+### C. Access limitation
+- The Google Drive connector is unavailable in this workspace, so the live Google Sheets rows could not be read.
+- No actual Role_Permissions row count, grant value, duplicate count or environment difference is claimed.
+- To populate the inventory, obtain read-only CSV exports of Role_Permissions, Project_Assignments, Users and Projects from each environment, or restore authorized connector access. Do not make any edits to the sheets.
+
+### D. Exact next action
+1. Populate the read-only source inventory when the four required tab exports are available for each environment.
+2. In parallel, validate the candidate 28-row-per-Assignment_ID grant structure and target preflight using synthetic fixtures only; do not infer or write real grants.
+3. Reconcile every source row and identity exception; unresolved/ambiguous records remain deny/review.
+4. Present the physical schema and migration mapping for user approval before any manifest, dictionary, sheet or source change.

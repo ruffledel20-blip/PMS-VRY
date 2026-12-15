@@ -2585,3 +2585,65 @@ This is a target field contract proposal. The exact audit schema change must be 
 ### E. No implementation or migration
 
 This crosswalk is a read-only design recommendation. No manifest, dictionary, sheet header, ID prefix, Audit_Logs schema, Script Property, source code, permission row, assignment, grant, TEST or Production resource was changed. The exact physical table and audit field names remain pending schema approval.
+
+
+## 63. Read-only Role_Permissions to Assignment_ID migration inventory
+
+### A. Required source snapshots
+
+The migration inventory must compare independent, read-only snapshots from TEST, DEVELOP and PRODUCTION. Required source tabs/records:
+- Role_Permissions: raw Permission_ID, Role_Name, Module_Name and all seven existing action fields.
+- Project_Assignments: Assignment_ID, User_ID, User_Email, Project_ID, Project_Role, Assigned_Role, Assignment_Status, Is_Active and provenance fields.
+- Users: User_ID, User_Email, account status and identity consistency fields.
+- Projects: Project_ID and lifecycle status.
+
+Each snapshot records environment, source spreadsheet identity, tab name, export timestamp, original header order, row count and cryptographic file hash. Preserve original raw values and cell types; do not normalize the source snapshot in place. Production is read-only.
+
+### B. Row-level inventory columns
+
+Recommended offline inventory fields:
+- Environment and source row number.
+- Source Permission_ID, raw Role_Name, raw Module_Name.
+- Raw seven action values and observed cell types.
+- Source composite key Role_Name + Module_Name; duplicate count and source row fingerprint.
+- Candidate canonical Resource_Key and exact alias-mapping evidence (unmapped/ambiguous remains unresolved).
+- Target Assignment_ID, User_ID and Project_ID selected by explicit review; role label is display context only.
+- Assignment lifecycle and identity validation result.
+- Target nine action values (initially FALSE); reviewer, reason and approval evidence for every proposed TRUE.
+- Applicability status from section 57 and final disposition.
+
+### C. Classification rules
+
+Classify each source row as one or more of:
+- VALID_SOURCE_ROW — unique source Permission_ID and Role_Name + Module_Name pair, known source role/resource and parseable raw action values.
+- DUPLICATE_SOURCE_PAIR / DUPLICATE_PERMISSION_ID — do not choose a winner automatically.
+- UNKNOWN_ROLE / UNKNOWN_RESOURCE / AMBIGUOUS_ALIAS — preserve raw value; no target mapping.
+- MALFORMED_ACTION / MISSING_ACTION — deny and review; do not coerce.
+- ADMINISTRATOR_SOURCE_ROW — does not create assignment grants; trusted Administrator authority remains identity-derived.
+- ROLE_FANOUT_RISK — one role/resource source row could match multiple Project Assignments; never fan it out.
+- UNRESOLVED_ASSIGNMENT_IDENTITY — missing/duplicate Assignment_ID, mismatched User_ID/User_Email, unresolved User_ID or Project_ID.
+- INACTIVE_OR_INVALID_ASSIGNMENT — no effective grant; preserve historical source and assignment rows.
+- UNSUPPORTED_ACTION — section 57 N/A/SYS/A cells cannot become ordinary assignment grants.
+- REVIEW_REQUIRED — source evidence is insufficient for a target TRUE value.
+
+A source row can be structurally valid while still being unusable as a target grant. No source Role_Permissions action value is copied into a target assignment grant without an explicit Assignment_ID-specific review and approval.
+
+### D. Cross-environment reconciliation
+
+- Compare TEST, DEVELOP and PRODUCTION snapshots independently; report row counts, fingerprints, missing/extra keys, duplicate pairs, alias differences and raw flag differences.
+- Do not assume one environment is authoritative for another or merge values across environments.
+- Preserve Production source data; no writes, migrations or synchronization.
+- The authoritative target mapping is per Assignment_ID, not per role. A role/resource row that could apply to several assignments remains a candidate reference only.
+- Do not use current role ceilings or resolver fallback behavior to infer a target TRUE value.
+
+### E. Inventory outputs
+
+Produce:
+1. Environment snapshot manifest and hashes.
+2. Source Role_Permissions row classification report.
+3. Project_Assignments identity/lifecycle validation report.
+4. Unmapped/duplicate/malformed/alias exception report.
+5. Candidate Assignment_ID + Resource_Key mapping register with all target flags FALSE until approved.
+6. Separate approved grant-change schedule showing exactly which Assignment_ID/resource/action flags an Administrator authorized.
+
+This inventory is read-only. It does not write target grant rows, modify role permissions, resolve ambiguous identities or create new Project Assignments.

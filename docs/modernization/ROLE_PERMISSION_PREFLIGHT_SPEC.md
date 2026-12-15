@@ -157,3 +157,14 @@ The target preflight must verify:
 - stale Expected_Grant_Version requests deny without mutation.
 
 The source Role_Permissions and current Audit_Logs schemas are migration evidence only. Target field order/types and audit columns must be approved in the canonical manifest and field dictionary before implementation.
+
+
+## 14. Read-only source migration inventory and environment comparison
+
+The Role_Permissions migration inventory requires independent TEST, DEVELOP and PRODUCTION snapshots of Role_Permissions, Project_Assignments, Users and Projects. Preserve raw headers, values, cell types, row numbers, row counts and file hashes.
+
+The report must classify source duplicates, unknown roles/resources, ambiguous aliases, malformed/missing action values, Administrator rows, role-fan-out risks, unresolved Assignment_ID/User_ID/Project_ID identities and inactive/invalid assignments. No row is copied to target grants based on Role_Name alone.
+
+Target mapping is explicit per Assignment_ID + canonical Resource_Key. Source Role_Permissions action values are references for review only; every target TRUE requires an Assignment_ID-specific reason and trusted-Administrator approval. Unresolved cases remain FALSE/DENY. Compare environments independently; never merge or synchronize Production data.
+
+The live Google Sheets row inventory has not been populated because the Google Drive connector is unavailable in this workspace. This spec can be prepared from repository evidence, but row-level migration classification requires read-only CSV exports or authorized connector access. No source sheet was accessed or changed.
