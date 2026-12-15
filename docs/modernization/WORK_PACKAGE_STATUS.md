@@ -1085,3 +1085,12 @@ Reconciled these matters to PMS-SCH-014/016/032/038, DEP-042/045/081/130 and TST
 A source-backed lifecycle audit gap was confirmed: the active editor prompts for an archive reason and passes it to apiArchiveExecutionRecord, but the endpoint ignores the parameter. The audit helper receives only a generic Archived/Restored description, which becomes Audit_Logs.Reason_For_Change; the actual user rationale is lost for both Task and Sub-Task lifecycle directions. Added **PMS-AUD-003 / DEP-131** and refined existing **TST-SEC-013** to require a nonblank bounded reason and exact audit persistence for Archive and Restore. Updated XWP-061 and the WP-03 acceptance traceability mapping for Is_Archived, Updated_By and Updated_At. The separate permission defect remains PMS-SEC-022 / DEP-112; no duplicate finding or test was created.
 
 No source code, dictionary or lifecycle data was changed. No endpoint/test/import/migration was executed. WP-03 remains AUDITING; Gate 1 remains OPEN.
+
+
+## WP-03 Pass B — Task/Sub-Task read DTO and import boundary reconciliation — 2026-12-15
+
+Completed the read API and import boundary pass. The WBS/schedule, Gantt/baseline and Project Overview endpoints all filter Task/Sub-Task collections by Project_ID and active archive state, but return raw source row objects rather than a canonical typed DTO. Their response contracts therefore expose source-era field names and duplicated ancestor references. The target must use one explicit versioned Task/Sub-Task DTO with canonical identifiers, Project ownership and immediate-parent FK, deriving higher ancestry by traversal.
+
+The generic Administrator-only database import checks populated-tab coverage and exact matching headers, escapes formula-like strings, snapshots target data, backs up, replaces matching rows and attempts rollback. It does not perform row-level Task/Sub-Task PK uniqueness, immediate-parent/same-Project, orphan/reference, type/domain/assignee preflight or successful-write semantic read-back. It imports matching source physical tabs rather than mapping into the approved target entity model. These gaps remain governed by PMS-MIG-002/DEP-050/XWP-008/TST-REF-003 and existing hierarchy/field controls; no duplicate finding was added.
+
+Refined TST-SCH-014 for canonical read DTO, active Project scope, immediate-parent integrity and export-versus-print separation. WP-03 remains AUDITING; Gate 1 OPEN. No source, schema, data, TEST or Production resource was changed or exercised.

@@ -684,3 +684,17 @@ Latest quoted-CSV read-back on the control branch:
 - WP03_ACCEPTANCE_TRACEABILITY: **895** rows total (771 FIELD and 124 relationship rows); **385** FIELD rows remain `SCHEMA_HEADER_PARITY_ONLY`.
 
 PMS-SCH-038 / DEP-130 / TST-SCH-014 are control records only. The new finding remains OPEN; no code fix or test has been performed. Programme remains AUDIT / PREPARATION and is not ready for implementation or deployment.
+
+
+## Authoritative control totals — 2026-12-15 (after Task/Sub-Task lifecycle and consumer reconciliation)
+
+Latest quoted-CSV read-back from `modernization/control-baseline`:
+- MASTER_AUDIT_REGISTER: **117** findings (11 columns).
+- DEPENDENCY_REGISTER: **127** dependencies (7 columns).
+- RELATIONSHIP_REGISTER: **124** relationship rows.
+- CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER: **64** groups.
+- FIELD_DICTIONARY_BASELINE: **771** fields; **5 UNCLASSIFIED** unchanged.
+- TEST_AND_ACCEPTANCE_REGISTER: **89** scenarios; all **NOT_STARTED**.
+- WP03_ACCEPTANCE_TRACEABILITY: **895** rows (771 FIELD and 124 relationship rows).
+
+These totals supersede the preceding 116/126 checkpoint where it conflicts. PMS-AUD-003 / DEP-131 and Task/Sub-Task consumer refinements are documentation/control updates only. No code fix or acceptance test has been performed. Programme remains AUDIT / PREPARATION, not ready for implementation or deployment; WP-03 remains AUDITING and Gate 1 remains OPEN.

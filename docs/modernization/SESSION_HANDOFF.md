@@ -4754,3 +4754,35 @@ No application source, schema, dictionary, database, spreadsheet, permission, as
 
 ### F. Exact next action
 Continue WP-03 Task/Sub-Task actor/provenance and remaining lifecycle/read/import/report/export/print consumer reconciliation. Reuse existing actor, assignee, hierarchy and lifecycle findings. Keep Gate 1 OPEN and do not implement before the audit and architecture gates close.
+
+
+## WP-03 continuation checkpoint — Task/Sub-Task read API and import boundary — 2026-12-15
+
+### A. Starting checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD: `a28df025ea81e536bbd31441e0be526f5a1da8f1`.
+- Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2.
+
+### B. Work performed
+- Re-read `apiGetProjectWbsAndSchedule`, `apiGetGanttAndBaselines` and `apiGetProjectOverviewData`, including child collection filters and response construction.
+- Re-read `apiImportDatabaseFromGoogleSheet`, `assertDatabaseImportCoverage_`, `addImportPlanForTab_` and `sanitizeImportedSheetRows_`.
+- Confirmed the three read APIs Project-filter active Task/Sub-Task rows but return raw source row objects; they do not provide one canonical typed DTO or derive higher ancestry through the immediate-parent chain.
+- Confirmed generic import is Administrator-only, checks matching tab/header coverage, sanitizes formula-like text, snapshots/backs up/replaces rows and attempts rollback, but lacks row-level Task/Sub-Task identity, FK, field-domain and successful-write semantic preflight/read-back.
+- Reconciled generic import gaps to existing PMS-MIG-002/DEP-050/XWP-008/TST-REF-003; no duplicate finding/dependency was created.
+- Refined TST-SCH-014 for canonical API/read DTO, Project/active scope, immediate-parent integrity and data-export versus print-projection separation.
+
+### C. Documentation changes
+- Appended section 17 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Updated `WORK_PACKAGE_STATUS.md` and this handoff.
+- Updated `TST-SCH-014` in `TEST_AND_ACCEPTANCE_REGISTER.csv`.
+- Appended current authoritative control totals to `MASTER_CONTROL.md` after parsing quoted CSV rows. Totals: 117 audit findings, 127 dependencies, 64 cross-work-package groups, 89 acceptance scenarios; 771 dictionary fields with five UNCLASSIFIED; 895 WP03 traceability rows.
+- No dictionary/relationship classification or new finding/dependency/test/decision ID was added.
+
+### D. Remaining work
+Continue Task/Sub-Task field provenance and consumer checks: actor and audit snapshot fields, history retention, deletion/reference safeguards, UI/report/export field parity and import mapping. Reconcile each against existing controls. Keep five UNCLASSIFIED dictionary fields unchanged and do not publish ordered target headers before the applicable audit and architecture gates close.
+
+### E. Safety
+No application source, schema, database, spreadsheet, permission, assignment, TEST or Production resource was changed or accessed. No endpoint, import, export, print, test, migration or deployment was executed.
+
+### F. Exact next action
+Continue actor/audit provenance and historical-reference consumer reconciliation for Task/Sub-Task, then close remaining UI/report/export/print mapping against the field dictionary and acceptance crosswalk. Keep WP-03 AUDITING and Gate 1 OPEN.
