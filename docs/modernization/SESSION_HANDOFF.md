@@ -1,5 +1,17 @@
 
 
+## LATEST CONTINUATION CHECKPOINT — migration exception design contract — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 5098534a07b3cb4a939804c2114b6dce795f6458.
+
+**Completed:** MIGRATION_PLAN.md advanced to DESIGN IN PROGRESS and now defines the row-level exception inventory contract, required source snapshot evidence, 11 deterministic exception classes and fail-closed handling. The typed-reference register now explicitly distinguishes stable User_ID from mutable email snapshots, actor snapshots from User FKs, and Project/PORTFOLIO scope sentinels from ordinary Project FKs. The 124-reference register remains fully classified; matrix remains 727 records.
+
+**Unmeasured, not zero:** actual row-level exceptions cannot be counted until independent read-only source snapshots are available. No TEST/DEVELOP/PRODUCTION spreadsheet rows were accessed. Google Drive is disabled by organization policy in this workspace. No source data, runtime schema, application code, TEST or Production resource changed.
+
+**Next action:** obtain authorized read-only source snapshots through an approved route, then run deterministic row-level identity/FK/ancestry/JSON/version/assignment/provenance preflight and produce exception counts before staging. Continue remaining target field/schema closure in parallel. Permission/action design baselines remain fixed; runtime permission implementation remains gated by schema approval and Gate 1/2/3 readiness.
+
+
+
 ## LATEST CONTINUATION CHECKPOINT — typed-reference classification closure — 2026-12-15
 
 **Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** d5a0f6baa01aef97538975b617ebbc63dd6e7ccb.
