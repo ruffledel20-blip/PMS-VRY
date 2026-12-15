@@ -147,3 +147,14 @@ Issues.Responsible_Person, Risks.Risk_Owner, Permits.Responsible_Person, Milesto
 ## 13. Activities_Schedule Change Set actor field closure — 2026-12-14
 
 Activities_Schedule.Updated_By is confirmed as a string actor identity snapshot. ChangeSet.gs changeSetCleanPayload_ always assigns the authenticated Change Set actor to Updated_By and the apply envelope carries the same value; it is system-generated and not caller-editable. The last non-UNCLASSIFIED UNCONFIRMED field type/requiredness in the 771-field dictionary is now closed. The five intentionally UNCLASSIFIED fields remain unchanged.
+
+
+## 14. Task/Sub-Task actor snapshots, timestamps and lifecycle references — 2026-12-15
+
+The Task and Sub-Task writers stamp `Created_By` and `Updated_By` from the authenticated request context's `ctx.email`. Under password-login contexts this value may be the username-style identity label rather than an email address. It is an event-time actor label, not a stable Users.User_ID FK. `Created_By` and `Created_At` are set only on creation and are preserved on ordinary updates. `Updated_By` and `Updated_At` are refreshed on ordinary save and Archive/Restore. `getNowTimestamp_` emits a spreadsheet-timezone formatted timestamp string (`yyyy-MM-dd HH:mm:ss`).
+
+This matches the existing Task/Sub-Task dictionary classifications for both logical entities: Created_By/Updated_By are `ACTOR_IDENTITY_LABEL_SNAPSHOT` strings; Created_At/Updated_At are `TIMESTAMP` fields. Do not promote any of these fields to live User foreign keys, rewrite them after a User email/username change, or use them as User-deletion blockers.
+
+The generic Audit_Logs event separately stores User_Email/User_Name actor snapshots, Action, Module_Name, Record_ID, before/after values and Reason_For_Change. It does not store a stable User_ID or Project_ID in the current ten-field contract. Interpret Record_ID together with Module_Name and Action; do not treat it as a universal FK. These semantics remain governed by PMS-SCH-028 and the existing Audit_Logs reader mapping finding PMS-REP-010.
+
+The Sub-Task assignee pair is different: Assigned_To_User_ID/Assigned_To_Email is a live governed assignment candidate, not historical actor attribution. Existing PMS-GOV-004 / PMS-SCH-027 govern validation, stable identity preservation and User deletion safety. The User deletion guard checks this assignee pair and Project_Assignment history; it correctly does not block deletion merely because a historical Created_By/Updated_By snapshot mentions that actor.

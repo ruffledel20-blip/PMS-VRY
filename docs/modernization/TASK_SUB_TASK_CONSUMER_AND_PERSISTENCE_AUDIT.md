@@ -384,3 +384,28 @@ The importer matches tabs by current source physical names and requires current 
 No dictionary classification, relationship status, new finding, dependency or test ID was added. No endpoint, import, export, print operation or data read was executed. No source, schema, spreadsheet, TEST or Production resource was changed.
 
 Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2.
+
+
+## 18. Task/Sub-Task actor provenance and lifecycle-reference safeguards — 2026-12-15
+
+### 18.1 Record-level actor and timestamp provenance
+
+Both logical entities stamp `Created_By` and `Updated_By` from authenticated `ctx.email`. The value may be a username-style label under password authentication and is not a stable User_ID. Created_By/Created_At are assigned only on create and retained on update; Updated_By/Updated_At are refreshed on save and Archive/Restore. `getNowTimestamp_` formats a timestamp string in the spreadsheet timezone as `yyyy-MM-dd HH:mm:ss`. These source semantics are already classified VERIFIED_SOURCE_REVIEW in the 64-field dictionary and are governed by ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md / PMS-SCH-028. Do not add these historical snapshots as live Users FKs or User-deletion blockers.
+
+The Task assignee pair is a different relationship: Assigned_To_User_ID/Assigned_To_Email is intended to represent a live internal/external assignee and remains subject to PMS-GOV-004 / PMS-SCH-027. Do not conflate assignee identity with Created_By/Updated_By actor history.
+
+### 18.2 Archive and historical-reference safeguards
+
+Static review of `apiArchiveExecutionRecord` confirms:
+- A Task cannot be archived while active Sub-Tasks remain attached.
+- Task/Sub-Task archive checks historical Progress Updates, Quality Inspections and Quality NCR references; Quality Acceptance references are blocked unless their status is one of the terminal rejected/cancelled/withdrawn/superseded values.
+- Unified Actions and non-rejected EVM Earned Value Evidence references block archive.
+- Active schedule dependencies block archive; any matching reference with missing or inconsistent Project ownership is treated as an error rather than ignored.
+- Restore resolves the immediate parent and validates the stored ancestry against the resolved chain before restoring.
+- Ordinary save rejects archived records; Archive/Restore stamps Updated_By/Updated_At and recalculates Project progress with rollback on failure.
+
+The endpoint does not provide a Task/Sub-Task hard-delete branch: `apiDeleteWbsRecord` accepts only Module and Activity record types. This is current source behavior. Target lifecycle policy must separately define Archive/Restore and any privileged retention/deletion workflow without silently hard-deleting historical execution identities.
+
+The Archive/Restore reason-discard defect remains separately recorded as PMS-AUD-003 / DEP-131. The authorization defect remains PMS-SEC-022 / DEP-112. No duplicate lifecycle or permission finding is created.
+
+No field classification was promoted and no new finding, dependency or test ID was created. Static source review only; no endpoint, data or lifecycle event was executed.

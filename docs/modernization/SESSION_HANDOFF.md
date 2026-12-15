@@ -4786,3 +4786,31 @@ No application source, schema, database, spreadsheet, permission, assignment, TE
 
 ### F. Exact next action
 Continue actor/audit provenance and historical-reference consumer reconciliation for Task/Sub-Task, then close remaining UI/report/export/print mapping against the field dictionary and acceptance crosswalk. Keep WP-03 AUDITING and Gate 1 OPEN.
+
+
+## WP-03 continuation checkpoint — Task/Sub-Task actor provenance and lifecycle safeguards — 2026-12-15
+
+### A. Starting checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD: `9baa4c5f1dbcbbe91fed3995fdc95ca4c865f9e8`.
+
+### B. Work performed
+- Reused `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md`, the Task/Sub-Task dictionary rows and existing PMS-SCH-028/PMS-GOV-004/PMS-SCH-027 controls.
+- Verified Task/Sub-Task writers stamp Created_By/Updated_By from authenticated ctx.email; values can be username-style labels, not necessarily email addresses or User_IDs. Created_By/Created_At are creation-only; Updated_By/Updated_At refresh on save and Archive/Restore. Timestamp strings use spreadsheet timezone.
+- Re-read `apiArchiveExecutionRecord` and `apiDeleteWbsRecord`. Confirmed active-child, progress, quality, unified-action, EVM and dependency safeguards; restore validates parent ancestry. Child lifecycle has Archive/Restore but no hard-delete branch.
+- Reused PMS-AUD-003/DEP-131 for discarded reason and PMS-SEC-022/DEP-112 for lifecycle authorization; no duplicate issue created.
+
+### C. Documentation changes
+- Appended section 14 to `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md`.
+- Appended section 18 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Updated `WORK_PACKAGE_STATUS.md` and this handoff.
+- No register, test, dictionary or relationship status changed.
+
+### D. Remaining work
+Continue remaining Task/Sub-Task historical-reference and consumer parity checks, especially UI edit payloads, lifecycle reason/authorization, API response DTOs, export/print projections and import mapping. Reconcile existing findings; do not duplicate them. Keep five UNCLASSIFIED dictionary fields unchanged.
+
+### E. Safety
+No source, schema, database, spreadsheet, permission, assignment, TEST or Production resource was changed or accessed. No endpoint, lifecycle event, test, import, export, migration or deployment was executed.
+
+### F. Exact next action
+Perform the final Task/Sub-Task consumer matrix reconciliation: enumerate each of the 64 fields against writer, validator, reader, UI, report/print, export, import and historical-reference consumers; identify remaining PARTIAL_EVIDENCE rows and blockers without promoting classifications prematurely. Keep WP-03 AUDITING and Gate 1 OPEN.
