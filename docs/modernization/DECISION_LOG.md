@@ -44,7 +44,7 @@ This file records binding programme decisions. New decisions must have a stable 
 
 This is a clarification of the existing binding decisions, not a new decision ID or a change to trusted Administrator global authority:
 
-- Administrator-configurable module/action grants are attached to a specific Project_Assignment_ID and canonical resource/action.
+- Administrator-configurable module/action grants are attached to a specific Assignment_ID and canonical resource/action.
 - Project_Role and Assigned_Role are descriptive only and do not confer permissions.
 - New Project Assignments start with all actions denied; changing a role does not change grants.
 - A grant on one Project Assignment does not transfer to another Project or assignment.

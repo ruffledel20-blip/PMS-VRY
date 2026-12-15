@@ -198,7 +198,7 @@ The target permission resolver must not preserve the current source behavior of 
 This section supersedes the earlier target-design assumptions in this audit that a unique Role_Name + Module_Name row is the effective non-Administrator grant identity. That composite key accurately describes the current source Role_Permissions table, but it is not the target grant identity.
 
 The previously approved target requirement is Project Assignment-scoped:
-- Effective grant key = Project_Assignment_ID + exact canonical Resource_Key.
+- Effective grant key = Assignment_ID + exact canonical Resource_Key.
 - Each of the nine actions is an explicit Boolean value on that assignment/resource grant.
 - Project_Role and Assigned_Role are descriptive snapshots only. A role change does not alter grants.
 - A new Project Assignment receives no grants by default; missing grant records/actions deny.

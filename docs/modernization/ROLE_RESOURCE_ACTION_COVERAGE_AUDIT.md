@@ -1642,7 +1642,7 @@ The exact 28-resource target registry is:
 
 No source-era hierarchy resource, domain alias, compatibility fallback or dual-write is part of the target registry. In particular, old hierarchy/schedule permission names and Procurement/Financial aliases remain migration-source evidence only.
 
-The seven source-defined role labels remain the exact role registry: Administrator, Project Director, Project Manager, Assistant Project Manager, Management, Project Team Member and Client. Under the previously approved assignment-scoped authorization requirement, each non-Administrator grant is bound to a specific Project_Assignment_ID and canonical resource/action. Project_Role and Assigned_Role are descriptive assignment snapshots, not permission sources; changing a role does not create, revoke or transfer grants. The six non-Administrator labels are not grant templates. Trusted Administrator global authority remains identity-derived under DEC-008.
+The seven source-defined role labels remain the exact role registry: Administrator, Project Director, Project Manager, Assistant Project Manager, Management, Project Team Member and Client. Under the previously approved assignment-scoped authorization requirement, each non-Administrator grant is bound to a specific Assignment_ID and canonical resource/action. Project_Role and Assigned_Role are descriptive assignment snapshots, not permission sources; changing a role does not create, revoke or transfer grants. The six non-Administrator labels are not grant templates. Trusted Administrator global authority remains identity-derived under DEC-008.
 
 ### B. Action vocabulary and lifecycle separation
 
@@ -1691,7 +1691,7 @@ Matrix limitation: this table is not yet the frozen resource-specific applicabil
 
 ### D. Role/resource grant matrix status
 
-The earlier count of 168 role/resource pairs is not the target grant model and must not be used to prepare six role-based TRUE/FALSE matrices. The target grant identity is one explicit Project_Assignment_ID + canonical Resource_Key record, with the nine action values classified by section 57. A user's Project_Role does not determine those values. Every active Project Assignment is evaluated independently; new assignments start with all actions denied, and changing a role does not alter grants.
+The earlier count of 168 role/resource pairs is not the target grant model and must not be used to prepare six role-based TRUE/FALSE matrices. The target grant identity is one explicit Assignment_ID + canonical Resource_Key record, with the nine action values classified by section 57. A user's Project_Role does not determine those values. Every active Project Assignment is evaluated independently; new assignments start with all actions denied, and changing a role does not alter grants.
 
 Trusted Administrator global authority remains identity-derived and is not represented by assignment grant rows. Any retained Administrator display row cannot confer or restrict global authority.
 
@@ -1699,9 +1699,9 @@ Trusted Administrator global authority remains identity-derived and is not repre
 
 | Sequence | Dependency / workstream | Required deliverable and gate |
 |---:|---|---|
-| 1 | Registry and schema — WP-02/WP-03 | Freeze the 28 canonical resources and nine action fields; design the assignment-scoped permission relation keyed by Project_Assignment_ID + canonical Resource_Key. Add Archive/Restore fields after schema approval; do not treat the current Role_Permissions role/resource table as the target grant store or add Can_Dispatch without approval. |
+| 1 | Registry and schema — WP-02/WP-03 | Freeze the 28 canonical resources and nine action fields; design the assignment-scoped permission relation keyed by Assignment_ID + canonical Resource_Key. Add Archive/Restore fields after schema approval; do not treat the current Role_Permissions role/resource table as the target grant store or add Can_Dispatch without approval. |
 | 2 | Endpoint/action contract — WP-02/WP-05/WP-06 | Map every endpoint, mutation, composite read/export and audit attribution to exact canonical resource/action pairs. Preauthorize every operation before any write; preserve Project scope, ownership, ancestry, approval segregation and trusted system safeguards. |
-| 3 | Resolver and preflight — WP-02/WP-03 | Replace fixed role ceilings and missing-row inheritance with one unique explicit Project_Assignment_ID/resource grant record; missing, duplicate, unknown, malformed or unsupported values deny. Keep the source Role_Permissions preflight read-only and design a separate assignment-grant preflight. |
+| 3 | Resolver and preflight — WP-02/WP-03 | Replace fixed role ceilings and missing-row inheritance with one unique explicit Assignment_ID/resource grant record; missing, duplicate, unknown, malformed or unsupported values deny. Keep the source Role_Permissions preflight read-only and design a separate assignment-grant preflight. |
 | 4 | Administrator management — WP-02/WP-07 | Add trusted-Administrator-only permission writer and schema-driven UI; require reason, actor, before/after values, lock, read-back and audit. No browser-only authorization. |
 | 5 | Page and action UI parity — WP-02/WP-07 | Derive page visibility and action affordances from effective View/action grants; remove role-name-only business gates. Preserve trusted-Administrator-only system pages and applicable DEC-010 drawer workflows. |
 | 6 | Audit and change traceability — WP-02/WP-05 | Reuse existing Audit_Logs fields where sufficient: Action, Module_Name, Record_ID, Previous_Value, Updated_Value, Reason_For_Change and actor fields. Do not add columns unless a source-backed gap is demonstrated. |
@@ -1710,7 +1710,7 @@ Trusted Administrator global authority remains identity-derived and is not repre
 
 ### F. Minimum formal decision package before grant migration
 
-1. Assignment grant model: confirm the target permission storage contract and Administrator workflow for Project_Assignment_ID × canonical Resource_Key × nine action flags. No role-based TRUE/FALSE grant matrix is authorized; current role ceilings and Project_Role values are not grant sources.
+1. Assignment grant model: confirm the target permission storage contract and Administrator workflow for Assignment_ID × canonical Resource_Key × nine action flags. No role-based TRUE/FALSE grant matrix is authorized; current role ceilings and Project_Role values are not grant sources.
 2. PMO capability disposition: either formally approve the exact independent resource/action boundaries for Escalations, Snapshots, Client Presentations and bearer-token operations, including whether a digest dispatch action is required, or explicitly defer/block those capabilities outside the 28-resource base. No candidate key or dispatch action is approved today.
 
 The following do not require reopening: target hierarchy, the 28-resource namespace, trusted Administrator global authority, zero-cost policy, separate Archive/Restore semantics, fail-closed handling of missing/duplicate/unknown rows, and source-specific Export checks. The recommended missing-row behavior is deny; a trusted Administrator may create an explicit row with all actions initially FALSE, then grant only reviewed actions with a reason and audit event.
@@ -2284,7 +2284,7 @@ The matrix is an evidence-backed target recommendation and does not authorize pe
 ### A. Previously approved user requirement carried forward
 
 The target authorization model must grant permissions to a specific Project Assignment and canonical resource/action, not globally to a role label. Each Project is evaluated independently. The following requirements are binding and must be preserved:
-- A permission grant is attached to a specific Project_Assignment_ID and canonical resource/action.
+- A permission grant is attached to a specific Assignment_ID and canonical resource/action.
 - Project_Role and Assigned_Role are descriptive role snapshots; they do not confer or inherit permissions.
 - Changing a user's Project_Role does not automatically change, create, revoke or transfer permission grants.
 - A new Project Assignment receives no permissions by default; all actions deny until explicitly granted.
@@ -2301,10 +2301,10 @@ The current Role_Permissions source table and ROLE_PERMISSION_CONTRACT_AUDIT sec
 ### C. Recommended target permission record identity
 
 Recommended target grant identity:
-- Parent identity: Project_Assignment_ID (FK to one active Project_Assignments record).
+- Parent identity: Assignment_ID (FK to one active Project_Assignments record).
 - Resource identity: exact canonical Resource_Key from the frozen 28-resource registry.
 - Grant values: explicit Boolean View/Create/Edit/Delete/Approve/Import/Export/Archive/Restore fields, each subject to section 57 applicability.
-- Uniqueness: one record per Project_Assignment_ID + Resource_Key.
+- Uniqueness: one record per Assignment_ID + Resource_Key.
 - Project_ID and User_ID are derived and validated through the referenced Project_Assignments record; do not let a mismatched denormalized identity widen scope.
 - Missing, duplicate, unknown, blank or malformed records/flags deny. A complete assignment may be initialized with all-FALSE rows only through an approved deterministic process; no action is granted by initialization.
 - The candidate storage name Project_Assignment_Permissions is a proposal only. It is not a new business resource key and no schema/table name is approved or implemented by this audit.
@@ -2313,7 +2313,7 @@ Recommended target grant identity:
 
 1. Resolve authenticated User_ID from the trusted session.
 2. Resolve exactly one active Project_Assignments record matching User_ID and the requested Project_ID.
-3. Resolve exactly one assignment grant row for that Project_Assignment_ID and exact canonical Resource_Key.
+3. Resolve exactly one assignment grant row for that Assignment_ID and exact canonical Resource_Key.
 4. Validate the action flag as an explicit Boolean; absent/malformed/duplicate/unsupported resolves DENY.
 5. Enforce the resource/action grant plus independent Project active/archive state, record ownership, ancestry, approval segregation, reference and system safeguards.
 6. On assignment deactivation, the grant becomes ineffective immediately; preserve historical grant records and audit evidence.
