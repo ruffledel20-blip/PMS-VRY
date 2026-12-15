@@ -5144,3 +5144,23 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Continue WP-03 Pass B with field-by-field report/export/import consumer closure for the 64 Task/Sub-Task fields. Reconcile every field to all scoped readers, reports, snapshots, CSV exports, generic import mappings, validation and lifecycle/reference protections. Prioritize whether source-only and duplicated fields can be derived or removed from the target without losing provenance or downstream contract behavior.
 - Then close remaining target schema type/nullability/default/validation and historical migration exception rules; update the dictionary only when each field has complete evidence. Preserve five UNCLASSIFIED fields until evidence supports classification.
 - WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. Do not start implementation, tests, TEST mutation or Production action without the required gate closure and authorization. Do not repeat the completed typed dependency graph, Activity mirror/backfill or EVM source-array census absent contradictory evidence.
+
+
+## Session continuation — WP-03 Pass B reporting/export/import boundary (2026-12-15)
+
+### A. Additional source work
+- Performed a lexical field-reference inventory across all 15 application source files and inspected the relevant read, report, export and import endpoint bodies.
+- Confirmed `apiGetProjectWbsAndSchedule` and `apiGetGanttAndBaselines` return active Project-filtered hierarchy row objects, not a separately versioned canonical Task/Sub-Task DTO.
+- Confirmed schedule CSV export reads all configured schedule tables, filters rows by Project_ID, copies full source row properties and serializes a union of keys. It does not map to the target schema or type entity references.
+- Confirmed generic database import enforces exact source/destination headers and order, sanitizes cell rows, snapshots and backs up the target, then replaces whole matching tabs with rollback on exception. It does not provide semantic typed-FK, parent-chain or canonical migration validation.
+- Reconfirmed the active execution-child editor omits fields needed for complete updates and hardcodes Sequence blank. This is governed by existing PMS-SCH-027/PMS-SCH-038 and related controls.
+
+### B. Documentation updates
+- Added section 29 to TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md and updated WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md.
+- Reused existing schema-authority, export/import, field-preservation and assignee findings/dependencies. No duplicate finding, dependency, relationship or acceptance ID was created. No register status was changed.
+- MASTER_CONTROL.md and DECISION_LOG.md remain unchanged because no programme-level status or binding decision changed.
+
+### C. Exact next action
+- Continue the remaining cross-module field-consumer reconciliation, focusing on baseline snapshot capture/overlay, PMO and Project Controls summaries, quality acceptance/EVM evidence, governance/change-set references, print output and all import/export paths. Existing completed EVM source-array census is not to be repeated; inspect only the specific Task/Sub-Task field consumption and typed-reference impact not already covered.
+- Then reconcile each field to its final target persisted/input/output/snapshot/lifecycle classification and update the field dictionary only when evidence is complete. Preserve all 47 PARTIAL_EVIDENCE and five UNCLASSIFIED statuses until closure.
+- WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. No implementation, test execution, TEST mutation or Production action is authorized.
