@@ -1658,7 +1658,7 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 
 | Canonical resource | Evidence-backed candidate actions | Qualification / remaining classification |
 |---|---|---|
-| Portfolio | view | Portfolio record output must be authorized by exact source-resource Export grants for selected datasets; do not treat Projects.export as blanket authority. |
+| Portfolio | view, export | The current portfolio CSV contains Project summary records only and therefore uses Projects.export with per-Project assignment filtering; composite reports must additionally require the exact Export grant for every other source resource actually included. No separate Portfolio.export is established. |
 | Projects | view, create, edit, archive, restore | Archive/Restore are separate under DEC-013. Ordinary metadata edit on archived Projects remains restricted. |
 | Modules | view, create, edit, delete, archive, restore, export | Independent Module grants; schedule composite export includes Module rows. Preserve Module parent/Project ancestry and child/reference guards. |
 | Activities | view, create, edit, delete, archive, restore, export | Independent Activity grants; dependency-edge mutations additionally require Schedule_Dependencies actions where applicable. |
