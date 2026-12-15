@@ -43,3 +43,12 @@ The source exposes journal insert/update through the Change Set adapter and Admi
 ## 5. Control status
 
 PMS-GOV-008 / DEP-069 / XWP-020 / TST-GOV-005 and PMS-SCH-030 / DEP-070 / XWP-021 / TST-SCH-005 are audit/design items only. No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+
+## 6. Canonical target and migration disposition — 2026-12-15
+
+The current source journal is one mutable row per Change_Set_ID and cannot preserve retry history: Operations_JSON, request/before-image hashes, failure/rollback details and reconciliation state are overwritten on retry. The target candidate is a stable Change_Set_Journal parent (Change_Set_ID, Project_ID, Change_Request_ID and first Created_At) plus a proposed immutable Change_Set_Attempts child with Change_Set_Attempt_ID, Attempt_Sequence, parent FK, per-attempt actor snapshot, Status, Operations_JSON/before-images, fingerprints/hashes, failure/rollback details and attempt-specific reconciliation. Parent current status/Updated_At may be derived from the latest attempt. This child entity is a design candidate only and is not in the approved schema inventory.
+
+The 17 source fields are mapped accordingly in WP03 crosswalk. Historical source values describe only the current/last attempt for mutable fields. Earlier attempts may be reconstructed only from exact Audit_Logs evidence; where full Operations_JSON/before-images are absent, record a history gap rather than fabricating an attempt. The source Reconciliation_Evidence_Hash does not preserve the original Administrator note; target must persist the note or a durable same-Project Approved Document_Record_ID reference alongside the hash. Historical missing notes cannot be recreated from hashes.
+
+The target remains subject to PMS-SCH-030/DEP-070 and PMS-GOV-008/DEP-069. Existing TST-SCH-005 and TST-GOV-005 remain NOT_STARTED. No journal row, Change Set, runtime source, TEST or Production resource was accessed or changed.
