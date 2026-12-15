@@ -3885,3 +3885,24 @@ Continue the endpoint/action crosswalk with the remaining non-page endpoints and
 2. Complete the source/action matrix for remaining composite report consumers and identify any print, download or clipboard action that emits record data rather than a simple link/token copy. Do not re-audit paths already mapped in sections 39 and 44 absent new evidence.
 3. Once the source/UI matrix is complete, reconcile PMO capability candidates against the fixed registry and existing PMO matrix. Keep candidates unapproved until a formal decision.
 4. Preserve zero-cost, target hierarchy, Project scope, trusted Administrator system safeguards and no-production-change gates. No implementation or test execution is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (clipboard report/export authorization)
+
+### A. Additional source trace
+- Inspected active index.html clipboard handlers: Executive Report Text (`copyExecutiveReportText_`, lines 5886-5894), Alerts Digest (6499-6509), Schedule Risk Digest (6678-6689), Unified PMO Digest (6811-6817), Snapshot report templates (7595-7601), Cutover Checklist (8005-8015) and Presentation URL (8275-8281).
+- Executive report text comes from `apiGetExecutiveDashboardData` (Projects View plus source View for Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports).
+- Alerts digest comes from `apiGetAlertThresholdsData` (privileged-role + Projects View; source View for Team_Workload, Financial_Monitoring and Procurement_Logistics).
+- Schedule Risk digest comes from `apiGetScheduleRiskData` (privileged-role + Projects View; source View for Milestones, Deliverables and Permits).
+- Unified PMO Digest composes Executive, Alert and Schedule Risk readers. Snapshot templates use `apiGetSnapshotsAndTemplatesData` and `computePhase19CurrentMetrics_`, which composes Executive, Alert, Schedule Risk and Escalation readers.
+- The copy handlers themselves do not require a distinct Export preflight. Treat record-bearing clipboard text as Export and require the union of exact canonical source Export grants before returning/exposing clipboard-ready content. Escalation/Snapshot remain unapproved PMO candidates; do not add new keys or derive their authority from Projects.view.
+- Cutover Checklist copies spreadsheet/system readiness metadata, not a normal feature dataset; retain separate system-metadata authorization review under DEP-100. Presentation URL copy is link-only and does not export report records.
+
+### B. Documentation and status
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 45 and PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md section 7.
+- Refined PMS-REP-001 / TST-REP-001 and PMS-SEC-003 / DEP-100 / TST-SEC-001. No new finding, dependency, test ID or PMO resource/action key.
+- WP-02 and WP-06 remain AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios NOT_STARTED.
+- No application source/runtime configuration, permissions, spreadsheet, database, Script Property, trigger, TEST or Production resource was changed or accessed. No clipboard operation, endpoint, email or snapshot was executed. No tests were run.
+
+### C. Next action
+Continue the final source/action coverage check for remaining composite report consumers and all supported module-report selectors against the fixed 28-resource target registry. Reuse the existing findings and matrices; do not duplicate sections 39, 44 or 45 absent new evidence. After the report/export source map is complete, reconcile PMO candidate capabilities against the existing PMO matrix and formal decision process. Keep all proposed PMO resources/actions unapproved, and do not start implementation or TEST/Production work.
