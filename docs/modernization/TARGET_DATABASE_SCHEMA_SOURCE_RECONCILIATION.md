@@ -85,3 +85,37 @@ The current `FreshDatabaseInitializer.gs` validates the manifest against `DB_CON
 No final full-application target tab list or header list is approved by this preliminary pass. The five hierarchy tab/ID pairs above are binding. The current 47-table manifest is explicitly non-authoritative and its hierarchy storage alignment is pending. The next action is a complete source-level generator/registry census followed by consumer-backed entity and field reconciliation.
 
 No application source, manifest, database, spreadsheet, permission row, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+
+## 7. Generator and branch-parity census — 2026-12-15
+
+### 7.1 Branch-specific source parity
+
+The following ten core source files were fetched from all three repository branches and their blob SHAs matched exactly across `main`, `audit/repository-review`, and `modernization/control-baseline`: Code.gs, Database.gs, DatabaseSchemaManifest.gs, FreshDatabaseInitializer.gs, DatabaseSchemaAudit.gs, InitialSetup.gs, Security.gs, Governance.gs, ChangeSet.gs and EVM.gs. This confirms parity for these selected files at the observed branch tips; it does not establish parity for every repository file or remove the need to inspect remaining source and consumers. The branch trees differ in documentation and ancillary files.
+
+### 7.2 Fresh initializer hard-coded inventory constraints
+
+The initializer currently enforces all of the following before it can create a separate fresh spreadsheet:
+
+- `authoritativeForFreshInitialization === true`;
+- exact five-level hierarchy and exact canonical hierarchy storage mapping;
+- `storageAlignmentStatus === 'ALIGNED'`;
+- exactly 47 required table definitions;
+- zero optional compatibility tabs;
+- exactly 44 `DB_CONFIG.TABS` keys, each matched to a manifest table and sheet name;
+- exactly three additional auxiliary definitions: Client_Presentations, Escalations and PMO_Snapshots.
+
+The current manifest has 47 tables but is marked non-authoritative and storage alignment is PENDING, so the initializer fails closed today. The fixed 47/44/3 counts and source-era registry coupling must be revisited only after the full target schema and all auxiliary-domain contracts are approved; they must not be carried forward merely because they exist in code.
+
+### 7.3 Additional schema creation and template paths
+
+- `Code.gs` has separate sheet creation/header paths for Escalations, PMO_Snapshots and Client_Presentations.
+- The database-template export iterates `DB_CONFIG.TABS` and then separately adds the three auxiliary tabs. For each tab it copies the source spreadsheet's current header row when present, using local fallback headers only when the source tab/header is absent. A template can therefore reproduce the currently bound schema rather than an independently approved target schema.
+- `Database.gs` contains a specialized API_Request_Ledger header creator and a schema-migration helper that can create missing tabs/add columns. These are additional schema authorities beyond the manifest.
+- `DatabaseSchemaAudit.gs` validates against the runtime manifest, so it cannot independently prove that the manifest itself is the correct target contract.
+
+### 7.4 Pass A conclusion
+
+The schema-generation contract is distributed across the manifest, DB_CONFIG.TABS, fresh initializer, auxiliary tab creators, specialized Database.gs helpers, template export, and the read-only schema audit. The manifest-only update approach is rejected. The next pass must enumerate each schema creator/migrator and decide which are retained, replaced or removed in the canonical target design, with exact parity tests across fresh initialization, template generation, import/export and diagnostics.
+
+No application source, spreadsheet, database, permission, TEST or Production resource was changed or accessed. No initializer, migration, endpoint or test was executed.
