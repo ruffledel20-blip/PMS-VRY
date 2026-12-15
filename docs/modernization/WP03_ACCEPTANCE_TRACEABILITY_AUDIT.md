@@ -1,0 +1,296 @@
+# WP-03 Field and Relationship Acceptance Traceability Audit
+
+**Branch:** `modernization/control-baseline`  
+**Date:** 2026-12-14  
+**Scope:** Static documentation reconciliation only.
+
+## Source inventory
+
+- Field dictionary: 771 rows across 47 canonical table keys.
+- Relationship register: 122 rows.
+- Acceptance register: 66 unique scenario IDs; every scenario remains `NOT_STARTED`.
+- The acceptance register was repaired for CSV structure only: the malformed `TST-SEC-001` row was given its missing field terminator/status, `TST-REF-009` was correctly quoted as six columns, and a trailing stray quote was removed. Scenario wording and expected behavior were preserved. All 66 scenarios now parse as six columns.
+- The relationship register was repaired for CSV structure only: three rows with 9/13 columns were normalized to the declared eight-column schema by consolidating comma-separated prose into the existing evidence fields. The 122 relationship entries and their substantive text were retained.
+
+## Literal candidate-matching results
+
+The new `WP03_ACCEPTANCE_TRACEABILITY.csv` contains one row for every field and every relationship (893 rows). Matching is deliberately conservative and is a candidate index, not proof that a scenario fully tests a field or relationship.
+
+### Field dictionary
+
+| Classification | Rows | Meaning |
+|---|---:|---|
+| Direct candidate | 25 | Acceptance text contains both the dictionary table key/sheet name and the exact field name |
+| Ambiguous candidate | 189 | Exact field name appears, but the table context is not explicit |
+| Not explicitly mapped | 557 | No exact field-name match appears in acceptance text |
+
+### Relationships
+
+| Classification | Rows | Meaning |
+|---|---:|---|
+| Direct candidate | 2 | Acceptance text contains source table, source field and target table/key |
+| Review ambiguous | 40 | Only part of the relationship identity appears in acceptance text |
+| Not explicitly mapped | 80 | No literal source-field match appears |
+
+Manual review removed one false positive: `Projects.Client` was initially matched because the words `Projects` and `Client` occur in Client Presentation permission scenarios; those scenarios do not test the Project Client field. It is now classified as not explicitly mapped. These matches do not infer that an unmentioned field is untested. Broad scenario text may cover several fields; however, the current acceptance register does not explicitly bind every field and relationship to its intended evidence. A reviewer must confirm each candidate and add or refine scenarios where needed. Do not automatically assign generic names such as `Status`, `Project_ID`, or `Created_At` to a table without explicit context.
+
+## Metadata status preservation
+
+The 771-field dictionary remains at 616 `VERIFIED_SOURCE_REVIEW`, 150 `PARTIAL_EVIDENCE`, and 5 `UNCLASSIFIED`. The five unclassified fields remain unchanged. This audit does not promote metadata status based on acceptance text.
+
+## Required closure
+
+1. Review all direct and ambiguous candidate links against the actual expected result and evidence required.
+2. Assign explicit acceptance IDs to every field/relationship that requires validation, or document why a field is not independently testable.
+3. Add scenarios for material uncovered contracts; retain existing IDs and history.
+4. Keep every scenario `NOT_STARTED` until its required offline/TEST evidence is actually produced and reviewed.
+5. Reconcile the final crosswalk against the 66 scenarios, 771 dictionary rows and 122 relationship rows before Gate 1 closure.
+
+No application source, schema, dictionary classification, permission grant, live spreadsheet row, TEST resource or Production resource was changed or accessed. No test was executed.
+
+
+## Direct-candidate spot review — 2026-12-14
+
+The initial direct-candidate set was manually checked against scenario context. The `Projects.Client` match was a substring/context false positive (the scenarios refer to Client Presentation, not the Projects.Client field) and was removed. The remaining 25 direct field candidates and two direct relationship candidates explicitly identify the relevant table/resource and field/key in their scenario text, but still require test-owner confirmation that the expected result and evidence exercise the full field contract.
+
+
+## Direct-candidate semantic review — 2026-12-14 (first adjudication pass)
+
+The 27 direct-candidate rows comprise **25 field candidates and 2 relationship candidates**, grouped under seven existing scenarios:
+
+- **TST-REF-007:** canonical actor identity, API_Request_Ledger scope-key components, and Audit_Logs Record_ID interpretation with Module_Name/Action. This does not establish coverage for every Project_ID or User_ID field in the dictionary.
+- **TST-SEC-010:** Role_Permissions Permission_ID, Role_Name and Module_Name; the scenario covers malformed/duplicate identity, role/resource registry and fail-closed preflight behavior.
+- **TST-REP-009:** Audit_Logs Timestamp, User_Email, Action, Module_Name, Record_ID and Reason_For_Change. Its template scope has been corrected to active index.html only; Presentation.html is removed.
+- **TST-REP-007:** Project_ID membership for the Project/Financial_Monitoring/Team_Workload/Milestones/Deliverables/Permits/Escalations contributor set. This is portfolio metric population coverage, not proof of each table's writer-side FK or same-Project validation.
+- **TST-WKR-001:** Team_Workload Employee_ID and Employee_Name identity/display semantics.
+- **TST-API-005:** Team_Workload Assignment_Status within the workflow-specific status-enum contract.
+- **TST-REP-008:** Escalations Escalation_ID and Project_ID scope/completeness.
+
+The two direct relationship candidates are Role_Permissions.Role_Name to the required system-role set (well aligned with TST-SEC-010), and API_Request_Ledger.Project_ID to Projects.Project_ID (only partially covered by TST-REF-007's scope-key recomputation; exact-one Project resolution/ownership evidence must be checked separately, with global-mutation optionality preserved).
+
+These are semantic candidate adjudications, not completed acceptance evidence. All 66 scenarios remain NOT_STARTED. No test was run.
+
+## Ambiguous-candidate review — initial false-positive patterns
+
+The 189 field-name-only candidates are not safe to bulk-assign. Initial review identifies broad-token collisions: TST-REP-002's generic Status/Description/Remarks terms, TST-REF-012's Project_ID occurrences outside the EVM source-array domains, TST-REF-007's Project_ID occurrences outside its API ledger scope, TST-REP-007/008's Project_ID occurrences outside the PMO source domains, and TST-API-005's generic Status occurrences outside Procurement, Financial_Monitoring and Team_Workload. Each row must be adjudicated against the scenario's named source tables, writer/validator/reader contract and required evidence; otherwise mark it not covered by that scenario.
+
+The 40 relationship candidates also remain unadjudicated. The 557 fields and 80 relationships without literal matches are not automatically N/A; each requires a suitable scenario or a documented reason why independent acceptance is not applicable.
+
+## Cross-work-package traceability
+
+The current cross-work-package register contains 53 unique XWP IDs. Only XWP-051 and XWP-052 currently name acceptance scenario IDs explicitly; the other groups require a reviewed scenario mapping or documented N/A. XWP-050 has been corrected to active index.html only and reuses PMS-REP-010; no duplicate finding is created.
+
+**Current source census:** 102 unique findings, 112 unique dependencies, 53 unique XWP groups, 122 relationships, 66 acceptance scenarios and 771 dictionary fields. Five dictionary fields remain UNCLASSIFIED. Gate 1 remains OPEN.
+
+
+## Ambiguous field semantic adjudication — tranche 2 — 2026-12-14
+
+This pass examined the six priority scenarios against the actual dictionary fields, expected results and evidence requirements. The 189 field-name-only rows remain the raw candidate pool; the dispositions below are semantic review findings, not test execution or proof of acceptance. The generated crosswalk was not destructively rewritten in this pass.
+
+### TST-REP-002 — milestone, deliverable and permit projection parity
+
+**Relevant fields explicitly named in the evidence contract:**
+- `Milestones.Milestone_Status`, `Milestones.Forecast_Date`
+- `Deliverables.Deliverable_Description`, `Deliverables.Client_Submission_Date`, `Deliverables.General_Status`
+- `Permits.Permit_Status`, `Permits.Expected_Approval_Date`, `Permits.Expiration_Date`
+
+**Coverage gap despite the expected-result wording:** the expected result also promises title and owner projections, but the evidence list does not explicitly exercise `Milestones.Milestone_Name`, `Permits.Permit_Name`, or `Responsible_Person` for the three registries. The deliverable description is covered as its descriptive/title field. `Milestones.Description`, permit `Submission_Date`, and generic Description/Status/Responsible_Person matches in unrelated tables are not supported by the scenario evidence. Extend the fixture/evidence list before claiming title/owner parity is accepted.
+
+### TST-REF-012 — EVM snapshot source-array provenance
+
+The scenario's actual contract is much broader than generic Project_ID matches. Its field-level scope must include:
+- Snapshot arrays: `EVM_Period_Snapshots.Earned_Value_Evidence_IDs_JSON` and `Actual_Cost_Record_IDs_JSON`.
+- Source identity: `EVM_Earned_Value_Evidence.EV_Evidence_ID` and `EVM_Actual_Costs.Actual_Cost_ID`.
+- Both source tables' `Project_ID`, `Cost_Baseline_ID`, `Baseline_Revision`, `Control_Period` and `Approval_Status`.
+- Baseline context: `EVM_Cost_Baselines.Cost_Baseline_ID`, `Project_ID`, `Baseline_Revision` and its approval `Status`.
+- Snapshot context: `EVM_Period_Snapshots.Project_ID`, `Cost_Baseline_ID`, `Baseline_Revision` and `Control_Period`.
+
+The snapshot-array fields, source primary keys and source `Approval_Status` fields are currently not explicitly mapped to TST-REF-012 in the crosswalk. These are substantive traceability gaps because the scenario validates array members against the source records and their approval/scope context. The generic Project_ID candidates outside the EVM source/context tables are false positives for this scenario. Document_Register.Revision and unrelated baseline/Project fields are also outside this scenario's stated contract.
+
+### TST-REF-007 — canonical actor identity and legacy Actor_ID reconciliation
+
+The ambiguous candidates that align with the scenario's actor-identity contract are `Auth_Credentials.User_ID`, `Auth_Sessions.User_ID`, `Project_Assignments.User_ID` (including its documented legacy fallback), and `Change_Set_Journal.Actor_ID` (email actor snapshot). `PMO_Snapshots.Snapshot_ID` is relevant to the explicit after-image correlation requirement. The API_Request_Ledger scope-key fields and Audit_Logs contextual Record_ID/Module_Name/Action remain in the direct-candidate review.
+
+The numerous Project_ID matches from unrelated tables are not actor-identity evidence and must not be assigned to TST-REF-007. Only the API_Request_Ledger.Project_ID component belongs to this scenario's scope-key recomputation.
+
+### TST-REP-007 — PMO contributor population consistency
+
+The scenario's source Project population is restricted by its evidence contract to `Financial_Monitoring.Project_ID`, `Team_Workload.Assigned_Project_ID`, `Milestones.Project_ID`, `Deliverables.Project_ID`, `Permits.Project_ID` and `Escalations.Project_ID`. The Financial_Monitoring and Escalations Project_ID fields already appear as direct candidates; Milestones, Deliverables and Permits are relevant members of the broader Project_ID candidate family.
+
+**Missing semantic mapping:** `Team_Workload.Assigned_Project_ID` is the actual Team Workload project reference and currently has no explicit TST-REP-007 crosswalk mapping. It must be added to the acceptance traceability record. Project_ID fields from unrelated tables are false positives for this scenario. This scenario tests contributor-set parity, not every table's writer-side FK integrity.
+
+### TST-REP-008 — PMO escalation scope and row completeness
+
+The relevant contract is `Escalations.Escalation_ID`, `Escalations.Project_ID`, `Escalations.Status`, and the derived `PMO_Snapshots.Open_Escalations` count; `PMO_Snapshots.Project_ID` also carries the Project-versus-portfolio snapshot scope. Escalations.Escalation_ID and Project_ID are already direct candidates. Escalations.Status and PMO_Snapshots.Open_Escalations are valid semantic candidates despite generic field-name matching. Project_ID fields in unrelated tables are false positives for this scenario.
+
+### TST-API-005 — workflow-specific status enum enforcement
+
+The only three status fields in scope are `Procurement_Logistics.Delivery_Status`, `Financial_Monitoring.Financial_Status` and `Team_Workload.Assignment_Status`. Team_Workload.Assignment_Status is already a direct candidate; the Procurement and Financial fields are relevant field-name-only candidates.
+
+`Project_Assignments.Assignment_Status` is a distinct assignment-lifecycle enum and is not covered by this scenario. Generic `Status` fields from WBS, approvals, quality, EVM, documents, meetings, escalation and other workflows are false positives. The historical-value preservation requirement applies only to the three named status contracts.
+
+### Adjudication controls
+
+1. Keep raw candidate-generation counts separate from semantically confirmed scenario links. Do not relabel a field as directly covered solely because it is mentioned in a scenario.
+2. Add explicit semantic links for the missing fields above, especially the two EVM snapshot arrays and Team_Workload.Assigned_Project_ID.
+3. Amend TST-REP-002's evidence requirement to exercise the title and owner fields promised by its expected result.
+4. Preserve the distinction between workflow-specific status enums; never map all fields named Status to TST-API-005.
+5. All acceptance scenarios remain NOT_STARTED until the specified offline/TEST evidence is produced and reviewed. No test or runtime operation was performed in this tranche.
+
+
+## Ambiguous relationship semantic adjudication — first pass — 2026-12-14
+
+Reviewed all 40 relationship rows classified as ambiguous against the scenario expected results and evidence. These rows are field/target-only or field-name-only candidates; they are not automatically acceptance coverage.
+
+### Scenario links that are semantically supported
+
+- **TST-GOV-006:** `Unified_Actions.Source_Module + Source_Record_ID` is the intended typed polymorphic source reference and should be explicitly linked to the source-pair resolution, same-Project, UI projection and source-deletion-guard scenario.
+- **TST-REF-002 / TST-REF-003:** `EVM_Cost_Baselines.Source_Change_Request_ID`; `EVM_Earned_Value_Evidence.Source_Acceptance_ID`; `EVM_Actual_Costs.Source_Financial_ID`; `Change_Approvals.Change_Request_ID`; `Change_Set_Journal.Change_Request_ID`; and the business-row `Change_Request_ID` provenance references are relevant to cross-ledger validation. REF-002 covers the specific approval, ancestry, same-Project and uniqueness rules; REF-003 covers import preflight and no-write-on-failure.
+- **TST-REF-012:** the four `Cost_Baseline_ID` relationships from EVM Earned Value Evidence, Actual Costs, Period Controls and Period Snapshots to EVM Cost Baselines are relevant to the baseline/snapshot provenance chain.
+- **TST-REF-004 / TST-REF-013:** `Tasks.Assigned_To_User_ID` to Users is relevant to typed assignee identity; REF-013 must be added as a candidate because it explicitly tests stable-FK update preservation and explicit reassignment/unassignment.
+- **TST-REF-007:** `API_Request_Ledger.Actor_ID`, `Change_Set_Journal.Actor_ID`, `Audit_Logs.User_Email`, contextual `Audit_Logs.Record_ID`, and `PMO_Snapshots.Snapshot_ID` after-image correlation are relevant. The `Auth_Credentials.User_ID`, `Auth_Sessions.User_ID` and `Project_Assignments.User_ID` relationships are relevant to stable identity resolution; REF-008 is the dedicated Project_Assignment User_ID/User_Email consistency scenario.
+- **TST-REF-008:** `Project_Assignments.User_Email` to Users.Email is a missing explicit relationship candidate; its current association with TST-REP-009 is a false positive. `Project_Assignments.Project_ID` is part of the assignment's same-Project context and should be reviewed alongside the user identity pair.
+- **TST-REF-009:** `Project_Calendar_Assignments.Supersedes_Assignment_ID` is the historical assignment-chain relationship.
+- **TST-REF-011:** `Progress_Updates.Submitted_By` and `Submitted_By_Email` are relevant to submitter ownership/delegation. The email-to-Users relationship must be tested separately from the display-name snapshot.
+- **TST-REP-009:** `Audit_Logs.User_Email` and contextual `Audit_Logs.Record_ID` are relevant to the active Audit Log renderer's actor and record-context display contract.
+- **TST-REP-007 / TST-REP-008:** `PMO_Snapshots.Project_ID` is a conditional Project/portfolio-scope reference, not an unconditional ordinary FK. Keep the portfolio sentinel behavior explicit. REF-012 is not relevant to PMO scope.
+- **TST-REF-012:** `EVM_Period_Snapshots.Project_ID` is relevant to the selected EVM snapshot's same-Project source-array validation.
+
+### Candidate links that are false positives or need a different scenario
+
+- Generic `Project_ID` candidates must not be assigned to actor identity (TST-REF-007), EVM source-array provenance (TST-REF-012), or PMO contributor metrics (TST-REP-007/008) unless the specific table is in that scenario's source domain.
+- `Progress_Updates.Approved_By` is not covered by TST-GOV-002, which concerns Document revision approval segregation.
+- `Weekly_Reports.Submitted_By` is not covered by TST-REF-011, which is specifically the Progress Log submitter contract.
+- `Project_Baselines.Approved_By` is not covered by TST-GOV-002's Document revision approval scenario.
+- `Change_Approvals.Assigned_To` is not the Sub-Task assignee relationship in TST-REF-004.
+- `Project_Assignments.User_Email` is not an Audit Log renderer field; its relevant scenario is TST-REF-008, not TST-REP-009.
+- `Modules.Project_ID`, `Meetings.Project_ID`, `Project_Calendar_Assignments.Project_ID`, `Client_Presentations.Project_ID` and other ordinary Project FKs are not covered by the actor/EVM/PMO scenarios merely because they share the field name.
+
+### Important cross-cutting missing coverage
+
+TST-REF-003 explicitly promises validation of **every typed FK**, Project ownership, hierarchy ancestry, polymorphic schedule endpoints, calendar history and Change Set/audit journal links during import preflight. The current candidate-generation links do not consistently associate this scenario with all typed relationship rows. This is a systematic traceability gap: the next controlled crosswalk revision should map each applicable relationship to TST-REF-003, while retaining table-specific scenarios for additional business rules. Do not treat the generic import-preflight scenario as a replacement for writer-time validation or scenario-specific approval/ownership tests.
+
+The candidate pool also reveals gaps that need scenario-owner confirmation rather than guessed mapping: the exact-one Project and conditional portfolio-sentinel rules; actor display snapshots versus true user FKs; same-Project ownership for all EVM references; and the Change Request provenance fields on the Main WBS, Activities, Risks, Team Workload and Financial Monitoring records.
+
+The 40 ambiguous relationship rows have now been semantically reviewed at first pass. The generated crosswalk has since been revised with separate semantic adjudication columns, preserving the original literal candidate IDs and match classifications while recording confirmed scenario links, false-positive associations, evidence gaps and unresolved cases. No relationship or field metadata was changed. All scenarios remain NOT_STARTED; no tests were run.
+
+
+## Controlled semantic crosswalk revision — 2026-12-14
+
+Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` without changing its original 893 source rows, source dictionary metadata, original `candidate_test_ids`, `match_basis` or `traceability_status`. Added four explicit adjudication columns:
+
+- `semantic_test_ids`
+- `false_positive_test_ids`
+- `semantic_review_status`
+- `semantic_review_note`
+
+This keeps mechanical/literal candidate generation distinct from semantic scenario adjudication. Read-back after the direct-candidate pass records **108 rows with semantic links: 70 field rows and 38 relationship rows**. The 70 field links comprise 25 direct-literal candidates reviewed (still pending test-owner confirmation), 27 ambiguous candidates confirmed as in-scope, 7 added semantic links, 5 evidence-gap links, and 6 partial-review rows that retain at least one valid link while also recording false-positive candidate associations. A further 71 field rows have false-positive-only dispositions. The 38 relationship links comprise 2 direct-literal candidates reviewed (still pending test-owner confirmation), 11 links to the general TST-REF-003 typed-FK import preflight, 23 scenario-specific links, 1 added semantic link and 1 relationship held pending hierarchy confirmation. Four additional relationship rows are false-positive-only; 17 other relationship rows retain both valid links and false-positive associations.
+
+Important corrections preserved in the semantic columns:
+- TST-REF-012 links to the three EVM source/snapshot `Cost_Baseline_ID` relationships only; EVM_Period_Controls baseline linkage is covered by TST-REF-003.
+- TST-REF-013 is not yet attached to `Tasks.Assigned_To_User_ID`; that mapping is held pending confirmation of the legacy Tasks table's canonical Task/Sub-Task meaning.
+- TST-REF-003 is linked to applicable typed-FK relationships in the 40-row ambiguous relationship tranche.
+- Original raw candidate counts remain intact and must not be interpreted as the count of semantically confirmed links.
+
+The updated file parses as **893 rows, 16 columns**, with unique row keys and no malformed-width records. Of the 771 field rows, 630 remain unreviewed in the semantic columns; of the 122 relationship rows, 80 remain unreviewed. All 25 direct field and 2 direct relationship candidates have a separate direct-literal review status. The 40 ambiguous relationship candidates received semantic dispositions. Original literal-candidate classifications remain unchanged. The five unclassified dictionary fields remain untouched. This is a documentation-only traceability update; no application code or test/runtime data was changed.
+
+
+## Completion of ambiguous-candidate semantic pass — 2026-12-14
+
+The remaining 82 ambiguous field rows were reviewed against their named scenario expected results/evidence. Combined with the earlier six-scenario pass, **all 189/189 field-name-only ambiguous candidates now have a semantic disposition**. This includes confirmed scope links, false-positive associations, evidence gaps and pending role/hierarchy confirmations. No raw `candidate_test_ids`, `match_basis` or original `traceability_status` values were overwritten.
+
+The 40/40 ambiguous relationship candidates also have semantic dispositions. The broader import-preflight contract was then mapped across applicable table-local identity, typed FK, ancestry, polymorphic, calendar/version and active JSON-reference fields/relationships:
+- TST-REF-003 now has semantic links on applicable key/reference fields and 102 relationship rows in the relationship register; this is import-preflight coverage only and does not replace writer-time validation.
+- All **771/771 dictionary fields** now link to TST-SCH-002 for structural canonical header/runtime parity. Of 557 fields with no literal match, 93 have additional semantic links to TST-REF-003 or scenario-specific tests; **464 are header-parity-only** and still require a field-behavior scenario or documented N/A where independent behavior testing is not applicable. Header parity does not prove requiredness, value validation, writer/reader semantics or migration behavior.
+- Of 80 relationships with no literal match, 74 now have semantic links (including 69 through TST-REF-003 plus scenario-specific identity/role/meeting links); **6 remain without a current scenario** and require a new acceptance scenario or documented N/A.
+- Six relationship records are explicitly marked `NO_CURRENT_SCENARIO`; four relationship rows are false-positive-only for their original candidate tags. PMO_Snapshots.Captured_By is explicitly included in TST-REF-007; Meetings.Chair_Email and Meetings.Attendees_JSON are linked to TST-MTG-001. Other relationship rows preserve valid links while recording false-positive associations.
+- One user-role mapping remains pending confirmation that TST-SEC-010 covers `Users.Role_Name;Role_ID`; one Task assignee mapping remains pending confirmation of the legacy `Tasks` table's canonical Task/Sub-Task meaning.
+
+The controlled crosswalk now contains 893 rows and 16 columns, with 225 field rows and 110 relationship rows carrying semantic test links. This is traceability mapping, not test execution. All 66 acceptance scenarios remain NOT_STARTED; Gate 1 remains OPEN. Five UNCLASSIFIED fields remain unchanged.
+
+
+## Cross-work-package acceptance traceability — first pass — 2026-12-14
+
+Added `acceptance_scenario_ids`, `semantic_mapping_status` and `semantic_mapping_note` to `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv`. All **53/53 XWP groups** now have planned scenario mappings; XWP-053 is explicitly treated as a meta-crosswalk control and references all 66 acceptance scenario IDs. These are planned evidence links only; no scenario status was changed from NOT_STARTED.
+
+- **XWP-009** is marked `PARTIAL_COVERAGE_GAP`: current scenarios provide general hierarchy/import coverage, but no expected-result/evidence explicitly tests writer-time Quality NCR Inspection-derived Activity/Module ancestry. A dedicated scenario is required.
+- **XWP-015** had a malformed source row missing its originating work package. The CSV structure was repaired with `originating_work_package=UNRESOLVED`; no originating WP was inferred. The affected work-package list and substantive content were preserved.
+- **XWP-017** had broken CSV quoting that split one required-reconciliation field into multiple columns; the field was rejoined without changing its intended wording. Blank records were removed. The register now parses as 53 unique eight-column records plus three semantic columns.
+- XWP-018 and XWP-051 were updated to describe the active `index.html` administrative/reporting UI. `Presentation.html` remains removed; `ClientDeck.html` is a separate public viewer, not a replacement administrative dashboard. TST-SEC-001 evidence was aligned to the active `index.html` workflow.
+
+Current unresolved crosswalk items: 464 fields with structural header parity only and no field-specific semantic link; 6 relationships without a current scenario; one user-role field/relationship scope confirmation; one legacy Tasks-to-Task/Sub-Task assignee mapping; TST-REP-002 title/owner evidence expansion; XWP-009 writer-time Quality NCR ancestry scenario. XWP-015's originating WP also remains unresolved.
+
+
+## Structural field-header coverage — 2026-12-14
+
+Mapped `TST-SCH-002` to all **771/771 dictionary fields** as structural header/runtime parity evidence. The crosswalk notes explicitly that this is only a header-presence/schema alignment check; it does not validate field requiredness, accepted values, business rules, writer/reader behavior or migration semantics.
+
+Of the 557 rows that had no literal test-name match, 93 have additional semantic links to TST-REF-003 or scenario-specific acceptance contracts; the remaining 464 are currently covered only by TST-SCH-002 header parity. These 464 must still be reviewed for field-specific behavior or a documented N/A rationale. The original literal match basis and candidate IDs remain unchanged.
+
+
+## Final actor-snapshot and role-alias coverage additions — 2026-12-14
+
+Added two NOT_STARTED acceptance scenarios after reviewing the remaining relationship gaps:
+
+- **TST-REF-014 — Event-time actor snapshot provenance and preservation:** covers Activity creator/updater snapshots, Change Request requester/decision snapshots, Quality Acceptance attribution, Project Baseline approver and Progress Log approver snapshots. These are historical email snapshots, not live User FKs; preserve them across User email changes, deactivation, deletion and migration.
+- **TST-SEC-011 — Project assignment role snapshot and compatibility alias parity:** covers `Project_Assignments.Project_Role` and `Assigned_Role`, synchronization from canonical `Users.Role_Name` for active assignments, and preservation of inactive assignment history. These snapshots do not replace permission grants or Project-scope checks.
+
+TST-REF-007 was extended to explicitly verify `PMO_Snapshots.Captured_By` as an authenticated actor or explicit system event-time snapshot. TST-WKR-002 now explicitly maps the weekly-report original submitter snapshot. TST-MTG-001 covers Meeting Chair_Email and Attendees_JSON.
+
+`Escalations.Owner_Email` is explicitly documented as **NOT_APPLICABLE_RELATIONSHIP**: the relationship register defines it as optional contact metadata with no Users FK target. Do not enforce same-Project User resolution unless a future requirement changes its semantics.
+
+Current relationship coverage is **121/122 rows linked to acceptance scenarios and 1/122 documented N/A**. All 771 fields link to TST-SCH-002 for structural header/runtime parity; 454 no-literal-match fields have only that structural link and still require field-specific behavior review or documented N/A. The 103 other no-literal-match fields have additional scenario-specific or import-preflight links.
+
+The acceptance register now contains **68 scenarios**, all NOT_STARTED. The XWP-053 meta-control maps all 68. Gate 1 remains OPEN; no test was run.
+
+
+## Field behavior review tranche 1 — identity, assignment and audit fields — 2026-12-14
+
+Reviewed the first 454-field header-parity-only tranche against the source-backed identity, permission, assignment and audit consumer audits. Added 38 field-specific planned behavior links without changing the original candidate basis or removing TST-SCH-002:
+
+- **TST-SEC-012 (new):** 22 fields across Users profile/lifecycle, Auth_Credentials and Auth_Sessions. Covers profile requiredness/alias parity, active-state lifecycle, credential uniqueness/format/secret handling/lockout, session identity/token digest/expiry/revocation and import identity checks.
+- **TST-SEC-010 (expanded):** seven Role_Permissions Boolean action flags plus Users.Role_ID. The role-registry scope now explicitly includes Users.Role_Name/Role_ID parity against the seven required roles; a role label alone never establishes trusted global Administrator authority.
+- **TST-REF-015 (new):** five Project_Assignments lifecycle/attribution fields: Is_Active, Assigned_By, Assigned_At, Assignment_Date and Last_Updated. Role snapshots remain covered separately by TST-SEC-011; canonical identity and email consistency remain covered by TST-REF-008.
+- **TST-REP-009 (expanded):** User_Name actor display snapshot and Previous_Value/Updated_Value before/after payload preservation. Audit_ID is not included in a uniqueness assertion because its key contract remains unconfirmed.
+
+The tranche covers 38 of the original 454 fields. **416 remain header-parity-only** for further review. The two System_Settings fields remain UNCLASSIFIED and are not marked N/A; Audit_Logs.Audit_ID also remains pending a separate key-contract review. The five UNCLASSIFIED dictionary fields were not changed. TST-SEC-010 role-registry scope is no longer an open mapping question; the new scenario coverage is explicit.
+
+The acceptance register now contains 70 scenarios; all remain NOT_STARTED. XWP-012 now maps the two new identity/assignment scenarios, and XWP-053 maps all 70 scenarios. This is planned traceability only: no tests, runtime endpoints, accounts, credentials, assignment rows, audit rows, spreadsheets, TEST or Production resources were accessed or changed. WP-03 remains AUDITING and Gate 1 remains OPEN.
+
+
+## Module quantity aggregation traceability update — 2026-12-14
+
+Added `TST-SCH-008` for Quantity-Based and Accepted Quantity-Based progress aggregation through Module. The crosswalk now links 13 previously structural-only field rows (Project.Progress_Method and overall progress outputs; Module.WBS_Weight; Activity/Task/Sub-Task target quantity, actual quantity and unit fields) and three immediate-parent relationship rows to this scenario. The scenario is planned only and remains NOT_STARTED.
+
+A direct read-back of the crosswalk at the start of this tranche found **445** field rows labelled `SCHEMA_HEADER_PARITY_ONLY`, not 416 as stated in the previous handoff/status narrative. After the 13 new field links, **432** remain labelled `SCHEMA_HEADER_PARITY_ONLY`. This count is taken from the crosswalk's `semantic_review_status` column; the previous 416 figure is not reproducible from that register and is corrected here. The five UNCLASSIFIED dictionary fields remain unchanged. No tests, runtime endpoints, live data, spreadsheets, TEST or Production resources were accessed.
+
+
+## Project master-record semantic traceability update — 2026-12-14
+
+Added **TST-SCH-009** and linked all 27 `PROJECTS / Projects` field rows to it. The scenario covers source-backed field behavior, defaults, requiredness, mutability, derived progress, readers, Project Register UI, reports and import boundary. The crosswalk retains all original candidate classifications and structural TST-SCH-002 links; the 23 Project fields previously marked `SCHEMA_HEADER_PARITY_ONLY` now have a planned semantic link. The other four Project fields retain their prior reviewed/mapped statuses and gain the new planned scenario link.
+
+Project field source review identified PMS-SCH-034 (Project_Name can be cleared on update) and PMS-SCH-035 (ordinary create/update does not enforce the five supported Progress_Method values). Both findings are OPEN / VERIFIED_CURRENT_SOURCE; DEP-118 and DEP-119 record their dependencies. No test was executed; TST-SCH-009 remains NOT_STARTED. Crosswalk header-only field count reduces from 432 to 409. The five UNCLASSIFIED dictionary fields remain unchanged.
+
+
+## 10. Canonical schema closure matrix — first evidence-bounded pass (2026-12-15)
+
+Created `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` from the current field dictionary and WP-03 acceptance crosswalk. This is a work-control matrix, not an approved canonical schema and not permission to promote metadata statuses.
+
+The matrix currently contains 519 records:
+- 94 dictionary records: all 89 `PARTIAL_EVIDENCE` fields and five `UNCLASSIFIED` fields from the 771-row dictionary.
+- 385 crosswalk records whose `semantic_review_status` is `SCHEMA_HEADER_PARITY_ONLY`. This is a semantic-review status, not the crosswalk `traceability_status`; a fresh read-back confirms 385 FIELD records.
+- 40 explicit metadata-conflict records where the same source field has `VERIFIED_SOURCE_REVIEW` in `FIELD_DICTIONARY_BASELINE.csv` but `PARTIAL_EVIDENCE` in the crosswalk's `metadata_status`.
+
+The 40 conflicts are all exact field-key matches, not count-only inference. They span Project and Module source fields. Both source artifacts are preserved unchanged; the matrix records the conflict and requires evidence-based reconciliation. Neither status is treated as authoritative over the other pending review.
+
+Important read-back distinction:
+- Field dictionary: 771 fields = 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Crosswalk FIELD metadata: 771 fields = 637 VERIFIED_SOURCE_REVIEW, 129 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Exact field-key comparison: 40 status disagreements; no missing FIELD key was found between the two 771-field populations.
+- Crosswalk `SCHEMA_HEADER_PARITY_ONLY`: 385 FIELD rows under `semantic_review_status`, not `traceability_status`.
+
+The matrix deliberately does not infer target type, requiredness, nullability, defaults, key/FK behavior, validation, lifecycle role, or persisted/derived/snapshot/source-only disposition from candidate names, API schema declarations, or header parity. It retains source evidence and specifies the closure action. The five UNCLASSIFIED fields remain unclassified.
+
+### Next bounded action
+
+Resolve the 40 dictionary/crosswalk metadata conflicts against their cited source evidence and supporting audits. Update both source artifacts only where the evidence rule is met; otherwise preserve the conflict with a named unresolved disposition. Then close the 94 incomplete dictionary contracts and 385 parity-only crosswalk fields by reference to existing source audits, recording only actual target decisions and remaining blockers. Do not repeat already-completed source discovery or semantic adjudication. Do not publish canonical schema JSON or alter runtime code until the complete target contract and required approvals are closed.
