@@ -595,3 +595,31 @@ No new finding, dependency, relationship or test ID was created. This is a corre
 ### 22.7 Next source pass
 - Continue with full read/report/export/import and historical-reference consumers for the 64-field matrix. In particular, reconcile the active Gantt reader, hierarchy tree, Project Overview report, hierarchical print, scoped CSV export and whole-database import/preflight field-by-field.
 - Then reconcile every remaining cross-module reference and lifecycle guard against the relationship register. Keep all unclassified fields unchanged and do not begin implementation before Gate 1 and architecture closure.
+
+
+## 23. Project Schedule Baseline snapshot cross-module consumer reconciliation — 2026-12-15
+
+### 23.1 Snapshot writer and immutable scope
+- Re-read `Code.gs` `buildProjectBaselineSnapshotUnderLock_` and `apiCreateProjectBaseline`. The writer emits `schemaVersion: 3`, capture time, explicit `scheduleCalendar` provenance, and five Project-filtered arrays: `mainWbs`, `activities`, `subActivities`, `tasks` and active `dependencies`.
+- The four schedule-node arrays are filtered by owning `Project_ID` but are not filtered by `Is_Archived`; the snapshot therefore preserves the Project's schedule rows at capture time, including archived rows. The target snapshot contract must state this historical inclusion rule explicitly rather than silently discard archived history.
+- The snapshot stores complete source row objects for each schedule entity. It is an immutable historical snapshot, not a set of live foreign keys and not a canonical target DTO.
+
+### 23.2 Approval and baseline-history validation
+- `Governance.gs` `assertChangeApprovalBaselineSnapshot_` parses JSON, requires schema version 3, and requires arrays only for `mainWbs`, `activities` and `dependencies`. It validates explicit assigned/unassigned calendar state and the assigned calendar's ID, version, assignment version, definition hash and applied flag.
+- It does not require `subActivities` or `tasks`, nor validate embedded row Project_ID ownership or typed parent ancestry. `getApprovedProjectBaselines_` checks the baseline record's Project ownership, unique baseline IDs and consecutive revisions, but delegates snapshot structure to that incomplete validator.
+
+### 23.3 Gantt and Project Controls consumers
+- `Code.gs` `apiGetGanttAndBaselines` returns Project-filtered raw baseline rows and raw active schedule-node rows. `index.html` `renderInteractiveGantt` parses the selected `Snapshot_JSON` and fills one `baselineLookup` object keyed only by raw ID while iterating Module, Activity, Task and Sub-Task arrays. A same-value ID in a later entity array overwrites an earlier entity's baseline date pair; the lookup must use typed identity `(Node_Type, Node_ID)`.
+- The Gantt overlay silently ignores malformed snapshot JSON and treats missing node arrays as empty. It consumes only baseline start/finish values from the snapshot; other snapshot fields remain historical payload, not rendered fields.
+- `Code.gs` `buildAppsScriptBaselineSummary_`, called by `apiGetProjectControlsInputs` and `apiGetPortfolioControlsSummary`, requires only an `activities` array. It defaults missing `subActivities` and `tasks` arrays to empty, checks nonblank/unique IDs within each entity array and compares baseline dates with current active rows, but does not validate schemaVersion or embedded row Project_ID ownership. The separate per-entity maps avoid cross-table key collision in this diagnostic helper, but do not cure the incomplete snapshot contract.
+- `apiGetProjectControlsInputs` returns Project-scoped raw Task/Sub-Task arrays and raw baseline rows; the portfolio summary applies the selected Project set and module View permissions before calculating baseline drift. Neither is a substitute for shared snapshot validation.
+
+### 23.4 Export/import and target contract
+- The scoped schedule CSV export includes the complete Project_Baselines row, including raw `Snapshot_JSON`; it does not normalize or validate the embedded snapshot. The generic database import boundary recorded in section 17 also lacks JSON/snapshot row preflight and semantic read-back.
+- Target baseline snapshots need a versioned canonical contract containing all required entity arrays, typed schedule dependency endpoints, Project ownership and explicit archived-row inclusion semantics. Approval/history, Gantt, Project Controls, portfolio, export and import consumers must share a read-only validator. Invalid historical snapshots must be surfaced as review exceptions and preserved byte-for-byte; do not rewrite or regenerate them during audit or migration.
+
+### 23.5 Existing control alignment and next action
+- **PMS-SCH-029 / DEP-066 / TST-SCH-004** remain the governing controls. The Gantt same-ID collision and incomplete snapshot validation are already recorded; no duplicate finding, dependency, relationship or acceptance ID was created. No status was changed.
+- Next, complete the typed Schedule_Dependencies cross-module matrix: writer contracts, endpoint resolution, cycle detection, Gantt/dependency-table projection, archive/delete checks, baseline snapshot and scoped export. Reconcile against PMS-SCH-018/019/020/021/023, DEP-048 and TST-SCH-003; preserve inactive historical edges and do not infer endpoint type from raw IDs or Remarks.
+
+Static source review and documentation reconciliation only. No endpoint, live data, spreadsheet, TEST or Production resource was accessed or changed. No tests, exports, imports, migrations or deployments were run.
