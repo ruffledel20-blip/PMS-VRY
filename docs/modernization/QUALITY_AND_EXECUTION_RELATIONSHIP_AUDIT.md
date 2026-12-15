@@ -191,3 +191,34 @@ The source fields Main_WBS_ID, Sub_Activity_ID, and the legacy Tasks.Task_ID mus
 5. Optional Module associations remain optional where the source business contract is project-wide; their names still become canonical Module_ID / Related_Module_ID.
 
 Existing PMS-HIE-001 through PMS-HIE-007 and PMS-SCH-011 remain OPEN. This review confirms current source behavior and binding target mappings; it does not close implementation findings or establish live-row cardinality. No live database rows, TEST/Production resources, endpoints or exports were accessed.
+
+
+## 11. Quality Inspection, NCR and Acceptance canonical target-contract closure — 2026-12-15
+
+This tranche converts existing source/consumer evidence in sections 2, 6, 9 and 10 into explicit target-contract and migration rules. It does not repeat source review, approve the canonical schema, change runtime code or promote dictionary metadata.
+
+### 11.1 Field closure
+
+All 45 existing field crosswalk rows for Quality_Inspections (14), Quality_NCR (16) and Quality_Acceptance (15) now have explicit target disposition, target field/reference, logical type, requiredness/nullability behavior, validation rule, consumer/migration note and existing acceptance links. The closure matrix updates the 26 previously parity-only Quality crosswalk rows and adds 19 Quality crosswalk rows that were outside the original parity-only intake set. The 15 incomplete dictionary fields remain in their own matrix records. No dictionary metadata status changed.
+
+- **Quality_Inspections:** generated immutable Inspection_ID; required Project_ID; optional Activity_ID and canonical Module_ID (source WBS_ID) with same-Project and parent-consistency validation; optional free-text ITP_Reference/Checklist_Revision; required Inspection_Type; event-time Requested_By/Requested_At; conditional Inspection_Date/Inspector/Result/evidence; Inspection-specific Status. Result values are Pass, Fail or Conditional. New requests start Requested; result recording moves eligible records to Completed. Existing Scheduled values are not assumed to be a fully supported target transition because no Scheduled writer was found.
+- **Quality_NCR:** generated immutable NCR_ID; required Project_ID; optional Inspection_ID, Activity_ID and canonical Module_ID; standalone NCR remains valid. If linked to an Inspection, any supplied Activity/Module context must match it; otherwise supplied Activity/Module must be same-Project and mutually consistent. Description and Severity are required nonblank strings; no Severity enum is invented. Status is its own workflow (Open → Containment → CorrectiveAction → Verification → Closed, with Verification → CorrectiveAction); closure requires passed verification and approved evidence. Raised/Verified actor and time fields are event snapshots. `Containment_Status`, `Root_Cause` and `Disposition` remain UNCLASSIFIED.
+- **Quality_Acceptance:** required immutable Acceptance_ID and Project_ID; one required typed execution-node pair; required Acceptance_Type, finite positive Accepted_Quantity and Unit; authenticated Accepted_By snapshot, Accepted_At timestamp, immutable approved-document evidence and Accepted state. Target Execution_Node_Type values are canonical `ACTIVITY`, `TASK`, `SUB_TASK`. Source `SUB_ACTIVITY` maps to Task; source `TASK` maps to Sub-Task. Source `Sub_Activity_ID` and `Task_ID` transform into the one typed pair; source Activity_ID and WBS_ID are ancestry evidence, not duplicate target ancestor FKs. Contradictory/ambiguous source pairs are migration exceptions, never corrected or reparented.
+
+Actor email fields are event-time snapshots, not Users foreign keys. JSON evidence fields remain validated document-reference lists with same-Project Approved-document rules and deletion protection; no new evidence table is introduced. Project ownership remains an independent required FK.
+
+### 11.2 Relationship closure
+
+Added 15 source relationship contracts to the matrix: 13 registered Quality Inspection/NCR/Acceptance relationships plus inbound Quality_Actions.NCR_ID and EVM_Earned_Value_Evidence.Source_Acceptance_ID references. Added one canonical target composite relationship for Quality_Acceptance.Execution_Node_Type + Execution_Node_ID. The typed pair resolves by discriminator to exactly one canonical Activity, Task or Sub-Task key; it is not a raw globally unique ID.
+
+The Quality Acceptance ancestry rule is explicit: derive Activity and Module through the canonical execution parent chain, do not persist duplicate ancestor FKs, and compare source ancestor values during migration. The source table-specific execution IDs map into the same typed pair only when they agree with source type/ID and resolve to the expected canonical table.
+
+### 11.3 Existing findings and acceptance coverage
+
+No new finding, dependency, relationship-register row or test ID was created. Existing PMS-GOV-001/002/003, PMS-HIE-007, PMS-MIG-002 and PMS-SCH-024 remain open. Existing TST-GOV-008/009/010, TST-HIE-001, TST-REF-002/003 and TST-REF-014 are linked as planned coverage. All 89 acceptance scenarios remain NOT_STARTED; no test was executed.
+
+### 11.4 Matrix and control validation
+
+The canonical schema closure matrix now contains 559 unique records: 94 incomplete dictionary-field records, 404 crosswalk-field records (the original 385 parity intake records plus 19 previously outside the parity-only intake set), 40 metadata reconciliation records, five Project Calendar relationship records, 15 Quality-related registered relationship records and one canonical typed execution relationship. All rows retain 20 columns. The WP03 crosswalk retains 771 FIELD and 124 RELATIONSHIP rows; all rows retain 16 columns. All 45 Quality field rows and 15 related relationship rows were updated in place. The three UNCLASSIFIED NCR fields remain unclassified. Dictionary status totals remain 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED.
+
+This closes the Quality field/relationship target-contract tranche only. Canonical schema approval, remaining dictionary/crosswalk closure, permission/action closure, field/FK migration mapping, and Gate 1–3 remain open. No source/runtime/schema/data/TEST/Production resource was modified or accessed; no endpoint, test, import, export, migration or deployment was run.
