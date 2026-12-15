@@ -4491,3 +4491,13 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - Required target contracts: canonical immediate parent FKs, unique typed IDs, same-Project scope, validated ancestry, constrained derived-progress writes, typed historical references, and fail-closed archive/delete reference checks.
 - Existing findings PMS-HIE-003/005/006/007, PMS-SCH-018/019/020/022/024 and PMS-SEC-025 govern these topics; do not duplicate them. Source-era direct-child UI compatibility paths and old physical tab names must not be retained in target state.
 - Next: finish field-by-field reader/consumer/export mapping and decide, from evidence, target persistence of Project_ID, ancestry and progress input/output fields. Keep PMS-SCH-038 open and do not patch source during audit.
+
+
+### L. Task/Sub-Task persistence and consumer reconciliation — 2026-12-15
+- Added `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md` with source-backed writer, reader, UI, progress, CPM, historical-reference and archive/delete consumer findings.
+- Recommended retaining required typed `Project_ID` ownership FKs on Task and Sub-Task because project WBS/overview reads, ownership checks and progress rollback scope records by Project. Enforce agreement with the parent chain.
+- Recommended removing duplicated Module/Activity ancestry columns from target execution rows and deriving ancestry through immediate-parent FKs. Do not carry source-only direct-child UI compatibility branches into target UI.
+- Progress input/provenance and calculated outputs must be separately specified; preserve method-specific quantity/accepted-quantity/weight/duration semantics. Actual dates/duration and sequence require explicit target rules rather than omission based on current UI gaps.
+- Exact Task/Sub-Task export and print projections remain not fully evidenced and open. No field dictionary classification was promoted; five UNCLASSIFIED fields remain unchanged.
+- Next: finish the exact export/print mapping and the 64-field Task/Sub-Task field contract, then close FK, validation, provenance and UI/API semantics before publishing ordered target headers.
+- No source/schema/database/TEST/Production change; no endpoint/test execution. PMS-SCH-038 remains OPEN and TST-SCH-014 remains NOT_STARTED.
