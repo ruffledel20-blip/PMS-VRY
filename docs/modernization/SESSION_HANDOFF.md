@@ -4466,3 +4466,10 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - TEST_AND_ACCEPTANCE_REGISTER: 88 scenarios, all NOT_STARTED.
 - WP03_ACCEPTANCE_TRACEABILITY: 385 FIELD rows remain SCHEMA_HEADER_PARITY_ONLY. This verified count supersedes older narrative counts, including 409.
 - Register rows are audit/control evidence, not resolved findings or completed implementation. Gate 1 remains OPEN; programme is not ready for implementation or deployment.
+
+
+### I. New source-confirmed blocker — Task/Sub-Task partial-update field loss
+- Confirmed in apiSaveSubActivity and apiSaveTask: each passes a complete object literal to normalizeExecutionChildPayload_, including keys whose payload values are undefined. The normalizer copies own-properties, so preserveExecutionFields_ does not recognize those fields as omitted and does not restore the stored values.
+- Active UI omits Actual_Start_Date, Actual_Finish_Date, Actual_Duration and Planned_Progress, and always sends Sequence as blank. Ordinary edits can silently clear existing values. Assigned_To_User_ID loss remains separately registered as PMS-SCH-027/PMS-GOV-004.
+- Added PMS-SCH-038, DEP-130 and TST-SCH-014. Linked TST-SCH-014 to Task/Sub-Task field rows in WP03_ACCEPTANCE_TRACEABILITY.csv. Supporting source audit and schema reconciliation documents updated.
+- Required next: complete the rest of the Task/Sub-Task consumer trace, then define one explicit omitted-versus-empty contract before any implementation. Do not patch this during audit. TST-SCH-014 remains NOT_STARTED; no test execution or data mutation.
