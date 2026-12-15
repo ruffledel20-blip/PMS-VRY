@@ -4151,3 +4151,32 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Reconcile PMO clipboard and Client Presentation publication against exact source Export grants and trusted-Administrator/system boundaries without creating PMO resource/action keys.
 3. Complete the 28-resource × nine-action applicability matrix with explicit supported, conditional and unsupported classifications.
 4. Only after evidence completion, prepare the six-role initial grant proposal and PMO capability decision package. No permission schema, grant, registry, application source, runtime, TEST or Production change is authorized.
+
+
+## Session continuation checkpoint — 2026-12-15 (remaining canonical resource action applicability)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: d8f6fa4a33fa88625864a24b0af7ad4093b35a6b.
+- Continued from the exact handoff next action; no registry or governance action review was repeated.
+
+### B. Work performed and evidence
+- Re-inspected Code.gs, Security.gs, EVM.gs and index.html action call sites for Project Schedule, dependencies, Procurement, Financial Monitoring, Team Workload, Users_Admin and database transfer.
+- Confirmed EVM uses the Financials alias for View/Create/Approve; financial CRUD also uses Financials, procurement CRUD uses Procurement, and scoped CSV uses alias lists plus Projects.view/global-role fallback. Target must use only Financial_Monitoring and Procurement_Logistics.
+- Confirmed Team_Workload View/Create/Edit/Delete/Export; reference Project names and Module names require Projects.view and Modules.view respectively (DEP-106 / DEP-103).
+- Confirmed Users_Admin View/Create/Edit status-toggle paths; full profile/role update and hard account deletion are trusted-Administrator-only.
+- Confirmed Audit_Logs has append-only system writes but no active reader or Export endpoint in the inspected API allowlist/function inventory.
+- Confirmed database import, fresh reset, backup and template copy use assertDatabaseTransferAdmin_ requiring ctx.isAdmin===true.
+- Refined section 50's action-boundary recommendations and added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 55.
+
+### C. Findings and status
+- Recommended target classification: baseline capture uses Project_Schedule.approve only; Gantt quick update uses Activities.edit only; dependency edge removal uses Schedule_Dependencies.delete with soft deactivation; Audit_Logs View/Export remain unsupported until a reader/audience contract is approved.
+- Reused PMS-SEC-003 / PMS-SEC-016 / PMS-REP-001, DEP-003 / DEP-091 / DEP-100 / DEP-103 / DEP-104 / DEP-106 / DEP-125 and existing acceptance coverage. No duplicate IDs created; no finding marked resolved.
+- WP-02 remains AUDITING; other work-package statuses/gates remain unchanged.
+- No application source, runtime, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, audit/user record, TEST or Production resource was changed or accessed. No endpoint or test was run.
+
+### D. Exact next action
+1. Reconcile PMO clipboard and Client Presentation publication against exact source Export grants, selected dataset provenance and trusted-Administrator/system boundaries; keep all PMO keys/actions blocked unless already approved by DEC-008/009/013/014.
+2. Validate the complete 28-resource × nine-action applicability matrix for contradictions, unsupported action leakage, conditional record-state rules and the five Archive/Restore resources.
+3. Prepare the six-role initial TRUE/FALSE grant proposal and PMO capability decision package, including the four action-boundary recommendations in section 55.
+4. Do not implement permission schema, grants, registry, source or runtime changes. TEST and Production remain untouched.
