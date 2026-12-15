@@ -239,3 +239,12 @@ The register does not assert that every candidate target relation is approved. T
 
 ### 12.4 Validation
 The new register contains 124 unique reference IDs and 23 columns. The canonical schema closure matrix now contains 727 unique records and 20 columns, including all 124 registered relationships. Existing 20 Calendar/Quality relationship matrix records were refreshed in place; 104 additional relationship records were added. WP-03 crosswalk remains 771 FIELD and 124 RELATIONSHIP rows; no dictionary metadata was promoted. All linked tests remain NOT_STARTED.
+
+
+## 12.5 Resolution of the 20 initially generic relationship classifications — 2026-12-15
+
+The initial register build conservatively marked 20 source relationship types as requiring classification because their source relationship_type labels were specialized rather than generic FK/ancestry labels. Reused the existing source evidence in the register and linked audit sections to classify all 20 without repeating source review. They are now typed as legacy schedule-edge mirror; revision authorization; versioned EVM/document/calendar succession; optional Acceptance/Financial provenance; baseline provenance; credential/User FK; stable owner/assignee identity; assignment email consistency; approver identity; contact metadata; creator snapshot; and conditional Project/portfolio or idempotency scope references.
+
+These classifications distinguish real FKs from provenance, event snapshots, mutable email consistency values and non-FK contact metadata. In particular, Activity.Predecessor_ID is a source mirror to a normalized typed Schedule_Dependencies edge; Project_Assignments.User_Email is not an authorization identity; Change_Approvals.Assigned_To requires stable typed User identity and active same-Project assignment; Escalations.Owner_Email remains contact metadata; PMO_Snapshots.Project_ID may carry the explicit PORTFOLIO sentinel; and API_Request_Ledger.Project_ID is a replay scope snapshot, not an authorization decision.
+
+All 124 registered relationships now have an explicit reference-kind classification. This closes classification of the register entries only; it does not approve every physical target FK or close the underlying findings. Exact target schema, nullability/cardinality, historical chain validation and row-level exception handling remain required. No new finding, dependency, relationship or test ID was created; no source or runtime data changed.
