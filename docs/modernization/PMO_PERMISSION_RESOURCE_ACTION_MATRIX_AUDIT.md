@@ -124,3 +124,28 @@ Target disposition:
 The Cutover Checklist copies connected-spreadsheet and system-readiness metadata, not an ordinary feature dataset; retain the separate trusted system-metadata authorization classification. Copy Presentation Link copies only a URL and remains under the separate Client Presentation token contract. These do not create new feature Export actions.
 
 This evidence refines the existing source/action and UI matrix only. The proposed PMO resources/actions remain unapproved; no code, permission schema, Script Property, trigger, spreadsheet, TEST or Production resource was changed.
+
+
+## 8. PMO capability disposition against DEC-014's fixed 28-resource namespace — 2026-12-15
+
+The source review distinguishes derived views from separately persisted or system-sensitive capabilities. The 28-resource base remains binding and unchanged; every PMO label below remains a proposal only.
+
+| Capability | Source-verified behavior | Disposition against the fixed registry |
+|---|---|---|
+| PMO Alerts | Derived from Projects plus Team_Workload, Financial_Monitoring, Procurement_Logistics, Milestones, Deliverables and Permits source readers. | Use source View and Project-scope checks; do not add PMO_Alerts unless a separate confidentiality boundary is approved. |
+| Unified PMO Digest | Composes Executive, Alert and Schedule Risk readers; copied/email output is report Export. | Use source View for read and exact union of source Export grants for copy/email. No PMO_Digest key or dispatch action is approved. |
+| Cross-Module Work | Derived from Projects plus View-gated Milestones, Deliverables and Permits. | Use source View grants; no independent key absent separate boundary evidence. |
+| Escalations | Separate persisted ledger; current endpoints reuse Projects View/Edit and privileged-role guard. | PMO_Escalations remains unapproved; do not silently map to Projects or add a resource key. Formal owner/resource/action decision required before implementation. |
+| Snapshots | Separate immutable snapshot ledger; capture/read currently reuse Projects View/Edit and privileged-role guard. | PMO_Snapshots remains unapproved; resolve ownership/scope/lifecycle and preserve contributor provenance before implementation. |
+| Digest trigger | isPhase17Admin_ relies on ctx.isGlobalViewer or Administrator identity; Security.gs binds global viewer to trusted Administrator authentication. | Preserve as trusted-Administrator-only system operation; no project grant or new feature key. |
+| System Readiness | Current endpoint uses privileged-role allowlist plus Projects View and exposes spreadsheet identifiers, tab and trigger metadata. | Tighten target to trusted Administrator; no ordinary project resource grant. |
+| Client Presentations | Generator uses Projects Edit and reads Project, Module/WBS, Activity, Permit, Milestone, Deliverable, Risk and Issue sources; publishes an externally accessible deck. | Require source Export for every selected section plus a separately approved publish capability. Client_Presentations remains unapproved and outside the 28-resource base. |
+| Client Presentation Tokens | Scope reader currently returns Share_Token/shareUrl with ordinary Projects View. | Separate bearer-token retrieval/rotation/revocation from deck metadata; Client_Presentation_Tokens remains unapproved and outside the 28-resource base. |
+
+Additional target controls:
+1. The digest email endpoint currently accepts client-supplied body text and uses Projects View plus a privileged-role guard. Target must bind dispatch to an authorized server-generated source manifest, require all source Export grants and an explicitly approved dispatch capability, validate recipients and preserve durable idempotency. The proposed dispatch action is not approved by DEC-009.
+2. The digest trigger helper is a trusted-Administrator safeguard; the System Readiness endpoint is not yet equivalent and must not be described as trusted-Administrator-only in current source.
+3. Public presentation generation must not be authorized by Projects Edit alone; selected source datasets require exact canonical Export checks before publication.
+4. Derived PMO reads must retain their existing per-source View gates and Project scope. A PMO label does not override or replace source permissions.
+
+No PMO resource key, action verb, role grant or registry expansion is approved by this audit. Any expansion beyond DEC-014's 28-resource base requires a formal decision. This section updates source classification only; no code, schema, permissions, triggers, token, spreadsheet, TEST or Production resource was changed.
