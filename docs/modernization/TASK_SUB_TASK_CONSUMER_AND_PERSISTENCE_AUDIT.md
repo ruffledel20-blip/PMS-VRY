@@ -811,3 +811,33 @@ The inspected path does not perform per-row typed-FK validation, parent-chain in
 
 ### 29.6 Status and control alignment
 This tranche refines existing schema-authority, import, export, hierarchy, EVM/quality reference and Task/Sub-Task field findings, including PMS-SCH-027/PMS-SCH-038/PMS-SCH-037, PMS-AUD-003, DEP-129/DEP-130 and the existing schema/import acceptance controls. No duplicate finding, dependency, relationship or acceptance ID is created. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. WP-03 remains AUDITING; Gate 1 remains OPEN; no acceptance scenario is marked complete. Static source review only; no source, database, Google Sheet, TEST or Production resource was changed or accessed, and no test/import/export/migration/deployment was executed.
+
+
+## 30. WP-03 Pass B — quality acceptance, EVM and lifecycle reference consumers (2026-12-15)
+
+### 30.1 Quality Acceptance relationship contract
+Governance.gs `apiRecordQualityAcceptance` accepts an Activity, Task or Sub-Task target and enforces exactly one leaf execution identity (with the Activity ancestry recorded alongside a Task/Sub-Task). It resolves the target row, verifies Project ownership, rejects archived targets, derives/checks the parent Activity and Module ancestry, and in Accepted Quantity-Based Accomplishment mode rejects acceptance against a non-leaf Activity or Task that still has active children. The current Quality_Acceptance record stores Activity_ID plus source Sub_Activity_ID/Task_ID and redundant Execution_Node_Type/Execution_Node_ID fields.
+
+Target contract: retain a required Project FK and one typed execution target reference that cannot be ambiguous across entity key spaces; derive Activity and Module ancestry from the target chain rather than accepting independent conflicting ancestry values. Preserve leaf eligibility, Project ownership, archive/lifecycle checks, accepted quantity and unit, evidence documents, acceptance status, actor/time and immutable decision history. Keep accepted quantity distinct from Task/Sub-Task Actual_Quantity. Exact physical representation must be aligned with the already-approved typed relationship model; do not copy the current multi-column/polymorphic pattern unchanged.
+
+### 30.2 Earned Value evidence relationship contract
+EVM.gs `evmValidateEvidenceReferences_` resolves optional Activity, Task and Sub-Task references against their entity-specific tables, validates Project ownership and active lifecycle state, checks Task/Sub-Task ancestry, and rejects mismatched Activity ancestry. When an acceptance source is supplied, `evmValidateQualityAcceptance_` verifies Accepted status and matching typed execution references. Submission and review both revalidate the references; review rechecks mutable cross-module references before approval.
+
+Target contract: EVM evidence must retain its own immutable evidence identity and typed execution-node reference, with any ancestor displayed or stored only as a validated derived snapshot. The target must preserve the source acceptance link, Project ownership, approval state, submitter/reviewer attribution, timestamp, evidence documents and baseline revision provenance. Reuse the completed EVM source-array audit; this section addresses only the Task/Sub-Task relationship contract and does not reopen the EVM array census.
+
+### 30.3 Reparent/archive and historical-reference behavior
+Code.gs reparent and archive guards inspect child/reference tables by source child-ID field and reject cross-Project or blocking references. Existing relationship audit section 25 and its correction establish that Progress_Updates, Quality_Inspections and Quality_NCR do not have direct Task/Sub-Task ID columns; scans for those absent columns cannot establish Task/Sub-Task reference protection. Direct child references are present in Quality_Acceptance and EVM_Earned_Value_Evidence. Active dependency references also block archive; dependency endpoints require the typed relationship contract already specified by PMS-SCH-018/019/020/023.
+
+Target contract: use an explicit, exhaustive typed-reference registry for reparent/archive/delete safety. Each consumer relationship must declare target entity type, ID, Project ownership, lifecycle semantics and whether it blocks reparent/archive/hard delete. Do not infer protection from a generic scan of columns that a table does not actually contain. Preserve historical evidence links; never silently reparent or delete governed evidence.
+
+### 30.4 UI and report projections
+The WBS tree renders canonical hierarchy labels and currently displays IDs, names, selected responsible-party values, weights, baseline dates/duration and status. The project hierarchy/progress print projection includes entity type, ID, name, weight, actual/planned progress and status; the hierarchical schedule export adds responsible party, baseline dates and duration. These are purpose-specific projections, not full-row persistence exports. The target UI/report layer should use stable typed DTOs and display canonical entity names; it must not expose source-era physical field names or use raw ID strings without entity type.
+
+### 30.5 Cross-module contract closure still required
+- Complete the field-by-field impact mapping for the target Quality Acceptance and EVM typed references, including migration of source multi-column ancestry and rejection of ambiguous collisions.
+- Reconcile quality inspection/NCR/progress-log consumer contracts against their actual schema fields; do not assume direct Task/Sub-Task references where none exist.
+- Reconcile every reference-bearing table against archive, restore, reparent and hard-delete behavior, including active/inactive dependency history and cross-Project anomalies.
+- Complete target DTOs and report projections for WBS, Gantt, progress, PMO, snapshots, CSV and import. The baseline snapshot source census already completed in the prior audit remains closed; only target typed-reference projection is outstanding.
+
+### 30.6 Status and control alignment
+Reuse the existing quality/EVM reference, typed schedule graph, archive/reparent, schema and acceptance controls, including PMS-SCH-018/019/020/023, PMS-SCH-022, PMS-AUD-003 and related DEP/TST records. No duplicate finding, dependency, relationship or acceptance ID is created. No acceptance scenario is promoted. The 47 PARTIAL_EVIDENCE fields and five UNCLASSIFIED fields remain unchanged. WP-03 remains AUDITING; Gate 1 remains OPEN. Static source review only; no source/data/TEST/Production change or test execution.
