@@ -4094,3 +4094,32 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Verify all configured registry keys against the active registry map and UI action controls; retain the distinction between endpoint existence and supported target action.
 3. Close the remaining source-specific reader/export crosswalk for Project Overview, PMO clipboard/presentation outputs and client publication without creating PMO resource/action keys.
 4. Once the applicability map is evidence-complete, prepare the explicit six-role grant proposal and PMO capability decision package. Keep PMO candidates blocked and make no permission schema, role grant, registry, source, runtime, TEST or Production changes.
+
+
+## Session continuation checkpoint — 2026-12-15 (governance and quality action applicability)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 5f5a1ecbbe967143749c41254c2e8daca0caae0d.
+- Continued from the remaining action applicability review; no composite-reader/export work was repeated.
+
+### B. Work performed and evidence
+- Inspected CONTROLS_REGISTRY_CONFIG, apiSaveProjectControlRecord, apiDeleteProjectControlRecord, assertGovernedRegistryRecordDeleteSafe_, Governance.gs action endpoints, ChangeSet domain configuration and active index.html renderGovernanceModule_.
+- Confirmed the Project Controls Approvals registry maps to DB_CONFIG.TABS.APPROVALS, while Governance Change Approval stages map to DB_CONFIG.TABS.CHANGE_APPROVALS. The former has eligible generic Delete and a module-report Export route; the latter is immutable and cannot be deleted.
+- Confirmed Deliverables generic Create/Edit can write Approval_Status without Approve; retain DEP-110 / PMS-SEC-020 and require a dedicated approval transition.
+- Confirmed Change_Management Create/Edit/Approve transition boundaries; no active Change_Management Delete or Export endpoint was found.
+- Confirmed Document_Control Create/Edit/Approve paths and conditional Change Set Delete for eligible non-approved revisions. No active Document_Control Export route was found.
+- Confirmed Quality_Management Create/Edit/Approve paths, conditional non-accepted inspection deletion through the Change Set quality domain, and immutable accepted inspection/Quality Acceptance records. Quality composite Export is source-evidenced.
+- Confirmed active Governance UI groups multiple Create/Edit/Approve forms behind one canCreate flag; action-specific UI gates remain open under existing security findings.
+- Corrected Approvals/Document_Control/Change_Management applicability in section 48, corrected section 51's Approval Delete wording and added section 53.
+
+### C. Findings and status
+- Reused PMS-SEC-003 / PMS-SEC-020 / PMS-SEC-026, DEP-110 / DEP-126 / DEP-128 and TST-SEC-001 / TST-SEC-014 / TST-SEC-016. No duplicate IDs were created and no finding was marked resolved.
+- WP-02 remains AUDITING. WP-05/WP-07 remain at recorded statuses; all gates and acceptance scenarios remain unchanged.
+- No application source, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Continue verifying all seven Project Controls registry keys against their configured table, reader, writer, delete-safety and UI action controls, including Deliverables approval and Project Approvals decision handling.
+2. Complete the remaining nine-action applicability classification for the other canonical resources, including Project_Schedule, Schedule_Dependencies, Financial_Monitoring, Procurement_Logistics, Team_Workload, Users_Admin, Audit_Logs and Excel_Import_Export.
+3. Reconcile PMO clipboard and Client Presentation publication against exact source Export grants and trusted-Administrator/system boundaries without creating PMO keys or actions.
+4. Once evidence coverage is complete, prepare the six-role initial grant proposal and PMO capability decision package. Do not implement grants, schema, registry, source or runtime changes; keep TEST and Production untouched.

@@ -1675,11 +1675,11 @@ The following is a consolidated source-evidence and design-candidate crosswalk, 
 | Repository | view, create, edit, delete, export | Generic Project Controls registry exposes Create/Edit/Delete; report/publication requires Export. |
 | Weekly_Reports | view, create, edit, delete, export | CSV/print requires its own Export grant, distinct from Progress. |
 | Team_Workload | view, create, edit, delete, export | Cross-Project roll-ups require the corresponding resource grant for every contributing Project and a canonical identity key. |
-| Approvals | view, create, edit, approve | New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. Generic registry Delete is explicitly rejected because approval stages are controlled governance history. Do not grant Approvals.delete. |
-| Change_Management | view, create, edit | Preserve Change Request transition, stage ordering, assignment and segregation rules; decision authority is separately Approvals.approve. |
+| Approvals | view, create, edit, delete, approve, export | Covers both Project Approvals registry rows and Change_Approvals workflow stages. Delete applies only to eligible Project Approvals registry rows; Change_Approvals stages are immutable and explicitly non-deletable. Export is source-evidenced by the Project module report route. New Pending stage = Create; existing Pending edit/delegation = Edit; decision of existing Pending stage = Approve. |
+| Change_Management | view, create, edit | No active Change_Management hard-delete or Export endpoint was found. Preserve Change Request transition, stage ordering, assignment and segregation rules; decision authority is separately Approvals.approve. |
 | Action_Register | view, create, edit, delete | Source mapping must preserve canonical source entity identity and same-Project scope. |
 | Meeting_Management | view, create, edit, approve | Meeting close/decision paths require the exact action; unsupported Meetings report selector remains tracked separately. |
-| Document_Control | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Document_Control.delete preauthorization. Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
+| Document_Control | view, create, edit, delete, approve | Create/Edit/Approve are endpoint-backed; eligible non-approved revision deletion is exposed through the Change Set documents domain and requires Document_Control.delete preauthorization. No current Document_Control Export endpoint was found. Preserve revision identity, evidence, reviewer segregation and immutable approved history. |
 | Quality_Management | view, create, edit, delete, approve, export | Create/Edit/Approve are endpoint-backed; Change Set delete operations require Quality_Management.delete preauthorization. Preserve NCR/inspection ancestry and approval/acceptance boundaries. |
 | Procurement_Logistics | view, create, edit, delete, export | Use only this canonical resource for procurement CRUD/export; no source alias or Projects fallback. |
 | Financial_Monitoring | view, create, edit, delete, approve, export | EVM submit/review/approval paths use the Financial Monitoring authorization boundary; use only this canonical resource for financial/EVM export, with no source alias or Projects fallback. |
@@ -1865,7 +1865,7 @@ Static source inspection only. No baseline, calendar, dependency, user, audit or
 
 The generic Project Controls registry exposes a Delete operation for configured records, but applicability is conditional on record type and immutable-history rules:
 - Milestones, Deliverables, Permits, Risks, Issues and Repository records have a generic hard-delete path with Project ownership, active-Project, audit and rollback checks; Risk and Issue deletion also preserve Unified Action reference safeguards.
-- Approval stages map to Change_Approvals and are explicitly rejected by assertGovernedRegistryRecordDeleteSafe_ as controlled governance history. Approvals.delete is unsupported; preserve Create/Edit/Approve stage semantics.
+- Change_Approvals workflow stages are explicitly rejected by assertGovernedRegistryRecordDeleteSafe_ as controlled governance history. Separately, the configured Project Controls Approvals registry maps to DB_CONFIG.TABS.APPROVALS, not CHANGE_APPROVALS, and its eligible Project Approval rows have a generic hard-delete path. Approvals.delete is therefore applicable only to the Project Approvals registry record type; it must never delete Change_Approvals stages.
 - Quality Acceptance records are explicitly non-deletable; they are progress evidence resolved through the governed quality workflow.
 - Approved Document Control revisions are immutable and cannot be deleted; create a superseding revision. Non-approved document revision deletion is source-exposed through the Change Set documents domain, subject to reference checks and per-operation authorization being added.
 - Submitted or decided Change Requests are non-deletable; Draft records may be deleted subject to reference checks. Change_Management.delete is therefore conditional and cannot be treated as an unrestricted record-level delete.
@@ -1877,7 +1877,7 @@ The generic Project Controls registry exposes a Delete operation for configured 
 - Projects: no source-evidenced hard Delete; retain View/Create/Edit/Export/Archive/Restore only.
 - Modules and Activities: Delete is source-evidenced independently of Archive/Restore.
 - Tasks and Sub_Tasks: Delete is not source-evidenced; retain Archive/Restore and deny Delete.
-- Approvals: Delete is explicitly blocked; retain View/Create/Edit/Approve.
+- Approvals: Delete is conditional by record type: eligible Project Approvals registry rows may be deleted; Change_Approvals workflow stages are immutable. Retain View/Create/Edit/Approve for workflow stages and Export for the Project Approvals report route.
 - Document_Control and Quality_Management: Delete is conditional for eligible record states and remains subject to exact operation-level authorization, provenance and immutable-history checks.
 - Change_Management: Delete is conditional to Draft Change Requests only; submitted/decided records are immutable.
 - The remaining generic registry resources retain their guarded Delete path; all cross-reference and rollback protections remain mandatory.
@@ -1953,3 +1953,65 @@ Client-side Project Overview/WBS/Gantt report builders, Progress/Weekly download
 ### F. Traceability and limits
 
 This reconciliation refines existing PMS-SEC-003, PMS-SEC-004, PMS-SEC-016, PMS-REP-001, DEP-100, DEP-103, DEP-104 and DEP-106, and existing TST-SEC-001 / TST-REP-001 coverage. No duplicate finding, dependency, test or decision ID was created. The source scans are static; they do not establish runtime correctness. No endpoint, spreadsheet, permission row or external environment was accessed or changed. No test was executed.
+
+
+## 53. Governance, approval and quality action applicability — 2026-12-15
+
+### A. Distinct Project Approvals and Change Approval stage records
+
+The source contains two different approval record stores under the canonical Approvals resource:
+- The Project Controls registry config maps key Approvals to DB_CONFIG.TABS.APPROVALS, ID Approval_ID. apiSaveProjectControlRecord exposes Create/Edit/Delete for these registry rows; apiDeleteProjectControlRecord calls the generic delete-safety helper. These are Project Approval records.
+- Governance apiGetGovernanceData reads DB_CONFIG.TABS.CHANGE_APPROVALS and apiRecordChangeApproval writes Change_Approvals stages. The generic delete-safety helper explicitly prohibits permanent deletion from this table because stages are controlled governance history.
+
+Target applicability:
+- Approvals.view applies to both Project Approval rows and Change Approval stages.
+- Approvals.create/edit/approve govern Change Approval stage lifecycle: new Pending stage = Create; edit/delegation of existing Pending stage = Edit; decision of existing Pending stage = Approve. DEP-128 remains open because the current writer uses Edit for a missing Pending stage and can create decision-stage statuses.
+- Approvals.delete applies only to eligible Project Approvals registry rows. It must not apply to Change_Approvals workflow stages.
+- Approvals.export is source-evidenced by apiGetProjectModuleReportData's selected Approvals export route.
+- DEP-110 remains open: generic Project Approvals registry save currently persists Approval_Status decisions through Create/Edit without Approvals.approve. Use a dedicated decision transition and prevent generic Create/Edit from writing decision outcomes.
+
+This distinction corrects the over-broad Delete prohibition in section 51. Do not collapse Project Approvals records and Change Approval stages into one physical lifecycle.
+
+### B. Deliverables
+
+- CONTROLS_REGISTRY_CONFIG maps Deliverables to the Deliverables table and exposes generic View/Create/Edit/Delete.
+- apiSaveProjectControlRecord authorizes only Create or Edit and can persist Approval_Status values; it does not require Deliverables.approve for decision outcomes. This is the existing DEP-110 / PMS-SEC-020 issue.
+- Deliverables.approve is applicable to approval outcomes and must be enforced by a dedicated state-validated, audited transition. Generic Create/Edit must not approve/reject.
+- Deliverables.export is source-evidenced by the selected module report route and the schedule composite CSV.
+- Preserve generic Delete's Project ownership, active-Project, reference, audit and rollback guards.
+
+### C. Change Management
+
+- apiSaveChangeRequest creates Draft Change Requests under Change_Management.create.
+- apiTransitionChangeRequest handles controlled lifecycle transitions. Non-decision transitions use the Change_Management boundary; Approved/Rejected decisions require Approvals.approve and the required Change Approval stage conditions.
+- No active Change_Management Delete endpoint or Change_Management Export route was found. A helper contains Change Request delete safeguards, but the active generic registry configuration does not map Change Requests and the active API inventory exposes no corresponding delete endpoint. Do not infer Change_Management.delete from that unreachable helper.
+- Change_Management.view/create/edit remain applicable. Preserve immutable submitted/decided requests, approval sequence and baseline safeguards.
+
+### D. Document Control
+
+- apiCreateDocumentRevision uses Document_Control.create.
+- Submit-for-review and transmittal acknowledgement use Document_Control.edit.
+- Approve/reject of an UnderReview revision use Document_Control.approve.
+- The Change Set documents domain supports deletion of eligible non-approved Document_Register revisions, subject to document/evidence reference checks; exact Document_Control.delete preauthorization is missing and remains part of DEP-126 / PMS-SEC-024 / TST-SEC-014.
+- Approved revisions are immutable; create a superseding revision instead.
+- No active Document_Control Export route was found in the selected module report map or scoped CSV export configuration. Do not assign Document_Control.export without a source-backed target requirement.
+
+### E. Quality Management
+
+- Quality Inspection request and Quality NCR/Action creation use Quality_Management.create.
+- Quality Action and NCR non-final transitions use Quality_Management.edit.
+- Inspection result recording, Quality Action verification, Quality Acceptance and final NCR closure use Quality_Management.approve.
+- The Change Set quality domain maps to Quality_Inspections only; it does not establish a generic Delete route for NCR, Quality Action or Quality Acceptance records. Eligible non-accepted inspection deletion is conditionally source-exposed through Change Set; accepted inspections and Quality Acceptance evidence are immutable.
+- Quality_Management.export is source-evidenced by the quality composite CSV route. It remains one resource-level export for the Quality dataset; preserve Project filtering and exact table coverage.
+
+### F. UI action-gate evidence
+
+The active index.html renderGovernanceModule_ currently derives one canCreate flag and uses it to show/hide entire Change Management, Action Register, Meetings, Document Control and Quality Management form groups. Those groups contain Edit and Approve operations as well as Create operations. This does not match the endpoint action contracts and is already covered by PMS-SEC-003 / PMS-SEC-020 / PMS-SEC-026 and DEP-128. The target UI must gate each form, transition and decision control by the exact resource/action, while preserving the existing Project assignment and workflow invariants. The separate Meetings resource mapping defect remains under PMS-SEC-003.
+
+### G. Matrix correction and traceability
+
+- Restored Approvals.delete with a strict Project Approvals versus Change_Approvals record-type boundary; retained Approvals.export.
+- Removed Document_Control.export because no active Document_Control export endpoint was found.
+- Confirmed Change_Management.delete remains unsupported because the inspected helper is not reachable through the active registry/API route.
+- Reused PMS-SEC-003 / PMS-SEC-020 / PMS-SEC-026, DEP-110 / DEP-126 / DEP-128, and TST-SEC-001 / TST-SEC-014 / TST-SEC-016. No duplicate finding, dependency, test or decision ID was created.
+- Static source inspection only. No endpoint, registry row, approval record, document, quality record, permission row, TEST or Production resource was accessed or changed. No test was run.
