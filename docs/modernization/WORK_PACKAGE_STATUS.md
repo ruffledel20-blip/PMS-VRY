@@ -1078,3 +1078,10 @@ Completed the source-backed numeric and progress-method review for Task/Sub-Task
 Baseline duration derivation currently counts inclusive calendar days, not Project working days; explicit zero overrides derivation. Reversed/unparseable dates return zero from the source helper, date strings are not strictly validated in the child writer, and Actual_Duration is accepted as input rather than derived in this path. Status defaults to Not Started; unknown non-empty values are not rejected by the child writer, while the UI exposes four options. Target date, calendar, duration, numeric precision/bounds and entity-specific status rules remain open. DEC-011 prohibits global status normalization.
 
 Reconciled these matters to PMS-SCH-014/016/032/038, DEP-042/045/081/130 and TST-SCH-011/012/013/014. No new finding/dependency/test/decision ID was justified. No dictionary status changed. WP-03 remains AUDITING; Gate 1 OPEN. No endpoint, test, import, migration, source/schema change, TEST mutation or Production activity occurred.
+
+
+## WP-03/WP-05 lifecycle audit traceability — Task/Sub-Task archive/restore reason — 2026-12-15
+
+A source-backed lifecycle audit gap was confirmed: the active editor prompts for an archive reason and passes it to apiArchiveExecutionRecord, but the endpoint ignores the parameter. The audit helper receives only a generic Archived/Restored description, which becomes Audit_Logs.Reason_For_Change; the actual user rationale is lost for both Task and Sub-Task lifecycle directions. Added **PMS-AUD-003 / DEP-131** and refined existing **TST-SEC-013** to require a nonblank bounded reason and exact audit persistence for Archive and Restore. Updated XWP-061 and the WP-03 acceptance traceability mapping for Is_Archived, Updated_By and Updated_At. The separate permission defect remains PMS-SEC-022 / DEP-112; no duplicate finding or test was created.
+
+No source code, dictionary or lifecycle data was changed. No endpoint/test/import/migration was executed. WP-03 remains AUDITING; Gate 1 remains OPEN.

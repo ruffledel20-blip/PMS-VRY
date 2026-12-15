@@ -319,3 +319,28 @@ The target must approve Task and Sub-Task status domains separately where their 
 No dictionary status was promoted. No endpoint, test, import or data read was executed. No source/runtime/schema/TEST/Production resource was changed.
 
 Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Database.gs c28b30830499fd75019b2d094eefc797baa9411d; ExecutionHierarchyProgress.gs bdbef2dcc8bc5851efb8b0e41fb3203598916a0b; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+
+## 16. Task/Sub-Task lifecycle audit-reason persistence — 2026-12-15
+
+### 16.1 Source evidence
+
+The active `archiveExecutionChild_` UI prompts the user for an archive reason and passes it as the fifth argument to `apiArchiveExecutionRecord`. The endpoint accepts the `reason` parameter, but the parameter is not referenced anywhere in the function body. The lifecycle mutation calls `saveRecordAndAuditUnderLock_` with a generic description (`Archived [type]` or `Restored [type]`). That helper passes the description to `writeAuditLog_` as its reason argument, and `writeAuditLog_` stores it in `Audit_Logs.Reason_For_Change`. The actual user-supplied rationale is therefore discarded for both Task and Sub-Task archive/restore events.
+
+The lifecycle event still stamps Updated_By and Updated_At and retains before/after values and the action, but the reason field contains only the generic action description. This is a distinct audit-traceability gap from the existing Archive/Restore authorization defect **PMS-SEC-022 / DEP-112**.
+
+### 16.2 Required target behavior
+
+- Require a nonblank, bounded reason for both Archive and Restore before any mutation.
+- Persist the exact supplied reason in the audit ledger's reason field; keep the generic action description separate.
+- Preserve actor identity snapshot, timestamp, Project ownership, canonical resource/entity/action, typed record identity, before/after state, lock, read-back and rollback behavior.
+- Do not store the reason only on the entity row or overwrite prior audit events.
+- Align the API and UI with the same requiredness and length contract. The current UI has an archive reason prompt but no Restore discovery/control path; Restore remains part of the existing permission/UI audit and is not implemented here.
+
+### 16.3 Existing control records
+
+Added **PMS-AUD-003 / DEP-131**. Reused **TST-SEC-013**, which already covers canonical per-entity Archive/Restore authorization and actor/reason/before-after audit attribution; its acceptance evidence now explicitly tests required reason validation and exact persistence for both lifecycle directions. No duplicate test ID was created. **PMS-SEC-022 / DEP-112** remain open for the separate Edit-versus-Archive/Restore authorization defect.
+
+No source code or dictionary field was changed. No lifecycle endpoint was invoked and no TEST or Production resource was accessed or modified.
+
+Source blobs reviewed: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.

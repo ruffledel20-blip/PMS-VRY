@@ -4718,3 +4718,39 @@ No source/runtime/schema/database/spreadsheet/permission/TEST/Production resourc
 
 ### G. Exact next action
 Continue Task/Sub-Task progress provenance, actor/audit and lifecycle consumer reconciliation, then complete remaining read/import/report/export/print mappings. Keep WP-03 AUDITING and Gate 1 OPEN.
+
+
+## WP-03/WP-05 continuation checkpoint — Task/Sub-Task lifecycle audit reason — 2026-12-15
+
+### A. Starting checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Starting HEAD: `6894f778dfb21fc7a77cf45f662ace7cf1044d45`.
+- Source evidence: Code.gs 0531ce3706fa77fa894a5bec81caea1532874b84; Security.gs f84b6c4c27f0cd1170181066627b4fd3a8723eb2; index.html 99db8255043f6a05628e4c6732a2efb227a7a30f.
+
+### B. Work performed
+- Reused the existing actor semantics audit and Task/Sub-Task relationship/lifecycle audit rather than repeating their completed source census.
+- Re-read `apiArchiveExecutionRecord`, `archiveExecutionChild_`, `saveRecordAndAuditUnderLock_` and `writeAuditLog_`.
+- Confirmed the UI sends a prompted reason but the endpoint ignores it; only the generic Archived/Restored description reaches `Audit_Logs.Reason_For_Change`.
+- Confirmed existing TST-SEC-013 already covers lifecycle audit actor/reason/before-after evidence and can be strengthened without a duplicate test ID.
+
+### C. Control updates
+- Added **PMS-AUD-003** and **DEP-131** for discarded Task/Sub-Task lifecycle reasons.
+- Refined **TST-SEC-013** to test required reason validation and exact audit persistence for Archive and Restore.
+- Updated **XWP-061** and mapped TST-SEC-013 to Task/Sub-Task Is_Archived, Updated_By and Updated_At rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Appended section 16 to `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`.
+- Updated `WORK_PACKAGE_STATUS.md` and this handoff.
+- Existing **PMS-SEC-022 / DEP-112** remain the separate Archive/Restore authorization defect. No duplicate authorization finding or test was created.
+
+### D. Current control totals after this update
+- MASTER_AUDIT_REGISTER: 117 findings (11 columns).
+- DEPENDENCY_REGISTER: 127 dependencies (7 columns).
+- CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER: 64 groups (11 columns).
+- TEST_AND_ACCEPTANCE_REGISTER: 89 scenarios; TST-SEC-013 remains NOT_STARTED.
+- WP03_ACCEPTANCE_TRACEABILITY: 895 rows; no field classification promoted.
+- Five UNCLASSIFIED dictionary fields remain unchanged.
+
+### E. Safety
+No application source, schema, dictionary, database, spreadsheet, permission, assignment, TEST or Production resource was changed or accessed. No endpoint, test, import, migration or deployment was executed.
+
+### F. Exact next action
+Continue WP-03 Task/Sub-Task actor/provenance and remaining lifecycle/read/import/report/export/print consumer reconciliation. Reuse existing actor, assignee, hierarchy and lifecycle findings. Keep Gate 1 OPEN and do not implement before the audit and architecture gates close.
