@@ -355,3 +355,8 @@ Converted 24 existing partial-evidence field records into explicit target dispos
 
 ### 7.4 Evidence and open boundary
 Reused existing TST-REF-002/003/006/008/011/015, TST-SCH-003, TST-SEC-008/011/016, TST-REP-009, TST-GOV-002/007, TST-DOC-002 and TST-AUD-001 where relevant. All remain NOT_STARTED. No new test, finding or dependency ID was created. The closure matrix has 739 unique records and 20 columns; WP-03 retains 771 FIELD and 124 RELATIONSHIP records with 16 columns. The 24 dictionary statuses remain PARTIAL_EVIDENCE; System_Settings.Setting_Key and Setting_Value remain UNCLASSIFIED. No source code/runtime schema/data/TEST/Production resource changed.
+
+
+## 8. Cross-domain semantic-status reconciliation — 2026-12-15
+
+All 24 cross-domain field contracts from section 7 now have matching semantic-review classifications in WP03_ACCEPTANCE_TRACEABILITY.csv and the closure matrix. Twelve formerly SCHEMA_HEADER_PARITY_ONLY rows were advanced to CONFIRMED_SCOPE_CANDIDATE or REVIEWED_PARTIAL; the other twelve had already received semantic classifications and were aligned to the more detailed target/consumer contract. No dictionary metadata status or acceptance status changed. This is semantic review status, not completed acceptance evidence or physical schema approval.
