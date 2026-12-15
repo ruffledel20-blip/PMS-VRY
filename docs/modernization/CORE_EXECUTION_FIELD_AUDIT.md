@@ -108,3 +108,32 @@ Reviewed all 27 `PROJECTS / Projects` manifest and dictionary fields against `Co
 - **TST-SCH-009** adds planned behavior coverage for all 27 Project fields and UI/server/reader/report/migration parity. It remains NOT_STARTED. The five UNCLASSIFIED dictionary fields are outside the Projects table and remain unchanged.
 
 No source code, configuration, live data, TEST or Production resource was modified. No endpoint or runtime test was executed.
+
+
+## Canonical Task and Sub-Task source-contract tranche — 2026-12-15
+
+### Scope and evidence
+
+Continued the incomplete core-entity review using the current source writers, shared normalizer, hierarchy progress calculator, archive/reference guards, active UI form and existing field dictionary. The source manifest has 30 fields for the logical Task table (currently stored in `Sub_Activities`) and 34 fields for the logical Sub-Task table (currently stored in `Tasks`). Before this tranche, 21/30 and 26/34 fields respectively remained `PARTIAL_EVIDENCE` in the dictionary; this review records source behavior but does not automatically promote every field to a final approved target definition.
+
+### Canonical entity and parent mapping
+
+- Logical **Task** target is `Tasks` with primary identity `Task_ID`. Current source writer `apiSaveSubActivity` stores the logical Task in the source `Sub_Activities` tab under `Sub_Activity_ID`, generates its ID through the current `SAC` prefix path, and requires an immediate Activity parent resolved from `Activity_ID`. The source also stores `Main_WBS_ID` as denormalized Module ancestry and `Project_ID` as explicit scope.
+- Logical **Sub-Task** target is `Sub_Tasks` with primary identity `Sub_Task_ID`. Current source writer `apiSaveTask` stores it in the source `Tasks` tab under `Task_ID`. The writer requires the immediate parent discriminator to resolve to the logical Task (current source value `SUB_ACTIVITY`) and validates the parent through `resolveExecutionParent_`. It also stores `Sub_Activity_ID` plus denormalized `Activity_ID` and `Main_WBS_ID` ancestry.
+- The target relationship contract must use canonical immediate-parent keys: `Tasks.Activity_ID → Activities.Activity_ID` and `Sub_Tasks.Task_ID → Tasks.Task_ID`. The source `Parent_Type`/`Parent_ID` polymorphic pair and duplicated ancestry columns are not target defaults. Their historical values are migration evidence only; any retained derived/snapshot field requires an explicit consumer-backed target justification.
+- Project_ID is currently persisted and used by source ownership, scope checks, progress calculation and reference validation. Whether it remains a persisted target scope key or is derived from ancestry must be resolved against all consumers and query/security performance contracts; do not remove it by assumption.
+
+### Writer and field behavior confirmed
+
+- Both writers require a nonblank name and active, non-archived Project. Parent resolution verifies same-Project ancestry. Reparenting is guarded by cross-module reference checks.
+- The shared normalizer accepts Code, Name, Description, Sequence, Responsible_Person, Assigned_To_User_ID, Assigned_To_Email, Unit, Target_Quantity, Actual_Quantity, Weight, baseline/actual dates and durations, Planned_Progress, Actual_Progress and Status.
+- Sequence, quantities, weight and durations are optional when omitted/blank; supplied values are coerced to Number and must be finite and non-negative. Progress values are optional when omitted/blank and must be finite within 0–100. The helper does not enforce strict date-only syntax, date ordering, status catalogue membership, code uniqueness or assignee identity resolution.
+- On create, both writers generate actor and timestamp provenance, default Status to `Not Started`, set Is_Archived false, initialize reported progress inputs, and set Progress_Input_Initialized true. Update preserves omitted fields through `preserveExecutionFields_`; reported progress compatibility behavior depends on the existing initialization flag.
+- The progress calculator validates unique IDs and same-Project ownership for each node type, resolves immediate parent maps, checks denormalized ancestry consistency and derives parent progress from immediate children. It consumes quantity/weight/duration/progress values and accepted-quantity evidence.
+- Archive guards protect active children, Progress Updates, Quality Inspections, Quality NCR, Quality Acceptance and Unified Actions references. These lifecycle/reference constraints must be represented in target FK and delete/archive rules.
+
+### Remaining field and consumer work
+
+The field dictionary still marks 21/30 source Task fields and 26/34 source Sub-Task fields as PARTIAL_EVIDENCE. Complete field-by-field writer/reader/validator/UI/report/export and relationship reconciliation before approving the target headers. In particular, resolve Project_ID persistence, canonical generated-ID format, business-code uniqueness, strict date and status domains, numeric bounds/precision, assignment identity semantics, and which progress fields are user inputs versus derived outputs. Existing actor, assignee, relationship, schedule and quality audits remain authoritative for their covered topics and must be reused rather than repeated.
+
+No new finding or dependency ID was added because this tranche extends existing source-contract coverage and does not establish a separate defect beyond existing registered issues. No dictionary status was promoted without complete evidence. The five UNCLASSIFIED dictionary fields remain unchanged. No source, runtime, schema, database, TEST or Production resource was changed or accessed; no endpoint or test was executed.
