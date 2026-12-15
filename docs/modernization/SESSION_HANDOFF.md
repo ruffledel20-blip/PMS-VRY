@@ -1,5 +1,19 @@
 
 
+## LATEST CONTINUATION CHECKPOINT — cross-domain field contract tranche — 2026-12-15
+
+**Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 3032a293ae44be1e5ec09417b204e6e334c7998d.
+
+**Completed:** mapped 24 existing partial-evidence fields across Project Assignments, Audit Logs, Modules, Schedule Dependencies, Change Requests, Change Approvals, Document Register, API Request Ledger, Progress Updates and Risks. Updated all 24 crosswalk fields; refreshed 24 dictionary matrix records and added 12 missing crosswalk matrix records. Matrix now contains 739 unique records. No dictionary status promoted. System_Settings.Setting_Key and Setting_Value remain UNCLASSIFIED.
+
+**Target decisions:** Project assignment email is consistency-only, not authorization; audit Module_Name maps to canonical Resource_Key but system-event mapping remains open; revision tokens remain ChangeSet-managed; Change Approval assignees require stable User_ID; document supersession is an immediate Approved same-Project revision chain; API ledger actor and Project scope are typed snapshots, not simple FKs; Progress Log uses canonical Module_ID and strict same-Project Activity ancestry.
+
+**Validation:** all 24 crosswalk field rows and corresponding matrix rows updated; existing tests linked only where relevant and remain NOT_STARTED. No source/runtime code, schema, data, TEST or Production resource changed.
+
+**Exact next action:** close the remaining field contracts from existing evidence and reconcile the 89 PARTIAL_EVIDENCE plus five UNCLASSIFIED dictionary fields without repeating source reviews. Preserve the two System_Settings fields and three NCR fields as UNCLASSIFIED. Then complete canonical schema approval and implementation entry gates; no runtime changes before TEST authorization.
+
+
+
 ## LATEST CONTINUATION CHECKPOINT — migration exception design contract — 2026-12-15
 
 **Authoritative branch:** modernization/control-baseline. **Verified HEAD before this tranche:** 5098534a07b3cb4a939804c2114b6dce795f6458.
