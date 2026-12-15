@@ -2647,3 +2647,39 @@ Produce:
 6. Separate approved grant-change schedule showing exactly which Assignment_ID/resource/action flags an Administrator authorized.
 
 This inventory is read-only. It does not write target grant rows, modify role permissions, resolve ambiguous identities or create new Project Assignments.
+
+## 64. Permission/action implementation-readiness consolidation — 2026-12-15
+
+### 64.1 Binding design baseline already established
+This readiness consolidation reuses, and does not reopen, DEC-008, DEC-009, DEC-013 and DEC-014. The following design inputs are already recorded:
+- Exact 28-resource canonical namespace; no source-era resource aliases, fallback or dual-write.
+- Complete 28 × nine-action applicability matrix in section 57. Every one of 252 cells has an explicit S/C/A/SYS/N disposition. Unsupported actions deny; A/SYS are outside ordinary assignment grants; C remains conditional on operation/state guards.
+- Assignment_ID × Resource_Key grant identity, not role-wide grant inheritance. Role labels remain descriptive only; new assignments begin all-denied; role changes do not mutate grants; assignment deactivation makes grants ineffective.
+- Candidate grant-row field contract, nine strict Boolean flags, unique Assignment_ID + Resource_Key, optimistic Grant_Version, audited Administrator writer, 28-row assignment initialization and rollback/read-back in sections 58–62.
+- Trusted-Administrator-only grant management and user/assignment/system-administration boundaries; stable User_ID, exact Active/TRUE assignment lifecycle and matching email checks.
+- Read-only source Role_Permissions migration inventory and exception classes in section 63. No source role/resource row may be fanned out by role label or copied as an assignment grant without per-Assignment_ID review.
+
+These are design recommendations under binding decisions, not a frozen physical schema, a live permission grant migration or implementation authorization.
+
+### 64.2 Runtime implementation blockers remain explicit
+The current repository findings still identify the following implementation work. No finding/dependency status is changed by this consolidation:
+- **Resolver and schema:** PMS-SEC-001/009/023; DEP-073/125. Replace role ceilings, last-row-wins duplicates, missing-row inheritance and source-era resource aliases with exact canonical assignment-grant resolution and fail-closed behavior. Security.gs still exposes only the source action model; Archive/Restore and canonical resource keys must be implemented with the approved schema.
+- **Administrator grant management:** PMS-SEC-002; DEP-102/107. Build the trusted-Administrator-only read/write API and UI; the current matrix is read-only. Every mutation needs reason, before/after, lock, version, read-back and audit.
+- **Page/action UI parity:** PMS-SEC-003/004; DEP-009/100. Replace role-name/page maps and client-only action assumptions with effective canonical View/action grants in both templates. Backend gates remain authoritative.
+- **Assignment identity/preflight:** PMS-SEC-005, PMS-GOV-004; DEP-057/073/102. Enforce stable User_ID, exact Assignment_ID, matching email, explicit Active/TRUE lifecycle and same-Project ownership. No OR-match authorization or automatic role fan-out.
+- **Endpoint/action enforcement:** PMS-SEC-011/013/014/016/020/021/022/024/025/026; DEP-082/088/104/110/111/112/126/127/128. Reconcile exact action checks and preauthorize every composite/multi-resource operation before writes. Preserve independent Project, ownership, ancestry, workflow, approval, idempotency and reference safeguards.
+- **Lifecycle/audit:** PMS-AUD-003; DEP-131. Task/Sub-Task Archive/Restore must enforce separate DEC-013 grants and persist the exact user-supplied reason with actor/time/Project/canonical entity/before-after evidence.
+- **Schema authority:** PMS-SCH-037; DEP-129. The candidate grant relation and audit fields must enter the approved canonical manifest/dictionary only after cross-work-package schema closure; do not create a permission table directly from this proposal.
+
+### 64.3 Live source-grant snapshot dependency
+The row-level TEST, DEVELOP and PRODUCTION Role_Permissions / Project_Assignments / Users / Projects snapshots required by section 63 have not been collected. The Google Drive connector search returned the provider as disabled by the organization administrator and unavailable for connection in this workspace. No live spreadsheet was accessed. Do not infer environment data from repository source or from prior sheet IDs. The source inventory remains blocked until authorized read-only snapshots are made available through an approved route. Production remains read-only and untouched.
+
+### 64.4 Implementation entry decision
+**Not ready to implement permission storage/resolver or migrate grants.** The 28 × nine applicability and assignment-grant design baselines are complete enough to avoid reopening architecture, but the target canonical schema is not approved, endpoint/action runtime enforcement remains open, assignment identity preflight is not executed, and no environment source snapshots exist. The first bounded permission implementation package, after Gate 1/2/3 scope approval, is:
+1. canonical grant-store schema/manifest/dictionary integration;
+2. trusted-Administrator-only grant resolver/read/write transaction and preflight;
+3. both-template Administrator grant UI and effective page/action gate parity;
+4. endpoint-by-endpoint canonical action enforcement and audit attribution;
+5. offline deterministic tests, then separately authorized isolated TEST validation and rollback.
+
+Do not split the grant-store/resolver from its strict preflight or leave the old resolver as a fallback. Do not implement a role-wide grant migration. No code, manifest, live permission row, TEST or Production resource was changed in this tranche.
