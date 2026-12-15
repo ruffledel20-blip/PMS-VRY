@@ -3916,3 +3916,26 @@ Continue the final source/action coverage check for remaining composite report c
 - Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 46 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md. No new finding/dependency/test ID.
 - Current export census is complete for the inventoried source set. Remaining programme work includes formal PMO candidate classification/decision, canonical authorization implementation planning, acceptance-test design/execution gates, and separate EVM source-array provenance validation. WP-02/WP-06 remain AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. No implementation, tests, migration, TEST or Production activity is authorized.
 - Next action: reconcile PMO capability candidates and their exact source/action gates against the existing PMO matrix and DEC-008/009, keeping every proposed PMO key unapproved pending formal decision. Continue to preserve the fixed 28-resource target namespace and do not duplicate prior export/UI findings.
+
+
+## Session continuation checkpoint — 2026-12-15 (PMO candidate source/action reconciliation)
+
+### A. Verified source disposition
+- PMO Alerts: current reads use Projects View plus source View for Team_Workload, Financial_Monitoring, Procurement_Logistics, Milestones, Deliverables and Permits. Derived projection; do not add a PMO_Alerts key without a distinct approved security boundary.
+- Unified Digest: composes Executive, Alert and Schedule Risk readers. Read retains source View; copy/email requires exact union of source Export grants. No PMO_Digest key or dispatch action is approved.
+- Cross-Module Work: derived from Projects plus source View for Milestones, Deliverables and Permits. Keep source View/Project checks; no independent key absent separate boundary evidence.
+- Escalations and Snapshots: separate persisted ledgers, currently guarded by Projects View/Edit plus privileged-role checks. No direct one-to-one target resource exists in DEC-014's fixed 28-resource base; keep proposed PMO_Escalations/PMO_Snapshots unapproved until formal classification.
+- Digest trigger configuration: isPhase17Admin_ relies on ctx.isGlobalViewer or Administrator identity; Security.gs binds global viewer only to trusted Administrator authentication. Preserve as trusted-Administrator system operation.
+- System Readiness: current apiGetSystemReadinessStatus uses privileged-role plus Projects View and exposes spreadsheet name/ID, tab and trigger metadata. It does not use the trusted Administrator helper; target must restrict it to trusted Administrator.
+- Client Presentation: apiGenerateClientPresentation uses Projects Edit plus privileged role and reads Project, Module/WBS, Activity, Permit, Milestone, Deliverable, Risk and Issue data without source Export gates before public deck publication. Require selected-source canonical Export grants before publication. apiGetPresentationScopeOptions returns Share_Token/shareUrl under Projects View; separate bearer-token disclosure from ordinary metadata.
+- Digest email: apiDispatchPmoDigestEmail accepts client-supplied body and sends under Projects View plus privileged-role guard; it does not bind content to a server-generated source manifest. Require approved dispatch authority, source Export preflight and durable duplicate-send protection under PMS-API-004 / TST-API-003.
+
+### B. Documentation and decisions
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 47 and PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md section 8.
+- Refined PMS-SEC-003 / PMS-REP-001 / DEP-100 / TST-SEC-001 / TST-REP-001. No new finding, dependency or test ID.
+- DEC-014's fixed 28-resource base remains unchanged. All PMO candidate keys and the proposed dispatch action remain unapproved; no schema, registry or permission changes were made.
+- WP-02/WP-06 remain AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios NOT_STARTED.
+- No source/runtime configuration, permissions, database, Google Sheets, Apps Script project, Script Property, trigger, token, TEST or Production resource was changed or accessed. No endpoint, email, snapshot, deck or clipboard operation was executed; no tests were run.
+
+### C. Next action
+Prepare the consolidated target role/resource/action matrix and implementation dependency map using the fixed 28-resource namespace and approved DEC-008/009/013/014 only. Keep unresolved Escalation/Snapshot and Client Presentation capabilities explicitly blocked for formal decision; do not add PMO keys or new action verbs. Identify the minimum formal decisions needed before any authorization implementation design can be baselined. Continue zero-cost, data-preservation and TEST-before-Production constraints; no implementation or TEST/Production activity is authorized.
