@@ -4484,3 +4484,10 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - TEST_AND_ACCEPTANCE_REGISTER: 89 scenarios, all NOT_STARTED.
 - WP03_ACCEPTANCE_TRACEABILITY: 895 rows total (771 FIELD + 124 relationship rows); 385 FIELD rows at SCHEMA_HEADER_PARITY_ONLY.
 - PMS-SCH-038 / DEP-130 / TST-SCH-014 are newly added. No source changes, test execution, TEST mutation or Production activity.
+
+
+### K. Task/Sub-Task downstream consumer census
+- Traced Project overview and WBS/Gantt readers, execution CPM, baseline snapshot capture/restore, progress recalculation/rollback, Quality Acceptance, EVM evidence, archive/delete guards, schedule CSV/print exports and active index.html tree rendering.
+- Required target contracts: canonical immediate parent FKs, unique typed IDs, same-Project scope, validated ancestry, constrained derived-progress writes, typed historical references, and fail-closed archive/delete reference checks.
+- Existing findings PMS-HIE-003/005/006/007, PMS-SCH-018/019/020/022/024 and PMS-SEC-025 govern these topics; do not duplicate them. Source-era direct-child UI compatibility paths and old physical tab names must not be retained in target state.
+- Next: finish field-by-field reader/consumer/export mapping and decide, from evidence, target persistence of Project_ID, ancestry and progress input/output fields. Keep PMS-SCH-038 open and do not patch source during audit.
