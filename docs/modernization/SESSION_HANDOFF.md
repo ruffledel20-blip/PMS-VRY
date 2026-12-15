@@ -4550,3 +4550,49 @@ Continue WP-03 Pass B in `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`, `COR
 
 ### H. Commit and persistence
 Verified persisted on the existing authoritative branch. Commit: `c00f64f06e760a157bf4a20d1d963e6166038fb3`. GitHub read-back confirms this handoff section and the supporting audit/status updates are present. No branch was created or merged.
+
+
+## Session continuation checkpoint — 2026-12-15 (Task/Sub-Task request-schema and writer validation pass)
+
+### A. Repository starting checkpoint
+- Branch: `modernization/control-baseline`.
+- Starting HEAD: `cf3db7fea57a093bc269cf562b44cdaaf4334a0f`.
+- Re-read the current SESSION_HANDOFF, WORK_PACKAGE_STATUS, Task/Sub-Task audit, CORE_EXECUTION_FIELD_AUDIT, TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION, FIELD_DICTIONARY_BASELINE, RELATIONSHIP_REGISTER and WP03 acceptance crosswalk before continuing.
+
+### B. Work performed
+- Inspected full Code.gs Task and Sub-Task writer functions, shared normalizer/preservation helper, parent resolver and re-parent safety guard.
+- Inspected Security.gs API V2 nested request schemas and nested field validator for both save endpoints.
+- Inspected active index.html Task/Sub-Task edit form population and save payload construction.
+- Re-parsed FIELD_DICTIONARY_BASELINE.csv using its table-key mapping. Logical Task corresponds to 30 source SUB_ACTIVITIES fields (9 VERIFIED_SOURCE_REVIEW, 21 PARTIAL_EVIDENCE). Logical Sub-Task corresponds to 34 source TASKS fields (8 VERIFIED_SOURCE_REVIEW, 26 PARTIAL_EVIDENCE). Total 64 fields; 17 verified and 47 partial. This corrects the prior checkpoint's per-entity split (7/23 and 10/24); the aggregate count was correct. Five UNCLASSIFIED fields remain unchanged.
+
+### C. Source-backed findings
+- Security.gs nested request schemas type-check only enumerated fields and are not complete persisted-field contracts; some persisted/UI fields are outside the enumerated field lists.
+- Shared normalizer checks nonblank name, finite non-negative Sequence/quantity/Weight/duration values and progress within 0–100. The inspected child-writer path does not establish strict calendar-date parsing, status enum membership, weight ceilings or child business-code uniqueness.
+- Both writers require active Project context, resolve parent and same-Project ancestry, reject archived parents, stamp audit metadata, recalculate project progress and attempt rollback on recalculation failure. Target design must not copy source-era ancestor/discriminator columns.
+- Baseline duration is derived from baseline dates only when no explicit nonempty duration is supplied. Target rules for date chronology, inclusive/exclusive duration, manual override and actual-duration derivation remain open.
+- Existing PMS-SCH-014 governs core field validation; PMS-SCH-038 governs omitted-versus-explicit-empty updates; PMS-SCH-027/PMS-GOV-004 govern stable assignee identity. No duplicate finding/dependency/test IDs were created.
+
+### D. Documentation updates
+- TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md: added source-backed request schema, writer validation and corrected dictionary status breakdown.
+- WORK_PACKAGE_STATUS.md: recorded WP-03 pass and correction.
+- SESSION_HANDOFF.md: appended this checkpoint.
+- No update to MASTER_CONTROL.md or DECISION_LOG.md: programme-level status and binding decisions did not change.
+- No register or dictionary row/status changes were justified; existing IDs remain authoritative.
+
+### E. Remaining work
+- Complete field-by-field type, requiredness, validation, default, persistence, lifecycle and consumer review for all 64 fields.
+- Close Project ownership, canonical immediate-parent FK, generated ID uniqueness, business-code uniqueness, text constraints, numeric precision/units/bounds, date/duration, status, progress provenance and assignee identity semantics.
+- Reconcile every field against imports, reports, export, print, historical references and archive/delete guards.
+- Reconcile acceptance scenarios and dependencies before ordered canonical target headers.
+- WP-03 remains AUDITING; Gate 1 OPEN; no implementation readiness.
+
+### F. Safety
+- No application source, schema, database, spreadsheet, permissions, TEST or Production resource changed or was accessed.
+- No endpoint, automated test, migration or deployment executed.
+- No branch creation, merge or rebase.
+
+### G. Exact next action
+Continue the 64-field Task/Sub-Task review from the dictionary rows, starting with identifier/Project/parent/code fields and their actual generation, uniqueness, import and read consumers. Reconcile source facts against existing PMS-SCH-014, PMS-SCH-038, PMS-SCH-027/PMS-GOV-004 and hierarchy findings. Do not promote partial classifications, create duplicate findings, publish target headers, or begin implementation before the applicable audit and architecture gates close. Keep all five UNCLASSIFIED fields unchanged. No TEST mutation or Production action is authorized.
+
+### H. Starting checkpoint verification
+This session's documentation writes and resulting commit must be read back from GitHub before claiming persistence.
