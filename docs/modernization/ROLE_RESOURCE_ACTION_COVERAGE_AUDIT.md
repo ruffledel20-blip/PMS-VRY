@@ -1885,3 +1885,71 @@ The generic Project Controls registry exposes a Delete operation for configured 
 ### F. Method and limitations
 
 This tranche inspected the authoritative Code.gs, ChangeSet.gs and Governance.gs source blobs and enumerated active delete/archive/restore functions. It is static source evidence, not runtime proof. The function inventory did not establish a Project hard-delete path or Task/Sub-Task hard-delete path; do not infer that an uninspected external integration cannot exist. No source, database row, schema, permission grant, spreadsheet, Script Property, TEST or Production resource was changed or accessed. No endpoint or test was run. No new finding, dependency, test or decision ID was created.
+
+
+## 52. Composite reader and export source-grant reconciliation — 2026-12-15
+
+### A. Project Overview reader
+
+Current apiGetProjectOverviewData requires Projects.view, then conditionally reads:
+- Module rows, Activity rows, Task rows and Sub-Task rows behind one source-era WBS_Schedule.view gate.
+- Milestones, Deliverables, Risks and Issues behind their respective View gates.
+- Weekly Reports behind the combined Progress.view AND Weekly_Reports.view condition, although this reader's weekly narrative source is the Weekly Reports table; Module names/progress context comes from Module rows.
+- Project-level schedule/progress fields are also hidden behind WBS_Schedule.view.
+
+Target contract:
+- Projects.view governs Project identity and Project-owned fields.
+- Modules.view, Activities.view, Tasks.view and Sub_Tasks.view govern their respective returned hierarchy datasets.
+- Project_Schedule.view governs schedule-derived Project Schedule fields if those remain part of this reader's output.
+- Milestones.view, Deliverables.view, Risks.view and Issues.view remain independent.
+- Weekly_Reports.view governs Weekly Report records and narratives; Modules.view is additionally required for Module labels/ancestry. Do not require Progress.view merely as a proxy for Weekly_Reports.view unless a distinct Progress source is added to the reader.
+- The response must identify unavailable datasets rather than silently represent denied data as empty records. Any aggregate requiring a complete hierarchy must be withheld or marked incomplete if one or more required source grants are absent.
+
+### B. Project WBS/Schedule and Gantt readers
+
+apiGetProjectWbsAndSchedule currently uses WBS_Schedule.view for Module, Activity, Task, Sub-Task, Dependency and Baseline source arrays, and separately checks Quality_Management.view when accepted-quantity Quality Acceptance data is included. apiGetGanttAndBaselines begins with Gantt_Chart.view, conditionally reads Project metadata under Projects.view, and uses WBS_Schedule.view for hierarchy arrays, active dependencies and baseline snapshots.
+
+Target contract:
+- Modules.view, Activities.view, Tasks.view and Sub_Tasks.view govern their own returned entity arrays.
+- Schedule_Dependencies.view governs dependency-edge rows.
+- Project_Schedule.view governs baseline, calendar, Gantt and schedule projection data; Gantt is not a separate resource.
+- Projects.view governs any Project record metadata returned.
+- Quality_Management.view is required when accepted-quantity/Quality Acceptance records are read.
+- If CPM, baseline comparison or another calculation depends on a complete source graph, require all grants needed for the complete graph before calculating it; do not calculate from a silently partial graph and present it as complete.
+- apiGetProjectControlsInputs and apiGetPortfolioControlsSummary repeat the same source-era WBS_Schedule gate for multiple independent datasets. Split these gates to the same canonical source grants; Portfolio-level outputs also retain Portfolio.view and exact Project assignment scope.
+
+### C. Progress, Weekly Reports and dashboard readers
+
+- apiGetProgressAndWeeklyReports starts with Progress.view, conditionally reads Weekly Reports under Weekly_Reports.view, hierarchy context under WBS_Schedule.view and Project metadata under Projects.view. Target grants are Progress.view, Weekly_Reports.view, the relevant canonical hierarchy View grants, and Projects.view for Project metadata. Do not use one resource as a proxy for another.
+- apiGetExecutiveDashboardData starts with Projects.view and conditionally reads Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress and Weekly_Reports under their own View grants. This is a positive source-specific gate pattern; preserve the independent Project assignment filter and mark metrics unavailable when a source is denied.
+- apiGetPortfolioData starts with Portfolio.view and separately gates Milestones, Risks, Issues, Deliverables, Permits, Approvals, Team_Workload, Procurement_Logistics and Financial_Monitoring. Preserve those source gates and the visible-Project contributor filter. Any hierarchy/schedule data still gated by WBS_Schedule must be split into the canonical hierarchy and Project_Schedule source grants.
+- apiGetPortfolioControlsSummary composes Risks, Issues, Milestones, Activities, Tasks, Sub-Tasks, Baselines and Financial Monitoring. Target gates must be Risks.view, Issues.view, Milestones.view, Activities.view, Tasks.view, Sub_Tasks.view, Project_Schedule.view and Financial_Monitoring.view respectively; Module/Activity/Task/Baseline completeness must be represented explicitly.
+- apiGetGovernanceData already gates Approval, Change Management, Action Register, Meeting Management, Document Control and Quality datasets independently. Preserve this exact-resource pattern and its Project assignment check.
+
+### D. Cross-resource reference metadata
+
+Existing dependencies DEP-103 and DEP-106 identify missing cross-resource reference-data checks:
+- apiGetTeamWorkloadData requires Team_Workload.view and filters assignment rows to Projects visible through assignment scope, but it also returns Project_Name labels without Projects.view and Module IDs/names without Modules.view.
+- apiGetProcurementFinancialData requires Procurement_Logistics.view and Financial_Monitoring.view but also returns Module reference IDs/names without Modules.view.
+- Target: require Projects.view before returning Project names and Modules.view before returning Module names; otherwise return stable IDs only. Preserve the primary feature View grant and Project assignment scope. Do not elevate a reference-data read into a broad schedule permission.
+
+### E. Export source sets
+
+| Export operation | Current gate | Required canonical target preflight |
+|---|---|---|
+| Project-summary portfolio CSV | Projects.view plus Projects.export | Projects.export and per-Project scope. No Portfolio.export. |
+| Team Workload CSV | Team_Workload.export | Team_Workload.export. |
+| Procurement CSV | Alias resolver currently accepts canonical and source-era aliases | Procurement_Logistics.export only. |
+| Financial Monitoring CSV | Alias resolver currently accepts canonical and source-era aliases | Financial_Monitoring.export only. |
+| Progress CSV | Progress.export | Progress.export. |
+| Weekly Reports CSV | Weekly_Reports.export | Weekly_Reports.export. |
+| Quality composite CSV | Quality_Management.export | Quality_Management.export, with exact Project scope. |
+| EVM composite CSV | Financials alias | Financial_Monitoring.export only. |
+| Schedule composite CSV | One WBS_Schedule.export gate emits nine table groups across eight canonical resources | Modules.export, Activities.export, Tasks.export, Sub_Tasks.export, Schedule_Dependencies.export, Project_Schedule.export, Milestones.export and Deliverables.export. Preflight every grant before reading any source or producing output; deny atomically, never return a partial bundle. Reuse DEP-104 / PMS-SEC-016 / TST-REP-001. |
+| Feature module report | Selected resource's Export action | Preserve the exact selected resource Export gate. Keep unsupported report selectors unavailable; no generic Projects fallback. |
+
+Client-side Project Overview/WBS/Gantt report builders, Progress/Weekly downloads/print and PMO clipboard outputs remain separately covered by PMS-SEC-003 and PMS-REP-001 and their existing acceptance scenarios. Their client-side visibility is not a substitute for server-side export preflight; selected composite sections must be authorized against every source resource actually included.
+
+### F. Traceability and limits
+
+This reconciliation refines existing PMS-SEC-003, PMS-SEC-004, PMS-SEC-016, PMS-REP-001, DEP-100, DEP-103, DEP-104 and DEP-106, and existing TST-SEC-001 / TST-REP-001 coverage. No duplicate finding, dependency, test or decision ID was created. The source scans are static; they do not establish runtime correctness. No endpoint, spreadsheet, permission row or external environment was accessed or changed. No test was executed.

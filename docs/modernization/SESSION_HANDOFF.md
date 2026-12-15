@@ -4065,3 +4065,32 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Confirm every Delete candidate against the actual configured registry table and every record-state/reference guard; do not generalize generic endpoint existence into unrestricted Delete.
 3. Complete composite reader/export source grant reconciliation, including Progress/Weekly Reports, Team Workload, schedule composite CSV and Project Overview.
 4. Once the applicability map is evidence-complete, prepare the explicit six-role grant proposal and PMO capability decision package. Keep PMO candidates blocked and make no permission schema, role grant, registry, source, runtime, TEST or Production changes.
+
+
+## Session continuation checkpoint — 2026-12-15 (composite reader and export source-grant reconciliation)
+
+### A. Starting checkpoint
+- Authoritative branch: modernization/control-baseline.
+- Starting HEAD verified: 711b88a2dca9923c7685af38ebe84f6e233bec53.
+- Continued from the exact prior next action; no delete/lifecycle review was repeated.
+
+### B. Work performed and evidence
+- Re-read active Code.gs reader/export endpoints and existing audit/dependency records.
+- Reconciled Project Overview, Project WBS/Schedule, Gantt/Baselines, Progress/Weekly Reports, Team Workload, Procurement/Financial Monitoring, Executive Dashboard, Portfolio Controls Summary, Governance and feature report exports.
+- Identified WBS_Schedule source-era gates that combine Module, Activity, Task, Sub-Task, Schedule Dependency and Project Schedule datasets; target must use independent canonical View grants.
+- Identified Project Overview's current Progress.view + Weekly_Reports.view gate even though its weekly narrative source is Weekly Reports and Module context; target should use Weekly_Reports.view and Modules.view, with Progress.view only if Progress records are actually included.
+- Reconfirmed DEP-103/DEP-106: Team Workload and Procurement/Financial readers return Module labels without Modules.view; Team Workload also returns Project_Name without Projects.view. Target may return stable IDs where the related name View grant is absent.
+- Reconfirmed DEP-104: schedule CSV emits nine table groups spanning eight canonical resources behind one WBS_Schedule.export gate. Target must preflight all eight source Export grants before any read/output and deny atomically.
+- Confirmed Executive Dashboard, Portfolio and Governance readers already have source-specific conditional View gates that should be preserved.
+- Added ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 52 and updated WORK_PACKAGE_STATUS.md and SESSION_HANDOFF.md.
+
+### C. Findings and status
+- Reused PMS-SEC-003 / PMS-SEC-004 / PMS-SEC-016 / PMS-REP-001, DEP-100 / DEP-103 / DEP-104 / DEP-106 and TST-SEC-001 / TST-REP-001. No duplicate IDs were created and no finding was marked resolved.
+- WP-02 remains AUDITING; other work-package statuses and gates remain as previously recorded.
+- No application source, manifest, dictionary, permission row, spreadsheet, Apps Script project, Script Property, trigger, TEST or Production resource was changed or accessed. No endpoint or test was executed.
+
+### D. Exact next action
+1. Complete the remaining nine-action applicability classification for Document_Control, Quality_Management, Change_Management, Deliverables and Approvals, including record-state constraints and cross-resource transitions.
+2. Verify all configured registry keys against the active registry map and UI action controls; retain the distinction between endpoint existence and supported target action.
+3. Close the remaining source-specific reader/export crosswalk for Project Overview, PMO clipboard/presentation outputs and client publication without creating PMO resource/action keys.
+4. Once the applicability map is evidence-complete, prepare the explicit six-role grant proposal and PMO capability decision package. Keep PMO candidates blocked and make no permission schema, role grant, registry, source, runtime, TEST or Production changes.
