@@ -4473,3 +4473,14 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 - Active UI omits Actual_Start_Date, Actual_Finish_Date, Actual_Duration and Planned_Progress, and always sends Sequence as blank. Ordinary edits can silently clear existing values. Assigned_To_User_ID loss remains separately registered as PMS-SCH-027/PMS-GOV-004.
 - Added PMS-SCH-038, DEP-130 and TST-SCH-014. Linked TST-SCH-014 to Task/Sub-Task field rows in WP03_ACCEPTANCE_TRACEABILITY.csv. Supporting source audit and schema reconciliation documents updated.
 - Required next: complete the rest of the Task/Sub-Task consumer trace, then define one explicit omitted-versus-empty contract before any implementation. Do not patch this during audit. TST-SCH-014 remains NOT_STARTED; no test execution or data mutation.
+
+
+### J. Control totals after PMS-SCH-038 update — 2026-12-15
+- MASTER_AUDIT_REGISTER: 116 rows × 11 columns.
+- DEPENDENCY_REGISTER: 126 rows × 7 columns.
+- RELATIONSHIP_REGISTER: 124 rows.
+- CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER: 64 rows.
+- FIELD_DICTIONARY_BASELINE: 771 fields; five UNCLASSIFIED.
+- TEST_AND_ACCEPTANCE_REGISTER: 89 scenarios, all NOT_STARTED.
+- WP03_ACCEPTANCE_TRACEABILITY: 895 rows total (771 FIELD + 124 relationship rows); 385 FIELD rows at SCHEMA_HEADER_PARITY_ONLY.
+- PMS-SCH-038 / DEP-130 / TST-SCH-014 are newly added. No source changes, test execution, TEST mutation or Production activity.
