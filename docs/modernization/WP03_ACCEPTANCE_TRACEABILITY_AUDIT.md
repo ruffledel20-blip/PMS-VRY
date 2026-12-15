@@ -307,3 +307,28 @@ The closure matrix retains all 40 reconciliation records and now records both th
 Validation: 771 dictionary FIELD rows; 771 crosswalk FIELD rows; zero remaining exact-key metadata-status disagreements; dictionary and crosswalk status counts now agree at 677 `VERIFIED_SOURCE_REVIEW`, 89 `PARTIAL_EVIDENCE`, and five `UNCLASSIFIED`. Matrix remains 519 records (94 incomplete dictionary fields, 385 header-parity-only crosswalk fields, 40 retained reconciliation records). All matrix rows retain their original unique IDs and widths after the two new reconciliation columns were added.
 
 Next action: close the 94 incomplete dictionary field contracts and 385 header-parity-only crosswalk FIELD contracts by referencing existing source/consumer audits; investigate only specific missing target-contract evidence. Preserve the five unclassified fields and do not publish the canonical schema or change runtime code until target contracts and required approvals are closed.
+
+
+## Canonical schema closure — Project Calendar identity and history contract (2026-12-15)
+
+Closed the target design contract for six existing dictionary fields and five registered relationships using the current `FIELD_DICTIONARY_BASELINE.csv`, `SCHEMA_INVENTORY.csv`, `RELATIONSHIP_REGISTER.csv`, `WP03_ACCEPTANCE_TRACEABILITY.csv`, the calendar writer/reader review in `USER_AND_CALENDAR_REFERENCE_AUDIT.md`, and existing acceptance scenarios. No new source audit or test ID was created.
+
+### Target field contracts recorded
+
+- `Project_Calendars.Calendar_Version_ID`: persisted generated string primary key for the immutable catalog-version row; distinct from the composite natural key `(Calendar_ID, Version)`.
+- `Project_Calendar_Assignments.Calendar_Assignment_ID`: persisted generated globally unique string primary key. Global uniqueness must be checked across all Projects.
+- `Project_Calendar_Assignments.Project_ID`: required typed FK to `Projects.Project_ID`; Project ownership and permission scope remain independent.
+- `Project_Calendar_Assignments.Calendar_ID` + `Calendar_Version`: required composite FK to `Project_Calendars(Calendar_ID, Version)`; Calendar_Version is a positive integer and every historical reference must resolve to exactly one immutable definition with a matching hash.
+- `Project_Calendar_Assignments.Supersedes_Assignment_ID`: append-only self-reference; blank only on the first assignment, otherwise points to the immediately previous same-Project assignment with consecutive Assignment_Version.
+
+The matrix now records five relationship contracts: composite catalog natural key; composite catalog-version reference; assignment supersession chain; Project ownership FK; and the second relationship-register representation of the same catalog-version FK. The two source relationship entries for `Calendar_ID + Calendar_Version` and `Calendar_ID;Calendar_Version` are preserved as separate evidence records but must produce exactly one physical target FK, not duplicate constraints.
+
+### Source defect and acceptance linkage
+
+PMS-SCH-026 / DEP-059 remains OPEN. The writer's assignment-history precheck is Project-filtered, so global historical assignment-ID collisions may be missed; the reader checks global assignment-ID uniqueness but resolves catalog version/hash only for the latest assignment. The target contract therefore requires global identity checks and exact-one catalog/hash validation for every historical assignment. Invalid historical records must be classified; no renumbering, reparenting or silent repair is permitted.
+
+Existing `TST-REF-005` and `TST-REF-009` are linked to the five relationship records and relevant field rows; `TST-REF-003` remains the generic typed-reference/import preflight. These are planned traceability links only. All 89 acceptance scenarios remain `NOT_STARTED`; no test was executed. The six dictionary metadata statuses remain unchanged (PARTIAL_EVIDENCE where recorded). No runtime schema, code, spreadsheet, TEST or Production resource was changed.
+
+The closure matrix now contains 524 records: 94 incomplete dictionary fields, 385 parity-only crosswalk FIELD records, 40 retained metadata reconciliation records, and five relationship-register records. The five calendar relationship rows are fully specified as target contracts, with PMS-SCH-026 / DEP-059 and one duplicate relationship-register representation explicitly retained as design/implementation blockers.
+
+Next action: continue the matrix with the remaining incomplete fields and parity-only crosswalk rows, starting with the typed Quality Inspection/NCR/Acceptance execution-node and ancestry contracts. Reuse existing Governance, EVM, hierarchy and ancillary consumer audits; preserve the five unclassified fields until direct evidence supports classification.
