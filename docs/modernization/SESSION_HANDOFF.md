@@ -5116,3 +5116,31 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - WP-03 remains AUDITING; Gate 1 remains OPEN. WP-01/02/05/06 remain AUDITING; WP-04/08 NOT_STARTED; WP-07 AUDITING. All acceptance scenarios remain NOT_STARTED.
 - Continue WP-03 Pass B by classifying the remaining Task/Sub-Task scalar and operational fields in coherent groups: business/display text and sequence; assignee identity; quantities/weights; date/duration; progress/status; generated actor/time and lifecycle fields. For each, specify canonical field name, type, requiredness/nullability/default, validation, persistence, consumer and import/export contract. Reuse PMS-SCH-014/016/027/028/032/038, PMS-GOV-004/011 and existing dependency/test IDs. Do not infer business rules or promote dictionary status without complete evidence. Keep the five UNCLASSIFIED fields unchanged.
 - After field groups, complete cross-module reference/lifecycle and acceptance traceability. Do not repeat the completed typed schedule graph, Activity mirror/backfill or EVM source-array census absent contradictory source changes. No implementation before Gate 1 and architecture/design closure; no TEST mutation or Production action is authorized.
+
+
+## Session continuation — WP-03 Pass B scalar/operational field contract (2026-12-15)
+
+### A. Work completed after section 27
+- Re-read current Code.gs Task/ Sub-Task writers, normalizer, preservation helper, baseline-duration resolver, WBS/Gantt read endpoints and archive/restore endpoint; Security.gs nested request schemas; index.html active execution-child editor and save payload; ExecutionHierarchyProgress.gs pure progress calculator; and the complete Task/Sub-Task field dictionary.
+- Added section 28 to TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md with proposed target contracts for scalar and operational field groups: code/name/description, sequence/unit, assignee identity, quantities/weights, baseline/actual dates and durations, reported/calculated progress, progress provenance selector, status, generated actor/time and archive lifecycle.
+- Confirmed both write endpoints still materialize undefined mapped values as own-properties before preserveExecutionFields_ runs. This is the already-registered PMS-SCH-038 / DEP-130 defect, not a new finding. Confirmed UI omissions for planned progress, actual dates/duration and Sequence blank submission; assignee User_ID omission remains separately governed by PMS-SCH-027/PMS-GOV-004/PMS-GOV-011.
+- Confirmed Security nested schemas type-check many optional values but do not enforce real dates/chronology or a backend status domain. The progress engine distinguishes reported input from derived hierarchy progress and applies quantity/weighting rules by selected Project Progress_Method.
+
+### B. Important design boundaries
+- Do not treat free-text assignee labels/emails as User foreign keys. Internal Users and explicitly typed external contacts must be distinguished; historical free text is not auto-converted.
+- Do not assume code uniqueness, integer-only Sequence, default units, a fixed status domain, date chronology policy, duration unit, maximum precision/length or automatic actual-date derivation without approved evidence.
+- Keep reported progress, accepted-quantity evidence and derived hierarchy outputs separate. Replace the source boolean progress selector with an explicit target provenance contract rather than carrying an unexplained implementation flag.
+- Full report/export/import consumer mapping is still open. No field dictionary status has been promoted; 47 PARTIAL_EVIDENCE and five UNCLASSIFIED remain unchanged.
+
+### C. Documentation and control records
+- Updated TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md section 28, WORK_PACKAGE_STATUS.md and this SESSION_HANDOFF.md.
+- MASTER_AUDIT_REGISTER.csv and DEPENDENCY_REGISTER.csv were rechecked. Existing PMS-SCH-027/PMS-SCH-038/PMS-GOV-004/PMS-GOV-011/PMS-AUD-003, DEP-130 and TST-SCH-014 already govern the identified issues; no duplicate finding/dependency/test ID was created and no register row needed a status change.
+- MASTER_CONTROL.md and DECISION_LOG.md remain unchanged: no programme-level status or binding decision changed.
+
+### D. Safety
+- Static source and documentation review only. No source code, runtime database, Google Sheet, TEST or Production resource changed or was accessed. No tests, imports, exports, migrations or deployments were run. No branch or merge action was performed.
+
+### E. Exact next action
+- Continue WP-03 Pass B with field-by-field report/export/import consumer closure for the 64 Task/Sub-Task fields. Reconcile every field to all scoped readers, reports, snapshots, CSV exports, generic import mappings, validation and lifecycle/reference protections. Prioritize whether source-only and duplicated fields can be derived or removed from the target without losing provenance or downstream contract behavior.
+- Then close remaining target schema type/nullability/default/validation and historical migration exception rules; update the dictionary only when each field has complete evidence. Preserve five UNCLASSIFIED fields until evidence supports classification.
+- WP-03 remains AUDITING; Gate 1 OPEN; all 89 acceptance scenarios NOT_STARTED. Do not start implementation, tests, TEST mutation or Production action without the required gate closure and authorization. Do not repeat the completed typed dependency graph, Activity mirror/backfill or EVM source-array census absent contradictory evidence.
