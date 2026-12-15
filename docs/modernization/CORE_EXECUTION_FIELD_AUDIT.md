@@ -128,7 +128,7 @@ Continued the incomplete core-entity review using the current source writers, sh
 - Both writers require a nonblank name and active, non-archived Project. Parent resolution verifies same-Project ancestry. Reparenting is guarded by cross-module reference checks.
 - The shared normalizer accepts Code, Name, Description, Sequence, Responsible_Person, Assigned_To_User_ID, Assigned_To_Email, Unit, Target_Quantity, Actual_Quantity, Weight, baseline/actual dates and durations, Planned_Progress, Actual_Progress and Status.
 - Sequence, quantities, weight and durations are optional when omitted/blank; supplied values are coerced to Number and must be finite and non-negative. Progress values are optional when omitted/blank and must be finite within 0–100. The helper does not enforce strict date-only syntax, date ordering, status catalogue membership, code uniqueness or assignee identity resolution.
-- On create, both writers generate actor and timestamp provenance, default Status to `Not Started`, set Is_Archived false, initialize reported progress inputs, and set Progress_Input_Initialized true. Update preserves omitted fields through `preserveExecutionFields_`; reported progress compatibility behavior depends on the existing initialization flag.
+- On create, both writers generate actor and timestamp provenance, default Status to `Not Started`, set Is_Archived false, initialize reported progress inputs, and set Progress_Input_Initialized true. Although both writers call `preserveExecutionFields_`, the intended omitted-field preservation does not work reliably: each writer constructs a normalized input object with own-properties for all mapped fields, including properties whose payload values are `undefined`; `normalizeExecutionChildPayload_` copies those own-properties, so `preserveExecutionFields_` treats omitted values as supplied and does not restore the existing values. This is a source-confirmed silent data-loss defect, now registered as PMS-SCH-038 / DEP-130.
 - The progress calculator validates unique IDs and same-Project ownership for each node type, resolves immediate parent maps, checks denormalized ancestry consistency and derives parent progress from immediate children. It consumes quantity/weight/duration/progress values and accepted-quantity evidence.
 - Archive guards protect active children, Progress Updates, Quality Inspections, Quality NCR, Quality Acceptance and Unified Actions references. These lifecycle/reference constraints must be represented in target FK and delete/archive rules.
 
@@ -137,3 +137,38 @@ Continued the incomplete core-entity review using the current source writers, sh
 The field dictionary still marks 21/30 source Task fields and 26/34 source Sub-Task fields as PARTIAL_EVIDENCE. Complete field-by-field writer/reader/validator/UI/report/export and relationship reconciliation before approving the target headers. In particular, resolve Project_ID persistence, canonical generated-ID format, business-code uniqueness, strict date and status domains, numeric bounds/precision, assignment identity semantics, and which progress fields are user inputs versus derived outputs. Existing actor, assignee, relationship, schedule and quality audits remain authoritative for their covered topics and must be reused rather than repeated.
 
 No new finding or dependency ID was added because this tranche extends existing source-contract coverage and does not establish a separate defect beyond existing registered issues. No dictionary status was promoted without complete evidence. The five UNCLASSIFIED dictionary fields remain unchanged. No source, runtime, schema, database, TEST or Production resource was changed or accessed; no endpoint or test was executed.
+
+
+## Task/Sub-Task partial-update preservation and UI parity — 2026-12-15
+
+### Source path and root cause
+
+The active `apiSaveSubActivity` and `apiSaveTask` writers each pass a newly constructed object literal to `normalizeExecutionChildPayload_`. The object literal includes every mapped field regardless of whether the caller supplied it. `normalizeExecutionChildPayload_` copies every own-property, including properties whose value is `undefined`. `preserveExecutionFields_` then checks whether the normalized object owns the property; because it does, the helper assumes the caller supplied it and does not restore the existing stored value. The writer subsequently serializes the undefined value as an empty cell in the record.
+
+This means the helper's intended partial-update preservation is defeated by the shape of the object passed into it. The behavior affects both logical Task (source `Sub_Activities`) and logical Sub-Task (source `Tasks`) updates. It is not limited to the assignee FK issue already tracked under PMS-SCH-027.
+
+### Active UI payload confirms real exposure
+
+The active `index.html` execution-child editor submits baseline start/finish, actual progress, status, name, code, description, owner/email, weight, target/actual quantity and unit. It does not submit:
+
+- `Assigned_To_User_ID` for the logical Sub-Task (already tracked by PMS-SCH-027/PMS-GOV-004);
+- `Actual_Start_Date`, `Actual_Finish_Date`, `Actual_Duration`;
+- `Planned_Progress`;
+- `Sequence` as a user value (it always submits an empty string).
+
+The writer still constructs normalized properties for the omitted fields. Consequently, an ordinary UI edit can clear existing actual dates/duration and planned progress; the stable assignee ID is also cleared as already recorded; and Sequence is explicitly overwritten with blank because the UI sends `''`. Baseline duration is recomputed from the current baseline date pair when possible and can otherwise be blanked; it is not preserved as an independent value by this UI path.
+
+### Other field-contract observations
+
+- The nested API schema declares `Project_ID` and the entity name required; new Sub-Task requests are separately required to provide Parent_Type and Parent_ID, and the writer permits only the immediate logical Task parent. The active UI constrains the parent selector accordingly.
+- The Task/Sub-Task writer accepts optional date strings without strict date-only validation or chronology checks; this is already within PMS-SCH-014/PMS-SCH-016 and TST-SCH-012/013's broader date/status contract work. Do not create duplicate findings.
+- Status defaults to `Not Started` on create and falls back to the existing Status when an update supplies blank/undefined; the current UI offers Not Started, In Progress, Completed and Delayed. Backend enum enforcement remains part of PMS-SCH-014.
+- Sequence, quantity, weight and duration values are coerced to finite non-negative numbers when supplied. Planned/Actual Progress inputs are finite and constrained to 0–100 when supplied. No code uniqueness rule is enforced by these writers.
+- The current source ID generator calls use `SAC` for logical Task and `TSK` for logical Sub-Task. These are source-generation details only; the canonical target ID generation policy remains open and must be aligned with DEC-001/002 and historical identity preservation, not copied automatically.
+- The active UI has no explicit inputs for actual dates, actual duration, planned progress or user-controlled Sequence. Their target treatment must be decided from verified business, reporting and progress provenance requirements; do not omit them solely because this UI form does not expose them.
+
+### Finding and acceptance
+
+PMS-SCH-038 / DEP-130 records the omitted-field overwrite defect. TST-SCH-014 has been added to verify partial-update semantics across both writers, UI and direct API paths. Existing assignee-specific findings and date/status validation findings remain separate and are not duplicated.
+
+No field dictionary status was promoted; the five UNCLASSIFIED fields remain unchanged. No source code, database, spreadsheet, TEST or Production resource was changed or accessed. No endpoint or test was executed.
