@@ -1240,3 +1240,8 @@ Gate 1 remains OPEN. The source inventory now includes 47 schema entities, 771 f
 
 ### Gate decision
 The inventory exists, but the 306 parity-only field rows, unresolved control-register semantics and XWP ownership read-across prevent a defensible Gate 1 closure claim. Keep WP-03 AUDITING and Gate 1 OPEN. Gates 2/3 remain NOT_STARTED. Next Gate 1 work is targeted evidence-gap adjudication and register-integrity reconciliation, not repeat source audits. No code/schema/data/TEST/Production operation is authorized by this assessment.
+
+
+### EVM field contract crosswalk — 2026-12-15
+
+Mapped 62 EVM field crosswalk rows using existing EVM_AND_PMO_REPORTING_AUDIT.md sections 17–19 and verified dictionary contracts. Corrected source-era execution references to canonical Task_ID, Sub_Task_ID and Module_ID; distinguished provenance arrays, typed references, snapshots, workflow states and derived outputs. Removed two false-positive test candidates and reused relevant existing scenarios only. 0 rows remain REVIEWED_PARTIAL due known provenance validation gaps; all linked tests remain NOT_STARTED. The crosswalk now has 244 SCHEMA_HEADER_PARITY_ONLY field rows. No metadata promotion or runtime change.
