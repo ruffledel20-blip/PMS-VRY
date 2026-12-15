@@ -4324,3 +4324,8 @@ Prepare the consolidated target role/resource/action matrix and implementation d
 2. Define source migration preflight from Role_Permissions into assignment-specific grants without role fan-out; legacy email-only assignments and malformed lifecycle rows remain review-only/deny.
 3. Validate the 28×9 action applicability matrix against assignment-level grant eligibility; Users_Admin, audit, assignment administration, system and transfer capabilities remain trusted-Administrator-only.
 4. Only after schema and migration approval, design the offline preflight and TEST validation plan. No schema, grant, endpoint, UI, runtime, TEST or Production change is authorized.
+
+
+## WP-02/WP-03 assignment grant schema and Administrator contract — 2026-12-15
+
+Completed the assignment-scoped grant storage and management contract proposal in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 61, ROLE_PERMISSION_CONTRACT_AUDIT.md section 14 and ROLE_PERMISSION_PREFLIGHT_SPEC.md section 12. Proposed a candidate Project_Assignment_Permissions table keyed by Assignment_ID + Resource_Key, 28 rows per assignment, nine explicit Boolean actions initialized FALSE, Grant_Version, actor/timestamp/reason metadata, and trusted-Administrator-only read/write with lock, before/after audit, read-back and rollback. Project/User scope derives from Assignment_ID; grants remain unchanged on role change, become ineffective on deactivation, and do not transfer to a new Assignment_ID. The physical table name, manifest/dictionary and migration mapping remain unapproved. No schema, source, UI, permission, assignment, TEST or Production changes; no endpoint or test run.

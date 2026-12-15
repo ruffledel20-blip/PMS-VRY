@@ -122,3 +122,21 @@ Before any assignment grant can be effective, the target preflight must validate
 - Role snapshots are not used as authorization inputs.
 - Inactive assignment grant rows remain historical and cannot authorize. A new Assignment_ID after re-assignment starts with no effective grants.
 - Legacy email-only assignment rows require controlled unique resolution and explicit migration review; do not automatically fan out Role_Permissions rows to them.
+
+
+## 12. Proposed target assignment-grant storage checks
+
+For each active Project_Assignments.Assignment_ID, the approved target grant store is expected to contain exactly 28 unique rows, one for each canonical Resource_Key. Every row must contain all nine explicit Boolean fields. All-FALSE values are valid; missing rows, duplicate pairs, unknown resource keys, blank/null/malformed values or invalid parent identity deny.
+
+The target preflight must also:
+- verify the exact 28 × active-assignment expected row count;
+- verify Assignment_ID + Resource_Key uniqueness;
+- validate Assignment_ID -> one Project_Assignments row -> one stable User_ID and one active Project_ID;
+- reject non-active/blank/unknown/contradictory assignment lifecycle values;
+- reject TRUE in N/A/SYS applicability cells and validate C cells against their conditional rules;
+- confirm role changes do not alter grant rows/versions;
+- confirm assignment deactivation makes grants ineffective without deleting history;
+- confirm new Assignment_ID rows initialize all nine actions FALSE and do not inherit previous assignment grants;
+- keep all source checks read-only and deterministic.
+
+The candidate table name and field list in section 61 are not approved until the schema/manifest/dictionary review is complete.

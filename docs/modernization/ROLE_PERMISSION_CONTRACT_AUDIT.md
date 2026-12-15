@@ -233,3 +233,18 @@ An assignment grant is effective only while its exact assignment is valid:
 Current source behavior is more permissive: blank Assignment_Status and blank/missing Is_Active are treated active; identity matching uses User_ID OR User_Email. Reuse PMS-SEC-005 and fail closed in the target. Do not silently repair historical rows.
 
 When a user role changes, existing Assignment_ID values remain and role snapshots update; grant rows do not. When an assignment is removed or a User is deactivated, its grants become ineffective immediately and historical grant rows remain. Reactivation does not restore prior assignments; re-assignment creates a new Assignment_ID with no inherited grants.
+
+
+## 14. Proposed assignment-grant storage and transaction contract
+
+ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 61 defines the candidate Project_Assignment_Permissions relation and Administrator API/UI contract. Key design points:
+- unique Assignment_ID + Resource_Key; exactly 28 rows per assignment;
+- nine required Boolean action fields, initialized FALSE;
+- Project/User scope derived from Project_Assignments, not duplicated;
+- Grant_Version for stale-write rejection;
+- trusted-Administrator-only read/write;
+- required reason, before/after audit, ScriptLock, read-back and rollback;
+- role changes do not alter grants; inactive assignments make grants ineffective; re-assignment creates a new Assignment_ID with all-FALSE grants;
+- Role_Permissions remains source migration evidence and is never fanned out by role.
+
+All names and fields are proposals pending schema approval. No manifest, dictionary, code, UI, permission or assignment row was changed.

@@ -2434,3 +2434,95 @@ Extend the existing PMS-SEC-005 / TST-SEC-001 evidence to cover:
 - grant on one Assignment_ID never authorizes another Assignment_ID or Project_ID.
 
 Static source inspection only. No user, assignment, session, permission or grant row was read from a live spreadsheet or changed. No endpoint or test was run.
+
+
+## 61. Assignment-scoped permission storage schema and Administrator API/UI contract
+
+### A. Recommended target relation (proposal; not implemented)
+
+Candidate relation name: Project_Assignment_Permissions. This is an authorization storage table, not a new business resource key. The exact physical table name remains subject to schema approval.
+
+| Field | Proposed type | Contract |
+|---|---|---|
+| Assignment_Permission_ID | string | Generated primary key; immutable. |
+| Assignment_ID | string | Required FK to Project_Assignments.Assignment_ID. |
+| Resource_Key | string enum | Exact one of the frozen 28 canonical resource keys; no aliases or display labels. |
+| Can_View | boolean | Required; explicit TRUE/FALSE. |
+| Can_Create | boolean | Required; explicit TRUE/FALSE. |
+| Can_Edit | boolean | Required; explicit TRUE/FALSE. |
+| Can_Delete | boolean | Required; explicit TRUE/FALSE. |
+| Can_Approve | boolean | Required; explicit TRUE/FALSE. |
+| Can_Import | boolean | Required; explicit TRUE/FALSE. |
+| Can_Export | boolean | Required; explicit TRUE/FALSE. |
+| Can_Archive | boolean | Required; explicit TRUE/FALSE. |
+| Can_Restore | boolean | Required; explicit TRUE/FALSE. |
+| Grant_Version | integer | Positive optimistic-concurrency version; increment on each accepted change. |
+| Created_By_User_ID | string | Trusted Administrator actor identity; immutable. |
+| Created_At | timestamp | Immutable creation timestamp. |
+| Updated_By_User_ID | string | Trusted Administrator actor identity for latest change. |
+| Updated_At | timestamp | Latest accepted change timestamp. |
+| Last_Change_Reason | string | Required reason for the latest grant/revocation change. |
+
+Identity constraints:
+- Unique Assignment_ID + Resource_Key.
+- One row for each of the 28 canonical resources per Project_Assignments.Assignment_ID (28 rows per assignment); new assignments initialize all nine action flags FALSE.
+- Project_ID and User_ID are derived through the Assignment_ID FK and are not duplicated as independently writable scope fields.
+- No Is_Active flag on the grant row: Project_Assignments lifecycle determines whether the entire grant set is effective.
+- Grant rows are not hard-deleted during normal revocation; set the relevant action flag FALSE and retain the audit trail.
+- Rows for inactive historical Assignment_ID values remain for traceability but are never effective.
+
+This schema is a recommendation, not an approved manifest or migration. No physical table or field has been created.
+
+### B. Action validation against section 57
+
+- S cells may be granted subject to the exact endpoint/resource/Project safeguards.
+- C cells may be granted only where the record-state and exact operation preconditions are enforced by the business endpoint. A grant never overrides immutability or reference guards.
+- A and SYS cells are structurally excluded from assignment grants. N cells must remain FALSE and the writer rejects any attempt to set them TRUE.
+- Users_Admin, Project_Assignment management, permission matrix administration, Audit_Logs, Excel_Import_Export, System Readiness, triggers, Script Properties and database transfer remain trusted-Administrator-only and outside ordinary assignment grant rows.
+- Archive and Restore fields are independently grantable only for Projects, Modules, Activities, Tasks and Sub_Tasks.
+- A role label is never an input to action applicability or effective permission calculation.
+
+### C. Administrator read API
+
+Recommended read contract (endpoint name illustrative only):
+- Require assertAdministrator_() directly; do not use Projects.view, Users_Admin.view or a role label as the authorization boundary.
+- Accept one Assignment_ID and return its exact Project_Assignments identity/lifecycle metadata plus the 28 canonical resource rows and nine explicit Boolean action values.
+- Return Project_Role/Assigned_Role as display-only context.
+- Validate unique Assignment_ID, stable User_ID, matching User_Email when present, valid Project_ID, explicit Active/TRUE lifecycle and exactly 28 unique resource rows.
+- Never return passwords, credential hashes, Auth_Sessions tokens, bearer share tokens or unnecessary personal data.
+- Clearly mark S/C/A/SYS/N applicability; non-grantable cells are disabled, not merely hidden.
+
+### D. Administrator write API
+
+Recommended write contract (endpoint name illustrative only):
+- Require trusted Administrator identity on every request and re-check after acquiring ScriptLock.
+- Target one Assignment_ID + Resource_Key record. No role-wide, user-wide, Project-wide or all-assignments-with-same-role fan-out.
+- Accept an explicit action-field patch, Expected_Grant_Version and non-empty Reason_For_Change. Reject unknown fields, non-Boolean values, stale versions, N/A/SYS grants, and C actions lacking supported state-specific validation.
+- Validate the assignment parent and all identity/lifecycle constraints before any grant read/write.
+- Capture before-image, update only the selected grant record, increment Grant_Version, append the full actor/assignment/Project/resource/action/before/after/reason audit event, then read back and verify.
+- Treat grant-row write and audit append as one logical transaction with rollback on any failure. Preserve unrelated Assignment_ID/resource rows.
+- Revoke by setting the selected action flag FALSE; never delete the grant row or silently alter other actions.
+- Require a separate audit event for every accepted change. An attempted invalid change must not mutate the grant.
+
+### E. Assignment creation and lifecycle integration
+
+- New Project_Assignments rows receive exactly 28 grant rows with all action flags FALSE in the same controlled transaction, or remain wholly ungrantable until deterministic initialization completes.
+- If any grant-row initialization fails, do not leave a partially authorized assignment; rollback or keep the assignment inactive until the full 28-row set is verified.
+- Role changes update Project_Role/Assigned_Role snapshots only; grant rows and Grant_Version values remain unchanged.
+- Assignment deactivation/user deactivation immediately makes all linked grants ineffective; retain grant rows and audit history.
+- Re-adding a Project creates a new Assignment_ID and 28 all-FALSE rows. Never copy grants from the prior inactive Assignment_ID.
+- User reactivation does not restore prior assignments or grants. A trusted Administrator must explicitly create the new assignment and review its grants.
+- Project_ID or User_ID identity change is not an in-place grant transfer; resolve through controlled assignment lifecycle and a new Assignment_ID.
+
+### F. Migration and preflight contract
+
+- Snapshot and fingerprint the existing Role_Permissions table as source evidence.
+- Do not fan out Role_Name + Module_Name source rows to every Project Assignment carrying the same role. That is prohibited broad grant expansion.
+- Build a candidate mapping only for review; every assignment/resource/action value requires explicit mapping evidence and trusted Administrator approval. Ambiguous source rows remain unassigned/deny.
+- Target preflight expects 28 unique Resource_Key rows for each active Assignment_ID; validates all nine fields as explicit booleans and rejects unknown/duplicate/missing rows. Inactive assignments retain historical rows but have no effective grants.
+- Compare expected active assignment count, grant row count (28 × active assignments), unique Assignment_ID/Resource_Key pairs, and all parent User_ID/Project_ID/lifecycle constraints.
+- Keep the source Role_Permissions preflight and target assignment-grant preflight separate. Neither preflight writes data.
+
+### G. Status
+
+This contract completes the design proposal for assignment grant identity, nine action fields, Administrator-only management, concurrency, audit, rollback and lifecycle integration. It does not authorize a schema change, grant migration, UI/API implementation or TEST execution. The exact physical table name, manifest order, field dictionary entries, ID-generation convention and audit event schema remain subject to the next schema review.
