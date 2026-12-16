@@ -48,6 +48,8 @@ function fixture(options={}) {
   const actor=options.actor||{authenticated:true,userId:'USR-1',email:'member@example.invalid',isTrustedAdministrator:false,role:'Project Manager'};
   const grants=['Projects','Modules','Activities','Tasks','Sub_Tasks'].flatMap(resource=>['view','create','edit','archive','restore'].map(action=>({assignmentId:'ASN-1',resource,action,allowed:true})));
   const service=serviceModule.pmsCreateCoreExecutionService({
+    entityContract:domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT,
+    authorize:domain.pmsCoreExecutionAuthorize,
     repository,
     resolveActor:()=>actor,
     listAssignments:()=>[{assignmentId:'ASN-1',projectId:'PRJ-1',userId:'USR-1',email:'member@example.invalid',active:true}],
