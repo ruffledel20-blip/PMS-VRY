@@ -142,6 +142,14 @@ The coordinator must require explicit methods for:
 
 The coordinator must not expose a generic physical-delete method. The only permitted removal is a narrowly named compensation primitive that requires the expected exact after-image and is callable only for an uncommitted create while the same lock is held. A concrete implementation must detect out-of-band writes that bypass ScriptLock and must never compensate over a foreign row.
 
+
+
+## 7.1 Unverified transition read-back is a hard stop
+
+An event append whose read-back cannot verify the exact event is not a verified state transition, even when the append may have persisted. The coordinator must retain the last verified status and must not append another event using that stale status. This applies to every request and operation transition, not only the initial IN_PROGRESS and PREPARED events. The affected request/operation remains unresolved for trusted reconciliation; a verified exact compensation may still be performed before the audit commit point, but no later operation event may be fabricated from the stale status. After the audit commit point, never compensate the business entity; if the request event is unverified, preserve the last verified request projection and require reconciliation without appending a transition from the stale status.
+
+A completed request's RESPONSE_EVIDENCE_ID lookup must also reconstruct the exact same Evidence_ID referenced by the request projection, in addition to matching REQUEST ownership, Request_ID, payload kind and hashes. Matching payload and owner metadata under a different Evidence_ID is not acceptable evidence for replay.
+
 ## 6. Offline implementation exit criteria
 
 Before any disposable spreadsheet is provisioned:
