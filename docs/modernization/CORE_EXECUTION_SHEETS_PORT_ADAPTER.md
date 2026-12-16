@@ -60,13 +60,13 @@ The port must also ensure the full hierarchy snapshot is read consistently enoug
 - lock release on failures;
 - invalid parent/Project hierarchy rejected before entity mutation.
 
-**Evidence:** 11/11 adapter tests passed in an isolated V8 harness with test/assert shims. Combined current test evidence: domain 17/17, in-memory repository 10/10, service 13/13, injected-port adapter 11/11 = 51/51 synthetic tests.
+**Evidence:** 11/11 adapter tests and 5/5 service-to-port integration tests passed in isolated V8 harnesses with test/assert shims. Combined current test evidence: domain 17/17, in-memory repository 10/10, service 13/13, injected-port adapter 11/11, service/port integration 5/5 = 56/56 synthetic tests.
 
 This is not native Node.js, Apps Script, Google Sheets, browser, multi-user concurrency, quota/performance, backup/restore, migration or registered programme acceptance evidence.
 
 ## 5. Known prototype limitations — not concealed
 
-- The port adapter exposes a generic `executeMutation` operation, not the full `CoreExecutionRepository` interface; it is not yet composable with the service facade.
+- `CoreExecutionPortRepository.gs` now maps the coordinator to the same `get/listByProject/create/update/archive/restore` interface as the in-memory repository. It validates full hierarchy integrity on reads. The pure service facade can be composed with this wrapper; it remains connected only to the fake port in tests.
 - No physical operation journal exists. Its logical row shape and retention policy remain subject to schema closure/approval.
 - The API Request Ledger currently has 90-day replay retention and expired-row reuse/pruning behavior; target immutable request-attempt retention is not approved. The prototype deliberately blocks any existing non-COMPLETED row and does not implement retention/pruning.
 - The Change Set Journal remains separate and is not used for generic hierarchy CRUD. Its retry-history and reconciliation-note gaps remain open.
@@ -76,4 +76,18 @@ This is not native Node.js, Apps Script, Google Sheets, browser, multi-user conc
 
 ## 6. Next engineering action
 
-Make the injected-port coordinator satisfy the same repository interface as the in-memory adapter, then compose it with the pure service facade using synthetic fake-port assignment/grant resolvers. Add end-to-end tests proving the service authorization decision is repeated under the mutation lock and all repository mutations produce verified request, operation and audit evidence. Only after that should the physical schema closure register the request/operation evidence entities and the real Sheets port be designed. Do not bind a spreadsheet or deploy.
+Close the proposed physical fields and relationships for the five hierarchy entities, Assignment_ID-scoped grants, API Request Ledger actor/request correlation and Core Execution operation evidence against the existing canonical schema closure matrix, field dictionary, relationship register and acceptance register. Distinguish existing source fields from genuinely new target candidates; do not create new IDs or promote acceptance statuses without register reconciliation. Only after the physical contract is reviewed and approved should a real Google Sheets port be implemented. Do not bind a spreadsheet or deploy.
+
+
+## 7. Repository-interface and service composition tranche
+
+`CoreExecutionPortRepository.gs` now exposes the same repository interface as the in-memory reference adapter: `get`, `listByProject`, `create`, `update`, `archive` and `restore`. It uses the injected coordinator and validates the complete hierarchy on reads. The service facade can now be composed with it.
+
+`tests/core_execution_service_port_integration.test.js` covers end-to-end synthetic service calls through the port repository and mutation coordinator:
+- canonical resource/action is reauthorized under the lock after the service pre-check;
+- authorization revoked at the lock boundary prevents request reservation and entity mutation;
+- completed retries replay without duplicate entity/audit writes;
+- update, archive and restore remain distinct;
+- non-Administrator Project creation is rejected before reaching the port.
+
+**Evidence:** 5/5 integration tests passed in an isolated V8 harness. Combined synthetic evidence is 56/56 across five suites. This still does not test Apps Script or Google Sheets.
