@@ -1,3 +1,47 @@
+# LATEST VERIFIED CHECKPOINT — 2026-12-16
+
+This checkpoint supersedes any conflicting older status or next-action statements below it.
+
+## User-verified offline test evidence
+The user downloaded the latest `modernization/control-baseline` ZIP and ran all three Node test suites in PowerShell:
+- `tests/core_execution_physical_contract.test.js`: 10/10 passed.
+- `tests/core_execution_sheets_adapter.test.js`: 11/11 passed.
+- `tests/core_execution_physical_port_adapter.test.js`: 20/20 passed, run twice.
+- 41 distinct tests passed; 61 total test executions across the three suite runs; zero failures, skips or cancellations.
+
+This validates only the local offline Node suites. It does not establish Apps Script/Google Sheets integration, concurrency, TEST acceptance, production readiness or gate closure.
+
+## Evidence-integrity tranche
+Completed and committed:
+- Coverage of both approved evidence owner types (`OPERATION`, `REQUEST`) and all six payload kinds.
+- Reordered chunks; missing/duplicate chunks; corrupt chunk and full-payload hashes; mixed ownership/metadata; non-contiguous indexes.
+- Exact `Evidence_ID` verification after ambiguous evidence append.
+- Coordinator fix: ambiguous evidence append read-back must match evidence ID, payload, owner type, owner ID and payload kind.
+
+Evidence-related source/test commits:
+- `ef214e492147df525d2fedc68b448987775e16a6` — evidence ID read-back verification.
+- `f375a214bc5db56e15f1ae70965e52af06886d71` — evidence integrity test correction.
+- `253319326ed1d871b18aedd5a4e604e9776b51d9` — evidence integrity test tranche.
+- User verified the resulting three-suite test set as 41/41 distinct passing tests (61 executions).
+
+## Next bounded action — ambiguous append recovery
+A new test tranche has now been committed to exercise ambiguous persisted appends for:
+1. API request row;
+2. operation journal row;
+3. request event;
+4. operation event.
+
+Latest test-only commit: `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af`.
+These four new tests are authored but **not yet user-executed**. Ask the user to download the latest branch ZIP and run:
+```powershell
+node --test tests/core_execution_physical_port_adapter.test.js
+```
+Then run all three regression suites if the focused suite passes. Inspect the output before claiming the new tests pass.
+
+Do not change gate, acceptance-scenario, dependency or work-package completion status based solely on offline synthetic tests. No Apps Script/Sheets adapter, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, deployment or Production change is authorized. Keep work zero-cost.
+
+---
+
 # LATEST CONTINUATION OVERRIDE — USER VERIFIED 34/34 OFFLINE TESTS — 2026-12-16
 
 The user has now run all three Node.js test suites from a fresh extracted repository ZIP and supplied complete terminal output confirming **34/34 passed, 0 failed**:
