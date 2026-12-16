@@ -1,3 +1,44 @@
+## LATEST CONTINUATION CHECKPOINT — direct endpoint and composite export parity preflight — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Audit update commit:** `99faac18f1f07673f8fd5f908c6ff796bdcbd951`  
+**HEAD immediately before this handoff update:** `99faac18f1f07673f8fd5f908c6ff796bdcbd951`.
+
+### Live repository verification
+- Repository default branch remains `main`; authoritative programme branch remains `modernization/control-baseline`.
+- Branch heads verified at the start of this continuation: `modernization/control-baseline` `4c35adfc414cb6c654d97af2ffb4137c56fe9a2f`; `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- The authoritative branch already contained the single workbook-upload commit beyond the previous handoff checkpoint. This tranche adds one security-audit documentation commit only. No branch merge/switch occurred.
+
+### Completed this tranche
+- Read the mandatory continuation prompt and required control documents from the live authoritative branch before work.
+- Rechecked current `Code.gs`, `Security.gs`, `Database.gs` and `EVM.gs` revisions and extended the existing `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with section 67. No new audit artifact, finding ID, dependency ID or binding decision was created.
+- Confirmed source-specific View checks in Project Overview, Portfolio, Executive Dashboard, Progress/Weekly Reports, Project Controls Inputs and Procurement/Financial composite readers. Confirmed `apiGetProjectModuleReportData()` applies the selected resource's Export action.
+- Confirmed `apiSaveExecutionDependency()` preauthorizes Create/Edit before node lookup and selects Edit for existing relationships; confirmed Project Calendar assignment delegates to a helper that rechecks schedule Edit and Project assignment under lock. These remain source-era identifiers to be mapped to the DEC-014 target namespace, not target keys.
+- Confirmed the schedule CSV export currently gates a nine-tab bundle with one `WBS_Schedule.export` check. The bundle spans eight canonical source resources: Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables. Target export must preauthorize every included source grant atomically and return no partial CSV. This refines existing PMS-SEC-003/PMS-SEC-016 and DEP-104/DEP-125; no duplicate finding or dependency was created.
+- Reconfirmed that `apiGetProjectRegisterData()` page-only access, Project Archive/Restore Edit substitution, and Gantt/calendar source-era keys are already tracked; they were not duplicated.
+- Confirmed the effective role ceiling denies Users_Admin and Audit_Logs to non-Administrators; this preserves the trusted-Administrator-only system boundary.
+- Read back section 67 after the audit update and confirmed its heading, composite-export finding and closure implications are present.
+
+### Existing PRODUCTION permission evidence recovery
+- The 2026-12-15 conversation metadata confirms the previously supplied PRODUCTION datasets: `Role_Permissions` (189 rows, `PRM-0001`–`PRM-0189`), `Project_Assignments` (`ASG-0001`), `Users` (`USR-001`) and `Projects` (`PRJ-BSCS`), with the recorded identity chain `USR-001 → ASG-0001 → PRJ-BSCS`.
+- Prior conversation metadata also records an earlier inventory summary of seven roles and 27 modules per role. The exact original row payload was not returned by the current history-recovery result, so no deterministic row-level reclassification or grant mapping is claimed. Do not ask the user to resupply it merely because the payload is not in the repository.
+- TEST and DEVELOP permission snapshots remain unconfirmed and must be assessed independently.
+
+### Workbook evidence status
+- `Sample Legacy Google Sheet Database.xlsx` is present at the repository root on the authoritative branch, uploaded in commit `4c35adfc414cb6c654d97af2ffb4137c56fe9a2f` (blob SHA `3a1df37ddaec05069e0da0f2b9d032277180a7c8`; 88,487 bytes).
+- Repository presence and identity are verified, but the workbook's worksheets, headers and row contents have not yet been inspected. Treat it only as legacy-source evidence; no legacy structure or name becomes a target convention.
+- No application source, runtime schema, spreadsheet, database, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, export, import, migration or deployment was executed.
+
+### Current programme position
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- The permission/action design remains subject to design closure under DEC-008/009/013/014. No canonical physical schema or bounded implementation package has passed readiness review.
+- The new audit section is source evidence only. It does not close any finding, dependency, acceptance scenario or gate.
+
+### Exact next action
+Continue the remaining direct and indirect server-side endpoint/action census only where the current source audit shows an unresolved authorization contract; prioritize composite source preauthorization, exact Create/Edit/Approve/Delete separation and trusted-Administrator-only boundaries. In parallel, continue recovery of the original PRODUCTION pasted row payload without asking the user to resupply it, and complete an actual worksheet/header/row inventory of the already-uploaded legacy workbook when its binary contents can be read. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — indirect permission endpoint parity review — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
