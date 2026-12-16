@@ -1,3 +1,36 @@
+# LATEST VERIFIED HANDOFF — 45/45 OFFLINE TESTS PASSED — 2026-12-16
+
+The user downloaded and extracted the current authoritative branch ZIP and supplied complete PowerShell output for all three suites:
+- `tests/core_execution_physical_contract.test.js`: 10/10 passed.
+- `tests/core_execution_sheets_adapter.test.js`: 11/11 passed.
+- `tests/core_execution_physical_port_adapter.test.js`: 24/24 passed.
+- **45 distinct cases passed; zero failures, skips, cancellations or todo.**
+- The focused physical-port run also passed 24/24. All four ambiguous persisted append tests passed (request row, operation journal row, request event and operation event).
+- Prior recorded executions total 61; the latest full regression adds 45, giving **106 cumulative successful test executions**. Do not count repeated runs as distinct cases.
+
+Tested test-file blob SHAs on the authoritative branch:
+- Physical contract: `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`
+- Sheets adapter prototype: `42599c67ad2fdde8076c14e29ca06e5c59d88068`
+- Physical-port adapter: `85d4bd1aa745614c3f62e81a73077ddfff4ec060`
+
+Authoritative branch baseline before this handoff refresh: `modernization/control-baseline` at `76ac5caa023397e0209d2b8dd6be243f4451c018`.
+
+## Validation boundary
+
+These are deterministic offline Node tests using synthetic/injected ports. They do not establish a concrete Apps Script/Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The physical-port coordinator remains an offline injected-port implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
+
+## Programme status — unchanged
+
+Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No work-package completion or gate status is promoted by these test results.
+
+## Next exact action
+
+Inspect the existing coordinator and port contract, then extend offline failure-injection coverage for projection write/read-back failures, update compensation, interrupted request/operation transitions, and operation sequence/attempt-number integrity. Add only capabilities supported by the current port contract. Run the affected suite and all three regression suites after the tranche; review code and documentation diffs before committing.
+
+No SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, storage initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Maintain zero-cost, historical-data/ID preservation, no-silent-mapping, TEST-before-Production and explicit Production authorization constraints.
+
+---
+
 # LATEST CONTINUATION OVERRIDE — USER VERIFIED 34/34 OFFLINE TESTS — 2026-12-16
 
 The user ran all three Node.js suites from a fresh extracted repository ZIP and supplied terminal output confirming **34/34 passed, 0 failed**: physical contract 10/10; existing Sheets prototype 11/11; physical-port coordinator 13/13. This includes both newly added recovery tests for exact before-image restoration after failed edit audit and foreign after-image handling after an ambiguous persisted write.
