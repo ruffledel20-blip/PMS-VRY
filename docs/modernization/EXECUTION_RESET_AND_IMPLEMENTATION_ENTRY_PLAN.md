@@ -196,8 +196,19 @@ Build the canonical schema closure matrix from existing artifacts, beginning wit
 
 ## 10. Current exact next action — 2026-12-17
 
-The ER-02 canonical schema closure tranche has now been completed for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records and covers 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and all 151 relationship-register rows (including the 27 canonical target relationships); one separately reviewed Quality Acceptance typed relationship is also retained. The five-row hierarchy entity map and 47-table inventory are included in the closure evidence.
+The ER-02 canonical schema closure tranche is complete for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records and covers 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and the 151 relationship-register records. The bounded `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` defines the first Core Project Execution slice: 14 tables and 133 ordered columns. DEC-016/017/018/019 remain binding design approvals only; they do not authorize runtime initialization or environment mutation.
 
-A bounded 14-table / 133-column `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` is prepared for implementation planning only. DEC-019's 252 resource/action cells and 14 PMO endpoint dispositions are binding design. Four event-field contracts have been resolved from the offline physical builder/adapter evidence. The first implementation package now includes a Node-only schema validator and 11 deterministic tests; user execution is pending.
+The user has executed and verified 11/11 schema-focused tests and 120/120 tests in the full offline Node.js suite on the prior downloaded source snapshot. These results do not include the subsequently added operation-projection recovery tests.
 
-**Next action:** from the extracted authoritative branch's `tests` directory run `node.exe --test core_execution_schema_spec.test.js`, then `node.exe --test`. Expected results are 11/11 focused and 120/120 full, pending actual execution. After the results are verified, close the remaining full-application field/FK and Assignment_ID-specific permission migration mapping prerequisites, then assess the first isolated TEST implementation package. No runtime schema initialization, spreadsheet access, environment provisioning, migration or deployment is authorized by this plan.
+A post-audit-commit operation-projection recovery gap was identified, approved by the user, and corrected in the offline injected-port coordinator. Recovery is read-back-first and permits one guarded update only from the exact verified APPLIED projection to the expected COMMITTED projection. A changed/unreadable projection is preserved for trusted reconciliation; no post-audit compensation is permitted. The deterministic tests and physical recovery contract are committed on `modernization/control-baseline`.
+
+**Next action:** download a fresh ZIP from the authoritative branch, extract it, and run these commands from its `tests` directory:
+
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+
+The physical-port suite currently contains 43 tests; the expected complete-suite count is 122. Both counts are pending actual execution and must not be reported as passing until the user supplies the complete outputs. Fix only evidenced failures.
+
+After offline verification, continue only with the next bounded package work and update control records with actual evidence. Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight and isolated TEST integration/acceptance remain open prerequisites. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime schema initialization, concrete Sheets adapter, spreadsheet access, environment provisioning, migration, deployment or Production action is authorized by this plan.
