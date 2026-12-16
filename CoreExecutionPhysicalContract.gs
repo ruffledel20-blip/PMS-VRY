@@ -187,14 +187,16 @@ function pmsCorePhysicalCreateEvidence(input, services) {
   var chunkSize = Number(input.chunkSize);
   if (!isFinite(chunkSize) || chunkSize < 1 || Math.floor(chunkSize) !== chunkSize) throw new Error('INVALID_EVIDENCE_CHUNK_SIZE');
   var chunks = [];
-  for (var offset = 0; offset < payload.length; offset += chunkSize) {
-    var piece = payload.slice(offset, offset + chunkSize);
-    if (piece && /[\uD800-\uDBFF]$/.test(piece)) {
-      // Keep UTF-16 surrogate pairs intact when splitting a Unicode string.
-      offset -= 1;
-      piece = payload.slice(offset, offset + chunkSize);
-    }
-    chunks.push(piece);
+  var cursor = 0;
+  while (cursor < payload.length) {
+    var end = Math.min(cursor + chunkSize, payload.length);
+    // A UTF-16 surrogate pair must stay in one chunk.
+    if (end < payload.length && end > cursor &&
+        /[\uD800-\uDBFF]/.test(payload.charAt(end - 1)) &&
+        /[\uDC00-\uDFFF]/.test(payload.charAt(end))) end -= 1;
+    if (end === cursor) end = Math.min(cursor + 2, payload.length);
+    chunks.push(payload.slice(cursor, end));
+    cursor = end;
   }
   if (!chunks.length) chunks.push('');
   var fullHash = services.sha256(payload);
@@ -258,6 +260,10 @@ function pmsCorePhysicalAppendUniqueAudit(port, expectedRow) {
     throw new Error('AUDIT_PORT_METHODS_REQUIRED');
   }
   var existing = port.findAuditByOperationId(expectedRow.Operation_ID);
+  var idCollision = port.findAuditById(expectedRow.Audit_ID);
+  if (idCollision && (!existing || idCollision.Audit_ID !== existing.Audit_ID)) {
+    throw new Error('AUDIT_ID_ALREADY_EXISTS');
+  }
   if (existing) {
     if (!pmsCorePhysicalRowsEqual_(existing, expectedRow)) throw new Error('AUDIT_OPERATION_ID_CONFLICT');
     return existing;
