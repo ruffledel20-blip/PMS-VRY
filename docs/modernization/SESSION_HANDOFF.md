@@ -6752,3 +6752,24 @@ No permission grants were created, copied, seeded or migrated. No application so
 
 ### Exact next action
 Prepare the canonical physical schema specification for review. Resolve the physical Permission_Grants layout and unique enforcement, grant version/revocation/event history, actor/audit identity, operation journal attempt model and before/after evidence storage, API request replay/retention, typed key representations, timestamps/indexes/column order, migration staging/collision/reconciliation/rollback. Keep it a proposal pending separate approval; do not initialize headers or connect live storage.
+
+
+## LATEST CHECKPOINT — Canonical physical schema proposal prepared — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest commit before handoff refresh:** `0cf143f1c3c416677373461705d3eef39a55362a` (physical schema proposal creation; subsequent commits update control docs).
+
+### Completed this tranche
+- Created `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`: 28 canonical resources × nine actions = 252 cells with S/C/A/SYS/N applicability semantics. It remains a proposal; no grants are seeded.
+- Created `PERMISSION_GRANT_MIGRATION_CONTRACT.md`: Assignment_ID-scoped, fail-closed grants; no role fan-out; explicit source row preservation and exception handling.
+- Updated DEP-125 and PMS-SEC-023 evidence; both remain OPEN. Updated TST-SEC-013 coverage; it remains NOT_STARTED.
+- Created `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` with ordered headers and storage/recovery proposals for the five hierarchy entities, Project_Assignments, Permission_Grants, grant events, API request ledger/events, operation journal/events and evidence chunks. Updated DEP-129; it remains OPEN.
+
+### Important source and migration limits
+The sample workbook has 189 Role_Permissions rows (seven roles × 27 resources) and one active Administrator assignment only. Twenty-two exact-name resources have action candidates (324 S, 147 N, six A, 12 C cells across six non-Administrator roles); five source-only resource keys account for 35 unresolved role/resource rows. No exact non-Administrator Assignment_ID mapping is available. No grants were created or inferred.
+
+### Validation / status boundary
+The applicability matrix was generated from the existing 28×9 Section 57 table; expected 252 cells. All changes are documentation/control artifacts only. No runtime source, physical manifest, header, spreadsheet, Script Property, trigger, endpoint, UI, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed. All 89 registered acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN. WP-03 remains in design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. DEP-125/126/127/128/129 remain OPEN.
+
+### Exact next action
+Review the physical proposal against the existing Audit_Logs identity contract and actual Apps Script/Sheets constraints. Close only evidence-supported issues, then present the exact physical decisions requiring user approval. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production or deploy.
