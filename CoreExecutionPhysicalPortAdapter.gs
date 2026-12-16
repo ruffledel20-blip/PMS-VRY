@@ -63,8 +63,9 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
       var afterErrorRows = port.listEvidenceChunks(evidenceId);
       try {
         var afterErrorEvidence = physical.pmsCorePhysicalReconstructEvidence(afterErrorRows, {sha256: port.sha256});
-        if (afterErrorEvidence.payload === payload && afterErrorEvidence.ownerType === ownerType &&
-            afterErrorEvidence.ownerId === ownerId && afterErrorEvidence.payloadKind === kind) {
+        if (afterErrorEvidence.evidenceId === evidenceId && afterErrorEvidence.payload === payload &&
+            afterErrorEvidence.ownerType === ownerType && afterErrorEvidence.ownerId === ownerId &&
+            afterErrorEvidence.payloadKind === kind) {
           return {id: evidenceId, hash: port.sha256(payload)};
         }
       } catch (_) {}
