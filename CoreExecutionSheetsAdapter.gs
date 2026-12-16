@@ -10,7 +10,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
   [
     'acquireLock','releaseLock','authorize','readEntity','readHierarchy','writeEntity','deleteEntity',
     'findRequestByScope','insertRequest','updateRequest','findOperation','insertOperation',
-    'updateOperation','appendAudit','readAudit','newId','now','fingerprint','makeScopeKey'
+    'updateOperation','appendAudit','readAudit','newId','now','expiryAt','fingerprint','makeScopeKey'
   ].forEach(function (method) {
     if (typeof port[method] !== 'function') throw new Error('PORT_METHOD_REQUIRED:' + method);
   });
@@ -55,7 +55,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
       Actor_ID: input.actorId, Project_ID: input.projectId || '',
       Idempotency_Key: input.requestKey, Payload_Fingerprint: fingerprint,
       Status: 'IN_PROGRESS', Response_JSON: '', Created_At: stamp,
-      Updated_At: stamp, Expires_At: input.expiresAt || '',
+      Updated_At: stamp, Expires_At: input.expiresAt || port.expiryAt(stamp),
       Failure_Message: ''
     };
   }
