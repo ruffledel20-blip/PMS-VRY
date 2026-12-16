@@ -1,3 +1,29 @@
+# Current operational checkpoint — Team Workload field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `6fe8cf3aabfdabf4334a594a05bc4c1e53f0fb54`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused the existing `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §5, the source-reviewed `TEAM_WORKLOAD` dictionary rows, `Code.gs apiSaveTeamWorkloadAssignment` and `ChangeSet.gs changeSetCleanPayload_`.
+- Classified ten previously parity-only Team_Workload FIELD entries in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` and updated the ten corresponding semantic review entries in `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Contracts cover optional trimmed profile/scope text; optional date-text fields with no strict parsing; optional Project Manager remarks; and conditional Change Set-only revision, actor-email snapshot and timestamp fields. Generic workload saves do not stamp the three Change Set provenance fields.
+- Existing Employee_ID is not reinterpreted as Users.User_ID; Employee_Name remains required. Existing Workload_Allocation_Pct 0–200 candidate is not changed. No dictionary status promotion or new register IDs.
+
+### Verified result and remaining limits
+- Matrix remains 755 records; crosswalk remains 895 records (771 FIELD + 124 RELATIONSHIP).
+- Semantic `SCHEMA_HEADER_PARITY_ONLY` count reduced by ten from 189 to 179. Traceability-status values were not changed.
+- Physical type/nullability/default/precision, timestamp representation and manifest/initializer/consumer parity remain subject to canonical schema approval. Acceptance scenarios remain NOT_STARTED; structural TST-SCH-002 is not behavioral evidence.
+- Team Workload remains Project-scoped by Assigned_Project_ID. Optional Module allocation (source Main_WBS_ID) must resolve to an active same-Project Module; no new reporting filter or user identity FK is inferred.
+
+### Programme status and safety
+WP-03 remains AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 XWP groups remain OPEN. Documentation-only changes; no source code, runtime schema, data, spreadsheet, Apps Script, TEST or Production resource changed or was accessed. No tests, migration, import/export, deployment or Production action occurred. Zero-cost, preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Continue source-backed operational-ledger semantic closure with Financial Monitoring and Procurement/Logistics, using the existing audit and numeric-coercion evidence. Preserve open amount precision/overflow, currency context, optional Module allocation, EVM source-link and deletion constraints, and acceptance gaps. Do not infer a 100% Team Workload cap or new FK. Then reconcile remaining schema/FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not start runtime schema changes before applicable readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — Weekly Reports field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
