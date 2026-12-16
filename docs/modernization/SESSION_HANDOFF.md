@@ -1,3 +1,29 @@
+## LATEST CONTINUATION CHECKPOINT — Client Presentation and Escalation field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `b99f144c043c8845b503064c15743cbe907541de`.
+
+### Work completed
+- Verified all three branch heads; authoritative branch remains `modernization/control-baseline`. No switch/merge.
+- Read continuation prompt and governing control documents/registers.
+- Reused `CLIENT_PRESENTATION_AUDIT.md`, `ESCALATION_FIELD_AND_CONSUMER_AUDIT.md`, `ESCALATION_DATA_CONTRACT_AUDIT.md`, field dictionary and crosswalk.
+- Classified 17 parity-only field contracts: Client_Presentations (9) and Escalations (8), in matrix and crosswalk.
+- Preserved the zero-cost generator restriction, Module-scoped selected references, immutable/sanitized presentation snapshot boundary, unenforced escalation catalogues and unresolved owner identity.
+- Kept PMS-SCH-031, PMS-SEC-008, PMS-ESC-001, PMS-REP-006 and PMS-REP-009 OPEN. No new finding/dependency/test IDs.
+
+### Verified result
+- Matrix: 755 records, 20 columns, unique IDs. Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP, 16 columns.
+- Semantic `SCHEMA_HEADER_PARITY_ONLY`: 150 → 133 for this tranche. Traceability status values unchanged.
+- Risks, Issues and Approvals remain unclassified in this tranche because existing validation audit does not contain complete field-level writer/reader/consumer semantics. No inferred closures.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests, import/export, migration, deployment or Production action. No branch switch, merge or new branch. Binding architecture, zero-cost, preservation and authorization constraints remain unchanged.
+
+### Exact next action
+Perform bounded source-code writer/reader/validator/UI consumer review for Risks, Issues and Approvals. Reconcile actual field behavior, same-Project Module references, workflow status/priority domains, actor/time provenance, report consumers and approval action gates. Preserve PMS-GOV-006, PMS-GOV-007 and PMS-SEC-020; reuse IDs and do not invent acceptance IDs. Then reconcile typed FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not start runtime schema work until applicable gates are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Project Controls reporting field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `efee1436e42c1c22db8973928c141292d114f534`.
