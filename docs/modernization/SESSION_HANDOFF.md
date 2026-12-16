@@ -6632,3 +6632,8 @@ Reconcile the proposed hierarchy, Assignment_ID grant, API request-correlation a
 
 ### Exact next action
 Resolve the physical-contract gaps in `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md`: lifecycle field; Record_Version versus Record_Revision; Project_ID persistence; Project Assignment lifecycle; Permission_Grants schema; API Request Ledger actor/scope plus operation-journal evidence. Then update existing closure/dictionary/relationship/acceptance registers only for approved target decisions and prepare a reviewed physical schema proposal. Do not create headers or bind a spreadsheet.
+
+
+### Continuation prompt refresh
+- `9f0526d59383a6625ea9281195a90d86dabfa7f1` — updated the top target-first override with the register reconciliation findings and exact next field-contract decisions.
+- **Branch HEAD before this handoff refresh:** `9f0526d59383a6625ea9281195a90d86dabfa7f1`.
