@@ -69,3 +69,10 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 ## DEC-016 — user approval record
 
 **Approval:** User approved the seven logical target-contract decision groups on 2026-12-16. This is approval of the logical target contract only. It is not approval to initialize or mutate physical headers, connect live storage, run migrations, change TEST/DEVELOP/Production, deploy, or modify Production. Those actions retain their existing separate readiness and authorization gates.
+
+
+## DEC-017 — physical design baseline approval record
+
+**Approval:** User approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` on 2026-12-16 as the physical design baseline for implementation planning. This approves the proposed 13-table design and its stated physical representation/recovery approach as a planning baseline only. It does not authorize schema initialization, header or manifest changes, live storage access, environment mutation, migration, deployment or Production modification.
+
+**Explicit exclusions and open addendum:** Target `Audit_Logs` headers/key/migration semantics were expressly left unresolved in the parent proposal; the canonical Audit_Logs and generalized evidence-chunk amendments are proposed separately in `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` and require review. The 28×9 applicability matrix remains a separate proposal, not a binding authorization contract. Apps Script/Sheets platform suitability remains conditional on isolated integration, concurrency, failure-recovery, quota, backup/restore and capacity evidence. No implementation or test status is promoted by this approval.
