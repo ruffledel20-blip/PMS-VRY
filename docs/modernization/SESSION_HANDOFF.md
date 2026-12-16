@@ -1,3 +1,35 @@
+## LATEST CONTINUATION CHECKPOINT — source action applicability comparison — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD immediately before this handoff update:** `1be248a18ec0366d96677ddba911196dff39eb29`.
+
+### Completed after the resource-name crosswalk
+- Compared the 132 non-Administrator rows for the 22 exact-name source resources with the binding 28-resource × nine-action applicability matrix in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 57.
+- Result: 324 source TRUE cells fall in S (source-supported) cells and are candidates only; 147 fall in N (unsupported) cells; six fall in A (trusted-Administrator-only) cells; 12 fall in C (conditional) cells; zero fall in SYS cells.
+- Per-role applicability results:
+  - Project Director: 85 S, 49 N, 2 A, 0 SYS, 4 C.
+  - Project Manager: 85 S, 49 N, 2 A, 0 SYS, 4 C.
+  - Assistant Project Manager: 85 S, 49 N, 2 A, 0 SYS, 4 C.
+  - Management: 19 S, all other categories zero.
+  - Project Team Member: 40 S, all other categories zero.
+  - Client: 10 S, all other categories zero.
+- The 147 N cells, six A cells and 12 C cells are not transferable as ordinary assignment grants. The 12 C cells require the exact target operation/state conditions. The 324 S cells are not yet target grants because source identity is role-based and the workbook has only one Administrator assignment.
+- The 35 source-era rows (five source-era resource keys × seven roles) remain unresolved for per-action endpoint decomposition. The six canonical resource keys absent from the source permission table remain unseeded.
+- Updated section 18 of `ROLE_PERMISSION_CONTRACT_AUDIT.md`, PMS-SEC-023, DEP-125 and the current work-package status with this exception report. No finding/dependency/test was closed.
+
+### Latest documentation commits
+- `dc94e7b01742803180f33d5d89819fb2dece020e` — source action applicability exception report.
+- `a5ec3e3b603a7b341703a1cdf308e4b962780d6d` — corrected source action applicability counts.
+- `6bce536fe738cd3464845364bdb15f3212308fd3` — PMS-SEC-023 action exception evidence.
+- `393c15f07809aed8f1f6d833bc423b2916793e55` — DEP-125 action exception evidence.
+- `1be248a18ec0366d96677ddba911196dff39eb29` — work-package status checkpoint.
+- This handoff update is the only additional file in the next commit. No application source or runtime resource was changed.
+
+### Exact next action
+Complete the per-action disposition of the 35 source-era resource rows using the existing endpoint crosswalk and target applicability matrix; preserve unresolved/ambiguous rows without fan-out. Then independently confirm TEST and DEVELOP permission snapshots before any assignment-specific migration mapping. Continue field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — permission resource namespace crosswalk — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
