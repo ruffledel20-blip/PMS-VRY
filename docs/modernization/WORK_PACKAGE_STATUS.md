@@ -1963,3 +1963,27 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 - Programme statuses unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
 
 **Next bounded action:** close the DEC-012 request/idempotency/write-journal mapping against the existing API Request Ledger and Change Set Journal, then design and test a Google Sheets adapter against an injected fake Sheets port. Do not access or mutate a live spreadsheet; keep physical field/header changes blocked pending schema approval.
+
+
+---
+
+## DEC-012 request/journal mapping and injected-port adapter prototype — 2026-12-16
+
+**Source-backed mapping completed:**
+- Added `CORE_EXECUTION_REQUEST_AND_JOURNAL_CONTRACT.md` to distinguish the existing API Request Ledger (RPC idempotency/replay), Change Set Journal (approved Change Request transaction evidence) and a proposed Core Execution operation journal (single-record mutation recovery evidence).
+- Verified the API Request Ledger's 13-column schema, scope-key/payload fingerprint rules, IN_PROGRESS/COMPLETED/INDETERMINATE/RESET_INVALIDATED state behavior, replay restrictions and 90-day cleanup/reuse behavior against `Security.gs` and the manifest.
+- Verified the Change Set Journal's 17-column schema, Prepared/apply/rollback/reconciliation sequence against `ChangeSet.gs`. `apiApplyApprovedChangeSet` is not currently in the durable idempotent endpoint allowlist; it has its own Change Set journal protocol.
+- Preserved the known open findings: DEP-115 (API idempotency reconciliation), DEP-070 (Change Set attempt history overwritten on retry), DEP-069 (raw reconciliation evidence discarded), and DEP-114 (Change Set provenance/header mismatch). No finding was closed or acceptance test promoted.
+
+**Prototype added:**
+- `CoreExecutionSheetsAdapter.gs` implements an injected-port mutation coordinator only. It uses no Apps Script globals and is not a live Sheets adapter.
+- `CORE_EXECUTION_SHEETS_PORT_ADAPTER.md` records the required fake/production port methods, write sequence, full-hierarchy validation, exact read-back, guarded compensation and known limitations.
+- `tests/core_execution_sheets_adapter.test.js` contains 11 deterministic synthetic tests.
+
+**Verification:** All four committed suites were run in an isolated V8 harness with test/assert shims: domain 17/17, memory repository 10/10, service 13/13, injected-port coordinator 11/11 = **51/51 passed**. This is not native Node, Apps Script, Google Sheets concurrency, backup/restore, migration or registered acceptance evidence.
+
+**Explicit limitations:** The port coordinator is not yet a full implementation of the repository interface and is not composed with the service facade. Its operation journal is a logical candidate, not an approved physical table. It does not implement Administrator reconciliation for uncertain states. No physical schema/header, real Sheets port, current endpoint, Security resolver, UI, live spreadsheet, TEST/DEVELOP or Production resource was changed or accessed.
+
+**Programme status unchanged:** WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. No schema approval, migration, deployment, grant seeding or live operation.
+
+**Next bounded action:** Make the injected-port coordinator implement the same repository interface as the in-memory adapter, then compose it with the pure service facade using synthetic server-side assignment/grant resolvers. Prove under-lock reauthorization and end-to-end request/operation/audit evidence. Do not create physical headers or connect a spreadsheet.
