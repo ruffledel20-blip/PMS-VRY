@@ -1,3 +1,15 @@
+# LATEST REVIEW OVERRIDE — ADDENDUM REVIEW COMPLETE; APPROVAL BOUNDARY OPEN — 2026-12-16
+
+The live authoritative branch was verified at `db8f83d54fc7774333fcc77839c4ba3fe63a1014`. The existing canonical schema closure matrix is already complete as a logical closure artifact (803 rows / 20 columns); do not rebuild it. DEC-016's 48 logical target fields and eight target relationships are already represented. The 28×9 resource/action matrix exists (252 cells) but is not approved or closed.
+
+Review of `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` found that it adds a canonical `Audit_Logs` physical table to DEC-017's approved 13-table planning baseline (14 tables combined), generalizes evidence ownership to OPERATION/REQUEST and adds `API_Request_Ledger.Response_Evidence_ID`. These are explicit design changes requiring user approval and subsequent closure-register/acceptance traceability updates. Historical Audit_ID uniqueness preflight remains mandatory.
+
+The 28×9 matrix omits the PMO-specific candidate resources and the proposed `PMO_Digest.dispatch` action documented in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`. Explicitly include, map, or defer/reject each candidate before claiming endpoint/action closure. No grants are implied.
+
+**Next exact action:** obtain user approval of the audit/evidence addendum as a 14-table design extension; then close the full resource/action contract, including PMO candidates; then prepare the isolated Apps Script/Sheets integration test plan. Keep all gates/tests unchanged. No schema initialization, manifest/runtime changes, live storage access, environment mutation, migration, deployment or Production work is authorized.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — PHYSICAL DESIGN BASELINE APPROVED — 2026-12-16
 
 The user approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` as the 13-table physical design baseline for implementation planning. DEC-017 records this approval. It is not authorization to initialize headers, change the physical manifest, access or connect live storage, mutate TEST/DEVELOP/Production, migrate data, deploy or modify Production.

@@ -6792,3 +6792,33 @@ Created `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` proposing the t
 No source code, runtime manifest, spreadsheet, headers, audit rows, TEST/DEVELOP/Production resource, migration or deployment was changed. All 89 registered acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN; WP-03 remains in design closure and existing gates remain unchanged.
 
 **Next exact action:** request/record review of the audit/evidence addendum; then close the applicability matrix and prepare isolated platform integration tests. Do not initialize or connect live storage or change any environment.
+
+
+## LATEST REVIEW CHECKPOINT — audit/evidence addendum and authorization matrix — 2026-12-16
+
+**Review baseline:** `modernization/control-baseline` at `db8f83d54fc7774333fcc77839c4ba3fe63a1014`. Documentation-only review; no runtime or environment changes.
+
+### Verified existing closure (do not rebuild)
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: 803 data rows / 20 columns, including the 48 DEC-016 approved logical target fields; retain all prior 755 records.
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv`: 48 logical target fields. `FIELD_DICTIONARY_BASELINE.csv` remains the unchanged 771-row source-evidence baseline.
+- `RELATIONSHIP_REGISTER.csv`: 132 rows, including eight DEC-016 logical target relationships.
+- `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`: 252 cells (28 resources × nine actions); all 252 remain `EVIDENCE_BACKED_PROPOSAL_NOT_SEPARATELY_APPROVED`. Applicability counts: S=121, N=118, C=5, A=7, SYS=1; assignment-grant eligible YES=126 / NO=126.
+
+### Audit/evidence addendum review findings — approval still required
+1. The parent DEC-017 baseline is explicitly a 13-table planning design. The addendum's canonical `Audit_Logs` contract is an additional target physical table, taking the combined design to 14 tables. This is a deliberate design extension, not merely a header clarification, and must be expressly approved as such.
+2. The generalized evidence-owner design changes the proposed evidence-chunk contract from operation-only ownership to `Owner_Type + Owner_ID + Payload_Kind`, and adds `Response_Evidence_ID` to `API_Request_Ledger`. If approved, the existing schema closure, target dictionary, relationship and acceptance traceability must be updated with these physical additions before implementation readiness is assessed.
+3. The addendum correctly keeps historical `Audit_ID` uniqueness as a pre-migration preflight; source generator collision checks do not prove historical uniqueness. Historical IDs must not be regenerated to conceal duplicate/blank-key exceptions.
+4. The addendum remains a proposal. No audit header, evidence header, manifest, initializer or runtime writer is authorized by DEC-017 or this review.
+
+### Permission/action matrix review findings — not closed
+- The existing 28-resource matrix contains only the nine DEC-014 actions and no PMO-specific resources.
+- The existing PMO endpoint audit separately proposes dedicated resources for PMO alerts, digest/dispatch, escalations, snapshots, cross-module work, system readiness, client presentations and presentation tokens. It also proposes a `dispatch` action for manual digest email, outside the nine-action matrix.
+- Therefore, the 28×9 matrix cannot be declared a complete endpoint/action contract until each PMO candidate is explicitly included, mapped to an existing canonical resource/action with evidence, or formally deferred/rejected. Do not silently add keys or grant them. Retain source-module View checks, Project scope, trusted-Administrator system safeguards and token redaction requirements.
+
+### Programme status and non-actions
+- WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 registered acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- The 56 synthetic V8 tests remain supplemental only; no Apps Script/Sheets integration, concurrency, failure, quota, backup/restore or capacity tests are claimed.
+- No source code, physical schema, manifest, spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed. No decision, test or gate status was promoted.
+
+### Exact next action
+Obtain explicit user review/approval of the addendum as a 14-table design extension. Then close the resource/action applicability contract, including an explicit disposition for the PMO resource candidates and the proposed `dispatch` action, before preparing the isolated Apps Script/Sheets integration test plan. Do not initialize headers, connect live storage or mutate any environment.
