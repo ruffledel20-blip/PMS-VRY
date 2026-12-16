@@ -1,3 +1,17 @@
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 34/34 OFFLINE TESTS — 2026-12-16
+
+The user ran all three Node.js suites from a fresh extracted repository ZIP and supplied terminal output confirming **34/34 passed, 0 failed**: physical contract 10/10; existing Sheets prototype 11/11; physical-port coordinator 13/13. This includes both newly added recovery tests for exact before-image restoration after failed edit audit and foreign after-image handling after an ambiguous persisted write.
+
+The current branch source/test blobs were rechecked and match the tested suites: physical contract test `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`; Sheets adapter test `42599c67ad2fdde8076c14e29ca06e5c59d88068`; physical-port adapter test `1ae30a906a621610d945a3a47d4abd1177224357`; physical-port adapter `ca49ac3e9dd719ee77852d3df0a2945fd3c46afd`; physical contract `409f3bd7e839159b66e8c660e93174467f26ac33`.
+
+Authoritative branch head independently verified before this handoff update: `84344de39e5587c895715d679072670acccd15fc`. The result is offline synthetic test evidence only; it does not establish a concrete Apps Script/Sheets adapter, TEST acceptance, production readiness, or programme gate closure.
+
+**Next exact action:** continue offline failure-recovery coverage. First inspect evidence and port contracts, then add tests for evidence ownership/orphan detection (only if the port exposes sufficient enumeration), missing/duplicate/reordered/corrupt evidence across owner/payload kinds, ambiguous request/operation/event/evidence appends, projection write/read-back failures, update compensation, interrupted transitions and operation attempt sequencing. Do not add unsupported port capabilities merely to satisfy a test. Keep Gate 1 OPEN, Gates 2–6 NOT_STARTED, all 89 acceptance scenarios NOT_STARTED and all 64 cross-work-package dependency groups OPEN.
+
+No SpreadsheetApp/LockService integration, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment occurred. No gate/acceptance status is promoted. All programme constraints remain binding.
+
+---
+
 # LATEST CONTINUATION OVERRIDE — USER VERIFIED 32/32 BASELINE; RECOVERY EDGE-CASE FIXES ADDED — 2026-12-16
 
 The user downloaded the branch snapshot at `80904545e6d68e86cd56099876d22471d29fcfca` and ran all three suites locally. The user supplied terminal output confirming **32/32 passed, 0 failed**: physical contract 10/10; existing Sheets prototype 11/11; new physical-port coordinator 11/11. These results apply to that exact earlier snapshot.
