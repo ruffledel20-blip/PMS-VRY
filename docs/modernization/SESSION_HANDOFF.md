@@ -1,33 +1,49 @@
-# LATEST VERIFIED HANDOFF — 45/45 OFFLINE TESTS PASSED — 2026-12-16
+# LATEST VERIFIED HANDOFF — 51/51 OFFLINE TESTS PASSED — 2026-12-16
 
-The user downloaded and extracted the current authoritative branch ZIP and supplied complete PowerShell output for all three suites:
-- `tests/core_execution_physical_contract.test.js`: 10/10 passed.
-- `tests/core_execution_sheets_adapter.test.js`: 11/11 passed.
-- `tests/core_execution_physical_port_adapter.test.js`: 24/24 passed.
-- **45 distinct cases passed; zero failures, skips, cancellations or todo.**
-- The focused physical-port run also passed 24/24. All four ambiguous persisted append tests passed (request row, operation journal row, request event and operation event).
-- Prior recorded executions total 61; the latest full regression adds 45, giving **106 cumulative successful test executions**. Do not count repeated runs as distinct cases.
+This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
 
-Tested test-file blob SHAs on the authoritative branch:
+## User-verified fresh-ZIP validation
+
+The user downloaded and extracted the latest `modernization/control-baseline` branch ZIP and supplied complete PowerShell output for all three Node.js suites:
+
+- `tests/core_execution_physical_contract.test.js`: **10/10 passed**.
+- `tests/core_execution_sheets_adapter.test.js`: **11/11 passed**.
+- `tests/core_execution_physical_port_adapter.test.js`: **30/30 passed**.
+- **51 distinct test cases passed; 0 failed, skipped, cancelled or todo.**
+- The physical-port suite includes projection-write failure/no-op recovery, event-chain alignment, request reconciliation after completion, lock release, and append ambiguity coverage.
+
+The latest full regression adds 51 successful executions to the 106 previously recorded, for **157 cumulative successful test executions**. Repeated executions are not counted as distinct test cases.
+
+Tested test-file blob SHAs:
 - Physical contract: `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`
 - Sheets adapter prototype: `42599c67ad2fdde8076c14e29ca06e5c59d88068`
-- Physical-port adapter: `85d4bd1aa745614c3f62e81a73077ddfff4ec060`
+- Physical-port adapter: `2e9bd9160ff47587f3c06a8a586ddee497933852`
 
-Authoritative branch baseline before this handoff refresh: `modernization/control-baseline` at `76ac5caa023397e0209d2b8dd6be243f4451c018`.
+Authoritative branch: `modernization/control-baseline`; tested HEAD: `3e47cc41ab7cf7d0e2ecd8c75e7291fbed4c38aa`.
 
-## Validation boundary
+## What this evidence establishes — and does not establish
 
-These are deterministic offline Node tests using synthetic/injected ports. They do not establish a concrete Apps Script/Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The physical-port coordinator remains an offline injected-port implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
+This is user-executed deterministic offline Node test evidence using synthetic/injected ports. It validates the tested contract and recovery behavior only. It does **not** establish a concrete Apps Script/Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The physical-port coordinator remains an injected-port offline implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
 
-## Programme status — unchanged
+## Programme status remains unchanged
 
-Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No work-package completion or gate status is promoted by these test results.
+- Gate 1: OPEN.
+- Gates 2–6: NOT_STARTED.
+- All 89 registered acceptance scenarios: NOT_STARTED.
+- All 64 cross-work-package dependency groups: OPEN.
+- No work-package completion, acceptance or gate status is promoted by these tests.
 
-## Next exact action
+## Next bounded technical action
 
-Inspect the existing coordinator and port contract, then extend offline failure-injection coverage for projection write/read-back failures, update compensation, interrupted request/operation transitions, and operation sequence/attempt-number integrity. Add only capabilities supported by the current port contract. Run the affected suite and all three regression suites after the tranche; review code and documentation diffs before committing.
+Continue offline only. Review the now-tested coordinator and port contract for remaining recovery gaps, prioritizing update compensation and interrupted request/operation transitions. Confirm sequence/attempt-number semantics against the approved contract before changing them; do not invent retry orchestration or attempt-history rules. Do not add global evidence enumeration or orphan-detection APIs unless the port contract explicitly supports safe enumeration.
 
-No SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, storage initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Maintain zero-cost, historical-data/ID preservation, no-silent-mapping, TEST-before-Production and explicit Production authorization constraints.
+For the next increment, add only contract-supported deterministic failure-injection tests, run the affected suite and all three regression suites, inspect the complete diff, and update control records with actual evidence. Keep implementation progress focused on closing the offline coordinator contract rather than expanding documentation-only audits.
+
+## Non-actions and binding constraints
+
+No SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, storage initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Keep work zero-cost. Preserve historical data and IDs; never guess mappings or silently correct source data. TEST validation remains mandatory before Production, and Production changes require separate explicit authorization.
+
+---
 
 ---
 
