@@ -10,7 +10,7 @@ This section supersedes any earlier instruction that treats independent TEST/DEV
 - Missing environment snapshots remain a blocker only for environment-specific row-level migration reconciliation and legacy Assignment-specific permission migration. They do not block domain design, authorization-model design, offline application development or tests.
 - TEST validation before Production and explicit authorization for every Production change remain binding.
 - Do not audit/recreate every legacy column by default. Include target fields because a workflow, control, report, integration, historical-evidence requirement or approved migration need justifies them.
-- First bounded development increment: Core Project Execution Vertical Slice as defined in the blueprint. Before coding, inspect the current runtime stack and select the lowest-cost implementation path that satisfies integrity, authorization, audit, backup and performance requirements. Do not switch platforms or mutate a live environment without the relevant approval.
+- First bounded development increment: Core Project Execution Vertical Slice as defined in the blueprint. Initial read-only reconnaissance confirms the existing runtime is Google Apps Script + Google Sheets, with Code.gs/Database.gs/Security.gs server layers and index.html using google.script.run. Retain this as the initial zero-additional-cost candidate, but prove integrity, concurrency, idempotency, rollback, backup/restore and performance with synthetic offline fixtures. Keep persistence behind explicit interfaces. No platform switch or live spreadsheet mutation without relevant approval.
 - Do not claim Gates, tests, migrations or deployments complete without evidence. Existing gate statuses remain unchanged until assessed.
 
 ---
