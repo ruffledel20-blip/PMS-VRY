@@ -7,6 +7,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
   var port = dependencies.port;
   if (!port) throw new Error('PORT_REQUIRED');
   if (typeof dependencies.validateHierarchy !== 'function') throw new Error('DOMAIN_VALIDATOR_REQUIRED');
+  if (!dependencies.entityContract || typeof dependencies.entityContract !== 'object') throw new Error('ENTITY_CONTRACT_REQUIRED');
   [
     'acquireLock','releaseLock','authorize','readEntity','readHierarchy','writeEntity','deleteEntity',
     'findRequestByScope','insertRequest','updateRequest','findOperation','insertOperation',
@@ -42,7 +43,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
     if (!/^[A-Za-z0-9._:-]{16,128}$/.test(String(input.requestKey))) throw new Error('INVALID_IDEMPOTENCY_KEY');
     if (!['create','edit','archive','restore'].includes(String(input.action))) throw new Error('INVALID_ACTION');
     if (!input.after || typeof input.after !== 'object') throw new Error('AFTER_IMAGE_REQUIRED');
-    var entityContract = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity];
+    var entityContract = dependencies.entityContract[input.entity];
     if (!entityContract) throw new Error('UNKNOWN_ENTITY');
     if (String(input.after[entityContract.idField] || '').trim() !== String(input.entityId).trim()) throw new Error('AFTER_IMAGE_ID_MISMATCH');
     if (input.entity !== 'Project' && String(input.after.Project_ID || '').trim() !== String(input.projectId || '').trim()) throw new Error('AFTER_IMAGE_PROJECT_MISMATCH');
@@ -120,7 +121,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
       var after = clone(input.after);
       try {
         // Re-check identity, assignment, explicit grant and Project state while locked.
-        var entityContract = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity];
+        var entityContract = dependencies.entityContract[input.entity];
         if (!entityContract) throw new Error('UNKNOWN_ENTITY');
         port.authorize(input.actorId, input.projectId || '', entityContract.resource, input.action);
         var prior = port.findRequestByScope(scopeKey);
@@ -155,7 +156,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
 
         var stagedHierarchy = clone(hierarchy);
         var entityRows = stagedHierarchy[input.entity];
-        var idField = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity] && PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity].idField;
+        var idField = dependencies.entityContract[input.entity] && dependencies.entityContract[input.entity].idField;
         if (!idField || !Array.isArray(entityRows)) throw new Error('UNKNOWN_ENTITY');
         if (input.action === 'create') entityRows.push(clone(after));
         else {
