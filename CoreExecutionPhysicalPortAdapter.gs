@@ -546,7 +546,20 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           }
           throw finalFlushError;
         } finally {
-          port.releaseLock(lock);
+          try {
+            port.releaseLock(lock);
+          } catch (releaseError) {
+            var releaseDetail = 'LOCK_RELEASE_OUTCOME_UNCONFIRMED:' +
+              String(releaseError && (releaseError.message || releaseError) || releaseError);
+            if (message) releaseDetail += '; PRIOR_FINALIZATION_OUTCOME:' + message;
+            if (auditCommitted) {
+              // The business mutation and unique audit are already committed.
+              // Never compensate or rewrite completed request evidence because
+              // the lock-release call's response is ambiguous.
+              throw new Error('COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED:' + releaseDetail);
+            }
+            throw new Error('EXECUTION_OUTCOME_LOCK_RELEASE_UNCONFIRMED:' + releaseDetail);
+          }
         }
       }
     }
