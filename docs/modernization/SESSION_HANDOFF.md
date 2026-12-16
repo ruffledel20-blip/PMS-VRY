@@ -1,3 +1,36 @@
+## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task dictionary disposition reconciliation tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `1491245649c4dd952f84a5f0c11b65ac8f4237cc`.  
+**Prior checkpoint HEAD:** `0f4ca4350d68de2e8bf77e49d0bec393d4d5bd0d`.
+
+### Live branch verification
+- `modernization/control-baseline` was verified at `757e30d877966ec356e070e49b4206164a720206` before this tranche; it was one commit ahead of the prior `0f4ca...` checkpoint, changing this handoff only.
+- `main` was `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` was `280f04197e8967b16d51897aeeeeeab2e3944c8d`. Branches remain divergent; no merge or switch was performed.
+- The authoritative branch was 140 commits ahead of the recorded pre-reset checkpoint `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`.
+
+### Completed this tranche
+- Reused the existing 755-record, 20-column `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`; no new matrix or broad source audit was created.
+- Reconciled 47 PARTIAL_EVIDENCE Task/Sub-Task dictionary matrix records to the corresponding 47 FIELD records in `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Replaced generic/undecided target dispositions with the existing proposed canonical entity/key and the field-specific consumer, remediation and migration constraints already recorded in the crosswalk.
+- Matching crosswalk semantic statuses: 41 CONFIRMED_SCOPE_CANDIDATE and six REVIEWED_PARTIAL. All 47 remain proposed, not approved physical schema.
+- Preserved dictionary metadata statuses exactly: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED. No metadata status, acceptance status, finding or dependency was promoted or closed.
+
+### Current programme position
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- All 124 relationship records remain source-semantics classified with zero relationship evidence gaps. Field crosswalk has zero SCHEMA_HEADER_PARITY_ONLY and zero REVIEW_PENDING_HIERARCHY_CONFIRMATION; 101 REVIEWED_PARTIAL and three EVIDENCE_GAP rows remain, the latter corresponding to the three unclassified Quality_NCR fields.
+- Forty STATUS_RECONCILIATION records remain separately tracked; six Main_WBS records have target dispositions. Do not treat those six mappings as closure of the remaining metadata reconciliation.
+- Permission target grant identity remains Assignment_ID + canonical Resource_Key, one unique row per assignment/resource, nine explicit action flags and all-FALSE initialization. No role-wide grant fan-out. Source-row migration, exact endpoint/action and UI/page parity, and acceptance evidence remain prerequisites.
+- No canonical physical schema or bounded implementation package has been approved.
+
+### Safety and non-actions
+Only documentation on `modernization/control-baseline` was changed. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, migration, import/export or deployment was executed. No Production action was taken. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Reconcile the remaining 42 PARTIAL_EVIDENCE dictionary fields using existing source evidence, prioritizing Project Calendar Assignment history, Quality Acceptance/NCR/Inspection cross-references, Change Set provenance and API Request Ledger actor/scope/status semantics. Preserve all five UNCLASSIFIED fields. Then close the remaining STATUS_RECONCILIATION target dispositions and permission source-row migration preflight without inventing role grants. Complete the field/FK migration exception, collision-safe staging, reconciliation and rollback contracts. Only then prepare the canonical schema specification and first bounded implementation package with offline acceptance coverage, TEST-only entry criteria, dry-run reconciliation, rollback and read-back checks. Do not change runtime schema before applicable design/readiness conditions are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — relationship and field crosswalk closure tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
