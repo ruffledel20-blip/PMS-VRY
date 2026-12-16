@@ -219,11 +219,14 @@ function validateSchemaSpec(spec) {
     if (typed) {
       if (!headers.includes(typed.type_field) || !headers.includes(typed.id_field)) add('TYPED_REFERENCE_FIELDS_MISSING', expectedName);
       const allowed = Array.isArray(typed.allowed_types) ? typed.allowed_types : [];
+      const idFields = typed.id_fields || {};
       if (!allowed.length) add('TYPED_REFERENCE_TYPES_MISSING', expectedName);
+      if (JSON.stringify(Object.keys(idFields).sort()) !== JSON.stringify(allowed.slice().sort())) add('TYPED_REFERENCE_ID_FIELD_MAP_MISMATCH', expectedName);
       for (const targetName of allowed) {
         const target = tableMap.get(targetName);
-        if (!target || !Array.isArray(target.primary_key) || !target.primary_key.includes(typed.id_field)) {
-          add('TYPED_REFERENCE_TARGET_INVALID', expectedName + ' -> ' + targetName + '.' + typed.id_field);
+        const targetIdField = idFields[targetName];
+        if (!target || !Array.isArray(target.primary_key) || !targetIdField || !target.primary_key.includes(targetIdField)) {
+          add('TYPED_REFERENCE_TARGET_INVALID', expectedName + ' -> ' + targetName + '.' + targetIdField);
         }
       }
     }
