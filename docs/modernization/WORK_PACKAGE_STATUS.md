@@ -1,3 +1,14 @@
+# Target-state design direction — 2026-12-16
+
+**User-approved programme direction:** Do not wait for TEST or DEVELOP exports to design or develop the modernized application. The user confirms those datasets are unavailable. Under DEC-015, use standards-led target-state design and isolated synthetic fixtures for deterministic offline development and tests. TEST/DEVELOP snapshots remain necessary only for environment-specific migration reconciliation and legacy Assignment-specific permission migration.
+
+**New design baseline:** TARGET_STATE_PRODUCT_BLUEPRINT.md defines the proposed functional domains, workflows, conceptual model, synthetic test strategy and phased delivery. It is a product/domain blueprint, not an approved physical schema or authorization to mutate a live environment.
+
+**Recommended first development increment:** Core Project Execution Vertical Slice — canonical Project/Module/Activity/Task/Sub-Task services, Project scope and Assignment-scoped authorization, parent/ancestry and lifecycle validation, audit/idempotency, minimal UI flows and offline synthetic tests. Runtime platform selection remains subject to zero-cost capability assessment.
+
+**Status is not overstated:** WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No runtime implementation, tests, migration or deployment are claimed. No TEST or Production mutation is authorized.
+
+---
 
 
 ### Live repository and schema closure matrix review — 2026-12-16
