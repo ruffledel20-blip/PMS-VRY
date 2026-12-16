@@ -1,3 +1,17 @@
+## Latest user-verified offline validation — 45/45 passed — 2026-12-16
+
+The user ran all three Node suites from a fresh ZIP of `modernization/control-baseline`: physical contract 10/10, Sheets adapter prototype 11/11, and physical-port adapter 24/24. **45 distinct cases passed; zero failed, skipped, cancelled or todo.** The focused physical-port run also passed 24/24. The four new ambiguous append recovery cases (request row, operation row, request event and operation event) are included. With 61 previously recorded successful executions, the latest 45 executions bring the cumulative total to 106; duplicate executions are not counted as distinct cases.
+
+Tested test-file blobs: physical contract `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`; Sheets adapter `42599c67ad2fdde8076c14e29ca06e5c59d88068`; physical-port adapter `85d4bd1aa745614c3f62e81a73077ddfff4ec060`. Branch baseline before this documentation refresh: `76ac5caa023397e0209d2b8dd6be243f4451c018`.
+
+This is offline synthetic evidence only. It does not establish a concrete Apps Script/Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or gate closure. The physical-port coordinator remains injected-port offline code; the older Sheets adapter remains a prototype.
+
+Programme status is unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No environment or runtime action occurred.
+
+**Next:** inspect the existing coordinator/port contract and extend offline failure-injection tests for projection write/read-back failures, update compensation, interrupted state transitions, and operation sequence/attempt-number integrity. Do not invent unsupported port capabilities. Continue zero-cost; no live storage, environment mutation, migration or deployment without separate authorization.
+
+---
+
 ## User-verified offline validation — 34/34 passed — 2026-12-16
 
 The user executed the current three Node.js suites from a fresh extracted repository ZIP and supplied full output: physical contract 10/10, Sheets prototype 11/11, and physical-port coordinator 13/13 — **34/34 passed, 0 failed**. This includes the two recovery edge-case tests added after the previous 32/32 run. The verified current test-file blobs are recorded in `NEXT_SESSION_CONTINUATION_PROMPT.md` and `SESSION_HANDOFF.md`.
