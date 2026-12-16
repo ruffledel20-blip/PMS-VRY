@@ -380,3 +380,55 @@ test('ambiguous evidence append rejects read-back under a different Evidence_ID'
   );
   assert.equal(x.fake.state.audits.length, 0);
 });
+
+
+test('ambiguous persisted request-row append is resolved by exact scope read-back', () => {
+  const x = setup();
+  x.fake.port.appendRequestRow = row => {
+    x.fake.state.requests.push(clone(row));
+    throw Error('REQUEST_APPEND_RESPONSE_LOST');
+  };
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.requests.length, 1);
+  assert.equal(x.fake.state.requests[0].Status, 'COMPLETED');
+});
+
+test('ambiguous persisted operation-row append is resolved by exact operation-ID read-back', () => {
+  const x = setup();
+  x.fake.port.appendOperationRow = row => {
+    x.fake.state.operations.push(clone(row));
+    throw Error('OPERATION_APPEND_RESPONSE_LOST');
+  };
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.operations.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.audits.length, 1);
+});
+
+test('ambiguous persisted request-event append is resolved by exact event-ID read-back', () => {
+  const x = setup();
+  let first = true;
+  x.fake.port.appendRequestEvent = row => {
+    x.fake.state.requestEvents.push(clone(row));
+    if (first) { first = false; throw Error('REQUEST_EVENT_RESPONSE_LOST'); }
+  };
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.requestEvents[0].New_Status, 'IN_PROGRESS');
+  assert.equal(x.fake.state.requestEvents.filter(e => e.Request_Event_ID === x.fake.state.requestEvents[0].Request_Event_ID).length, 1);
+});
+
+test('ambiguous persisted operation-event append is resolved by exact event-ID read-back', () => {
+  const x = setup();
+  let first = true;
+  x.fake.port.appendOperationEvent = row => {
+    x.fake.state.operationEvents.push(clone(row));
+    if (first) { first = false; throw Error('OPERATION_EVENT_RESPONSE_LOST'); }
+  };
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.operationEvents[0].New_Status, 'PREPARED');
+  assert.equal(x.fake.state.operationEvents.filter(e => e.Operation_Event_ID === x.fake.state.operationEvents[0].Operation_Event_ID).length, 1);
+});
