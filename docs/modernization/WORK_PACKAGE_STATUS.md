@@ -1,3 +1,30 @@
+# Current operational checkpoint — Task/Sub-Task Project ownership source-evidence closure tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `480294c36683a545fe8a1852088360376114fb6b`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused the existing Task/Sub-Task consumer and persistence audit, field dictionary, WP-03 acceptance crosswalk and canonical schema closure matrix; no source audit was repeated.
+- Verified the two table-specific `Project_ID` source fields for the logical Task and Sub-Task records against the existing writer, active-Project/ownership validation, Project-scoped readers and hierarchy parent-ownership evidence.
+- Promoted only those two dictionary metadata classifications to `VERIFIED_SOURCE_REVIEW`; synchronized the corresponding crosswalk metadata statuses and all four dictionary/crosswalk matrix records.
+- Kept the semantic crosswalk statuses `CONFIRMED_SCOPE_CANDIDATE`; kept the canonical target contracts proposed and approval/remediation-required. The required typed Project FK and same-Project parent-chain rule are not physical schema approval.
+- Read-back validation: field dictionary 771 records = 684 `VERIFIED_SOURCE_REVIEW`, 82 `PARTIAL_EVIDENCE`, five `UNCLASSIFIED`; affected CSV widths remain 11/16/20 columns respectively. No acceptance status, finding, dependency or relationship status changed.
+
+### Current programme status
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- All 124 relationship records remain source-semantics classified; field/relationship semantic review remains separate from target schema approval.
+- Forty STATUS_RECONCILIATION records and permission source-row migration/action-page parity remain open.
+- No canonical physical schema or first implementation package has been approved.
+
+### Safety and non-actions
+Only documentation/control artifacts on the authoritative branch changed. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, migration, import/export or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue evidence-led closure of the remaining 82 `PARTIAL_EVIDENCE` dictionary fields, beginning with the remaining Task/Sub-Task assignment, weight, duration/calendar, status and progress-provenance contracts. Reuse sections 27–32 of `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`; do not repeat their source review. Then address Quality Acceptance/NCR/Inspection, Change Set and API Request Ledger fields, close remaining STATUS_RECONCILIATION and permission source-row migration preflight, and complete field/FK exception, collision-safe staging, reconciliation and rollback design. Do not publish an approved physical schema or change runtime schema until all applicable evidence, contract and readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — Project Calendar Assignment source-evidence closure tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
