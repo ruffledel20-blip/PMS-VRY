@@ -150,6 +150,7 @@ function pmsCorePhysicalAssertOperationTransition(priorStatus, nextStatus) {
 
 function pmsCorePhysicalBuildEventRow(input, eventType) {
   input = input || {};
+  if (eventType !== 'REQUEST' && eventType !== 'OPERATION') throw new Error('INVALID_EVENT_OWNER_TYPE');
   var requestEvent = eventType === 'REQUEST';
   var ownerId = requestEvent ? input.requestId : input.operationId;
   if (!pmsCorePhysicalText_(ownerId) || !pmsCorePhysicalText_(input.eventId) ||
@@ -183,6 +184,7 @@ function pmsCorePhysicalCreateEvidence(input, services) {
   if (PMS_CORE_PHYSICAL_ENUMS.Owner_Type.indexOf(ownerType) === -1) throw new Error('INVALID_EVIDENCE_OWNER_TYPE');
   if (!pmsCorePhysicalText_(input.ownerId) || !pmsCorePhysicalText_(input.evidenceId)) throw new Error('EVIDENCE_OWNER_AND_ID_REQUIRED');
   if (PMS_CORE_PHYSICAL_ENUMS.Payload_Kind.indexOf(input.payloadKind) === -1) throw new Error('INVALID_EVIDENCE_PAYLOAD_KIND');
+  if (input.payload === undefined || input.payload === null || !pmsCorePhysicalText_(input.createdAt)) throw new Error('EVIDENCE_PAYLOAD_AND_TIMESTAMP_REQUIRED');
   var payload = String(input.payload);
   var chunkSize = Number(input.chunkSize);
   if (!isFinite(chunkSize) || chunkSize < 1 || Math.floor(chunkSize) !== chunkSize) throw new Error('INVALID_EVIDENCE_CHUNK_SIZE');
@@ -243,6 +245,7 @@ function pmsCorePhysicalBuildAuditRow(input) {
   });
   if (PMS_CORE_PHYSICAL_ENUMS.Entity_Key.indexOf(input.entityKey) === -1) throw new Error('INVALID_AUDIT_ENTITY_KEY');
   if (PMS_CORE_PHYSICAL_ENUMS.Action_Key.indexOf(input.actionKey) === -1) throw new Error('INVALID_AUDIT_ACTION_KEY');
+  if (input.resourceKey !== input.entityKey) throw new Error('AUDIT_RESOURCE_ENTITY_MISMATCH');
   return {
     Audit_ID: input.auditId, Occurred_At: input.occurredAt,
     Actor_User_ID: input.actorUserId, Actor_Identity_Snapshot: input.actorIdentitySnapshot,
@@ -273,7 +276,9 @@ function pmsCorePhysicalAppendUniqueAudit(port, expectedRow) {
   } catch (writeError) {
     // An ambiguous append is resolved only by exact lookup; never blind-retry.
     var observed = port.findAuditByOperationId(expectedRow.Operation_ID);
-    if (observed && pmsCorePhysicalRowsEqual_(observed, expectedRow)) return observed;
+    var observedById = port.findAuditById(expectedRow.Audit_ID);
+    if (observed && observedById && pmsCorePhysicalRowsEqual_(observed, expectedRow) &&
+        pmsCorePhysicalRowsEqual_(observedById, expectedRow)) return observed;
     throw new Error('AUDIT_APPEND_OUTCOME_INDETERMINATE:' + String(writeError.message || writeError));
   }
   var byOperation = port.findAuditByOperationId(expectedRow.Operation_ID);
