@@ -1,36 +1,32 @@
-# LATEST IMPLEMENTATION CHECKPOINT — EXPLICIT DOMAIN DEPENDENCY WIRING — 2026-12-16
+# LATEST IMPLEMENTATION CHECKPOINT — EXPLICIT DOMAIN INJECTION THROUGH PORT BOUNDARY — 2026-12-16
 
-This checkpoint supersedes the preceding full-suite diagnostic as the current next action. The full-suite output supplied by the user was from the pre-fix snapshot.
-
-## Full-suite diagnostic received
-- User ran `node.exe --test` from the extracted repository root.
-- **100 tests discovered; 73 passed; 27 failed; 0 cancelled/skipped/todo.**
-- The 27 failures clustered in two shared defects:
-  - The in-memory repository referenced hierarchy validation/archive/restore functions as globals that are not shared across Node CommonJS modules.
-  - The service referenced the entity contract and authorization function as globals across the same module boundary.
-- This was a module-boundary/dependency-composition defect; the output does not show 27 distinct domain-rule failures.
+## Full-suite result received from user
+- User ran `node --test` from the repository's `tests` directory.
+- **102 tests discovered; 98 passed; 4 failed; 0 cancelled/skipped/todo.**
+- All four failures were in `core_execution_service_port_integration.test.js`.
+- The common failure was an undeclared global `PMS_CORE_EXECUTION_ENTITY_CONTRACT` referenced by `CoreExecutionPortRepository.gs` and the coordinator boundary. The integration fixture also exposed the coordinator's missing explicit contract injection.
+- The previous in-memory repository/service dependency defects are no longer present in this run; the remaining 4 are one shared port-boundary composition defect.
 
 ## Implemented on `modernization/control-baseline`
-Explicit dependencies are now required; there are no global fallbacks or permissive defaults:
-- `CoreExecutionRepository.gs` requires injected `validateHierarchy`, `canArchive` and `canRestore` functions and uses those exact functions for validation and lifecycle checks.
-- `CoreExecutionService.gs` requires an injected `entityContract` and `authorize` function and uses them for entity configuration and authorization decisions.
-- Repository tests now pass the actual domain functions explicitly and include a fail-closed test for omitted dependencies.
-- Service tests now pass the actual domain contract/authorization function explicitly and include a fail-closed test for omitted dependencies.
-- Service/port integration fixture now injects the actual domain contract and authorization function.
-- The physical port/coordinator implementation and its recovery semantics were not changed.
+- `CoreExecutionSheetsAdapter.gs` now requires `dependencies.entityContract` and uses it for entity validation, resource authorization and ID-field resolution. It no longer reads the entity contract from a global.
+- `CoreExecutionPortRepository.gs` now requires explicit `entityContract`, `canArchive` and `canRestore` dependencies, and uses those dependencies instead of global references.
+- `tests/core_execution_sheets_adapter.test.js` now injects the domain entity contract explicitly; the former test-only global assignment was removed.
+- `tests/core_execution_service_port_integration.test.js` now injects the contract and lifecycle rules into the coordinator/repository fixtures.
+- These changes preserve fail-closed dependency requirements; no global fallback or permissive default was added.
 
 ## Current verification state
-- Source and test changes are committed, but **the revised tests have not yet been executed by the user**.
-- Do not claim the 27 failures are resolved until the full suite is run on a fresh ZIP of the current branch.
+- The four failures are addressed in source and test fixtures, but **the revised tests have not yet been executed**.
+- Do not claim a passing full suite until the user runs the current branch snapshot.
+- The prior user-run result remains 98/102 for the snapshot before this latest port-boundary fix.
 - No Apps Script runtime composition or endpoint wiring was added. These remain offline/reference modules.
 - No live storage, spreadsheet, environment, migration or deployment operation was performed.
 
 ## Exact next action
-Download/extract the latest `modernization/control-baseline` ZIP and run from its repository root:
+Download and extract the latest `modernization/control-baseline` ZIP. From the extracted repository's `tests` directory, run:
 ```powershell
 node.exe --test
 ```
-Return the complete output. If any failures remain, fix only evidenced defects, rerun affected tests and the full suite. Do not repeat the previously passing physical coordinator suites unless the source changes affect them.
+Paste the complete output. If any failures remain, fix only evidenced defects and rerun the affected tests and full suite.
 
 ## Programme status and boundaries
 Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. Work-package statuses are unchanged. Continue zero-cost/offline only. No SpreadsheetApp/LockService runtime adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Preserve canonical hierarchy, historical IDs and no-silent-mapping rules.
