@@ -55,6 +55,29 @@ Operation events:
 
 Event_Details is bounded canonical JSON. If it exceeds the approved inline bound, store the full payload in immutable evidence chunks with the correct owner type and Payload_Kind; the event carries the Evidence_ID reference. Every event append is read back and verified before the next state transition.
 
+### 2.3.1 Closed event-field contract
+
+Offline implementation evidence closes the four event-field questions recorded in the canonical schema JSON:
+
+- `Prior_Status` is non-null text. The initial `REQUEST_RESERVED` and `OPERATION_PREPARED` events store the explicit empty-string sentinel (`""`), not SQL/Sheets null. Every later event stores the exact last verified prior status.
+- `Event_Details` is non-null text. Inline content is canonical compact JSON; an event with no detail fields stores `{}`. Oversized details store the complete payload as immutable evidence with `Payload_Kind=EVENT_DETAILS`; the event cell contains that `Evidence_ID`.
+- Oversize event evidence must have `Owner_Type=REQUEST` and `Owner_ID=Request_ID` for `API_Request_Events`, or `Owner_Type=OPERATION` and `Owner_ID=Operation_ID` for `Core_Execution_Operation_Events`. The evidence must reconstruct exactly before the event is treated as verified.
+
+Adapter-produced event detail payloads are fixed as follows:
+
+| Event table | Event_Type | Exact detail keys |
+|---|---|---|
+| API_Request_Events | `REQUEST_RESERVED` | `endpoint` |
+| API_Request_Events | `MUTATION_COMPLETED` | `operationId` |
+| API_Request_Events | `POST_COMMIT_RESPONSE_FAILURE` | `failure` |
+| API_Request_Events | `MUTATION_FAILED` | `failure` |
+| Core_Execution_Operation_Events | `OPERATION_PREPARED` | `entityKey` |
+| Core_Execution_Operation_Events | `ENTITY_WRITE_VERIFIED` | none (`{}`) |
+| Core_Execution_Operation_Events | `UNIQUE_AUDIT_VERIFIED` | `auditId` |
+| Core_Execution_Operation_Events | `MUTATION_FAILED` | `failure`, `compensation` |
+
+The canonical schema JSON records these event-specific required/allowed keys and the four resolved field contracts. Evidence is the physical row builder, the adapter's event transition call sites and the deterministic offline tests. These contracts do not imply that the tests have been executed in Apps Script/Sheets or that a runtime schema is initialized.
+
 ### 2.4 Evidence chunks
 
 The only approved evidence table is `Core_Execution_Evidence_Chunks`, with exact ordered headers:
