@@ -323,7 +323,7 @@ test('evidence reconstruction rejects corrupt chunk content and full-payload has
     /EVIDENCE_CHUNK_HASH_MISMATCH/
   );
   const corruptFullHash = clone(rows);
-  corruptFullHash[0].Full_SHA256 = '0'.repeat(64);
+  corruptFullHash.forEach(row => { row.Full_SHA256 = '0'.repeat(64); });
   assert.throws(
     () => physical.pmsCorePhysicalReconstructEvidence(corruptFullHash, {sha256}),
     /EVIDENCE_FULL_HASH_MISMATCH/
