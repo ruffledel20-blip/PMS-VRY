@@ -1,3 +1,34 @@
+# CURRENT CHECKPOINT — FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
+**Phase:** offline implementation and deterministic verification only.
+
+## User-executed regression evidence
+
+The user ran `node.exe --test` from the fresh branch ZIP after adding the final-flush test:
+- 123 tests; 122 passed; 1 failed.
+- The sole failure was `final lock-release flush failure after commit requires request reconciliation`.
+- Observed error: `FINAL_FLUSH_FAILED` escaped from the coordinator's `finally` block.
+- The remaining 122 tests passed.
+
+## Narrow correction committed; verification pending
+
+Production coordinator correction commit: `5a9904e31a8f6a05791397b1b98844b1b5a3919d`.
+
+The finalizer now catches a final flush failure after the audit commit point, preserves the committed entity/audit and operation, appends a verified request transition to `RECONCILIATION_REQUIRED` when the request event chain is verified, updates the request projection, reports a reconciliation-required outcome, and releases the lock in a nested `finally`. It does not compensate after audit commit. If request evidence is already unverified, it does not fabricate a transition.
+
+**Not yet verified.** No claim is made that the correction passes tests. User must download a fresh ZIP of the authoritative branch and run from its `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Expected counts remain 44 focused / 123 full-suite tests; actual results are pending.
+
+No concrete SpreadsheetApp/LockService port, runtime integration, TEST/DEVELOP/Production access, data migration, or deployment is authorized. The correction changes only the offline coordinator finalization path.
+
+---
+
 # CURRENT CHECKPOINT — COMMITTED OPERATION PROJECTION RECOVERY — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
