@@ -1,3 +1,31 @@
+## LATEST CONTINUATION CHECKPOINT — DEC-018 audit/evidence design approval — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`
+**Base HEAD:** `1fc21dbc771885e6989d30297d84d06961dfa210` (document blob SHA; branch head independently verified before commit sequence)
+
+### Approval and decision recorded
+- User approved `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` as a physical design extension to DEC-017.
+- Recorded DEC-018 in `DECISION_LOG.md`: combined Core Project Execution design is 14 physical tables, comprising the original 13-table baseline plus canonical `Audit_Logs`.
+- Approved amendments: exact 14-column Audit_Logs contract; append-only immutable audit semantics; historical Audit_ID preservation only after duplicate/blank preflight; stable Actor_User_ID plus identity snapshot; canonical resource/entity/action attribution; generalized operation/request evidence ownership; and `API_Request_Ledger.Response_Evidence_ID`.
+- This approval is a design planning baseline only. It does not authorize header/manifest/runtime changes, live storage access, environment mutation, migration or deployment.
+
+### Register updates
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: 803 → 828 records (+25 physical fields), 20 columns retained.
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv`: 48 → 73 records (+25 fields), 11 columns retained.
+- `RELATIONSHIP_REGISTER.csv`: 132 → 142 records (+10 relationships/integrity entries), eight columns retained.
+- `WP03_ACCEPTANCE_TRACEABILITY.csv`: 943 → 968 records (+25 field-to-existing-scenario links), 16 columns retained.
+- `FIELD_DICTIONARY_BASELINE.csv` remains unchanged as the 771-row source-evidence baseline.
+- The 89 linked registered scenarios remain NOT_STARTED. No acceptance evidence was fabricated or promoted.
+
+### Mandatory migration and implementation constraints
+- Historical Audit_ID duplicate/blank preflight is mandatory. Preserve valid historical IDs; do not regenerate IDs to conceal exceptions.
+- Never infer historical Actor_User_ID from email, or Project_ID/Resource_Key/Entity_Key/Entity_ID from untyped source identifiers.
+- Evidence chunks are immutable, ordered, owner-typed and hash-verified; orphan/missing/duplicate chunks block terminal commit. Oversize request responses use REQUEST / RESPONSE_JSON chunks; never truncate.
+- No runtime source, physical headers, manifest, live spreadsheet, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed.
+
+### Exact next action
+Close the full endpoint/resource/action applicability contract. Adjudicate every PMO candidate in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` against DEC-014's fixed 28-resource namespace; explicitly map to existing canonical resource/action with evidence, or defer/reject. Do not silently add PMO keys or `dispatch`. Preserve source-module View/Export checks, trusted-Administrator system safeguards and presentation-token redaction. Then prepare isolated Apps Script/Sheets integration, concurrency, injected-failure, quota, backup/restore and capacity tests. Keep gates and acceptance statuses unchanged.
+
 ## LATEST CONTINUATION CHECKPOINT — Core Project Execution Vertical Slice contract and isolated kernel — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
