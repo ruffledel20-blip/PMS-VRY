@@ -275,12 +275,59 @@ function validateSchemaSpec(spec) {
   const linked = spec.linked_acceptance_scenarios;
   if (!linked || !Array.isArray(linked.ids) || !linked.ids.length || linked.status !== 'NOT_STARTED') add('ACCEPTANCE_TRACEABILITY_INVALID', 'Existing acceptance IDs must be linked without promoting their status.');
   const gaps = Array.isArray(spec.field_contract_gaps) ? spec.field_contract_gaps : [];
-  if (gaps.length !== 4) add('FIELD_CONTRACT_GAP_REGISTER_MISMATCH', 'Expected four explicit event-field contract gaps; found ' + gaps.length + '.');
+  if (gaps.length !== 0) add('FIELD_CONTRACT_GAP_REGISTER_MISMATCH', 'All four event-field gaps should now be closed from offline builder/adapter evidence.');
+  const resolved = Array.isArray(spec.resolved_field_contracts) ? spec.resolved_field_contracts : [];
+  if (resolved.length !== 4) add('RESOLVED_FIELD_CONTRACT_REGISTER_MISMATCH', 'Expected four resolved event-field contracts; found ' + resolved.length + '.');
+  const resolvedKeys = new Set(resolved.map(row => row.table + '.' + row.field));
+  for (const key of ['API_Request_Events.Prior_Status', 'API_Request_Events.Event_Details', 'Core_Execution_Operation_Events.Prior_Status', 'Core_Execution_Operation_Events.Event_Details']) {
+    if (!resolvedKeys.has(key)) add('RESOLVED_FIELD_CONTRACT_MISSING', key);
+  }
+  const eventContracts = spec.event_details_contracts || {};
+  const expectedEvents = {
+    request: {
+      event_table: 'API_Request_Events', owner_type: 'REQUEST', owner_id_field: 'Request_ID',
+      event_types: {
+        REQUEST_RESERVED: ['endpoint'],
+        MUTATION_COMPLETED: ['operationId'],
+        POST_COMMIT_RESPONSE_FAILURE: ['failure'],
+        MUTATION_FAILED: ['failure']
+      }
+    },
+    operation: {
+      event_table: 'Core_Execution_Operation_Events', owner_type: 'OPERATION', owner_id_field: 'Operation_ID',
+      event_types: {
+        OPERATION_PREPARED: ['entityKey'],
+        ENTITY_WRITE_VERIFIED: [],
+        UNIQUE_AUDIT_VERIFIED: ['auditId'],
+        MUTATION_FAILED: ['failure', 'compensation']
+      }
+    }
+  };
+  for (const kind of ['request', 'operation']) {
+    const actual = eventContracts[kind] || {};
+    const expected = expectedEvents[kind];
+    if (actual.event_table !== expected.event_table || actual.owner_type !== expected.owner_type || actual.owner_id_field !== expected.owner_id_field) add('EVENT_OWNER_CONTRACT_MISMATCH', kind);
+    const actualTypes = actual.event_types || {};
+    if (JSON.stringify(Object.keys(actualTypes).sort()) !== JSON.stringify(Object.keys(expected.event_types).sort())) add('EVENT_TYPE_SET_MISMATCH', kind);
+    for (const [eventType, fields] of Object.entries(expected.event_types)) {
+      const definition = actualTypes[eventType] || {};
+      if (JSON.stringify(definition.required_fields) !== JSON.stringify(fields) || JSON.stringify(definition.allowed_fields) !== JSON.stringify(fields)) add('EVENT_DETAILS_PAYLOAD_SCHEMA_MISMATCH', kind + '.' + eventType);
+    }
+    const eventTable = tableMap.get(expected.event_table);
+    const prior = eventTable && eventTable.column_contracts && eventTable.column_contracts.Prior_Status;
+    const details = eventTable && eventTable.column_contracts && eventTable.column_contracts.Event_Details;
+    if (!prior || prior.nullability !== 'NOT_NULL' || prior.initial_event_value !== '') add('EVENT_PRIOR_STATUS_CONTRACT_MISMATCH', expected.event_table);
+    if (!details || details.nullability !== 'NOT_NULL' || details.empty_details_representation !== '{}' || details.oversize_payload_kind !== 'EVENT_DETAILS' || details.owner_type !== expected.owner_type || details.owner_id_field !== expected.owner_id_field) add('EVENT_DETAILS_COLUMN_CONTRACT_MISMATCH', expected.event_table);
+  }
+  if (eventContracts.inline_representation !== 'Canonical compact JSON object; empty detail payload is the literal {}.' ||
+      eventContracts.oversize_representation !== 'The Event_Details cell contains the Evidence_ID; payload is stored as immutable evidence chunks with Payload_Kind EVENT_DETAILS and matching typed owner.') {
+    add('EVENT_DETAILS_REPRESENTATION_MISMATCH', 'Inline and oversize event detail representations must be explicit.');
+  }
 
   return {
     valid: errors.length === 0,
     errors,
-    metrics: { tableCount: tables.length, columnCount, externalReferenceCount: externalRows.length, fieldContractGapCount: gaps.length }
+    metrics: { tableCount: tables.length, columnCount, externalReferenceCount: externalRows.length, fieldContractGapCount: gaps.length, resolvedFieldContractCount: resolved.length }
   };
 }
 
