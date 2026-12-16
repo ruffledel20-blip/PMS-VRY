@@ -1,3 +1,29 @@
+# Current operational checkpoint — Project and Module status-reconciliation target disposition tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this checkpoint tranche:** `e1f919f68052d19b6d93718ecde60227d1fbce0b`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused the 40 existing STATUS_RECONCILIATION records in CANONICAL_SCHEMA_CLOSURE_MATRIX.csv; no new rows or IDs were created.
+- Added explicit proposed target dispositions and field-specific closure gaps/rules to the remaining 34 undecided records: 23 Projects fields and 11 Modules fields. The six previously classified Module records were retained unchanged.
+- Dispositions distinguish persisted values, derived hierarchy outputs, display labels versus User references, controlled classifications, monetary values, date-only values and calendar-dependent durations. Project and Module target naming follows the approved hierarchy.
+- Kept all 40 records' target-contract status open. This closes disposition classification only; it does not approve target types, requiredness, nullability, defaults, constraints, physical schema or migration mappings.
+
+### Current programme status
+- Field dictionary: 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED (771 total).
+- All 40 STATUS_RECONCILIATION records now have explicit proposed target dispositions; their target contracts remain open pending field/FK mapping, business-rule approval and migration evidence.
+- API_Request_Ledger has 13 source-verified fields; Change_Set_Journal has 17 source-verified fields. Their target gaps remain as recorded, including INDETERMINATE reconciliation and immutable Change Set attempt history.
+- Task/Sub-Task still has 45 PARTIAL_EVIDENCE fields. The three Quality_NCR fields Containment_Status, Root_Cause and Disposition and two System_Settings fields remain UNCLASSIFIED.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. No canonical physical schema or bounded implementation package is approved.
+
+### Safety and non-actions
+Documentation/control artifacts only. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue the permission source-row migration and action/page parity preflight using DEC-008/009/013/014 and the existing role/resource/action audits. Then complete field/FK migration exception mapping, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 # Current operational checkpoint — Change Set and API Request Ledger source-evidence closure (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
