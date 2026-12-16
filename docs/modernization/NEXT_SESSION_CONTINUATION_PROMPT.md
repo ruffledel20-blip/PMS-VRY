@@ -1,3 +1,11 @@
+# LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL REGISTERS CLOSED — 2026-12-16
+
+DEC-016 approval has been recorded. The 48 logical target fields and eight target relationships are now represented in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `CANONICAL_TARGET_FIELD_DICTIONARY.csv`, `RELATIONSHIP_REGISTER.csv` and `WP03_ACCEPTANCE_TRACEABILITY.csv`. CSV row-width/unique-matrix-ID checks passed; all 89 registered acceptance scenarios remain NOT_STARTED. `FIELD_DICTIONARY_BASELINE.csv` remains the unchanged source-evidence dictionary. See the latest `SESSION_HANDOFF.md` and `WORK_PACKAGE_STATUS.md` for exact counts and evidence.
+
+**Next exact action:** close canonical permission/action applicability and legacy grant migration design against DEC-008/009/013/014 and the approved resource/action matrix; then prepare the canonical physical schema specification for review. Explicitly resolve grant applicability/seed mapping, assignment/actor exceptions, lifecycle parsing, Record_Version initialization, request/journal retention, immutable operation attempts, evidence storage, physical types/column order, migration staging/collision/reconciliation/rollback. Do not promote test/gate status, initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL CONTRACT APPROVED — 2026-12-16
 
 The user approved the seven logical target-contract decision groups in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`; see binding DEC-016 in `DECISION_LOG.md`. The proposal is now an approved logical target contract, not a physical schema approval. Continue from the latest `SESSION_HANDOFF.md`: materialize the approved logical fields and relationships in the existing closure/traceability registers, reconcile register integrity, then prepare the physical schema specification and first bounded implementation package. Preserve all open physical and migration decisions; do not infer types, column order, retention, attempt-history or evidence-storage rules. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
