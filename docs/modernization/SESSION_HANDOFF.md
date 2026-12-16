@@ -1,3 +1,44 @@
+## LATEST CONTINUATION CHECKPOINT — permission/page action-parity source review — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this handoff update:** `9017fb92a01de7f6164d8753935cfaabf9488ff9`.
+
+### Live repository verification
+- Repository default branch remains `main`; authoritative programme branch remains `modernization/control-baseline`.
+- Branch heads verified before this documentation tranche: `modernization/control-baseline` at `1e90a3b04d234f0956687f8a0c13c864e29e3701`, `main` at `8a3a2129c7ef40ceb50631607e707926afc2f8a6`, and `audit/repository-review` at `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- This tranche advanced only `modernization/control-baseline`: permission audit commit `cb1fc3b92caa59f80b9cf94bcc6338809d27ab92`, followed by work-package status commit `9017fb92a01de7f6164d8753935cfaabf9488ff9`. No branch merge/switch occurred.
+
+### Completed this tranche
+- Inspected current `Security.gs`, `Code.gs` and `index.html` source revisions and extended the existing `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 65; no new audit artifact, finding ID, dependency ID or binding decision was created.
+- Confirmed role-derived page visibility: `buildAuthenticatedUserContext_()` builds `pageAccess` separately from role permissions; `getRolePageAccess_()` assigns most module pages to every known role and uses hard-coded Client exceptions. `index.html` navigation and tab selection consume this map rather than effective canonical View grants.
+- Confirmed `apiGetProjectRegisterData()` uses `assertPageAccess_('Project_Register')` and assignment filtering but does not directly require `Projects.view`. The assignment and duplicate-ID safeguards must remain; target visibility must be tied to canonical `Projects.view`.
+- Confirmed `apiGetProjectWbsAndSchedule()` requires source `WBS_Schedule.view`, but returns role-derived `canManageWbs/canEdit`, legacy `Schedule_Activities.create/edit`, and `WBS_Schedule.create` flags. `index.html` uses the role-derived flag for Module/Activity edit/archive/delete controls. Target controls must use each canonical entity/action grant; Archive and Restore remain distinct under DEC-013.
+- Confirmed `Excel_Import_Export` page visibility uses the four-role privileged classification although the approved applicability matrix classifies system Import/Export as trusted-Administrator-only. `Users_Permissions` and `Audit_Logs` remain trusted-Administrator-only.
+- Reused existing DEP-009, DEP-100, DEP-073 and DEP-125 references; no statuses were closed or promoted. Static findings are recorded in audit section 65.
+
+### Corrected prior permission-source evidence
+The user had already supplied the four PRODUCTION source tables as pasted data in the 2026-12-15 conversation:
+- `Role_Permissions`: 189 rows, `PRM-0001`–`PRM-0189`.
+- `Project_Assignments`: one row, `ASG-0001`.
+- `Users`: one row, `USR-001`.
+- `Projects`: one row, `PRJ-BSCS`.
+- Recorded identity chain: `USR-001 → ASG-0001 → PRJ-BSCS`.
+
+These are existing user-supplied PRODUCTION migration evidence, not a live spreadsheet read. The exact pasted row bodies are not stored in the repository or available in the recovered current context, so the 189-row deterministic inventory has not been rerun. Do not ask the user to resupply these data merely because they are absent from the repo. Recover the original pasted payload from conversation history before claiming row-level reconciliation. TEST and DEVELOP datasets remain unconfirmed; do not infer them from PRODUCTION.
+
+### Current programme position
+- Permission/action design remains proposed under binding DEC-008/009/013/014; no physical schema, grant migration or runtime authorization has been approved or implemented.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+- No canonical physical schema or first bounded implementation package has passed readiness review.
+
+### Safety and non-actions
+Only read-only repository source inspection and documentation updates were performed. No source code, runtime schema, spreadsheet, permission row, database, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, preflight, import/export, migration or deployment was executed. Zero-cost, historical preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue the existing endpoint/action enforcement parity review, prioritizing Project Register, WBS entity lifecycle, and remaining indirect/composite endpoint guards. In parallel, recover the original PRODUCTION pasted table payload from the 2026-12-15 conversation for deterministic offline row-level classification; do not ask the user to resupply it. Confirm TEST and DEVELOP evidence independently only when available. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — schema closure matrix semantic-link reconciliation — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
