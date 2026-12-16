@@ -1,3 +1,46 @@
+# RPC SECURITY IMPACT REVIEW — CURRENT SOURCE VERIFIED — 2026-12-17
+
+**Candidate branch:** `offline/core-execution-lock-release-recovery`  
+**Source HEAD reviewed:** `445a7677dc1541642c3a0b8c64e31a96b16f622a`  
+**Authoritative programme branch:** `modernization/control-baseline` (unchanged).  
+**Disposition:** source finding confirmed; no RPC implementation change made.
+
+## 1. Completed idempotent replay skips endpoint-specific authorization
+
+In `Security.gs`, `dispatchIdempotentMutationV2_` authenticates the current actor and derives actor/endpoint/Project/key scope. When a matching ledger row has status `COMPLETED` and the payload fingerprint matches, it returns `JSON.parse(Response_JSON)` at the replay branch before calling `apiDispatch`. Therefore the endpoint function's current authorization and business preconditions are not re-executed on replay.
+
+Positive source examples:
+- `Code.gs apiUpdateProject` performs `assertPermission_('Projects', 'edit', projectId)` at the start of execution.
+- `Code.gs apiSaveActivity` checks Schedule Activity permissions, record ownership, and any dependency permission before mutation.
+- `Governance.gs apiSaveMeetingRecord` checks `Meeting_Management.create` and Project assignment.
+- `Governance.gs apiRecordChangeApproval` checks the current Approvals action, Project assignment, approver assignment, role and workflow order.
+
+A user's grant or Project assignment can change after the original request completed. The actor/endpoint/Project/key identity scope does not itself prove that the actor remains authorized. A matching replay can therefore disclose the previously stored response without re-running the endpoint-specific authorization checks. This is a confirmed authorization revalidation gap in the current code path, not evidence that any live request was exploited.
+
+**Required target behavior:** re-resolve current identity, exact endpoint resource/action requirements, Project assignment, record ownership and relevant workflow/state preconditions before disclosing a cached response. The check must be read-only and must not re-run the mutation. Composite endpoints require all source checks. Define a reviewed endpoint-to-authorization contract rather than guessing from function names or reusing a broad role gate.
+
+## 2. Direct callable endpoint wrappers enforce authentication only
+
+`installApiAuthenticationGuards_` wraps each name in `PMS_API_ALLOWLIST_` and checks only that `getCurrentUserContext_()` is authenticated before calling the original function. The endpoint name is available in the wrapper closure, but no common argument/schema validator is called there.
+
+By contrast, `apiDispatchV2` calls `validateApiV2Request_(endpoint, args)` before dispatch. `apiDispatch` does not call that validator, and `validateApiV2Request_` returns true when an endpoint has no entry in `API_V2_REQUEST_SCHEMAS_`. The versioned schemas therefore do not establish complete validation coverage for all allowlisted endpoints or all direct calls.
+
+This confirms an inconsistent validation boundary. It does **not** establish that every direct endpoint is exploitable: individual endpoint implementations contain their own validation and authorization checks, and some request schemas are intentionally versioned/partial. A blanket invocation of the current V2 validator from every wrapper is not safe until schema coverage and legacy argument compatibility are reconciled.
+
+**Required target behavior:** inventory every callable endpoint and its accepted argument contract; classify direct-call compatibility; complete authoritative schemas for all exposed routes; then enforce the same endpoint-specific validation at every supported entry path before endpoint execution. Preserve login/logout and explicitly public tokenized endpoints under their separate contracts. Unknown/unclassified routes fail closed only after an approved compatibility transition plan.
+
+## 3. Decision boundary and next implementation tranche
+
+DEC-019 explicitly approves target authorization design only; it does not authorize resolver/endpoint changes, grant creation, migration, runtime integration, or deployment. The current branch contains no endpoint authorization policy registry that can be safely applied to all existing legacy endpoints without further design and crosswalk work.
+
+Accordingly, this review makes no Security.gs changes and does not modify `PMS_API_ALLOWLIST_`, `API_V2_REQUEST_SCHEMAS_`, the idempotency ledger, grants, source permissions, or any live data. Existing DEP-100 / DEP-125 and the authorization coverage audits remain open; do not close or silently reinterpret them. The replay reauthorization and universal entry-point validation gaps require explicit endpoint-level crosswalks and regression coverage as part of the authorized target implementation tranche.
+
+**Next action:** prepare a bounded endpoint security crosswalk from `PMS_API_ALLOWLIST_` and `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` to exact canonical resource/action, Project/record scope, workflow checks, accepted argument schema, and response sensitivity. Reconcile all 14 DEC-019 PMO endpoint dispositions and existing DEP-100/DEP-125 constraints. Do not change legacy RPC code or target grants until that crosswalk and implementation scope are approved.
+
+**Evidence boundary:** static current-source review only. No endpoint was invoked, no ledger or spreadsheet read at runtime, no user grants changed, no tests were added for the legacy RPC path, and no Apps Script deployment or TEST/DEVELOP/Production resource was accessed or changed.
+
+---
+
 # VERIFICATION RESULT — LOCK-RELEASE RECOVERY CANDIDATE — 2026-12-17
 
 **User-run full offline test suite: PASS — 124/124.**
