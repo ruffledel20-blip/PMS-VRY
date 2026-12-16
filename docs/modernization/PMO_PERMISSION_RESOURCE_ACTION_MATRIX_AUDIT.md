@@ -207,3 +207,10 @@ A source-evidence reconciliation has been materialized in `PMO_ENDPOINT_AUTHORIZ
 - The matrix remains 252 evidence-backed proposal cells and remains `EVIDENCE_BACKED_PROPOSAL_NOT_SEPARATELY_APPROVED`; no grant is created or inferred.
 - The disposition CSV contains 14 capability rows. Every row is `RECOMMENDATION_PENDING_USER_APPROVAL`. This proposal must be reviewed before it is promoted into a binding authorization contract.
 - No endpoint, email, publication, trigger, token, grant, runtime code, TEST/DEVELOP/Production resource or acceptance test was executed or changed.
+
+
+## 11. DEC-019 — complete target authorization contract approved — 2026-12-16
+
+The user approved the full 28-resource × 9-action applicability matrix and the 14-row PMO endpoint disposition. DEC-019 records them as the binding target authorization design. The CSV registers carry the binding status on every row. This does not authorize grants, source permission edits, runtime changes, integration tests, environment access, migration or deployment.
+
+The exact source-module View and Export unions, Project scoping, trusted-Administrator-only system boundaries, dispatch block, deferred persisted PMO capabilities and presentation bearer-token redaction are now binding as specified in `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv`. No PMO resource key or dispatch action is added to DEC-014.
