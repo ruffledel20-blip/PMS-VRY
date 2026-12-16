@@ -156,12 +156,19 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
             !String(actor.identitySnapshot || '').trim()) throw new Error('TRUSTED_ACTOR_CONTEXT_REQUIRED');
         var entityKey = physicalEntity[input.entity];
         var cfg = entityContract[input.entity];
-        port.authorize(actor, input.projectId || '', entityKey, input.action);
+        var authorization = port.authorize(actor, input.projectId || '', entityKey, input.action);
+        if (!authorization || !Object.prototype.hasOwnProperty.call(authorization, 'projectId')) {
+          throw new Error('VALIDATED_PROJECT_SCOPE_REQUIRED');
+        }
+        var validatedProjectId = String(authorization.projectId || '');
+        if (validatedProjectId !== String(input.projectId || '')) {
+          throw new Error('AUTHORIZED_PROJECT_SCOPE_MISMATCH');
+        }
 
-        var scopeKey = port.makeScopeKey(actor.userId, input.endpoint, input.projectId || '', input.requestKey);
+        var scopeKey = port.makeScopeKey(actor.userId, input.endpoint, validatedProjectId, input.requestKey);
         var fingerprint = port.fingerprint({
           endpoint: input.endpoint, entityKey: entityKey, entityId: input.entityId,
-          projectId: input.projectId || '', action: input.action,
+          projectId: validatedProjectId, action: input.action,
           expectedVersion: input.expectedVersion == null ? null : input.expectedVersion,
           before: before, after: after, reason: input.reason
         });
@@ -191,7 +198,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           requestId: port.newId('REQ'), scopeKey: scopeKey, endpoint: input.endpoint,
           idempotencyKey: input.requestKey, payloadFingerprint: fingerprint,
           status: 'IN_PROGRESS', createdAt: stamp, actorUserId: actor.userId,
-          actorIdentitySnapshot: actor.identitySnapshot, projectId: input.projectId || '',
+          actorIdentitySnapshot: actor.identitySnapshot, projectId: validatedProjectId,
           expiresAt: port.expiryAt(stamp)
         });
         port.appendRequestRow(request);
@@ -214,7 +221,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var afterEvidence = appendEvidence('OPERATION', operationId, 'AFTER_IMAGE', physical.pmsCorePhysicalCanonicalJson(after));
         operation = physical.pmsCorePhysicalBuildOperationRow({
           operationId: operationId, requestId: request.Request_ID, operationSequence: 1, attemptNumber: 1,
-          entityKey: entityKey, entityId: input.entityId, projectId: input.projectId || '',
+          entityKey: entityKey, entityId: input.entityId, projectId: validatedProjectId,
           actionKey: input.action, actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
           expectedRecordVersion: input.expectedVersion, beforeEvidenceId: beforeEvidence && beforeEvidence.id,
           afterEvidenceId: afterEvidence.id, beforeImageHash: beforeEvidence && beforeEvidence.hash,
@@ -265,7 +272,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var auditRow = physical.pmsCorePhysicalBuildAuditRow({
           auditId: port.newId('AUD'), occurredAt: port.now(), actorUserId: actor.userId,
           actorIdentitySnapshot: actor.identitySnapshot, resourceKey: entityKey, entityKey: entityKey,
-          entityId: input.entityId, projectId: input.projectId || '', actionKey: input.action,
+          entityId: input.entityId, projectId: validatedProjectId, actionKey: input.action,
           beforeEvidenceId: beforeEvidence && beforeEvidence.id, afterEvidenceId: afterEvidence.id,
           reason: input.reason, requestId: request.Request_ID, operationId: operation.Operation_ID
         });
