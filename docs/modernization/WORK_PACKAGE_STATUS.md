@@ -2028,3 +2028,14 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 - Programme statuses unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
 
 **Next decision boundary:** obtain approval of the recommended target field contract before updating the existing closure/dictionary/relationship registers and producing the physical schema proposal. No physical header or live storage changes are authorized by the proposal.
+
+
+## DEC-016 — Core Execution logical target contract approved — 2026-12-16
+
+- User approved the seven logical target-contract decision groups in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`; recorded as binding DEC-016 in `DECISION_LOG.md`.
+- Approved for logical schema closure: typed immediate-parent hierarchy; persisted Project_ID scope on descendants with ancestry equality validation; uniform Lifecycle_State ACTIVE/ARCHIVED distinct from workflow status; Record_Version concurrency token distinct from source Record_Revision unless equivalence is proven; Assignment_Status as authoritative ACTIVE/INACTIVE lifecycle; Permission_Grants keyed by Assignment_ID + Resource_Key + Action_Key with strict Boolean grant semantics; API/operation actor identity split into Actor_User_ID and Actor_Identity_Snapshot; and a separate Core_Execution_Operation_Journal.
+- This is not physical schema approval. Exact physical types/formatting, column ordering, request-attempt retention/reuse, immutable operation-attempt history, before/after evidence storage, grant-change history and detailed migration/rollback rules remain open.
+- No physical headers, schema manifest, live spreadsheet, endpoint, Security resolver, UI, grants, TEST/DEVELOP/Production resource, migration or deployment changed.
+- Existing WP and Gate statuses are unchanged; registered acceptance scenarios remain NOT_STARTED. The 56 isolated synthetic tests remain supplemental only.
+
+**Next bounded action:** materialize the approved logical fields and typed relationships in the existing closure/traceability registers, reconcile register integrity, then prepare the physical schema specification and first implementation package. Do not initialize or connect live storage.
