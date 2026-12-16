@@ -1,3 +1,28 @@
+## LATEST CONTINUATION CHECKPOINT — typed relationship evidence closure and register read-across — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `0a7431a10fc137bf8fbdf710fe205c9b4d05c802`.
+
+### Work completed
+- Reviewed all 124 existing relationship-matrix records against the relationship register's existing source evidence. Kept the 20 previously classified rows unchanged.
+- Added 41 role-specific target dispositions where writer, reader, validator and UI/report/export consumer evidence is explicitly present.
+- Classified the remaining 63 records as EVIDENCE_GAP with the exact missing evidence facets recorded; this does not assert that the underlying behavior is absent.
+- Preserved the relationship register and crosswalk 124/124 parity, all IDs and traceability statuses.
+- Read across all 64 XWP items: all remain OPEN; all 64 reference acceptance scenarios; mapping statuses are 61 MAPPED_CANDIDATES, one PARTIAL_COVERAGE_GAP, one MAPPED_WITH_SOURCE_CLASSIFICATION_NOTE and one META_CROSSWALK_CONTROL.
+- XWP-015 remains UNRESOLVED for originating WP because its source record omitted that value. No accountable-person owner or explicit sequence column exists; no owner/order was inferred.
+- Corrected only the whitespace prefix on PMS-SCH-012 status, preserving AUDITING as its exact semantic value.
+- Preserved the remaining register exceptions: 15 blank master finding statuses; ten blank dependency types; DEP-072 blank status; DEP-100 and DEP-124 prose/misalignment in the status column. No missing value was guessed.
+
+### Current status
+- Relationship target disposition: 61 source-semantics-classified but contract-reconciliation-required; 63 evidence gaps. None are physical schema approval.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP items OPEN.
+- No runtime code/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests or migrations executed.
+
+### Exact next action
+Close the 63 relationship evidence gaps using the existing audit evidence first, inspecting only the missing facets. Prioritize Project/Module and execution-node identity, typed polymorphic/JSON references, assignment identity and lifecycle/delete guards. Do not repeat the 41 evidence-complete or 20 previously classified relationships. Then complete XWP ownership/sequence read-across without inferring owners/order, resolve register exceptions only from original source evidence, close remaining permission/action and migration design prerequisites, and prepare the canonical schema specification and first bounded implementation package. No runtime schema changes until readiness gates are met; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Risk, Issue and Approval field-contract reconciliation — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
