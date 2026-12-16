@@ -43,7 +43,7 @@ function fixture(options={}) {
     makeScopeKey(actor,endpoint,project,key){return [actor,endpoint,project,key].join('|');}
   };
   const coordinator=coordinatorModule.pmsCreateCoreExecutionPortAdapter({port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy});
-  const repository=repositoryModule.pmsCreateCoreExecutionPortRepository({port,coordinator});
+  const repository=repositoryModule.pmsCreateCoreExecutionPortRepository({port,coordinator,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy});
   const actor=options.actor||{authenticated:true,userId:'USR-1',email:'member@example.invalid',isTrustedAdministrator:false,role:'Project Manager'};
   const grants=['Projects','Modules','Activities','Tasks','Sub_Tasks'].flatMap(resource=>['view','create','edit','archive','restore'].map(action=>({assignmentId:'ASN-1',resource,action,allowed:true})));
   const service=serviceModule.pmsCreateCoreExecutionService({
