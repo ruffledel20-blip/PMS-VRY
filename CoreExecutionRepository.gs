@@ -91,7 +91,7 @@ function pmsCreateCoreExecutionMemoryRepository(seed, options) {
     validate(staged.data);
     var audit = {
       actorId: req.actorId, requestKey: req.requestKey, operation: operation,
-      entityType: entity, entityId: String(id), projectId: String(outcome.record.Project_ID || outcome.record.Project_ID === '' ? outcome.record.Project_ID : ''),
+      entityType: entity, entityId: String(id), projectId: String(outcome.record.Project_ID || ''),
       before: outcome.before ? pmsCoreRepositoryClone_(outcome.before) : null,
       after: pmsCoreRepositoryClone_(outcome.record)
     };
@@ -126,7 +126,7 @@ function pmsCreateCoreExecutionMemoryRepository(seed, options) {
       var id = String(record[config.idField] || '').trim();
       if (!id) throw new Error('IMMUTABLE_ID_REQUIRED');
       return execute(request, 'create:' + entity, entity, id, record, function (data) {
-        if (matches(entity, id, data).length) throw new Error('DUPLICATE_TYPED_ID');
+        if (matches(entity, id, data[entity]).length) throw new Error('DUPLICATE_TYPED_ID');
         var inserted = pmsCoreRepositoryClone_(record);
         inserted.Lifecycle_State = inserted.Lifecycle_State || 'ACTIVE';
         inserted.Record_Version = 1;
