@@ -1,3 +1,19 @@
+# LATEST CONTINUATION OVERRIDE — 32/32 USER TESTS; TWO NEW RECOVERY TESTS PENDING — 2026-12-16
+
+The user ran all three test suites on snapshot `80904545e6d68e86cd56099876d22471d29fcfca`: 10 physical-contract tests, 11 existing Sheets-prototype tests, and 11 physical-port adapter tests all passed (32/32). These results apply to that snapshot only.
+
+Afterward, the offline physical-port coordinator was corrected for an ambiguous entity write whose read-back is neither the exact before-image nor exact attempted after-image. Such outcomes now fail closed and cannot be reported as rolled back without verified restoration. Two additional synthetic tests were added: exact before-image restoration after failed edit audit, and foreign after-image after ambiguous persisted write must not be labelled rolled back.
+
+Current physical-port suite has 13 tests authored. The current recovery fix and two new tests have NOT YET BEEN EXECUTED. Do not claim 34/34. Current authoritative branch HEAD at this checkpoint: `a54d3a67f1f9b3cfc696e75f4212ad2f930c9bc9` (includes this continuation-document update; adapter/test code is at the immediately preceding implementation commit `b9edc5b560c471eeffbcebda4c17a1ac813b2e78`).
+
+**Next exact action:** download a fresh ZIP of `modernization/control-baseline`, extract it, and run all three commands from repository root:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+Return full outputs. The physical-port suite should show 13 tests. Fix failures before proceeding.
+
+Continue offline only. No SpreadsheetApp/LockService runtime, spreadsheet initialization, live TEST/DEVELOP/Production changes, migration, trigger, email, publication or deployment. Keep programme gates and acceptance statuses unchanged. Preserve zero-cost, canonical hierarchy, data-preservation, no-silent-mapping and explicit Production authorization requirements.
+
 # LATEST CONTINUATION OVERRIDE — PHYSICAL PORT COORDINATOR DRAFT — 2026-12-16
 
 The current offline implementation draft is `CoreExecutionPhysicalPortAdapter.gs`, with synthetic tests in `tests/core_execution_physical_port_adapter.test.js`. It is a separate injected-port coordinator; the older `CoreExecutionSheetsAdapter.gs` remains a prototype and has not been replaced. The new adapter uses the DEC-018 physical DTO builders, plural physical entity keys at the port boundary, trusted actor resolution, validated Project scope, append-only request/operation events, OPERATION/REQUEST evidence chunks, unique Audit_Logs-by-Operation_ID handling, ambiguous-write read-back and guarded create compensation. It is not a SpreadsheetApp adapter.
