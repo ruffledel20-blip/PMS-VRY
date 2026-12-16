@@ -1,3 +1,27 @@
+## LATEST CONTINUATION CHECKPOINT — Project Controls reporting field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `efee1436e42c1c22db8973928c141292d114f534`.
+
+### Work completed
+- Reused `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` §§1–6, source-reviewed dictionary rows, `Code.gs apiSaveProjectControlRecord` and active UI registry schemas.
+- Classified 16 parity-only fields: Milestones (3), Deliverables (6), Permits (7), in the schema closure matrix and acceptance traceability crosswalk.
+- Classified optional date text without claiming strict backend validation; optional text; Deliverable revision as a text label; Permit requirements as free text rather than Document_Register ID links; and Deliverables workflow-specific approval/priority values.
+- Preserved the Government_Agency UI-required/backend-unvalidated gap. PMS-REP-003 reporting projection mismatch and PMS-GOV-007 backend validation remain OPEN. No dictionary status promotion or new register IDs.
+
+### Verified result
+- Matrix: 755 records, 20 columns, unique IDs. Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP, 16 columns.
+- Semantic `SCHEMA_HEADER_PARITY_ONLY`: 166 → 150 for this tranche.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- Report projection precedence, backend validation, physical schema approval and behavioral acceptance remain open. No tests or runtime changes.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests, import/export, migration, deployment or Production action. No branch switch, merge or new branch. Binding architecture, zero-cost, preservation and authorization constraints remain unchanged.
+
+### Exact next action
+Continue evidence-backed Reporting/operational-ledger semantic closure for Risks, Issues, Approvals, Client Presentations and Escalations using existing audits. Preserve report projection and backend validation gaps. Then reconcile typed FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across before assessing Gate 1. Do not start runtime schema work until applicable gates are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Financial Monitoring and Procurement field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `e7b915845ed4bc631b485b52180347dc693f52fe`.
