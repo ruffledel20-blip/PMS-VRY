@@ -180,6 +180,22 @@ Tests must be deterministic, repeatable and runnable offline wherever possible. 
 - Use an offline test harness for deterministic domain, permission, migration-transform and schema tests.
 - Reuse the current zero-cost platform only if it can satisfy the agreed concurrency, integrity, authorization, backup, audit and performance requirements. Do not select a new database, hosting service or paid dependency until platform capability and total operating cost are assessed. No platform switch is implied by this blueprint.
 
+
+### 9.1 Current repository platform reconnaissance — read-only
+
+The current authoritative source confirms that the application is already a Google Apps Script web application with a Google Sheets persistence layer:
+
+- The server entry point uses Apps Script web-app services such as doGet, HtmlService and ContentService.
+- Database.gs uses SpreadsheetApp and contains table read/write helpers, ID generation, caching and LockService-based mutation protection.
+- Code.gs contains the API/business orchestration layer and numerous project, hierarchy, schedule, baseline and controls endpoints.
+- Security.gs contains authentication, role/resource permission resolution, Project Assignment checks and server-side authorization helpers.
+- index.html is the browser application, calls server functions through google.script.run and uses browser storage for selected client state.
+- The principal source files are large, consolidated files rather than a clearly separated domain-service package. No root appsscript.json or package.json was found at the checked repository paths.
+
+**Technical recommendation:** retain Google Apps Script + Google Sheets as the initial zero-additional-cost implementation candidate, not as an unconditional final architecture decision. The existing platform avoids an immediate paid hosting/database dependency and already contains authentication, assignment scope, locks, idempotency and audit-related foundations. However, Sheets does not provide relational database constraints or general multi-table transactions. The vertical slice must therefore prove server-side referential integrity, lock scope, retry/idempotency behavior, rollback/compensation, concurrent mutation handling, backup/restore and Apps Script quota/performance limits using isolated synthetic fixtures.
+
+Keep domain services and persistence access behind explicit interfaces so the business model is not coupled to sheet names or row positions. If the current platform cannot meet the approved integrity, concurrency, security, backup or performance requirements, prepare a separately costed/zero-cost alternative assessment before proposing any platform change. Do not switch platforms, add a paid dependency or alter a live spreadsheet as part of this reconnaissance.
+
 ## 10. Delivery sequence
 
 | Phase | Deliverable | Exit evidence |
