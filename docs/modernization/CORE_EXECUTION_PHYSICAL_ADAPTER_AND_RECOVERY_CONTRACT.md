@@ -144,7 +144,7 @@ The coordinator must not expose a generic physical-delete method. The only permi
 
 
 
-## 7.1 Unverified transition read-back is a hard stop
+## 5.1 Unverified transition read-back is a hard stop
 
 An event append whose read-back cannot verify the exact event is not a verified state transition, even when the append may have persisted. The coordinator must retain the last verified status and must not append another event using that stale status. This applies to every request and operation transition, not only the initial IN_PROGRESS and PREPARED events. The affected request/operation remains unresolved for trusted reconciliation; a verified exact compensation may still be performed before the audit commit point, but no later operation event may be fabricated from the stale status. After the audit commit point, never compensate the business entity; if the request event is unverified, preserve the last verified request projection and require reconciliation without appending a transition from the stale status.
 
