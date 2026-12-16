@@ -33,6 +33,7 @@ function pmsCreateCoreExecutionService(dependencies) {
     };
   }
   function authorize(actor, resource, action, projectId) {
+    if (dependencies.isActionApplicable(resource, action) !== true) throw new Error('ACTION_NOT_APPLICABLE');
     var assignments = actor.isTrustedAdministrator
       ? []
       : dependencies.listAssignments(actor.userId, String(projectId || ''));
@@ -105,21 +106,21 @@ function pmsCreateCoreExecutionService(dependencies) {
     },
     archive: function (entity, id, expectedVersion, request) {
       var config = configFor(entity);
+      var actor = actorContext();
       var current = requireRecord(entity, id);
       var projectId = entity === 'Project'
         ? String(current[config.idField] || '')
         : String(current.Project_ID || '');
-      var actor = actorContext();
       authorize(actor, config.resource, 'archive', projectId);
       return dependencies.repository.archive(entity, id, expectedVersion, mutationRequest(actor, request));
     },
     restore: function (entity, id, expectedVersion, request) {
       var config = configFor(entity);
+      var actor = actorContext();
       var current = requireRecord(entity, id);
       var projectId = entity === 'Project'
         ? String(current[config.idField] || '')
         : String(current.Project_ID || '');
-      var actor = actorContext();
       authorize(actor, config.resource, 'restore', projectId);
       return dependencies.repository.restore(entity, id, expectedVersion, mutationRequest(actor, request));
     }
