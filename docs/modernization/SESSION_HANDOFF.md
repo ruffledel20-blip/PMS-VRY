@@ -1,3 +1,31 @@
+## LATEST CONTINUATION CHECKPOINT — Project Calendar Assignment source-evidence closure tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `49c19429ffcb15f968c8451fd74e181c811ed78f`.
+
+### Completed this tranche
+- Reused `USER_AND_CALENDAR_REFERENCE_AUDIT.md`, `FIELD_DICTIONARY_BASELINE.csv`, `WP03_ACCEPTANCE_TRACEABILITY.csv` and `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`; no source audit was repeated.
+- Promoted five `Project_Calendar_Assignments` source-field metadata classifications to VERIFIED_SOURCE_REVIEW: `Calendar_Assignment_ID`, `Project_ID`, `Calendar_ID`, `Calendar_Version` and `Supersedes_Assignment_ID`.
+- Synchronized all five statuses across the field dictionary, matching acceptance crosswalk FIELD rows and canonical schema closure matrix.
+- Preserved the target/migration gaps: global assignment-ID uniqueness is not enforced by the writer's Project-filtered precheck; historical catalog pair/hash validation is incomplete; supersession/effective-interval migration semantics remain open. `Calendar_Version_ID` remains PARTIAL_EVIDENCE pending its global identity/preflight closure.
+- Updated `WORK_PACKAGE_STATUS.md`; no finding, dependency, relationship, decision or acceptance ID was added or closed.
+
+### Current field and programme status
+- Field dictionary: 682 VERIFIED_SOURCE_REVIEW, 84 PARTIAL_EVIDENCE and five UNCLASSIFIED (771 total).
+- The 47 Task/Sub-Task partial dictionary records remain PARTIAL_EVIDENCE, but their matrix target dispositions now align to the existing crosswalk: 41 CONFIRMED_SCOPE_CANDIDATE and six REVIEWED_PARTIAL. Proposed target contracts are not physical schema approval.
+- The 124 relationship records remain source-semantics classified with zero relationship evidence gaps. Field crosswalk parity-only and hierarchy-pending counts remain zero; 101 REVIEWED_PARTIAL and three EVIDENCE_GAP rows remain.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- Forty STATUS_RECONCILIATION records remain separately tracked; six Main_WBS records have target dispositions. Permission source-row migration and action/page parity remain open.
+- No canonical physical schema or bounded implementation package has been approved.
+
+### Safety and non-actions
+Only documentation on `modernization/control-baseline` changed. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No test, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Reconcile the remaining 84 PARTIAL_EVIDENCE dictionary fields using existing evidence, without repeating completed audits. Continue with Task/Sub-Task assignment, weight, duration/calendar, status and progress provenance gaps, then Quality Acceptance/NCR/Inspection references, Change Set provenance and API Request Ledger actor/scope/status. Promote only source metadata supported by complete writer/validator/reader/consumer evidence; preserve all five UNCLASSIFIED fields. Then close remaining STATUS_RECONCILIATION target dispositions and permission source-row migration preflight, complete field/FK migration exception and rollback design, and prepare the canonical schema specification plus first bounded implementation package. No runtime schema change until applicable design/readiness conditions are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task dictionary disposition reconciliation tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
