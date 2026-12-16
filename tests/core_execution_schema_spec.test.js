@@ -1,0 +1,134 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const validator = require('./core_execution_schema_spec_validator');
+
+const rootDir = path.resolve(__dirname, '..');
+const schemaPath = path.join(rootDir, 'docs', 'modernization', 'CORE_EXECUTION_CANONICAL_SCHEMA_V1.json');
+const matrixPath = path.join(rootDir, 'docs', 'modernization', 'CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv');
+const pmoPath = path.join(rootDir, 'docs', 'modernization', 'PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv');
+
+function clone(value) {
+  return JSON.parse(JSON.stringify(value));
+}
+
+function readSpec() {
+  return JSON.parse(fs.readFileSync(schemaPath, 'utf8'));
+}
+
+function readMatrix() {
+  return validator.parseCsv(fs.readFileSync(matrixPath, 'utf8'));
+}
+
+function readPmo() {
+  return validator.parseCsv(fs.readFileSync(pmoPath, 'utf8'));
+}
+
+test('first-slice schema package and closure registers validate without storage access', () => {
+  const report = validator.validateCoreExecutionPackage(rootDir);
+  assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
+  assert.equal(report.metrics.schema.tableCount, 14);
+  assert.equal(report.metrics.schema.columnCount, 133);
+  assert.equal(report.metrics.applicability.resourceCount, 28);
+  assert.equal(report.metrics.applicability.actionCount, 9);
+  assert.equal(report.metrics.applicability.cellCount, 252);
+  assert.equal(report.metrics.pmo.dispositionCount, 14);
+  assert.equal(report.metrics.closure.closureMatrixRows, 1206);
+  assert.equal(report.metrics.closure.sourceFieldsCovered, 771);
+  assert.equal(report.metrics.closure.targetFieldsCovered, 108);
+  assert.equal(report.metrics.closure.partialAndUnclassifiedFields, 72);
+  assert.equal(report.metrics.closure.sourceInventoryTables, 47);
+  assert.equal(report.metrics.closure.hierarchyEntityMappings, 5);
+  assert.equal(report.metrics.closure.typedReferenceRecords, 124);
+  assert.equal(report.metrics.closure.relationshipRegisterRows, 151);
+});
+
+test('schema specification has the exact 14 table names and ordered headers', () => {
+  const spec = readSpec();
+  assert.deepEqual(spec.tables.map(table => table.name), validator.EXPECTED_TABLE_ORDER);
+  for (const table of spec.tables) {
+    assert.deepEqual(table.headers, validator.EXPECTED_TABLE_HEADERS[table.name], table.name);
+    assert.equal(new Set(table.headers).size, table.headers.length, table.name);
+  }
+});
+
+test('schema validator rejects duplicate table names and duplicate columns', () => {
+  const duplicateTable = readSpec();
+  duplicateTable.tables[1].name = duplicateTable.tables[0].name;
+  assert.ok(validator.validateSchemaSpec(duplicateTable).errors.some(error => error.code === 'DUPLICATE_TABLE_NAME'));
+
+  const duplicateColumn = readSpec();
+  duplicateColumn.tables[0].headers.push('Project_ID');
+  const report = validator.validateSchemaSpec(duplicateColumn);
+  assert.ok(report.errors.some(error => error.code === 'DUPLICATE_COLUMN_NAME'));
+  assert.ok(report.errors.some(error => error.code === 'ORDERED_HEADER_MISMATCH'));
+});
+
+test('schema validator rejects an unknown or unkeyed foreign-key target', () => {
+  const unknownTarget = readSpec();
+  unknownTarget.tables.find(table => table.name === 'Modules').foreign_keys[0][1] = 'Unknown_Table';
+  assert.ok(validator.validateSchemaSpec(unknownTarget).errors.some(error => error.code === 'FOREIGN_KEY_TARGET_TABLE_UNDECLARED'));
+
+  const unkeyedTarget = readSpec();
+  unkeyedTarget.tables.find(table => table.name === 'API_Request_Ledger').foreign_keys.find(fk => fk[1] === 'Core_Execution_Evidence_Chunks')[2] = 'Chunk_Index';
+  assert.ok(validator.validateSchemaSpec(unkeyedTarget).errors.some(error => error.code === 'FOREIGN_KEY_TARGET_NOT_KEYED'));
+});
+
+test('schema validator enforces the exact external Users identity reference', () => {
+  const spec = readSpec();
+  spec.external_reference_tables = [];
+  assert.ok(validator.validateSchemaSpec(spec).errors.some(error => error.code === 'USERS_EXTERNAL_REFERENCE_MISSING'));
+});
+
+test('schema validator rejects invalid typed entity and evidence-owner contracts', () => {
+  const wrongEntity = readSpec();
+  wrongEntity.tables.find(table => table.name === 'Audit_Logs').typed_reference.allowed_types.push('Permission_Grants');
+  assert.ok(validator.validateSchemaSpec(wrongEntity).errors.some(error => error.code === 'TYPED_REFERENCE_TARGET_INVALID'));
+
+  const wrongOwner = readSpec();
+  wrongOwner.tables.find(table => table.name === 'Core_Execution_Evidence_Chunks').typed_owner.owner_id_fields.OPERATION = 'Project_ID';
+  assert.ok(validator.validateSchemaSpec(wrongOwner).errors.some(error => error.code === 'TYPED_OWNER_TARGET_INVALID'));
+
+  const missingPayload = readSpec();
+  missingPayload.tables.find(table => table.name === 'Core_Execution_Evidence_Chunks').payload_kinds.pop();
+  assert.ok(validator.validateSchemaSpec(missingPayload).errors.some(error => error.code === 'EVIDENCE_PAYLOAD_KIND_SET_MISMATCH'));
+});
+
+test('DEC-019 applicability matrix has every exact resource/action cell and fail-closed eligibility', () => {
+  const matrix = readMatrix();
+  const report = validator.validateApplicabilityMatrix(matrix);
+  assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
+  assert.equal(report.metrics.cellCount, 252);
+
+  const changed = clone(matrix);
+  const eligible = changed.rows.find(row => row.Applicability_Code === 'S');
+  eligible.Assignment_Grant_Eligible = 'NO';
+  assert.ok(validator.validateApplicabilityMatrix(changed).errors.some(error => error.code === 'GRANT_ELIGIBILITY_MISMATCH'));
+
+  const duplicate = clone(matrix);
+  duplicate.rows.push(clone(duplicate.rows[0]));
+  assert.ok(validator.validateApplicabilityMatrix(duplicate).errors.some(error => error.code === 'DUPLICATE_APPLICABILITY_CELL'));
+});
+
+test('DEC-019 PMO endpoint disposition has 14 binding rows', () => {
+  const pmo = readPmo();
+  const report = validator.validatePmoDisposition(pmo);
+  assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
+  assert.equal(report.metrics.dispositionCount, 14);
+
+  const changed = clone(pmo);
+  changed.rows[0].Approval_Status = 'PROPOSED';
+  assert.ok(validator.validatePmoDisposition(changed).errors.some(error => error.code === 'PMO_DISPOSITION_NOT_DEC019_BOUND'));
+});
+
+test('closure matrix covers every source field, target field and unresolved dictionary field', () => {
+  const report = validator.validateClosureRegisters(rootDir);
+  assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
+  assert.equal(report.metrics.sourceFieldsCovered, 771);
+  assert.equal(report.metrics.targetFieldsCovered, 108);
+  assert.equal(report.metrics.partialAndUnclassifiedFields, 72);
+  assert.equal(report.metrics.matrixRelationshipRecords, 152);
+});
