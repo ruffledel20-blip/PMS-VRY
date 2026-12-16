@@ -6681,3 +6681,24 @@ Obtain user approval of `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. Once
 ### Continuation prompt refresh
 - `7c3558da7d6a4efde96b12b673eb226400081112` — updated the top override to make approval of the target field proposal the next decision boundary and preserve all non-production constraints.
 - **Branch HEAD before this handoff refresh:** `7c3558da7d6a4efde96b12b673eb226400081112`.
+
+
+## DEC-016 — logical target contract approval and next execution tranche — 2026-12-16
+
+### Approval recorded
+The user approved the seven logical target-contract decision groups in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. `DECISION_LOG.md` records binding DEC-016. The proposal status is now APPROVED LOGICAL TARGET CONTRACT — PHYSICAL SCHEMA NOT APPROVED.
+
+### Binding logical contract now available for schema closure
+- Five typed hierarchy entities with one immediate-parent FK; Project_ID persisted on each descendant and validated against the complete parent chain.
+- Lifecycle_State ACTIVE/ARCHIVED on all five hierarchy entities, separate from workflow Status.
+- Record_Version as the target optimistic-concurrency token; source Record_Revision is not presumed equivalent.
+- Project Assignment uses Assignment_Status ACTIVE/INACTIVE as its sole target lifecycle authority; User_ID and Project_ID are typed references; role snapshots are non-authorizing.
+- Permission_Grants uses unique (Assignment_ID, Resource_Key, Action_Key), strict Is_Allowed Boolean and canonical applicability; no role fan-out.
+- API Request Ledger and operation evidence use Actor_User_ID plus Actor_Identity_Snapshot; global request Project_ID remains nullable.
+- Core_Execution_Operation_Journal remains separate from API Request Ledger and Change Set Journal.
+
+### Approval boundary
+Physical types/formatting, exact column order, request-attempt retention/reuse, immutable operation-attempt history, before/after evidence storage, grant-change history, detailed migration transforms/exceptions and rollback remain open. No physical header, manifest, live spreadsheet, endpoint, Security resolver, UI, grant, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed. No registered test or gate status is promoted.
+
+### Exact next action
+Extend the existing canonical schema closure matrix, target field dictionary/traceability and relationship register with DEC-016 logical fields and links to existing acceptance scenarios. Run CSV/register integrity reconciliation and document residual physical/migration gaps. Then produce the canonical physical schema specification and first bounded implementation package. Do not initialize live headers or connect live storage.
