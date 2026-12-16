@@ -207,8 +207,14 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var stagedCheck = dependencies.validateHierarchy(staged);
         if (!stagedCheck || stagedCheck.valid !== true) throw new Error('HIERARCHY_VALIDATION_FAILED');
 
-        if (input.action === 'create') port.writeEntity(input.entity, input.entityId, null, after);
-        else port.writeEntity(input.entity, input.entityId, before, after);
+        try {
+          if (input.action === 'create') port.writeEntity(input.entity, input.entityId, null, after);
+          else port.writeEntity(input.entity, input.entityId, before, after);
+        } catch (writeError) {
+          // A write may persist even when the storage call reports failure.
+          var afterAmbiguousWrite = port.readEntity(input.entity, input.entityId);
+          if (!same(afterAmbiguousWrite, after)) throw writeError;
+        }
         entityWriteObserved = true;
         var persisted = port.readEntity(input.entity, input.entityId);
         if (!same(persisted, after)) throw new Error('ENTITY_AFTER_IMAGE_MISMATCH');
