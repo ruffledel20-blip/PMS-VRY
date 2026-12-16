@@ -116,6 +116,31 @@ test('denies missing, inactive, duplicate or ambiguous assignment/grant evidence
   })).reason, 'AMBIGUOUS_GRANT');
 });
 
+test('rejects unknown resources and actions instead of honoring arbitrary grants', () => {
+  assert.equal(domain.pmsCoreExecutionAuthorize(assignmentContext({
+    resource: 'Unrecognized_Resource',
+    grants: [{ assignmentId: 'ASN-SYN-001', resource: 'Unrecognized_Resource', action: 'edit', allowed: true }]
+  })).reason, 'INVALID_REQUEST');
+  assert.equal(domain.pmsCoreExecutionAuthorize(assignmentContext({
+    action: 'impersonate'
+  })).reason, 'INVALID_REQUEST');
+});
+
+test('does not let matching email override a mismatched authenticated User_ID', () => {
+  const result = domain.pmsCoreExecutionAuthorize(assignmentContext({
+    assignments: [{ assignmentId: 'ASN-SYN-001', projectId: 'PRJ-001', userId: 'USR-OTHER', email: 'member@example.invalid', active: true }]
+  }));
+  assert.equal(result.reason, 'ACTIVE_ASSIGNMENT_REQUIRED');
+});
+
+test('supports email identity only when the authenticated context has no User_ID', () => {
+  const result = domain.pmsCoreExecutionAuthorize(assignmentContext({
+    actor: { email: 'member@example.invalid', isTrustedAdministrator: false },
+    assignments: [{ assignmentId: 'ASN-SYN-001', projectId: 'PRJ-001', email: 'member@example.invalid', active: true }]
+  }));
+  assert.equal(result.allowed, true);
+});
+
 test('trusted Administrator authority is identity-derived and covers global administration', () => {
   const trusted = assignmentContext({
     actor: { userId: 'USR-ADMIN-SYN', email: 'admin@example.invalid', isTrustedAdministrator: true },
