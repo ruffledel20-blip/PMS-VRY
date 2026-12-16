@@ -139,3 +139,51 @@ The source consumer pass traced Project overview and WBS/Gantt readers, executio
 ## 10. Task/Sub-Task persistence and consumer disposition — 2026-12-15
 
 The detailed source-backed reader/writer/UI/progress/CPM/historical-reference consumer review is recorded in `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`. The current evidence supports retaining explicit required Project ownership FKs on both target entities, while using only their canonical immediate-parent FKs for execution ancestry. Higher Module/Activity ancestry should be derived rather than persisted redundantly on the execution rows. Progress input/provenance and calculated outputs, actual dates/duration, and sequence still require explicit target contracts. Task/Sub-Task export and print projections remain open. These are provisional design recommendations; no final Task/Sub-Task headers or field classifications are approved by this update.
+
+## 11. Uploaded legacy workbook inventory and header parity — 2026-12-16
+
+**Workbook:** `Sample Legacy Google Sheet Database.xlsx`  
+**Repository commit:** `4c35adfc414cb6c654d97af2ffb4137c56fe9a2f`  
+**Blob:** `3a1df37ddaec05069e0da0f2b9d032277180a7c8`  
+**Inspection:** read-only XLSX package/XML inventory; no workbook or repository data was changed.
+
+### 11.1 Workbook and schema inventory reconciliation
+
+- The workbook contains 47 worksheets. All 47 names match the 47 `SCHEMA_INVENTORY.csv` current-sheet definitions; no missing or additional worksheet was found.
+- All 47 worksheet header rows match `SCHEMA_INVENTORY.csv` exactly in header count, spelling and order. There are zero header mismatches.
+- The workbook contains 771 header fields. `FIELD_DICTIONARY_BASELINE.csv` contains 771 unique table/field pairs, and every pair matches the schema inventory/workbook headers exactly; no dictionary-only or workbook-only header pair was found.
+- The four existing hierarchy storage mappings are physically confirmed by the workbook: `Main_WBS` → `Modules`, `Activities_Schedule` → `Activities`, `Sub_Activities` → `Tasks`, and source `Tasks` → `Sub_Tasks`. The Project source/target tab remains `Projects`. This confirms source names and header parity only; it does not approve target fields, target types, nullability, defaults, key/FK contracts or physical schema.
+
+### 11.2 Actual data-row coverage
+
+The workbook contains 195 populated data rows across six worksheets. The other 41 worksheets contain headers only.
+
+| Source worksheet | Populated rows | Header columns |
+|---|---:|---:|
+| Users | 1 | 11 |
+| Role_Permissions | 189 | 10 |
+| Project_Assignments | 1 | 12 |
+| Audit_Logs | 2 | 10 |
+| Projects | 1 | 27 |
+| API_Request_Ledger | 1 | 13 |
+
+All four hierarchy data worksheets (`Main_WBS`, `Activities_Schedule`, `Sub_Activities`, `Tasks`) are empty in this workbook. The schedule dependency, baseline and calendar tables are also header-only. Therefore this upload supplies no execution hierarchy rows, historical execution IDs, dependency edges or hierarchy foreign-key values to reconcile. The absence of rows in this sample workbook must not be treated as proof that the corresponding live/Production tables are empty.
+
+`Auth_Credentials` and `Auth_Sessions` are also header-only; the workbook contains no credential or session rows. This is not evidence that credentials or sessions do not exist in another environment.
+
+### 11.3 Permission and identity source rows
+
+- `Role_Permissions` contains 189 rows: exactly seven roles × 27 source resource names. All seven action columns are populated; no duplicate Permission_ID or duplicate Role_Name/resource pair was found.
+- The seven source roles are Administrator, Assistant Project Manager, Client, Management, Project Director, Project Manager and Project Team Member.
+- The 27 source resource names include the five source-era schedule/hierarchy keys `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart`. The DEC-014 canonical namespace has six separately addressable keys absent from this source table: `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_Schedule` and `Schedule_Dependencies`.
+- The sample contains one active Administrator User row, one active Project Assignment row linking that User to `PRJ-BSCS`, and one Project row in Planning status. The identity/assignment/project IDs match the identifiers already recorded in the handoff, but the sample workbook is not assumed to be the live Production environment or byte-for-byte identical to the previously pasted Production payload.
+- No source role/resource grant is fanned out to the six absent canonical keys. Any migration requires the reviewed mapping and explicit target assignment-scoped grants under DEC-008/009/014. Role labels remain descriptive; trusted Administrator remains identity-derived.
+
+### 11.4 Evidence limits and disposition
+
+This workbook is a useful header/schema sample and a small permission/identity snapshot, not a complete legacy business-data export. It provides no populated hierarchy, quality, EVM, Change Set, financial, procurement, risk, issue, deliverable, milestone, workload or calendar-assignment records. It therefore cannot close row-level migration, ID-collision, relationship, historical-reference, rollback or environment-reconciliation requirements.
+
+The workbook confirms the existing source inventory and dictionary header baseline; it does not authorize retaining any source tab, field, label, permission key or hierarchy structure in the target. Continue to treat source names and values only as controlled migration evidence. Preserve historical IDs where actual source rows exist, and do not infer mappings or correct values silently.
+
+No application source, runtime schema, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed. No migration, test, import/export or deployment was executed.
+
