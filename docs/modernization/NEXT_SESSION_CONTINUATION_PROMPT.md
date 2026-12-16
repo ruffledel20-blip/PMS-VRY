@@ -1,3 +1,36 @@
+# NEW RECOVERY TEST ADDED — USER EXECUTION PENDING — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Implementation/test commit:** `d353cced4f8ff5686864ce1409e318b0f1acb97e`  
+**Prior verified implementation snapshot:** `29e9e2ebc968570dd4572182ae227d4b566e1742` — 105/105 user-executed offline tests.
+
+## Change
+Added one deterministic failure-injection test to `tests/core_execution_physical_port_adapter.test.js` for an operation COMMITTED event that may have persisted but cannot be verified by exact read-back after the unique Audit_Logs row has already been committed.
+
+The test requires that:
+- the business entity and single committed audit row remain intact;
+- no compensation or rollback transition is attempted;
+- no later operation transition is fabricated from the stale APPLIED projection;
+- the request is moved to RECONCILIATION_REQUIRED; and
+- the lock is released.
+
+This is a test-only change. No coordinator/runtime code, physical schema, live storage or environment was changed.
+
+## Verification status
+The new test is authored but **NOT YET EXECUTED**. The previous 105/105 result remains valid only for its earlier tested snapshot. Expected physical-port suite count: 38; expected complete repository suite count: 106, assuming no other branch changes.
+
+**Exact next action:** download a fresh ZIP of `modernization/control-baseline`. From the extracted repository root run:
+```powershell
+node.exe --test tests/core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Provide the complete output. Do not claim the new test or 106-test suite passes until the user execution confirms it.
+
+## Programme status and boundaries
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. Offline synthetic tests do not establish Apps Script/Sheets integration, concurrency safety, TEST acceptance, migration readiness or Production readiness. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment is authorized.
+ 
+---
+
 # VERIFIED FULL OFFLINE TEST SUITE — 105/105 PASS — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
