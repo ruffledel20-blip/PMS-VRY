@@ -74,3 +74,18 @@ No isolated Apps Script project or disposable spreadsheet has been provisioned. 
 The full 28-resource × 9-action applicability matrix (252 cells) and 14-row PMO endpoint disposition are now binding target authorization design under DEC-019. All rows in both registers are marked binding. This is design approval only: no permission grants were seeded, no source permission rows changed, and no runtime endpoints, tests or environments were changed. Gate and acceptance statuses remain unchanged.
 
 Next: resolve the documented Core Execution adapter-to-physical-contract blockers and prepare the bounded implementation increment. Integration testing still requires an explicitly authorized isolated Apps Script/Sheets test environment; TEST validation remains mandatory before Production.
+
+
+## Latest Core Execution offline validation — 2026-12-16
+
+User-verified local Node test evidence on the latest downloaded branch:
+- `core_execution_physical_contract.test.js`: 10/10 passed.
+- `core_execution_sheets_adapter.test.js`: 11/11 passed.
+- `core_execution_physical_port_adapter.test.js`: 20/20 passed, run twice.
+- 41 distinct tests passed; 61 total executions; zero failures, skips or cancellations.
+
+The evidence-integrity tranche now covers both supported evidence owner types and all six payload kinds, including malformed/missing/duplicate/reordered/corrupt chunks, metadata ownership mismatch, hash mismatch, and ambiguous append with wrong Evidence_ID. User execution confirms the offline suites pass; this does not establish Apps Script/Sheets integration or TEST/Production readiness.
+
+A further four-test tranche was committed in `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af` for ambiguous persisted request-row, operation-row, request-event and operation-event appends. Those tests are authored but await user execution.
+
+**Next:** run the focused physical-port test file from the latest branch ZIP, then all three offline suites if it passes. Keep all gate, acceptance and dependency statuses unchanged. No live environment or storage was accessed or changed.
