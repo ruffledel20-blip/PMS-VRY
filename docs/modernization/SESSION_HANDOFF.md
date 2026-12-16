@@ -1,7 +1,7 @@
 # LATEST IMPLEMENTATION CHECKPOINT — UNVERIFIED EVENT TRANSITION GUARD — TESTS PENDING — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Current branch HEAD:** `29e9e2ebc968570dd4572182ae227d4b566e1742`
+**Implementation snapshot (source, tests and contract):** `29e9e2ebc968570dd4572182ae227d4b566e1742`
 
 ## Verified baseline
 - User ran the complete offline Node.js suite from a fresh branch ZIP: **102/102 passed; 0 failed, skipped or cancelled**.
