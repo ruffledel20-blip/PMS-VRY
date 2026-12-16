@@ -127,3 +127,16 @@ All remain NOT_STARTED. The 56 isolated synthetic tests are supplemental unit/in
 The user approved the seven logical target-contract decision groups recorded in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. The proposal is now binding for logical schema closure. This resolves the approval dependency for Lifecycle_State, Record_Version, persisted Project_ID scope, Assignment_Status, Assignment_ID-scoped Permission_Grants, stable request/operation actor identity and the separate Core Execution operation journal.
 
 This approval does **not** close physical representation, exact sheet/table names and column order beyond already binding hierarchy names, physical types/formatting, request-attempt retention/reuse, immutable operation-attempt structure, before/after evidence storage limits, grant-change event history, detailed source-to-target migration mapping or rollback. Those remain explicit physical-schema and migration design gaps. No acceptance scenario or programme gate is promoted by the approval or the 56 synthetic tests.
+
+
+## DEC-018 — approved physical design extension and register materialization — 2026-12-16
+
+The user approved the audit/evidence addendum as an extension of DEC-017. The combined Core Project Execution planning baseline is 14 tables (the original 13 plus canonical `Audit_Logs`); the existing `Core_Execution_Evidence_Chunks` table receives generalized OPERATION/REQUEST ownership, and `API_Request_Ledger` receives `Response_Evidence_ID`. DEC-018 is recorded in `DECISION_LOG.md`.
+
+Materialized into existing registers without rebuilding prior records:
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: +25 approved physical target-field records.
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv`: +25 physical target-field entries.
+- `RELATIONSHIP_REGISTER.csv`: +10 typed/conditional relationship and integrity entries.
+- `WP03_ACCEPTANCE_TRACEABILITY.csv`: +25 physical field-to-existing-acceptance links.
+
+These records describe an approved planning baseline only. The linked acceptance scenarios remain NOT_STARTED. Historical Audit_ID duplicate/blank preflight is mandatory before migration; no historical key regeneration or inferred actor/resource/entity/Project mapping is permitted. No physical headers, manifest, runtime writer, live storage, TEST/DEVELOP/Production resource, migration or deployment is authorized.
