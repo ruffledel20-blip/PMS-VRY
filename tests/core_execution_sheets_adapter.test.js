@@ -2,8 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const adapterModule = require('../CoreExecutionSheetsAdapter.gs');
 const domain = require('../CoreExecutionDomain.gs');
-// Apps Script shares top-level .gs globals; Node modules do not.
-globalThis.PMS_CORE_EXECUTION_ENTITY_CONTRACT = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT;
 
 function stable(value) {
   if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
@@ -86,7 +84,7 @@ function input(overrides={}) {
 }
 function setup(options={}) {
   const fake=makePort(Object.assign({seed:{Project:[project]}},options));
-  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy});
+  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy,entityContract:domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT});
   return {fake,adapter};
 }
 
