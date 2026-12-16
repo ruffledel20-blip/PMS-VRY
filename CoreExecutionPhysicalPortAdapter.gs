@@ -298,8 +298,23 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           else port.writeEntity(entityKey, input.entityId, before, after);
         } catch (writeError) {
           // A write may persist even when the storage call reports failure.
-          var afterAmbiguousWrite = port.readEntity(entityKey, input.entityId);
-          if (!same(afterAmbiguousWrite, after)) throw writeError;
+          // Distinguish a proven no-write from an unknown/foreign after-image.
+          var afterAmbiguousWrite;
+          try {
+            afterAmbiguousWrite = port.readEntity(entityKey, input.entityId);
+          } catch (readError) {
+            entityWriteObserved = true; // Force a guarded compensation attempt; it will fail closed if unreadable.
+            throw new Error('ENTITY_WRITE_AND_READBACK_INDETERMINATE:' +
+              String(writeError.message || writeError) + '; ' + String(readError.message || readError));
+          }
+          if (same(afterAmbiguousWrite, after)) {
+            entityWriteObserved = true;
+          } else if (same(afterAmbiguousWrite, before)) {
+            throw writeError; // Exact before-image proves this attempt did not persist.
+          } else {
+            entityWriteObserved = true; // Do not label this ROLLED_BACK; guarded compensation must fail closed.
+            throw new Error('ENTITY_WRITE_OUTCOME_FOREIGN_OR_INDETERMINATE:' + String(writeError.message || writeError));
+          }
         }
         entityWriteObserved = true;
         var persisted = port.readEntity(entityKey, input.entityId);
