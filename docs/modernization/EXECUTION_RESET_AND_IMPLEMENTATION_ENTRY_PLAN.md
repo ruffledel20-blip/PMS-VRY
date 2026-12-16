@@ -13,7 +13,22 @@ The user ran the complete offline Node.js suite from a fresh ZIP of `modernizati
 
 This evidence does not establish live Apps Script/Sheets behavior, TEST acceptance, migration readiness or Production readiness. The ZIP's exact commit SHA was not printed, so the result is attributed to the downloaded branch snapshot rather than a pinned commit.
 
-**Next bounded action:** perform a contract-led offline review of remaining physical coordinator interruption/reconciliation paths and their deterministic test coverage. No runtime adapter execution, environment mutation, migration or deployment is authorized.
+**Next bounded action:** user-run the newly added final lock-release flush failure test and complete offline regression suite; review any evidenced failure before changing implementation. No runtime adapter execution, environment mutation, migration or deployment is authorized.
+
+## New bounded recovery test — user execution pending — 2026-12-17
+
+Review identified an uncovered interruption point: the coordinator calls `flush()` once before returning success and again in `finally` before releasing the lock. Existing testing covers failure of the first flush, not the final lock-release flush. The physical recovery contract requires a flush before lock release and requires post-audit-commit flush failure to preserve the entity/audit, avoid compensation, and require request reconciliation through verified request evidence.
+
+Test-only commit: `6f4e409654b4c1861842b4e8e04dc477163b6f8a`; new case: `final lock-release flush failure after commit requires request reconciliation`. No production implementation code changed.
+
+**Pending verification:** 44 physical adapter tests and 123 total tests are expected, not yet verified. Run both commands from a fresh branch ZIP's `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Review the actual result before changing implementation. No runtime integration or environment mutation is authorized.
+
+
 
 
 ## 1. Purpose
