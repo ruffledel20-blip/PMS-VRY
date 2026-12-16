@@ -2825,3 +2825,47 @@ This pass confirms the existing endpoint/action enforcement dependencies and doe
 - Keep PMO candidate resources/actions unapproved; no PMO permission key or grant is introduced by this audit.
 
 No runtime source, UI, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, migration or preflight were run.
+
+## 67. Direct endpoint/action preflight — reports, exports, dashboards and calendar boundaries (2026-12-16)
+
+**Source revisions:** `Code.gs` `0531ce3706fa77fa894a5bec81caea1532874b84`; `Security.gs` `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`; `Database.gs` `c28b30830499fd75019b2d094eefc797baa9411d`; `EVM.gs` `ec161fd25af732afbcd511bc71765d3e142ca431`. Static read-only inspection.
+
+### 67.1 Composite read paths that already apply source View checks
+
+The following endpoint families were checked for cross-resource reads and independent authorization:
+
+- `apiGetProjectOverviewData()` and `apiGetPortfolioData()` begin with Projects/Portfolio View and gate schedule, milestones, risks, issues, deliverables, permits, approvals, workload, procurement, finance and weekly-report data using the corresponding effective source View flags before reading or returning those datasets.
+- `apiGetExecutiveDashboardData()` applies separate Team Workload, Financial Monitoring, Procurement, Progress and Weekly Reports View flags. Audit-log rows are returned only to the trusted Administrator context.
+- `apiGetProgressAndWeeklyReports()` requires Progress View and conditionally reads Weekly Reports, schedule and Project data only when their respective View flags are present.
+- `apiGetProjectControlsInputs()` requires Projects View and independently gates schedule, milestones, risks, issues, financial monitoring and Quality Management. Its EVM summary path reads an already-calculated EVM snapshot/baseline and does not directly read Quality Acceptance rows in the inspected builder.
+- `apiGetProcurementFinancialData()` requires both Procurement/Logistics View and Financial Monitoring View before reading either source.
+- `apiGetProjectModuleReportData()` uses the selected module's Export action rather than treating View as Export.
+
+These checks are useful source patterns for the target authorization resolver. They do not approve the current source-era permission keys or remove the need for canonical resource mapping.
+
+### 67.2 Composite schedule CSV export — source-specific Export preflight remains required
+
+`apiExportScopedDatasetCsv('schedule', projectId)` currently performs one `WBS_Schedule.export` check and then combines rows from nine physical tabs: Module, Activity, Task, Sub-Task, dependency, baseline, Project Calendar Assignment, milestone and deliverable sources. Those rows represent eight canonical source resources under the target contract: Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables.
+
+A single schedule Export grant is not sufficient target authorization for this composite bundle. Before any rows are read or CSV is returned, the target endpoint must preauthorize the exact Export action for every canonical source resource included in the requested bundle. The check must be atomic: if any required source grant is absent, deny the entire export and return no partial CSV. Preserve Project assignment and row Project scoping, duplicate-identity checks, export audit evidence and formula-injection protection.
+
+This confirms and sharpens the existing composite-export requirement already tracked under PMS-SEC-003 / PMS-SEC-016 and DEP-104 / DEP-125. No new finding or dependency ID is required.
+
+### 67.3 Direct action gates and delegated safeguards confirmed
+
+- `apiSaveExecutionDependency()` checks for Dependency Create or Edit permission before resolving predecessor/successor node IDs, then selects Edit when updating an existing managed relationship and Create for a new relationship. The target mapping must use canonical Schedule_Dependencies and preserve the preauthorization-before-lookup and atomic rollback behavior.
+- `apiAssignProjectCalendar()` delegates to `assignProjectCalendarToProject_()`, which independently checks the current schedule Edit permission and Project assignment both before and after acquiring the lock, and rejects inactive/archived Projects. This is not an unguarded wrapper; its source-era resource must map to Project_Schedule.
+- `apiCreateProjectCalendarVersion()` uses the trusted Administrator identity guard, consistent with the system-wide calendar-definition administration boundary.
+- User administration is not opened by an ordinary grant: `getRolePermissionCeiling_()` denies Users_Admin and Audit_Logs for every non-Administrator role; user update and other sensitive account-management paths also retain trusted-Administrator checks.
+- `apiGetProjectRegisterData()` remains page-map plus assignment scoped rather than Projects View scoped; this is already recorded in sections 13 and 65 and PMS-SEC-004. It is not duplicated here.
+- `apiArchiveProject()` still uses Projects Edit for both lifecycle directions; Gantt and calendar endpoints still reference source-era schedule keys. These are already covered by DEP-125 and the lifecycle/resource namespace audit.
+
+### 67.4 Closure implications
+
+1. Implement the canonical resource resolver and source-specific composite Export preflight as one contract; do not use a legacy schedule grant as a proxy for entity/feature Export.
+2. Retain the positive per-source View patterns identified above while replacing source-era resource identifiers with the DEC-014 target namespace.
+3. Preserve the existing independent trusted-Administrator, Project assignment, object ownership, active-Project, ancestry, workflow, audit, locking and rollback safeguards.
+4. Keep all findings and acceptance tests OPEN/NOT_STARTED until the target authorization contract is approved, implemented and tested. This static review does not close Gate 1 or authorize implementation.
+
+No runtime endpoint was invoked. No application source, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No test, export, migration or deployment was executed.
+
