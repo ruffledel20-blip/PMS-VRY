@@ -6496,3 +6496,53 @@ Close the DEC-012 request/idempotency/write-journal mapping against the existing
 - `f0165ea74c1d426d800783153e8451ed86dc3353` — updated the top target-first continuation override to record the completed pure service facade and set the next action to DEC-012 request/journal mapping plus a fake-port Sheets adapter.
 - Re-executed all three committed test files from the current branch in one isolated V8 harness: domain **17/17**, repository **10/10**, service **13/13**. No failures. This remains a shimmed V8 run, not native Node or Apps Script.
 - **Branch HEAD before this handoff refresh:** `f0165ea74c1d426d800783153e8451ed86dc3353`.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — DEC-012 mapping and injected-port recovery prototype — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `aa40dc8445eeb80f709df3a79993e9f6f28f79d4`
+
+### Live repository verification
+- Re-read the top user-directed target-first override, current handoff/status, decision log, target blueprint, physical contract and adapter design.
+- Verified the complete remote branch list: `modernization/control-baseline`, `main`, `audit/repository-review`. Current non-authoritative heads remain `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9` and `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- Authoritative branch head at start was `42c459c66df90b1975ec877c13564ee1fd8aeb08`; all changes in this tranche were committed only to the authoritative branch.
+
+### DEC-012 mapping
+- `0b7471a6f07bf45ab2434d5d07b420baf9efd5a3` — added `CORE_EXECUTION_REQUEST_AND_JOURNAL_CONTRACT.md`.
+- Mapped API Request Ledger (13 fields; endpoint idempotency/replay) separately from Change Set Journal (17 fields; approved Change Request transaction journal).
+- Verified the current API request state machine: IN_PROGRESS reservation, COMPLETED replay, INDETERMINATE uncertain outcome, RESET_INVALIDATED after reset; same actor/endpoint/Project/key scope; canonical payload fingerprint; current 90-day retention, cleanup and expired-row reuse behavior.
+- Verified Change Set Prepared journal, same-Project approved Change Request binding, read-back, reverse-order guarded compensation and Administrator reconciliation.
+- Confirmed `apiApplyApprovedChangeSet` is not in the current durable idempotency endpoint allowlist and uses its own Change Set journal.
+- The generic Core Execution single-record operation evidence has no existing exact ledger. A separate logical operation-journal candidate is documented but is not a physical schema approval and must not reuse Change_Set_Journal.
+
+### Injected-port adapter prototype
+- `ce2eec5f11fb3222f2c0c5307d8d7cefe7463a4f` — added `CoreExecutionSheetsAdapter.gs`, an injected-port mutation coordinator with no Apps Script globals.
+- `abd7f8aeb2a242f82e2991ef43468cd4c7902388` — added `tests/core_execution_sheets_adapter.test.js`.
+- `5e18444def3ddac3cdae3815bdd9be9b64045499` / `6d9118341ff29e0003f0a9a5c1eb3e60dce248b4` — corrected ambiguous write-response handling and test scenarios.
+- `b7be4cf8cba315f0256809ebe8218ee85d26c13b` / `99d3826331aa47dfd8cc798f378e2fa7ba66ebda` — added full hierarchy pre-write validation and corresponding test.
+- `d23bf420887f24f13f466f8e574b136e68abeade` — added exact read-back handling for ambiguous request/journal state transitions and passed canonical resource key to the locked authorization provider.
+- `4968aafddcee4ee7b05ae429c2647bbc72287aa2` — added post-write full-hierarchy validation.
+- `3c155cfa2274c6a5f3a61a76326a4790802900fe` — added `CORE_EXECUTION_SHEETS_PORT_ADAPTER.md`.
+- `aa40dc8445eeb80f709df3a79993e9f6f28f79d4` — recorded the tranche in `WORK_PACKAGE_STATUS.md`.
+
+### Adapter behavior and test evidence
+- The port prototype acquires/releases an injected lock, reauthorizes under lock, enforces request fingerprint/replay state, writes and verifies a request reservation, writes and verifies a PREPARED operation record, checks full hierarchy integrity and exact before-image/version, validates staged and persisted hierarchy, performs compare-and-set, verifies after-image, appends/read-backs audit, commits operation evidence, then completes the request.
+- On uncertain failure it compensates only if the current row exactly matches the attempted after-image, verifies the restored before-image, attempts rollback audit, records ROLLED_BACK/ROLLBACK_FAILED and keeps the request INDETERMINATE.
+- The fake port is in-memory. The adapter is not yet the complete CoreExecutionRepository interface and is not composed with the service facade. It is not a real Sheets adapter.
+- All committed synthetic suites passed in an isolated V8 harness with test/assert shims: domain 17/17, memory repository 10/10, service 13/13, port coordinator 11/11 = **51/51**.
+- This is not native Node, Apps Script, actual Sheets locking/concurrency, backup/restore, migration, browser/UI or registered programme acceptance evidence.
+
+### Open issues and programme status
+- DEP-115 remains OPEN: no Administrator reconciliation path for IN_PROGRESS/INDETERMINATE API reservations.
+- DEP-070 remains OPEN: Change Set retry overwrites prior attempt details.
+- DEP-069 remains OPEN: Change Set reconciliation note content is discarded; only hash persists.
+- DEP-114 remains OPEN: Change Set document/quality provenance fields do not match manifest headers.
+- Physical operation-journal schema and actor snapshot fields remain OPEN under DEC-003. No physical headers were created.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+- No endpoint, Security resolver, UI, live spreadsheet, schema, permission grant, TEST/DEVELOP/Production resource, Script Property or trigger was changed or accessed. No migration, deployment or live operation occurred.
+
+### Exact next action
+Make `CoreExecutionSheetsAdapter.gs` implement the same repository interface as `CoreExecutionRepository.gs`, then compose it with `CoreExecutionService.gs` using synthetic server-side actor/assignment/grant providers. Test the full service-to-port flow, especially under-lock reauthorization and request/operation/audit evidence. Keep the operation journal logical and fake-port-only until the schema closure and physical contract are approved.
