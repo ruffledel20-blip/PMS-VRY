@@ -1,59 +1,28 @@
-# FOCUSED RECOVERY TEST VERIFIED — 38/38 PASS — 2026-12-16
+# VERIFIED FULL OFFLINE TEST SUITE — 106/106 PASS — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Tested implementation/test commit:** `d353cced4f8ff5686864ce1409e318b0f1acb97e`  
-**User execution:** Windows PowerShell, Node.js built-in test runner, fresh downloaded branch snapshot.
+**Downloaded and tested source snapshot HEAD:** `9dc9902af68f395f5bcba564aa29ed638fe98f0a`  
+**User execution:** Windows PowerShell; Node.js built-in test runner; command executed from the extracted repository's `tests` directory.
 
-## Verified result
-`tests/core_execution_physical_port_adapter.test.js`: **38 tests; 38 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.** Duration reported: 85.802 ms.
+## User-verified result
+The user ran `node --test` and supplied the complete output:
 
-The newly added test, `unverified COMMITTED operation event after audit commit never compensates or appends a stale transition`, passed. It verifies that a possibly persisted but unverified COMMITTED operation event after audit commit does not trigger business-entity compensation or a stale operation transition, preserves the single committed audit row and entity, marks the request for reconciliation, and releases the lock.
+- **106 tests; 106 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **148.1053 ms**.
+- The full run includes all 38 physical-port adapter tests, including the unverified COMMITTED-event recovery case.
+- This supersedes the earlier 38/38 focused-only checkpoint and the 105/105 result for the prior source snapshot.
 
-## Remaining verification
-The complete repository suite has **not yet been run for this commit**. Expected full-suite count is 106, subject to actual repository test discovery. Do not record 106/106 until the user supplies the complete `node --test` output.
+## Evidence boundary
+This is user-executed deterministic offline Node.js test evidence against the downloaded repository snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
 
-**Next action:** from the extracted repository root, run:
-```powershell
-node.exe --test
-```
-Then provide the complete output. If it passes, record the verified full-suite result and reassess the next offline implementation checkpoint.
+## Next action
+Use this verified full-suite checkpoint to reassess the next bounded offline implementation step under the continuation instructions. Do not repeat the full suite unless relevant source/test changes warrant regression testing. Keep gate, acceptance and dependency statuses unchanged unless separate acceptance evidence supports a change.
 
-## Scope and gate status
-This is deterministic offline synthetic-port evidence only. It does not establish Apps Script/Sheets integration, live concurrency safety, TEST acceptance, migration readiness or Production readiness. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all acceptance scenarios and cross-work-package dependency groups retain their existing open/not-started states. No live storage, spreadsheet, environment or deployment was changed or authorized.
+## Scope and programme status
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment was performed or authorized.
 
 ---
 
-# NEW RECOVERY TEST ADDED — USER EXECUTION PENDING — 2026-12-16
-
-**Authoritative branch:** `modernization/control-baseline`  
-**Implementation/test commit:** `d353cced4f8ff5686864ce1409e318b0f1acb97e`  
-**Prior verified implementation snapshot:** `29e9e2ebc968570dd4572182ae227d4b566e1742` — 105/105 user-executed offline tests.
-
-## Change
-Added one deterministic failure-injection test to `tests/core_execution_physical_port_adapter.test.js` for an operation COMMITTED event that may have persisted but cannot be verified by exact read-back after the unique Audit_Logs row has already been committed.
-
-The test requires that:
-- the business entity and single committed audit row remain intact;
-- no compensation or rollback transition is attempted;
-- no later operation transition is fabricated from the stale APPLIED projection;
-- the request is moved to RECONCILIATION_REQUIRED; and
-- the lock is released.
-
-This is a test-only change. No coordinator/runtime code, physical schema, live storage or environment was changed.
-
-## Verification status
-The new test is authored but **NOT YET EXECUTED**. The previous 105/105 result remains valid only for its earlier tested snapshot. Expected physical-port suite count: 38; expected complete repository suite count: 106, assuming no other branch changes.
-
-**Exact next action:** download a fresh ZIP of `modernization/control-baseline`. From the extracted repository root run:
-```powershell
-node.exe --test tests/core_execution_physical_port_adapter.test.js
-node.exe --test
-```
-Provide the complete output. Do not claim the new test or 106-test suite passes until the user execution confirms it.
-
-## Programme status and boundaries
-Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. Offline synthetic tests do not establish Apps Script/Sheets integration, concurrency safety, TEST acceptance, migration readiness or Production readiness. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment is authorized.
- 
 ---
 
 # VERIFIED FULL OFFLINE TEST SUITE — 105/105 PASS — 2026-12-16
