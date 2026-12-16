@@ -6637,3 +6637,42 @@ Resolve the physical-contract gaps in `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIAT
 ### Continuation prompt refresh
 - `9f0526d59383a6625ea9281195a90d86dabfa7f1` — updated the top target-first override with the register reconciliation findings and exact next field-contract decisions.
 - **Branch HEAD before this handoff refresh:** `9f0526d59383a6625ea9281195a90d86dabfa7f1`.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — target field contract proposal prepared — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `0cf292009d99df11d1bbedfacd25e7ddebc4b648`
+
+### Source verification added to the field proposal
+- Rechecked authenticated actor construction in `Security.gs:getCurrentUserContextUncached_` and `buildAuthenticatedUserContext_`: authenticated sessions resolve a Users.User_ID; password accounts can carry a `username:` identity snapshot when no email exists. Target audit identity should therefore use Actor_User_ID plus Actor_Identity_Snapshot, not an email-only snapshot.
+- Rechecked `isProjectAssignmentActive_`: source treats an assignment as active only when Assignment_Status is blank or Active AND Is_Active is blank or truthy. Inactive/unknown status or false/unrecognized flag is fail-closed inactive. Target should use one authoritative Assignment_Status and derive the Boolean capability.
+- Rechecked Project/Module/Activity/Task/Sub-Task archive paths: Is_Archived is the source lifecycle indicator; Project_Status is also changed on Project archive but remains a separate business workflow status.
+- Rechecked ChangeSet Record_Revision use: it is a per-record optimistic revision precondition in supported Change Set domains. Target Record_Version can replace it only where per-domain semantics are verified; do not persist two target counters.
+
+### New recommendation artifact
+- `bcc7644d1f16157e5fba240f0fa60a35d8259777` — added `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`.
+- `b473536e71e2b8d203b74d1f2f42a71e13e0a9a0` and `e5f8da4bf1d959ae926a27cc4d672553162e452b` — refined source assignment semantics and Actor_Identity_Snapshot naming.
+- `580ed54e617c7af94a0f06043785f5521b24e03c`, `0ba3082e9c01b87a2c37bb20dbe96e291736c40b`, `2fc5306e936eb30afaae3083641f8bb08ddb5fd0` — aligned physical, request/journal and reconciliation docs with Actor_Identity_Snapshot.
+- `9fd52a4dd78f07ee500eb22bdec67939b89f8ea1` — documented that the fake port still uses source-shaped Actor_ID and must not be treated as the target physical request schema.
+- `59818f9d9954f656b3fb1023c395407911871b98` and `16be23cf3c316d8c467fbf25977ba0e6679552e3` — linked the recommendation from the reconciliation and physical contract docs.
+- `0cf292009d99df11d1bbedfacd25e7ddebc4b648` — recorded the proposal in `WORK_PACKAGE_STATUS.md`.
+
+### Recommended decisions (all pending approval)
+- Uniform Lifecycle_State ACTIVE/ARCHIVED across five hierarchy entities, separate from workflow Status.
+- Uniform Record_Version optimistic concurrency token; transform Record_Revision only where source semantics are proven equivalent.
+- Persist Project_ID on descendants and validate it against immediate-parent ancestry.
+- Assignment_Status ACTIVE/INACTIVE as authoritative; derive active Boolean from it using verified source migration semantics.
+- New Permission_Grants with unique (Assignment_ID, Resource_Key, Action_Key), strict Is_Allowed Boolean, no role-derived grants.
+- API/operation evidence uses Actor_User_ID plus Actor_Identity_Snapshot; request Project_ID remains optional for global operations.
+- New generic Core Execution operation journal is separate from API Request Ledger and Change Set Journal.
+
+### Approval boundary and programme status
+- These are recommendations, not new binding decisions. No DECISION_LOG entry or existing schema closure/dictionary/relationship/acceptance register row was changed or marked approved.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+- No physical schema/header, live spreadsheet, endpoint, Security resolver, UI, grant, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed.
+
+### Exact next action
+Obtain user approval of `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. Once approved, update the existing schema closure, field dictionary, relationship and acceptance registers with evidence and run register-integrity reconciliation. Then prepare the canonical physical schema proposal. Do not initialize headers or connect live storage.
