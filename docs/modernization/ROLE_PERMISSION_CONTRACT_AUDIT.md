@@ -262,10 +262,24 @@ The read-only inventory of `Sample Legacy Google Sheet Database.xlsx` confirms:
 
 - `Role_Permissions`: 189 data rows, exactly seven roles × 27 source resource names.
 - The seven roles are Administrator, Assistant Project Manager, Client, Management, Project Director, Project Manager and Project Team Member.
-- Every row has a Permission_ID and every one of the seven source action cells is populated. No duplicate Permission_ID or duplicate Role_Name + source resource pair was found.
+- Permission_ID values are unique, contiguous and ordered from PRM-0001 through PRM-0189. Every one of the seven source action cells is explicitly 0 or 1; there are no blank or invalid action values. No duplicate Permission_ID or duplicate Role_Name + source resource pair was found.
 - The five source-era hierarchy/schedule resource keys are `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart`.
 - The six canonical DEC-014 resource keys absent from the source permission table are `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_Schedule` and `Schedule_Dependencies`.
 - The workbook contains one active Administrator User and one active Project Assignment linking that User to `PRJ-BSCS`. It contains no other assignment examples from which to infer non-Administrator assignment-grant migration.
+
+
+
+The source action counts below are the number of TRUE/1 cells among each role's 27 source-resource rows. They are inventory statistics only, not target grant recommendations.
+
+| Source role | Rows | View | Create | Edit | Delete | Approve | Import | Export |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Administrator | 27 | 27 | 27 | 27 | 27 | 27 | 27 | 27 |
+| Assistant Project Manager | 27 | 25 | 25 | 25 | 25 | 25 | 25 | 25 |
+| Client | 27 | 15 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Management | 27 | 24 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Project Director | 27 | 25 | 25 | 25 | 25 | 25 | 25 | 25 |
+| Project Manager | 27 | 25 | 25 | 25 | 25 | 25 | 25 | 25 |
+| Project Team Member | 27 | 21 | 13 | 13 | 0 | 0 | 0 | 1 |
 
 ### 16.1 Migration interpretation
 
