@@ -1,3 +1,33 @@
+## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task Project ownership source-evidence closure tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `480294c36683a545fe8a1852088360376114fb6b`.
+
+### Live repository verification
+- `modernization/control-baseline` was verified at `56bda196d39726cbad526ba14e214de0663e89a5` before this tranche; this session added the three schema-evidence synchronization commits and is updating the checkpoint documents now.
+- `main` remains at `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` remains at `280f04197e8967b16d51897aeeeeeab2e3944c8d`. Branches remain divergent; no merge or branch switch was performed.
+- The authoritative branch was 148 commits ahead of the recorded pre-reset checkpoint `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8` before this tranche.
+
+### Completed this tranche
+- Reused the existing Task/Sub-Task consumer and persistence audit (sections 27–32), field dictionary, acceptance crosswalk and canonical schema closure matrix.
+- Verified source-level Project ownership semantics for the Task and Sub-Task `Project_ID` fields: required by each writer request contract; active Project and record ownership checks on write/update; Project-scoped Task/Sub-Task reads; same-Project parent-chain checks.
+- Promoted the two dictionary metadata statuses to `VERIFIED_SOURCE_REVIEW` and synchronized the two matching WP03 FIELD records and four corresponding matrix records.
+- Read-back confirmed 684 VERIFIED_SOURCE_REVIEW, 82 PARTIAL_EVIDENCE and five UNCLASSIFIED fields (771 total); CSV widths remain correct (dictionary 11, crosswalk 16, matrix 20).
+- Kept target schema status explicitly separate: both `Project_ID` target contracts remain proposed, with same-Project parent-chain and historical orphan/cross-Project preflight conditions open. Semantic review statuses, tests, findings and dependencies were not promoted or closed.
+
+### Current programme position
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- The existing 755-record closure matrix remains the controlling matrix; the Task/Sub-Task field target proposals are not an approved physical schema.
+- No canonical physical schema, migration specification or bounded implementation package has passed approval/readiness review.
+
+### Safety and non-actions
+Only documentation/control artifacts on `modernization/control-baseline` changed. No source code, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed. No Production operation was taken.
+
+### Exact next action
+Continue the remaining 82 PARTIAL_EVIDENCE dictionary fields without repeating the completed Task/Sub-Task source reviews in sections 27–32. Resolve only evidence-backed gaps for assignment, weight, duration/calendar, status and progress provenance, then Quality Acceptance/NCR/Inspection, Change Set and API Request Ledger. Preserve all five UNCLASSIFIED fields. Complete remaining STATUS_RECONCILIATION and permission source-row mapping, field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Project Calendar Assignment source-evidence closure tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
