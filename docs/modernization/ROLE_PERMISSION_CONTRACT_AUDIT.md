@@ -373,3 +373,31 @@ The N/A/C exceptions occur in the three source roles with broad all-action sourc
 
 This report sharpens PMS-SEC-023 and DEP-125. It does not close either item, approve target grant values or authorize migration. No permission row, assignment, grant, source file, runtime resource or environment was changed.
 
+## 19. Per-action disposition of the five source-era resource rows — 2026-12-16
+
+The five source-era resource rows were inspected for all seven roles. The compact action strings below use source order View/Create/Edit/Delete/Approve/Import/Export; `1` means TRUE and `0` means FALSE.
+
+| Source-only resource key | Administrator | Project Director / Project Manager / Assistant Project Manager | Management | Project Team Member | Client |
+|---|---|---|---|---|---|
+| `WBS_Structure` | 1111111 | 1111111 | 1000000 | 0000000 | 1000000 |
+| `WBS_Schedule` | 1111111 | 1111111 | 1000000 | 1000000 | 1000000 |
+| `Schedule_Activities` | 1111111 | 1111111 | 1000000 | 1110000 | 1000000 |
+| `Dependencies` | 1111111 | 1111111 | 1000000 | 1110000 | 1000000 |
+| `Gantt_Chart` | 1111111 | 1111111 | 1000000 | 1000000 | 1000000 |
+
+Administrator rows remain global identity evidence, not assignment grants.
+
+### 19.1 Action-specific target dispositions supported by the existing endpoint crosswalk
+
+- `WBS_Structure` currently spans Modules, Activities, Tasks and Sub_Tasks. Under section 57, Approve and Import are N for all four target resources; Delete is N for Tasks and Sub_Tasks but S for Modules and Activities. For the three broad-privilege source roles, this produces 30 unsupported N cells (24 Approve/Import plus six Task/Sub-Task Delete cells). View/Create/Edit/Export are individually applicable but cannot be fanned out from the combined source row to four target resources without explicit assignment-level review.
+- `Schedule_Activities` is an Activity source gate. The candidate target is Activities, with an additional Schedule_Dependencies grant required when an Activity dependency edge is changed. Approve and Import are N for Activities; the three broad-privilege source roles have six such unsupported cells. Project Team Member's View/Create/Edit values are source-supported candidates only.
+- `Dependencies` is a dependency-edge source gate. The candidate target is Schedule_Dependencies; Activity dependency edits also require Activities. Approve and Import are N, and Delete is C (logical deactivation with historical edge preservation). The three broad-privilege source roles have six N cells and three C cells; no blanket Delete grant may be copied.
+- `Gantt_Chart` maps to Project_Schedule under binding DEC-014. Project_Schedule Create, Delete and Import are N; the three broad-privilege source roles have nine unsupported cells. View/Edit/Approve/Export are S candidates only.
+- `WBS_Schedule` is a broad multi-resource gate, not a one-to-one resource alias. Its seven source actions cannot be copied to Project_Schedule or another single target key. Resolve every endpoint and included data source to its exact target resource/action; composite reads/exports require complete source preauthorization. The three broad-privilege source roles have all seven source flags TRUE, so treating this key as a single target grant would materially over-authorize.
+
+### 19.2 Closure result
+
+The 35 source rows are now inventoried and classified by source action pattern. Four keys have evidence-backed target candidates with the action restrictions above; `WBS_Schedule` remains an endpoint-level multi-resource decomposition. No source-era key becomes a target resource. No assignment grants are produced, and no broad source row is expanded to multiple canonical resources.
+
+This completes the source-row inventory for the five source-era keys, not the permission migration. The 35 rows remain migration exceptions until the endpoint-level candidate mapping is explicitly reviewed against the active TEST/DEVELOP/PRODUCTION evidence and the Assignment_ID scope. No source row, target grant, runtime schema or environment was changed.
+
