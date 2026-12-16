@@ -2671,8 +2671,22 @@ The current repository findings still identify the following implementation work
 - **Lifecycle/audit:** PMS-AUD-003; DEP-131. Task/Sub-Task Archive/Restore must enforce separate DEC-013 grants and persist the exact user-supplied reason with actor/time/Project/canonical entity/before-after evidence.
 - **Schema authority:** PMS-SCH-037; DEP-129. The candidate grant relation and audit fields must enter the approved canonical manifest/dictionary only after cross-work-package schema closure; do not create a permission table directly from this proposal.
 
-### 64.3 Live source-grant snapshot dependency
-The row-level TEST, DEVELOP and PRODUCTION Role_Permissions / Project_Assignments / Users / Projects snapshots required by section 63 have not been collected. The Google Drive connector search returned the provider as disabled by the organization administrator and unavailable for connection in this workspace. No live spreadsheet was accessed. Do not infer environment data from repository source or from prior sheet IDs. The source inventory remains blocked until authorized read-only snapshots are made available through an approved route. Production remains read-only and untouched.
+### 64.3 Previously supplied PRODUCTION source data and remaining snapshot limitations
+
+The user supplied the following four PRODUCTION source tables as pasted tabular data in the 2026-12-15 conversation. They are existing migration evidence and must not be described as never supplied or requested again:
+
+| Source table | Supplied row count | Recorded row identity |
+|---|---:|---|
+| Role_Permissions | 189 | Permission_ID range PRM-0001 through PRM-0189 |
+| Project_Assignments | 1 | Assignment_ID ASG-0001 |
+| Users | 1 | User_ID USR-001 |
+| Projects | 1 | Project_ID PRJ-BSCS |
+
+The prior conversation record confirms the identity relationship USR-001 → ASG-0001 → PRJ-BSCS. The tables were supplied by the user; this is not evidence that a live Production spreadsheet was accessed. No Production data was modified.
+
+Evidence limitation: the current repository does not contain the pasted table bodies, a frozen CSV package, spreadsheet identity, export timestamp, original header-order manifest or file hashes. The current recovered conversation context confirms the dataset counts and key identifiers but does not expose every raw cell value and cell type for deterministic reprocessing in this session. Do not invent those values or claim the 189-row inventory has been rerun. Preserve the prior supplied dataset as existing PRODUCTION evidence and recover its original message payload from conversation history when the row-level pass is executed; do not ask the user to resupply it merely because it is absent from this repository.
+
+TEST and DEVELOP source snapshots have not been confirmed as supplied. Do not infer either environment from PRODUCTION or repository source. Any future comparison must keep each environment separate, with raw values preserved and no role fan-out.
 
 ### 64.4 Implementation entry decision
 **Not ready to implement permission storage/resolver or migrate grants.** The 28 × nine applicability and assignment-grant design baselines are complete enough to avoid reopening architecture, but the target canonical schema is not approved, endpoint/action runtime enforcement remains open, assignment identity preflight is not executed, and no environment source snapshots exist. The first bounded permission implementation package, after Gate 1/2/3 scope approval, is:
@@ -2683,3 +2697,61 @@ The row-level TEST, DEVELOP and PRODUCTION Role_Permissions / Project_Assignment
 5. offline deterministic tests, then separately authorized isolated TEST validation and rollback.
 
 Do not split the grant-store/resolver from its strict preflight or leave the old resolver as a fallback. Do not implement a role-wide grant migration. No code, manifest, live permission row, TEST or Production resource was changed in this tranche.
+
+
+
+## 65. Page visibility and WBS action parity — 2026-12-16
+
+### 65.1 Source revision inspected
+
+Read-only static inspection of the current authoritative branch confirmed:
+- `Security.gs` blob SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`.
+- `Code.gs` blob SHA `0531ce3706fa77fa894a5bec81caea1532874b84`.
+- `index.html` blob SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+
+This pass extends the existing page/endpoint review; it does not repeat the source-role ceiling or 28 × nine applicability work in sections 2–64.
+
+### 65.2 Page visibility remains role-derived, not effective-View-derived
+
+`buildAuthenticatedUserContext_()` populates `permissions` from `getEffectiveRolePermissions_(roleName, Role_Permissions)`, and separately populates `pageAccess` from `getRolePageAccess_(roleName)`. The latter builds a fixed role-name map:
+- Most module pages are visible to every known role, regardless of the corresponding effective resource View permission.
+- Client visibility is returned from a separate hard-coded allow/deny object.
+- Procurement and Financial Monitoring visibility is restricted by fixed role classes.
+- `Users_Permissions` and `Audit_Logs` are Administrator-only.
+- `Excel_Import_Export` is exposed to the four `isPrivilegedProjectRole_` roles, rather than being derived from the trusted-Administrator-only applicability classification in section 57.
+
+In `index.html`, `applyRoleNavigation_()` and `selectProjectTab()` consume `ctx.pageAccess`; they do not derive page visibility from the canonical resource View grants. This is a presentation/page policy layer separate from backend authorization. Under DEC-009, ordinary module page visibility must ultimately be computed from effective canonical View grants, with trusted-Administrator-only system pages remaining separately protected.
+
+### 65.3 Page-only Project Register endpoint
+
+`apiGetProjectRegisterData()` calls `assertPageAccess_('Project_Register')`, filters non-Administrator results to `ctx.assignedProjectIds`, and checks uniqueness of visible Project IDs. It does not call `assertPermission_('Projects', 'view', ...)`. `assertPageAccess_()` itself checks the role-derived page map and only enforces Project assignment when a Project ID is passed.
+
+The assignment filter and duplicate-ID guard are useful independent safeguards and must remain. However, the endpoint's authorization currently depends on the fixed Project_Register role page gate rather than an effective `Projects.view` grant. Target contract: derive Project Register visibility from `Projects.view`, preserve the assignment filter, and separately gate create/edit/archive/restore actions with their applicable canonical actions. Do not interpret page visibility as a write grant.
+
+### 65.4 WBS UI capability flags do not consistently represent resource/action grants
+
+`apiGetProjectWbsAndSchedule()` enforces `WBS_Schedule.view` before returning Project-scoped WBS/schedule data. Its response then supplies:
+- `canManageWbs` from `isPrivilegedProjectRole_(ctx.role)`;
+- `canEdit` from the same role-name predicate;
+- `canCreateActivities` and `canEditActivities` from the legacy `Schedule_Activities.create/edit` permission entries;
+- `canCreate` from `WBS_Schedule.create`.
+
+The target `index.html` uses `canManageWbs` to render Module (current source Main_WBS) Edit, Archive and Delete controls. It uses `canEditActivities` for Activity Edit and `canManageWbs` for Activity Archive/Delete controls. Therefore the UI capability set is mixed: role-derived, source-era resource-derived and WBS_Schedule-derived. The backend helper `assertPrivilegedWbsRole_()` also retains the four-role allowlist and checks `WBS_Structure.edit`, as recorded in section 9.2.
+
+Target disposition:
+- Page View must be based on the approved canonical View capability.
+- Module, Activity, Task and Sub-Task create/edit/delete controls must use their own canonical resource/action capabilities and independent ownership/ancestry/reference safeguards.
+- Archive and Restore must use the distinct DEC-013 actions for each canonical entity; they must not be exposed by a generic role-derived manage flag or mapped from Edit.
+- Backend enforcement remains authoritative; hiding a control is not a security boundary.
+
+### 65.5 System-page exceptions and target boundaries
+
+The current Administrator-only `Users_Permissions` and `Audit_Logs` page restrictions align with the trusted-Administrator safeguard in DEC-008 and section 57. The `Excel_Import_Export` page's broader four-role visibility does not align with section 57's `A` classification for system Import/Export; it must be narrowed to trusted Administrator visibility when the target page contract is implemented. This is not a request to make these capabilities ordinary assignment grants.
+
+Composite pages such as Project Overview must retain per-source-resource View filtering; the positive composite-reader patterns in section 10.2 remain the reference. Page-level visibility cannot substitute for those source checks.
+
+### 65.6 Bounded conclusion and implementation dependencies
+
+This pass confirms actionable page/action parity gaps already tracked by DEP-009 and DEP-100, and the WBS enforcement/lifecycle dependencies already tracked by DEP-073, DEP-125 and the relevant security findings. No new IDs are created and no binding decision is reopened.
+
+No runtime source, UI, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No tests or migration were run. This is source evidence for the later controlled implementation package, not implementation or readiness approval.
