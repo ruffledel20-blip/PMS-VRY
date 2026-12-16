@@ -261,3 +261,35 @@ All currently remain NOT_STARTED. Synthetic V8 tests do not satisfy Apps Script/
 8. Approve grant-event history and operation/request event tables, or select an alternative that preserves equivalent immutable history.
 
 Until those decisions are separately approved and validated, this document remains a physical design proposal only. No initializer, physical manifest, spreadsheet header, runtime adapter or environment resource may be changed.
+
+
+## 10. Read-only audit identity and platform constraint verification
+
+### 10.1 Existing Audit_Logs identity is a candidate, not yet a proven target FK
+
+The current source manifest declares the ten source headers:
+
+`Audit_ID, Timestamp, User_Email, User_Name, Action, Module_Name, Record_ID, Previous_Value, Updated_Value, Reason_For_Change`.
+
+The source field dictionary classifies `Audit_ID` as `POTENTIAL_PRIMARY_KEY`, not a verified relational key. It records that `insertRecordWithGeneratedId_` generates AUD-prefixed, five-digit identifiers under ScriptLock and checks generated candidates against existing IDs at generation time. `Security.gs writeAuditLog_` appends through that helper. This supports the existing source generation behavior, but it does not prove all historical Audit_ID values are unique, create a native Sheets unique constraint, or approve the target Audit_Logs schema.
+
+The current source `Module_Name` is a source-era audit resource label and must not be retained as a canonical target header. The current `User_Email`/ `User_Name` values are event-time identity/display snapshots, not stable User FKs. Under DEC-016, target mutation audit attribution must use `Actor_User_ID` plus `Actor_Identity_Snapshot`; canonical resource/entity/action attribution must use target keys.
+
+**Physical consequence:** keep the operation journal's logical `Audit_ID` field as a required reference after the target audit append, but do not declare a physical FK or finalize its representation until the canonical target Audit_Logs contract is specified and historical IDs are preflighted for duplicates/collisions. The first-slice physical approval must include the target Audit_Logs headers, append-only semantics and unique-key verification. No source audit row or ID was changed.
+
+### 10.2 Current platform limits relevant to the proposal
+
+Official Google documentation checked on 2026-12-16 records:
+- Apps Script execution runtime is currently six minutes per execution for both consumer and Workspace account categories; quotas vary by account and can change without notice.
+- Google Sheets supports up to 20 million cells / 100 MB per spreadsheet. Google also warns that cells exceeding 50,000 characters can be removed when converting an Excel document to Sheets.
+- LockService provides script-scoped mutual exclusion across users; the Lock documentation says to call `SpreadsheetApp.flush()` before releasing a lock when working with a spreadsheet.
+
+The proposed 40,000-character inline evidence limit is a conservative application threshold below the documented 50,000-character conversion warning, not a claim that every operation can safely consume that amount. Chunking, full-payload hashing and reconstruction tests remain mandatory. The 20-million-cell and six-minute limits are hard planning constraints, not target capacity commitments. The application must batch spreadsheet reads/writes and measure real row counts, lock contention, execution time, quota consumption and restore time before approving this platform for sustained production use.
+
+Official references:
+- https://developers.google.com/apps-script/guides/services/quotas
+- https://developers.google.com/apps-script/reference/lock
+- https://developers.google.com/apps-script/reference/lock/lock
+- https://support.google.com/drive/answer/37603?hl=en
+
+These platform references do not authorize additional cost, paid services or a platform change.
