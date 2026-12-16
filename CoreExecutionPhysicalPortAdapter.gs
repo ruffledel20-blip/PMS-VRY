@@ -1,0 +1,319 @@
+/*
+ * PMS-VRY Core Execution physical-port coordinator.
+ * Offline/injected-port only. No SpreadsheetApp or live storage access.
+ * Implements the DEC-018 physical DTO, event, evidence and unique-audit boundary.
+ */
+function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
+  dependencies = dependencies || {};
+  var port = dependencies.port;
+  var physical = dependencies.physical;
+  var entityContract = dependencies.entityContract;
+  if (!port || !physical || !entityContract) throw new Error('PHYSICAL_ADAPTER_DEPENDENCIES_REQUIRED');
+  if (typeof dependencies.validateHierarchy !== 'function') throw new Error('DOMAIN_VALIDATOR_REQUIRED');
+
+  var required = [
+    'acquireLock','releaseLock','flush','resolveActor','authorize','readEntity','readHierarchy',
+    'writeEntity','compensateCreatedEntity','findRequestByScope','appendRequestRow',
+    'updateRequestProjection','appendRequestEvent','findRequestEventById',
+    'findOperationById','appendOperationRow','updateOperationProjection',
+    'appendOperationEvent','findOperationEventById','appendEvidenceChunks','listEvidenceChunks',
+    'findAuditByOperationId','findAuditById','appendAuditRow','newId','now','expiryAt',
+    'fingerprint','makeScopeKey','sha256'
+  ];
+  required.forEach(function (name) {
+    if (typeof port[name] !== 'function') throw new Error('PORT_METHOD_REQUIRED:' + name);
+  });
+
+  var physicalEntity = {
+    Project: 'Projects', Module: 'Modules', Activity: 'Activities',
+    Task: 'Tasks', Sub_Task: 'Sub_Tasks'
+  };
+
+  function clone(value) {
+    if (Array.isArray(value)) return value.map(clone);
+    if (value && typeof value === 'object') {
+      var result = {};
+      Object.keys(value).forEach(function (key) { result[key] = clone(value[key]); });
+      return result;
+    }
+    return value;
+  }
+  function same(a, b) {
+    return physical.pmsCorePhysicalCanonicalJson(a) === physical.pmsCorePhysicalCanonicalJson(b);
+  }
+  function appendEvidence(ownerType, ownerId, kind, payload) {
+    var evidenceId = port.newId('EVD');
+    var chunks = physical.pmsCorePhysicalCreateEvidence({
+      evidenceId: evidenceId, ownerType: ownerType, ownerId: ownerId,
+      payloadKind: kind, payload: payload, chunkSize: dependencies.evidenceChunkSize || 30000,
+      createdAt: port.now()
+    }, {sha256: port.sha256});
+    port.appendEvidenceChunks(chunks);
+    var rows = port.listEvidenceChunks(evidenceId);
+    var reconstructed = physical.pmsCorePhysicalReconstructEvidence(rows, {sha256: port.sha256});
+    if (reconstructed.payload !== payload || reconstructed.evidenceId !== evidenceId ||
+        reconstructed.ownerType !== ownerType || reconstructed.ownerId !== ownerId ||
+        reconstructed.payloadKind !== kind) throw new Error('EVIDENCE_READBACK_MISMATCH:' + kind);
+    return {id: evidenceId, hash: port.sha256(payload)};
+  }
+  function appendRequestEvent(request, actor, priorStatus, nextStatus, type, details) {
+    var row = physical.pmsCorePhysicalBuildEventRow({
+      eventId: port.newId('REQEVT'), requestId: request.Request_ID,
+      priorStatus: priorStatus || '', newStatus: nextStatus, type: type,
+      actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
+      details: details || {}, createdAt: port.now()
+    }, 'REQUEST');
+    port.appendRequestEvent(row);
+    var observed = port.findRequestEventById(row.Request_Event_ID);
+    if (!observed || !same(observed, row)) throw new Error('REQUEST_EVENT_READBACK_MISMATCH');
+    return row;
+  }
+  function appendOperationEvent(operation, actor, priorStatus, nextStatus, type, details) {
+    var row = physical.pmsCorePhysicalBuildEventRow({
+      eventId: port.newId('OPEVT'), operationId: operation.Operation_ID,
+      priorStatus: priorStatus || '', newStatus: nextStatus, type: type,
+      actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
+      details: details || {}, createdAt: port.now()
+    }, 'OPERATION');
+    port.appendOperationEvent(row);
+    var observed = port.findOperationEventById(row.Operation_Event_ID);
+    if (!observed || !same(observed, row)) throw new Error('OPERATION_EVENT_READBACK_MISMATCH');
+    return row;
+  }
+  function updateRequest(request, next) {
+    port.updateRequestProjection(request.Request_ID, request, next);
+    var observed = port.findRequestByScope(request.Scope_Key);
+    if (!observed || !same(observed, next)) throw new Error('REQUEST_PROJECTION_READBACK_MISMATCH');
+    return observed;
+  }
+  function updateOperation(operation, next) {
+    port.updateOperationProjection(operation.Operation_ID, operation, next);
+    var observed = port.findOperationById(operation.Operation_ID);
+    if (!observed || !same(observed, next)) throw new Error('OPERATION_PROJECTION_READBACK_MISMATCH');
+    return observed;
+  }
+  function requireInput(input) {
+    input = input || {};
+    ['requestKey','endpoint','entity','entityId','action','reason'].forEach(function (key) {
+      if (!String(input[key] || '').trim()) throw new Error('REQUIRED:' + key);
+    });
+    if (!/^[A-Za-z0-9._:-]{16,128}$/.test(String(input.requestKey))) throw new Error('INVALID_IDEMPOTENCY_KEY');
+    if (!['create','edit','archive','restore'].includes(String(input.action))) throw new Error('INVALID_ACTION');
+    if (!physicalEntity[input.entity] || !entityContract[input.entity]) throw new Error('UNKNOWN_ENTITY');
+    if (!input.after || typeof input.after !== 'object') throw new Error('AFTER_IMAGE_REQUIRED');
+    var cfg = entityContract[input.entity];
+    if (String(input.after[cfg.idField] || '').trim() !== String(input.entityId).trim()) throw new Error('AFTER_IMAGE_ID_MISMATCH');
+    if (input.entity !== 'Project' && String(input.after.Project_ID || '').trim() !== String(input.projectId || '').trim()) {
+      throw new Error('AFTER_IMAGE_PROJECT_MISMATCH');
+    }
+    if (input.action !== 'create' && !input.before) throw new Error('BEFORE_IMAGE_REQUIRED');
+    if (input.before && String(input.before[cfg.idField] || '').trim() !== String(input.entityId).trim()) {
+      throw new Error('BEFORE_IMAGE_ID_MISMATCH');
+    }
+    return clone(input);
+  }
+
+  return {
+    executeMutation: function (rawInput) {
+      var input = requireInput(rawInput);
+      var actor = null, request = null, operation = null;
+      var entityWriteObserved = false, auditCommitted = false, lock = port.acquireLock();
+      var before = input.before == null ? null : clone(input.before);
+      var after = clone(input.after);
+      var message = '';
+      try {
+        actor = port.resolveActor();
+        if (!actor || !String(actor.userId || '').trim() ||
+            !String(actor.identitySnapshot || '').trim()) throw new Error('TRUSTED_ACTOR_CONTEXT_REQUIRED');
+        var entityKey = physicalEntity[input.entity];
+        var cfg = entityContract[input.entity];
+        port.authorize(actor, input.projectId || '', entityKey, input.action);
+
+        var scopeKey = port.makeScopeKey(actor.userId, input.endpoint, input.projectId || '', input.requestKey);
+        var fingerprint = port.fingerprint({
+          endpoint: input.endpoint, entityKey: entityKey, entityId: input.entityId,
+          projectId: input.projectId || '', action: input.action,
+          expectedVersion: input.expectedVersion == null ? null : input.expectedVersion,
+          before: before, after: after, reason: input.reason
+        });
+        var prior = port.findRequestByScope(scopeKey);
+        if (prior) {
+          if (prior.Payload_Fingerprint !== fingerprint) throw new Error('IDEMPOTENCY_KEY_REUSE_CONFLICT');
+          if (prior.Status === 'COMPLETED') {
+            var response = prior.Response_JSON;
+            if (!response && prior.Response_Evidence_ID) {
+              var responseRows = port.listEvidenceChunks(prior.Response_Evidence_ID);
+              response = physical.pmsCorePhysicalReconstructEvidence(responseRows, {sha256: port.sha256}).payload;
+            }
+            if (!response) throw new Error('IDEMPOTENCY_REPLAY_UNAVAILABLE');
+            return {result: JSON.parse(response), replayed: true};
+          }
+          throw new Error('IDEMPOTENCY_RECONCILIATION_REQUIRED:' + prior.Status);
+        }
+
+        var stamp = port.now();
+        request = physical.pmsCorePhysicalBuildRequestRow({
+          requestId: port.newId('REQ'), scopeKey: scopeKey, endpoint: input.endpoint,
+          idempotencyKey: input.requestKey, payloadFingerprint: fingerprint,
+          status: 'IN_PROGRESS', createdAt: stamp, actorUserId: actor.userId,
+          actorIdentitySnapshot: actor.identitySnapshot, projectId: input.projectId || '',
+          expiresAt: port.expiryAt(stamp)
+        });
+        port.appendRequestRow(request);
+        var storedRequest = port.findRequestByScope(scopeKey);
+        if (!storedRequest || !same(storedRequest, request)) throw new Error('REQUEST_APPEND_READBACK_MISMATCH');
+        request = storedRequest;
+        appendRequestEvent(request, actor, '', 'IN_PROGRESS', 'REQUEST_RESERVED', {endpoint: input.endpoint});
+
+        var hierarchy = port.readHierarchy();
+        var hierarchyCheck = dependencies.validateHierarchy(hierarchy);
+        if (!hierarchyCheck || hierarchyCheck.valid !== true) throw new Error('EXISTING_HIERARCHY_INVALID');
+        var current = port.readEntity(input.entity, input.entityId);
+        if (!same(current, before)) throw new Error('STALE_BEFORE_IMAGE');
+        if (input.expectedVersion != null && before &&
+            Number(before.Record_Version) !== Number(input.expectedVersion)) throw new Error('STALE_RECORD_VERSION');
+
+        var operationId = port.newId('OP');
+        var beforeEvidence = before === null ? null :
+          appendEvidence('OPERATION', operationId, 'BEFORE_IMAGE', physical.pmsCorePhysicalCanonicalJson(before));
+        var afterEvidence = appendEvidence('OPERATION', operationId, 'AFTER_IMAGE', physical.pmsCorePhysicalCanonicalJson(after));
+        operation = physical.pmsCorePhysicalBuildOperationRow({
+          operationId: operationId, requestId: request.Request_ID, operationSequence: 1, attemptNumber: 1,
+          entityKey: entityKey, entityId: input.entityId, projectId: input.projectId || '',
+          actionKey: input.action, actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
+          expectedRecordVersion: input.expectedVersion, beforeEvidenceId: beforeEvidence && beforeEvidence.id,
+          afterEvidenceId: afterEvidence.id, beforeImageHash: beforeEvidence && beforeEvidence.hash,
+          afterImageHash: afterEvidence.hash, createdAt: stamp
+        });
+        if (port.findOperationById(operationId)) throw new Error('DUPLICATE_OPERATION_ID');
+        port.appendOperationRow(operation);
+        var storedOperation = port.findOperationById(operationId);
+        if (!storedOperation || !same(storedOperation, operation)) throw new Error('OPERATION_APPEND_READBACK_MISMATCH');
+        operation = storedOperation;
+        appendOperationEvent(operation, actor, '', 'PREPARED', 'OPERATION_PREPARED', {entityKey: entityKey});
+
+        var staged = clone(hierarchy);
+        var rows = staged[input.entity];
+        if (!Array.isArray(rows)) throw new Error('HIERARCHY_ENTITY_COLLECTION_MISSING:' + input.entity);
+        var idField = cfg.idField;
+        var index = rows.findIndex(function (row) { return String(row[idField]) === String(input.entityId); });
+        if (input.action === 'create') {
+          if (current !== null || index !== -1) throw new Error('DUPLICATE_TYPED_ID');
+          rows.push(after);
+        } else {
+          if (current === null || index < 0) throw new Error('RECORD_NOT_FOUND');
+          rows[index] = after;
+        }
+        var stagedCheck = dependencies.validateHierarchy(staged);
+        if (!stagedCheck || stagedCheck.valid !== true) throw new Error('HIERARCHY_VALIDATION_FAILED');
+
+        if (input.action === 'create') port.writeEntity(input.entity, input.entityId, null, after);
+        else port.writeEntity(input.entity, input.entityId, before, after);
+        entityWriteObserved = true;
+        var persisted = port.readEntity(input.entity, input.entityId);
+        if (!same(persisted, after)) throw new Error('ENTITY_AFTER_IMAGE_MISMATCH');
+        var persistedHierarchy = port.readHierarchy();
+        var persistedCheck = dependencies.validateHierarchy(persistedHierarchy);
+        if (!persistedCheck || persistedCheck.valid !== true) throw new Error('PERSISTED_HIERARCHY_INVALID');
+        appendOperationEvent(operation, actor, 'PREPARED', 'APPLIED', 'ENTITY_WRITE_VERIFIED', {});
+        var applied = Object.assign({}, operation, {Status: 'APPLIED', Updated_At: port.now()});
+        operation = updateOperation(operation, applied);
+
+        var auditRow = physical.pmsCorePhysicalBuildAuditRow({
+          auditId: port.newId('AUD'), occurredAt: port.now(), actorUserId: actor.userId,
+          actorIdentitySnapshot: actor.identitySnapshot, resourceKey: entityKey, entityKey: entityKey,
+          entityId: input.entityId, projectId: input.projectId || '', actionKey: input.action,
+          beforeEvidenceId: beforeEvidence && beforeEvidence.id, afterEvidenceId: afterEvidence.id,
+          reason: input.reason, requestId: request.Request_ID, operationId: operation.Operation_ID
+        });
+        physical.pmsCorePhysicalAppendUniqueAudit(port, auditRow);
+        auditCommitted = true;
+        appendOperationEvent(operation, actor, 'APPLIED', 'COMMITTED', 'UNIQUE_AUDIT_VERIFIED', {auditId: auditRow.Audit_ID});
+        var committed = Object.assign({}, operation, {Status: 'COMMITTED', Audit_ID: auditRow.Audit_ID, Updated_At: port.now()});
+        operation = updateOperation(operation, committed);
+
+        var result = {entity: input.entity, id: input.entityId, record: after, operationId: operation.Operation_ID};
+        var responseJson = physical.pmsCorePhysicalCanonicalJson(result);
+        var responseEvidence = null, inlineResponse = responseJson;
+        if (responseJson.length > (dependencies.inlineResponseLimit || 40000)) {
+          responseEvidence = appendEvidence('REQUEST', request.Request_ID, 'RESPONSE_JSON', responseJson);
+          inlineResponse = '';
+        }
+        appendRequestEvent(request, actor, 'IN_PROGRESS', 'COMPLETED', 'MUTATION_COMPLETED', {operationId: operation.Operation_ID});
+        var completed = Object.assign({}, request, {
+          Status: 'COMPLETED', Response_JSON: inlineResponse,
+          Response_Evidence_ID: responseEvidence ? responseEvidence.id : '',
+          Updated_At: port.now(), Failure_Message: ''
+        });
+        request = updateRequest(request, completed);
+        port.flush();
+        return {result: result, replayed: false, operation: operation};
+      } catch (error) {
+        message = String(error && error.message || error);
+        if (auditCommitted) {
+          // A verified business audit is the commit point: never compensate afterward.
+          if (request) {
+            try {
+              appendRequestEvent(request, actor, request.Status, 'RECONCILIATION_REQUIRED',
+                'POST_COMMIT_RESPONSE_FAILURE', {failure: message});
+              var reconciliation = Object.assign({}, request, {
+                Status: 'RECONCILIATION_REQUIRED', Failure_Message: message.slice(0, 500),
+                Updated_At: port.now()
+              });
+              request = updateRequest(request, reconciliation);
+            } catch (_) {}
+          }
+          throw new Error('COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION:' + message);
+        }
+        var compensation = 'NOT_REQUIRED';
+        if (entityWriteObserved) {
+          try {
+            var currentAfterFailure = port.readEntity(input.entity, input.entityId);
+            if (!same(currentAfterFailure, after)) throw new Error('CURRENT_ROW_DIFFERS_FROM_ATTEMPTED_AFTER_IMAGE');
+            if (before === null) port.compensateCreatedEntity(input.entity, input.entityId, after);
+            else port.writeEntity(input.entity, input.entityId, after, before);
+            if (!same(port.readEntity(input.entity, input.entityId), before)) throw new Error('COMPENSATION_READBACK_MISMATCH');
+            compensation = 'VERIFIED';
+          } catch (compensationError) {
+            compensation = 'FAILED';
+            message += '; COMPENSATION:' + String(compensationError.message || compensationError);
+          }
+        }
+        if (operation) {
+          try {
+            var nextStatus = compensation === 'FAILED' ? 'ROLLBACK_FAILED' : 'ROLLED_BACK';
+            appendOperationEvent(operation, actor, operation.Status, nextStatus, 'MUTATION_FAILED', {
+              failure: message, compensation: compensation
+            });
+            var failedOperation = Object.assign({}, operation, {
+              Status: nextStatus, Failure_Details: message.slice(0, 500),
+              Compensation_Details: compensation, Updated_At: port.now()
+            });
+            operation = updateOperation(operation, failedOperation);
+          } catch (journalError) {
+            message += '; OPERATION_JOURNAL:' + String(journalError.message || journalError);
+          }
+        }
+        if (request) {
+          try {
+            var requestStatus = compensation === 'FAILED' ? 'RECONCILIATION_REQUIRED' : 'INDETERMINATE';
+            appendRequestEvent(request, actor, request.Status, requestStatus, 'MUTATION_FAILED', {failure: message});
+            var failedRequest = Object.assign({}, request, {
+              Status: requestStatus, Failure_Message: message.slice(0, 500), Updated_At: port.now()
+            });
+            request = updateRequest(request, failedRequest);
+          } catch (requestError) {
+            message += '; REQUEST_JOURNAL:' + String(requestError.message || requestError);
+          }
+        }
+        throw new Error('EXECUTION_OUTCOME_REQUIRES_RECONCILIATION:' + message);
+      } finally {
+        try { port.flush(); } finally { port.releaseLock(lock); }
+      }
+    }
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {pmsCreateCoreExecutionPhysicalPortAdapter: pmsCreateCoreExecutionPhysicalPortAdapter};
+}
