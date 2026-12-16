@@ -27,6 +27,7 @@ function makePort(options = {}) {
     authorize(actor, projectId, resource, action) {
       if (!actor || actor.userId !== 'USR-1' || !resource || !action) throw Error('AUTH_DENIED');
       if (options.denyAuthorization) throw Error('AUTH_DENIED');
+      return {projectId: projectId || ''};
     },
     readEntity(entity, id) {
       const cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity];
