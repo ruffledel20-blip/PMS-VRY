@@ -1,3 +1,28 @@
+## LATEST CONTINUATION CHECKPOINT — Financial Monitoring and Procurement field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `e7b915845ed4bc631b485b52180347dc693f52fe`.
+
+### Work completed
+- Reused `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §§3–4, `NUMERIC_COERCION_OVERFLOW_AUDIT.md` §§2–7, source-reviewed dictionary rows, current ledger writers and Change Set clean-payload behavior.
+- Closed 13 parity-only FIELD semantic candidates: eight Financial_Monitoring and five Procurement_Logistics, in the canonical schema closure matrix and acceptance traceability crosswalk.
+- Financial contracts cover optional text, optional finite nonnegative amounts with currency/precision left open, and Change Set-only revision/actor/timestamp fields. Procurement contracts cover required description, optional reference/vendor text, unvalidated optional delivery-date text and remarks; no vendor FK invented.
+- Corrected two existing crosswalk notes: Financial_Status and Delivery_Status are defaulted text values, not fixed enums. No dictionary status promotion or new finding/dependency/test IDs.
+
+### Verified result
+- Matrix: 755 records, 20 columns, unique IDs. Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP, 16 columns.
+- Semantic `SCHEMA_HEADER_PARITY_ONLY`: 179 → 166 for this tranche.
+- Existing PMS-PROC-001, PMS-NUM-001 and PMS-SCH-022 remain the governing findings for procurement arithmetic, derived numeric finiteness and EVM source-array provenance; no duplicates.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- Monetary precision/scale, currency inheritance, overflow, derived ratios, export parity, physical nullability/defaults and behavioral tests remain unresolved. No schema approval or implementation readiness is claimed.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests, import/export, migration, deployment or Production action. No branch switch, merge or new branch. Binding architecture, zero-cost, preservation and authorization constraints remain unchanged.
+
+### Exact next action
+Reconcile Reporting projections and remaining acceptance gaps against the existing source audits, then complete any remaining evidence-backed operational ledger fields. Preserve open numeric precision/overflow, currency, Project/Module scope, deletion/EVM linkage and export gaps. Next complete typed FK/consumer decisions, register-integrity exceptions and the 64 XWP ownership/sequence read-across before assessing Gate 1. Do not begin runtime schema work until applicable gates are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Team Workload field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `35a7630d0831c41aae35e6c8622bdac22634834d`.
