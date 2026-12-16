@@ -366,3 +366,17 @@ test('evidence reconstruction rejects non-contiguous chunk indexes', () => {
     /EVIDENCE_CHUNK_SEQUENCE_INVALID/
   );
 });
+
+
+test('ambiguous evidence append rejects read-back under a different Evidence_ID', () => {
+  const x = setup();
+  x.fake.port.appendEvidenceChunks = rows => { x.fake.state.evidence.push(...clone(rows)); throw Error('EVIDENCE_APPEND_RESPONSE_LOST'); };
+  x.fake.port.listEvidenceChunks = () => clone(x.fake.state.evidence).map(row => ({
+    ...row, Evidence_ID:'FOREIGN-EVIDENCE-ID'
+  }));
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/
+  );
+  assert.equal(x.fake.state.audits.length, 0);
+});
