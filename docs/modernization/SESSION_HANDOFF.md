@@ -1,3 +1,24 @@
+## LATEST CONTINUATION CHECKPOINT — hierarchy and schedule relationship contract tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `b125f10802ec933e094c80af2bf614b3b322b524`.
+
+### Work completed
+- Reused existing Activity and Task/Sub-Task audits to close ten relationship evidence gaps without repeating source reviews.
+- Added writer/resolver, validation, reader and UI/report/export consumer references for Activity→Module, Task→Activity, Sub-Task→Task, derived ancestry, legacy parent discriminator and typed schedule dependency endpoints; EVM evidence Module ancestry was reconciled without reopening the completed source-array audit.
+- Relationship register/matrix remains 124/124 aligned. Target contract statuses: 71 TARGET_SEMANTICS_CLASSIFIED_CONTRACT_RECONCILIATION_REQUIRED; 53 EVIDENCE_GAP.
+- The 71 classifications remain design candidates, not physical schema approval. No migration or runtime schema work was performed.
+- XWP remains 64 OPEN with 64 acceptance links; XWP-015 origin remains UNRESOLVED. No owner or sequence was inferred.
+- Register exceptions remain: 15 blank master statuses; ten blank dependency types; DEP-072 blank status; DEP-100 and DEP-124 malformed status-column content. PMS-SCH-012 whitespace-only formatting was normalized to AUDITING.
+
+### Current programme status
+WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP items OPEN. No runtime/source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests or migrations executed.
+
+### Exact next action
+Close the remaining 53 relationship evidence gaps using the cited source audits first, inspecting only missing facets. Prioritize Project/Module ownership, quality/evidence references, assignment identity, document references, Change Set provenance and permission storage. Do not repeat the 71 classified relationships or completed hierarchy/EVM source reviews. Then close remaining permission/action and migration design prerequisites and prepare the canonical schema specification and first bounded implementation package. No runtime schema changes until readiness gates are met; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — typed relationship evidence closure and register read-across — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
