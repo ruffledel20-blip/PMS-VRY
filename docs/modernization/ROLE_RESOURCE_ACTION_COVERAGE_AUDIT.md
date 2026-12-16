@@ -2869,3 +2869,36 @@ This confirms and sharpens the existing composite-export requirement already tra
 
 No runtime endpoint was invoked. No application source, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No test, export, migration or deployment was executed.
 
+## 68. PMO snapshot completeness and contributor-coverage propagation (2026-12-16)
+
+**Source revision:** `Code.gs` `0531ce3706fa77fa894a5bec81caea1532874b84`. Static read-only inspection; reuses the existing PMO authorization finding and DEP-100.
+
+### 68.1 Source readers apply permissions, but derived snapshot metrics discard coverage state
+
+The inspected PMO source readers do apply separate View gates:
+- `apiGetExecutiveDashboardData()` gates Team Workload, Financial Monitoring, Procurement/Logistics, Progress and Weekly Reports.
+- `apiGetAlertThresholdsData()` gates Team Workload, Financial Monitoring and Procurement/Logistics, and returns per-source coverage status.
+- `apiGetScheduleRiskData()` gates Milestones, Deliverables and Permits, and returns `restrictedModules`.
+- `apiGetEscalationsData()` calls the alert and schedule-risk readers, so candidate source rows are filtered by their source View permissions.
+
+This means the individual readers do not simply bypass all contributor View checks. The remaining defect is that the aggregation layer does not preserve their coverage state.
+
+### 68.2 Snapshot and escalation aggregators can make partial data look complete
+
+`computePhase19CurrentMetrics_()` consumes the executive, alert, schedule-risk and escalation results but extracts only metric values/counts. It drops the alert reader's workload/financial/procurement coverage statuses and the schedule-risk reader's `restrictedModules`. When a contributor source is restricted, its source reader may return no rows and a zero count; when only some contributor resources are visible, the resulting count is a partial subset. The aggregator does not carry a completeness/coverage flag alongside those values.
+
+`apiCapturePmoSnapshot()` persists `Total_Budget`, `Total_Committed`, `Total_Actual`, `Budget_Variance`, `Open_Escalations`, `Overdue_Items` and `High_Alerts`, but no source-coverage or completeness fields. Consequently, a restricted/partial `Overdue_Items` or `High_Alerts` value can be stored as an ordinary numeric snapshot without indicating that some source modules were unavailable. `apiGetSnapshotsAndTemplatesData()` also returns the reduced current metrics without restoring those coverage indicators. `apiGetEscalationsData()` returns a candidate list/count but does not surface the restricted source modules inherited from its two contributor readers.
+
+### 68.3 Required target behavior
+
+Before snapshot mutation, the target must either:
+
+1. preauthorize all canonical source View grants required by the selected snapshot metric set and deny the capture atomically when any required source is unavailable; or
+2. explicitly persist per-source coverage/completeness metadata and represent unavailable/partial metrics distinctly from a verified zero.
+
+Do not silently treat a restricted or missing source as zero. Apply the same coverage contract to the current snapshot preview and escalation candidate summaries. Preserve trusted-Administrator controls, Project assignment, source-specific View, snapshot immutability/audit, lock and rollback safeguards. No new PMO resource/action key is approved by this finding; continue using the existing decision matrix and DEP-100 until a binding resource decision exists.
+
+This refines the existing PMO source-preauthorization requirement under PMS-SEC-003 and DEP-100. No new finding, dependency or decision ID is created.
+
+No runtime endpoint, snapshot, spreadsheet, permission row, Script Property or trigger was accessed or changed. No snapshot was captured, no email was sent and no test or deployment was executed.
+
