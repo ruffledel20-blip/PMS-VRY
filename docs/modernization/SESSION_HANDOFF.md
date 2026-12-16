@@ -6446,3 +6446,8 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 
 ### Exact next action
 Implement a pure service facade over the repository interface and domain kernel. Actor identity must come from an injected server-only resolver; every request must resolve active Assignment_ID and explicit Resource_Key/Action_Key grant at operation time; Project creation must be trusted-Administrator-only; role labels must not grant access. Add synthetic tests for authorized/denied create/read/update/archive/restore, cross-Project denial and idempotent retries. Keep this facade disconnected from current Apps Script endpoints until physical field decisions and DEC-012 request/journal integration are approved.
+
+
+### Continuation prompt refresh
+- `f8cf6873970ace6ab0bb0999ca46742bda8b8039` — updated the top target-first override in `NEXT_SESSION_CONTINUATION_PROMPT.md` to record the physical-contract/adapter evidence and make the pure service facade the next action. The older historical instructions remain below as historical context and are superseded by the top override and this handoff.
+- **Branch HEAD before this handoff refresh:** `f8cf6873970ace6ab0bb0999ca46742bda8b8039`.
