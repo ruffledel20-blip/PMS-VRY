@@ -5,7 +5,7 @@
 **Repository:** https://github.com/ruffledel20-blip/PMS-VRY  
 **Baseline branch:** `modernization/control-baseline`  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
-**Status:** CONTROL BASELINE ESTABLISHED — EXECUTION RESET / DESIGN CLOSURE
+**Status:** CONTROL BASELINE ESTABLISHED — TARGET-STATE DESIGN / EXECUTION PLANNING
 
 ## 1. Purpose and authority
 
@@ -93,6 +93,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 - `LEGACY_TO_CANONICAL_MAPPING.csv` — entity-level migration map; field/FK mapping is explicitly pending.
 - `MIGRATION_PLAN.md` — migration preconditions, collision handling and staged approach.
 - `TEST_AND_ACCEPTANCE_REGISTER.csv` — acceptance test scenarios and evidence requirements.
+- `TARGET_STATE_PRODUCT_BLUEPRINT.md` — standards-led product domains, workflows, conceptual model, offline test strategy and delivery sequence.
 - `WORK_PACKAGE_STATUS.md` — work package progress and gate assessment.
 - `SESSION_HANDOFF.md` — exact continuation checkpoint.
 
@@ -724,3 +725,18 @@ At the 2026-12-15 reset read-back: 117 master audit findings; 127 component depe
 The register read-back also found unresolved semantic integrity issues: 15 blank master-finding statuses and one whitespace-prefixed AUDITING value; ten blank dependency types; DEP-072 with blank status; and DEP-100/DEP-124 with prose in the status column. These values are not to be inferred or silently normalized. See the appended 2026-12-15 validation in REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md. No register status was promoted by this reset.
 
 No application source, schema, live data, Apps Script project, TEST or Production resource was changed or tested during the reset. No migration or deployment was executed. Production remains untouched and unauthorized.
+
+
+## 10. Target-state design and evidence boundary
+
+The target application is designed from approved business capabilities, the governing Project → Module → Activity → Task → Sub-Task hierarchy, recognized project-management/project-controls practices and source-code/business-consumer contracts. The legacy spreadsheet schema is migration evidence; it is not the product specification.
+
+Under binding DEC-015:
+- Absence of TEST or DEVELOP datasets does not block target-state product design, canonical domain modeling, offline development or deterministic functional/security testing.
+- Synthetic fixtures may be used only in an isolated test harness and must never be represented as actual environment data or seeded into Production.
+- Independent source/environment snapshots remain necessary for row-level migration reconciliation and legacy Assignment-specific permission migration.
+- Actual TEST validation remains mandatory before Production. No Production migration, binding change or deployment is authorized without explicit user approval.
+- Do not audit or reproduce every legacy field by default. Carry a field into the target model only when justified by a business workflow, control, report, integration, historical-evidence or approved migration requirement. Preserve unmapped historical information as explicit migration evidence or exceptions rather than silently discarding it.
+- The first development increment is the bounded Core Project Execution Vertical Slice defined in TARGET_STATE_PRODUCT_BLUEPRINT.md. The technical platform remains subject to zero-cost capability assessment; this direction does not authorize a platform switch or runtime mutation.
+
+The existing completion gates remain in force. Gate status must be supported by evidence and must not be promoted merely because target-state design proceeds independently of missing environment data.
