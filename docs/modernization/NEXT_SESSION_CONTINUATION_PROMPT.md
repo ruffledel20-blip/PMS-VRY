@@ -1,3 +1,26 @@
+# CURRENT CHECKPOINT — LOCK-RELEASE RECOVERY MERGED; RPC SECURITY CROSSWALK NEXT — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD:** `2dd70cdbd4180289e7aabfb588b66fb162624d61`  
+**Integration:** fast-forwarded the tested `offline/core-execution-lock-release-recovery` branch; the two branch heads are now identical.
+
+## Integrated change and verification
+- `CoreExecutionPhysicalPortAdapter.gs` now classifies a lock-release response loss without retrying release or compensating a committed mutation. After the audit commit it reports `COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED`; before commit it reports `EXECUTION_OUTCOME_LOCK_RELEASE_UNCONFIRMED`.
+- Added the deterministic injected-port regression test `lock release response loss after commit reports committed outcome without compensation`.
+- The user-reported full offline Node.js suite passed **124/124** (0 failures, 0 skipped, 0 cancelled). This is synthetic/offline evidence only; it does not establish Apps Script/Sheets integration or TEST acceptance.
+
+## Current source-security closure
+Static review confirms 107 unique private RPC allowlist endpoints, all 107 with request-schema entries, and 60 idempotent mutation endpoints. Two entry-path gaps remain:
+1. Direct callable wrappers enforce authentication but do not invoke the common request-schema validator.
+2. A matching COMPLETED idempotency replay returns its cached response before re-running endpoint-specific authorization and business preconditions.
+
+The 14-row `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` and DEC-019 remain binding; do not reopen or invent PMO resources/actions. The next bounded design task is the endpoint crosswalk from callable/idempotent endpoints to canonical resource/action, Project/record scope, workflow checks, accepted arguments and response sensitivity. Do not change legacy RPC code or grants until that crosswalk and the offline correction scope are reviewed.
+
+## Programme controls
+WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. No live Apps Script/Sheets integration, TEST/DEVELOP/Production access, migration, deployment or Production change was performed. Zero-cost, historical preservation, no silent mapping and TEST-before-Production constraints remain binding.
+
+---
+
 # RPC SECURITY IMPACT REVIEW — CURRENT SOURCE VERIFIED — 2026-12-17
 
 **Candidate branch:** `offline/core-execution-lock-release-recovery`  
