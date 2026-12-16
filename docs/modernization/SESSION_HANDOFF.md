@@ -1,3 +1,59 @@
+## LATEST CONTINUATION CHECKPOINT — Core Project Execution Vertical Slice contract and isolated kernel — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `5bf385508d13f44969c8b6d69a73e6f7d3d7f6f2`  
+**Prior verified checkpoint:** `f099a4d1161dd8b8696bedb106766c1c746661fe`
+
+### Live branch and mandatory instructions
+- Rechecked the branch list: `main`, `audit/repository-review`, `modernization/control-baseline`. The authoritative branch remains unchanged.
+- Read the latest `NEXT_SESSION_CONTINUATION_PROMPT.md`, `MASTER_CONTROL.md`, `DECISION_LOG.md`, `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md` and `TARGET_STATE_PRODUCT_BLUEPRINT.md`.
+- The authoritative branch HEAD was identical to `f099a4d1161dd8b8696bedb106766c1c746661fe` before this tranche. No intervening branch changes were found.
+
+### Concrete domain contract and code added
+- `058eaa92f008a819cf347cb10a9e7c5041ba9388` — added `docs/modernization/CORE_EXECUTION_VERTICAL_SLICE_CONTRACT.md`.
+- `bfc8d0be532f8d6e4c8df872eb850f3c017f884d` — added `CoreExecutionDomain.gs`, a pure, persistence-independent domain kernel.
+- `cec723f2df4891f3638016ba35610a1456331455` — added `tests/core_execution_domain.test.js`.
+- `d87b78c04e4561096016b6f7ab98e9a0016ac6ec` — corrected the typed-identity synthetic fixture.
+- `efe8d8186087d69e5aba70b191d438f30dc793fe` — made the authorization kernel fail closed on unknown resources/actions and authenticated User_ID mismatch.
+- `d6fe88ad3507b444a70bda9a5eeb73055b6c6442` — added fail-closed authorization edge-case tests.
+- `8942ab1a2e879fce57bddb7ab967c05cedfd074d` — updated `WORK_PACKAGE_STATUS.md`.
+- `5bf385508d13f44969c8b6d69a73e6f7d3d7f6f2` — advanced `NEXT_SESSION_CONTINUATION_PROMPT.md`.
+
+### Contract coverage
+The domain contract defines:
+- immutable typed identity for Project_ID, Module_ID, Activity_ID, Task_ID and Sub_Task_ID;
+- exact immediate-parent relationships and same-Project ancestry;
+- ACTIVE/ARCHIVED lifecycle as a proposed domain vocabulary separate from workflow Status;
+- Assignment_ID + canonical resource + action grant resolution, default deny, and role labels as descriptive only;
+- identity-derived trusted Administrator authority and administrator-only system operations;
+- separate Archive/Restore actions, bottom-up archive and top-down restore preconditions;
+- persistence, idempotency, audit, concurrency and minimal UI service boundaries;
+- entry/exit conditions before integrating the kernel with live Apps Script services.
+
+### Test evidence
+- Executed all 17 tests from `tests/core_execution_domain.test.js` against the committed `CoreExecutionDomain.gs` source in an isolated JavaScript harness; all 17 passed.
+- The harness exercised valid hierarchy, cross-Project parent rejection, missing parent, typed IDs, duplicate IDs, lifecycle ancestry, explicit Assignment grants, cross-Project denial, inactive/ambiguous assignments, role-label spoofing, trusted Administrator, unknown resource/action denial, identity mismatch, archive and restore preconditions.
+- This is pure-domain contract test evidence only. It is not a native Apps Script runtime test, persistence adapter integration, UI test, migration rehearsal or any of the 89 registered programme acceptance scenarios.
+
+### Important source integration findings
+Read-only source inspection confirmed:
+- Current `Security.gs` still derives effective access from role ceilings and role/resource rows. This is incompatible with the binding Assignment_ID-scoped model in DEC-008/009 and must be replaced at the target authorization boundary; no role-derived grants or dual-write.
+- Current Project creation creates a Project Assignment as a side effect. Target Assignment creation must be an explicit Administrator-governed operation; do not infer grants from Project_Role/Assigned_Role.
+- Current hierarchy endpoints and storage are coupled to source-era names/structures. The target must expose canonical entity names and IDs, not compatibility aliases in the target UI/API.
+- `Database.gs` uses Google Sheets row mutation and LockService; it does not provide relational FKs or general multi-table transactions. Persistence must enforce integrity and guarded compensation explicitly.
+
+### Status and non-actions
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 registered acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- The domain contract and lifecycle vocabulary remain proposed; no canonical physical schema or permission-grant table was approved.
+- The pure kernel is not integrated into current API endpoints, persistence, authorization or UI.
+- No live spreadsheet/database, TEST, DEVELOP or Production resource was accessed or changed. No schema initialization, migration, import/export, deployment or permission grant seeding occurred.
+- Existing zero-cost, ID/history preservation, no silent correction, TEST-before-Production and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Define the concrete physical field/relationship contract and persistence adapter for the five canonical hierarchy entities and Assignment_ID-scoped grants, using the domain contract and binding DEC-008/009/013/014. Then map the exact existing server/UI consumers that must be replaced and specify how the current role-ceiling resolver and implicit Project Assignment creation are removed without dual-write. Keep this design-only until the physical contract and integration plan are approved; then implement the first isolated repository adapter and service operations against synthetic fixtures. Do not modify a live spreadsheet or Production, do not request TEST/DEVELOP exports for this design work, and do not switch platforms without the zero-cost capability evidence and approval.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — user-directed target-first modernization — 2026-12-16
 
 **Authoritative branch:** modernization/control-baseline  
