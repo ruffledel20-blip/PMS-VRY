@@ -1,14 +1,12 @@
-# LATEST REVIEW OVERRIDE — ADDENDUM REVIEW COMPLETE; APPROVAL BOUNDARY OPEN — 2026-12-16
+# LATEST REVIEW OVERRIDE — DEC-018 AUDIT/EVIDENCE PHYSICAL DESIGN APPROVED — 2026-12-16
 
-The live authoritative branch was verified at `db8f83d54fc7774333fcc77839c4ba3fe63a1014`. The existing canonical schema closure matrix is already complete as a logical closure artifact (803 rows / 20 columns); do not rebuild it. DEC-016's 48 logical target fields and eight target relationships are already represented. The 28×9 resource/action matrix exists (252 cells) but is not approved or closed.
+The user approved `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` as an extension of DEC-017. DEC-018 records the binding planning decision: the Core Project Execution physical design baseline is now 14 tables (the original 13-table proposal plus canonical `Audit_Logs`). The existing `Core_Execution_Evidence_Chunks` table uses generalized `Owner_Type + Owner_ID + Payload_Kind` ownership, and `API_Request_Ledger` includes `Response_Evidence_ID`.
 
-Review of `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` found that it adds a canonical `Audit_Logs` physical table to DEC-017's approved 13-table planning baseline (14 tables combined), generalizes evidence ownership to OPERATION/REQUEST and adds `API_Request_Ledger.Response_Evidence_ID`. These are explicit design changes requiring user approval and subsequent closure-register/acceptance traceability updates. Historical Audit_ID uniqueness preflight remains mandatory.
+The existing closure registers have been extended without rebuilding prior records: +25 physical target fields in the schema closure matrix, +25 entries in the target field dictionary, +10 relationship/integrity entries, and +25 field-to-acceptance traceability links. The linked registered scenarios remain NOT_STARTED. Historical `Audit_ID` uniqueness/blank-key preflight remains mandatory; preserve valid historical IDs and do not guess actor/resource/entity/Project mappings.
 
-The 28×9 matrix omits the PMO-specific candidate resources and the proposed `PMO_Digest.dispatch` action documented in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`. Explicitly include, map, or defer/reject each candidate before claiming endpoint/action closure. No grants are implied.
+**Next exact action:** close the complete endpoint/resource/action applicability contract. Adjudicate every PMO candidate in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` against DEC-014's fixed 28-resource namespace: explicitly map to existing canonical resource/actions with source evidence, or record a deferred/rejected disposition. Preserve source-module View/Export checks, trusted-Administrator-only trigger/system safeguards and Client Presentation token redaction. Do not silently create PMO resource keys or the proposed `dispatch` action. Then prepare the isolated Apps Script/Sheets integration, concurrency, injected-failure, quota, backup/restore and capacity test plan. Do not promote acceptance/gate statuses or initialize/connect/mutate any live storage or environment.
 
-**Next exact action:** obtain user approval of the audit/evidence addendum as a 14-table design extension; then close the full resource/action contract, including PMO candidates; then prepare the isolated Apps Script/Sheets integration test plan. Keep all gates/tests unchanged. No schema initialization, manifest/runtime changes, live storage access, environment mutation, migration, deployment or Production work is authorized.
-
----
+No physical header, manifest, runtime source, live spreadsheet, TEST/DEVELOP/Production resource, migration or deployment is authorized by DEC-018. TEST validation before Production and explicit Production authorization remain binding.
 
 # LATEST USER-DIRECTED OVERRIDE — PHYSICAL DESIGN BASELINE APPROVED — 2026-12-16
 
