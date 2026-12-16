@@ -1950,3 +1950,16 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 **Programme status remains unchanged:** WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No canonical physical schema or grant set is approved. No source endpoint, authentication/authorization resolver, UI, spreadsheet, runtime schema, live record, TEST, DEVELOP or Production resource was changed or accessed. No migration, deployment, grant seeding or live operation was performed.
 
 **Next bounded action:** Add a pure service facade over the repository interface and domain kernel. It must derive actor identity from an injected server-only resolver, call Assignment_ID-scoped authorization before every operation, prohibit non-Administrator Project creation, and test create/read/update/archive/restore plus authorization denial/replay behavior using synthetic assignments and grants. Do not connect it to live Apps Script endpoints until the physical contract and existing request/journal integration are approved.
+
+
+## Pure execution service facade tranche — 2026-12-16
+
+- Added `CoreExecutionService.gs` and `CORE_EXECUTION_SERVICE_CONTRACT.md`. This pure facade composes the domain kernel and repository interface; it is not wired to Apps Script RPCs.
+- The facade requires server-only actor resolution, assignment/grant providers and a governed resource/action applicability provider. It authenticates and re-resolves the actor on every operation, ignores caller-supplied actor IDs, requires exactly one Assignment_ID and explicit grant for non-Administrators, and fails closed when an action is not applicable.
+- Project creation is trusted-Administrator-only and does not create an Assignment or grant. Read/list, create, update, archive and restore are separate operations; archive/restore require separate action grants.
+- Added `tests/core_execution_service.test.js`; all 13 committed service tests passed in an isolated V8 harness with test/assert shims. Combined prior evidence remains 17/17 domain tests and 10/10 repository tests in the same isolated-harness style.
+- These are synthetic pure-code tests only—not native Node, Apps Script, Google Sheets, UI, migration or registered acceptance tests.
+- No current endpoint, Security.gs resolver, UI, live sheet, permission grant, environment data or deployment was changed. Physical schema, Sheets adapter and DEC-012 ledger integration remain open.
+- Programme statuses unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+
+**Next bounded action:** close the DEC-012 request/idempotency/write-journal mapping against the existing API Request Ledger and Change Set Journal, then design and test a Google Sheets adapter against an injected fake Sheets port. Do not access or mutate a live spreadsheet; keep physical field/header changes blocked pending schema approval.
