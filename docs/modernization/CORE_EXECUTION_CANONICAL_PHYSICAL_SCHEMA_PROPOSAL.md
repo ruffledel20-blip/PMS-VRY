@@ -285,17 +285,17 @@ No schema initializer, runtime manifest, live spreadsheet, environment, migratio
 
 ## 10. Read-only audit identity and platform constraint verification
 
-### 10.1 Existing Audit_Logs identity is a candidate, not yet a proven target FK
+### 10.1 Source audit identity and target key migration preflight
 
 The current source manifest declares the ten source headers:
 
 `Audit_ID, Timestamp, User_Email, User_Name, Action, Module_Name, Record_ID, Previous_Value, Updated_Value, Reason_For_Change`.
 
-The source field dictionary classifies `Audit_ID` as `POTENTIAL_PRIMARY_KEY`, not a verified relational key. It records that `insertRecordWithGeneratedId_` generates AUD-prefixed, five-digit identifiers under ScriptLock and checks generated candidates against existing IDs at generation time. `Security.gs writeAuditLog_` appends through that helper. This supports the existing source generation behavior, but it does not prove all historical Audit_ID values are unique, create a native Sheets unique constraint, or approve the target Audit_Logs schema.
+The source field dictionary classifies `Audit_ID` as `POTENTIAL_PRIMARY_KEY`, not a verified historical relational key. It records that `insertRecordWithGeneratedId_` generates AUD-prefixed, five-digit identifiers under ScriptLock and checks generated candidates against existing IDs at generation time. `Security.gs writeAuditLog_` appends through that helper. DEC-018 separately approves canonical target `Audit_Logs.Audit_ID` as the immutable target primary key with append-only semantics and unique-key enforcement in the repository/service layer. The source generator behavior still does not prove that all historical source Audit_ID values are unique.
 
 The current source `Module_Name` is a source-era audit resource label and must not be retained as a canonical target header. The current `User_Email`/ `User_Name` values are event-time identity/display snapshots, not stable User FKs. Under DEC-016, target mutation audit attribution must use `Actor_User_ID` plus `Actor_Identity_Snapshot`; canonical resource/entity/action attribution must use target keys.
 
-**Physical consequence:** keep the operation journal's logical `Audit_ID` field as a required reference after the target audit append, but do not declare a physical FK or finalize its representation until the canonical target Audit_Logs contract is specified and historical IDs are preflighted for duplicates/collisions. The first-slice physical approval must include the target Audit_Logs headers, append-only semantics and unique-key verification. No source audit row or ID was changed.
+**Physical consequence:** `Audit_ID` is the approved target primary key, and the operation journal's `Audit_ID` is populated only after the canonical audit append is read back and verified by both `Audit_ID` and `Operation_ID`. Before migrating historical audit rows, perform a complete blank/duplicate-ID preflight and target-collision check. Preserve valid source IDs unchanged; unresolved rows remain migration exceptions. No source audit row or ID was changed.
 
 ### 10.2 Current platform limits relevant to the proposal
 
