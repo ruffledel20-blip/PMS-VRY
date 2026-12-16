@@ -45,6 +45,11 @@ function pmsCoreRepositoryRequireRequest_(request) {
  */
 function pmsCreateCoreExecutionMemoryRepository(seed, options) {
   options = options || {};
+  if (typeof options.validateHierarchy !== 'function' ||
+      typeof options.canArchive !== 'function' ||
+      typeof options.canRestore !== 'function') {
+    throw new Error('REPOSITORY_DOMAIN_DEPENDENCIES_REQUIRED');
+  }
   var state = { data: pmsCoreRepositoryClone_(seed || {
     Project: [], Module: [], Activity: [], Task: [], Sub_Task: []
   }), audit: [], idempotency: {} };
@@ -68,7 +73,7 @@ function pmsCreateCoreExecutionMemoryRepository(seed, options) {
     return found[0];
   }
   function validate(data) {
-    var result = pmsCoreExecutionValidateHierarchy(data);
+    var result = options.validateHierarchy(data);
     if (!result.valid) {
       var error = new Error('HIERARCHY_VALIDATION_FAILED');
       error.details = result.errors;
@@ -161,7 +166,7 @@ function pmsCreateCoreExecutionMemoryRepository(seed, options) {
         { id: id, expectedVersion: expectedVersion }, function (data) {
           var current = requireUnique(entity, id, data[entity]);
           if (Number(current.Record_Version || 1) !== Number(expectedVersion)) throw new Error('STALE_RECORD_VERSION');
-          var check = pmsCoreExecutionCanArchive(data, entity, id);
+          var check = options.canArchive(data, entity, id);
           if (!check.allowed) throw new Error(check.reason);
           var before = pmsCoreRepositoryClone_(current);
           current.Lifecycle_State = 'ARCHIVED';
@@ -175,7 +180,7 @@ function pmsCreateCoreExecutionMemoryRepository(seed, options) {
         { id: id, expectedVersion: expectedVersion }, function (data) {
           var current = requireUnique(entity, id, data[entity]);
           if (Number(current.Record_Version || 1) !== Number(expectedVersion)) throw new Error('STALE_RECORD_VERSION');
-          var check = pmsCoreExecutionCanRestore(data, entity, id);
+          var check = options.canRestore(data, entity, id);
           if (!check.allowed) throw new Error(check.reason);
           var before = pmsCoreRepositoryClone_(current);
           current.Lifecycle_State = 'ACTIVE';
