@@ -2,6 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const adapterModule = require('../CoreExecutionSheetsAdapter.gs');
 const domain = require('../CoreExecutionDomain.gs');
+// Apps Script shares top-level .gs globals; Node modules do not.
+globalThis.PMS_CORE_EXECUTION_ENTITY_CONTRACT = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT;
 
 function stable(value) {
   if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
