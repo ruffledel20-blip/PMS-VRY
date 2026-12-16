@@ -1929,3 +1929,24 @@ Mapped 62 EVM field crosswalk rows using existing EVM_AND_PMO_REPORTING_AUDIT.md
 ### Change Set journal and Document Register field-contract tranche — 2026-12-15
 
 Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks against existing source audits. The Change Set target proposal separates stable parent from immutable attempt child to prevent retry overwrite; prior attempt history already overwritten by the mutable source row and discarded reconciliation notes remain migration exceptions. Document Register target semantics include Project-scoped revision key, strict workflow/date rules, transmittal issue/receipt events, stable recipient User_ID plus email snapshot and actor snapshots. Six Change Set and ten Document crosswalk fields were newly represented in the matrix; 26 former parity-only fields were semantically classified. Matrix now contains 755 unique records; 218 crosswalk fields remain SCHEMA_HEADER_PARITY_ONLY. Existing PMS-SCH-030, PMS-GOV-008, PMS-DOC-001, PMS-GOV-005 and PMS-SCH-024 remain open. No dictionary metadata promoted; no new IDs/tests; all tests remain NOT_STARTED. No runtime changes.
+
+
+---
+
+## Core execution physical contract and reference adapter tranche — 2026-12-16
+
+**Evidence added on `modernization/control-baseline`:**
+- `CORE_EXECUTION_PHYSICAL_CONTRACT.md` — proposed logical field and relationship contract for Project, Module, Activity, Task, Sub-Task, Project Assignment and Assignment_ID-scoped permission grants.
+- `CORE_EXECUTION_PERSISTENCE_ADAPTER.md` — domain-facing repository interface, Google Sheets lock/journal/revalidation/compensation requirements, idempotency contract and exact current server/UI replacement map.
+- `CoreExecutionRepository.gs` — isolated in-memory reference adapter only; no Apps Script services or live persistence.
+- `tests/core_execution_repository.test.js` — ten deterministic synthetic repository tests.
+
+**Verification:** The committed repository test source was executed in an isolated V8 harness with test/assert shims: 10/10 repository tests passed. The existing domain test source was also re-executed in the same harness: 17/17 passed. This is not a native Node.js run, Apps Script runtime test, Google Sheets concurrency test, registered acceptance scenario or migration rehearsal.
+
+**Source consumers pinned:** `Code.gs:apiCreateProject` (including automatic Assignment creation), `Code.gs:apiUpdateProject`, `Security.gs:buildAuthenticatedUserContext_`, `getEffectiveRolePermissions_`, `getRolePermissionCeiling_`, `assertProjectAssignment_`, `assertPermission_`, `Database.gs:insertRecord_`, `insertRecords_`, `updateRecordById_`, and the `index.html` Project Register form submit handler.
+
+**Unresolved / not approved:** Physical field types/formatting, lifecycle storage, Assignment lifecycle field, persisted Project_ID on descendants, Record_Version field, ID generation, permission-grant storage location, resource/action applicability, and integration with the existing API Request Ledger / Change Set Journal remain open. The in-memory adapter is not a Sheets adapter and does not authorize source endpoint replacement.
+
+**Programme status remains unchanged:** WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No canonical physical schema or grant set is approved. No source endpoint, authentication/authorization resolver, UI, spreadsheet, runtime schema, live record, TEST, DEVELOP or Production resource was changed or accessed. No migration, deployment, grant seeding or live operation was performed.
+
+**Next bounded action:** Add a pure service facade over the repository interface and domain kernel. It must derive actor identity from an injected server-only resolver, call Assignment_ID-scoped authorization before every operation, prohibit non-Administrator Project creation, and test create/read/update/archive/restore plus authorization denial/replay behavior using synthetic assignments and grants. Do not connect it to live Apps Script endpoints until the physical contract and existing request/journal integration are approved.
