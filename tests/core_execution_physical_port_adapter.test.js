@@ -256,6 +256,30 @@ test('operation projection failure after COMMITTED event is recovered by exact g
   assert.equal(x.fake.state.locked, false);
 });
 
+test('changed committed operation projection is preserved for trusted reconciliation', () => {
+  const x = setup();
+  const originalUpdate = x.fake.port.updateOperationProjection;
+  let committedUpdateCalls = 0;
+  x.fake.port.updateOperationProjection = (id, expected, next) => {
+    if (next.Status === 'COMMITTED') {
+      committedUpdateCalls++;
+      const row = x.fake.state.operations.find(r => r.Operation_ID === id);
+      row.Failure_Details = 'FOREIGN_PROJECTION_CHANGE';
+      throw Error('OPERATION_PROJECTION_WRITE_FAILED');
+    }
+    return originalUpdate(id, expected, next);
+  };
+  assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(committedUpdateCalls, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'APPLIED');
+  assert.equal(x.fake.state.operations[0].Failure_Details, 'FOREIGN_PROJECTION_CHANGE');
+  assert.equal(x.fake.state.operationEvents.map(e => e.New_Status).join(','), 'PREPARED,APPLIED,COMMITTED');
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+});
+
 test('post-audit response projection failure never rolls back committed entity', () => {
   const x = setup();
   x.fake.failNextRequestProjection();
