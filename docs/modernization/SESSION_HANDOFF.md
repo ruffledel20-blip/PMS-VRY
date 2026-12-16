@@ -1,3 +1,31 @@
+## LATEST CONTINUATION CHECKPOINT — source-era resource row disposition — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD immediately before this handoff update:** `375a128dd6dd3f062335edbe9e7ba6d3252284aa`.
+
+### Completed
+- Inspected all 35 source-era resource rows (five keys × seven roles) in the uploaded workbook, including all seven action values.
+- Recorded the exact role/action patterns in `ROLE_PERMISSION_CONTRACT_AUDIT.md` section 19. Administrator and the three broad-privilege roles have all seven flags TRUE on all five source-era keys; Management and Client have View only; Project Team Member has View/Create/Edit on `Schedule_Activities` and `Dependencies`, View only on `WBS_Schedule` and `Gantt_Chart`, and no `WBS_Structure` grant.
+- Applied the existing target applicability matrix:
+  - `WBS_Structure` spans four entity resources; Approve/Import are unsupported on all four, and Delete is unsupported for Tasks/Sub_Tasks. Do not fan out.
+  - `Schedule_Activities` is an Activities candidate; dependency edge changes additionally require Schedule_Dependencies.
+  - `Dependencies` is a Schedule_Dependencies candidate; Activity dependency changes additionally require Activities; Delete remains conditional logical deactivation.
+  - `Gantt_Chart` maps to Project_Schedule under DEC-014; Create/Delete/Import are unsupported there.
+  - `WBS_Schedule` remains a broad multi-resource endpoint gate; no single target grant is valid.
+- Refined PMS-SEC-023 and DEP-125 with this disposition and updated `WORK_PACKAGE_STATUS.md`. No target grants were created; no source row was modified; no migration was executed.
+
+### Latest documentation commits
+- `0390b549458e4a310a3ba427da53b56c76bbda00` — source-era resource/action disposition.
+- `ce47cb4e60c0984092f409e364f0c32c80cfc44b` — PMS-SEC-023 update.
+- `475eb5bf4c5040cbc67fca07a5c0b2301899b622` — DEP-125 update.
+- `375a128dd6dd3f062335edbe9e7ba6d3252284aa` — work-package status update.
+- This handoff update is the only additional file in the next commit.
+
+### Exact next action
+Obtain and reconcile independent read-only TEST and DEVELOP permission snapshots (Role_Permissions, Project_Assignments, Users and Projects). Do not infer either environment from the sample workbook or from Production. The 324 S cells remain candidates only and require explicit Assignment_ID mapping; the sample contains one Administrator assignment and no non-Administrator assignment examples. Preserve the 147 N, six A and 12 C exceptions, and keep WBS_Schedule endpoint decomposition open. Then continue field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — source action applicability comparison — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
