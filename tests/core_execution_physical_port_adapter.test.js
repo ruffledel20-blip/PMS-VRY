@@ -261,3 +261,108 @@ test('event evidence chunking preserves Unicode and reconstructs exact payload',
   }, {sha256});
   assert.equal(physical.pmsCorePhysicalReconstructEvidence(ev, {sha256}).payload, payload);
 });
+
+
+test('evidence contract reconstructs every payload kind for both approved owner types', () => {
+  for (const ownerType of ['OPERATION', 'REQUEST']) {
+    for (const payloadKind of physical.PMS_CORE_PHYSICAL_ENUMS.Payload_Kind) {
+      const payload = JSON.stringify({ownerType, payloadKind, text:'Unicode 😀 界'});
+      const rows = physical.pmsCorePhysicalCreateEvidence({
+        evidenceId:`E-${ownerType}-${payloadKind}`, ownerType,
+        ownerId:`${ownerType}-1`, payloadKind, payload, chunkSize:7,
+        createdAt:'2026-12-16T00:00:00.000Z'
+      }, {sha256});
+      const reconstructed = physical.pmsCorePhysicalReconstructEvidence(rows, {sha256});
+      assert.deepEqual(reconstructed, {
+        payload, evidenceId:`E-${ownerType}-${payloadKind}`,
+        ownerType, ownerId:`${ownerType}-1`, payloadKind
+      });
+    }
+  }
+});
+
+test('evidence reconstruction is independent of storage row order', () => {
+  const rows = physical.pmsCorePhysicalCreateEvidence({
+    evidenceId:'E-REORDER', ownerType:'REQUEST', ownerId:'REQ-1',
+    payloadKind:'RESPONSE_JSON', payload:'0123456789ABCDEFGHIJ', chunkSize:3,
+    createdAt:'2026-12-16T00:00:00.000Z'
+  }, {sha256});
+  const shuffled = [rows[2], rows[0], rows[rows.length - 1], ...rows.slice(3, -1), rows[1]];
+  assert.equal(
+    physical.pmsCorePhysicalReconstructEvidence(shuffled, {sha256}).payload,
+    '0123456789ABCDEFGHIJ'
+  );
+});
+
+test('evidence reconstruction rejects missing and duplicate chunks', () => {
+  const rows = physical.pmsCorePhysicalCreateEvidence({
+    evidenceId:'E-COUNT', ownerType:'OPERATION', ownerId:'OP-1',
+    payloadKind:'AFTER_IMAGE', payload:'a sufficiently long evidence payload', chunkSize:5,
+    createdAt:'2026-12-16T00:00:00.000Z'
+  }, {sha256});
+  assert.throws(
+    () => physical.pmsCorePhysicalReconstructEvidence(rows.slice(1), {sha256}),
+    /EVIDENCE_CHUNK_COUNT_MISMATCH/
+  );
+  assert.throws(
+    () => physical.pmsCorePhysicalReconstructEvidence([...rows, clone(rows[0])], {sha256}),
+    /EVIDENCE_CHUNK_COUNT_MISMATCH/
+  );
+});
+
+test('evidence reconstruction rejects corrupt chunk content and full-payload hashes', () => {
+  const rows = physical.pmsCorePhysicalCreateEvidence({
+    evidenceId:'E-HASH', ownerType:'REQUEST', ownerId:'REQ-2',
+    payloadKind:'FAILURE_DETAILS', payload:'failure details requiring integrity', chunkSize:6,
+    createdAt:'2026-12-16T00:00:00.000Z'
+  }, {sha256});
+  const corruptChunk = clone(rows);
+  corruptChunk[0].Payload_Chunk += 'X';
+  assert.throws(
+    () => physical.pmsCorePhysicalReconstructEvidence(corruptChunk, {sha256}),
+    /EVIDENCE_CHUNK_HASH_MISMATCH/
+  );
+  const corruptFullHash = clone(rows);
+  corruptFullHash[0].Full_SHA256 = '0'.repeat(64);
+  assert.throws(
+    () => physical.pmsCorePhysicalReconstructEvidence(corruptFullHash, {sha256}),
+    /EVIDENCE_FULL_HASH_MISMATCH/
+  );
+});
+
+test('evidence reconstruction rejects mixed ownership, payload-kind and evidence metadata', () => {
+  const rows = physical.pmsCorePhysicalCreateEvidence({
+    evidenceId:'E-META', ownerType:'OPERATION', ownerId:'OP-2',
+    payloadKind:'COMPENSATION_DETAILS', payload:'compensation details payload', chunkSize:5,
+    createdAt:'2026-12-16T00:00:00.000Z'
+  }, {sha256});
+  const cases = [
+    ['Owner_Type', 'REQUEST'],
+    ['Owner_ID', 'OP-OTHER'],
+    ['Payload_Kind', 'FAILURE_DETAILS'],
+    ['Evidence_ID', 'E-OTHER'],
+    ['Full_SHA256', 'f'.repeat(64)]
+  ];
+  for (const [field, value] of cases) {
+    const mixed = clone(rows);
+    mixed[1][field] = value;
+    assert.throws(
+      () => physical.pmsCorePhysicalReconstructEvidence(mixed, {sha256}),
+      /EVIDENCE_CHUNK_METADATA_MISMATCH/
+    );
+  }
+});
+
+test('evidence reconstruction rejects non-contiguous chunk indexes', () => {
+  const rows = physical.pmsCorePhysicalCreateEvidence({
+    evidenceId:'E-GAP', ownerType:'OPERATION', ownerId:'OP-3',
+    payloadKind:'BEFORE_IMAGE', payload:'a payload split into multiple chunks', chunkSize:4,
+    createdAt:'2026-12-16T00:00:00.000Z'
+  }, {sha256});
+  const gap = clone(rows);
+  gap[1].Chunk_Index = 99;
+  assert.throws(
+    () => physical.pmsCorePhysicalReconstructEvidence(gap, {sha256}),
+    /EVIDENCE_CHUNK_SEQUENCE_INVALID/
+  );
+});
