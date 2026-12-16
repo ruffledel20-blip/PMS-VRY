@@ -218,6 +218,30 @@ test('foreign after-image change blocks create compensation', () => {
   assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
 });
 
+test('flush failure after commit preserves the operation and reconciles the completed request', () => {
+  const x = setup();
+  let flushCalls = 0;
+  x.fake.port.flush = () => {
+    flushCalls++;
+    if (flushCalls === 1) throw Error('FLUSH_RESPONSE_LOST');
+  };
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/
+  );
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.deepEqual(
+    x.fake.state.requestEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'IN_PROGRESS'], ['IN_PROGRESS', 'COMPLETED'], ['COMPLETED', 'RECONCILIATION_REQUIRED']]
+  );
+  assert.equal(flushCalls, 2);
+  assert.equal(x.fake.state.locked, false);
+});
+
 test('post-audit response projection failure never rolls back committed entity', () => {
   const x = setup();
   x.fake.failNextRequestProjection();
