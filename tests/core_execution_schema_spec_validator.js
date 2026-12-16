@@ -34,12 +34,12 @@ const EXPECTED_PRIMARY_KEYS = {
   Core_Execution_Evidence_Chunks: ['Evidence_ID', 'Chunk_Index'], Audit_Logs: ['Audit_ID']
 };
 const EXPECTED_UNIQUE_KEYS = {
-  Permission_Grant_Events: [['Assignment_ID', 'Resource_Key', 'Action_Key', 'Grant_Version']]
+  Permission_Grant_Events: [['Assignment_ID', 'Resource_Key', 'Action_Key', 'Grant_Version']],
+  API_Request_Ledger: [['Scope_Key', 'Idempotency_Key']],
+  Core_Execution_Operation_Journal: [['Request_ID', 'Operation_Sequence', 'Attempt_Number']]
 };
 const EXPECTED_CONDITIONAL_KEYS = {
   Project_Assignments: [['User_ID', 'Project_ID']],
-  API_Request_Ledger: [['Scope_Key', 'Idempotency_Key']],
-  Core_Execution_Operation_Journal: [['Request_ID', 'Operation_Sequence', 'Attempt_Number']],
   Audit_Logs: [['Operation_ID']]
 };
 const EXPECTED_ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'import', 'export', 'archive', 'restore'];
