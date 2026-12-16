@@ -1,3 +1,27 @@
+## LATEST CONTINUATION CHECKPOINT — canonical relationship crosswalk closed; field-contract closure next — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `0f41d8d6d4d33a994f11db26a4b7650ab8d138a2`.
+
+### Completed
+- All 124 relationship records are source-semantics classified in the canonical schema closure matrix; relationship evidence gaps are zero. Target contracts remain subject to physical type, cardinality, migration and acceptance closure.
+- Relationship crosswalk: 121 CONFIRMED_SCOPE_CANDIDATE, one FALSE_POSITIVE_ONLY, one NOT_APPLICABLE_RELATIONSHIP and one REVIEWED_PARTIAL. Traceability/test statuses were not promoted.
+- Closed field-semantic tranche for Risks, Issues and Approvals; typed hierarchy/schedule relationships; permission/assignment identity; Project/Module operational references; EVM typed nodes, document and baseline links; governance/audit identities and calendar/presentation links.
+- Target hierarchy is Project → Module → Activity → Task → Sub-Task. Persist immediate-parent references; derive higher ancestry. No legacy-oriented names/structures are target conventions.
+- Target permission identity is Assignment_ID + Resource_Key, unique per assignment/resource, nine explicit action flags, all-FALSE initialization; no role-wide grant fan-out.
+
+### Remaining
+- 101 FIELD crosswalk rows remain SCHEMA_HEADER_PARITY_ONLY.
+- Field dictionary: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED. Forty status-reconciliation records remain separate.
+- All 89 acceptance scenarios remain NOT_STARTED; XWP 64/64 OPEN; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- Register exceptions: 15 blank master statuses; ten blank dependency types; DEP-072 blank status; DEP-100/124 malformed status-column content. PMS-SCH-012 whitespace was normalized without semantic change.
+- No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests or migrations executed.
+
+### Exact next action
+Close the 101 field-semantic/target-disposition gaps, starting with Main_WBS→Modules and the 40 metadata reconciliation entries. Reconcile actual source headers and writers/readers/validators/consumers; do not equate parity-only fields with target fields. Then close supported PARTIAL_EVIDENCE items, preserve five UNCLASSIFIED fields, complete permission/migration preflight and prepare the canonical schema specification plus first bounded implementation package. No runtime schema change until Gate 1 and package-specific readiness conditions are satisfied; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — assignment identity and permission reference closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
