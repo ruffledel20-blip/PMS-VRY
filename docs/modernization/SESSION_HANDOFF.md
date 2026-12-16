@@ -1,3 +1,33 @@
+## LATEST CONTINUATION CHECKPOINT — permission resource namespace crosswalk — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD immediately before this handoff update:** `d937cd6e565b796eb119a0863a76071d51dd51c1`.
+
+### Completed after the workbook inventory checkpoint
+- Extended `ROLE_PERMISSION_CONTRACT_AUDIT.md` section 16 with deterministic row validation and per-role source action counts; added section 17 with the source-to-canonical resource namespace crosswalk.
+- Verified `Permission_ID` values are unique, contiguous and ordered `PRM-0001`–`PRM-0189`; all seven action columns contain strict 0/1 values and no blanks/invalid values; no duplicate `Role_Name` + source resource pair exists.
+- Per-role TRUE counts across the 27 source resource rows:
+  - Administrator: View/Create/Edit/Delete/Approve/Import/Export = 27 each.
+  - Assistant Project Manager: 25 each.
+  - Client: View 15; all write/Approve/Import/Export actions 0.
+  - Management: View 24; all write/Approve/Import/Export actions 0.
+  - Project Director and Project Manager: 25 each.
+  - Project Team Member: View 21, Create 13, Edit 13, Export 1; Delete/Approve/Import 0.
+- Classified 22 source resource names as exact-name matches with DEC-014's canonical namespace, subject to action applicability. Three exact-name matches (`Users_Admin`, `Audit_Logs` and system database Import/Export) remain trusted-Administrator-only.
+- Recorded the five source-era resource decompositions: `WBS_Structure` is not one-to-one with Modules/Activities/Tasks/Sub_Tasks; `WBS_Schedule` is a multi-resource source gate; `Schedule_Activities` maps to Activities with a second Schedule_Dependencies check where applicable; `Dependencies` maps to Schedule_Dependencies with Activities also required for Activity dependency edits; `Gantt_Chart` maps to Project_Schedule. No role-based grant fan-out or target grant seeding is authorized.
+- Updated `WORK_PACKAGE_STATUS.md` so the completed resource-name crosswalk is distinguished from the still-open action-level mapping and assignment-specific grant migration.
+
+### Latest documentation commits
+- `0a3083b88b8b58536639c3d531164e9e38aeab8c` — deterministic sample permission counts.
+- `ee1753b7f0bae1fd6e4f4f0a3502bbe79a94ebd4` — source resource namespace crosswalk.
+- `d937cd6e565b796eb119a0863a76071d51dd51c1` — work-package status update.
+- This handoff update is the only additional file in the next commit. No application source was modified.
+
+### Exact next action
+Complete action-level applicability and endpoint mapping for the 28 canonical resources and nine target actions, using the source-row inventory and binding DEC-008/009/013/014. The resource-name crosswalk is source evidence only. Assignment-specific target grant migration remains OPEN because the sample contains only one Administrator assignment and no non-Administrator assignment examples. Do not fan out grants to the six absent canonical keys or seed target grants. Then continue field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — uploaded workbook source inventory and schema parity — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
