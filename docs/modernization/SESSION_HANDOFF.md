@@ -6676,3 +6676,8 @@ Resolve the physical-contract gaps in `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIAT
 
 ### Exact next action
 Obtain user approval of `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. Once approved, update the existing schema closure, field dictionary, relationship and acceptance registers with evidence and run register-integrity reconciliation. Then prepare the canonical physical schema proposal. Do not initialize headers or connect live storage.
+
+
+### Continuation prompt refresh
+- `7c3558da7d6a4efde96b12b673eb226400081112` — updated the top override to make approval of the target field proposal the next decision boundary and preserve all non-production constraints.
+- **Branch HEAD before this handoff refresh:** `7c3558da7d6a4efde96b12b673eb226400081112`.
