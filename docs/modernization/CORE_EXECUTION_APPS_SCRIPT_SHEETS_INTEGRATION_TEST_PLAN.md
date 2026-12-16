@@ -162,3 +162,8 @@ This plan is not permission to connect to any existing user spreadsheet, initial
 ## 11. Current readiness conclusion
 
 **Not ready to execute integration tests yet.** The repository currently has a synthetic injected-port coordinator and repository wrapper, but no concrete SpreadsheetApp/LockService port. The physical DTO mismatches and audit uniqueness/failure-path conflict in Section 3 must be resolved first. This plan is ready for review; it is not test evidence and does not promote WP-03, Gate 1, any acceptance scenario or platform suitability status.
+
+
+## DEC-019 authorization baseline — 2026-12-16
+
+The complete 28×9 matrix and 14-row PMO endpoint disposition are approved as binding target authorization design. The test plan must use these registers as its authorization oracle. No grant seeding or runtime change is authorized by DEC-019. Entry criteria should treat the authorization design decision as closed; integration execution remains blocked by the prototype-to-physical DTO/event/evidence/audit uniqueness gaps and requires a separately authorized disposable Apps Script/Sheets environment.
