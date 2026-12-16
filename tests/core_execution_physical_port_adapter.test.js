@@ -209,6 +209,18 @@ test('authorization denial reserves no request and releases lock', () => {
   assert.equal(x.fake.state.locked, false);
 });
 
+test('oversized event details use owner-scoped EVENT_DETAILS evidence', () => {
+  const x = setup({}, {inlineEventDetailsLimit:1});
+  x.adapter.executeMutation(input());
+  const event = x.fake.state.operationEvents[0];
+  const evidenceId = event.Event_Details;
+  const rows = x.fake.state.evidence.filter(r => r.Evidence_ID === evidenceId);
+  assert.ok(rows.length > 0);
+  assert.equal(rows[0].Owner_Type, 'OPERATION');
+  assert.equal(rows[0].Owner_ID, x.fake.state.operations[0].Operation_ID);
+  assert.equal(rows[0].Payload_Kind, 'EVENT_DETAILS');
+});
+
 test('event evidence chunking preserves Unicode and reconstructs exact payload', () => {
   const x = setup({}, {evidenceChunkSize:2});
   const payload = 'A😀B界C';
