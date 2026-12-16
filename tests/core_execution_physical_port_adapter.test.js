@@ -242,6 +242,20 @@ test('flush failure after commit preserves the operation and reconciles the comp
   assert.equal(x.fake.state.locked, false);
 });
 
+test('operation projection failure after COMMITTED event is recovered by exact guarded read-back', () => {
+  const x = setup();
+  x.fake.failNextOperationProjection();
+  assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.ok(x.fake.state.operations[0].Audit_ID);
+  assert.equal(x.fake.state.operationEvents.map(e => e.New_Status).join(','), 'PREPARED,APPLIED,COMMITTED');
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.equal(x.fake.state.locked, false);
+});
+
 test('post-audit response projection failure never rolls back committed entity', () => {
   const x = setup();
   x.fake.failNextRequestProjection();
