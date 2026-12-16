@@ -1,3 +1,46 @@
+# Current operational checkpoint — relationship and field crosswalk closure tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `f917f9f1f3e04d70545844da552d223ddefdbe54`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Built and reconciled the canonical schema closure matrix using the existing field dictionary, schema inventory, relationship register, entity mapping evidence and WP-03 acceptance crosswalk.
+- All 124 relationship records have source-semantic classifications and explicit target dispositions. Relationship evidence gaps: 0. This is not physical schema or migration approval.
+- Relationship crosswalk: 121 CONFIRMED_SCOPE_CANDIDATE, one FALSE_POSITIVE_ONLY, one NOT_APPLICABLE_RELATIONSHIP and one REVIEWED_PARTIAL.
+- Field crosswalk parity-only count reduced from 101 to zero. Hierarchy-pending semantic statuses reduced from nine to zero because the approved Project → Module → Activity → Task → Sub-Task hierarchy is binding; remaining Task/Sub-Task issues are field-specific, not hierarchy decisions.
+- Field crosswalk currently has 101 REVIEWED_PARTIAL rows and three EVIDENCE_GAP rows. The three evidence gaps are Quality_NCR.Containment_Status, Root_Cause and Disposition; these remain UNCLASSIFIED.
+- Reconciled 21 Main_WBS source fields to canonical Module target dispositions and added six target dispositions to Main_WBS metadata status-reconciliation records.
+- Reconciled 42 governance/schedule fields (Meetings, Project Actions, Change Approval stages and schedule dependencies), 24 baseline/calendar/quality fields and 15 operational metadata fields (idempotency ledger, repository, system settings, progress and audit).
+- Reused existing source audits; no completed source audit was repeated and no new finding, dependency, relationship or acceptance ID was created.
+
+### Remaining schema evidence and target-contract work
+- Field dictionary metadata remains 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED. These metadata statuses were not promoted by crosswalk semantic review.
+- The five UNCLASSIFIED dictionary fields remain untouched. Two System_Settings fields now have source behavior notes in the crosswalk, but their dictionary type/requiredness metadata remains UNCLASSIFIED; three Quality_NCR fields remain without supporting classification evidence.
+- Forty metadata STATUS_RECONCILIATION records remain independently tracked; six Main_WBS records now have target dispositions. Metadata reconciliation, semantic review and physical schema approval remain separate controls.
+- Task/Sub-Task field contracts still need closure: typed parent/Project identity is understood, while assignee identity, weight method, duration/calendar semantics, status domain and progress input provenance remain partial.
+- Project calendar assignment history still requires global ID/catalog-reference/hash preflight and correct Effective_To/supersession semantics. Quality Acceptance and NCR/Inspection cross-module identity checks remain open.
+- API idempotency ledger still requires replay authorization-before-response and Scope_Key integrity closure; repository URL/provider/classification backend validation remains open.
+
+### Permission/action design boundary
+- Existing ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 57–61 and DEC-008/009/013/014 remain binding.
+- Target grant identity is Assignment_ID + canonical Resource_Key, one unique row per assignment/resource, nine explicit Boolean action flags and all-FALSE initialization. The 28-resource × nine-action applicability matrix is complete as a design candidate.
+- Role_Name + Module_Name is source migration evidence only; no role-wide grant fan-out. Trusted Administrator grant management, action/page parity, source-row mapping and permission acceptance tests remain implementation prerequisites.
+
+### Programme control and acceptance
+- XWP: 64/64 OPEN; 64/64 have acceptance-scenario references. XWP-015 originating WP remains UNRESOLVED; no accountable-person owner or explicit sequence field exists, so neither was inferred.
+- Register integrity exceptions remain: 15 blank master finding statuses; ten blank dependency types; DEP-072 blank status; DEP-100/DEP-124 status-column misalignment. PMS-SCH-012 whitespace-only status formatting was normalized to AUDITING.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+- No acceptance scenario is marked passed. Crosswalk links and source reviews are not runtime test evidence.
+
+### Safety and non-actions
+Documentation/matrix changes only on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Close the 89 PARTIAL_EVIDENCE dictionary fields where existing source evidence supports it, starting with Task/Sub-Task field types/requiredness and assignee/weight/progress provenance, then Project calendar assignment history, Quality Acceptance/NCR/Inspection cross-references and Change Set/API ledger provenance. Preserve all five UNCLASSIFIED fields until source evidence supports classification. Complete the remaining 40 status-reconciliation target dispositions and permission source-row migration preflight. Then prepare the canonical schema specification and first bounded implementation package with explicit TEST-only entry criteria, offline acceptance coverage, dry-run reconciliation, rollback and read-back checks. No runtime schema changes before Gate 1 and package-specific readiness conditions; TEST before Production; Production only with explicit authorization.
+
+---
+
 # Current operational checkpoint — canonical Module field contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
