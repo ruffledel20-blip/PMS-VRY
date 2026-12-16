@@ -1,0 +1,263 @@
+# Core Project Execution — Canonical Physical Schema Proposal
+
+**Status:** PROPOSAL FOR USER REVIEW — NOT APPROVED FOR INITIALIZATION  
+**Date:** 2026-12-16  
+**Scope:** First Core Project Execution vertical slice and its authorization, request, operation and audit support.  
+**Logical authority:** DEC-016 (binding); DEC-008/009/012/013/014/015.  
+**Related design:** `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`, `CORE_EXECUTION_PHYSICAL_CONTRACT.md`, `PERMISSION_GRANT_MIGRATION_CONTRACT.md`, `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`.
+
+## 1. Executive recommendation
+
+Retain Google Apps Script + Google Sheets as the initial zero-additional-cost implementation candidate, subject to passing isolated Apps Script/Sheets integration tests for locking, integrity, idempotency, partial-write recovery, backup/restore and performance. This proposal does not approve a platform switch or access any live spreadsheet.
+
+Use canonical target table/tab names and exact ordered headers as listed below. Store identifiers and references as plain text, strict Booleans as native Boolean values, controlled states as exact uppercase tokens and versions as positive integer numbers. Enforce uniqueness and relationships in the server-side repository/service layer under a shared ScriptLock; Google Sheets does not supply relational unique/FK constraints or multi-table transactions.
+
+The proposal intentionally separates:
+- mutable current-state rows (hierarchy, assignment, grant, request and operation status);
+- append-only event rows (grant changes, request state transitions and operation state transitions); and
+- immutable evidence payload chunks referenced by operation rows.
+
+No physical header, initializer, schema manifest, spreadsheet, Script Property, trigger, endpoint, UI, TEST/DEVELOP/Production resource or deployment is changed by this document.
+
+## 2. Physical representation rules
+
+| Value | Proposed physical representation | Validation |
+|---|---|---|
+| IDs and foreign keys | Plain-text string cells; never numeric | Nonblank, exact byte/string identity, preserve leading zeroes; immutable after creation |
+| Enum/status/action/resource keys | Plain-text exact tokens | Case-sensitive allowlist; no silent trim/case-fold migration |
+| Boolean | Native Boolean cell `TRUE` / `FALSE` | Reject text, numbers, blanks and truthiness coercion at API boundary |
+| Version / sequence / chunk index | Numeric integer cell | Positive integer (sequence/index starts at 1); reject decimals and numeric strings |
+| Timestamp | RFC 3339 UTC text, e.g. `2026-12-16T12:00:00.000Z` | Server-generated; UTC only; fixed precision; lexical sort remains chronological |
+| JSON request/response/evidence metadata | Canonical compact JSON UTF-8 text | Deterministic key order before hashing; strict parse; bounded payload |
+| SHA-256 | Lowercase 64-character hexadecimal text | Recompute on read-back and compare exactly |
+
+**Cell-size rule:** do not rely on a single Sheets cell for unbounded request, failure or before/after evidence. Keep inline diagnostic/JSON cells at or below 40,000 characters. Larger before/after images are stored in `Core_Execution_Evidence_Chunks` as ordered chunks with per-chunk and full-payload hashes. No evidence may be truncated to fit a cell.
+
+**ID generation:** preserve all valid existing IDs. For newly created identities only, recommend Apps Script `Utilities.getUuid()` as an opaque UUIDv4 string, after collision check in the relevant entity table. Do not impose a new business prefix or regenerate a historical ID. Caller-supplied IDs remain allowed only when validated as unique and immutable. This is a proposed new-record generator, not an approved migration transformation.
+
+## 3. Canonical table headers and keys
+
+The header order below is the proposed physical contract. It is not permission to create or initialize tabs.
+
+### 3.1 Hierarchy tables
+
+| Table / tab | Ordered headers | Primary / unique key |
+|---|---|---|
+| `Projects` | `Project_ID, Project_Name, Lifecycle_State, Record_Version` | `Project_ID` |
+| `Modules` | `Module_ID, Project_ID, Module_Name, Lifecycle_State, Record_Version` | `Module_ID` |
+| `Activities` | `Activity_ID, Project_ID, Module_ID, Activity_Name, Lifecycle_State, Record_Version` | `Activity_ID` |
+| `Tasks` | `Task_ID, Project_ID, Activity_ID, Task_Name, Lifecycle_State, Record_Version` | `Task_ID` |
+| `Sub_Tasks` | `Sub_Task_ID, Project_ID, Task_ID, Sub_Task_Name, Lifecycle_State, Record_Version` | `Sub_Task_ID` |
+
+Rules:
+- Every ID is unique within its own table; identical text across different entity types is permitted because references are typed.
+- Every non-root entity has exactly one immediate-parent FK and a persisted Project_ID scope anchor.
+- Validate the full ancestry chain and require descendant Project_ID to equal the Project reached through that chain.
+- No generic update may change an entity ID, parent FK or Project_ID. Reparenting is not part of the first slice.
+- `Lifecycle_State` is exactly `ACTIVE` or `ARCHIVED`; business workflow status is separate and is not stored in this first-slice core table contract unless a separately justified field is approved.
+- `Record_Version` starts at 1 for a newly created record and increments exactly once per successful mutation. Updates/lifecycle changes require an exact expected version. No-op writes do not increment.
+- No physical delete. Archive/Restore are controlled lifecycle operations with separate resource/action authorization and hierarchy safeguards.
+
+### 3.2 Project Assignments
+
+Proposed tab: `Project_Assignments`.
+
+Ordered headers:
+
+`Assignment_ID, User_ID, User_Email, Project_ID, Assignment_Status, Assigned_By_User_ID, Assigned_By_Identity_Snapshot, Assigned_At, Updated_At`
+
+Key and validation:
+- `Assignment_ID` unique, immutable text key.
+- `User_ID` FK to exactly one `Users.User_ID`; authenticated identity must match this exact ID. Email is not an authorization key.
+- `User_Email` is an optional event/current identity snapshot only; if retained it must never widen identity matching.
+- `Project_ID` FK to exactly one `Projects.Project_ID`.
+- `Assignment_Status` is exactly `ACTIVE` or `INACTIVE` and is the sole target assignment lifecycle authority under DEC-016.
+- `Assigned_By_User_ID` references the authenticated assigning actor; `Assigned_By_Identity_Snapshot` records the event-time identity.
+- `Assigned_At` is immutable; `Updated_At` changes only on an authorized lifecycle transition.
+- A duplicate active assignment for the same User_ID + Project_ID is an integrity failure; do not choose one arbitrarily.
+- Deactivation immediately makes its grants ineffective but preserves assignment and grant history. Reactivation is not an implicit restoration of old authority; require an explicit re-assignment decision under the approved lifecycle process.
+- Role snapshot fields are excluded from this minimal authorization contract. Add a non-authorizing role snapshot only if a documented workflow requires it.
+
+### 3.3 Permission Grants
+
+Proposed tab: `Permission_Grants`.
+
+Ordered headers:
+
+`Assignment_ID, Resource_Key, Action_Key, Is_Allowed, Grant_Version, Created_At, Updated_At`
+
+Natural primary/unique key: `(Assignment_ID, Resource_Key, Action_Key)`. No separate Grant_ID is recommended for the first slice.
+
+- `Assignment_ID` FK to `Project_Assignments.Assignment_ID`.
+- `Resource_Key` must be one of the 28 canonical resource keys in DEC-014.
+- `Action_Key` must be one of the nine canonical actions.
+- The corresponding cell in `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv` must be S or C. A/C/SYS/N values do not create an entitlement; A and SYS are outside assignment grants, and N is denied.
+- `Is_Allowed` must be a native Boolean. Only literal TRUE allows; FALSE denies. Missing row denies. Duplicate composite keys deny and raise an integrity exception.
+- New Project Assignments receive no grant rows by default. Do not create a full set of false rows merely to make the matrix look complete.
+- `Grant_Version` starts at 1 and increments on each successful grant/revocation change; Administrator writes require exact expected version.
+- `Created_At` is immutable; `Updated_At` is server-managed.
+- Revocation sets `Is_Allowed=FALSE`; it does not physically delete the current row. The append-only event table preserves each prior value.
+
+### 3.4 Permission Grant Events
+
+Proposed append-only tab: `Permission_Grant_Events`.
+
+Ordered headers:
+
+`Grant_Event_ID, Assignment_ID, Resource_Key, Action_Key, Prior_Is_Allowed, New_Is_Allowed, Grant_Version, Actor_User_ID, Actor_Identity_Snapshot, Reason, Request_ID, Created_At`
+
+- Unique `Grant_Event_ID); event sequence is append-only.
+- Composite reference points to the current Permission_Grants natural key.
+- `Prior_Is_Allowed` is nullable only for the first grant event; `New_Is_Allowed` is required native Boolean.
+- `Actor_User_ID` must be the trusted authenticated Administrator; snapshot is immutable.
+- `Reason` is mandatory, nonblank and bounded.
+- Every successful create/change/revoke appends exactly one event in the same lock-protected mutation sequence; verify the current grant row and event row by read-back. On partial failure, compensate the current row and retain explicit failure evidence.
+- This event table is a proposed physical realization of the open grant-event-history requirement; it does not replace general `Audit_Logs`.
+
+### 3.5 API Request Ledger
+
+Proposed tab: `API_Request_Ledger`.
+
+Ordered headers:
+
+`Request_ID, Scope_Key, Endpoint, Idempotency_Key, Payload_Fingerprint, Status, Response_JSON, Created_At, Updated_At, Expires_At, Failure_Message, Project_ID, Actor_User_ID, Actor_Identity_Snapshot`
+
+- `Request_ID` unique immutable request identity.
+- `Scope_Key` + nonblank `Idempotency_Key` unique for the lifetime of the ledger; expired rows are not reused or deleted.
+- Same key + same fingerprint returns the recorded terminal response; same key + different fingerprint rejects as conflict.
+- IN_PROGRESS/INDETERMINATE is never blindly retried; require trusted-Administrator reconciliation with verified business after-state and audit evidence.
+- `Status` uses the approved request state machine; exact transitions must be covered by acceptance tests before implementation.
+- `Project_ID` is nullable only for genuinely global endpoints; never infer Project scope from the client.
+- `Actor_User_ID` FK and `Actor_Identity_Snapshot` are separate; snapshot is immutable.
+- `Expires_At` controls replay eligibility only; it is not a deletion instruction. No automatic pruning in the first implementation.
+- Oversize `Response_JSON` must use a durable evidence reference or be rejected before mutation; never truncate a committed response.
+
+Proposed append-only tab: `API_Request_Events`.
+
+Ordered headers:
+
+`Request_Event_ID, Request_ID, Prior_Status, New_Status, Event_Type, Actor_User_ID, Actor_Identity_Snapshot, Event_Details, Created_At`
+
+Every request-state transition appends one event. Event rows are never updated or pruned automatically.
+
+### 3.6 Core Execution Operation Journal
+
+Proposed tab: `Core_Execution_Operation_Journal`.
+
+Ordered headers:
+
+`Operation_ID, Request_ID, Operation_Sequence, Attempt_Number, Entity_Key, Entity_ID, Project_ID, Action_Key, Actor_User_ID, Actor_Identity_Snapshot, Expected_Record_Version, Before_Image_Evidence, After_Image_Evidence, Before_Image_Hash, After_Image_Hash, Status, Audit_ID, Failure_Details, Compensation_Details, Created_At, Updated_At`
+
+- `Operation_ID` unique immutable ID.
+- `(Request_ID, Operation_Sequence, Attempt_Number)` unique. A request may have multiple operations; each retry creates a new Attempt_Number and a new Operation_ID. Never overwrite a prior attempt row or its evidence.
+- `Entity_Key` is exactly Projects/Modules/Activities/Tasks/Sub_Tasks; `Entity_ID` is interpreted only with that type.
+- `Project_ID` is required for descendants; for Project creation it may be null only until the new Project identity is created and then is set before commit.
+- `Action_Key` is create/edit/archive/restore.
+- `Expected_Record_Version` is null on create and required for edit/archive/restore.
+- Before/after evidence fields contain opaque Evidence_ID references, not arbitrary large JSON blobs.
+- `Audit_ID` is required after the canonical audit append is verified; the exact target Audit_Logs key must be proven unique before physical schema approval.
+- Status is one of PREPARED, APPLIED, COMMITTED, ROLLED_BACK, ROLLBACK_FAILED, RECONCILIATION_REQUIRED. Allowed transitions are specified in Section 5.
+- Failure/compensation fields are bounded diagnostics; detailed evidence belongs in evidence chunks and event rows.
+
+Proposed append-only tab: `Core_Execution_Operation_Events`.
+
+Ordered headers:
+
+`Operation_Event_ID, Operation_ID, Prior_Status, New_Status, Event_Type, Actor_User_ID, Actor_Identity_Snapshot, Event_Details, Created_At`
+
+Every operation state transition appends one event; no prior event is overwritten. Event rows retain failure, compensation and reconciliation evidence references.
+
+### 3.7 Core Execution Evidence Chunks
+
+Proposed tab: `Core_Execution_Evidence_Chunks`.
+
+Ordered headers:
+
+`Evidence_ID, Operation_ID, Image_Kind, Chunk_Index, Chunk_Count, Payload_Chunk, Chunk_SHA256, Full_SHA256, Created_At`
+
+- `Image_Kind` is BEFORE or AFTER.
+- Unique key: `(Evidence_ID, Chunk_Index)`.
+- All chunks for one Evidence_ID share Operation_ID, Image_Kind, Chunk_Count and Full_SHA256.
+- Chunks are ordered from 1 through Chunk_Count with no gaps/duplicates.
+- Verify each Chunk_SHA256 and reconstructed Full_SHA256 before the operation can reach COMMITTED.
+- No truncation, silent omission or automatic evidence deletion.
+
+## 4. Indexes and referential integrity
+
+Google Sheets does not provide native indexes, unique constraints or foreign keys. The initial adapter must build deterministic in-memory maps from one consistent snapshot and validate all relevant records before mutation. Recommended logical indexes:
+
+| Table | Lookup / uniqueness index |
+|---|---|
+| Projects | Project_ID unique |
+| Modules | Module_ID unique; Project_ID → Modules |
+| Activities | Activity_ID unique; Module_ID → Activities; Project_ID → Activities |
+| Tasks | Task_ID unique; Activity_ID → Tasks; Project_ID → Tasks |
+| Sub_Tasks | Sub_Task_ID unique; Task_ID → Sub_Tasks; Project_ID → Sub_Tasks |
+| Project_Assignments | Assignment_ID unique; User_ID + Project_ID active-scope uniqueness |
+| Permission_Grants | Assignment_ID + Resource_Key + Action_Key unique |
+| Permission_Grant_Events | Grant_Event_ID unique; assignment/resource/action + Grant_Version |
+| API_Request_Ledger | Request_ID unique; Scope_Key + Idempotency_Key unique |
+| API_Request_Events | Request_Event_ID unique; Request_ID + event sequence |
+| Core_Execution_Operation_Journal | Operation_ID unique; Request_ID + Operation_Sequence + Attempt_Number unique |
+| Core_Execution_Operation_Events | Operation_Event_ID unique; Operation_ID + event sequence |
+| Core_Execution_Evidence_Chunks | Evidence_ID + Chunk_Index unique |
+
+Foreign-key checks are application-enforced before and after writes. No cascade delete. A missing/duplicate parent or grant denies and raises an integrity exception.
+
+## 5. Mutation transaction and recovery contract
+
+Use one shared Apps Script ScriptLock for the first Sheets adapter. The lock covers: fresh snapshot/read, duplicate and FK checks, authorization revalidation, expected-version comparison, PREPARED journal/event append, business write, read-back verification, audit append, COMMITTED state/event append and response persistence. If the lock cannot be acquired within the bounded wait, fail before any write.
+
+Proposed operation state transitions:
+
+- PREPARED → APPLIED → COMMITTED
+- PREPARED → ROLLED_BACK
+- APPLIED → ROLLED_BACK
+- PREPARED/APPLIED → ROLLBACK_FAILED → RECONCILIATION_REQUIRED
+- Any ambiguous outcome → RECONCILIATION_REQUIRED; never blind retry.
+
+The state/event sequence must make partial outcomes detectable. A business write is not reported successful until the row and all required evidence/audit records are read back and verified. If compensation fails, preserve all attempt rows/events and block the affected entity until trusted reconciliation. No automatic cleanup of IN_PROGRESS, INDETERMINATE, ROLLBACK_FAILED or RECONCILIATION_REQUIRED rows.
+
+This is a single-script concurrency design proposal, not proof that Sheets provides atomic multi-table transactions. It must pass injected-failure and concurrent-request tests against an isolated spreadsheet before physical approval.
+
+## 6. Retention, backup and operational controls
+
+- No automatic deletion/pruning of hierarchy, assignment, grant, grant-event, request, request-event, operation, operation-event or evidence records in the first slice.
+- API `Expires_At` is replay-policy metadata only.
+- Backup must preserve exact header order, raw cell types, formulas/values where relevant, row counts, IDs, event order and hashes. Restore must verify checksums and all unique/FK invariants before the restored dataset is made available.
+- Provide a read-only schema/consistency diagnostic that reports duplicate keys, missing parents, mismatched Project ancestry, invalid enum/Boolean/version values, dangling journal/evidence references and broken hashes.
+- Enforce Apps Script execution time, Sheets cell-size, total spreadsheet size and quota budgets in tests. If the required evidence/audit retention cannot be supported within the zero-cost platform limits, stop and prepare a separate zero-cost platform-capability assessment; do not silently prune or introduce paid services.
+
+## 7. Migration and rollout
+
+- The physical proposal does not define a production migration batch or source-to-target grant map.
+- Preserve valid historical IDs and source values. Do not generate new IDs for migrated records.
+- Initialize Record_Version only in an isolated staging process after source revision equivalence is classified; no defaulting over malformed/conflicting history.
+- Convert source lifecycle values only through strict parsing and preserve raw source evidence.
+- Assignment_Status is the only target assignment lifecycle field; preserve source Is_Active as migration evidence and classify conflicting/unparseable pairs as exceptions.
+- Role_Permissions never fans out by role. Assignment-specific grant migration requires exact Assignment_ID/User_ID/Project_ID evidence and reviewed endpoint/resource/action mapping. Current sample workbook has only one active Administrator assignment and cannot establish non-Administrator grants.
+- Stage the target schema under canonical names without colliding with source tabs; verify generated ordered headers and all cross-table integrity in isolated TEST. Cutover/rollback must be separately planned and approved. No Production modification is authorized.
+
+## 8. Proposed first-slice acceptance evidence
+
+Reuse existing registered scenarios; do not create duplicate test IDs. At minimum, link and execute:
+- TST-HIE-001 and TST-REF-003 for hierarchy identity, typed parent and Project ancestry.
+- TST-SEC-013 and TST-SEC-008 for exact resource/action grants, fail-closed authorization and lifecycle.
+- TST-REF-015 for Assignment_Status and User/Project identity.
+- TST-REF-007 and TST-AUD-001 for stable actor attribution and audit.
+- TST-SCH-005 and TST-GOV-005 for schema and operation evidence/recovery where applicable.
+
+All currently remain NOT_STARTED. Synthetic V8 tests do not satisfy Apps Script/Sheets integration or registered acceptance execution.
+
+## 9. Decisions still required before physical schema approval
+
+1. Approve or amend the exact ordered headers and additional event/evidence tables proposed here.
+2. Confirm whether the first slice remains on Google Apps Script + Google Sheets after injected-failure, concurrency, quota and backup/restore tests.
+3. Verify the exact target Audit_Logs primary key and append semantics; the Operation Journal Audit_ID reference cannot be finalized until this is proven.
+4. Confirm request state transitions and whether lifetime uniqueness of Scope_Key + Idempotency_Key is acceptable; this proposal forbids key reuse and automatic pruning.
+5. Confirm the 40,000-character inline threshold and chunk-table evidence representation.
+6. Confirm the proposed UUIDv4 generation for new IDs only.
+7. Confirm the 28×9 applicability matrix and all conditional boundaries before it is promoted from evidence-backed proposal to binding authorization contract.
+8. Approve grant-event history and operation/request event tables, or select an alternative that preserves equivalent immutable history.
+
+Until those decisions are separately approved and validated, this document remains a physical design proposal only. No initializer, physical manifest, spreadsheet header, runtime adapter or environment resource may be changed.
