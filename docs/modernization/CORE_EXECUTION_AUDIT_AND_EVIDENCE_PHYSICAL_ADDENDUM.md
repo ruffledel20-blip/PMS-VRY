@@ -1,0 +1,91 @@
+# Core Project Execution — Audit and Evidence Physical Addendum
+
+**Status:** DESIGN ADDENDUM FOR REVIEW — NO INITIALIZATION AUTHORIZED  
+**Date:** 2026-12-16  
+**Parent baseline:** `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` (user-approved for implementation planning on 2026-12-16)  
+**Scope:** Close the missing target audit contract and correct evidence ownership so the approved request/operation design is internally implementable.
+
+## 1. Approval boundary
+
+The parent 13-table physical design is approved as the planning baseline. This addendum does not authorize spreadsheet/header creation, manifest changes, runtime integration, live storage access, migration, TEST/DEVELOP/Production mutation or deployment.
+
+The parent proposal explicitly left target `Audit_Logs` headers and historical key verification open. It also permits oversized request responses to use durable evidence references, while the original evidence-chunk table only attaches evidence to an operation. The amendments below resolve those design gaps for review. The 28-resource × nine-action applicability matrix remains a separately unapproved proposal; this addendum does not make it binding.
+
+## 2. Proposed canonical Audit_Logs contract
+
+Proposed canonical target tab: `Audit_Logs`.
+
+Exact ordered headers:
+
+`Audit_ID, Occurred_At, Actor_User_ID, Actor_Identity_Snapshot, Resource_Key, Entity_Key, Entity_ID, Project_ID, Action_Key, Before_Image_Evidence_ID, After_Image_Evidence_ID, Reason, Request_ID, Operation_ID`
+
+### Identity and immutability
+- `Audit_ID` is the immutable primary key. New records use opaque UUIDv4 text generated server-side; check collision against the complete existing key column while holding the shared ScriptLock before append.
+- Historical source IDs are preserved unchanged only after a complete duplicate/blank-ID preflight. Do not regenerate a historical ID to hide a duplicate. Duplicate or blank historical keys are migration exceptions and must remain traceable in source evidence.
+- The current source AUD-prefixed sequence generator is not carried forward as the target generator. Its collision check protects generated candidates at write time but does not prove historical uniqueness or provide a native unique constraint.
+- Audit rows are append-only. No update, overwrite, physical delete or automatic retention pruning is permitted in the first slice.
+- Enforce unique `Audit_ID` and, when nonblank, unique `Operation_ID` in the repository/service layer under the shared ScriptLock. The latter prevents duplicate audit append for one committed operation.
+
+### Actor and event attribution
+- `Actor_User_ID` is the authenticated stable user identity for user-initiated Core Execution mutations. `Actor_Identity_Snapshot` is the immutable event-time display/identity snapshot. Neither is inferred from email.
+- For a genuinely system-generated event with no authenticated user, `Actor_User_ID` may be blank only when the snapshot explicitly identifies the trusted system component and the event type is system-generated. This exception must not be used for user requests.
+- `Resource_Key` is a canonical resource key only; `Entity_Key` is one of `Projects`, `Modules`, `Activities`, `Tasks`, `Sub_Tasks`; `Entity_ID` is interpreted only with its entity type.
+- `Action_Key` is the canonical action token. No source-era resource label is permitted as a target resource key.
+- `Project_ID` is populated only when known from validated request/entity scope. It remains blank for genuinely global events or historical events whose Project scope cannot be proven; never infer it from an untyped Record_ID.
+- `Reason` is mandatory and nonblank for user-initiated mutations. System events require a bounded machine-readable reason.
+- `Request_ID` and `Operation_ID` are references to their respective canonical records. For a Core Execution operation, `Operation_ID` is required and unique in Audit_Logs; the operation journal's `Audit_ID` becomes a typed FK to this table after read-back verification.
+- Before/after evidence IDs are nullable only when the operation has no corresponding before/after image (for example, create has no before image). If present, each must resolve to complete, hash-verified evidence chunks.
+
+### Migration treatment of existing audit history
+- The existing ten-column source table is migration evidence, not the target schema.
+- Source actor labels are preserved as `Actor_Identity_Snapshot`; resolve `Actor_User_ID` only when an exact stable identity mapping is proven. Otherwise leave it blank for historical rows and record the exception; do not join by email or username.
+- Source resource labels and contextual record identifiers are not blindly copied into canonical `Resource_Key`, `Entity_Key` or `Entity_ID`. Map only with a reviewed, unambiguous rule; preserve unresolved raw values in migration evidence and exceptions, not as target naming conventions.
+- Preserve historical `Audit_ID` values if unique and valid. A full historical uniqueness scan and target-key collision preflight are mandatory before any migration.
+- Historical rows without trustworthy Project, user or entity references remain historical evidence with nullable target references and explicit migration classification. No silent enrichment.
+
+## 3. Evidence chunk ownership amendment
+
+Replace the original operation-only evidence-chunk header contract with this general evidence-owner contract:
+
+`Evidence_ID, Owner_Type, Owner_ID, Payload_Kind, Chunk_Index, Chunk_Count, Payload_Chunk, Chunk_SHA256, Full_SHA256, Created_At`
+
+Controlled values:
+- `Owner_Type`: `OPERATION` or `REQUEST`.
+- `Payload_Kind`: `BEFORE_IMAGE`, `AFTER_IMAGE`, `RESPONSE_JSON`, `FAILURE_DETAILS`, `COMPENSATION_DETAILS` or `EVENT_DETAILS`.
+- `Owner_ID`: `Operation_ID` when Owner_Type is OPERATION; `Request_ID` when Owner_Type is REQUEST.
+- Unique key: (`Evidence_ID`, `Chunk_Index`). All chunks for one Evidence_ID share Owner_Type, Owner_ID, Payload_Kind, Chunk_Count and Full_SHA256. Chunks are contiguous from 1 through Chunk_Count.
+- Each chunk hash and reconstructed full-payload hash must verify before the owning operation/request reaches its terminal state.
+- The 40,000-character inline ceiling remains a conservative application threshold. Chunk size must be selected and tested below the actual platform limit; do not assume that 40,000 characters is a guaranteed safe write size for every Unicode payload.
+
+Add `Response_Evidence_ID` to the end of the proposed `API_Request_Ledger` ordered headers:
+
+`Request_ID, Scope_Key, Endpoint, Idempotency_Key, Payload_Fingerprint, Status, Response_JSON, Created_At, Updated_At, Expires_At, Failure_Message, Project_ID, Actor_User_ID, Actor_Identity_Snapshot, Response_Evidence_ID`
+
+Rules:
+- Keep `Response_JSON` inline only when within the configured bound. Otherwise store the complete response as REQUEST / RESPONSE_JSON chunks and set `Response_Evidence_ID`; never truncate.
+- Exactly one of a complete inline Response_JSON or a valid Response_Evidence_ID is required for a completed request, subject to a separately defined empty-response representation.
+- The evidence owner must reference an existing request or operation. Orphan evidence blocks terminal commit and is reported by the consistency diagnostic.
+- Request and operation evidence is immutable and follows the no-pruning policy.
+
+## 4. Required acceptance coverage before implementation
+
+Extend existing test evidence (do not invent duplicate test IDs) to include:
+- Duplicate historical Audit_ID preflight and preservation of valid source IDs.
+- Collision check for newly generated UUIDv4 IDs under ScriptLock.
+- Duplicate Operation_ID audit prevention and exact Operation Journal Audit_ID FK read-back.
+- Actor_User_ID plus immutable identity snapshot; historical unresolved actor exception handling.
+- No inference of Project_ID or canonical resource/entity identity from source Record_ID/Module_Name.
+- Inline versus chunked request response, Unicode chunk boundaries, chunk ordering, per-chunk/full hash validation, missing/duplicate/orphan chunk rejection and failure recovery.
+- Audit append failure after business write, ambiguous append result, compensation and reconciliation without duplicate audit rows.
+
+The linked registered scenarios remain NOT_STARTED until actually executed against an isolated Apps Script/Sheets environment. Synthetic V8 tests alone do not satisfy this evidence.
+
+## 5. Still open
+
+1. User review/approval of the exact Audit_Logs headers and key/actor/migration semantics in this addendum.
+2. User review/approval of the generalized evidence-chunk owner/header amendment and API_Request_Ledger Response_Evidence_ID column.
+3. Separate closure of the 28×9 resource/action applicability matrix and conditional endpoint boundaries.
+4. Isolated Apps Script/Sheets integration evidence for lock behavior, write/read-back, partial failures, concurrency, quotas, backup/restore and measured capacity.
+5. Full historical Audit_ID uniqueness preflight before any audit-history migration.
+
+Until these are closed, the approved parent physical design remains the planning baseline with these explicit addendum items unresolved. No schema initialization or environment change is authorized.
