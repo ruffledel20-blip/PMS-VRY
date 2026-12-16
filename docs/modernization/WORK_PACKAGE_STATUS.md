@@ -4,6 +4,8 @@
 
 **New design baseline:** TARGET_STATE_PRODUCT_BLUEPRINT.md defines the proposed functional domains, workflows, conceptual model, synthetic test strategy and phased delivery. It is a product/domain blueprint, not an approved physical schema or authorization to mutate a live environment.
 
+**Current platform reconnaissance:** The source is a Google Apps Script web application with Google Sheets persistence. Code.gs, Database.gs and Security.gs contain the server/API, persistence and authorization layers; index.html is the browser application using google.script.run. LockService, PropertiesService and Apps Script triggers are already used. The source is consolidated into large files; no root appsscript.json or package.json was found at the checked paths. Retain this existing platform as the initial zero-additional-cost candidate, subject to synthetic tests proving integrity, concurrency, idempotency, rollback, backup/restore and performance. Do not switch platform or mutate a live spreadsheet without approval.
+
 **Recommended first development increment:** Core Project Execution Vertical Slice — canonical Project/Module/Activity/Task/Sub-Task services, Project scope and Assignment-scoped authorization, parent/ancestry and lifecycle validation, audit/idempotency, minimal UI flows and offline synthetic tests. Runtime platform selection remains subject to zero-cost capability assessment.
 
 **Status is not overstated:** WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No runtime implementation, tests, migration or deployment are claimed. No TEST or Production mutation is authorized.
