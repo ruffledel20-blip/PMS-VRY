@@ -99,7 +99,7 @@ A finding may be `VERIFIED` only with implementation and test evidence. A work p
 
 ## 8. Current baseline limitations
 
-This is an initial control baseline, not a claim that the repository audit is complete. Existing findings in the audit register are carried forward from prior source inspections and are marked for current-source revalidation where appropriate. The canonical JSON schema and complete legacy-to-canonical mapping must not be fabricated from incomplete inventory. No live database inventory has been performed as part of this baseline.
+This is an initial control baseline, not a claim that the repository audit or full-application schema is complete. Existing findings in the audit register are carried forward from prior source inspections and are marked for current-source revalidation where appropriate. As of 2026-12-17, a bounded 14-table / 133-column Core Project Execution canonical schema JSON V1 has been prepared and approved for implementation planning under DEC-017/018, with DEC-019 authorization applicability design; it is not a runtime manifest, initializer, live spreadsheet header set or complete PMS-VRY physical schema. Full-application field/FK/consumer contracts and complete legacy-to-canonical row mapping remain open. Do not fabricate unresolved types, nullability, defaults, IDs or mappings from incomplete inventory. No live database inventory has been performed as part of this baseline.
 
 ## 9. Source of truth and precedence
 

@@ -189,7 +189,15 @@ Do not reopen WP-01/WP-02 binding architecture or permission decisions without n
 - No finding, dependency, dictionary status, XWP item or acceptance scenario was promoted/closed.
 - No branch merge or branch switch occurred.
 
-## 9. Exact next action
+## 9. Historical exact next action at reset (superseded 2026-12-17)
 
 Build the canonical schema closure matrix from existing artifacts, beginning with the 89 partial and five unclassified dictionary rows and the 385 header-parity-only FIELD crosswalk rows. Do not restart source discovery or repeat completed semantic adjudication. For each unresolved field/relationship, identify the exact missing evidence or approval, the target disposition and the affected acceptance/migration contract. Produce a finite unresolved-decision list. Once that matrix is complete, close the permission/action contract and migration acceptance prerequisites, then publish the canonical schema specification and assess Gates 1–3.
 
+
+## 10. Current exact next action — 2026-12-17
+
+The ER-02 canonical schema closure tranche has now been completed for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records and covers 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and all 151 relationship-register rows (including the 27 canonical target relationships); one separately reviewed Quality Acceptance typed relationship is also retained. The five-row hierarchy entity map and 47-table inventory are included in the closure evidence.
+
+A bounded 14-table / 133-column `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` is prepared for implementation planning only. DEC-019's 252 resource/action cells and 14 PMO endpoint dispositions are binding design. Four event-field contracts have been resolved from the offline physical builder/adapter evidence. The first implementation package now includes a Node-only schema validator and 11 deterministic tests; user execution is pending.
+
+**Next action:** from the extracted authoritative branch's `tests` directory run `node.exe --test core_execution_schema_spec.test.js`, then `node.exe --test`. Expected results are 11/11 focused and 120/120 full, pending actual execution. After the results are verified, close the remaining full-application field/FK and Assignment_ID-specific permission migration mapping prerequisites, then assess the first isolated TEST implementation package. No runtime schema initialization, spreadsheet access, environment provisioning, migration or deployment is authorized by this plan.

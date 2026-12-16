@@ -1,5 +1,7 @@
 # CURRENT SCHEMA CLOSURE AND FIRST IMPLEMENTATION PACKAGE CHECKPOINT — 2026-12-17
 
+**This checkpoint supersedes all older historical next-action paragraphs below. Follow this current block and Section 5.**
+
 **Authoritative branch:** `modernization/control-baseline`
 **Source HEAD before this control-record update:** `5ff2c3a741ad54cc1e5ee8234dff902a1b7fbe4f`
 **Package:** `WP03-PKG-001` — Core Project Execution Schema Contract
@@ -743,41 +745,22 @@ Gate 1 is an inventory-and-evidence-completeness gate, not a requirement to fix 
 
 Do not keep expanding audits as an end in itself. Convert existing evidence into approved, implementable contracts and a bounded implementation package. Audit only a specific unresolved issue that blocks target schema, authorization, migration safety or acceptance behavior.
 
-## 5. Exact next action
+## 5. Exact next action — current checkpoint (2026-12-17)
 
-Build the **canonical schema closure matrix** using existing artifacts. Start from:
-- `FIELD_DICTIONARY_BASELINE.csv` (771 rows);
-- `SCHEMA_INVENTORY.csv` (47 definitions);
-- `RELATIONSHIP_REGISTER.csv` (124 relationships);
-- `LEGACY_TO_CANONICAL_MAPPING.csv` (five entity mappings);
-- `WP03_ACCEPTANCE_TRACEABILITY.csv` and its audit;
-- completed source/consumer audits.
+The canonical schema closure matrix is complete for the current evidence baseline: 1,206 rows, covering all 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and 151 relationship-register rows. The five-row hierarchy entity map, 47-table inventory and 1,003-row acceptance crosswalk have been reconciled. The 14-table / 133-column Core Execution JSON V1 is approved for implementation planning only; it is not a full-application schema or runtime manifest.
 
-Focus only on:
-- 89 PARTIAL_EVIDENCE dictionary fields;
-- five UNCLASSIFIED dictionary fields;
-- 385 crosswalk FIELD rows marked SCHEMA_HEADER_PARITY_ONLY (verify the current count);
-- unresolved target type, requiredness, nullability, default, key/FK, validation, lifecycle, consumer and migration decisions.
+DEC-019's 28×9 applicability matrix and 14 PMO endpoint dispositions are binding target design. Four event-field gaps have been closed from offline builder/adapter evidence and recorded in the JSON and physical adapter contract. The Node-only offline validator and 11 deterministic tests are committed, but the user has not executed them.
 
-For each field, record its canonical target disposition: persisted, transformed, derived output, snapshot/evidence, actor/time snapshot, lifecycle, or source-only/retired with evidence. Identify the exact missing evidence or approval and its affected migration and acceptance contract. Reference verified rows rather than repeating their audits. Preserve all dictionary statuses until their evidence requirements are met.
+**Run these two commands from the extracted authoritative branch's `tests` directory:**
 
-Do not repeat completed work:
-- EVM immutable source-array census;
-- Activity predecessor mirror/backfill review;
-- typed Schedule_Dependencies endpoint/consumer source review;
-- WP03 semantic adjudication of 25 direct field and two direct relationship candidates;
-- disposition of 189 ambiguous field and 40 ambiguous relationship candidates;
-- Task/Sub-Task source reviews already recorded in sections 27–31 of TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md.
+```powershell
+node.exe --test core_execution_schema_spec.test.js
+node.exe --test
+```
 
-After the schema closure matrix:
-1. Close the remaining permission/action contract using binding DEC-008/009/013/014. Do not invent role grants or new permission keys from proposals.
-2. Complete field/FK migration mapping, collision-safe staging, exception, reconciliation and rollback design.
-3. Link the first implementation package to existing acceptance scenarios; add tests only for genuine coverage gaps.
-4. Produce the approved canonical schema JSON/manifest only when evidence and approvals support it.
-5. Define the first bounded implementation package, offline tests, TEST entry procedure and rollback.
-6. Assess Gate 1, Gate 2 and Gate 3 against explicit evidence. Do not mark them closed prematurely.
-7. Begin implementation only when the applicable design/readiness prerequisites are satisfied and the environment action is authorized. TEST must precede Production.
+Expected results, pending actual execution: 11/11 focused and 120/120 full. Paste both complete outputs. Resolve only evidenced test failures.
 
+After the tests pass, continue with the remaining whole-application field/FK/consumer contract closure and Assignment_ID-specific permission migration mapping. Do not fan out grants by role, infer identities from email, or request TEST/DEVELOP exports for offline target design. Do not initialize schema, access live spreadsheets, provision environments, mutate TEST/DEVELOP/Production, migrate or deploy without the relevant separate authorization.
 ## 6. Repository update requirements
 
 After every substantive work tranche:
