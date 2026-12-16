@@ -1,3 +1,32 @@
+## LATEST CONTINUATION CHECKPOINT — Quality source-metadata evidence reconciliation — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**HEAD before this handoff update:** `100abb2cd62e3be009afe421a87686950f9bead8`.
+
+### Live branch verification
+- `modernization/control-baseline` was verified at `251fb338bf482f876a2b2731efc6cff2534f520f` before this tranche; this tranche advanced only that branch.
+- `main` remains at `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` remains at `280f04197e8967b16d51897aeeeeeab2e3944c8d`. No merge or branch switch was performed.
+
+### Completed this tranche
+- Reused the existing Quality writer/reader/validator/UI/report/export audit and Quality evidence JSON audit; no source audit was repeated.
+- Promoted 12 Quality field dictionary metadata classifications to VERIFIED_SOURCE_REVIEW: Quality_Inspections (Inspection_ID, Activity_ID, WBS_ID), Quality_NCR (NCR_ID, Inspection_ID, Activity_ID, WBS_ID), and Quality_Acceptance (Sub_Activity_ID, Task_ID, Execution_Node_Type, Execution_Node_ID, WBS_ID).
+- Synchronized the 12 matching WP-03 FIELD crosswalk rows and all 24 corresponding canonical schema closure matrix records. Read-back confirmed the 771-row dictionary, 895-row crosswalk and 755-record matrix retain their expected widths (11/16/20 columns) and unique matrix IDs.
+- Preserved target contract remediation statuses, semantic review states, acceptance/test states and all existing IDs. The three Quality_NCR fields Containment_Status, Root_Cause and Disposition remain UNCLASSIFIED; the two System_Settings fields also remain UNCLASSIFIED.
+- The Quality source semantics are verified; open target/migration blockers remain generated-key collision preflight, Inspection/NCR ancestry reconciliation, Quality Acceptance typed-node alias/ID/ancestry reconciliation, historical evidence integrity and import preflight.
+
+### Current programme position
+- Field dictionary: 696 VERIFIED_SOURCE_REVIEW, 70 PARTIAL_EVIDENCE, five UNCLASSIFIED (771 total).
+- Task/Sub-Task still has 45 PARTIAL_EVIDENCE fields; their existing contract gaps remain open rather than being relabelled as complete.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- No canonical physical schema, migration specification or bounded implementation package has passed approval/readiness review.
+
+### Safety and non-actions
+Only documentation/control artifacts on the authoritative branch changed. No source code, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed.
+
+### Exact next action
+Continue with Change Set and API Request Ledger field-level source/consumer contracts using the existing audits. Then reconcile the remaining STATUS_RECONCILIATION records and permission source-row migration/action-page parity; complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 ## LATEST CONTINUATION CHECKPOINT — Task/Sub-Task Project ownership source-evidence closure tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
