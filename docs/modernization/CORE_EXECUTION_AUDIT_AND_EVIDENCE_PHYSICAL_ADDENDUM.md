@@ -11,7 +11,7 @@
 
 The parent 13-table physical design is approved as the planning baseline. This addendum does not authorize spreadsheet/header creation, manifest changes, runtime integration, live storage access, migration, TEST/DEVELOP/Production mutation or deployment.
 
-The parent proposal explicitly left target `Audit_Logs` headers and historical key verification open. It also permits oversized request responses to use durable evidence references, while the original evidence-chunk table only attaches evidence to an operation. The amendments below resolve those design gaps for review. The 28-resource × nine-action applicability matrix remains a separately unapproved proposal; this addendum does not make it binding.
+The parent proposal explicitly left target `Audit_Logs` headers and historical key verification open. It also permits oversized request responses to use durable evidence references, while the original evidence-chunk table only attaches evidence to an operation. The amendments below resolve those design gaps for review. The 28-resource × nine-action applicability matrix and the 14-row PMO endpoint disposition were subsequently approved as binding target authorization design under DEC-019. That approval does not seed grants or authorize runtime changes.
 
 ## 2. Proposed canonical Audit_Logs contract
 
@@ -82,12 +82,15 @@ Extend existing test evidence (do not invent duplicate test IDs) to include:
 
 The linked registered scenarios remain NOT_STARTED until actually executed against an isolated Apps Script/Sheets environment. Synthetic V8 tests alone do not satisfy this evidence.
 
-## 5. Still open
+## 5. Remaining implementation and migration prerequisites
 
-1. User review/approval of the exact Audit_Logs headers and key/actor/migration semantics in this addendum.
-2. User review/approval of the generalized evidence-chunk owner/header amendment and API_Request_Ledger Response_Evidence_ID column.
-3. Separate closure of the 28×9 resource/action applicability matrix and conditional endpoint boundaries.
-4. Isolated Apps Script/Sheets integration evidence for lock behavior, write/read-back, partial failures, concurrency, quotas, backup/restore and measured capacity.
-5. Full historical Audit_ID uniqueness preflight before any audit-history migration.
+The following design approvals are now closed: DEC-018 approved this Audit_Logs and generalized evidence-owner extension; DEC-019 approved the 28-resource × nine-action applicability matrix and the 14-row PMO endpoint disposition. They are binding design baselines only.
 
-Until these are closed, the approved parent physical design remains the planning baseline with these explicit addendum items unresolved. No schema initialization or environment change is authorized.
+The remaining prerequisites are:
+1. Complete a read-only historical `Audit_ID` blank/duplicate and target-collision preflight before any audit-history migration. Preserve valid IDs; quarantine unresolved rows without regeneration.
+2. Complete source-to-target field/FK and actor/resource/entity mapping. Historical actor labels, source resource labels and untyped record IDs must not be used to infer target identity or scope.
+3. Reconcile Assignment_ID-specific permission grants from independently identified source snapshots. DEC-019 defines target applicability, not a source-row-to-assignment grant map; no role fan-out is permitted.
+4. Implement the concrete Apps Script/Sheets port only after offline contract exit criteria and separate authorization to provision a disposable environment. Verify shared-lock behavior, exact read-back, partial-failure recovery, concurrency, quota/capacity and backup/restore.
+5. Execute linked acceptance scenarios in the authorized isolated test environment. Synthetic Node tests remain supplemental and do not close registered acceptance scenarios or platform suitability.
+
+No schema initialization, runtime manifest change, live storage access, environment mutation, migration or deployment is authorized by this design approval.
