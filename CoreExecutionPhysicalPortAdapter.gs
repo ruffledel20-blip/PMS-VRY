@@ -325,9 +325,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (!persistedCheck || persistedCheck.valid !== true) throw new Error('PERSISTED_HIERARCHY_INVALID');
         appendOperationEvent(operation, actor, 'PREPARED', 'APPLIED', 'ENTITY_WRITE_VERIFIED', {});
         var applied = Object.assign({}, operation, {Status: 'APPLIED', Updated_At: port.now()});
-        var preparedProjection = operation;
-        operation = applied;
-        operation = updateOperation(preparedProjection, applied);
+        operation = updateOperation(operation, applied);
 
         var auditRow = physical.pmsCorePhysicalBuildAuditRow({
           auditId: port.newId('AUD'), occurredAt: port.now(), actorUserId: actor.userId,
@@ -340,9 +338,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         auditCommitted = true;
         appendOperationEvent(operation, actor, 'APPLIED', 'COMMITTED', 'UNIQUE_AUDIT_VERIFIED', {auditId: auditRow.Audit_ID});
         var committed = Object.assign({}, operation, {Status: 'COMMITTED', Audit_ID: auditRow.Audit_ID, Updated_At: port.now()});
-        var appliedProjection = operation;
-        operation = committed;
-        operation = updateOperation(appliedProjection, committed);
+        operation = updateOperation(operation, committed);
 
         var result = {entity: input.entity, id: input.entityId, record: after, operationId: operation.Operation_ID};
         var responseJson = physical.pmsCorePhysicalCanonicalJson(result);
@@ -357,9 +353,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           Response_Evidence_ID: responseEvidence ? responseEvidence.id : '',
           Updated_At: port.now(), Failure_Message: ''
         });
-        var inProgressProjection = request;
-        request = completed;
-        request = updateRequest(inProgressProjection, completed);
+        request = updateRequest(request, completed);
         port.flush();
         return {result: result, replayed: false, operation: operation};
       } catch (error) {
@@ -374,9 +368,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
                 Status: 'RECONCILIATION_REQUIRED', Failure_Message: message.slice(0, 500),
                 Updated_At: port.now()
               });
-              var priorRequestProjection = request;
-              request = reconciliation;
-              request = updateRequest(priorRequestProjection, reconciliation);
+              request = updateRequest(request, reconciliation);
             } catch (_) {}
           }
           throw new Error('COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION:' + message);
@@ -405,9 +397,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
               Status: nextStatus, Failure_Details: message.slice(0, 500),
               Compensation_Details: compensation, Updated_At: port.now()
             });
-            var priorOperationProjection = operation;
-            operation = failedOperation;
-            operation = updateOperation(priorOperationProjection, failedOperation);
+            operation = updateOperation(operation, failedOperation);
           } catch (journalError) {
             message += '; OPERATION_JOURNAL:' + String(journalError.message || journalError);
           }
@@ -419,9 +409,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
             var failedRequest = Object.assign({}, request, {
               Status: requestStatus, Failure_Message: message.slice(0, 500), Updated_At: port.now()
             });
-            var priorRequestFailureProjection = request;
-            request = failedRequest;
-            request = updateRequest(priorRequestFailureProjection, failedRequest);
+            request = updateRequest(request, failedRequest);
           } catch (requestError) {
             message += '; REQUEST_JOURNAL:' + String(requestError.message || requestError);
           }
