@@ -6734,3 +6734,21 @@ WP-03 remains in design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 re
 
 ### Exact next action
 Close the canonical permission/action applicability and legacy grant migration design against DEC-008/009/013/014 and the approved resource/action matrix. Then prepare the canonical physical schema specification with explicit proposed storage, column-order, retention and operation-evidence choices for review. Keep it a proposal until separately approved; do not initialize or connect live storage.
+
+
+## LATEST CHECKPOINT — Permission applicability and grant migration design baseline — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this handoff refresh:** latest commit in this tranche will be verified after the updates below.
+
+### Completed
+- Extracted the existing ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md §57 recommendation into `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`: 28 resources × nine actions = 252 explicit cells, preserving S/C/A/SYS/N status semantics. This is an evidence-backed proposal, not a grant seed or separately approved physical schema.
+- Added `PERMISSION_GRANT_MIGRATION_CONTRACT.md` for Assignment_ID-scoped grants, exact Project/User scope, default deny, strict action applicability, no role fan-out, no aliases, no missing-row inheritance, no Edit-to-Archive/Restore inference and explicit source exception handling.
+- Updated DEP-125 and PMS-SEC-023 with the new evidence; both remain OPEN. Updated TST-SEC-013 with applicability and migration acceptance expectations; it remains NOT_STARTED.
+- Source evidence remains: 189 Role_Permissions rows (seven roles × 27 resources); one active Administrator assignment in the sample workbook; 22 exact-name source resources produce 324 S, 147 N, six A and 12 C candidate cells across six non-Administrator roles; five source-only resource keys account for 35 role/resource rows. The 35 source-only rows remain unresolved at endpoint/action level. No exact non-Administrator Assignment_ID mapping is evidenced.
+
+### Controls and open issues
+No permission grants were created, copied, seeded or migrated. No application source, physical schema, spreadsheet, live storage, TEST/DEVELOP/Production resource, Script Property or deployment was changed or accessed. No role-based fan-out or broad source-resource decomposition was performed. All 89 registered acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. DEP-125, DEP-126, DEP-127 and DEP-128 remain OPEN. The applicability matrix remains a proposal pending endpoint/action and consumer closure.
+
+### Exact next action
+Prepare the canonical physical schema specification for review. Resolve the physical Permission_Grants layout and unique enforcement, grant version/revocation/event history, actor/audit identity, operation journal attempt model and before/after evidence storage, API request replay/retention, typed key representations, timestamps/indexes/column order, migration staging/collision/reconciliation/rollback. Keep it a proposal pending separate approval; do not initialize headers or connect live storage.
