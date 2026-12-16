@@ -1,29 +1,28 @@
-# Current operational checkpoint — permission/page action-parity source review (2026-12-16)
+# Current operational checkpoint — permission and indirect endpoint parity review (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Verified HEAD before this checkpoint update:** `cb1fc3b92caa59f80b9cf94bcc6338809d27ab92`  
+**Verified HEAD before this checkpoint update:** `8305db6c2d9f68a785909f8278b9af8bc31972ce`  
 **Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
 
 ### Completed
-- Extended the existing `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with a source-backed page visibility and WBS action-parity pass. Reused existing dependencies/findings; no duplicate IDs or new binding decisions were created.
-- Confirmed that `getRolePageAccess_()` and the target `index.html` navigation use a fixed role-name page map rather than effective canonical resource View grants. Confirmed the Project Register data endpoint is gated by `assertPageAccess_('Project_Register')` plus assignment filtering, not `Projects.view`.
-- Confirmed WBS response capability flags mix role-derived `canManageWbs/canEdit` with source-era `Schedule_Activities` permissions and `WBS_Schedule.create`. The target UI uses those flags to expose entity edit/archive/delete controls. Recorded the required canonical entity/action mapping and DEC-013 Archive/Restore separation.
-- Confirmed `Excel_Import_Export` page visibility is currently based on the four-role privileged classification, while the approved applicability matrix classifies its system Import/Export operations as trusted-Administrator-only. `Users_Permissions` and `Audit_Logs` remain Administrator-only.
-- Corrected the permission migration checkpoint: the user had already supplied PRODUCTION tables in the 2026-12-15 conversation — Role_Permissions 189 rows (PRM-0001–PRM-0189), Project_Assignments 1 row (ASG-0001), Users 1 row (USR-001), Projects 1 row (PRJ-BSCS); recorded identity chain USR-001 → ASG-0001 → PRJ-BSCS. These are pasted user-supplied source evidence, not a live spreadsheet read.
-- Recorded the evidence limitation accurately: exact pasted row bodies are not present in the repository or current recovered context, so no row-level inventory has been rerun or fabricated. TEST and DEVELOP datasets are not yet confirmed as supplied.
+- Extended the existing `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with sections 65–66, using current source evidence from `Security.gs`, `Code.gs` and `index.html`. No new audit artifact, finding ID, dependency ID or binding decision was created.
+- Recorded the role-derived page visibility mismatch, Project Register's page-only read gate, WBS capability-flag mismatch, and the conflict between privileged-role visibility and trusted-Administrator-only system Import/Export.
+- Mapped indirect authorization helpers and affected endpoint families: PMO privileged-role guard, WBS helper, Schedule Activity helper, composite readers, snapshots, escalations, digest dispatch/status, system readiness and Client Presentation scope.
+- Preserved independent safeguards: authentication, Project assignment, ownership, parent/ancestry, active-Project, workflow/state, source-module View, trusted-Administrator identity and audit requirements.
+- Identified the need to preauthorize every source resource before composite snapshot capture/read; recorded the existing token exposure in Client Presentation scope options as a source remediation item.
+- Corrected the source-data checkpoint: the user supplied PRODUCTION `Role_Permissions` (189 rows, PRM-0001–PRM-0189), `Project_Assignments` (ASG-0001), `Users` (USR-001) and `Projects` (PRJ-BSCS) as pasted data on 2026-12-15. Recorded identity chain: USR-001 → ASG-0001 → PRJ-BSCS. These are existing user-supplied evidence, not a live spreadsheet read.
 
 ### Current programme status
-- The PRODUCTION source datasets above are existing user-supplied migration evidence and must not be requested again merely because their pasted row bodies are not in the repository.
-- A deterministic row-level PRODUCTION migration inventory remains unexecuted until the original pasted payload can be recovered from conversation history. Do not claim the 189 permission rows have been reconciled.
-- TEST and DEVELOP source snapshots remain unconfirmed; do not infer their values from PRODUCTION.
-- Permission/action architecture remains a design proposal under DEC-008/009/013/014, not approved physical schema or implemented authorization.
-- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. No canonical physical schema or bounded implementation package has passed approval/readiness review.
+- The exact pasted PRODUCTION row bodies are not in the repository or current recovered context. Therefore the deterministic 189-row inventory has not been rerun; do not fabricate values or ask the user to resupply the same data merely because the payload is not in the repo.
+- TEST and DEVELOP source datasets remain unconfirmed; never infer them from PRODUCTION.
+- Permission/action design remains a proposal under DEC-008/009/013/014, not approved physical schema or implemented authorization.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. No canonical physical schema or bounded implementation package has passed readiness review.
 
 ### Safety and non-actions
-Read-only repository source inspection and documentation updates only. No application source, runtime schema, database, spreadsheet, permission row, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, preflight, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+Read-only source inspection and documentation updates only. No application source, runtime schema, database, spreadsheet, permission row, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, preflight, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
 
 ### Exact next action
-Continue endpoint/action enforcement parity from the existing audit, prioritizing Project Register, WBS entity lifecycle, and the remaining indirect/composite endpoint guards. In parallel, recover the original user-supplied PRODUCTION pasted table payload from the 2026-12-15 conversation for deterministic offline row-level classification; do not ask the user to resupply it. Confirm TEST and DEVELOP evidence separately only when available. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+Continue the existing endpoint/action parity review for remaining direct and indirect `Code.gs`/server-side endpoint families, with particular attention to source-module preauthorization, write-operation action separation and trusted-Administrator-only boundaries. In parallel, recover the original user-supplied PRODUCTION pasted table payload from the 2026-12-15 conversation for deterministic offline row-level classification; do not ask the user to resupply it. Confirm TEST and DEVELOP evidence separately only when available. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
 
 ---
 
