@@ -5,7 +5,7 @@
 **Repository:** https://github.com/ruffledel20-blip/PMS-VRY  
 **Baseline branch:** `modernization/control-baseline`  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
-**Status:** CONTROL BASELINE ESTABLISHED — TARGET-STATE DESIGN / EXECUTION PLANNING
+**Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
 ## 1. Purpose and authority
 
@@ -740,3 +740,18 @@ Under binding DEC-015:
 - The first development increment is the bounded Core Project Execution Vertical Slice defined in TARGET_STATE_PRODUCT_BLUEPRINT.md. The technical platform remains subject to zero-cost capability assessment; this direction does not authorize a platform switch or runtime mutation.
 
 The existing completion gates remain in force. Gate status must be supported by evidence and must not be promoted merely because target-state design proceeds independently of missing environment data.
+
+
+## Current implementation-planning checkpoint — 2026-12-17
+
+The bounded WP03-PKG-001 Core Project Execution schema contract is in offline implementation/verification. The 14-table / 133-column schema is a first vertical slice, not the complete application schema. The user has verified 11/11 schema-focused tests and 120/120 tests in the complete offline suite on the prior downloaded source snapshot.
+
+A post-audit-commit operation-projection recovery gap was subsequently tested and corrected on `modernization/control-baseline`. The coordinator now performs read-back-first recovery only from the exact verified APPLIED projection to the expected COMMITTED projection. A changed or unreadable projection is not overwritten; the verified entity and audit outcome are preserved for trusted reconciliation. Two deterministic tests cover successful exact recovery and fail-closed behavior for a changed projection. The recovery contract and current continuation/work-package/session checkpoint records have been updated.
+
+**Latest-branch verification is pending user execution:** the physical-port suite now contains 43 tests and the expected complete-suite count is 122. These counts are pending, not passing evidence. The user must download a fresh ZIP from the authoritative branch and run both commands from its `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+
+Programme gates are unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No runtime schema initialization, concrete Sheets adapter execution, live storage access, TEST/DEVELOP/Production mutation, migration or deployment is authorized by this checkpoint. DEC-016/017/018/019 remain binding design only. Zero additional operating cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
