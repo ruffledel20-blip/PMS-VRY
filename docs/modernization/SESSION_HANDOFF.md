@@ -6702,3 +6702,35 @@ Physical types/formatting, exact column order, request-attempt retention/reuse, 
 
 ### Exact next action
 Extend the existing canonical schema closure matrix, target field dictionary/traceability and relationship register with DEC-016 logical fields and links to existing acceptance scenarios. Run CSV/register integrity reconciliation and document residual physical/migration gaps. Then produce the canonical physical schema specification and first bounded implementation package. Do not initialize live headers or connect live storage.
+
+
+## LATEST CHECKPOINT — DEC-016 approved logical schema closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this handoff refresh:** `65344270a3e444d3e431186f7cd9171051342b22` (the acceptance-contract update; subsequent documentation commits will advance HEAD).
+
+### Completed this tranche
+- User approval of the seven logical target-contract decision groups is recorded as binding DEC-016. `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md` is now titled and marked APPROVED LOGICAL TARGET FIELD CONTRACT — PHYSICAL SCHEMA NOT APPROVED.
+- Added 48 approved logical target-field records to the existing `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`; it now contains 803 records and retains all 755 prior records.
+- Created `CANONICAL_TARGET_FIELD_DICTIONARY.csv` with 48 logical target fields. Kept the 771-row `FIELD_DICTIONARY_BASELINE.csv` unchanged as source-evidence baseline; no source evidence classifications were promoted.
+- Added eight typed target relationships to `RELATIONSHIP_REGISTER.csv`; it now contains 132 records and retains all 124 prior rows.
+- Added 48 target field-to-acceptance links to `WP03_ACCEPTANCE_TRACEABILITY.csv`; it now contains 943 records.
+- Updated `TST-REF-015`: target Assignment_Status is the sole authoritative lifecycle field; source Is_Active is migration evidence, not a target authorization field or dual-write.
+- Updated `TST-REF-007`: target actor contract is Actor_User_ID plus Actor_Identity_Snapshot; email-only or ambiguous historical Actor_ID values are preserved as snapshots/exceptions and never guessed into User FKs.
+
+### Register integrity checks
+- Schema closure matrix: 20 columns, 803 records, zero row-width errors, zero duplicate matrix IDs.
+- Target field dictionary: 11 columns, 48 records, zero row-width errors.
+- Relationship register: eight columns, 132 records, zero row-width errors.
+- WP-03 acceptance traceability: 16 columns, 943 records, zero row-width errors.
+- Test register: six columns, 89 records, zero row-width errors; all ten linked scenario IDs exist; all 89 remain NOT_STARTED.
+- Existing source dictionary remains 771 records and was not modified. Master audit and dependency registers were not modified because no new finding/dependency was evidenced and no existing issue was closed by this logical-contract tranche.
+
+### Residual design gaps — do not treat as physical approval
+Physical types/formatting and column order; Record_Version initialization and source Record_Revision relationship; exact lifecycle source parsing; Assignment_Status/Is_Active migration exceptions; grant applicability and explicit source grant mapping; grant change/revocation history; API request retention/attempt immutability; operation attempt/event history and before/after evidence storage; Audit_ID exact key; migration staging/collision/reconciliation/rollback remain open.
+
+### Programme status and safety
+WP-03 remains in design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 registered acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. The 56 isolated synthetic tests are supplemental only. No runtime schema, spreadsheet header, live storage, endpoint, Security resolver, UI, permission grant, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed.
+
+### Exact next action
+Close the canonical permission/action applicability and legacy grant migration design against DEC-008/009/013/014 and the approved resource/action matrix. Then prepare the canonical physical schema specification with explicit proposed storage, column-order, retention and operation-evidence choices for review. Keep it a proposal until separately approved; do not initialize or connect live storage.
