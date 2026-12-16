@@ -6,8 +6,9 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
   dependencies = dependencies || {};
   var port = dependencies.port;
   if (!port) throw new Error('PORT_REQUIRED');
+  if (typeof dependencies.validateHierarchy !== 'function') throw new Error('DOMAIN_VALIDATOR_REQUIRED');
   [
-    'acquireLock','releaseLock','authorize','readEntity','writeEntity','deleteEntity',
+    'acquireLock','releaseLock','authorize','readEntity','readHierarchy','writeEntity','deleteEntity',
     'findRequestByScope','insertRequest','updateRequest','findOperation','insertOperation',
     'updateOperation','appendAudit','readAudit','newId','now','fingerprint','makeScopeKey'
   ].forEach(function (method) {
@@ -124,12 +125,28 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
         port.insertOperation(operation);
         verifyOperation(operation.Operation_ID, operation);
 
+        var hierarchy = port.readHierarchy();
+        var hierarchyCheck = dependencies.validateHierarchy(hierarchy);
+        if (!hierarchyCheck || hierarchyCheck.valid !== true) throw new Error('EXISTING_HIERARCHY_INVALID');
         var current = port.readEntity(input.entity, input.entityId);
         if (!same(current, before)) throw new Error('STALE_BEFORE_IMAGE');
         if (input.expectedVersion != null && before &&
             Number(before.Record_Version) !== Number(input.expectedVersion)) {
           throw new Error('STALE_RECORD_VERSION');
         }
+
+        var stagedHierarchy = clone(hierarchy);
+        var entityRows = stagedHierarchy[input.entity];
+        var idField = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity] && PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity].idField;
+        if (!idField || !Array.isArray(entityRows)) throw new Error('UNKNOWN_ENTITY');
+        if (input.action === 'create') entityRows.push(clone(after));
+        else {
+          var stagedIndex = entityRows.findIndex(function (row) { return String(row[idField]) === String(input.entityId); });
+          if (stagedIndex < 0) throw new Error('RECORD_NOT_FOUND');
+          entityRows[stagedIndex] = clone(after);
+        }
+        var stagedCheck = dependencies.validateHierarchy(stagedHierarchy);
+        if (!stagedCheck || stagedCheck.valid !== true) throw new Error('HIERARCHY_VALIDATION_FAILED');
 
         try {
           if (input.action === 'create') {
@@ -192,6 +209,26 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
           } catch (compensationError) {
             compensation = 'FAILED';
             message += '; COMPENSATION: ' + String(compensationError && compensationError.message || compensationError);
+          }
+        }
+        if (entityWriteObserved) {
+          try {
+            var rollbackEvent = {
+              Request_ID: request && request.Request_ID || '', Operation_ID: operation && operation.Operation_ID || '',
+              Actor_ID: input.actorId, Project_ID: input.projectId || '', Entity_Key: input.entity,
+              Entity_ID: input.entityId, Action_Key: input.action,
+              Before_Image: before, After_Image: after,
+              Outcome: compensation === 'VERIFIED' ? 'ROLLED_BACK' : 'ROLLBACK_FAILED',
+              Occurred_At: port.now(), Failure_Details: message
+            };
+            var rollbackAuditId = port.appendAudit(rollbackEvent);
+            var rollbackAudit = port.readAudit(rollbackAuditId);
+            if (!rollbackAudit || rollbackAudit.Audit_ID !== rollbackAuditId || !same(rollbackAudit.Event, rollbackEvent)) {
+              throw new Error('ROLLBACK_AUDIT_READBACK_MISMATCH');
+            }
+            message += '; ROLLBACK_AUDIT_ID=' + rollbackAuditId;
+          } catch (rollbackAuditError) {
+            message += '; ROLLBACK_AUDIT_FAILED=' + String(rollbackAuditError && rollbackAuditError.message || rollbackAuditError);
           }
         }
         if (operation) {
