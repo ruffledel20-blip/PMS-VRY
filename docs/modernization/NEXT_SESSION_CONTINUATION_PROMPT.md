@@ -4,9 +4,19 @@
 **Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
 **Current phase:** offline implementation and deterministic verification; no runtime or environment authorization.
 
-## Verified prior user test evidence
+## Latest user-verified offline test evidence — 2026-12-17
 
-The user executed the schema-focused suite (**11/11 passed**) and the complete offline Node.js suite (**120/120 passed**) from a downloaded repository snapshot after the schema-validator correction. These results are valid for that tested snapshot only. They do not verify the subsequent two physical-adapter tests or the latest branch source.
+The user downloaded a fresh ZIP from the authoritative branch and ran `node.exe --test` from the extracted repository's `tests` directory. The complete suite reports:
+
+- **122 tests; 122 passed**
+- **0 failed; 0 cancelled; 0 skipped; 0 todo**
+- Duration: **307.8777 ms**
+- The complete run includes all **43 tests** in `core_execution_physical_port_adapter.test.js`, including the corrected committed-operation-projection failure-injection test.
+- The schema-focused command was separately run earlier and passed **11/11**.
+
+The prior 121/122 run exposed that the test injected failure on the APPLIED projection rather than the COMMITTED projection. Test-only correction commit: `0f0ac62f348b7bc18964af06ddaaad2705cc95fe`. The corrected test now targets only `next.Status === 'COMMITTED'`; no production implementation code changed in that correction.
+
+This is offline deterministic Node.js evidence using injected/fake ports. It does not verify Apps Script runtime compatibility, a live Google Sheets adapter, actual storage behavior, TEST acceptance, migration readiness or Production readiness. The console output does not identify the ZIP's exact commit SHA; attribute the result to the fresh branch ZIP containing the test correction, not to a cryptographically pinned SHA.
 
 ## Approved recovery correction now committed
 
@@ -21,18 +31,17 @@ The user approved a deterministic failure-injection test and a narrowly scoped c
 
 After the audit commit point, the entity and unique audit row are never compensated. If the operation projection is unreadable or differs from both the exact APPLIED and expected COMMITTED rows, it is preserved for trusted reconciliation. The request follows its own verified reconciliation path.
 
-## Verification status — latest branch tests pending
+## Verification status — latest full offline suite passed
 
-The latest physical-port test file contains **43 tests**. The previous complete suite had 120 tests; the two added cases bring the expected full-suite count to **122**. These are expected counts, not passing results.
+The user supplied the complete output from a fresh branch ZIP:
 
-**Exact next action:** download a fresh ZIP from the authoritative branch, extract it, open its `tests` folder, and run:
+- Physical port adapter: **43/43 passed**, included in the full-suite run.
+- Complete offline suite: **122/122 passed; 0 failures**.
+- Schema-focused suite: **11/11 passed** in the earlier separate run.
 
-```powershell
-node.exe --test core_execution_physical_port_adapter.test.js
-node.exe --test
-```
+The latest full-suite output includes the corrected test `operation projection failure after COMMITTED event is recovered by exact guarded read-back`. The focused adapter command was not separately rerun after the test-only correction; its 43 tests are verified as part of the complete suite.
 
-Paste both complete outputs. Fix only evidenced failures. Do not record 43/43 or 122/122 as passed until the user supplies the results.
+**Next bounded action:** conduct a contract-led offline review of the remaining physical coordinator interruption and reconciliation paths, identify any uncovered contract cases, and add only justified deterministic tests. Keep runtime integration and environment changes unauthorized.
 
 ## Programme state and boundaries
 
