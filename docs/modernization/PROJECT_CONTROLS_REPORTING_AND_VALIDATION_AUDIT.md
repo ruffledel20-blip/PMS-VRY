@@ -65,3 +65,42 @@ Issues, Risks, Permits and Repository_Links use optional scalar Related_Main_WBS
 ## 6. Project Control and WBS deletion-consumer parity — 2026-12-14
 
 Current delete-safety source review confirms Main_WBS deletion checks all direct live scalar Main_WBS references recorded in RELATIONSHIP_REGISTER, plus Tasks.Parent_Type/Parent_ID and Unified_Actions WBS_Structure source references. Activity deletion checks schedule dependencies (including inactive), Tasks/Sub_Activities, Progress, EVM evidence, Quality records and Unified_Actions WBS_Schedule references. Missing/inconsistent ownership blocks. Risks/Issues deletion blocks while Unified Actions reference them; Permits/Repository_Links/Milestones/Deliverables have no current downstream FK consumer, while their outgoing Main_WBS links prevent deleting the parent. Full matrix is in ANCILLARY_MODULE_REFERENCE_AUDIT.md section 14. No new finding/dependency.
+
+
+## 7. Risk, Issue and Approval source-contract reconciliation — 2026-12-16
+
+This bounded review reused the existing field dictionary, schema inventory, relationship register, acceptance crosswalk, PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md, active Code.gs, Governance.gs and index.html. It did not repeat unrelated source audits.
+
+### Shared Project Controls writer and scope
+
+- CONTROLS_REGISTRY_CONFIG maps Risks → Risks/Risk_ID, Issues → Issues/Issue_ID, and the Approval registry → Approvals/Approval_ID. The Approval registry is distinct from the separate Change_Approvals/Change_Approval_ID staged workflow.
+- apiSaveProjectControlRecord requires an active Project, checks the resource's Create or Edit action, verifies update-record ownership and stamps Project_ID from the authorized endpoint. A supplied Related_Main_WBS_ID is checked against an exact active same-Project Module by the shared reference validator. The target field is Related_Module_ID; it is optional and does not replace the owning Project_ID.
+- apiGetProjectControlRegistry and the governance reader return Project-filtered records; the active index.html registry renders the corresponding fields. apiDeleteProjectControlRecord requires the resource Delete action, active Project and exact Project ownership. Risk and Issue deletion additionally checks their Unified_Actions polymorphic source references; the existing source/relationship and parent-deletion safeguards remain in force.
+
+### Risks
+
+- Risk_ID is a generated stable identity; Project_ID is the required owning Project. Optional Related_Main_WBS_ID maps only to a verified canonical Module reference.
+- Risk_Description is UI-required but not backend-required. Probability and Impact_Level are rendered as 1–5 dropdowns but neither select has an explicit required flag and the backend does not validate the domains. computeRiskRatingLabel_ maps blank or unrecognized values to 3, so invalid input can produce a plausible derived rating. This is the existing PMS-GOV-006 defect, not a new finding.
+- The source UI domains are Probability: Rare, Unlikely, Possible, Likely, Almost Certain; Impact_Level: Negligible, Minor, Moderate, Major, Catastrophic. Risk_Rating is a derived score/band, not an independently entered source value. The target contract must require valid explicit inputs before derivation; it must not rewrite historical invalid inputs.
+- Current_Status is Risk-specific (Open, Mitigating, Monitoring, Escalated, Closed); the backend currently accepts arbitrary values. Risk_Owner is an optional free-text label, not a Users FK. Cause, potential impact, mitigation, contingency and remarks are optional text. Target_Resolution_Date is an optional UI date string with no strict server-side parser. Updated_By is an actor identity snapshot, not a live User FK. Record_Revision and Updated_At remain PARTIAL_EVIDENCE: Change Set revision/timestamp behavior is evidenced, but creation and all non-Change-Set writer ownership are not fully reconciled.
+
+### Issues
+
+- Issue_ID is generated and stable; Project_ID owns the record; the optional related Module remains a same-Project reference.
+- Issue_Subject is UI-required but not backend-required. Priority is presented as Low/Medium/High/Critical; Issue_Status is presented as Open, In Progress, Escalated, Resolved or Closed. Neither domain is enforced by the shared backend writer.
+- Due_Date and Resolution_Date are optional UI date values without strict backend parsing. Responsible_Person is a free-text display label, not a Users FK. Description, Impact, Course_Of_Action, Corrective_Action and Remarks are optional text. Issues.Impact is not Risks.Impact_Level and is not covered by TST-GOV-003.
+- Risk and Issue report/delete/source consumers remain as recorded in the relationship and ancillary-module audits. No new reporting precedence or actor identity semantics are inferred here.
+
+### Approval registry and staged Change Approvals
+
+- The generic Approvals registry is stored in Approvals with Approval_ID. Approval_Description is UI-required but not backend-required. Category, Approval_Status and Priority have UI option lists but no backend domain enforcement; the three date fields are optional UI date values without strict server validation. Requesting_Person and Approving_Person_Or_Authority are free-text labels, not authenticated actor snapshots or Users FKs. Pending_Requirements and Remarks are optional text.
+- Approval_Status includes final outcomes (Approved, Approved with Conditions, Rejected). The generic writer currently authorizes only Create or Edit based on record existence and does not require Approvals.approve when those outcomes are created or changed. This is the existing HIGH PMS-SEC-020 finding. Metadata Create/Edit must remain distinct from the approval decision action; the target contract must not allow a generic payload to bypass Approve.
+- Separately, Governance.gs apiRecordChangeApproval writes staged rows to Change_Approvals. It currently uses Edit for Pending status whether the stage is new or existing, and Approve for Approved/Rejected/Skipped even when no stage exists. This permits the wrong Create/Edit/Approve boundary for stage creation/decision. The issue is already tracked by DEP-128 and TST-SEC-016; do not duplicate it or conflate it with the generic Approval registry.
+
+### Canonical disposition and acceptance limits
+
+The matrix and crosswalk now record source-backed dispositions for the Risk, Issue and Approval field candidates. Ordinary fields persist as canonical fields; Risk_Rating is a derived output; actor labels remain snapshots/free text as specified; and the source Module link is represented by canonical Related_Module_ID. The dictionary metadata statuses are unchanged. The matrix retains proposed/remediation-required target contracts; physical type, length, nullability, defaults, generator/consumer parity and migration row mappings are not approved by this review.
+
+Acceptance links reuse TST-GOV-003 for Risk Probability/Impact/derived rating and TST-SEC-001 for the generic Approval action-grant boundary. TST-SEC-016 remains specific to the separate Change Approval stage lifecycle. TST-SCH-002 remains structural-only. The existing acceptance register has no dedicated field-behavior scenario for Issue requiredness/status/priority/date contracts or the Approval registry's requiredness/enums/dates; record this as a genuine coverage gap for acceptance closure without inventing an ID in this tranche. All scenarios remain NOT_STARTED.
+
+No application source, schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. No new finding, dependency, relationship or acceptance ID was created.
