@@ -115,3 +115,8 @@ All remain NOT_STARTED. The 56 isolated synthetic tests are supplemental unit/in
 8. Re-run register integrity reconciliation and only then produce a canonical physical schema proposal/manifest diff for review.
 
 **No physical schema, manifest, dictionary, relationship, acceptance or dependency register was changed by this read-only reconciliation. No gate/test status was promoted.**
+
+
+## Recommended target decisions
+
+`CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md` now records recommended decisions for the five-entity hierarchy, Project_ID scope, unified Lifecycle_State, Record_Version, Assignment_Status authority, Assignment_ID-scoped Permission_Grants, API Request Ledger actor identity and the separate operation journal. It is explicitly **RECOMMENDATION FOR APPROVAL**, not a binding decision or physical schema approval. No existing closure/dictionary/relationship/acceptance register row was changed to approved.
