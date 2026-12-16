@@ -2902,3 +2902,10 @@ This refines the existing PMO source-preauthorization requirement under PMS-SEC-
 
 No runtime endpoint, snapshot, spreadsheet, permission row, Script Property or trigger was accessed or changed. No snapshot was captured, no email was sent and no test or deployment was executed.
 
+
+
+## 69. DEC-019 — authorization design approval and closure — 2026-12-16
+
+**Approval:** The user approved the complete 28-resource × 9-action applicability matrix and the 14-row PMO endpoint authorization disposition. DEC-019 makes the full 252-cell matrix and all 14 endpoint dispositions binding target design. The register CSVs now mark every row `BINDING_TARGET_APPLICABILITY_DEC019` or `BINDING_TARGET_ENDPOINT_DISPOSITION_DEC019`, respectively.
+
+This closes the authorization design decision only. It does not close Gate 1, execute acceptance tests, create permission grants, or authorize implementation/deployment. Existing role/assignment grant eligibility remains subject to the matrix codes, exact Project scope and all source safeguards. All deferred/blocked PMO capabilities remain blocked until a later explicit decision. The full matrix and endpoint disposition must be implemented exactly; no extra resource keys/actions or implicit grants may be introduced.
