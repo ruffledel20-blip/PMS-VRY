@@ -30,7 +30,21 @@ Created docs/modernization/TARGET_STATE_PRODUCT_BLUEPRINT.md in commit 6707edbc7
 - ec3ed666225907acf005f86348d86a0a9a3cdad0 — updated MASTER_CONTROL.md with the target-state design/evidence boundary and blueprint reference.
 - c89bbe538cc2543c4da0acfcdeb432da4a86a689 — updated WORK_PACKAGE_STATUS.md with the new direction and unchanged gate/test status.
 - 862b1e0c943ab060adc781e4c7fa22a437e26e9f — updated NEXT_SESSION_CONTINUATION_PROMPT.md to supersede earlier TEST/DEVELOP-as-design-prerequisite instructions.
+- 8188e35869c2a2c45351269b0ec6afcf30ab3510 — recorded read-only current-platform reconnaissance in TARGET_STATE_PRODUCT_BLUEPRINT.md.
+- 018010c8fae8399db4e2417527942a11b7dafb47 — recorded the current platform candidate and proof obligations in WORK_PACKAGE_STATUS.md.
+- 47ff0a702eac9dd74ea266e97cafa9ea33ab6974 — updated the continuation prompt with the source-backed runtime findings.
 - This handoff refresh records the exact continuation point after those commits.
+
+### Current runtime platform reconnaissance — read-only
+
+Inspected the authoritative-branch source files:
+- Code.gs: 575,273 characters; 213 server functions; web-app entry uses doGet, HtmlService and ContentService; includes project, hierarchy, schedule, baseline and controls API endpoints.
+- Database.gs: 120,775 characters; 43 functions; uses SpreadsheetApp, LockService and PropertiesService; includes record access/mutation, ID generation, cache and schedule-calendar helpers.
+- Security.gs: 143,052 characters; 53 functions; includes authentication, effective permission resolution, Project Assignment scope and server-side authorization.
+- index.html: 557,870 characters; 258 browser functions; calls the server through google.script.run and uses browser storage.
+- No root appsscript.json or package.json was found at the checked paths.
+
+Recommendation: keep the existing Google Apps Script + Google Sheets platform as the initial zero-additional-cost candidate, not an unconditional final decision. Its suitability must be proven with isolated synthetic tests for referential integrity, lock/concurrency behavior, retries/idempotency, rollback/compensation, backup/restore and performance/quotas. Put persistence behind explicit domain-facing interfaces. No platform switch, paid dependency or live spreadsheet mutation is authorized by this assessment.
 
 ### Programme status and non-actions
 - WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
@@ -41,7 +55,7 @@ Created docs/modernization/TARGET_STATE_PRODUCT_BLUEPRINT.md in commit 6707edbc7
 - Existing migration safeguards, zero-cost policy, historical ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
 
 ### Exact next action
-Inspect the current application source/runtime stack only to establish the lowest-cost implementation path and identify the service/persistence/UI boundaries needed for the Core Project Execution Vertical Slice. Then define its concrete domain contracts and deterministic synthetic test harness. Do not request TEST/DEVELOP exports for this work. Keep migration-specific reconciliation and legacy Assignment grant migration as a separate later workstream requiring actual source snapshots. Do not switch platforms or mutate any live environment without the relevant approval.
+Use the completed source-stack reconnaissance to define the concrete domain/service contracts, persistence interface and deterministic synthetic test harness for the Core Project Execution Vertical Slice. Start with the Project → Module → Activity → Task → Sub-Task path, Assignment-scoped authorization, ancestry/lifecycle validation, audit/idempotency and minimal UI. Keep the existing Apps Script + Sheets platform as the initial candidate and prove its limits before committing to it. Do not request TEST/DEVELOP exports for this work. Keep migration-specific reconciliation and legacy Assignment grant migration as a separate later workstream requiring actual source snapshots. Do not switch platforms or mutate any live environment without the relevant approval.
 
 ---
 
