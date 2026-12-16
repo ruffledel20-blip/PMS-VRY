@@ -6773,3 +6773,8 @@ The applicability matrix was generated from the existing 28×9 Section 57 table;
 
 ### Exact next action
 Review the physical proposal against the existing Audit_Logs identity contract and actual Apps Script/Sheets constraints. Close only evidence-supported issues, then present the exact physical decisions requiring user approval. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production or deploy.
+
+
+### Audit identity and platform constraints checked
+- Read-only source review found the current ten-column Audit_Logs table. Audit_ID is classified POTENTIAL_PRIMARY_KEY; the source helper creates AUD-prefixed IDs under ScriptLock and checks candidate collisions, but historical uniqueness is not proven and no native unique constraint exists. Current Module_Name/User_Email fields remain source evidence, not target fields. The canonical target Audit_Logs schema and physical Audit_ID FK remain open.
+- Official Google docs checked: Apps Script six-minute per-execution runtime (quotas may change); Sheets 20-million-cell/100MB spreadsheet ceiling and 50,000-character Excel-conversion warning; ScriptLock cross-user serialization and SpreadsheetApp.flush() before lock release. Proposal keeps a conservative 40,000-character inline threshold and requires real integration/performance tests.
