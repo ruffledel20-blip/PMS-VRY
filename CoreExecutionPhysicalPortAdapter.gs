@@ -166,6 +166,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     if (input.entity !== 'Project' && String(input.after.Project_ID || '').trim() !== String(input.projectId || '').trim()) {
       throw new Error('AFTER_IMAGE_PROJECT_MISMATCH');
     }
+    if (input.action === 'create' && input.before != null) throw new Error('CREATE_BEFORE_IMAGE_NOT_ALLOWED');
     if (input.action !== 'create' && !input.before) throw new Error('BEFORE_IMAGE_REQUIRED');
     if (input.before && String(input.before[cfg.idField] || '').trim() !== String(input.entityId).trim()) {
       throw new Error('BEFORE_IMAGE_ID_MISMATCH');
@@ -253,6 +254,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
             Number(before.Record_Version) !== Number(input.expectedVersion)) throw new Error('STALE_RECORD_VERSION');
 
         var operationId = port.newId('OP');
+        if (port.findOperationById(operationId)) throw new Error('DUPLICATE_OPERATION_ID');
         var beforeEvidence = before === null ? null :
           appendEvidence('OPERATION', operationId, 'BEFORE_IMAGE', physical.pmsCorePhysicalCanonicalJson(before));
         var afterEvidence = appendEvidence('OPERATION', operationId, 'AFTER_IMAGE', physical.pmsCorePhysicalCanonicalJson(after));
@@ -264,7 +266,6 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           afterEvidenceId: afterEvidence.id, beforeImageHash: beforeEvidence && beforeEvidence.hash,
           afterImageHash: afterEvidence.hash, createdAt: stamp
         });
-        if (port.findOperationById(operationId)) throw new Error('DUPLICATE_OPERATION_ID');
         try { port.appendOperationRow(operation); }
         catch (writeError) {
           var afterOperationAppendError = port.findOperationById(operationId);
