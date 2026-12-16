@@ -1,3 +1,30 @@
+# Current operational checkpoint — Project Controls reporting field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `83167abc2be095459abcb2e808071706352f4564`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` §§1–6, the source-reviewed dictionary rows, `Code.gs apiSaveProjectControlRecord` and active `index.html REGISTRY_SCHEMAS`.
+- Classified 16 parity-only fields across Milestones (3), Deliverables (6) and Permits (7) in the canonical schema closure matrix and acceptance traceability crosswalk.
+- Explicitly classified optional baseline/actual/submission/approval/validity date text without asserting strict backend date validation; optional free-text remarks/categories; Deliverable Revision_Number as a text label (not a numeric sequence/FK); Permit requirement fields as free text (not Document_Register ID arrays); and Deliverables' workflow-specific approval/priority values.
+- Preserved the Government_Agency UI-required/backend-unvalidated gap. The three affected fields (Government_Agency, Deliverables Approval_Status and Priority) remain marked for contract reconciliation. PMS-REP-003 report projection mapping and PMS-GOV-007 backend validation remain OPEN.
+- No dictionary status promotion or new finding/dependency/acceptance IDs.
+
+### Verified result and remaining limits
+- Matrix remains 755 records; crosswalk remains 895 records (771 FIELD + 124 RELATIONSHIP).
+- Semantic `SCHEMA_HEADER_PARITY_ONLY` count reduced by 16 from 166 to 150. The separate traceability dimension was not altered.
+- Active reporting projection mismatch remains open: use the current field dictionary to define title/status/date/owner projection precedence; do not infer a new business date from similarly named fields. Current active consumers include index.html and PMO digest; Presentation.html was removed.
+- Backend requiredness, enum and date validation remains open under PMS-GOV-007. UI dropdown values do not prove backend whitelists. Physical types/nullability and acceptance coverage remain unapproved/unexecuted.
+
+### Programme status and safety
+WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. Documentation-only changes. No source code, runtime schema, data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests, migration, import/export, deployment or Production action occurred. Zero-cost, preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Continue with the remaining evidence-backed Reporting and operational-ledger fields, prioritizing Risks, Issues, Approvals, Client Presentations and Escalations where existing source audits provide complete semantics. Keep report projection precedence and PMS-GOV-007 backend validation gaps explicit. Then reconcile typed FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across before assessing Gate 1. Do not begin runtime schema changes before applicable readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — Financial Monitoring and Procurement field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
