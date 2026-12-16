@@ -1,3 +1,27 @@
+# LATEST TEST FIX CHECKPOINT — CORRECT NESTED DOMAIN REFERENCE — 2026-12-16
+
+## User's latest full-suite result
+- User ran `node --test` from the repository's `tests` directory.
+- **102 tests; 91 passed; 11 failed; 0 cancelled/skipped/todo.**
+- All 11 failures originate in `tests/core_execution_sheets_adapter.test.js` setup at line 87, before adapter operations execute.
+- The exact defect was `domain.domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT`. The test imports `CoreExecutionDomain.gs` as `domain`; the module exports `PMS_CORE_EXECUTION_ENTITY_CONTRACT` directly, so the nested `domain.domain` access is invalid.
+ 
+## Implemented
+- Corrected the single fixture reference to `domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT`.
+- No runtime/adapter source change was required for this defect.
+- Code commit: `ba8fdd70d9124d0d80674153f15e2d67c2bbb373`.
+
+## Verification and next action
+- The correction has **not yet been executed**. The 91/11 result is evidence for the pre-correction snapshot only.
+- Download a fresh ZIP of `modernization/control-baseline`; from its `tests` directory run `node.exe --test` and provide the complete output.
+- Do not report the full suite as passing until that run confirms it.
+- Continue offline/synthetic-port only. No live Apps Script, spreadsheet, environment mutation, migration or deployment.
+
+## Programme gates
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package status promotion.
+
+---
+
 # LATEST TEST FIX CHECKPOINT — REMOVE FINAL TEST-ONLY GLOBAL — 2026-12-16
 
 ## User's latest full-suite result
