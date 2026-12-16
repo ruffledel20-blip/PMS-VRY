@@ -1,3 +1,12 @@
+## Offline physical-contract increment — 2026-12-16
+
+Added `CoreExecutionPhysicalContract.gs` as a pure offline module and `tests/core_execution_physical_contract.test.js` with focused Node test cases. The module centralizes exact approved ordered headers for request ledger/events, operation journal/events, evidence chunks and Audit_Logs; canonical JSON serialization; request/operation/audit row builders; operation transition validation; Unicode-safe evidence chunking and per-chunk/full SHA-256 verification through an injected hash service; and unique Audit_Logs append/read-back with Operation_ID and Audit_ID preflight plus ambiguous-write lookup (never blind retry).
+
+The module is intentionally standalone at this increment. The existing `CoreExecutionSheetsAdapter.gs` has NOT yet been refactored to consume it; legacy prototype DTOs and the old rollback audit behavior remain in that coordinator and are still blockers. No source runtime integration, SpreadsheetApp/LockService adapter, storage initialization, or environment mutation occurred.
+
+**Test evidence:** ten Node test cases were added. They have NOT been executed in this session. The GitHub repository returned no workflow runs and no commit status for the implementation commit; no local Node runtime was available through the connected repository workflow. Treat tests as authored but unexecuted, not passing evidence.
+
+**Next exact action:** run `node --test tests/core_execution_physical_contract.test.js` in a local Node environment, correct any failures, then refactor the injected-port coordinator to use these builders and port methods for append-only events/evidence/audit uniqueness. Remove the generic `deleteEntity` dependency and replace it with the narrowly guarded create-compensation primitive. Keep all acceptance/gate statuses unchanged.
 ## Latest checkpoint — physical adapter/recovery contract defined — 2026-12-16
 
 The new `CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md` translates the approved DEC-016/017/018/019 design into exact physical DTO mappings and port/failure semantics. It resolves the design ambiguity for:
