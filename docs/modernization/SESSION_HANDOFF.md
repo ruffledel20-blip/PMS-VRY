@@ -6778,3 +6778,17 @@ Review the physical proposal against the existing Audit_Logs identity contract a
 ### Audit identity and platform constraints checked
 - Read-only source review found the current ten-column Audit_Logs table. Audit_ID is classified POTENTIAL_PRIMARY_KEY; the source helper creates AUD-prefixed IDs under ScriptLock and checks candidate collisions, but historical uniqueness is not proven and no native unique constraint exists. Current Module_Name/User_Email fields remain source evidence, not target fields. The canonical target Audit_Logs schema and physical Audit_ID FK remain open.
 - Official Google docs checked: Apps Script six-minute per-execution runtime (quotas may change); Sheets 20-million-cell/100MB spreadsheet ceiling and 50,000-character Excel-conversion warning; ScriptLock cross-user serialization and SpreadsheetApp.flush() before lock release. Proposal keeps a conservative 40,000-character inline threshold and requires real integration/performance tests.
+
+
+## User approval — physical design baseline — 2026-12-16
+
+The user approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` as the physical design baseline for implementation planning. DEC-017 records the approval boundary: the 13-table proposal is the planning baseline; no initialization, manifest/header change, live storage access, environment mutation, migration, deployment or Production modification is authorized.
+
+### Follow-on design gap closure
+Read-only review of the current source confirmed the ten-column Audit_Logs source contract and `writeAuditLog_` writer. `Audit_ID` remains only a potential key: the AUD-prefixed generator scans for candidate collisions under ScriptLock, but historical uniqueness is unproven. Historical actor labels are not stable User FKs; source resource labels/Record_ID cannot safely become target resource/entity keys. The parent proposal also lacked a general evidence owner for oversized API response payloads.
+
+Created `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` proposing the target Audit_Logs ordered headers and append-only key/actor/resource/entity semantics, historical ID preflight, generalized evidence owner (`OPERATION`/`REQUEST`) and `API_Request_Ledger.Response_Evidence_ID`. This addendum is FOR REVIEW and is not binding. The 28×9 resource/action matrix remains a separate proposal and is not approved by DEC-017. Platform suitability is still conditional on isolated Apps Script/Sheets integration and capacity tests.
+
+No source code, runtime manifest, spreadsheet, headers, audit rows, TEST/DEVELOP/Production resource, migration or deployment was changed. All 89 registered acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN; WP-03 remains in design closure and existing gates remain unchanged.
+
+**Next exact action:** request/record review of the audit/evidence addendum; then close the applicability matrix and prepare isolated platform integration tests. Do not initialize or connect live storage or change any environment.
