@@ -6546,3 +6546,8 @@ Close the DEC-012 request/idempotency/write-journal mapping against the existing
 
 ### Exact next action
 Make `CoreExecutionSheetsAdapter.gs` implement the same repository interface as `CoreExecutionRepository.gs`, then compose it with `CoreExecutionService.gs` using synthetic server-side actor/assignment/grant providers. Test the full service-to-port flow, especially under-lock reauthorization and request/operation/audit evidence. Keep the operation journal logical and fake-port-only until the schema closure and physical contract are approved.
+
+
+### Continuation prompt cleanup and current checkpoint
+- `8b82b68e7dae64def19f36df5486998051c2e079` — refreshed the top target-first override with the 51-test evidence and exact next action; explicitly marked the older workbook inventory checkpoint as historical and superseded; corrected an escaped newline that had joined two prompt bullets.
+- **Branch HEAD before this handoff refresh:** `8b82b68e7dae64def19f36df5486998051c2e079`.
