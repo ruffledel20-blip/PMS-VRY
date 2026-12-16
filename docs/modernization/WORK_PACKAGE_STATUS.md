@@ -1,3 +1,30 @@
+# Current operational checkpoint — Weekly Reports field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `852fa5be8970f660ad75a04d2534ca394103bc80`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused the existing `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §2 and §6 plus the 26 source-reviewed `WEEKLY_REPORTS` dictionary entries and `Code.gs apiSaveWeeklyReport`; no source audit was repeated.
+- Classified 20 previously parity-only Weekly Reports FIELD crosswalk entries in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` and updated the corresponding semantic review entries in `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Contracts now explicitly cover the paired reporting-period labels; optional narrative fields; Responsible_Team_Lead as a defaulted free-text display label, not a User FK; planned/actual progress as blank or 0–100 numeric values with create defaults and omission-preserving update behavior; and Project_Status as a same-Project historical snapshot.
+- No dictionary metadata/status was promoted. No new audit, dependency, relationship or acceptance ID was created.
+
+### Verified result and remaining limits
+- Matrix remains 755 records; crosswalk remains 895 records (771 FIELD + 124 RELATIONSHIP).
+- Semantic `SCHEMA_HEADER_PARITY_ONLY` count reduced by 20, from 209 to 189. The independent traceability-status dimension was not changed.
+- All 20 fields are `CONFIRMED_SCOPE_CANDIDATE` in the semantic review dimension; this does not mean physical schema approval or test completion.
+- TST-SCH-002 remains structural header-parity evidence only. Acceptance scenarios remain NOT_STARTED. Physical type/precision/length/nullability/default decisions and ordered manifest/initializer/consumer parity remain part of canonical schema approval.
+- Weekly Reports are Project-scoped. The optional source Module reference (currently `Main_WBS_ID`) must map to canonical `Modules.Module_ID` and remain active/same-Project; blank remains Project-wide. This relationship was not reclassified in this field-only tranche.
+
+### Programme status and safety
+WP-03 remains AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 XWP groups remain OPEN. No runtime code, physical schema, data, TEST or Production resource was changed or accessed. No tests, migration, import/export, deployment or Production action occurred. Zero-cost, data-preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Continue the existing source-backed Reporting/operational-ledger tranche, prioritizing report projections and the remaining parity-only fields in Financial Monitoring, Procurement/Logistics and Team Workload. Reconcile only fields whose source writer, validation and consumer semantics are explicitly evidenced. Preserve open numeric precision/overflow, optional Module-reference, export-scope and acceptance gaps; do not infer test coverage from structural parity. Then reconcile remaining type/FK/consumer gaps, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not begin runtime schema changes before applicable readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — PMO snapshot field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
