@@ -1,3 +1,37 @@
+## LATEST CONTINUATION CHECKPOINT — schema closure matrix semantic-link reconciliation — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this handoff update:** `1bd1aa6398f6a35eb04c98c79aafa57e60428f1c`.
+
+### Live branch verification
+- Repository default branch remains `main`; authoritative programme branch remains `modernization/control-baseline`.
+- Current branch heads at checkpoint recovery: `modernization/control-baseline` was `7c2ddd1fbf2201e2e8491ebd79ad05db5cd20146`; `main` was `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` was `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- Since the prior documented Project/Module checkpoint at `e1f919f68052d19b6d93718ecde60227d1fbce0b`, the live authoritative branch had three commits changing only the closure matrix and the two checkpoint documents. This tranche adds the matrix and control-document commits recorded below. No branch merge/switch occurred.
+
+### Completed this tranche
+- Compared the current 755-record, 20-column `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with the current `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Found 55 stale `SCHEMA_HEADER_PARITY_ONLY` matrix semantic statuses despite exact current semantic dispositions in the crosswalk: 44 ACCEPTANCE_CROSSWALK rows and 11 STATUS_RECONCILIATION rows.
+- Synchronized all 55 records using exact source table/field matches. Updated the crosswalk metadata status, semantic-review status and traceability status in the matrix. For the 44 ACCEPTANCE_CROSSWALK rows, changed the target disposition to state that semantic scope is linked but the target field contract remains open; changed parity-only contract status to `TARGET_CONTRACT_RECONCILIATION_REQUIRED`. Preserved the existing target disposition/contract status for the 11 STATUS_RECONCILIATION rows.
+- Read-back validation before commit: 755 data rows, 20 columns on every row, 755 unique matrix IDs, no unmatched source table/field pairs, and zero remaining `SCHEMA_HEADER_PARITY_ONLY` values in the matrix semantic-review column.
+- Commits: matrix `a356b3703bbd624b663486186361a90695870bdb`; work-package status `1bd1aa6398f6a35eb04c98c79aafa57e60428f1c`. This handoff update follows.
+- No dictionary status, source evidence, acceptance scenario status, finding, dependency, relationship, decision or XWP status was promoted/closed. No tests were executed.
+
+### Current programme position
+- Field dictionary remains 771 rows: 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Closure matrix remains a design-control artifact, not an approved canonical schema.
+- All 40 Project/Module STATUS_RECONCILIATION target dispositions remain proposed/open pending full target type, nullability, default, key/FK, validation and migration closure.
+- Permission design baselines are already documented: 28 canonical resources × nine action applicability cells; Assignment_ID × Resource_Key grant identity; fail-closed semantics; trusted-Administrator-only grant management; no role fan-out. These are design proposals under binding decisions, not approved physical schema or implemented authorization.
+- TEST/DEVELOP/PRODUCTION row-level snapshots for Role_Permissions, Project_Assignments, Users and Projects have not been collected. Source-row migration preflight and Assignment_ID-specific grant mapping therefore remain blocked; do not infer grants or fan out by role.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 XWP groups OPEN. No canonical physical schema or bounded implementation package has passed readiness review.
+
+### Safety and non-actions
+Documentation/control artifacts only. No application source, runtime schema, database, spreadsheet, Apps Script, permission row, TEST or Production resource was accessed or modified. No test, preflight, import/export, migration or deployment was executed. Zero-cost, historical preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue the permission/action page-parity preflight using the existing source-backed `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` and related permission audits; record endpoint-to-canonical-resource/action coverage and unresolved enforcement gaps without reopening DEC-008/009/013/014. Obtain frozen read-only CSV snapshots of `Role_Permissions`, `Project_Assignments`, `Users` and `Projects` independently for TEST, DEVELOP and PRODUCTION to run the existing deterministic source-row migration inventory. Do not write grants or modify any environment. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Project and Module status-reconciliation target dispositions — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
