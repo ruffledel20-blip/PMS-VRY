@@ -1,28 +1,29 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-16 — 45/45 OFFLINE TESTS PASSED
+# LATEST VERIFIED CHECKPOINT — 2026-12-16 — 51/51 OFFLINE TESTS PASSED
 
 This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
 
 ## User-verified fresh-ZIP validation
 
-The user downloaded and extracted the current `modernization/control-baseline` branch and ran all three Node.js suites in PowerShell:
+The user downloaded and extracted the latest `modernization/control-baseline` branch ZIP and supplied complete PowerShell output for all three Node.js suites:
 
 - `tests/core_execution_physical_contract.test.js`: **10/10 passed**.
 - `tests/core_execution_sheets_adapter.test.js`: **11/11 passed**.
-- `tests/core_execution_physical_port_adapter.test.js`: **24/24 passed**.
-- **45 distinct test cases passed; 0 failed, skipped, cancelled or todo.**
-- The physical-port suite was also run separately and passed 24/24, including all four ambiguous persisted append recovery tests.
-- Previous recorded successful executions: 61. These latest full-suite runs add 45, for **106 successful test executions cumulatively**. Duplicate runs are not counted as distinct test cases.
+- `tests/core_execution_physical_port_adapter.test.js`: **30/30 passed**.
+- **51 distinct test cases passed; 0 failed, skipped, cancelled or todo.**
+- The physical-port suite includes projection-write failure/no-op recovery, event-chain alignment, request reconciliation after completion, lock release, and append ambiguity coverage.
 
-The four newly verified recovery cases cover ambiguous persisted appends for the API request row, operation journal row, request event and operation event. The three tested test-file blobs on the authoritative branch are:
+The latest full regression adds 51 successful executions to the 106 previously recorded, for **157 cumulative successful test executions**. Repeated executions are not counted as distinct test cases.
+
+Tested test-file blob SHAs:
 - Physical contract: `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`
 - Sheets adapter prototype: `42599c67ad2fdde8076c14e29ca06e5c59d88068`
-- Physical-port adapter: `85d4bd1aa745614c3f62e81a73077ddfff4ec060`
+- Physical-port adapter: `2e9bd9160ff47587f3c06a8a586ddee497933852`
 
-Authoritative branch and tested source baseline before this documentation refresh: `modernization/control-baseline` at `76ac5caa023397e0209d2b8dd6be243f4451c018`.
+Authoritative branch: `modernization/control-baseline`; tested HEAD: `3e47cc41ab7cf7d0e2ecd8c75e7291fbed4c38aa`.
 
 ## What this evidence establishes — and does not establish
 
-This is user-executed deterministic offline Node test evidence. It validates the tested synthetic contracts and recovery cases only. It does **not** establish a concrete Apps Script/Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, production readiness or programme gate closure. The physical-port coordinator remains an injected-port offline implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
+This is user-executed deterministic offline Node test evidence using synthetic/injected ports. It validates the tested contract and recovery behavior only. It does **not** establish a concrete Apps Script/Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The physical-port coordinator remains an injected-port offline implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
 
 ## Programme status remains unchanged
 
@@ -34,13 +35,15 @@ This is user-executed deterministic offline Node test evidence. It validates the
 
 ## Next bounded technical action
 
-Continue offline only. Inspect the current coordinator and port contract, then extend deterministic failure-injection coverage for projection write/read-back failures, update compensation, interrupted request/operation transitions, and operation sequence/attempt-number integrity. Add only behavior supported by the existing port contract; do not invent global evidence enumeration or orphan-detection APIs.
+Continue offline only. Review the now-tested coordinator and port contract for remaining recovery gaps, prioritizing update compensation and interrupted request/operation transitions. Confirm sequence/attempt-number semantics against the approved contract before changing them; do not invent retry orchestration or attempt-history rules. Do not add global evidence enumeration or orphan-detection APIs unless the port contract explicitly supports safe enumeration.
 
-After that bounded tranche, run the affected suite and all three regression suites, review the diffs, and update the control records with actual evidence.
+For the next increment, add only contract-supported deterministic failure-injection tests, run the affected suite and all three regression suites, inspect the complete diff, and update control records with actual evidence. Keep implementation progress focused on closing the offline coordinator contract rather than expanding documentation-only audits.
 
 ## Non-actions and binding constraints
 
 No SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, storage initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Keep work zero-cost. Preserve historical data and IDs; never guess mappings or silently correct source data. TEST validation remains mandatory before Production, and Production changes require separate explicit authorization.
+
+---
 
 ---
 
