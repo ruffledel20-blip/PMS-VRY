@@ -92,13 +92,31 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     return row;
   }
   function updateRequest(request, next) {
-    port.updateRequestProjection(request.Request_ID, request, next);
+    var current = port.findRequestByScope(request.Scope_Key);
+    if (!current || current.Request_ID !== request.Request_ID) throw new Error('REQUEST_PROJECTION_NOT_FOUND');
+    if (!same(current, next)) {
+      try { port.updateRequestProjection(request.Request_ID, current, next); }
+      catch (writeError) {
+        var afterError = port.findRequestByScope(request.Scope_Key);
+        if (!afterError || !same(afterError, next)) throw writeError;
+        return afterError;
+      }
+    }
     var observed = port.findRequestByScope(request.Scope_Key);
     if (!observed || !same(observed, next)) throw new Error('REQUEST_PROJECTION_READBACK_MISMATCH');
     return observed;
   }
   function updateOperation(operation, next) {
-    port.updateOperationProjection(operation.Operation_ID, operation, next);
+    var current = port.findOperationById(operation.Operation_ID);
+    if (!current || current.Operation_ID !== operation.Operation_ID) throw new Error('OPERATION_PROJECTION_NOT_FOUND');
+    if (!same(current, next)) {
+      try { port.updateOperationProjection(operation.Operation_ID, current, next); }
+      catch (writeError) {
+        var afterError = port.findOperationById(operation.Operation_ID);
+        if (!afterError || !same(afterError, next)) throw writeError;
+        return afterError;
+      }
+    }
     var observed = port.findOperationById(operation.Operation_ID);
     if (!observed || !same(observed, next)) throw new Error('OPERATION_PROJECTION_READBACK_MISMATCH');
     return observed;
