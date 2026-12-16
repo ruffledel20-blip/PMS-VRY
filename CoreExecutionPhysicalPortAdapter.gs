@@ -518,7 +518,36 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         }
         throw new Error('EXECUTION_OUTCOME_REQUIRES_RECONCILIATION:' + message);
       } finally {
-        try { port.flush(); } finally { port.releaseLock(lock); }
+        try {
+          port.flush();
+        } catch (finalFlushError) {
+          if (auditCommitted) {
+            message = 'FINAL_LOCK_RELEASE_FLUSH_FAILED:' +
+              String(finalFlushError && (finalFlushError.message || finalFlushError) || finalFlushError);
+            if (request && requestEventStatus !== 'RECONCILIATION_REQUIRED' && !requestEventUnverified) {
+              try {
+                appendRequestTransition(request, actor, requestEventStatus || request.Status,
+                  'RECONCILIATION_REQUIRED', 'POST_COMMIT_FINAL_FLUSH_FAILURE', {failure: message});
+                requestEventStatus = 'RECONCILIATION_REQUIRED';
+                var finalFlushReconciliation = Object.assign({}, request, {
+                  Status: 'RECONCILIATION_REQUIRED', Failure_Message: message.slice(0, 500),
+                  Updated_At: port.now()
+                });
+                request = updateRequest(request, finalFlushReconciliation);
+              } catch (finalFlushJournalError) {
+                message += '; REQUEST_RECONCILIATION:' +
+                  String(finalFlushJournalError && (finalFlushJournalError.message || finalFlushJournalError) ||
+                    finalFlushJournalError);
+              }
+            } else if (requestEventUnverified) {
+              message += '; REQUEST_EVENT_TRANSITION_UNVERIFIED';
+            }
+            throw new Error('COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION:' + message);
+          }
+          throw finalFlushError;
+        } finally {
+          port.releaseLock(lock);
+        }
       }
     }
   };
