@@ -128,6 +128,19 @@ The prior prototype emitted a commit audit and could later emit a rollback audit
 - If audit append is ambiguous, search by Operation_ID and verify the complete row. If found and exact, reuse its Audit_ID and continue; if absent, compensate only under the exact guarded rule; if mismatched or unreadable, stop for reconciliation. Never append a second row.
 - Once the unique audit row is verified, the operation is committed for audit purposes. A later request-response write failure must not roll back the business mutation or append a rollback audit. Preserve the committed operation and resolve the request response through reconciliation.
 
+
+### 4.1 Ambiguous compensation response
+
+A guarded compensation call can persist the exact restoration/removal and still return an error because its response was lost. The coordinator must classify that outcome by exact entity read-back while retaining the lock:
+
+- For an update, the only verified compensation image is the exact canonical before-image.
+- For a create, the only verified compensation result is exact absence of the created entity.
+- If the exact expected restored state is observed after a compensation call was attempted, classify compensation as VERIFIED even if the call threw; retain the reported write error as diagnostic evidence.
+- If read-back is unavailable, differs from the expected restored state, or the guarded compensation was not attempted, classify as FAILED and require reconciliation.
+- Never infer successful compensation solely from a successful return, nor failed compensation solely from a thrown response.
+
+This read-back rule does not relax the exact-after-image compare-and-set precondition and does not permit overwriting a foreign change.
+
 ## 5. Required injected-port methods
 
 The coordinator must require explicit methods for:
