@@ -174,3 +174,8 @@ The complete 28×9 matrix and 14-row PMO endpoint disposition are approved as bi
 `CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md` now defines the exact DTO-to-header mapping, append-only event contract, generalized evidence ownership, audit uniqueness/ambiguous-write resolution and guarded compensation semantics. This closes the design-specification gap only; it does not mean the prototype code has been aligned or the integration entry prerequisites have passed.
 
 **Revised sequence:** (1) implement and test the physical contract in the offline injected-port coordinator and synthetic port; (2) demonstrate all offline failure-injection and evidence-integrity exit criteria; (3) only then propose a concrete SpreadsheetApp/LockService adapter and request separate explicit authorization to provision a disposable Apps Script project and spreadsheet. The current repository still has no concrete Sheets adapter. No registered acceptance status or gate is promoted by this documentation update.
+
+
+## 13. Offline physical-contract module added — 2026-12-16
+
+A standalone offline module (`CoreExecutionPhysicalContract.gs`) and focused Node tests (`tests/core_execution_physical_contract.test.js`) now encode exact physical row shapes, append-only event row builders, operation transition checks, Unicode-safe evidence chunking/hash reconstruction, and unique Audit_Logs append/read-back. These are authored artifacts only; the Node tests have not yet been executed. The existing coordinator is not yet integrated with the module, so the integration readiness blockers remain open. No integration scenario, acceptance status or gate is promoted.
