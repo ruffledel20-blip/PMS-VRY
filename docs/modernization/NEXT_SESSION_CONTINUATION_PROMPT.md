@@ -1,3 +1,11 @@
+# LATEST USER-DIRECTED OVERRIDE — AUDIT IDENTITY / PLATFORM REVIEW RECORDED — 2026-12-16
+
+The physical proposal now includes read-only evidence on source Audit_Logs identity and current Google platform constraints. Source Audit_ID is only POTENTIAL_PRIMARY_KEY: generation checks candidates under ScriptLock, but historical uniqueness and target Audit_Logs identity are not proven. Target canonical Audit_Logs headers and Audit_ID FK remain open. Apps Script currently documents six minutes per execution; Sheets documents 20 million cells / 100MB and warns on cells above 50,000 characters during Excel conversion; ScriptLock requires flush before release for pending spreadsheet writes. See the physical proposal's Section 10.
+
+**Next exact action:** prepare the final physical approval boundary by resolving target Audit_Logs schema/identity and reviewing the exact proposed headers, append-only event tables, evidence chunking, ID generation, request retention and applicability matrix. Do not initialize or connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — PHYSICAL SCHEMA PROPOSAL PREPARED — 2026-12-16
 
 The latest `SESSION_HANDOFF.md` records the canonical permission applicability/migration design and the new `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md`. The proposal defines ordered headers and storage/recovery rules for the first Core Project Execution vertical slice, but is NOT approved for initialization. DEP-125/126/127/128/129 remain OPEN; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN. No runtime, physical schema, spreadsheet or environment was changed.
