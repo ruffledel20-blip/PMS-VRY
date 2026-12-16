@@ -1,3 +1,13 @@
+# LATEST REVIEW OVERRIDE — DEC-018 APPROVED; PMO AUTHORIZATION DISPOSITION PREPARED — 2026-12-16
+
+DEC-018 approval and its physical design register updates are recorded. The next authorization design tranche has also been reconciled against DEC-014's fixed 28-resource × nine-action namespace and source evidence in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md §§56–57. See `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` and §10 of `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`.
+
+Proposed disposition: map derived PMO reads to exact source-module View grants; require the exact nine-source Export union for unified digest copy/export; preserve source-module checks and Project scope. Do not create PMO resource keys. Block manual digest dispatch because `dispatch` is not in DEC-014's action vocabulary. Defer separate Escalations, PMO Snapshots, Client Presentation publication and bearer-token capabilities. Keep digest trigger configuration, System Readiness/Cutover Checklist and Audit history trusted-Administrator-only. Never expose bearer tokens in ordinary metadata.
+
+The 28×9 applicability matrix remains 252 evidence-backed proposal cells, not approved grants. The 14-row PMO disposition CSV is a recommendation pending user approval. Do not promote either status or implement permission changes without approval.
+
+**Next exact action:** obtain user approval or requested amendments to the complete 28×9 applicability matrix and PMO endpoint disposition. In parallel, prepare the isolated Apps Script/Sheets integration and failure-recovery test plan; no live storage/environment access, schema initialization, migration or deployment is authorized.
+
 # LATEST REVIEW OVERRIDE — DEC-018 AUDIT/EVIDENCE PHYSICAL DESIGN APPROVED — 2026-12-16
 
 The user approved `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` as an extension of DEC-017. DEC-018 records the binding planning decision: the Core Project Execution physical design baseline is now 14 tables (the original 13-table proposal plus canonical `Audit_Logs`). The existing `Core_Execution_Evidence_Chunks` table uses generalized `Owner_Type + Owner_ID + Payload_Kind` ownership, and `API_Request_Ledger` includes `Response_Evidence_ID`.
