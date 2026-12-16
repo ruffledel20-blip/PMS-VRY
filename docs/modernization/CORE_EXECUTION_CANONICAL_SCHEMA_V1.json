@@ -1,5 +1,4 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
   "specification_id": "PMS-VRY-CORE-EXECUTION-CANONICAL-SCHEMA",
   "version": "1.0.0",
   "status": "APPROVED_FOR_IMPLEMENTATION_PLANNING_NOT_INITIALIZED",
@@ -182,12 +181,6 @@
       "primary_key": [
         "Assignment_ID"
       ],
-      "unique_keys": [
-        [
-          "User_ID",
-          "Project_ID"
-        ]
-      ],
       "foreign_keys": [
         [
           "User_ID",
@@ -205,7 +198,17 @@
           "User_ID"
         ]
       ],
-      "policy": "mutable_current_state"
+      "policy": "mutable_current_state",
+      "conditional_unique_keys": [
+        {
+          "fields": [
+            "User_ID",
+            "Project_ID"
+          ],
+          "when": "Assignment_Status = ACTIVE",
+          "rule": "At most one active assignment for the same User_ID and Project_ID; historical inactive assignments remain preserved."
+        }
+      ]
     },
     {
       "name": "Permission_Grants",
@@ -230,7 +233,12 @@
           "Assignment_ID"
         ]
       ],
-      "policy": "mutable_current_state"
+      "policy": "mutable_current_state",
+      "notes": [
+        "One row per Assignment_ID + Resource_Key + Action_Key.",
+        "New assignments receive no grant rows by default; a missing row denies.",
+        "Only DEC-019 S/C applicability cells can be grant candidates; A/SYS/N are not assignment-grantable."
+      ]
     },
     {
       "name": "Permission_Grant_Events",
@@ -293,10 +301,14 @@
         "Request_ID"
       ],
       "unique_keys": [
-        [
-          "Scope_Key",
-          "Idempotency_Key"
-        ]
+        {
+          "fields": [
+            "Scope_Key",
+            "Idempotency_Key"
+          ],
+          "when": "Idempotency_Key is nonblank",
+          "lifetime": "Lifetime of the ledger; Expires_At does not permit deletion or reuse."
+        }
       ],
       "foreign_keys": [
         [
@@ -315,7 +327,17 @@
           "Evidence_ID"
         ]
       ],
-      "policy": "mutable_current_state_no_pruning"
+      "policy": "mutable_current_state_no_pruning",
+      "typed_references": [
+        {
+          "field": "Response_Evidence_ID",
+          "target_table": "Core_Execution_Evidence_Chunks",
+          "owner_type": "REQUEST",
+          "owner_id_field": "Request_ID",
+          "payload_kind": "RESPONSE_JSON",
+          "when": "Response_JSON is stored out-of-line"
+        }
+      ]
     },
     {
       "name": "API_Request_Events",
@@ -376,11 +398,14 @@
         "Operation_ID"
       ],
       "unique_keys": [
-        [
-          "Request_ID",
-          "Operation_Sequence",
-          "Attempt_Number"
-        ]
+        {
+          "fields": [
+            "Request_ID",
+            "Operation_Sequence",
+            "Attempt_Number"
+          ],
+          "rule": "Each operation attempt is a distinct immutable identity; retries create a new Operation_ID and Attempt_Number."
+        }
       ],
       "foreign_keys": [
         [
@@ -425,7 +450,23 @@
           "Sub_Tasks"
         ]
       },
-      "policy": "mutable_attempt_row_with_append_only_events"
+      "policy": "mutable_attempt_row_with_append_only_events",
+      "typed_references": [
+        {
+          "field": "Before_Image_Evidence",
+          "target_table": "Core_Execution_Evidence_Chunks",
+          "owner_type": "OPERATION",
+          "owner_id_field": "Operation_ID",
+          "payload_kind": "BEFORE_IMAGE"
+        },
+        {
+          "field": "After_Image_Evidence",
+          "target_table": "Core_Execution_Evidence_Chunks",
+          "owner_type": "OPERATION",
+          "owner_id_field": "Operation_ID",
+          "payload_kind": "AFTER_IMAGE"
+        }
+      ]
     },
     {
       "name": "Core_Execution_Operation_Events",
@@ -510,11 +551,6 @@
       "primary_key": [
         "Audit_ID"
       ],
-      "unique_keys": [
-        [
-          "Operation_ID"
-        ]
-      ],
       "foreign_keys": [
         [
           "Actor_User_ID",
@@ -547,10 +583,19 @@
           "Operation_ID"
         ]
       ],
-      "policy": "append_only"
+      "policy": "append_only",
+      "conditional_unique_keys": [
+        {
+          "fields": [
+            "Operation_ID"
+          ],
+          "when": "Operation_ID is nonblank",
+          "rule": "At most one canonical Audit_Logs row per committed Operation_ID."
+        }
+      ]
     }
   ],
-  "relationship_enforcement": "Application-enforced under a shared ScriptLock for Google Sheets; Sheets does not provide native relational unique/FK constraints or multi-table transactions.",
+  "relationship_enforcement": "Application-enforced under a shared ScriptLock for Google Sheets; Sheets does not provide native relational unique/FK constraints or multi-table transactions. Conditional uniqueness and typed owner/entity references must be checked in the repository/service layer.",
   "readiness_gates": {
     "before_offline_schema_validator": "The ordered headers, key definitions, type families and typed ownership rules in this file may be validated offline without storage access.",
     "before_runtime_schema_initialization": [
@@ -591,5 +636,29 @@
     "TEST validation before Production.",
     "No Production changes without explicit authorization.",
     "No live storage access, schema initialization, migration, deployment or environment mutation is authorized by this specification."
-  ]
+  ],
+  "specification_format": "PMS-VRY canonical physical schema planning specification",
+  "field_contract_gaps": [
+    {
+      "table": "API_Request_Events",
+      "field": "Prior_Status",
+      "gap": "Exact nullability for the initial request-state event must be confirmed against the approved state-transition implementation before runtime initialization."
+    },
+    {
+      "table": "API_Request_Events",
+      "field": "Event_Details",
+      "gap": "Exact per-event payload schema and requiredness must be validated against the request event builder."
+    },
+    {
+      "table": "Core_Execution_Operation_Events",
+      "field": "Prior_Status",
+      "gap": "Exact nullability for the initial PREPARED event must be confirmed against the approved operation state-transition implementation before runtime initialization."
+    },
+    {
+      "table": "Core_Execution_Operation_Events",
+      "field": "Event_Details",
+      "gap": "Exact per-event payload schema and requiredness must be validated against the operation event builder."
+    }
+  ],
+  "scope_limitations": "This 14-table package is the first Core Project Execution vertical slice only. It does not close the full target schema for all application domains."
 }
