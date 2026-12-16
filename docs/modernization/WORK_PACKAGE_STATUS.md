@@ -1,3 +1,37 @@
+# Current operational checkpoint — Risk, Issue and Approval field-contract reconciliation (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified starting HEAD before this tranche:** `b99f144c043c8845b503064c15743cbe907541de`  
+**Latest completed documentation commit before this checkpoint update:** `98941e910f204aedb6ab4021745f841dde4ff9fb`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused current field dictionary, schema inventory, relationship register, canonical schema closure matrix, acceptance crosswalk, Project Controls validation audit, active Code.gs/Governance.gs/index.html and existing findings. No unrelated audit was repeated.
+- Reconciled 34 canonical schema matrix records and 48 acceptance crosswalk FIELD entries for Risks, Issues and Approvals.
+- Confirmed shared Project Controls writer behavior: active Project, resource Create/Edit, update ownership, Project_ID stamping, optional exact same-Project Module reference; delete paths preserve Risk/Issue Unified_Actions source references.
+- Classified Risk Probability/Impact_Level as explicit 1–5 inputs; Risk_Rating as derived output; identified invalid-input fallback-to-3 defect under PMS-GOV-006.
+- Classified Issue subject, priority/status, date and free-text contracts without confusing Issues.Impact with Risks.Impact_Level.
+- Distinguished the generic Approvals registry (Approval_ID) from the separate Change_Approvals stage workflow (Change_Approval_ID). Preserved PMS-SEC-020 and DEP-128 action-gate defects; reused TST-GOV-003, TST-SEC-001 and TST-SEC-016 where relevant.
+- Retained Related_Main_WBS_ID as a migration-source field mapping to canonical Related_Module_ID; Project_ID remains the owner.
+- No new finding, dependency, relationship or acceptance ID was created.
+
+### Verified result and remaining limits
+- Canonical schema closure matrix: 755 records; 34 records updated.
+- Acceptance crosswalk: 895 records (771 FIELD + 124 RELATIONSHIP); 48 FIELD entries updated.
+- Crosswalk semantic SCHEMA_HEADER_PARITY_ONLY: 133 → 101. Traceability status was not promoted.
+- Dictionary metadata remains exactly 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED; no metadata status was promoted.
+- PMS-GOV-006, PMS-GOV-007, PMS-SEC-020 and DEP-128 remain open. The existing acceptance register still has no dedicated field-behavior scenario for Issue requiredness/status/priority/date contracts or generic Approval registry requiredness/enums/dates. This is a coverage gap, not a completed test.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- Proposed target dispositions are not physical schema approval. Types, length, nullability, defaults, generator parity, complete migration mappings and behavioral evidence remain open.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No runtime source, schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No tests, import/export, migration, deployment or Production action occurred. Zero-cost, historical preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Reconcile the existing typed relationship register against actual writers, readers, validators, UI/report/export consumers and lifecycle/delete guards. Start with the relationships whose target identity or consumer contract is still marked review-required; do not repeat completed Schedule_Dependencies, Activity predecessor, EVM source-array, or Task/Sub-Task source reviews. Then reconcile register-integrity exceptions and the 64 XWP ownership/sequence dependencies, close the remaining permission/action and field/FK migration design prerequisites, and prepare the canonical schema specification plus the first bounded implementation package. No runtime schema change before the applicable readiness gates and explicit environment authorization.
+
+---
+
 # Current operational checkpoint — Client Presentation and Escalation field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
