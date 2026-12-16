@@ -1,3 +1,26 @@
+## LATEST CONTINUATION CHECKPOINT — assignment identity and permission reference closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `71156626c3ce9748e4bd5682f58af326fbd08bb5`.
+
+### Work completed
+- Reused ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 57–61 and binding DEC-008/009/013/014.
+- Reconciled six more identity/permission relationships: Auth_Sessions.User_ID, Project_Assignments.User_ID/Project_ID, Role_Permissions.Role_Name, Project_Assignments role snapshots and Role_Permissions source composite identity.
+- Confirmed target grant identity Assignment_ID + canonical Resource_Key, one unique row per assignment/resource, nine explicit Boolean action flags and all-FALSE initialization. Role_Name + Module_Name is migration evidence only; no role-based fan-out.
+- Reused the complete 28-resource × nine-action applicability matrix and assignment-scoped Administrator read/write/UI design already in sections 57–61. Trusted Administrator management, assignment lifecycle, Project scope, record ownership and approval/archive safeguards remain separate.
+- Relationship register/matrix remains 124/124 aligned: 77 target-semantics-classified but contract-reconciliation-required; 47 evidence gaps.
+- Existing source defects remain open; no implementation or tests are claimed.
+
+### Current status
+XWP 64/64 OPEN; all 89 acceptance scenarios NOT_STARTED; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Register exceptions remain 15 blank master statuses, ten blank dependency types, DEP-072 blank status and DEP-100/124 malformed status-column content. No missing value was guessed.
+
+No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests or migrations executed.
+
+### Exact next action
+Close the remaining 47 relationship evidence gaps using existing audits first, inspecting only missing facets. Then complete canonical field/FK migration mapping and permission source-row preflight, prepare the canonical schema specification from the closed matrix, and define the first bounded implementation package with TEST-only entry criteria and rollback. Do not start runtime schema changes before Gate 1 and package-specific design/readiness conditions are satisfied; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — hierarchy and schedule relationship contract tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
