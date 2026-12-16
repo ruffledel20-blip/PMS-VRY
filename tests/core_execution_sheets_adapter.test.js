@@ -84,7 +84,7 @@ function input(overrides={}) {
 }
 function setup(options={}) {
   const fake=makePort(Object.assign({seed:{Project:[project]}},options));
-  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy,entityContract:domain.domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT});
+  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy,entityContract:domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT});
   return {fake,adapter};
 }
 
