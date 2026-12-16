@@ -1,3 +1,30 @@
+# Current operational checkpoint — Change Set and API Request Ledger source-evidence closure (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this checkpoint tranche:** `df67202c3ac9f54fff9a70c9e9b81efcdc0ca93e`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused `CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md`, `CHANGE_SET_JOURNAL_AUDIT.md` and the existing field dictionary/crosswalk/closure matrix; no broad source audit was repeated.
+- Promoted API_Request_Ledger.Actor_ID, Project_ID and Status to VERIFIED_SOURCE_REVIEW and synchronized the three WP-03 FIELD rows plus six corresponding matrix records. Corrected Project_ID source requiredness to conditional by endpoint scope and Status to system-generated required on reservation.
+- Reconciled the complete source Status behavior: IN_PROGRESS, COMPLETED, INDETERMINATE and RESET_INVALIDATED; documented replay blocking, reset invalidation, retention pruning and expired-row reuse. INDETERMINATE has no automated reconciliation/expiry path in inspected source.
+- Confirmed all 17 Change_Set_Journal fields remain source-verified. Their target contract still requires immutable attempt history and durable reconciliation evidence; five business-row provenance pairs remain mutable latest-transaction pointers.
+- Preserved semantic review, acceptance/test, finding, dependency and relationship statuses. No new IDs were created.
+
+### Current programme status
+- Field dictionary: 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED (771 total).
+- API_Request_Ledger: all 13 fields are source-verified; target actor typing, conditional Project scope, INDETERMINATE reconciliation/retention, immutable history and replay authorization remain design gaps.
+- Change_Set_Journal: all 17 fields are source-verified; immutable Change_Set_Attempts and durable reconciliation evidence remain proposed, not approved.
+- Task/Sub-Task still has 45 PARTIAL_EVIDENCE fields. The three Quality_NCR fields Containment_Status, Root_Cause and Disposition and the two System_Settings fields remain UNCLASSIFIED.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. No canonical physical schema or bounded implementation package is approved.
+
+### Safety and non-actions
+Documentation/control artifacts only. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Reconcile the remaining STATUS_RECONCILIATION matrix records against their source evidence and target disposition, then continue the permission source-row migration and action/page parity preflight. After those closures, complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 # Current operational checkpoint — Quality source-metadata evidence reconciliation (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
