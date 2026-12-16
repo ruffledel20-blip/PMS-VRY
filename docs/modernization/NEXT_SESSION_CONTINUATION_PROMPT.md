@@ -1,3 +1,22 @@
+# VERIFIED FULL OFFLINE TEST SUITE — 102/102 PASS — 2026-12-16
+
+## User-verified full-suite result
+- User downloaded a fresh ZIP of `modernization/control-baseline` and ran `node --test` from its `tests` directory.
+- **102 tests; 102 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: 154.7101 ms.
+- This verifies the offline Node.js test suite for the downloaded branch snapshot. The branch snapshot included the test-fixture correction commit `ba8fdd70d9124d0d80674153f15e2d67c2bbb373` and continuation/control-document commits through `fe67772bae61fbdce0bd52112a56a1b7348cb43a`.
+- This is user-reported execution evidence; it is not a CI run and does not establish Google Apps Script runtime, live Google Sheets integration, concurrency guarantees, TEST acceptance, migration readiness, Production readiness, or gate closure.
+
+## Next programme action
+- Preserve the 102/102 result as the verified offline test baseline.
+- Continue from the next authorized implementation work package/checkpoint in the continuation instructions; do not repeat the completed full suite unless source changes warrant regression testing.
+- Keep all live integrations, environment mutations, migration, deployment and Production changes outside scope unless separately authorized.
+
+## Gate status unchanged
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package completion or gate status is promoted by this unit-test result alone.
+
+---
+
 # LATEST TEST FIX CHECKPOINT — CORRECT NESTED DOMAIN REFERENCE — 2026-12-16
 
 ## User's latest full-suite result
