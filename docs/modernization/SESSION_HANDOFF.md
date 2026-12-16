@@ -1,3 +1,29 @@
+## LATEST CONTINUATION CHECKPOINT — Weekly Reports field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `6db7c91d0101eb3a04e4f945018f78949e5c6cf9`.
+
+### Work completed
+- Verified live branch HEAD and read the mandatory continuation prompt, programme control/decision documents, registers, reset plan, register-integrity audit and the existing Weekly Reports source audit.
+- Reused `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §2/§6, `FIELD_DICTIONARY_BASELINE.csv` and `Code.gs apiSaveWeeklyReport`; no repeated source audit.
+- Closed 20 parity-only Weekly Reports FIELD semantic candidates in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` and set the 20 matching `WP03_ACCEPTANCE_TRACEABILITY.csv` semantic review statuses to `CONFIRMED_SCOPE_CANDIDATE`.
+- Covered paired Reporting_Week/Reporting_Period requirements; optional narrative fields; defaulted free-text Responsible_Team_Lead (not a User FK); blank-or-0–100 planned/actual progress with create defaults and omission-preserving updates; and Project_Status as a same-Project snapshot.
+- No dictionary status promotion or new register IDs. The separate traceability status dimension was not altered.
+
+### Verified result
+- Matrix: 755 records, 20 columns. Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP.
+- Semantic `SCHEMA_HEADER_PARITY_ONLY`: 209 → 189 (20 Weekly Reports fields reclassified).
+- All 89 acceptance scenarios remain NOT_STARTED; TST-SCH-002 is structural parity only. No physical target schema approval or behavioral test completion is claimed.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 64 XWP groups OPEN.
+- Physical field types/precision/length/nullability/defaults and manifest/initializer/consumer parity remain open. Weekly Reports optional Module scope remains a canonical Module FK contract to be approved, not a change performed here.
+
+### Safety and non-actions
+Documentation-only changes on `modernization/control-baseline`. No runtime source, schema, data, spreadsheet, Apps Script, TEST or Production resource changed or was accessed. No tests, import/export, migration, deployment or Production action. No branch switch, merge or new branch. All binding architecture, zero-cost, preservation and authorization constraints remain unchanged.
+
+### Exact next action
+Continue source-backed Reporting/operational-ledger semantic closure using the existing audit, prioritizing Financial Monitoring, Procurement/Logistics and Team Workload. Preserve numeric precision/overflow, Project/Module scope, consumer and acceptance gaps; do not treat structural parity as behavior validation. Then reconcile remaining schema/FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence dependencies before assessing Gate 1. Do not start runtime schema work until the applicable gates are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — PMO snapshot field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this checkpoint update:** `8111904de8e8a9db57f68cba090f8b53378c0d77`.
