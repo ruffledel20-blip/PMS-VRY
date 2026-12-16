@@ -28,6 +28,16 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     Project: 'Projects', Module: 'Modules', Activity: 'Activities',
     Task: 'Tasks', Sub_Task: 'Sub_Tasks'
   };
+  function toDomainHierarchy(snapshot) {
+    snapshot = snapshot || {};
+    return {
+      Project: snapshot.Projects || [],
+      Module: snapshot.Modules || [],
+      Activity: snapshot.Activities || [],
+      Task: snapshot.Tasks || [],
+      Sub_Task: snapshot.Sub_Tasks || []
+    };
+  }
 
   function clone(value) {
     if (Array.isArray(value)) return value.map(clone);
@@ -234,10 +244,10 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         request = storedRequest;
         appendRequestEvent(request, actor, '', 'IN_PROGRESS', 'REQUEST_RESERVED', {endpoint: input.endpoint});
 
-        var hierarchy = port.readHierarchy();
+        var hierarchy = toDomainHierarchy(port.readHierarchy());
         var hierarchyCheck = dependencies.validateHierarchy(hierarchy);
         if (!hierarchyCheck || hierarchyCheck.valid !== true) throw new Error('EXISTING_HIERARCHY_INVALID');
-        var current = port.readEntity(input.entity, input.entityId);
+        var current = port.readEntity(entityKey, input.entityId);
         if (!same(current, before)) throw new Error('STALE_BEFORE_IMAGE');
         if (input.expectedVersion != null && before &&
             Number(before.Record_Version) !== Number(input.expectedVersion)) throw new Error('STALE_RECORD_VERSION');
@@ -283,17 +293,17 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (!stagedCheck || stagedCheck.valid !== true) throw new Error('HIERARCHY_VALIDATION_FAILED');
 
         try {
-          if (input.action === 'create') port.writeEntity(input.entity, input.entityId, null, after);
-          else port.writeEntity(input.entity, input.entityId, before, after);
+          if (input.action === 'create') port.writeEntity(entityKey, input.entityId, null, after);
+          else port.writeEntity(entityKey, input.entityId, before, after);
         } catch (writeError) {
           // A write may persist even when the storage call reports failure.
-          var afterAmbiguousWrite = port.readEntity(input.entity, input.entityId);
+          var afterAmbiguousWrite = port.readEntity(entityKey, input.entityId);
           if (!same(afterAmbiguousWrite, after)) throw writeError;
         }
         entityWriteObserved = true;
-        var persisted = port.readEntity(input.entity, input.entityId);
+        var persisted = port.readEntity(entityKey, input.entityId);
         if (!same(persisted, after)) throw new Error('ENTITY_AFTER_IMAGE_MISMATCH');
-        var persistedHierarchy = port.readHierarchy();
+        var persistedHierarchy = toDomainHierarchy(port.readHierarchy());
         var persistedCheck = dependencies.validateHierarchy(persistedHierarchy);
         if (!persistedCheck || persistedCheck.valid !== true) throw new Error('PERSISTED_HIERARCHY_INVALID');
         appendOperationEvent(operation, actor, 'PREPARED', 'APPLIED', 'ENTITY_WRITE_VERIFIED', {});
@@ -357,11 +367,11 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var compensation = 'NOT_REQUIRED';
         if (entityWriteObserved) {
           try {
-            var currentAfterFailure = port.readEntity(input.entity, input.entityId);
+            var currentAfterFailure = port.readEntity(entityKey, input.entityId);
             if (!same(currentAfterFailure, after)) throw new Error('CURRENT_ROW_DIFFERS_FROM_ATTEMPTED_AFTER_IMAGE');
-            if (before === null) port.compensateCreatedEntity(input.entity, input.entityId, after);
-            else port.writeEntity(input.entity, input.entityId, after, before);
-            if (!same(port.readEntity(input.entity, input.entityId), before)) throw new Error('COMPENSATION_READBACK_MISMATCH');
+            if (before === null) port.compensateCreatedEntity(entityKey, input.entityId, after);
+            else port.writeEntity(entityKey, input.entityId, after, before);
+            if (!same(port.readEntity(entityKey, input.entityId), before)) throw new Error('COMPENSATION_READBACK_MISMATCH');
             compensation = 'VERIFIED';
           } catch (compensationError) {
             compensation = 'FAILED';
