@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const validator = require('./core_execution_schema_spec_validator');
+const physical = require('../CoreExecutionPhysicalContract.gs');
 
 const rootDir = path.resolve(__dirname, '..');
 const schemaPath = path.join(rootDir, 'docs', 'modernization', 'CORE_EXECUTION_CANONICAL_SCHEMA_V1.json');
@@ -32,6 +33,8 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
   assert.equal(report.metrics.schema.tableCount, 14);
   assert.equal(report.metrics.schema.columnCount, 133);
+  assert.equal(report.metrics.schema.fieldContractGapCount, 0);
+  assert.equal(report.metrics.schema.resolvedFieldContractCount, 4);
   assert.equal(report.metrics.applicability.resourceCount, 28);
   assert.equal(report.metrics.applicability.actionCount, 9);
   assert.equal(report.metrics.applicability.cellCount, 252);
@@ -131,4 +134,36 @@ test('closure matrix covers every source field, target field and unresolved dict
   assert.equal(report.metrics.targetFieldsCovered, 108);
   assert.equal(report.metrics.partialAndUnclassifiedFields, 72);
   assert.equal(report.metrics.matrixRelationshipRecords, 152);
+});
+
+
+test('request and operation event fields use non-null initial status and exact canonical details', () => {
+  const request = physical.pmsCorePhysicalBuildEventRow({
+    eventId: 'REQEVT-1', requestId: 'REQ-1', priorStatus: '', newStatus: 'IN_PROGRESS',
+    type: 'REQUEST_RESERVED', actorUserId: 'USR-1', actorIdentitySnapshot: '{"userId":"USR-1"}',
+    createdAt: '2026-12-17T00:00:00.000Z', details: {endpoint: 'createModule'}
+  }, 'REQUEST');
+  assert.equal(request.Prior_Status, '');
+  assert.equal(request.Event_Details, '{"endpoint":"createModule"}');
+  assert.equal(request.Prior_Status === null, false);
+
+  const operation = physical.pmsCorePhysicalBuildEventRow({
+    eventId: 'OPEVT-1', operationId: 'OP-1', priorStatus: '', newStatus: 'PREPARED',
+    type: 'OPERATION_PREPARED', actorUserId: 'USR-1', actorIdentitySnapshot: '{"userId":"USR-1"}',
+    createdAt: '2026-12-17T00:00:00.000Z', details: {entityKey: 'Modules'}
+  }, 'OPERATION');
+  assert.equal(operation.Prior_Status, '');
+  assert.equal(operation.Event_Details, '{"entityKey":"Modules"}');
+  assert.equal(operation.Prior_Status === null, false);
+});
+
+test('schema specification records all event-specific detail payload contracts', () => {
+  const spec = readSpec();
+  assert.deepEqual(spec.field_contract_gaps, []);
+  assert.equal(spec.resolved_field_contracts.length, 4);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.required_fields, ['endpoint']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.required_fields, ['operationId']);
+  assert.deepEqual(spec.event_details_contracts.operation.event_types.OPERATION_PREPARED.required_fields, ['entityKey']);
+  assert.deepEqual(spec.event_details_contracts.operation.event_types.UNIQUE_AUDIT_VERIFIED.required_fields, ['auditId']);
+  assert.deepEqual(spec.event_details_contracts.operation.event_types.MUTATION_FAILED.required_fields, ['failure', 'compensation']);
 });
