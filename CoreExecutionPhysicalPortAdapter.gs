@@ -56,12 +56,21 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         reconstructed.payloadKind !== kind) throw new Error('EVIDENCE_READBACK_MISMATCH:' + kind);
     return {id: evidenceId, hash: port.sha256(payload)};
   }
+  function eventDetails(ownerType, ownerId, details) {
+    var serialized = physical.pmsCorePhysicalCanonicalJson(details || {});
+    var limit = dependencies.inlineEventDetailsLimit || 20000;
+    if (serialized.length <= limit) return {details: details || {}};
+    var evidence = appendEvidence(ownerType, ownerId, 'EVENT_DETAILS', serialized);
+    return {detailsEvidenceId: evidence.id};
+  }
   function appendRequestEvent(request, actor, priorStatus, nextStatus, type, details) {
+    var detailRef = eventDetails('REQUEST', request.Request_ID, details);
     var row = physical.pmsCorePhysicalBuildEventRow({
       eventId: port.newId('REQEVT'), requestId: request.Request_ID,
       priorStatus: priorStatus || '', newStatus: nextStatus, type: type,
       actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
-      details: details || {}, createdAt: port.now()
+      details: detailRef.details, detailsEvidenceId: detailRef.detailsEvidenceId,
+      createdAt: port.now()
     }, 'REQUEST');
     port.appendRequestEvent(row);
     var observed = port.findRequestEventById(row.Request_Event_ID);
@@ -69,11 +78,13 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     return row;
   }
   function appendOperationEvent(operation, actor, priorStatus, nextStatus, type, details) {
+    var detailRef = eventDetails('OPERATION', operation.Operation_ID, details);
     var row = physical.pmsCorePhysicalBuildEventRow({
       eventId: port.newId('OPEVT'), operationId: operation.Operation_ID,
       priorStatus: priorStatus || '', newStatus: nextStatus, type: type,
       actorUserId: actor.userId, actorIdentitySnapshot: actor.identitySnapshot,
-      details: details || {}, createdAt: port.now()
+      details: detailRef.details, detailsEvidenceId: detailRef.detailsEvidenceId,
+      createdAt: port.now()
     }, 'OPERATION');
     port.appendOperationEvent(row);
     var observed = port.findOperationEventById(row.Operation_Event_ID);
@@ -143,7 +154,13 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
             var response = prior.Response_JSON;
             if (!response && prior.Response_Evidence_ID) {
               var responseRows = port.listEvidenceChunks(prior.Response_Evidence_ID);
-              response = physical.pmsCorePhysicalReconstructEvidence(responseRows, {sha256: port.sha256}).payload;
+              var reconstructedResponse = physical.pmsCorePhysicalReconstructEvidence(responseRows, {sha256: port.sha256});
+              if (reconstructedResponse.ownerType !== 'REQUEST' ||
+                  reconstructedResponse.ownerId !== prior.Request_ID ||
+                  reconstructedResponse.payloadKind !== 'RESPONSE_JSON') {
+                throw new Error('IDEMPOTENCY_RESPONSE_EVIDENCE_OWNER_MISMATCH');
+              }
+              response = reconstructedResponse.payload;
             }
             if (!response) throw new Error('IDEMPOTENCY_REPLAY_UNAVAILABLE');
             return {result: JSON.parse(response), replayed: true};
