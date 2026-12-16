@@ -35,7 +35,8 @@ function makeService(options={}) {
     repository,
     resolveActor: () => { resolveCalls++; return actor; },
     listAssignments: () => assignments,
-    listGrants: () => grantRows
+    listGrants: () => grantRows,
+    isActionApplicable: (resource, action) => ['Projects','Modules','Activities','Tasks','Sub_Tasks'].includes(resource) && ['view','create','edit','archive','restore'].includes(action)
   });
   return { service, repository, getResolveCalls: () => resolveCalls };
 }
