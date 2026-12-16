@@ -1,7 +1,7 @@
 ## LATEST CONTINUATION CHECKPOINT — source-era resource row disposition — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
-**HEAD immediately before this handoff update:** `375a128dd6dd3f062335edbe9e7ba6d3252284aa`.
+**HEAD immediately before this handoff update:** `3cf631d24d2d73a3da710261974f7cab82556b0e`.
 
 ### Completed
 - Inspected all 35 source-era resource rows (five keys × seven roles) in the uploaded workbook, including all seven action values.
@@ -19,6 +19,7 @@
 - `ce47cb4e60c0984092f409e364f0c32c80cfc44b` — PMS-SEC-023 update.
 - `475eb5bf4c5040cbc67fca07a5c0b2301899b622` — DEP-125 update.
 - `375a128dd6dd3f062335edbe9e7ba6d3252284aa` — work-package status update.
+- `3cf631d24d2d73a3da710261974f7cab82556b0e` — refreshed `NEXT_SESSION_CONTINUATION_PROMPT.md` with the live workbook/permission checkpoint, current counts and superseding next action.
 - This handoff update is the only additional file in the next commit.
 
 ### Exact next action
