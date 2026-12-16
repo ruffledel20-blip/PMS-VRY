@@ -4,6 +4,21 @@ Continue the **PMS-VRY Comprehensive Modernization Programme** in the GitHub rep
 
 https://github.com/ruffledel20-blip/PMS-VRY
 
+## 0. Latest live checkpoint override — 2026-12-16
+
+This section supersedes the historical reset-era counts in sections 3 and 5 below. Always verify the live branch again before acting.
+
+- Authoritative branch: `modernization/control-baseline`; current HEAD at this checkpoint: `76799e254e51d50bdbd1465cb2ab3e7867509646`.
+- Other branch heads at this checkpoint: `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- The uploaded `Sample Legacy Google Sheet Database.xlsx` has been read-only inventoried: 47/47 worksheets and ordered headers match `SCHEMA_INVENTORY.csv`; all 771 workbook header pairs match the 771 unique `FIELD_DICTIONARY_BASELINE.csv` pairs. It contains 195 data rows across six sheets; 41 sheets are header-only. The four hierarchy sheets are empty in this sample, so no execution hierarchy row/ID/FK migration can be validated from it.
+- `Role_Permissions` contains 189 rows (seven roles × 27 source resource names), with unique contiguous IDs PRM-0001–PRM-0189 and strict 0/1 action values. The workbook contains one active Administrator assignment only; it does not establish non-Administrator assignment grants or prove cell-for-cell identity with the earlier pasted Production data.
+- The 22 exact-name source resource rows were compared with the binding 28-resource × nine-action target applicability matrix: 324 S candidate cells, 147 N unsupported cells, six A trusted-Administrator-only cells and 12 C conditional cells. The five source-era resource rows have been inventoried; `WBS_Schedule` remains a multi-resource endpoint decomposition. No target grants are approved or seeded.
+- Current field dictionary: 771 rows — 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE, five UNCLASSIFIED. The canonical schema closure matrix already exists with 755 records and 20 columns; do not rebuild it. It is not an approved physical schema and field/FK contracts remain open.
+- Current status: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+- The reset plan remains valid for programme sequencing, but its original matrix-building next action is superseded by the current `SESSION_HANDOFF.md`. The exact next action is to obtain and reconcile independent read-only TEST and DEVELOP permission snapshots (`Role_Permissions`, `Project_Assignments`, `Users`, `Projects`), then continue field/FK migration exceptions, collision-safe staging, reconciliation and rollback design.
+- Do not ask the user to resupply the previously supplied Production data. Treat the uploaded workbook as sample legacy evidence unless exact environment identity is established.
+- No application source, runtime schema, live spreadsheet, database, Script Property, trigger, TEST or Production resource has been changed or accessed. No tests, migration, import/export or deployment has been executed.
+
 ## 1. Mandatory first action: recover the live repository checkpoint
 
 Do not assume the branch or commit below is still current. Before doing any work:
