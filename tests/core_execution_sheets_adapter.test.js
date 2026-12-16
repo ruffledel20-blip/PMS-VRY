@@ -25,10 +25,10 @@ function makePort(options={}) {
       if (options.denyAuthorization) throw Error('AUTHORIZATION_REVOKED');
       if (!actorId) throw Error('ACTOR_REQUIRED');
     },
-    readEntity(entity,id) { return clone(state.entities[entity].find(r => r[PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField]===id) || null); },
+    readEntity(entity,id) { return clone(state.entities[entity].find(r => r[domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField]===id) || null); },
     readHierarchy() { return clone(state.entities); },
     writeEntity(entity,id,expected,after) {
-      const idField=PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField;
+      const idField=domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField;
       const rows=state.entities[entity], ix=rows.findIndex(r=>r[idField]===id), current=ix<0?null:rows[ix];
       if (stable(current)!==stable(expected)) throw Error('CAS_CONFLICT');
       if (current===null) rows.push(clone(after)); else rows[ix]=clone(after);
@@ -37,7 +37,7 @@ function makePort(options={}) {
       if (options.externalChangeAfterWrite) rows[ix<0?rows.length-1:ix].External_Change=true;
     },
     deleteEntity(entity,id,expected) {
-      const idField=PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField;
+      const idField=domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField;
       const rows=state.entities[entity], ix=rows.findIndex(r=>r[idField]===id);
       if(ix<0 || stable(rows[ix])!==stable(expected)) throw Error('DELETE_CAS_CONFLICT');
       rows.splice(ix,1); state.writes++;
@@ -84,7 +84,7 @@ function input(overrides={}) {
 }
 function setup(options={}) {
   const fake=makePort(Object.assign({seed:{Project:[project]}},options));
-  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy,entityContract:domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT});
+  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy,entityContract:domain.domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT});
   return {fake,adapter};
 }
 
