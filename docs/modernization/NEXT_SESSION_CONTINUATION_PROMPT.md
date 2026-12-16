@@ -1,3 +1,13 @@
+# LATEST USER-DIRECTED OVERRIDE — PHYSICAL DESIGN BASELINE APPROVED — 2026-12-16
+
+The user approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` as the 13-table physical design baseline for implementation planning. DEC-017 records this approval. It is not authorization to initialize headers, change the physical manifest, access or connect live storage, mutate TEST/DEVELOP/Production, migrate data, deploy or modify Production.
+
+A new `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` was prepared after read-only source review. It proposes the canonical target Audit_Logs ordered headers/key/actor/migration semantics and corrects the evidence-chunk ownership gap for oversized API responses. **The addendum is FOR REVIEW, not approved.** The 28×9 resource/action applicability matrix remains separately unapproved. Apps Script + Google Sheets remains a conditional platform candidate pending isolated integration/failure/concurrency/quota/backup/restore/capacity tests.
+
+**Next exact action:** review the audit/evidence addendum; close the resource/action applicability matrix as a separate authorization decision; then prepare the isolated Apps Script/Sheets integration test plan. Preserve all existing gate and acceptance statuses. Do not initialize headers, change the physical manifest, connect live storage, mutate TEST/DEVELOP/Production or deploy.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — AUDIT IDENTITY / PLATFORM REVIEW RECORDED — 2026-12-16
 
 The physical proposal now includes read-only evidence on source Audit_Logs identity and current Google platform constraints. Source Audit_ID is only POTENTIAL_PRIMARY_KEY: generation checks candidates under ScriptLock, but historical uniqueness and target Audit_Logs identity are not proven. Target canonical Audit_Logs headers and Audit_ID FK remain open. Apps Script currently documents six minutes per execution; Sheets documents 20 million cells / 100MB and warns on cells above 50,000 characters during Excel conversion; ScriptLock requires flush before release for pending spreadsheet writes. See the physical proposal's Section 10.
