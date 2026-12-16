@@ -1,3 +1,42 @@
+# RECOVERY COMPENSATION FIX ADDED — USER TEST EXECUTION PENDING — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Current branch HEAD before this control-document update:** `78e1336be938607a5040ec53df4d4e28a7be552e`  
+**Implementation commit:** `918b277212e8744c1f26ec2314ab153159ffbf3b`  
+**Failure-injection test commit:** `2d844f533b06576222390b6e6a9b2885e083bfe0`  
+**Contract clarification commit:** `78e1336be938607a5040ec53df4d4e28a7be552e`
+
+## Verified prior baseline
+Immediately before this change, the user ran the full offline suite on downloaded source snapshot `9dc9902af68f395f5bcba564aa29ed638fe98f0a`: **106 tests; 106 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo** (148.1053 ms). That result remains valid for that earlier snapshot only.
+
+## Bounded recovery gap and change
+Review found that a guarded update/create compensation call could persist the exact restoration/removal and then throw because its response was lost. The coordinator previously treated the thrown response as compensation failure without checking the resulting entity state.
+
+The offline coordinator now:
+- records whether the guarded compensation call was actually attempted;
+- reads the entity back after the call, including when the call throws;
+- classifies update compensation as VERIFIED only when the exact canonical before-image is observed;
+- classifies create compensation as VERIFIED only when exact absence is observed;
+- preserves a diagnostic when the write call threw but read-back proves the compensation; and
+- fails closed when the read-back is unavailable, mismatched, or compensation was not attempted.
+
+Two synthetic tests were added: ambiguous update compensation and ambiguous create compensation, each persisting the exact compensation and then throwing. The physical adapter/recovery contract now states this read-back rule. No retry/attempt numbering semantics were changed.
+
+## Verification status — pending
+The two new tests and coordinator change are **NOT YET EXECUTED** by the user. Expected physical-port suite count is 40 and expected full-suite count is 108, subject to actual test discovery; do not record either as passing until the complete user output confirms it.
+
+**Exact next action:** from the extracted repository's `tests` directory run:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Provide the complete output for both. If the focused suite passes, assess the full suite; fix only evidenced failures.
+
+## Scope and programme status
+This is offline injected-port work with synthetic failure tests only. No SpreadsheetApp/LockService adapter, live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package or gate status is promoted.
+
+---
+
 # VERIFIED FULL OFFLINE TEST SUITE — 106/106 PASS — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
