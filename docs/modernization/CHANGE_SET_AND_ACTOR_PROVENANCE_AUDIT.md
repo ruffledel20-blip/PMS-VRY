@@ -113,3 +113,19 @@ The current manifest contains both pointer columns on five domains: Main_WBS, Ac
 ### 8.5 Disposition and boundary
 
 Updated the five existing pointer relationship rows and field dictionary semantics. No missing fields were added to the live schema or dictionary; Document_Register/Quality_Inspections mismatch is tracked in PMS-API-009 / DEP-114. No other finding was added. No Change Set apply/reconcile endpoint, live journal/business row, baseline, approval row, export, TEST or Production resource was accessed or changed.
+
+
+## 9. API Request Ledger source metadata and state-transition reconciliation — 2026-12-16
+
+A targeted continuation of the existing API idempotency source audit reconciled the remaining Actor_ID, Project_ID and Status field behavior against Security.gs. Their three dictionary metadata classifications and matching WP-03 FIELD rows are now VERIFIED_SOURCE_REVIEW; the three corresponding dictionary/crosswalk matrix records were synchronized. Project_ID source requiredness is conditional by endpoint scope, and Status is system-generated on reservation.
+
+- Actor_ID is populated from the authenticated Users.User_ID when the context resolves a user; otherwise the source stores normalized authenticated email. The token participates in Scope_Key derivation and is not a single-type User FK. This remains distinct from Change_Set_Journal.Actor_ID, which is an email snapshot.
+- Project_ID is extracted by idempotencyProjectScope_ from endpoint arguments. Project-first operations carry the Project scope; explicitly allowlisted global mutations may carry blank. This field is operation-scope evidence, not an authorization decision.
+- Status starts as IN_PROGRESS before business dispatch. A verified successful response becomes COMPLETED with Response_JSON. An uncertain mutation outcome or oversized response becomes INDETERMINATE and blocks automatic replay. Database reset changes COMPLETED to RESET_INVALIDATED and clears Response_JSON.
+- Replay returns only a matching, unexpired COMPLETED response. RESET_INVALIDATED, IN_PROGRESS and INDETERMINATE block automatic re-execution. Cleanup removes only expired COMPLETED/RESET_INVALIDATED rows, while IN_PROGRESS and INDETERMINATE are not pruned. An expired matching COMPLETED/RESET_INVALIDATED row can be reused by replacing its reservation record.
+
+The source state behavior is now classified; the target contract is not closed. In particular, the inspected source has no automated INDETERMINATE reconciliation/expiry path, expired reservation reuse can replace prior row history, and target authorization/replay, actor typing, scope allowlisting, immutable history and canonical fingerprint-version rules still require approval. Keep the dedicated idempotency state domain separate from business workflow statuses.
+
+The Change_Set_Journal's 17 source fields remain source-verified. Its target gaps remain the immutable Change_Set_Attempts design candidate, preservation of earlier retry payloads, durable reconciliation evidence content and the five mutable latest-transaction business pointers. The Document_Register/Quality_Inspections Change Set pointer/header mismatch remains PMS-API-009 / DEP-114.
+
+No new finding, dependency, relationship or test ID was created. Semantic review and acceptance/test statuses were not promoted; all related tests remain NOT_STARTED. No live ledger/journal row, source code, runtime schema, database, spreadsheet, TEST or Production resource was modified or accessed.
