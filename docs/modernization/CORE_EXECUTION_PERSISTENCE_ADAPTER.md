@@ -70,12 +70,12 @@ Read-only source evidence on `modernization/control-baseline`:
 |---|---|---|
 | `Code.gs:apiCreateProject` | Calls `assertPermission_('Projects','create',null)`; inserts Project; then automatically inserts a Project Assignment for the creator using role labels; writes audit; attempts compensating deletes on failure. | Replace with trusted-Administrator-only Project service operation; do not auto-create Assignment or grant. Project Assignment creation becomes a separate explicit Administrator-governed command with its own audit/idempotency. |
 | `Code.gs:apiUpdateProject` | Uses `assertPermission_('Projects','edit',projectId)` and a source-specific editable-field whitelist. | Replace with canonical service update using immutable ID, version check, canonical validation and server-resolved authorization. |
-| `Security.gs:assertPermission_` | Resolves effective role/resource permissions, checks page/action and Project assignment. | Replace authorization decision with server-resolved trusted Administrator OR one active Assignment + exactly one explicit grant for canonical resource/action. Retain authentication and independent business/record checks. |
+| `Security.gs:buildAuthenticatedUserContext_` and `getCurrentUserContextUncached_` | Resolves authenticated User and trusted-Administrator state, but also materializes role-derived permissions and a deduplicated `assignedProjectIds` list from assignment rows. | Retain the authenticated User_ID and trusted identity resolution; stop constructing role-derived effective permissions as an authorization source. Resolve exact Assignment_ID and explicit grants at each request. |\n| `Security.gs:assertPermission_` | Resolves effective role/resource permissions, checks page/action and Project assignment. | Replace authorization decision with server-resolved trusted Administrator OR one active Assignment + exactly one explicit grant for canonical resource/action. Retain authentication and independent business/record checks. |
 | `Security.gs:getEffectiveRolePermissions_` / `getRolePermissionCeiling_` | Computes action grants from role ceilings and configured role/resource rows. | Remove from the target authorization path. Do not translate role labels into grants or retain as a fallback. |
 | `Security.gs:assertProjectAssignment_` | Checks Project_ID membership in a derived assignedProjectIds list. | Replace with exact Assignment_ID resolution tied to authenticated User_ID and Project_ID at request time. |
 | `Database.gs:insertRecord_` / `insertRecords_` | Appends rows using current headers; bulk insert has exact-row compensation. | Wrap behind adapter methods with lock/re-read/validation/journal/postcondition verification; do not expose sheet names or row numbers to domain services. |
 | `Database.gs:updateRecordById_` | Resolves one row by ID, prevents PK change and attempts before-image restoration after failed writes. | Add expected-version compare and immutable Project/parent references; verify compensation and mark unresolved journal state. |
-| `index.html` Project UI and RPC handlers | Calls current Project APIs and uses browser role/page visibility hints. | Retarget to canonical service DTOs and server-calculated capability hints. Browser visibility is never authorization; do not expose source-era hierarchy labels/aliases in target UI. |
+| `index.html:project-form` submit handler (lines 3169–3220) | Builds a Project payload from the Project Register form and calls `apiCreateProject` or `apiUpdateProject` with a client idempotency key. | Replace with canonical Project service DTOs and explicit request correlation. Project creation remains trusted-Administrator-only; no automatic Assignment creation. Browser visibility is never authorization. |\n| `index.html` role/page visibility helpers | Uses role/page capability hints to show or hide navigation and controls. | Replace with server-calculated capability hints for presentation only; every operation is reauthorized server-side. Do not expose source-era hierarchy labels/aliases in target UI. |
 
 The source files remain unchanged. This is a replacement map, not an implementation authorization.
 
@@ -93,3 +93,18 @@ The source files remain unchanged. This is a replacement map, not an implementat
 - failed staged commit leaves records, audit and idempotency unchanged.
 
 This suite is not an Apps Script test, Sheets concurrency test, registered acceptance scenario or migration rehearsal. The Google Sheets adapter remains unimplemented until physical schema, API Request Ledger/Change Set Journal integration and recovery protocol are approved.
+
+
+## 8. Verified source locations and limits
+
+The source mapping above was checked against the authoritative branch at the recorded checkpoint:
+- `Code.gs:2577–2713` — `apiCreateProject`, including the automatic creator Assignment insert and compensating delete path.
+- `Code.gs:2717 onward` — `apiUpdateProject`.
+- `Security.gs:120–267` — role-ceiling and effective role-permission computation.
+- `Security.gs:543–610` — authenticated context construction; `buildAuthenticatedUserContext_` adds role-derived permissions and Project_ID-only assignment scope.
+- `Security.gs:2377–2428` — Project assignment and permission assertions.
+- `Database.gs:548–631` — row append and bulk append with compensation.
+- `Database.gs:632 onward` — update-by-ID, immutable primary-key check and before-image restoration.
+- `index.html:281 onward` — Project Register form; `index.html:3169–3220` — create/update RPC submission.
+
+Line numbers are evidence locators for this inspected source revision and may move as code changes. No source files were edited in this tranche.
