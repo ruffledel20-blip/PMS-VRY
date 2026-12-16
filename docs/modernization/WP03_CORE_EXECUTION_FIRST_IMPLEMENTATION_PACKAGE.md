@@ -35,8 +35,9 @@ This is a bounded first package, not a claim that the entire PMS-VRY target sche
 
 1. A validator that checks the schema specification parses, has exactly 14 unique table names, exact ordered headers, unique primary/alternate keys, valid internal references, valid typed-owner definitions and no duplicate column names.
 2. Contract tests for the five-level typed hierarchy, Assignment_ID scope, the 28×9 DEC-019 applicability matrix, request/operation event ownership, evidence chunk ownership and Audit_Logs uniqueness semantics.
-3. A deterministic report that lists any schema-spec inconsistency without changing source data or auto-correcting the specification.
-4. A traceability report linking the package to the existing acceptance scenarios listed in the schema specification. Their statuses remain NOT_STARTED until executed under the approved conditions.
+3. Extend the closure registers with the DEC-017 physical fields and typed event/evidence relationships; the current tranche adds 35 physical field records and nine relationship records, linked to existing acceptance scenarios.
+4. A deterministic report that lists any schema-spec inconsistency without changing source data or auto-correcting the specification.
+5. A traceability report linking the package to the existing acceptance scenarios listed in the schema specification. Their statuses remain NOT_STARTED until executed under the approved conditions.
 
 ## 5. Exit criteria for offline package completion
 
@@ -53,6 +54,8 @@ Offline completion can establish design-artifact consistency only. Before runtim
 
 Permission migration remains separately blocked on exact Assignment_ID/User_ID/Project_ID mapping and reviewed endpoint/resource/action mappings. The previously supplied Production permission/identity snapshot was limited to one active Administrator assignment (ASG-0001 → USR-001 → PRJ-BSCS); it does not support non-Administrator role fan-out. The sample legacy workbook is migration evidence, not the target schema.
 
-## 7. First next action
+## 7. Current closure baseline and first next action
 
-Implement the offline schema-spec validator and its deterministic tests against `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`. Do not modify runtime schema files or access any spreadsheet while doing so.
+The closure tranche has now materialized the physical fields absent from the earlier target dictionary: 35 DEC-017 fields across `Permission_Grants`, `Permission_Grant_Events`, `API_Request_Events`, `Core_Execution_Operation_Events` and the operation sequence/attempt fields. Nine supporting typed relationships are added to the relationship register and closure matrix. The existing acceptance scenarios are cross-linked; no test status is promoted.
+
+**Next:** implement the offline schema-spec validator and deterministic tests against `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`. Do not modify runtime schema files or access any spreadsheet while doing so.
