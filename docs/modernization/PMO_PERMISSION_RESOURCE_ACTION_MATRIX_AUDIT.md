@@ -178,3 +178,32 @@ Every clipboard output is a report export. The current client copy functions hav
 - PMO Escalations/Snapshots and digest dispatch remain blocked pending formal capability decisions; no Projects.view/edit substitution is allowed.
 - Audit_Logs has a trusted-Administrator-only composite reader in apiGetExecutiveDashboardData; no standard CSV Export route exists. Non-Administrator View/Export remains unsupported pending audience approval.
 - Reuses PMS-SEC-003 / PMS-SEC-010 / PMS-REP-001 / PMS-REP-006 / PMS-REP-007, DEP-075 / DEP-078 / DEP-079, XWP-028 / XWP-029 and TST-REP-005 / TST-REP-006. No new IDs or permission namespace expansion.
+
+
+## 10. DEC-014 PMO endpoint authorization disposition — 2026-12-16
+
+A source-evidence reconciliation has been materialized in `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv`. This is a technical disposition proposal for user review; it does not add resources/actions to DEC-014, approve grants, or change the 28×9 matrix's proposal status.
+
+### Derived capabilities mapped to existing canonical source grants
+- PMO Alerts: require Project-scoped View on Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Milestones, Deliverables and Permits as actually read. No PMO_Alerts resource.
+- Schedule Risk: require Project-scoped View on Projects, Milestones, Deliverables and Permits. No separate PMO schedule-risk resource.
+- Unified PMO Digest read: require the union of its source View grants across Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress, Weekly_Reports, Milestones, Deliverables and Permits. No PMO_Digest resource.
+- Unified PMO Digest clipboard/report output: require the exact same nine-source Export union, preflighted atomically on the server before returning any composite text. View never implies Export.
+- Cross-Module Work: require Projects, Milestones, Deliverables and Permits View grants and retain all source-module checks. No PMO_Cross_Module_Work resource.
+- Client Presentation scope metadata, if exposed independently of publication: require source View for Projects, Modules, Permits, Milestones, Deliverables and Risks; return stable IDs/options only and never include bearer tokens or share URLs.
+
+### Deferred or blocked capabilities
+- Manual digest email dispatch is blocked. `dispatch` is outside DEC-014's nine-action vocabulary; source Export grants alone do not authorize sending email. Do not add a PMO_Digest resource or dispatch action by implication. A future proposal must define server-generated source manifest, recipients, durable idempotency and mandatory audit outcome.
+- Digest trigger configuration is trusted-Administrator-only, outside assignment grants; preserve Script Property/trigger identity and rollback safeguards.
+- Escalations and PMO Snapshots remain blocked/deferred. They are separate persisted ledgers and cannot be silently mapped to Projects.view/edit. Their ownership, scope, lifecycle, transitions, provenance and audit contracts need a separate decision.
+- System Readiness and Cutover Checklist remain trusted-Administrator-only. Do not expose spreadsheet IDs, bindings, tab checks or trigger metadata through ordinary Project grants.
+- Client Presentation publication/generation remains deferred because the publication resource/action is outside DEC-014. Selected-source Export preflight is necessary but not sufficient. If later approved, apply the exact focus-scope source Export map in section 56.C before reading/publishing.
+- Client Presentation bearer-token issuance/retrieval/rotation/revocation remains a separate deferred capability. Never return Share_Token/shareUrl in ordinary metadata; preserve unique-token, PUBLISHED-state and public-output redaction checks.
+- Audit history reading remains trusted-Administrator-only; no ordinary Audit_Logs.export route is approved.
+
+### Contract integrity and approval boundary
+- All proposed derived reads preserve Project assignment/scope and every source-module View check; composite report exports require the complete exact source Export union.
+- No PMO resource key or `dispatch` action is added to the canonical 28-resource × nine-action matrix.
+- The matrix remains 252 evidence-backed proposal cells and remains `EVIDENCE_BACKED_PROPOSAL_NOT_SEPARATELY_APPROVED`; no grant is created or inferred.
+- The disposition CSV contains 14 capability rows. Every row is `RECOMMENDATION_PENDING_USER_APPROVAL`. This proposal must be reviewed before it is promoted into a binding authorization contract.
+- No endpoint, email, publication, trigger, token, grant, runtime code, TEST/DEVELOP/Production resource or acceptance test was executed or changed.
