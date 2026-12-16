@@ -108,3 +108,12 @@ The source mapping above was checked against the authoritative branch at the rec
 - `index.html:281 onward` — Project Register form; `index.html:3169–3220` — create/update RPC submission.
 
 Line numbers are evidence locators for this inspected source revision and may move as code changes. No source files were edited in this tranche.
+
+
+## 9. Service facade now present
+
+`CoreExecutionService.gs` composes the domain kernel and repository interface without connecting to Apps Script RPCs. Its server-only dependency contract and operation sequence are specified in `CORE_EXECUTION_SERVICE_CONTRACT.md`.
+
+The facade re-resolves authenticated actor identity on every operation, ignores caller-supplied actor IDs, checks the governed resource/action applicability provider, resolves exact Assignment_ID and explicit grants, and only then invokes the repository. It separates Project creation (trusted Administrator only) from Assignment administration. The applicability provider is mandatory and fails closed; the service does not infer resource/action applicability from role labels or the action namespace.
+
+The facade remains an isolated service seam. Its dependency providers are synthetic in tests and must be replaced by authenticated server-side providers before runtime use.
