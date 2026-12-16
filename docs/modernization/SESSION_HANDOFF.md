@@ -1,3 +1,38 @@
+## LATEST CONTINUATION CHECKPOINT — live repository and schema closure matrix review — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this documentation update:** `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0`.
+
+### Live repository verification
+- Repository default branch is `main`; authoritative programme branch remains `modernization/control-baseline`.
+- Current branch heads: authoritative `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0`; `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- Compare results: authoritative branch is 1,896 commits ahead / four behind `main`, and 1,896 ahead / 421 behind `audit/repository-review`. Branches are divergent. No merge or branch switch was performed.
+- The latest handoff commit is `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0`; this supersedes the prior pre-handoff SHA recorded in the previous checkpoint.
+
+### Canonical schema closure matrix — reviewed, not rebuilt
+- Existing `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` is present (755 data records; 20 columns; blob SHA `72bb97e22024a923d46f52748461e96d381cce37`). Do not recreate it.
+- Record composition: 94 FIELD_DICTIONARY, 496 ACCEPTANCE_CROSSWALK, 40 STATUS_RECONCILIATION, 124 RELATIONSHIP_REGISTER and one CANONICAL_TARGET_RELATIONSHIP.
+- The 94 dictionary records comprise all 67 PARTIAL_EVIDENCE and five UNCLASSIFIED fields, plus 22 selected VERIFIED_SOURCE_REVIEW fields. They are not a duplicate 771-row dictionary.
+- Across the 496 acceptance-crosswalk records, traceability is 135 DIRECT_CANDIDATE, 54 REVIEW_AMBIGUOUS and 307 NOT_EXPLICITLY_MAPPED. Semantic review is 437 CONFIRMED_SCOPE_CANDIDATE, 56 REVIEWED_PARTIAL and three EVIDENCE_GAP.
+- All 124 relationship-register rows have classified reference semantics but remain `TARGET_SEMANTICS_CLASSIFIED_CONTRACT_RECONCILIATION_REQUIRED`; the 40 status-reconciliation rows remain `METADATA_RECONCILED_TARGET_CONTRACT_OPEN`.
+- The matrix contains proposed dispositions and closure rules, not an approved physical schema. The current runtime 47-table manifest remains non-authoritative. Do not promote dictionary statuses, infer types/defaults, or publish canonical schema JSON until each affected field and relationship contract is closed and approved.
+
+### Design conclusions and bounded package preparation
+- Existing typed-reference register contains 124 reference records with explicit reference kinds, Project-scope/ancestry rules, migration exception classes and fail-closed handling. These are design evidence, not row-level migration results.
+- The migration plan already defines immutable row-level exception evidence and classes for identity, FK, ancestry, typed references, JSON references, version history, assignment identity, actor snapshots, status domains, scope sentinels and provenance. Exception counts remain NOT YET MEASURED because no independent environment snapshots were read.
+- First bounded implementation package candidate: WP-03 schema-registry/initializer/diagnostic parity, limited to versioned approved schema representation, registry/initializer generation, exact ordered-header diagnostics and deterministic offline tests. Exclude data migration, permission grant seeding, live binding changes, UI/workflow refactors and Production. This package is NOT READY until the canonical schema contract and permission-seed boundary are approved; any TEST mutation requires separate explicit authorization.
+- Existing acceptance scenarios to reuse include TST-SCH-001 and TST-SCH-002. They remain NOT_STARTED; no tests were executed.
+
+### Environment evidence boundary
+- The prior pasted four-table dataset is recorded as Production evidence; the uploaded `Sample Legacy Google Sheet Database.xlsx` is a separate sample legacy workbook and is not a TEST or DEVELOP snapshot.
+- No independent TEST or DEVELOP exports for `Role_Permissions`, `Project_Assignments`, `Users` and `Projects` were found in the current repository checkpoint or searchable Library. Do not ask the user to resupply the already-provided Production payload. Do not infer TEST/DEVELOP from the sample workbook or Production.
+- No source spreadsheet, TEST, DEVELOP or Production resource was accessed or modified. No application source/runtime schema change, migration, import/export, deployment or test was performed.
+
+### Exact next action
+Continue design-only closure using the existing 755-record matrix and 124-row typed-reference register: resolve crosswalk rows from already-recorded evidence where possible; keep unsupported or ambiguous rows explicitly open; complete field/FK migration dispositions, collision-safe staging, reconciliation and rollback design. In parallel, the permission migration remains blocked on independent read-only TEST and DEVELOP snapshots for the four named tables. Then finalize the canonical schema specification and assess the first bounded WP-03 package against Gate 2/3 prerequisites. No runtime schema change until those prerequisites and the relevant environment authorization are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — source-era resource row disposition — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
