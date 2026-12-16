@@ -20,13 +20,13 @@ Do not write migration code or alter runtime schema until:
 | Sub_Activities | Sub_Activity_ID | Task | Tasks | Task_ID |
 | Tasks | Task_ID | Sub-Task | Sub_Tasks | Sub_Task_ID |
 
-This is an entity-level mapping only. Proposed field-level Task/Sub-Task contracts and the 124-row typed-reference candidate register are now recorded in FIELD_DICTIONARY_BASELINE.csv, WP03_ACCEPTANCE_TRACEABILITY.csv, CANONICAL_SCHEMA_CLOSURE_MATRIX.csv and CANONICAL_TYPED_REFERENCE_REGISTER.csv. These are design inputs, not final schema approval. Remaining field contracts, non-hierarchy target contracts, row-level source reconciliation and migration exceptions remain outstanding.
+This five-row map remains entity-level only; it is not a complete field/FK or row-level migration map. The first Core Project Execution slice now has a 14-table physical planning baseline approved under DEC-017/018, and the target resource/action design is binding under DEC-019. That bounded design does not constitute the complete physical schema for all 47 inventoried source tables or authorize initialization. The 124-row typed-reference register, 771-row field dictionary, 828-row canonical schema closure matrix and WP03 acceptance crosswalk are the current evidence inputs. All 67 PARTIAL_EVIDENCE and five UNCLASSIFIED source fields are represented in the closure matrix; the remaining source-reviewed fields are retained as verified source evidence rather than duplicated. Full application field/FK mapping, non-Core target contracts, source-row reconciliation and migration exceptions remain open.
 
 ## 3. Critical physical collision
 
 The existing legacy `Tasks` tab stores logical Sub-Task rows. The target canonical `Tasks` tab must store legacy `Sub_Activities` rows (logical Task). Therefore, direct rename of `Sub_Activities` to `Tasks` or reuse of the existing `Tasks` name without staging is unsafe.
 
-A collision-safe design must preserve the original sources, copy/transform into isolated staging targets, verify row counts/IDs/foreign keys and reconciliation outcomes, and only then perform an approved controlled switch. The precise technical sequence must be finalized after full database inventory.
+A collision-safe design must preserve the original source tabs and IDs, copy/transform into isolated canonical staging targets, verify row counts/IDs/typed foreign keys and reconciliation outcomes, and only then perform an approved controlled switch. **Proposed staging topology:** keep the legacy source workbook unchanged and build canonical target tabs in a separate, disposable target workbook during TEST rehearsal. This avoids any same-workbook collision between the legacy `Tasks` Sub-Task source and canonical `Tasks` Task target. Do not rename, overwrite or delete the source `Tasks` tab. The separate-workbook topology is a design recommendation only; provisioning and binding require separate explicit authorization.
 
 ## 4. Required migration phases
 
