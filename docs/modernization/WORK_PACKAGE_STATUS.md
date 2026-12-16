@@ -1,3 +1,39 @@
+# Current operational checkpoint — canonical relationship crosswalk closed; field-contract closure next (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `1e1faae7af4a6c6b72cd547d826575bbc0102fde`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Built and reconciled the existing canonical schema closure matrix against the field dictionary, schema inventory, relationship register, entity mapping evidence and acceptance crosswalk.
+- All 124 relationship records now have source-semantic classifications and explicit target dispositions in CANONICAL_SCHEMA_CLOSURE_MATRIX.csv. Relationship evidence gaps: 0. This does not approve physical schema or migration.
+- The relationship acceptance crosswalk now records 121 CONFIRMED_SCOPE_CANDIDATE, one FALSE_POSITIVE_ONLY, one NOT_APPLICABLE_RELATIONSHIP and one REVIEWED_PARTIAL. Traceability statuses, candidate test IDs and test execution statuses were not promoted.
+- Closed the Risk/Issue/Approval field-semantic tranche, typed hierarchy/schedule relationships, assignment identity/permission relationships, operational Project/Module references, EVM typed-node/document/baseline references, governance/audit identity and calendar/client-presentation relationship contracts.
+- Confirmed target hierarchy semantics: required immediate-parent FKs only; higher Activity/Module ancestry is derived; legacy parent discriminators are migration-only; schedule edges require typed endpoints and relationship class.
+- Confirmed target authorization identity: Assignment_ID + canonical Resource_Key, one unique row per assignment/resource, nine explicit Boolean action flags and all-FALSE initialization. Role_Name + Module_Name remains source migration evidence only; no role-wide grant fan-out.
+- Reused existing source audits; no completed source audit was repeated and no new finding, dependency, relationship or acceptance ID was created.
+
+### Remaining field-contract work
+- WP03 acceptance crosswalk still has 101 FIELD rows at SCHEMA_HEADER_PARITY_ONLY. These are field semantics/target-disposition gaps, not relationship gaps.
+- Canonical schema closure matrix contains 755 records: 94 FIELD_DICTIONARY, 496 ACCEPTANCE_CROSSWALK, 40 STATUS_RECONCILIATION, 124 RELATIONSHIP_REGISTER and one CANONICAL_TARGET_RELATIONSHIP record.
+- Field dictionary metadata remains 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED. No metadata status was promoted.
+- The next field tranche must reconcile the Main_WBS source-to-Modules target mapping. The parity-only rows include WBS_Code, WBS_Level, WBS_Type and Parent_WBS_ID; current save/UI paths also use Module_Name and WBS_Weight. Do not infer that these fields are equivalent. Confirm each source header, writer, reader, validator and consumer; target names must use Module terminology, and unused/reserved source fields must remain migration-only or explicit exceptions.
+- Forty metadata STATUS_RECONCILIATION records remain independently tracked; do not collapse metadata reconciliation into semantic or target-contract approval.
+
+### Programme control and acceptance
+- XWP: 64/64 OPEN; 64/64 have acceptance-scenario references. XWP-015 originating WP remains UNRESOLVED; no accountable-person owner or explicit sequence field exists, so neither was inferred.
+- Register integrity exceptions remain: 15 blank master finding statuses; ten blank dependency types; DEP-072 blank status; DEP-100/DEP-124 status-column misalignment. PMS-SCH-012 whitespace-only status formatting was normalized to AUDITING.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+- Existing findings and dependencies remain open; the source contracts do not imply runtime fixes or passing tests.
+
+### Safety and non-actions
+Documentation and matrix changes only on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Close the 101 remaining field-semantic/target-disposition gaps using the existing dictionary, schema inventory, entity mapping, source audits and crosswalk. Start with the Main_WBS→Modules field mapping and the 40 metadata reconciliation records; distinguish persisted Module attributes, derived child rollups, actor/time snapshots, fixed hierarchy metadata, unused/reserved source fields and genuine unknowns. Then close the 89 PARTIAL_EVIDENCE fields where source evidence exists, preserve the five UNCLASSIFIED fields, complete permission/source-row migration preflight, and prepare the canonical schema specification plus first bounded implementation package. No runtime schema changes before Gate 1 and package-specific readiness conditions; TEST before Production; Production only with explicit authorization.
+
+---
+
 # Current operational checkpoint — assignment identity and permission reference closure (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
