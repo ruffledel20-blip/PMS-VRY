@@ -142,3 +142,23 @@ test('completed retries remain idempotent after authorization is checked', () =>
   assert.equal(retry.replayed, true);
   assert.equal(x.repository.getAuditLog().length, 1);
 });
+
+
+test('fails closed when an action is not applicable to a resource', () => {
+  const repository = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const service = serviceModule.pmsCreateCoreExecutionService({
+    repository,
+    resolveActor: () => ({ authenticated: true, userId: 'USR-SYN-001', isTrustedAdministrator: true }),
+    listAssignments: () => [],
+    listGrants: () => [],
+    isActionApplicable: () => false
+  });
+  assert.throws(() => service.create('Project', {
+    Project_ID: 'PRJ-SYN-002', Project_Name: 'Not applicable'
+  }, { requestKey: 'not-applicable' }), /ACTION_NOT_APPLICABLE/);
+});
+
+test('requires authentication before returning missing-record results', () => {
+  const x = makeService({ actor: { authenticated: false, userId: '', isTrustedAdministrator: false } });
+  assert.throws(() => x.service.get('Task', 'DOES-NOT-EXIST'), /AUTHENTICATION_REQUIRED/);
+});
