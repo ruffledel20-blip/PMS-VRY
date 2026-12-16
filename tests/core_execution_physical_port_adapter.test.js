@@ -244,8 +244,17 @@ test('flush failure after commit preserves the operation and reconciles the comp
 
 test('operation projection failure after COMMITTED event is recovered by exact guarded read-back', () => {
   const x = setup();
-  x.fake.failNextOperationProjection();
+  const originalUpdate = x.fake.port.updateOperationProjection;
+  let committedProjectionFailureInjected = false;
+  x.fake.port.updateOperationProjection = (id, expected, next) => {
+    if (next.Status === 'COMMITTED' && !committedProjectionFailureInjected) {
+      committedProjectionFailureInjected = true;
+      throw Error('OPERATION_PROJECTION_WRITE_FAILED');
+    }
+    return originalUpdate(id, expected, next);
+  };
   assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(committedProjectionFailureInjected, true);
   assert.equal(x.fake.state.entities.Module.length, 1);
   assert.equal(x.fake.state.audits.length, 1);
   assert.equal(x.fake.state.compensations, 0);
