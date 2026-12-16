@@ -6589,3 +6589,8 @@ Make `CoreExecutionSheetsAdapter.gs` implement the same repository interface as 
 
 ### Exact next action
 Reconcile the proposed hierarchy, Assignment_ID grant, API request-correlation and operation-evidence fields/relationships against `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `FIELD_DICTIONARY_BASELINE.csv`, `RELATIONSHIP_REGISTER.csv` and the acceptance registers. Separate source-verified existing fields from genuinely new target candidates. Do not create physical headers or promote acceptance statuses without evidence/approval.
+
+
+### Continuation prompt refresh
+- `62b46016a52ce298183de8e9011f0e4349482074` — updated the top override to record the service/port repository composition, 56/56 synthetic tests and the next schema-closure reconciliation action.
+- **Branch HEAD before this handoff refresh:** `62b46016a52ce298183de8e9011f0e4349482074`.
