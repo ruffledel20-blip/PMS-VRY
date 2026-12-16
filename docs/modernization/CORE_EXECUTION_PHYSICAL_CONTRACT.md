@@ -122,3 +122,18 @@ The following remain open and must be resolved with evidence/approval before a c
 10. Physical sheet/table names, column order, indexes, validation rules and rollout/rollback mechanics.
 
 No physical schema JSON, spreadsheet header, sheet, grant, assignment or live record is created or changed by this proposal.
+
+
+## 6. Existing schema closure reconciliation
+
+See `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md` for the read-only comparison against the current 755-row schema closure matrix, 771-row field dictionary, 124-row relationship register, 895-row WP-03 crosswalk and 89 registered acceptance scenarios.
+
+Key unresolved mismatches:
+- The prototype uses `Record_Version`; source closure evidence includes `Record_Revision` as a Change Set revision token. They are not assumed equivalent.
+- The prototype uses `Lifecycle_State` consistently; source target dispositions are not yet harmonized across Project, Module, Activity, Task and Sub-Task. Project_Status remains business workflow status.
+- Project_ID persistence/derivation must be closed for every descendant.
+- Project Assignment lifecycle currently has both Assignment_Status and Is_Active; the target authoritative lifecycle field is open.
+- Permission_Grants and the generic Core Execution operation journal are new target entity candidates, not existing approved tables.
+- API Request Ledger Actor_ID is polymorphic in source; target stable User_ID/email snapshot representation remains open.
+
+The logical hierarchy relationships are aligned with the closure matrix's proposed immediate-parent chain. No existing register rows were modified or promoted by this reconciliation. No physical schema is approved.
