@@ -2000,3 +2000,18 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 - Programme status unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
 
 **Next bounded action:** reconcile the proposed hierarchy, grant, request-correlation and operation-evidence fields/relationships against the canonical schema closure matrix, field dictionary, relationship register and acceptance register. Separate source-verified existing fields from new target candidates. Do not create physical headers or mark acceptance scenarios complete without register evidence and approval.
+
+
+---
+
+## Core Execution schema-closure reconciliation — 2026-12-16
+
+- Added `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md`, based on read-only review of the existing 755-row canonical schema closure matrix, 771-row field dictionary, 124-row relationship register, 895-row WP-03 crosswalk and 89-scenario acceptance register.
+- Confirmed the logical immediate-parent chain aligns with existing proposed target dispositions: Project → Module via Project_ID; Module → Activity via Module_ID; Activity → Task via Activity_ID; Task → Sub-Task via Task_ID. Duplicate ancestor fields are derived, not target FKs.
+- Identified unresolved target-field conflicts: generic `Record_Version` in the prototype versus source `Record_Revision` Change Set token; unified `Lifecycle_State` versus inconsistent source `Is_Archived` mappings; Project_ID persistence/derivation across descendants; Assignment_Status versus Is_Active lifecycle authority; polymorphic API Request Ledger Actor_ID; and new Permission_Grants / Core Execution operation-journal entities.
+- Added cross-reference from `CORE_EXECUTION_PHYSICAL_CONTRACT.md`. No existing schema closure, dictionary, relationship, traceability, acceptance or dependency register rows were changed or promoted.
+- Hardened the injected-port coordinator to require a nonblank request-expiry provider for the API Request Ledger reservation. The fake ports supply deterministic synthetic expiry timestamps; no target retention policy was approved.
+- Five suites remain green: 17 domain, 10 in-memory repository, 13 service, 11 port coordinator and 5 service/port integration = **56/56** isolated V8 harness tests. Not native Node/Apps Script/Sheets or registered acceptance evidence.
+- Programme status unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN. No physical schema, live endpoint, Security resolver, UI, spreadsheet, environment data or deployment was changed/accessed.
+
+**Next bounded action:** Resolve the six physical-contract topics listed in the reconciliation document and update the existing closure/dictionary/relationship/acceptance registers only for approved target decisions. Then prepare a reviewed canonical physical schema proposal; do not create headers or bind a live spreadsheet.
