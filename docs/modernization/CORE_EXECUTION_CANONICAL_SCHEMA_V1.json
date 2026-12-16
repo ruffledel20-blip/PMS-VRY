@@ -534,6 +534,10 @@
         "owner_tables": {
           "OPERATION": "Core_Execution_Operation_Journal",
           "REQUEST": "API_Request_Ledger"
+        },
+        "owner_id_fields": {
+          "OPERATION": "Operation_ID",
+          "REQUEST": "Request_ID"
         }
       },
       "policy": "immutable",
@@ -541,6 +545,14 @@
         [
           "Evidence_ID"
         ]
+      ],
+      "payload_kinds": [
+        "BEFORE_IMAGE",
+        "AFTER_IMAGE",
+        "RESPONSE_JSON",
+        "FAILURE_DETAILS",
+        "COMPENSATION_DETAILS",
+        "EVENT_DETAILS"
       ]
     },
     {
