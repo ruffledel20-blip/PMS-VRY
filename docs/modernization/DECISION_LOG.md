@@ -87,3 +87,17 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 **Scope:** Physical design baseline for implementation planning and register traceability only. This decision does not authorize physical header initialization, manifest/runtime changes, live storage access, Apps Script/Sheets integration, TEST/DEVELOP/Production mutation, migration, deployment or Production modification. Historical Audit_ID preflight remains a mandatory migration gate; acceptance scenarios and programme gates remain unchanged.
 
 **Status:** BINDING DESIGN BASELINE — NOT IMPLEMENTATION AUTHORIZATION.
+
+| DEC-019 | Approve the complete 28-resource × 9-action applicability matrix and 14-row PMO endpoint disposition as the binding target authorization design | Establishes the complete canonical resource/action applicability contract and explicit disposition of derived PMO endpoints without creating extra resource keys or actions. Preserves Project scope, source-module View checks, exact source Export unions, trusted-Administrator-only controls, and token redaction. Does not authorize grants, runtime changes, integration, migration or deployment. | BINDING — DESIGN ONLY |
+
+## DEC-019 — binding target authorization design approval
+
+**Approval:** User approved the complete 28-resource × 9-action applicability matrix (252 cells) and the 14-row PMO endpoint authorization disposition on 2026-12-16.
+
+**Binding contract:** Every matrix cell is now a binding target applicability decision under DEC-014's fixed resource namespace and nine-action vocabulary. Every PMO disposition row is binding. Derived PMO reads require the exact underlying source-module View grants and Project scope. Unified PMO digest copy/export requires the complete exact nine-source Export union, preflighted atomically. No derived PMO resource key is created. Manual digest email dispatch remains blocked because `dispatch` is not an approved action. Digest trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management remain deferred as specified in the disposition register. Ordinary presentation metadata must not expose bearer tokens or share URLs.
+
+**Safeguards:** Retain source-module View checks, Project assignment/scope, ownership and ancestry validation, active-state/workflow checks, trusted Administrator identity safeguards, exact-source Export preflight, and audit/locking/rollback controls. View does not imply Export. Composite reads/exports fail closed and return no partial result if any required source grant is missing.
+
+**Scope limitation:** DEC-019 approves the authorization design baseline only. It does not create or seed Permission_Grants, modify Role_Permissions or any source permission row, implement resolver/endpoint changes, provision or access a spreadsheet, run tests, modify TEST/DEVELOP/Production, migrate data, deploy, send email, publish presentations or issue/retrieve/rotate/revoke tokens. Those actions remain subject to implementation readiness, TEST validation and separate explicit authorization.
+
+**Status:** BINDING TARGET DESIGN — NOT IMPLEMENTATION AUTHORIZATION.
