@@ -1,3 +1,32 @@
+## LATEST CONTINUATION CHECKPOINT — Change Set and API Request Ledger source-evidence closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**HEAD before this handoff update:** `f37f965a8aa1fccd54fb444ebdda37b139147a30`.
+
+### Live branch verification
+- `modernization/control-baseline` was verified at `3079a612d8cbdd9c4eaa864081f896c9edd91566` before this tranche; this tranche advanced only that branch.
+- `main` remains at `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` remains at `280f04197e8967b16d51897aeeeeeab2e3944c8d`. No merge or branch switch was performed.
+
+### Completed this tranche
+- Reused the existing Change Set, Change Set Journal and API Request Ledger source audits; no broad source audit was repeated.
+- Promoted API_Request_Ledger.Actor_ID, Project_ID and Status to VERIFIED_SOURCE_REVIEW; synchronized the matching three WP-03 FIELD rows and six matrix records. Project_ID is conditional by endpoint scope; Status is system-generated on reservation.
+- Verified the source idempotency state machine: IN_PROGRESS, COMPLETED, INDETERMINATE and RESET_INVALIDATED; documented replay, reset invalidation, pruning and expired-row reuse. INDETERMINATE has no automated reconciliation/expiry path in inspected source.
+- Confirmed all 17 Change_Set_Journal fields remain source-verified. Target design still needs immutable per-attempt history and durable reconciliation evidence; five business-row pointers remain mutable latest-transaction provenance.
+- Repository read-back after the preceding Quality tranche and this tranche confirms 771 dictionary rows, 895 crosswalk rows and 755 unique closure-matrix records with 11/16/20 columns. Field dictionary is now 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED.
+- Preserved semantic review, acceptance/test, finding, dependency and relationship statuses. No new IDs were created.
+
+### Current programme position
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- Task/Sub-Task still has 45 PARTIAL_EVIDENCE fields. The three Quality_NCR fields Containment_Status, Root_Cause and Disposition and two System_Settings fields remain UNCLASSIFIED.
+- No canonical physical schema, migration specification or bounded implementation package has passed approval/readiness review.
+
+### Safety and non-actions
+Only documentation/control artifacts on the authoritative branch changed. No source code, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed.
+
+### Exact next action
+Reconcile the remaining STATUS_RECONCILIATION matrix records against source evidence and target dispositions, then continue permission source-row migration and action/page parity preflight. Complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 ## LATEST CONTINUATION CHECKPOINT — Quality source-metadata evidence reconciliation — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
