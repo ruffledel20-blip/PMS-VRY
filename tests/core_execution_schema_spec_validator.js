@@ -24,6 +24,24 @@ const EXPECTED_TABLE_HEADERS = {
   Audit_Logs: ['Audit_ID', 'Occurred_At', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Resource_Key', 'Entity_Key', 'Entity_ID', 'Project_ID', 'Action_Key', 'Before_Image_Evidence_ID', 'After_Image_Evidence_ID', 'Reason', 'Request_ID', 'Operation_ID']
 };
 const EXPECTED_TABLE_ORDER = Object.keys(EXPECTED_TABLE_HEADERS);
+const EXPECTED_PRIMARY_KEYS = {
+  Projects: ['Project_ID'], Modules: ['Module_ID'], Activities: ['Activity_ID'],
+  Tasks: ['Task_ID'], Sub_Tasks: ['Sub_Task_ID'], Project_Assignments: ['Assignment_ID'],
+  Permission_Grants: ['Assignment_ID', 'Resource_Key', 'Action_Key'],
+  Permission_Grant_Events: ['Grant_Event_ID'], API_Request_Ledger: ['Request_ID'],
+  API_Request_Events: ['Request_Event_ID'], Core_Execution_Operation_Journal: ['Operation_ID'],
+  Core_Execution_Operation_Events: ['Operation_Event_ID'],
+  Core_Execution_Evidence_Chunks: ['Evidence_ID', 'Chunk_Index'], Audit_Logs: ['Audit_ID']
+};
+const EXPECTED_UNIQUE_KEYS = {
+  Permission_Grant_Events: [['Assignment_ID', 'Resource_Key', 'Action_Key', 'Grant_Version']]
+};
+const EXPECTED_CONDITIONAL_KEYS = {
+  Project_Assignments: [['User_ID', 'Project_ID']],
+  API_Request_Ledger: [['Scope_Key', 'Idempotency_Key']],
+  Core_Execution_Operation_Journal: [['Request_ID', 'Operation_Sequence', 'Attempt_Number']],
+  Audit_Logs: [['Operation_ID']]
+};
 const EXPECTED_ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'import', 'export', 'archive', 'restore'];
 const EXPECTED_RESOURCES = [
   'Action_Register', 'Activities', 'Approvals', 'Audit_Logs', 'Change_Management',
@@ -149,6 +167,7 @@ function validateSchemaSpec(spec) {
     if (JSON.stringify(headers) !== JSON.stringify(EXPECTED_TABLE_HEADERS[expectedName])) add('ORDERED_HEADER_MISMATCH', expectedName);
     const primary = Array.isArray(table.primary_key) ? table.primary_key : [];
     if (!primary.length) add('PRIMARY_KEY_MISSING', expectedName);
+    if (JSON.stringify(primary) !== JSON.stringify(EXPECTED_PRIMARY_KEYS[expectedName])) add('PRIMARY_KEY_CONTRACT_MISMATCH', expectedName);
     for (const field of primary) if (!headers.includes(field)) add('PRIMARY_KEY_FIELD_MISSING', expectedName + '.' + field);
 
     for (const kind of ['unique_keys', 'conditional_unique_keys', 'group_keys']) {
@@ -159,6 +178,12 @@ function validateSchemaSpec(spec) {
         for (const field of fields) if (!headers.includes(field)) add('KEY_FIELD_MISSING', expectedName + '.' + field);
       }
     }
+    const actualUnique = (table.unique_keys || []).map(keyFields);
+    const expectedUnique = EXPECTED_UNIQUE_KEYS[expectedName] || [];
+    if (JSON.stringify(actualUnique) !== JSON.stringify(expectedUnique)) add('UNIQUE_KEY_CONTRACT_MISMATCH', expectedName);
+    const actualConditional = (table.conditional_unique_keys || []).map(keyFields);
+    const expectedConditional = EXPECTED_CONDITIONAL_KEYS[expectedName] || [];
+    if (JSON.stringify(actualConditional) !== JSON.stringify(expectedConditional)) add('CONDITIONAL_KEY_CONTRACT_MISMATCH', expectedName);
 
     for (const fk of (table.foreign_keys || [])) {
       if (!Array.isArray(fk) || fk.length !== 3) {
@@ -208,11 +233,13 @@ function validateSchemaSpec(spec) {
       const allowed = Array.isArray(owner.allowed_types) ? owner.allowed_types : [];
       const ownerTables = owner.owner_tables || {};
       if (!allowed.length) add('TYPED_OWNER_TYPES_MISSING', expectedName);
+      const ownerIdFields = owner.owner_id_fields || {};
       for (const ownerType of allowed) {
         const targetName = ownerTables[ownerType];
         const target = tableMap.get(targetName);
-        if (!target || !Array.isArray(target.primary_key) || !target.primary_key.length) {
-          add('TYPED_OWNER_TARGET_INVALID', expectedName + ' -> ' + ownerType + ':' + targetName);
+        const ownerIdField = ownerIdFields[ownerType];
+        if (!target || !Array.isArray(target.primary_key) || !ownerIdField || !target.primary_key.includes(ownerIdField)) {
+          add('TYPED_OWNER_TARGET_INVALID', expectedName + ' -> ' + ownerType + ':' + targetName + '.' + ownerIdField);
         }
       }
       for (const ownerType of Object.keys(ownerTables)) if (!allowed.includes(ownerType)) add('TYPED_OWNER_UNDECLARED_TYPE', expectedName + '.' + ownerType);
@@ -312,6 +339,7 @@ function validateClosureRegisters(rootDir) {
   const add = (code, detail) => errors.push({ code, detail });
   const read = name => parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', name), 'utf8'));
   const matrix = read('CANONICAL_SCHEMA_CLOSURE_MATRIX.csv');
+  if (matrix.rows.some(row => Object.keys(row).length !== matrix.headers.length)) add('CLOSURE_MATRIX_ROW_WIDTH_MISMATCH', 'Every matrix row must have exactly 20 columns.');
   const crosswalk = read('WP03_ACCEPTANCE_TRACEABILITY.csv');
   const fieldDictionary = read('FIELD_DICTIONARY_BASELINE.csv');
   const targetDictionary = read('CANONICAL_TARGET_FIELD_DICTIONARY.csv');
