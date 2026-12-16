@@ -2070,3 +2070,12 @@ WP-03 remains in design closure; Gate 1 remains OPEN; Gates 2–6 remain NOT_STA
 - Remaining permission design blockers: complete endpoint-level resource/action mapping and cross-resource preauthorization (DEP-126/127/128 remain OPEN), composite View/Export source closure, exact assignment migration mapping, grant revocation/event history and physical storage layout. All 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN.
 
 **Next bounded action:** produce the canonical physical schema specification for review, including physical representation of Permission_Grants, uniqueness, grant history/version/audit, operation journal attempts/evidence storage, request replay retention, typed keys, timestamps, indexes, column order, migration staging and rollback. Keep the specification a proposal; do not initialize headers or connect live storage.
+
+
+## Canonical physical schema proposal prepared — 2026-12-16
+
+Added `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` as a bounded physical design proposal for the first Core Project Execution vertical slice. It proposes exact ordered headers and application constraints for 11 canonical tables: five hierarchy tables, Project_Assignments, Permission_Grants, Permission_Grant_Events, API_Request_Ledger, API_Request_Events, Core_Execution_Operation_Journal, Core_Execution_Operation_Events and Core_Execution_Evidence_Chunks (12 tables total; the list above contains five + seven support tables). It specifies text IDs/FKs, native Boolean values, exact enum tokens, positive integer versions, UTC RFC3339 timestamps, UUIDv4 for new IDs only, a 40,000-character inline payload ceiling with chunked evidence, lock-protected writes/read-back/compensation and no automatic history pruning.
+
+Updated DEP-129 with the proposal and its outstanding readiness requirements. The physical schema is NOT APPROVED: exact Audit_ID key, applicability matrix approval, request key reuse/retention policy, event-table approval, evidence chunking, ID generation and actual Apps Script/Sheets failure/concurrency/quota/backup validation remain open. No physical manifest, initializer, headers, runtime adapter or spreadsheet was changed.
+
+**Next bounded action:** review the physical proposal against the existing Audit_Logs identity contract and actual Apps Script/Sheets constraints; close only evidence-supported issues and present the exact physical decisions requiring user approval. Do not initialize or connect live storage.
