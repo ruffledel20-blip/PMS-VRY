@@ -339,11 +339,22 @@ Among the 132 non-Administrator exact-name rows, source TRUE cells compare with 
 
 | Target applicability | Source TRUE cells | Treatment |
 |---|---:|---|
-| S — source-supported | 297 | Candidate only; still requires explicit Assignment_ID mapping and trusted-Administrator review. |
+| S — source-supported | 324 | Candidate only; still requires explicit Assignment_ID mapping and trusted-Administrator review. |
 | N — unsupported | 147 | Must not be migrated as target grants. |
 | A — trusted Administrator only | 6 | Must not become assignment grants. These are Import/Export on Excel_Import_Export for the three broad-privilege source roles. |
 | SYS — system-generated only | 0 | No source TRUE cell observed. |
 | C — conditional | 12 | Require exact operation/state preauthorization and safeguards; source TRUE alone is insufficient. |
+
+Per-role counts across the 22 exact-name source resources are:
+
+| Non-Administrator source role | S | N | A | SYS | C |
+|---|---:|---:|---:|---:|---:|
+| Project Director | 85 | 49 | 2 | 0 | 4 |
+| Project Manager | 85 | 49 | 2 | 0 | 4 |
+| Assistant Project Manager | 85 | 49 | 2 | 0 | 4 |
+| Management | 19 | 0 | 0 | 0 | 0 |
+| Project Team Member | 40 | 0 | 0 | 0 | 0 |
+| Client | 10 | 0 | 0 | 0 | 0 |
 
 The 147 N cells are distributed as follows: Portfolio 18; Projects 9; Progress 6; Milestones 6; Deliverables 3; Permits 6; Risks 6; Issues 6; Repository 6; Weekly_Reports 6; Team_Workload 6; Approvals 3; Change_Management 12; Action_Register 12; Meeting_Management 9; Document_Control 6; Quality_Management 3; Procurement_Logistics 6; Financial_Monitoring 3; Excel_Import_Export 15.
 
