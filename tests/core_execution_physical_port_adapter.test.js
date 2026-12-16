@@ -24,7 +24,11 @@ function makePort(options = {}) {
   let failOperationProjection = false, failOperationProjectionAfterPersist = false;
   const port = {
     acquireLock() { if (state.locked) throw Error('LOCK_BUSY'); state.locked = true; return 'LOCK'; },
-    releaseLock(token) { assert.equal(token, 'LOCK'); state.locked = false; },
+    releaseLock(token) {
+      assert.equal(token, 'LOCK');
+      state.locked = false;
+      if (options.failReleaseAfterPersist) throw Error('LOCK_RELEASE_RESPONSE_LOST');
+    },
     flush() {},
     resolveActor() { return {userId: 'USR-1', identitySnapshot: canonical({userId:'USR-1', email:'actor@example.invalid'})}; },
     authorize(actor, projectId, resource, action) {
@@ -817,3 +821,18 @@ test('unverified initial operation event leaves the attempt prepared and request
   assert.equal(x.fake.state.locked, false);
 });
 
+
+
+test('lock release response loss after commit reports committed outcome without compensation', () => {
+  const x = setup({failReleaseAfterPersist:true});
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED:LOCK_RELEASE_OUTCOME_UNCONFIRMED:LOCK_RELEASE_RESPONSE_LOST/
+  );
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.requests[0].Status, 'COMPLETED');
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.locked, false);
+});
