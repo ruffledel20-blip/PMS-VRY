@@ -42,6 +42,11 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
     if (!/^[A-Za-z0-9._:-]{16,128}$/.test(String(input.requestKey))) throw new Error('INVALID_IDEMPOTENCY_KEY');
     if (!['create','edit','archive','restore'].includes(String(input.action))) throw new Error('INVALID_ACTION');
     if (!input.after || typeof input.after !== 'object') throw new Error('AFTER_IMAGE_REQUIRED');
+    var entityContract = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity];
+    if (!entityContract) throw new Error('UNKNOWN_ENTITY');
+    if (String(input.after[entityContract.idField] || '').trim() !== String(input.entityId).trim()) throw new Error('AFTER_IMAGE_ID_MISMATCH');
+    if (input.entity !== 'Project' && String(input.after.Project_ID || '').trim() !== String(input.projectId || '').trim()) throw new Error('AFTER_IMAGE_PROJECT_MISMATCH');
+    if (input.before && String(input.before[entityContract.idField] || '').trim() !== String(input.entityId).trim()) throw new Error('BEFORE_IMAGE_ID_MISMATCH');
     return clone(input);
   }
   function requestRow(input, requestId, scopeKey, fingerprint, stamp) {
