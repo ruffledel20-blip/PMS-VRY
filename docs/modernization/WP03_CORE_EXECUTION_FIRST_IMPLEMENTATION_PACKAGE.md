@@ -35,14 +35,14 @@ This is a bounded first package, not a claim that the entire PMS-VRY target sche
 
 1. A validator that checks the schema specification parses, has exactly 14 unique table names, exact ordered headers, unique primary/alternate keys, valid internal references, valid typed-owner definitions and no duplicate column names.
 2. Contract tests for the five-level typed hierarchy, Assignment_ID scope, the 28×9 DEC-019 applicability matrix, request/operation event ownership, evidence chunk ownership and Audit_Logs uniqueness semantics.
-3. Extend the closure registers with the DEC-017 physical fields and typed event/evidence relationships; the current tranche adds 35 physical field records and nine relationship records, linked to existing acceptance scenarios.
+3. Complete the closure registers from the current field dictionary, schema inventory, relationship register, entity map and acceptance crosswalk. The matrix now contains 1,206 rows and covers all 771 source fields, all 108 target fields, all 72 PARTIAL_EVIDENCE/UNCLASSIFIED dictionary fields, 124 typed-reference records, 151 relationship-register rows and 28 canonical target relationship records. The source inventory has 47 tables and the hierarchy entity map has five rows.
 4. A deterministic report that lists any schema-spec inconsistency without changing source data or auto-correcting the specification.
 5. A traceability report linking the package to the existing acceptance scenarios listed in the schema specification. Their statuses remain NOT_STARTED until executed under the approved conditions.
 
 ## 5. Exit criteria for offline package completion
 
-- The validator and all package-specific deterministic tests pass.
-- Every table/header/key/relationship in the JSON matches DEC-017/018 and the approved logical contract.
+- The validator and all package-specific deterministic tests are authored; user execution is pending. The new schema-spec test file contains 11 deterministic tests.
+- Static cross-check confirms 14 tables, 133 ordered columns, primary/unique/FK contracts, typed entity IDs, typed evidence owners, 28×9 applicability cells, 14 PMO dispositions and complete source/target field coverage. The user-run Node test result is still required before recording the validator as passing.
 - Every assignment grant is an explicit Assignment_ID + Resource_Key + Action_Key decision; absent rows deny.
 - No N/A, trusted-Administrator-only or system-only applicability cell becomes an ordinary assignment grant.
 - Event and evidence ownership is exact and all terminal evidence is reconstructable and hash-verifiable.
@@ -56,6 +56,13 @@ Permission migration remains separately blocked on exact Assignment_ID/User_ID/P
 
 ## 7. Current closure baseline and first next action
 
+The canonical schema closure matrix is now complete for the current evidence baseline: 1,206 records, with 771/771 source-field crosswalk coverage, 108/108 target-field coverage, all 72 partial/unclassified source fields, 124 typed-reference records, 151 relationship-register rows and 28 canonical target relationship records. The 14-table Core Execution schema JSON has 133 ordered columns. DEC-019's 252 resource/action cells and 14 PMO endpoint dispositions are binding design inputs.
+
+The four previously open event-field contracts are now resolved from `CoreExecutionPhysicalContract.gs`, `CoreExecutionPhysicalPortAdapter.gs` and the existing offline test definitions: initial `Prior_Status` is the non-null empty-string sentinel; `Event_Details` is non-null canonical JSON or a typed `EVENT_DETAILS` Evidence_ID reference; exact request/operation event payload keys are enumerated in the JSON and physical adapter contract.
+
+The Node-only offline validator and 11 new deterministic tests are committed under `tests/`. Static contract checks have been performed against the live repository artifacts; the new tests have not yet been executed by the user. The 109/109 user-verified suite remains evidence for the earlier tested snapshot only.
+
+**Next:** from the extracted authoritative branch's `tests` directory run `node.exe --test core_execution_schema_spec.test.js`, then `node.exe --test`. Paste both complete outputs. Expected results are 11/11 focused and 120/120 full, pending actual execution. Do not initialize schema, access spreadsheets, create an Apps Script/Sheets adapter or mutate any environment.
 The closure tranche has now materialized the physical fields absent from the earlier target dictionary: 35 DEC-017 fields across `Permission_Grants`, `Permission_Grant_Events`, `API_Request_Events`, `Core_Execution_Operation_Events` and the operation sequence/attempt fields. Nine supporting typed relationships are added to the relationship register and closure matrix. The existing acceptance scenarios are cross-linked; no test status is promoted.
 
 **Next:** implement the offline schema-spec validator and deterministic tests against `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`. Do not modify runtime schema files or access any spreadsheet while doing so.
