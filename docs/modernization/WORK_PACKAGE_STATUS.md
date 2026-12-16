@@ -1,3 +1,33 @@
+# Current operational checkpoint — Client Presentation and Escalation field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `e3f343e7f4710ba540a6aa4a001dd0e88a17cd50`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Read the live branch heads: `modernization/control-baseline` = `e3f343e7f4710ba540a6aa4a001dd0e88a17cd50`; `audit/repository-review` = `280f04197e8967b16d51897aeeeeeab2e3944c8d`; `main` = `8a3a2129c7ef40ceb50631607e707926afc2f8a6`. No branch switch, merge or authority change.
+- Read the current continuation prompt, MASTER_CONTROL, DECISION_LOG, work status, handoff, control registers, execution reset plan and register-integrity audit.
+- Reused `CLIENT_PRESENTATION_AUDIT.md` §§1–5, `ESCALATION_FIELD_AND_CONSUMER_AUDIT.md`, `ESCALATION_DATA_CONTRACT_AUDIT.md`, current dictionary and crosswalk evidence.
+- Classified 17 previously parity-only field contracts: Client_Presentations (9) and Escalations (8), in the canonical schema closure matrix and acceptance traceability crosswalk.
+- Client Presentation contracts cover title/default/length, focus enum, Module-scoped selected-reference JSON, defaulted tone, bounded custom prompt, immutable generated deck snapshot and actor/time provenance. Zero-cost generator restriction remains binding.
+- Escalation contracts cover required title, optional notes, defaulted but currently unenforced source/severity catalogues, unresolved owner identity (not a Users FK), and actor/time provenance. No false claim of backend catalogue or owner validation.
+- Did not change the already-reviewed Status, Share_Token or ID/Project scope rows. Preserved PMS-SCH-031, PMS-SEC-008, PMS-ESC-001, PMS-REP-006 and PMS-REP-009 as OPEN; no new finding/dependency/test IDs.
+
+### Verified result and remaining limits
+- Matrix remains 755 records; crosswalk remains 895 records (771 FIELD + 124 RELATIONSHIP).
+- Semantic `SCHEMA_HEADER_PARITY_ONLY` count reduced by 17 from 150 to 133. Traceability-status dimension was not changed.
+- Client Presentation read/write configured-database mismatch and bearer-token archive/revoke lifecycle remain open. Escalation catalogue validation, owner identity, malformed aggregate completeness and blank-Project_ID portfolio scope remain open.
+- Risks, Issues and Approvals are not semantically closed in this tranche: existing `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md` establishes selected requiredness/validation gaps, but does not provide complete field-level writer/reader contracts for these tables. Do not infer semantics from UI headers alone.
+- Physical schema approval and all behavioral acceptance remain outstanding. Source review is not TEST evidence.
+
+### Programme status and safety
+WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. Documentation-only changes. No source code, runtime schema, data, spreadsheet, Apps Script, TEST or Production resource changed or was accessed. No tests, migration, import/export, deployment or Production action occurred. Zero-cost, preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Perform a bounded source-code writer/reader/validator/UI consumer review for Risks, Issues and Approvals using the existing source inventory and project-controls validation audit as entry points. Reconcile each field's actual writer behavior, same-Project Module references, status/priority domains, actor/time provenance, report consumers and approval action gates before classifying any remaining field semantics. Preserve PMS-GOV-006, PMS-GOV-007 and PMS-SEC-020; do not duplicate findings or invent test IDs. Then reconcile typed FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not begin runtime schema changes before applicable readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — Project Controls reporting field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
