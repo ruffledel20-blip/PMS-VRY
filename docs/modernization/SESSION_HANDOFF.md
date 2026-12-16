@@ -1,3 +1,50 @@
+## LATEST CONTINUATION CHECKPOINT — user-directed target-first modernization — 2026-12-16
+
+**Authoritative branch:** modernization/control-baseline  
+**Branch HEAD before this handoff refresh:** 862b1e0c943ab060adc781e4c7fa22a437e26e9f  
+**Prior verified branch HEAD before this design tranche:** d34d3688f81ae17e36b6b5f9aad3918daa7a9c73
+
+### User direction and binding process change
+The user confirmed that TEST and DEVELOP datasets are not available and authorized a redesign based on international project-management standards and publicly available working project-control systems. The user also directed that the programme not spend excessive time auditing legacy data that is unavailable or difficult to validate.
+
+DEC-015 now records the binding interpretation:
+- Target-state product design, domain modeling, authorization-model design and offline application development are not blocked by TEST/DEVELOP datasets.
+- Use recognized project-management/project-controls practices and approved business capabilities to define the target product.
+- Use clearly synthetic, isolated fixtures for deterministic offline functional/security tests. Synthetic data is not real environment data and must never be seeded into Production.
+- Independent environment snapshots remain required for environment-specific row-level migration reconciliation and legacy Assignment-specific permission migration.
+- TEST validation before Production and explicit Production authorization remain mandatory.
+- Do not reproduce every legacy field by default. A target field must be justified by a business workflow, control, report, integration, historical-evidence requirement or approved migration need.
+
+### New target-state design baseline
+Created docs/modernization/TARGET_STATE_PRODUCT_BLUEPRINT.md in commit 6707edbc7e2574a7caac965208bd2f599e1c0cc2. It defines:
+- Standards references: ISO 21502:2020, PMI PMBOK Guide Eighth Edition, GAO schedule and cost-estimating guides, and OpenProject product patterns.
+- Product domains covering governance, canonical hierarchy, schedule/baselines, resources/workload, progress/performance, cost/procurement, risk/issues/change, quality/compliance, documents/collaboration, reporting, security and audit.
+- End-to-end initiation, setup, planning, execution, monitoring/control, change and close workflows.
+- Conceptual domain grouping without pretending to approve physical fields/types/defaults.
+- Synthetic fixture coverage, offline testing principles, target-first migration strategy and delivery phases.
+- First proposed development increment: Core Project Execution Vertical Slice across Project/Module/Activity/Task/Sub-Task, Assignment-scoped authorization, hierarchy/lifecycle validation, audit/idempotency, minimal UI and offline tests.
+- Runtime platform choice remains open pending a zero-cost capability assessment. No platform switch is approved.
+
+### Control-document updates
+- fe7ad272884f1ad4db38641fe752da1d244eb489 — added binding DEC-015 to DECISION_LOG.md.
+- ec3ed666225907acf005f86348d86a0a9a3cdad0 — updated MASTER_CONTROL.md with the target-state design/evidence boundary and blueprint reference.
+- c89bbe538cc2543c4da0acfcdeb432da4a86a689 — updated WORK_PACKAGE_STATUS.md with the new direction and unchanged gate/test status.
+- 862b1e0c943ab060adc781e4c7fa22a437e26e9f — updated NEXT_SESSION_CONTINUATION_PROMPT.md to supersede earlier TEST/DEVELOP-as-design-prerequisite instructions.
+- This handoff refresh records the exact continuation point after those commits.
+
+### Programme status and non-actions
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- No canonical physical schema was approved. The blueprint is a proposed product/domain baseline, not a physical schema.
+- No application source code, runtime schema, live spreadsheet, database, TEST, DEVELOP or Production resource was changed or accessed.
+- No tests were executed, no migration/import/export occurred, no permission grants were seeded and no deployment occurred.
+- No audit/dependency/test register status was promoted. No additional finding or dependency ID was created.
+- Existing migration safeguards, zero-cost policy, historical ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Inspect the current application source/runtime stack only to establish the lowest-cost implementation path and identify the service/persistence/UI boundaries needed for the Core Project Execution Vertical Slice. Then define its concrete domain contracts and deterministic synthetic test harness. Do not request TEST/DEVELOP exports for this work. Keep migration-specific reconciliation and legacy Assignment grant migration as a separate later workstream requiring actual source snapshots. Do not switch platforms or mutate any live environment without the relevant approval.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — live repository and schema closure matrix review — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
