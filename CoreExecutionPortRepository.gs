@@ -6,11 +6,13 @@ function pmsCreateCoreExecutionPortRepository(dependencies) {
   var port = dependencies.port;
   var coordinator = dependencies.coordinator;
   if (typeof dependencies.validateHierarchy !== 'function') throw new Error('DOMAIN_VALIDATOR_REQUIRED');
+  if (!dependencies.entityContract || typeof dependencies.entityContract !== 'object') throw new Error('ENTITY_CONTRACT_REQUIRED');
+  if (typeof dependencies.canArchive !== 'function' || typeof dependencies.canRestore !== 'function') throw new Error('LIFECYCLE_DOMAIN_DEPENDENCIES_REQUIRED');
   if (!port || !coordinator || typeof coordinator.executeMutation !== 'function') {
     throw new Error('PORT_AND_COORDINATOR_REQUIRED');
   }
   function config(entity) {
-    var value = PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity];
+    var value = dependencies.entityContract[entity];
     if (!value) throw new Error('UNKNOWN_ENTITY');
     return value;
   }
@@ -97,7 +99,7 @@ function pmsCreateCoreExecutionPortRepository(dependencies) {
       if (!req.actorId || !req.requestKey) throw new Error('SERVER_ACTOR_AND_REQUEST_KEY_REQUIRED');
       if (!before) throw new Error('RECORD_NOT_FOUND');
       if (Number(before.Record_Version || 1) !== Number(expectedVersion)) throw new Error('STALE_RECORD_VERSION');
-      var check = pmsCoreExecutionCanArchive(port.readHierarchy(), entity, id);
+      var check = dependencies.canArchive(port.readHierarchy(), entity, id);
       if (!check.allowed) throw new Error(check.reason);
       var after = Object.assign({}, before, {
         Lifecycle_State: 'ARCHIVED', Record_Version: Number(before.Record_Version || 1) + 1
@@ -110,7 +112,7 @@ function pmsCreateCoreExecutionPortRepository(dependencies) {
       if (!req.actorId || !req.requestKey) throw new Error('SERVER_ACTOR_AND_REQUEST_KEY_REQUIRED');
       if (!before) throw new Error('RECORD_NOT_FOUND');
       if (Number(before.Record_Version || 1) !== Number(expectedVersion)) throw new Error('STALE_RECORD_VERSION');
-      var check = pmsCoreExecutionCanRestore(port.readHierarchy(), entity, id);
+      var check = dependencies.canRestore(port.readHierarchy(), entity, id);
       if (!check.allowed) throw new Error(check.reason);
       var after = Object.assign({}, before, {
         Lifecycle_State: 'ACTIVE', Record_Version: Number(before.Record_Version || 1) + 1
