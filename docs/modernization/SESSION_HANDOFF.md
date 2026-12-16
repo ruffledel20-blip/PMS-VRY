@@ -26,8 +26,6 @@ No SpreadsheetApp/LockService runtime integration, live storage initialization, 
 
 ---
 
----
-
 # VERIFIED FULL OFFLINE TEST SUITE — 102/102 PASS — 2026-12-16
 
 ## User-verified full-suite result
