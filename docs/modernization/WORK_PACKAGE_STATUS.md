@@ -1,3 +1,15 @@
+## User-verified offline test baseline and recovery edge-case correction — 2026-12-16
+
+The user ran the three suites on branch snapshot `80904545e6d68e86cd56099876d22471d29fcfca`: physical contract 10/10, existing Sheets prototype 11/11, physical-port coordinator 11/11 — **32/32 passed**.
+
+Subsequent review found and corrected a recovery classification defect for ambiguous entity writes whose read-back is neither the exact before-image nor exact attempted after-image. Such outcomes now fail closed and cannot be marked `ROLLED_BACK` without proof. Added two synthetic tests: exact before-image restoration after failed edit audit; and ambiguous persisted write with foreign after-image is not labelled rolled back.
+
+Current physical-port test suite has 13 authored tests, but the latest two tests and recovery fix are **not yet executed**. Do not report 34/34. The 32/32 result applies to the earlier branch snapshot only.
+
+Current branch HEAD: `b9edc5b560c471eeffbcebda4c17a1ac813b2e78`. Next action: user downloads fresh ZIP and reruns all three Node suites; expected new adapter suite count is 13.
+
+No gate/acceptance status promotion. No SpreadsheetApp/LockService adapter, storage initialization, live binding, environment mutation, migration or deployment. Gate 1 remains OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+
 ## Offline physical-port coordinator draft — 2026-12-16
 
 Added `CoreExecutionPhysicalPortAdapter.gs` and `tests/core_execution_physical_port_adapter.test.js` as a new, offline injected-port implementation draft. It uses the approved physical DTO builders, canonical physical entity keys, trusted actor/project scope, append-only request/operation events, generalized evidence chunks, unique audit append/read-back and guarded create compensation. The older `CoreExecutionSheetsAdapter.gs` remains a prototype and is not replaced or promoted.
