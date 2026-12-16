@@ -1,3 +1,32 @@
+# Current operational checkpoint — Financial Monitoring and Procurement field-contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `42832a232e43d9754c6d5c56517e43e87ee4b74f`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §§3–4, `NUMERIC_COERCION_OVERFLOW_AUDIT.md` §§2–7, source-reviewed dictionary rows, `Code.gs` ledger writers and `ChangeSet.gs changeSetCleanPayload_`.
+- Classified 13 previously parity-only fields: Financial_Monitoring (8) and Procurement_Logistics (5), in the canonical schema closure matrix and acceptance traceability crosswalk.
+- Financial contracts cover optional description/remarks, optional finite nonnegative Budget_Amount/Committed_Amount/Actual_Spend without inventing a row currency or precision scale, and conditional Change Set-only Record_Revision/Updated_By/Updated_At.
+- Procurement contracts cover required Item_Description, optional free-text PO/reference and vendor/carrier labels, optional unvalidated delivery-date text and optional remarks. No vendor entity FK was invented.
+- Corrected two existing crosswalk notes: Financial_Status and Delivery_Status default to On Track/Pending respectively but are not fixed enums in the source writer. No dictionary status promotion or new register IDs.
+
+### Verified result and remaining limits
+- Matrix remains 755 records; crosswalk remains 895 records (771 FIELD + 124 RELATIONSHIP).
+- Semantic `SCHEMA_HEADER_PARITY_ONLY` count reduced by 13 from 179 to 166. The independent traceability dimension was not altered.
+- Preserve existing `PMS-PROC-001` (procurement line arithmetic/overflow), `PMS-NUM-001` (derived-result finiteness) and `PMS-SCH-022` (EVM source-array provenance); no duplicate finding was created.
+- Numeric precision/scale, Project.Currency versus EVM Currency_Code policy, procurement product/aggregate overflow, ratio/forecast finiteness and source-to-display/export parity remain open. Do not infer monetary caps, currency conversion or a rule that committed/actual must not exceed budget.
+- Financial/Procurement optional Module allocation remains a same-Project active Module reference; rows remain Project-scoped when the Module field is blank. EVM Actual Cost links remain separately submitted amounts with Project/category matching; they are not copied from Financial Actual_Spend.
+- Acceptance scenarios remain NOT_STARTED; source review is not TEST evidence.
+
+### Programme status and safety
+WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN. Documentation-only changes. No source code, runtime schema, data, spreadsheet, Apps Script, TEST or Production resource changed or was accessed. No tests, migration, import/export, deployment or Production action occurred. Zero-cost, preservation, TEST-first and explicit Production authorization constraints remain binding.
+
+### Exact next action
+Continue the existing Reporting/operational-ledger work by reconciling the report projections and remaining acceptance gaps against the existing source audits, then finish any remaining evidence-backed operational ledger fields. Keep numeric precision/overflow, currency, Project/Module scope, delete/EVM linkage, export behavior and acceptance gaps explicit. After the field tranche, reconcile typed FK/consumer decisions, register-integrity exceptions and 64 XWP ownership/sequence read-across. Do not begin runtime schema changes before readiness gates are satisfied.
+
+---
+
 # Current operational checkpoint — Team Workload field-contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
