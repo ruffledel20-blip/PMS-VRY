@@ -255,3 +255,25 @@ All names and fields are proposals pending schema approval. No manifest, diction
 See ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md section 62 for the exact source-to-target crosswalk. The proposed grant row uses Assignment_Permission_ID, Assignment_ID, Resource_Key, nine strict Boolean action fields, Grant_Version and actor/timestamp/reason metadata. Assignment_ID + Resource_Key is the unique business key. The target audit event replaces source Module_Name with Resource_Key and records Actor_User_ID, Project_ID, Assignment_ID, Event_Type, Record_ID, before/after JSON and mandatory reason.
 
 The existing generated-ID helper and writeAuditLog_ behavior are source evidence only. The target transaction must hold ScriptLock across validation, grant update, audit append, read-back and rollback, with Expected_Grant_Version conflict detection. Exact table/audit field names, ID prefix and field order remain unapproved.
+
+## 16. Uploaded sample workbook — permission source-row inventory (2026-12-16)
+
+The read-only inventory of `Sample Legacy Google Sheet Database.xlsx` confirms:
+
+- `Role_Permissions`: 189 data rows, exactly seven roles × 27 source resource names.
+- The seven roles are Administrator, Assistant Project Manager, Client, Management, Project Director, Project Manager and Project Team Member.
+- Every row has a Permission_ID and every one of the seven source action cells is populated. No duplicate Permission_ID or duplicate Role_Name + source resource pair was found.
+- The five source-era hierarchy/schedule resource keys are `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart`.
+- The six canonical DEC-014 resource keys absent from the source permission table are `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_Schedule` and `Schedule_Dependencies`.
+- The workbook contains one active Administrator User and one active Project Assignment linking that User to `PRJ-BSCS`. It contains no other assignment examples from which to infer non-Administrator assignment-grant migration.
+
+### 16.1 Migration interpretation
+
+The source matrix is complete for its own seven-role/27-resource shape, but it is not the target grant structure. The target remains Assignment_ID × canonical Resource_Key, with the binding 28-resource namespace and independent action grants. The one sample Administrator assignment does not justify role-based grant fan-out or creation of grants for any other assignment.
+
+Do not map `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` or `Gantt_Chart` to one or more target resources by assumption. In particular, do not derive grants for the six missing canonical resources from the source role rows. Preserve each source row as migration evidence; create target grants only through an explicit reviewed resource/action mapping and the approved assignment scope. Trusted Administrator authority remains identity-derived and is not represented by configurable assignment grants.
+
+The workbook's permission row counts and identity IDs match the metadata previously recorded for the user-supplied Production tables, but the original pasted Production row bodies have not been recovered in this conversation. The workbook is labelled and treated as a sample legacy database; exact cell-for-cell equivalence with Production is not established. TEST and DEVELOP snapshots remain unconfirmed.
+
+This is a source-row inventory only. It does not approve the proposed grant table, seed values, role mapping, permission migration, schema or implementation. No permission rows or runtime resources were changed.
+
