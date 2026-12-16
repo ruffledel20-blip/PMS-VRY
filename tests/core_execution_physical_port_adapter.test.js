@@ -242,6 +242,30 @@ test('flush failure after commit preserves the operation and reconciles the comp
   assert.equal(x.fake.state.locked, false);
 });
 
+test('final lock-release flush failure after commit requires request reconciliation', () => {
+  const x = setup();
+  let flushCalls = 0;
+  x.fake.port.flush = () => {
+    flushCalls++;
+    if (flushCalls === 2) throw Error('FINAL_FLUSH_FAILED');
+  };
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/
+  );
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.deepEqual(
+    x.fake.state.requestEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'IN_PROGRESS'], ['IN_PROGRESS', 'COMPLETED'], ['COMPLETED', 'RECONCILIATION_REQUIRED']]
+  );
+  assert.equal(flushCalls, 2);
+  assert.equal(x.fake.state.locked, false);
+});
+
 test('operation projection failure after COMMITTED event is recovered by exact guarded read-back', () => {
   const x = setup();
   const originalUpdate = x.fake.port.updateOperationProjection;
