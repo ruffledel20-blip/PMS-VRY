@@ -2039,3 +2039,22 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 - Existing WP and Gate statuses are unchanged; registered acceptance scenarios remain NOT_STARTED. The 56 isolated synthetic tests remain supplemental only.
 
 **Next bounded action:** materialize the approved logical fields and typed relationships in the existing closure/traceability registers, reconcile register integrity, then prepare the physical schema specification and first implementation package. Do not initialize or connect live storage.
+
+
+## DEC-016 schema-closure execution tranche — 2026-12-16
+
+**Supersedes the earlier pending-approval next-action notes above.** User approval is recorded as binding DEC-016. The approved logical fields and relationships have now been materialized in the existing closure and acceptance-traceability registers.
+
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: 803 records, 20 columns; 48 DEC-016 logical target-field records added. Existing 755 records retained.
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv`: new companion dictionary with 48 approved logical target fields. The 771-row `FIELD_DICTIONARY_BASELINE.csv` remains an untouched source-evidence dictionary; no source evidence status was promoted.
+- `RELATIONSHIP_REGISTER.csv`: 132 records, eight DEC-016 target relationships added; existing 124 records retained.
+- `WP03_ACCEPTANCE_TRACEABILITY.csv`: 943 records, 48 target-field links added to existing acceptance scenarios.
+- `TEST_AND_ACCEPTANCE_REGISTER.csv`: remains 89 scenarios, all NOT_STARTED. TST-REF-015 was corrected so Assignment_Status is the sole target lifecycle authority and source Is_Active is migration evidence only. TST-REF-007 was corrected for Actor_User_ID plus Actor_Identity_Snapshot and explicit exceptions for unresolved historical actors. No test status was promoted.
+- CSV validation: all five checked CSV files have consistent row widths; schema matrix keys are unique; all ten referenced acceptance scenario IDs exist; all 89 acceptance scenarios remain NOT_STARTED.
+- No new master audit finding or dependency was created: this tranche implements an approved contract and does not close existing migration evidence gaps. Existing master audit/dependency registers were not changed.
+
+**Remaining before physical schema approval:** physical type/formatting and column order; operation journal attempt model and evidence payload limits; API request retention/replay history; grant revocation/event history; exact grant applicability/seed mapping; assignment and actor migration exception mapping; Record_Version initialization and Record_Revision relationship; source lifecycle parsing; migration staging, collision handling, reconciliation and rollback.
+
+WP-03 remains in design closure; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 registered acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN. The isolated 56/56 synthetic tests remain supplemental and are not registered acceptance evidence.
+
+**Next bounded action:** close the canonical permission/action applicability and grant migration design against DEC-008/009/013/014 and the approved resource/action matrix; then produce the physical schema specification with explicit storage and retention choices for review. Do not initialize headers or connect live storage.
