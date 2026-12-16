@@ -1,3 +1,27 @@
+# LATEST CONTINUATION OVERRIDE — COORDINATOR RECOVERY GUARD ADDED; TESTS PENDING — 2026-12-16
+
+This override supersedes the prior next-action statements below it.
+
+The authoritative branch `modernization/control-baseline` was verified at HEAD `6b6535410369516f2ca7a99660fbd4c9850533e8` before the handoff/control update commits. The implementation increment consists of:
+- `7e676537a2ea80fac38adaed55e0d8e7de7a57d4`: coordinator recovery guard.
+- `6b6535410369516f2ca7a99660fbd4c9850533e8`: four new recovery tests.
+
+The coordinator now fails closed when its initial request IN_PROGRESS event or operation PREPARED event is not verified. It does not manufacture a later transition from an unverified initial state. In the request-event case, the request remains IN_PROGRESS and no operation is created. In the operation-event case, the operation remains PREPARED without a fabricated rollback event, while the request is marked INDETERMINATE because its IN_PROGRESS event was verified.
+
+Four tests were added for exact update compensation, foreign changes during update, unverified initial request events and unverified initial operation events. They are authored but NOT YET EXECUTED. The physical-port suite is expected to contain 34 tests; do not claim they pass.
+
+**Exact next action:** download a fresh ZIP of this branch and run from the repository root:
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+If it passes, run all three offline suites:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+Return complete outputs and fix failures before further coordinator work.
+
+Do not invent or change Operation_Sequence / Attempt_Number retry semantics. Continue offline only. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Keep all gate, acceptance and dependency statuses unchanged.
+
+---
+
 # LATEST VERIFIED CHECKPOINT — 2026-12-16 — 51/51 OFFLINE TESTS PASSED
 
 This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
