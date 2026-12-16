@@ -6966,3 +6966,37 @@ No source code, runtime manifest, spreadsheet, headers, audit rows, TEST/DEVELOP
 
 ### Exact next action
 Obtain explicit user review/approval of the addendum as a 14-table design extension. Then close the resource/action applicability contract, including an explicit disposition for the PMO resource candidates and the proposed `dispatch` action, before preparing the isolated Apps Script/Sheets integration test plan. Do not initialize headers, connect live storage or mutate any environment.
+
+
+## Latest verified checkpoint — evidence integrity and ambiguous append tests — 2026-12-16
+
+The user downloaded the latest branch ZIP and verified all three offline Node suites in PowerShell:
+- Physical contract: 10/10 passed.
+- Sheets adapter: 11/11 passed.
+- Physical port adapter: 20/20 passed, run twice.
+- **41 distinct tests passed; 61 total test executions; zero failures, skips or cancellations.**
+
+This is local synthetic/offline evidence only. It does not prove Apps Script/Google Sheets integration, concurrency safety, TEST acceptance, production readiness or gate closure.
+
+### Evidence-integrity tranche completed
+- Tests cover both evidence owner types (`OPERATION`, `REQUEST`) and all six payload kinds.
+- Tests cover reordered chunks, missing/duplicate chunks, corrupt chunk/full hashes, mixed metadata/ownership and non-contiguous indexes.
+- Fixed ambiguous evidence append handling to require exact `Evidence_ID` in addition to exact payload and owner metadata.
+- User verified the above test tranche with 41/41 distinct passing tests.
+
+### Next tranche committed — pending user execution
+Commit `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af` adds four tests for ambiguous persisted appends:
+- Request ledger row.
+- Operation journal row.
+- Request event.
+- Operation event.
+
+These four tests have not yet been executed by the user. Ask for the focused physical-port suite result, then the full three-suite regression output. Do not claim a pass until received.
+
+### Scope and status boundaries
+- No live Apps Script/Sheets integration or storage adapter was created.
+- No spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed.
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN.
+- Do not promote work-package completion or programme gate status based on synthetic tests alone.
+
+**Exact next action:** validate commit `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af` with the focused `tests/core_execution_physical_port_adapter.test.js` suite, followed by all three offline suites if it passes.
