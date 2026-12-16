@@ -1,4 +1,4 @@
-# Core Execution — Recommended Target Field Contract Decisions
+# Core Execution — Approved Logical Target Field Contract
 
 **Status:** APPROVED LOGICAL TARGET CONTRACT — PHYSICAL SCHEMA NOT APPROVED  
 **Date:** 2026-12-16  
