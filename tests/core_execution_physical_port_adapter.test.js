@@ -541,6 +541,26 @@ test('unverified COMPLETED request event is not followed by a fabricated reconci
   assert.equal(x.fake.state.locked, false);
 });
 
+test('unverified COMMITTED operation event after audit commit never compensates or appends a stale transition', () => {
+  const x = setup();
+  const find = x.fake.port.findOperationEventById;
+  x.fake.port.findOperationEventById = id => {
+    const row = find(id);
+    return row && row.New_Status === 'COMMITTED' ? null : row;
+  };
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/
+  );
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'APPLIED');
+  assert.equal(x.fake.state.operationEvents.map(e => e.New_Status).join(','), 'PREPARED,APPLIED,COMMITTED');
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
 test('response replay rejects evidence returned under a different Evidence_ID', () => {
   const x = setup({}, {inlineResponseLimit:10, evidenceChunkSize:17});
   const first = x.adapter.executeMutation(input());
