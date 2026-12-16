@@ -1,3 +1,38 @@
+# Current operational checkpoint — hierarchy and schedule relationship contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `81c61215745ee5b3415f472b3b9f06eba15c6d06`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused existing ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md sections 1–2 and TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md sections 13, 17 and 29–31. No completed source audit was repeated.
+- Added explicit writer/resolver, validator, reader and UI/report/export consumer evidence to ten relationship records: Activity→Module; Task→Activity and derived Module ancestry; Sub-Task→Task and derived Activity/Module ancestry; legacy parent discriminator; typed schedule dependency predecessor/successor endpoints; and EVM evidence Module ancestry.
+- Classified those ten relationships with role-specific canonical target dispositions. The target design now explicitly distinguishes immediate-parent FKs from derived higher ancestry, migration-only polymorphic parent fields, and typed schedule graph endpoints.
+- Preserved existing hierarchy rules: Project ownership, exact-one immediate parent, same-Project ancestry, active-state validation, no duplicate ancestor FKs, typed entity identity and no raw-ID-only schedule edges.
+- The completed EVM source-array provenance census was not repeated.
+
+### Verified relationship closure result
+- Relationship register/matrix: 124/124 records remain aligned.
+- Target semantics classified but contract reconciliation required: 71.
+- Explicit evidence gaps: 53.
+- The ten new classifications reuse existing source audits; no finding, dependency, relationship or acceptance ID was created.
+- These 71 records are not physical schema approval. Target types, nullability, cardinality, defaults, migration mapping, lifecycle/delete rules and behavioral acceptance still require closure.
+
+### Programme control read-across
+- XWP: 64/64 OPEN; 64/64 have acceptance-scenario references. Mapping statuses: 61 MAPPED_CANDIDATES, one PARTIAL_COVERAGE_GAP, one MAPPED_WITH_SOURCE_CLASSIFICATION_NOTE and one META_CROSSWALK_CONTROL.
+- XWP-015 origin remains UNRESOLVED because the original row omitted its originating WP. No accountable-person owner or explicit sequence field exists in the XWP register; no owner/order was inferred.
+- Master register: 15 blank finding statuses remain. PMS-SCH-012 whitespace was normalized to AUDITING without semantic change.
+- Dependency register: ten blank dependency types, DEP-072 blank status, and DEP-100/DEP-124 status-column misalignment remain unresolved pending original evidence.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. Zero-cost, historical preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue with the 53 remaining relationship evidence gaps, reusing existing source audits before inspecting code. Prioritize the references that affect canonical Project/Module ownership, quality/evidence, assignment identity, document references, Change Set provenance and permission storage. Do not repeat the 71 evidence-complete/classified relationships or completed Activity/Task/Sub-Task and EVM array audits. Then close the remaining permission/action and migration design prerequisites, complete the XWP/register integrity read-across only where source evidence exists, and prepare the canonical schema specification and first bounded implementation package. No runtime schema change before readiness gates; TEST before Production; Production only with explicit authorization.
+
+---
+
 # Current operational checkpoint — typed relationship evidence closure and register read-across (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
