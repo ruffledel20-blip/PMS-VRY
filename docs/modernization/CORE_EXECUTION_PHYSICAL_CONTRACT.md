@@ -1,7 +1,9 @@
 # Core Execution Vertical Slice — Physical Field and Relationship Contract
 
-**Status:** DESIGN PROPOSAL — NOT AN APPROVED PHYSICAL SCHEMA OR INITIALIZATION INSTRUCTION  
+**Status:** HISTORICAL DESIGN PROPOSAL — SUPERSEDED FOR CURRENT PHYSICAL DESIGN BY CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md  
 **Date:** 2026-12-16  
+
+**Current-contract note:** DEC-016 subsequently approved the logical target decisions. This earlier proposal is retained as design history; its unresolved/open statements about descendant Project_ID persistence, Lifecycle_State, Record_Version and Assignment_Status are superseded by DEC-016. For current physical review, use `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md`. Neither document authorizes initialization or live storage changes.  
 **Scope:** Projects, Modules, Activities, Tasks, Sub-Tasks, Project Assignments and explicit permission grants.  
 **Authority:** DEC-008, DEC-009, DEC-012, DEC-013, DEC-014, DEC-015; `CORE_EXECUTION_VERTICAL_SLICE_CONTRACT.md`.
 
