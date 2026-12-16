@@ -1,38 +1,30 @@
-# LATEST IMPLEMENTATION CHECKPOINT — UNVERIFIED EVENT TRANSITION GUARD — TESTS PENDING — 2026-12-16
+# VERIFIED FULL OFFLINE TEST SUITE — 105/105 PASS — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Implementation snapshot (source, tests and contract):** `29e9e2ebc968570dd4572182ae227d4b566e1742`
+**Tested implementation snapshot:** source, test and recovery-contract changes through `29e9e2ebc968570dd4572182ae227d4b566e1742`.  
+**Branch HEAD when this checkpoint was recorded:** `9f8ba206683a32ac9454087fbf26aafc0e45d8af` (control-document commits may advance HEAD without changing the tested source snapshot).
 
-## Verified baseline
-- User ran the complete offline Node.js suite from a fresh branch ZIP: **102/102 passed; 0 failed, skipped or cancelled**.
-- That 102-test result is the baseline before the changes below; it does not verify the current HEAD.
+## User-verified full-suite result
+The user downloaded a fresh ZIP of the authoritative branch and ran `node --test` from the extracted repository's `tests` directory.
 
-## New bounded recovery tranche
-Review of `CoreExecutionPhysicalPortAdapter.gs` against `CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md` found that an event append could persist but fail exact read-back. The initial IN_PROGRESS/PREPARED cases already failed closed, but later transitions could still attempt a new event from the stale last-verified status. This could create an invalid event chain.
+- **105 tests; 105 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **158.4691 ms**.
+- All three new recovery tests passed:
+  1. An unverified APPLIED event read-back does not trigger a fabricated rollback from stale PREPARED status.
+  2. An unverified COMPLETED request event does not trigger a fabricated reconciliation transition from stale IN_PROGRESS status after audit commit.
+  3. Response replay rejects reconstructed evidence with an Evidence_ID different from the request's Response_Evidence_ID.
+- This supersedes the previous 102/102 checkpoint and resolves the pending-test instruction for this tranche.
 
-Implemented on the authoritative branch:
-- `b935197496a3f69e98f1fb7883f6f5b90593a7b8` — sticky request/operation event-unverified guards. After any unverified event append/read-back, retain the last verified status and do not append another transition from that stale status. Before the audit commit point, exact guarded compensation remains possible; after audit commit, the business entity is never compensated.
-- `580430df1d9c3a1f18d084431f86f3728d2cb772` — three new tests:
-  1. Unverified APPLIED event read-back does not fabricate ROLLED_BACK from PREPARED.
-  2. Unverified COMPLETED request event read-back does not fabricate RECONCILIATION_REQUIRED from IN_PROGRESS after the audit commit.
-  3. Response replay rejects evidence reconstructed under an Evidence_ID different from the request's Response_Evidence_ID.
-- `254d84585a228b6cc5c31d81148d9253a8b5912d` and `29e9e2ebc968570dd4572182ae227d4b566e1742` — recovery contract clarification and section placement.
+## What this evidence establishes — and does not establish
+This is user-executed deterministic offline Node.js test evidence for the downloaded branch snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
 
-The physical-port test file now contains 37 cases. The complete repository suite is expected to contain **105 tests** (the previous 102 plus these three). This expected count is not a test result.
-
-## Verification status and exact next action
-- The new code and tests have **not yet been executed** in the user's local environment. Do not claim 105/105.
-- Download a fresh ZIP of `modernization/control-baseline`.
-- From the extracted repository's `tests` directory run:
-```powershell
-node.exe --test
-```
-- Paste the complete output. Fix only evidenced defects, then rerun the full suite.
-- I could not run the repository tests in this environment because the repository checkout/network is unavailable; no test result is inferred from static inspection.
+## Next action
+Continue with the next authorized implementation checkpoint in this continuation prompt. Do not ask the user to rerun these 105 tests absent a relevant source change or a new regression need. No further code change is claimed in this checkpoint.
 
 ## Scope and programme status
-Offline/injected-port only. No SpreadsheetApp/LockService adapter, live storage, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, triggers, email, publication or deployment.
-Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package or gate status is promoted by this offline tranche.
+No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, triggers, email, publication or deployment. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. This offline test result does not promote a work-package or gate status.
+
+---
 
 ---
 
