@@ -1,3 +1,13 @@
+## LATEST CONTINUATION CHECKPOINT — DEC-019 authorization design approved — 2026-12-16
+
+- DEC-019 approves the complete 28-resource × 9-action applicability matrix (252 cells) and all 14 PMO endpoint dispositions as binding target authorization design.
+- The CSV registers now mark all 252 cells and 14 endpoint rows as binding. The canonical 28-resource namespace and nine-action vocabulary remain fixed; no PMO resource key or `dispatch` action is added.
+- Derived PMO reads require exact source-module View grants and Project scope. Unified digest copy/export requires the complete nine-source Export union. Dispatch is blocked; trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. Escalations, PMO Snapshots, Client Presentation publication and token management remain deferred. Ordinary metadata must not expose bearer tokens/share URLs.
+- DEC-019 is design approval only. No grants, source permissions, runtime, spreadsheet, environment, migration, trigger, email, publication or deployment changed. Acceptance and gate statuses remain unchanged.
+- Next: resolve the documented Core Execution adapter/physical DTO mismatch, add append-only event/evidence port methods, enforce one audit row per Operation_ID, and define guarded rollback. Then prepare a bounded isolated implementation increment; a disposable Apps Script/Sheets environment requires separate explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — DEC-018 and PMO authorization disposition — 2026-12-16
 
 - DEC-018 approved the audit/evidence addendum as a 14-table physical planning baseline. Register updates and counts are recorded above.
