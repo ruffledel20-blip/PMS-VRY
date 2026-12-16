@@ -1,3 +1,35 @@
+# Current operational checkpoint — uploaded legacy workbook inventory and source parity (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this status update:** `c0fc4a81766fb0f78283737be4dee94122901586`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Parsed the uploaded `Sample Legacy Google Sheet Database.xlsx` directly from the authoritative branch as read-only source evidence.
+- Verified 47/47 worksheet names and exact ordered headers against `SCHEMA_INVENTORY.csv`; zero missing/extra worksheets and zero header mismatches.
+- Verified all 771 workbook header pairs match the 771 unique `FIELD_DICTIONARY_BASELINE.csv` table/field pairs. This is header parity only, not semantic field-contract approval.
+- Inventoried 195 populated data rows across six sheets; 41 other sheets are header-only. The four execution hierarchy sheets and schedule dependency/baseline/calendar sheets contain no data rows in this sample workbook.
+- Verified the workbook permission table has 189 rows (seven roles × 27 source resources), no duplicate Permission_IDs or Role_Name/resource pairs, and no blank action cells. The five source-era hierarchy/schedule resource names remain source evidence only; the six canonical DEC-014 entity/schedule resource keys are absent from the source permission table.
+- Updated existing `TARGET_DATABASE_SCHEMA_SOURCE_RECONCILIATION.md`, `ROLE_PERMISSION_CONTRACT_AUDIT.md`, `MASTER_AUDIT_REGISTER.csv` (PMS-SEC-023) and `DEPENDENCY_REGISTER.csv` (DEP-125) with the workbook evidence. Extended existing permission endpoint audit sections 67–68 and checkpointed the handoff. No new finding, dependency, test or decision ID was created.
+
+### Evidence limits
+- The workbook is a sample schema/permission/identity snapshot, not a complete legacy business-data export. It supplies no populated Module, Activity, Task, Sub-Task, dependency, baseline, calendar, quality, EVM, Change Set, workload, procurement, financial, risk or issue records. Empty sample sheets do not prove corresponding live/Production tables are empty.
+- Workbook row counts and key identifiers align with the metadata previously recorded for the user's pasted Production tables, but exact cell-for-cell identity with that prior payload is not established. The original pasted Production row bodies remain unrecovered; do not ask the user to resupply them.
+- TEST and DEVELOP datasets remain unconfirmed. No permission migration mapping, target grant seeding or role-based fan-out is approved.
+
+### Current programme status
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- The 771-field dictionary remains 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED. Header parity does not promote dictionary metadata or close field/FK contracts.
+- No canonical physical schema or bounded implementation package is approved. Permission/action architecture remains a design proposal under DEC-008/009/013/014.
+
+### Safety and non-actions
+Read-only repository/workbook inspection and documentation updates only. No application source, runtime schema, permission row, live spreadsheet, database, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, import/export, migration or deployment was executed. Zero additional operating cost, preservation of historical IDs, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Complete the source-to-target permission resource/action reconciliation using the now-inventoried 189 source rows and existing binding DEC-008/009/013/014. Keep all source-era resource names confined to migration evidence; do not fan out grants to the six absent canonical keys or create assignment grants without an explicit reviewed mapping. Then continue field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 # Current operational checkpoint — permission and indirect endpoint parity review (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
