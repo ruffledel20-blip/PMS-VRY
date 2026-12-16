@@ -1,3 +1,28 @@
+# FOCUSED RECOVERY TEST VERIFIED — 38/38 PASS — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Tested implementation/test commit:** `d353cced4f8ff5686864ce1409e318b0f1acb97e`  
+**User execution:** Windows PowerShell, Node.js built-in test runner, fresh downloaded branch snapshot.
+
+## Verified result
+`tests/core_execution_physical_port_adapter.test.js`: **38 tests; 38 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.** Duration reported: 85.802 ms.
+
+The newly added test, `unverified COMMITTED operation event after audit commit never compensates or appends a stale transition`, passed. It verifies that a possibly persisted but unverified COMMITTED operation event after audit commit does not trigger business-entity compensation or a stale operation transition, preserves the single committed audit row and entity, marks the request for reconciliation, and releases the lock.
+
+## Remaining verification
+The complete repository suite has **not yet been run for this commit**. Expected full-suite count is 106, subject to actual repository test discovery. Do not record 106/106 until the user supplies the complete `node --test` output.
+
+**Next action:** from the extracted repository root, run:
+```powershell
+node.exe --test
+```
+Then provide the complete output. If it passes, record the verified full-suite result and reassess the next offline implementation checkpoint.
+
+## Scope and gate status
+This is deterministic offline synthetic-port evidence only. It does not establish Apps Script/Sheets integration, live concurrency safety, TEST acceptance, migration readiness or Production readiness. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all acceptance scenarios and cross-work-package dependency groups retain their existing open/not-started states. No live storage, spreadsheet, environment or deployment was changed or authorized.
+
+---
+
 # NEW RECOVERY TEST ADDED — USER EXECUTION PENDING — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
