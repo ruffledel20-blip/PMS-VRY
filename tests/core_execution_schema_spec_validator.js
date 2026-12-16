@@ -1,0 +1,448 @@
+'use strict';
+
+// Node.js-only offline design validator. This file is under tests/ and is never
+// loaded by the Google Apps Script runtime. It reports inconsistencies only;
+// it never edits, normalizes, or repairs source/schema artifacts.
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const EXPECTED_TABLE_HEADERS = {
+  Projects: ['Project_ID', 'Project_Name', 'Lifecycle_State', 'Record_Version'],
+  Modules: ['Module_ID', 'Project_ID', 'Module_Name', 'Lifecycle_State', 'Record_Version'],
+  Activities: ['Activity_ID', 'Project_ID', 'Module_ID', 'Activity_Name', 'Lifecycle_State', 'Record_Version'],
+  Tasks: ['Task_ID', 'Project_ID', 'Activity_ID', 'Task_Name', 'Lifecycle_State', 'Record_Version'],
+  Sub_Tasks: ['Sub_Task_ID', 'Project_ID', 'Task_ID', 'Sub_Task_Name', 'Lifecycle_State', 'Record_Version'],
+  Project_Assignments: ['Assignment_ID', 'User_ID', 'User_Email', 'Project_ID', 'Assignment_Status', 'Assigned_By_User_ID', 'Assigned_By_Identity_Snapshot', 'Assigned_At', 'Updated_At'],
+  Permission_Grants: ['Assignment_ID', 'Resource_Key', 'Action_Key', 'Is_Allowed', 'Grant_Version', 'Created_At', 'Updated_At'],
+  Permission_Grant_Events: ['Grant_Event_ID', 'Assignment_ID', 'Resource_Key', 'Action_Key', 'Prior_Is_Allowed', 'New_Is_Allowed', 'Grant_Version', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Reason', 'Request_ID', 'Created_At'],
+  API_Request_Ledger: ['Request_ID', 'Scope_Key', 'Endpoint', 'Idempotency_Key', 'Payload_Fingerprint', 'Status', 'Response_JSON', 'Created_At', 'Updated_At', 'Expires_At', 'Failure_Message', 'Project_ID', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Response_Evidence_ID'],
+  API_Request_Events: ['Request_Event_ID', 'Request_ID', 'Prior_Status', 'New_Status', 'Event_Type', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Event_Details', 'Created_At'],
+  Core_Execution_Operation_Journal: ['Operation_ID', 'Request_ID', 'Operation_Sequence', 'Attempt_Number', 'Entity_Key', 'Entity_ID', 'Project_ID', 'Action_Key', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Expected_Record_Version', 'Before_Image_Evidence', 'After_Image_Evidence', 'Before_Image_Hash', 'After_Image_Hash', 'Status', 'Audit_ID', 'Failure_Details', 'Compensation_Details', 'Created_At', 'Updated_At'],
+  Core_Execution_Operation_Events: ['Operation_Event_ID', 'Operation_ID', 'Prior_Status', 'New_Status', 'Event_Type', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Event_Details', 'Created_At'],
+  Core_Execution_Evidence_Chunks: ['Evidence_ID', 'Owner_Type', 'Owner_ID', 'Payload_Kind', 'Chunk_Index', 'Chunk_Count', 'Payload_Chunk', 'Chunk_SHA256', 'Full_SHA256', 'Created_At'],
+  Audit_Logs: ['Audit_ID', 'Occurred_At', 'Actor_User_ID', 'Actor_Identity_Snapshot', 'Resource_Key', 'Entity_Key', 'Entity_ID', 'Project_ID', 'Action_Key', 'Before_Image_Evidence_ID', 'After_Image_Evidence_ID', 'Reason', 'Request_ID', 'Operation_ID']
+};
+const EXPECTED_TABLE_ORDER = Object.keys(EXPECTED_TABLE_HEADERS);
+const EXPECTED_ACTIONS = ['view', 'create', 'edit', 'delete', 'approve', 'import', 'export', 'archive', 'restore'];
+const EXPECTED_RESOURCES = [
+  'Action_Register', 'Activities', 'Approvals', 'Audit_Logs', 'Change_Management',
+  'Deliverables', 'Document_Control', 'Excel_Import_Export', 'Financial_Monitoring',
+  'Issues', 'Meeting_Management', 'Milestones', 'Modules', 'Permits', 'Portfolio',
+  'Procurement_Logistics', 'Progress', 'Project_Schedule', 'Projects',
+  'Quality_Management', 'Repository', 'Risks', 'Schedule_Dependencies',
+  'Sub_Tasks', 'Tasks', 'Team_Workload', 'Users_Admin', 'Weekly_Reports'
+];
+const EXPECTED_MATRIX_HEADERS = [
+  'Resource_Key', 'Action_Key', 'Applicability_Code', 'Assignment_Grant_Eligible',
+  'Applicability_Rule', 'Evidence_Reference', 'Contract_Status'
+];
+const EXPECTED_PMO_HEADERS = [
+  'Capability', 'Candidate_Resource_or_Action', 'Disposition',
+  'Canonical_Resource_Action_Contract', 'Additional_Mandatory_Controls',
+  'Source_Evidence', 'Approval_Status'
+];
+const EVIDENCE_PAYLOAD_KINDS = [
+  'BEFORE_IMAGE', 'AFTER_IMAGE', 'RESPONSE_JSON',
+  'FAILURE_DETAILS', 'COMPENSATION_DETAILS', 'EVENT_DETAILS'
+];
+const OWNER_TABLES = {
+  OPERATION: 'Core_Execution_Operation_Journal',
+  REQUEST: 'API_Request_Ledger'
+};
+
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let value = '';
+  let quoted = false;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        value += '"';
+        i += 1;
+      } else if (ch === '"') {
+        quoted = false;
+      } else {
+        value += ch;
+      }
+    } else if (ch === '"') {
+      quoted = true;
+    } else if (ch === ',') {
+      row.push(value);
+      value = '';
+    } else if (ch === '\n') {
+      row.push(value.replace(/\r$/, ''));
+      if (row.some(cell => cell !== '')) rows.push(row);
+      row = [];
+      value = '';
+    } else {
+      value += ch;
+    }
+  }
+  if (quoted) throw new Error('CSV_UNCLOSED_QUOTE');
+  if (value !== '' || row.length) {
+    row.push(value.replace(/\r$/, ''));
+    if (row.some(cell => cell !== '')) rows.push(row);
+  }
+  if (!rows.length) return { headers: [], rows: [] };
+  const headers = rows[0];
+  return {
+    headers,
+    rows: rows.slice(1).map(cells => {
+      const out = {};
+      headers.forEach((header, index) => { out[header] = cells[index] === undefined ? '' : cells[index]; });
+      return out;
+    })
+  };
+}
+
+function compositeParts(value) {
+  return String(value || '').split('+').map(part => part.trim()).filter(Boolean);
+}
+
+function keyFields(definition) {
+  if (Array.isArray(definition)) return definition;
+  if (definition && Array.isArray(definition.fields)) return definition.fields;
+  return [];
+}
+
+function tableKeySets(table) {
+  const sets = [];
+  if (Array.isArray(table.primary_key)) sets.push(table.primary_key);
+  for (const key of (table.unique_keys || [])) sets.push(keyFields(key));
+  for (const key of (table.conditional_unique_keys || [])) sets.push(keyFields(key));
+  for (const key of (table.group_keys || [])) sets.push(keyFields(key));
+  return sets;
+}
+
+function validateSchemaSpec(spec) {
+  const errors = [];
+  const add = (code, detail) => errors.push({ code, detail });
+  if (!spec || typeof spec !== 'object' || Array.isArray(spec)) {
+    return { valid: false, errors: [{ code: 'SCHEMA_SPEC_NOT_OBJECT', detail: 'Expected a JSON object.' }], metrics: {} };
+  }
+  if (spec.specification_id !== 'PMS-VRY-CORE-EXECUTION-CANONICAL-SCHEMA') add('SPECIFICATION_ID_MISMATCH', spec.specification_id);
+  if (spec.status !== 'APPROVED_FOR_IMPLEMENTATION_PLANNING_NOT_INITIALIZED') add('SCHEMA_STATUS_MISMATCH', spec.status);
+  if (!spec.scope || !spec.scope.includes('first Core Project Execution vertical slice')) add('SCHEMA_SCOPE_NOT_BOUNDED', spec.scope || '');
+  const tables = Array.isArray(spec.tables) ? spec.tables : [];
+  if (tables.length !== 14) add('TABLE_COUNT_MISMATCH', 'Expected 14 tables; found ' + tables.length + '.');
+  const names = tables.map(table => table && table.name);
+  if (new Set(names).size !== names.length) add('DUPLICATE_TABLE_NAME', 'Table names must be unique.');
+  if (JSON.stringify(names) !== JSON.stringify(EXPECTED_TABLE_ORDER)) add('TABLE_ORDER_OR_NAME_MISMATCH', 'The 14 approved table names and order must match the first-slice contract.');
+  const tableMap = new Map(tables.filter(table => table && typeof table.name === 'string').map(table => [table.name, table]));
+  const externalRows = Array.isArray(spec.external_reference_tables) ? spec.external_reference_tables : [];
+  const externalMap = new Map(externalRows.filter(row => row && row.name).map(row => [row.name, row]));
+  if (externalMap.size !== externalRows.length) add('DUPLICATE_EXTERNAL_REFERENCE_TABLE', 'External reference declarations must be unique.');
+  const users = externalMap.get('Users');
+  if (!users || JSON.stringify(users.primary_key) !== JSON.stringify(['User_ID'])) add('USERS_EXTERNAL_REFERENCE_MISSING', 'Users.User_ID must be declared as the stable external identity reference.');
+
+  let columnCount = 0;
+  for (const expectedName of EXPECTED_TABLE_ORDER) {
+    const table = tableMap.get(expectedName);
+    if (!table) continue;
+    const headers = Array.isArray(table.headers) ? table.headers : [];
+    columnCount += headers.length;
+    if (!headers.length) add('TABLE_HEADERS_MISSING', expectedName);
+    if (new Set(headers).size !== headers.length) add('DUPLICATE_COLUMN_NAME', expectedName);
+    if (JSON.stringify(headers) !== JSON.stringify(EXPECTED_TABLE_HEADERS[expectedName])) add('ORDERED_HEADER_MISMATCH', expectedName);
+    const primary = Array.isArray(table.primary_key) ? table.primary_key : [];
+    if (!primary.length) add('PRIMARY_KEY_MISSING', expectedName);
+    for (const field of primary) if (!headers.includes(field)) add('PRIMARY_KEY_FIELD_MISSING', expectedName + '.' + field);
+
+    for (const kind of ['unique_keys', 'conditional_unique_keys', 'group_keys']) {
+      for (const definition of (table[kind] || [])) {
+        const fields = keyFields(definition);
+        if (!fields.length) add('KEY_DEFINITION_EMPTY', expectedName + '.' + kind);
+        if (new Set(fields).size !== fields.length) add('DUPLICATE_KEY_FIELD', expectedName + '.' + kind);
+        for (const field of fields) if (!headers.includes(field)) add('KEY_FIELD_MISSING', expectedName + '.' + field);
+      }
+    }
+
+    for (const fk of (table.foreign_keys || [])) {
+      if (!Array.isArray(fk) || fk.length !== 3) {
+        add('FOREIGN_KEY_SHAPE_INVALID', expectedName);
+        continue;
+      }
+      const sourceFields = compositeParts(fk[0]);
+      const targetName = fk[1];
+      const targetFields = compositeParts(fk[2]);
+      if (!sourceFields.length || sourceFields.length !== targetFields.length) add('FOREIGN_KEY_ARITY_MISMATCH', expectedName + '.' + String(fk[0]));
+      for (const field of sourceFields) if (!headers.includes(field)) add('FOREIGN_KEY_SOURCE_FIELD_MISSING', expectedName + '.' + field);
+      const target = tableMap.get(targetName);
+      const external = externalMap.get(targetName);
+      if (!target && !external) {
+        add('FOREIGN_KEY_TARGET_TABLE_UNDECLARED', expectedName + ' -> ' + targetName);
+      } else {
+        const targetHeaders = target ? (target.headers || []) : (external.headers || []);
+        for (const field of targetFields) if (!targetHeaders.includes(field) && !(external && (external.primary_key || []).includes(field))) {
+          add('FOREIGN_KEY_TARGET_FIELD_MISSING', targetName + '.' + field);
+        }
+        if (target) {
+          const targetKeys = tableKeySets(target).map(key => JSON.stringify(key));
+          const targetKeyJson = JSON.stringify(targetFields);
+          if (!targetKeys.includes(targetKeyJson)) add('FOREIGN_KEY_TARGET_NOT_KEYED', targetName + '.' + targetFields.join('+'));
+        } else if (JSON.stringify(external.primary_key || []) !== JSON.stringify(targetFields)) {
+          add('EXTERNAL_FOREIGN_KEY_NOT_PRIMARY', targetName + '.' + targetFields.join('+'));
+        }
+      }
+    }
+
+    const typed = table.typed_reference;
+    if (typed) {
+      if (!headers.includes(typed.type_field) || !headers.includes(typed.id_field)) add('TYPED_REFERENCE_FIELDS_MISSING', expectedName);
+      const allowed = Array.isArray(typed.allowed_types) ? typed.allowed_types : [];
+      if (!allowed.length) add('TYPED_REFERENCE_TYPES_MISSING', expectedName);
+      for (const targetName of allowed) {
+        const target = tableMap.get(targetName);
+        if (!target || !Array.isArray(target.primary_key) || !target.primary_key.includes(typed.id_field)) {
+          add('TYPED_REFERENCE_TARGET_INVALID', expectedName + ' -> ' + targetName + '.' + typed.id_field);
+        }
+      }
+    }
+
+    const owner = table.typed_owner;
+    if (owner) {
+      if (!headers.includes(owner.type_field) || !headers.includes(owner.id_field)) add('TYPED_OWNER_FIELDS_MISSING', expectedName);
+      const allowed = Array.isArray(owner.allowed_types) ? owner.allowed_types : [];
+      const ownerTables = owner.owner_tables || {};
+      if (!allowed.length) add('TYPED_OWNER_TYPES_MISSING', expectedName);
+      for (const ownerType of allowed) {
+        const targetName = ownerTables[ownerType];
+        const target = tableMap.get(targetName);
+        if (!target || !Array.isArray(target.primary_key) || !target.primary_key.length) {
+          add('TYPED_OWNER_TARGET_INVALID', expectedName + ' -> ' + ownerType + ':' + targetName);
+        }
+      }
+      for (const ownerType of Object.keys(ownerTables)) if (!allowed.includes(ownerType)) add('TYPED_OWNER_UNDECLARED_TYPE', expectedName + '.' + ownerType);
+      const payloadKinds = Array.isArray(table.payload_kinds) ? table.payload_kinds : [];
+      if (!payloadKinds.length) add('TYPED_OWNER_PAYLOAD_KINDS_MISSING', expectedName);
+      if (new Set(payloadKinds).size !== payloadKinds.length) add('DUPLICATE_PAYLOAD_KIND', expectedName);
+    }
+
+    for (const typedRef of (table.typed_references || [])) {
+      if (!headers.includes(typedRef.field)) add('TYPED_EVIDENCE_FIELD_MISSING', expectedName + '.' + typedRef.field);
+      const evidenceTable = tableMap.get(typedRef.target_table);
+      if (!evidenceTable || !evidenceTable.typed_owner) add('TYPED_EVIDENCE_TARGET_INVALID', expectedName + ' -> ' + typedRef.target_table);
+      if (!Object.prototype.hasOwnProperty.call(OWNER_TABLES, typedRef.owner_type)) add('TYPED_EVIDENCE_OWNER_TYPE_INVALID', expectedName + '.' + typedRef.owner_type);
+      if (!headers.includes(typedRef.owner_id_field)) add('TYPED_EVIDENCE_OWNER_ID_FIELD_MISSING', expectedName + '.' + typedRef.owner_id_field);
+      const ownerTable = tableMap.get(OWNER_TABLES[typedRef.owner_type]);
+      if (!ownerTable || !(ownerTable.primary_key || []).includes(typedRef.owner_id_field)) add('TYPED_EVIDENCE_OWNER_KEY_INVALID', expectedName + '.' + typedRef.owner_id_field);
+      if (evidenceTable && evidenceTable.typed_owner && !(evidenceTable.typed_owner.allowed_types || []).includes(typedRef.owner_type)) add('TYPED_EVIDENCE_OWNER_NOT_ALLOWED', expectedName + '.' + typedRef.owner_type);
+      if (evidenceTable && !(evidenceTable.payload_kinds || []).includes(typedRef.payload_kind)) add('TYPED_EVIDENCE_PAYLOAD_KIND_INVALID', expectedName + '.' + typedRef.payload_kind);
+    }
+  }
+
+  const evidence = tableMap.get('Core_Execution_Evidence_Chunks');
+  if (!evidence || JSON.stringify(evidence.group_keys) !== JSON.stringify([['Evidence_ID']])) add('EVIDENCE_GROUP_KEY_MISSING', 'Evidence_ID must identify a complete chunk group.');
+  if (evidence && JSON.stringify(evidence.payload_kinds) !== JSON.stringify(EVIDENCE_PAYLOAD_KINDS)) add('EVIDENCE_PAYLOAD_KIND_SET_MISMATCH', 'Evidence payload kinds must match DEC-018.');
+  const audit = tableMap.get('Audit_Logs');
+  if (!audit || JSON.stringify(audit.primary_key) !== JSON.stringify(['Audit_ID'])) add('AUDIT_PRIMARY_KEY_MISMATCH', 'Audit_ID is the approved immutable target key.');
+  const operationUnique = audit && (audit.conditional_unique_keys || []).some(key => JSON.stringify(keyFields(key)) === JSON.stringify(['Operation_ID']));
+  if (!operationUnique) add('AUDIT_OPERATION_UNIQUENESS_MISSING', 'Nonblank Operation_ID must be conditionally unique.');
+  const linked = spec.linked_acceptance_scenarios;
+  if (!linked || !Array.isArray(linked.ids) || !linked.ids.length || linked.status !== 'NOT_STARTED') add('ACCEPTANCE_TRACEABILITY_INVALID', 'Existing acceptance IDs must be linked without promoting their status.');
+  const gaps = Array.isArray(spec.field_contract_gaps) ? spec.field_contract_gaps : [];
+  if (gaps.length !== 4) add('FIELD_CONTRACT_GAP_REGISTER_MISMATCH', 'Expected four explicit event-field contract gaps; found ' + gaps.length + '.');
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    metrics: { tableCount: tables.length, columnCount, externalReferenceCount: externalRows.length, fieldContractGapCount: gaps.length }
+  };
+}
+
+function validateApplicabilityMatrix(matrix) {
+  const errors = [];
+  const add = (code, detail) => errors.push({ code, detail });
+  if (!matrix || JSON.stringify(matrix.headers) !== JSON.stringify(EXPECTED_MATRIX_HEADERS)) {
+    add('APPLICABILITY_MATRIX_HEADER_MISMATCH', 'Expected the exact seven DEC-019 columns.');
+    return { valid: false, errors, metrics: {} };
+  }
+  const rows = matrix.rows || [];
+  if (rows.length !== 252) add('APPLICABILITY_CELL_COUNT_MISMATCH', 'Expected 252 cells; found ' + rows.length + '.');
+  const resources = new Set();
+  const actions = new Set();
+  const cells = new Set();
+  for (const row of rows) {
+    const resource = row.Resource_Key;
+    const action = row.Action_Key;
+    const code = row.Applicability_Code;
+    const key = resource + '|' + action;
+    resources.add(resource);
+    actions.add(action);
+    if (cells.has(key)) add('DUPLICATE_APPLICABILITY_CELL', key);
+    cells.add(key);
+    if (!EXPECTED_RESOURCES.includes(resource)) add('UNKNOWN_CANONICAL_RESOURCE', resource);
+    if (!EXPECTED_ACTIONS.includes(action)) add('UNKNOWN_CANONICAL_ACTION', action);
+    if (!['S', 'C', 'A', 'SYS', 'N'].includes(code)) add('INVALID_APPLICABILITY_CODE', key + ':' + code);
+    const expectedEligible = (code === 'S' || code === 'C') ? 'YES' : 'NO';
+    if (row.Assignment_Grant_Eligible !== expectedEligible) add('GRANT_ELIGIBILITY_MISMATCH', key + ':' + code);
+    if (row.Contract_Status !== 'BINDING_TARGET_APPLICABILITY_DEC019') add('APPLICABILITY_NOT_DEC019_BOUND', key);
+    if (!row.Applicability_Rule || !row.Evidence_Reference) add('APPLICABILITY_EVIDENCE_MISSING', key);
+  }
+  if (JSON.stringify([...resources].sort()) !== JSON.stringify(EXPECTED_RESOURCES)) add('RESOURCE_NAMESPACE_MISMATCH', 'Expected the exact 28-resource DEC-014 namespace.');
+  if (JSON.stringify([...actions].sort()) !== JSON.stringify(EXPECTED_ACTIONS.slice().sort())) add('ACTION_NAMESPACE_MISMATCH', 'Expected the exact nine-action namespace.');
+  if (cells.size !== 252) add('APPLICABILITY_CARTESIAN_COVERAGE_MISMATCH', 'Expected exactly 28 resources × nine actions.');
+  return { valid: errors.length === 0, errors, metrics: { resourceCount: resources.size, actionCount: actions.size, cellCount: rows.length } };
+}
+
+function validatePmoDisposition(disposition) {
+  const errors = [];
+  const add = (code, detail) => errors.push({ code, detail });
+  if (!disposition || JSON.stringify(disposition.headers) !== JSON.stringify(EXPECTED_PMO_HEADERS)) {
+    add('PMO_DISPOSITION_HEADER_MISMATCH', 'Expected the exact seven DEC-019 disposition columns.');
+    return { valid: false, errors, metrics: {} };
+  }
+  const rows = disposition.rows || [];
+  if (rows.length !== 14) add('PMO_DISPOSITION_ROW_COUNT_MISMATCH', 'Expected 14 rows; found ' + rows.length + '.');
+  const capabilities = new Set();
+  for (const row of rows) {
+    if (!row.Capability || !row.Candidate_Resource_or_Action || !row.Disposition || !row.Canonical_Resource_Action_Contract || !row.Source_Evidence) add('PMO_DISPOSITION_REQUIRED_VALUE_MISSING', row.Capability || '(blank capability)');
+    if (capabilities.has(row.Capability)) add('DUPLICATE_PMO_CAPABILITY', row.Capability);
+    capabilities.add(row.Capability);
+    if (row.Approval_Status !== 'BINDING_TARGET_ENDPOINT_DISPOSITION_DEC019') add('PMO_DISPOSITION_NOT_DEC019_BOUND', row.Capability);
+  }
+  return { valid: errors.length === 0, errors, metrics: { dispositionCount: rows.length, uniqueCapabilityCount: capabilities.size } };
+}
+
+function validateClosureRegisters(rootDir) {
+  const errors = [];
+  const add = (code, detail) => errors.push({ code, detail });
+  const read = name => parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', name), 'utf8'));
+  const matrix = read('CANONICAL_SCHEMA_CLOSURE_MATRIX.csv');
+  const crosswalk = read('WP03_ACCEPTANCE_TRACEABILITY.csv');
+  const fieldDictionary = read('FIELD_DICTIONARY_BASELINE.csv');
+  const targetDictionary = read('CANONICAL_TARGET_FIELD_DICTIONARY.csv');
+  const schemaInventory = read('SCHEMA_INVENTORY.csv');
+  const entityMap = read('LEGACY_TO_CANONICAL_MAPPING.csv');
+  const relationshipRegister = read('RELATIONSHIP_REGISTER.csv');
+  const typedReferences = read('CANONICAL_TYPED_REFERENCE_REGISTER.csv');
+  const mi = Object.fromEntries(matrix.headers.map((v, i) => [v, i]));
+  const matrixRows = matrix.rows;
+  if (matrix.headers.length !== 20) add('CLOSURE_MATRIX_HEADER_COUNT_MISMATCH', 'Expected 20 columns.');
+  const matrixIds = matrixRows.map(row => row[mi.matrix_id]);
+  if (new Set(matrixIds).size !== matrixIds.length) add('DUPLICATE_CLOSURE_MATRIX_ID', 'matrix_id values must be unique.');
+  const typeCounts = {};
+  for (const row of matrixRows) typeCounts[row[mi.source_record_type]] = (typeCounts[row[mi.source_record_type]] || 0) + 1;
+  const expectedTypes = {
+    FIELD_DICTIONARY: 94,
+    ACCEPTANCE_CROSSWALK: 812,
+    STATUS_RECONCILIATION: 40,
+    RELATIONSHIP_REGISTER: 124,
+    CANONICAL_TARGET_RELATIONSHIP: 28,
+    APPROVED_TARGET_FIELD: 48,
+    APPROVED_PHYSICAL_TARGET_FIELD: 60
+  };
+  for (const [type, count] of Object.entries(expectedTypes)) if (typeCounts[type] !== count) add('CLOSURE_MATRIX_RECORD_COUNT_MISMATCH', type + ': expected ' + count + ', found ' + (typeCounts[type] || 0));
+
+  const crossFieldRows = crosswalk.rows.filter(row => row.record_type === 'FIELD');
+  const sourceFields = crossFieldRows.filter(row => row.source_table.includes(' / '));
+  const targetFields = crossFieldRows.filter(row => !row.source_table.includes(' / '));
+  if (sourceFields.length !== 771) add('SOURCE_CROSSWALK_FIELD_COUNT_MISMATCH', 'Expected 771 source fields; found ' + sourceFields.length + '.');
+  if (targetFields.length !== 108) add('TARGET_CROSSWALK_FIELD_COUNT_MISMATCH', 'Expected 108 target fields; found ' + targetFields.length + '.');
+  const matrixCrossKeys = new Set(matrixRows.filter(row => row.source_record_type === 'ACCEPTANCE_CROSSWALK').map(row => row.source_table_key + '|' + row.source_field));
+  const sourceKeys = new Set(sourceFields.map(row => row.source_table.split(' / ')[0].trim().toUpperCase() + '|' + row.source_field));
+  if (sourceKeys.size !== 771) add('SOURCE_CROSSWALK_KEY_COLLISION', 'Expected 771 unique source table/field keys; found ' + sourceKeys.size + '.');
+  for (const key of sourceKeys) if (!matrixCrossKeys.has(key)) add('SOURCE_CROSSWALK_FIELD_MISSING_FROM_MATRIX', key);
+
+  const targetMatrixCount = typeCounts.APPROVED_TARGET_FIELD + typeCounts.APPROVED_PHYSICAL_TARGET_FIELD;
+  if (targetMatrixCount !== targetDictionary.rows.length || targetMatrixCount !== 108) add('TARGET_FIELD_TRACEABILITY_COUNT_MISMATCH', 'Target dictionary and matrix must both contain 108 approved logical/physical field records.');
+
+  const dictRows = fieldDictionary.rows;
+  const dictStatusCounts = {};
+  for (const row of dictRows) dictStatusCounts[row.metadata_status] = (dictStatusCounts[row.metadata_status] || 0) + 1;
+  if (dictRows.length !== 771 || dictStatusCounts.VERIFIED_SOURCE_REVIEW !== 699 || dictStatusCounts.PARTIAL_EVIDENCE !== 67 || dictStatusCounts.UNCLASSIFIED !== 5) add('FIELD_DICTIONARY_BASELINE_MISMATCH', JSON.stringify(dictStatusCounts));
+  const unresolvedDictKeys = new Set(matrixRows.filter(row => row.source_record_type === 'FIELD_DICTIONARY').map(row => row.source_table_key + '|' + row.source_field));
+  for (const row of dictRows.filter(row => row.metadata_status === 'PARTIAL_EVIDENCE' || row.metadata_status === 'UNCLASSIFIED')) {
+    if (!unresolvedDictKeys.has(row.table_key + '|' + row.field_name)) add('UNRESOLVED_DICTIONARY_FIELD_MISSING', row.table_key + '|' + row.field_name);
+  }
+
+  if (schemaInventory.rows.length !== 47) add('SCHEMA_INVENTORY_TABLE_COUNT_MISMATCH', 'Expected 47 inventoried source tables.');
+  if (entityMap.rows.length !== 5) add('ENTITY_MAPPING_ROW_COUNT_MISMATCH', 'Expected five hierarchy entity mappings.');
+  const canonicalEntities = entityMap.rows.map(row => row.canonical_entity);
+  if (JSON.stringify(canonicalEntities) !== JSON.stringify(['Project', 'Module', 'Activity', 'Task', 'Sub-Task'])) add('ENTITY_MAPPING_HIERARCHY_MISMATCH', JSON.stringify(canonicalEntities));
+  if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
+  if (relationshipRegister.rows.length !== 151) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 151 relationship records.');
+  if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 relationship traceability rows.');
+
+  const matrixRelationshipCount = (typeCounts.RELATIONSHIP_REGISTER || 0) + (typeCounts.CANONICAL_TARGET_RELATIONSHIP || 0);
+  if (matrixRelationshipCount !== 152) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 152 source/target relationship records, including one separately reviewed Quality Acceptance typed relation.');
+  const canonicalMatrixRows = matrixRows.filter(row => row.source_record_type === 'CANONICAL_TARGET_RELATIONSHIP');
+  const canonicalKey = row => [row.source_table, row.source_field, row.target_table_or_entity, row.target_key].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
+  const matrixKey = row => [row.source_table_label, row.source_field, row.relationship_target, row.candidate_canonical_field].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
+  const matrixRelationKeys = new Set(canonicalMatrixRows.map(matrixKey));
+  const targetTableNames = new Set(EXPECTED_TABLE_ORDER);
+  const targetRelationRows = relationshipRegister.rows.filter(row => targetTableNames.has(row.source_table) && /DEC-016|DEC-017|DEC-018/.test(row.source_evidence_or_open_question || ''));
+  if (targetRelationRows.length !== 27) add('TARGET_RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 27 DEC-016/017/018 target relationship rows; found ' + targetRelationRows.length + '.');
+  for (const row of targetRelationRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('TARGET_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
+
+  return {
+    valid: errors.length === 0,
+    errors,
+    metrics: {
+      closureMatrixRows: matrixRows.length,
+      sourceFieldsCovered: sourceKeys.size,
+      targetFieldsCovered: targetMatrixCount,
+      partialAndUnclassifiedFields: dictStatusCounts.PARTIAL_EVIDENCE + dictStatusCounts.UNCLASSIFIED,
+      sourceInventoryTables: schemaInventory.rows.length,
+      hierarchyEntityMappings: entityMap.rows.length,
+      typedReferenceRecords: typedReferences.rows.length,
+      relationshipRegisterRows: relationshipRegister.rows.length,
+      matrixRelationshipRecords: matrixRelationshipCount,
+      acceptanceTraceabilityRecords: crosswalk.rows.length
+    }
+  };
+}
+
+function validateCoreExecutionPackage(rootDir) {
+  const errors = [];
+  let spec;
+  try {
+    spec = JSON.parse(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', 'CORE_EXECUTION_CANONICAL_SCHEMA_V1.json'), 'utf8'));
+  } catch (error) {
+    return { valid: false, errors: [{ code: 'SCHEMA_SPEC_READ_OR_PARSE_FAILED', detail: error.message }], metrics: {} };
+  }
+  const matrix = parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', 'CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv'), 'utf8'));
+  const pmo = parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', 'PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv'), 'utf8'));
+  const schemaReport = validateSchemaSpec(spec);
+  const matrixReport = validateApplicabilityMatrix(matrix);
+  const pmoReport = validatePmoDisposition(pmo);
+  const closureReport = validateClosureRegisters(rootDir);
+  for (const [name, report] of [['schema', schemaReport], ['applicability', matrixReport], ['PMO', pmoReport], ['closure', closureReport]]) {
+    for (const error of report.errors) errors.push({ area: name, code: error.code, detail: error.detail });
+  }
+  return {
+    valid: errors.length === 0,
+    errors,
+    metrics: {
+      schema: schemaReport.metrics,
+      applicability: matrixReport.metrics,
+      pmo: pmoReport.metrics,
+      closure: closureReport.metrics
+    },
+    openFieldContractGaps: spec.field_contract_gaps || [],
+    scopeLimitations: spec.scope_limitations
+  };
+}
+
+module.exports = {
+  EXPECTED_TABLE_HEADERS,
+  EXPECTED_TABLE_ORDER,
+  EXPECTED_ACTIONS,
+  EXPECTED_RESOURCES,
+  parseCsv,
+  validateSchemaSpec,
+  validateApplicabilityMatrix,
+  validatePmoDisposition,
+  validateClosureRegisters,
+  validateCoreExecutionPackage
+};
+
+if (require.main === module) {
+  const rootDir = path.resolve(__dirname, '..');
+  const report = validateCoreExecutionPackage(rootDir);
+  process.stdout.write(JSON.stringify(report, null, 2) + '\n');
+  if (!report.valid) process.exitCode = 1;
+}
