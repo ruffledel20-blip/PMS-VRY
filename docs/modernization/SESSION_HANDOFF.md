@@ -1,3 +1,27 @@
+# LATEST TEST FIX CHECKPOINT — REMOVE FINAL TEST-ONLY GLOBAL — 2026-12-16
+
+## User's latest full-suite result
+- **102 tests; 95 passed; 7 failed; 0 cancelled/skipped/todo.**
+- All five service/port integration tests now pass.
+- The remaining seven failures were in `core_execution_sheets_adapter.test.js`.
+- Source inspection confirmed `CoreExecutionSheetsAdapter.gs` now uses the injected `dependencies.entityContract` at all contract lookups; it contains no remaining `PMS_CORE_EXECUTION_ENTITY_CONTRACT` global reference.
+- The remaining global references were in the coordinator test fixture's fake-port helpers, after its former global assignment had been removed. This caused the coordinator to fail before exercising its expected mutations/recovery assertions.
+
+## Implemented
+- Replaced all four remaining test-helper references with `domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT` in `tests/core_execution_sheets_adapter.test.js`.
+- No production/runtime code change was needed for this latest correction.
+- Commit: `1e497c320d63e23748ae11afa547a00f011006c9`.
+
+## Verification
+- The latest correction has **not yet been executed**. The 95/7 result is the user's previous snapshot, not verification of this commit.
+- Next action: download a fresh ZIP of `modernization/control-baseline`; from its `tests` directory run `node.exe --test` and provide the complete output.
+- Continue to treat all tests as offline/synthetic-port evidence only. No live Apps Script, spreadsheet, environment or deployment actions.
+
+## Programme gates
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package status promotion.
+
+---
+
 # LATEST IMPLEMENTATION CHECKPOINT — EXPLICIT DOMAIN INJECTION THROUGH PORT BOUNDARY — 2026-12-16
 
 ## Full-suite result received from user
