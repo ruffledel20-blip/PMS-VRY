@@ -1,3 +1,9 @@
+# LATEST CONTINUATION OVERRIDE — PHYSICAL ADAPTER CONTRACT DEFINED — 2026-12-16
+
+Read and follow this override after verifying the live branch. DEC-019 authorization design is binding; the next work is not further permission review. The exact DTO/event/evidence/audit/compensation contract is in `docs/modernization/CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md`.
+
+The new contract is a design artifact only. Existing injected-port prototype code remains unaligned. Next: implement the contract in offline code and synthetic tests, including Actor_User_ID/Actor_Identity_Snapshot, evidence references and generalized evidence chunks, append-only request/operation events, one Audit_Logs row per Operation_ID with ambiguity lookup, and exact-after-image guarded compensation. Execute deterministic local failure-injection tests. Do not build a SpreadsheetApp/LockService adapter or provision any spreadsheet until offline exit criteria pass and separate explicit authorization is obtained. No live storage, TEST/DEVELOP/Production, migration, trigger, email, publication or deployment is authorized.
+
 # LATEST REVIEW OVERRIDE — DEC-019 TARGET AUTHORIZATION DESIGN APPROVED — 2026-12-16
 
 DEC-019 records user approval of the complete 28-resource × 9-action applicability matrix (252 cells) and all 14 PMO endpoint dispositions as the binding target authorization design. The CSV rows now carry binding status. Derived PMO reads use exact source-module View grants and Project scope; digest copy/export requires the full exact nine-source Export union. No PMO resource key or `dispatch` action is added. Trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management remain deferred. Presentation bearer tokens/share URLs must never be returned by ordinary metadata.
