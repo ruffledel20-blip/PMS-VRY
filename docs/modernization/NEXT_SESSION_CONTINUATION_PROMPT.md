@@ -1,6 +1,6 @@
 # LATEST CONTINUATION OVERRIDE — OFFLINE PHYSICAL CONTRACT MODULE ADDED — 2026-12-16
 
-The latest bounded implementation increment added `CoreExecutionPhysicalContract.gs` and `tests/core_execution_physical_contract.test.js`. The module contains canonical ordered header constants, DTO builders, operation transition validation, Unicode-safe evidence chunk creation/reconstruction with injected SHA-256, and unique audit append/read-back semantics. The tests are authored but unexecuted; do not describe them as passing. The existing coordinator remains unaligned and is the next implementation target after executing these tests locally.
+The latest bounded implementation increment added `CoreExecutionPhysicalContract.gs` and `tests/core_execution_physical_contract.test.js`. The module contains canonical ordered header constants, DTO builders, operation transition validation, Unicode-safe evidence chunk creation/reconstruction with injected SHA-256, and unique audit append/read-back semantics. The tests are authored but unexecuted; do not describe them as passing. Node is installed in the working container, but the repository checkout is not mounted and outbound network access is unavailable, so run them in a local checkout with `node --test tests/core_execution_physical_contract.test.js`. The existing coordinator remains unaligned and is the next implementation target after executing these tests locally.
 
 # LATEST CONTINUATION OVERRIDE — PHYSICAL ADAPTER CONTRACT DEFINED — 2026-12-16
 
