@@ -111,11 +111,11 @@ test('same idempotency scope with a different payload is rejected',()=>{
 });
 
 test('non-completed reservation blocks automatic replay',()=>{
-  const x=setup();
-  const row={Request_ID:'REQ-OLD',Scope_Key:'USR-1|apiCreateModule|PRJ-1|request-key-0001',Endpoint:'apiCreateModule',Actor_ID:'USR-1',Project_ID:'PRJ-1',Idempotency_Key:'request-key-0001',Payload_Fingerprint:'x',Status:'INDETERMINATE',Response_JSON:'',Created_At:'x',Updated_At:'x',Expires_At:'',Failure_Message:'uncertain'};
-  x.fake.port.insertRequest(row);
+  const x=setup();x.fake.failAuditWrite();
+  assert.throws(()=>x.adapter.executeMutation(input()),/EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.state.requests[0].Status,'INDETERMINATE');
   assert.throws(()=>x.adapter.executeMutation(input()),/IDEMPOTENCY_RECONCILIATION_REQUIRED/);
-  assert.equal(x.fake.state.writes,0);
+  assert.equal(x.fake.state.writes,2); // original write plus verified compensation
 });
 
 test('stale before-image is rejected before the entity write',()=>{
@@ -126,12 +126,14 @@ test('stale before-image is rejected before the entity write',()=>{
   assert.equal(x.fake.state.operations[0].Status,'ROLLED_BACK');
 });
 
-test('write that persists then throws is detected and compensated',()=>{
+test('write that persists then throws is detected by read-back and committed once',()=>{
   const x=setup();x.fake.failNextEntityWriteAfterPersist();
-  assert.throws(()=>x.adapter.executeMutation(input()),/EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
-  assert.equal(x.fake.state.entities.Module.length,0);
-  assert.equal(x.fake.state.operations[0].Status,'ROLLED_BACK');
-  assert.equal(x.fake.state.requests[0].Status,'INDETERMINATE');
+  const result=x.adapter.executeMutation(input());
+  assert.equal(result.replayed,false);
+  assert.equal(x.fake.state.entities.Module.length,1);
+  assert.equal(x.fake.state.requests[0].Status,'COMPLETED');
+  assert.equal(x.fake.state.operations[0].Status,'COMMITTED');
+  assert.equal(x.fake.state.writes,1);
   assert.equal(x.fake.state.locked,false);
 });
 
