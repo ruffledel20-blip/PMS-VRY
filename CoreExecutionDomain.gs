@@ -18,6 +18,8 @@ var PMS_CORE_EXECUTION_ENTITY_CONTRACT = Object.freeze({
   Sub_Task: Object.freeze({ idField: 'Sub_Task_ID', nameField: 'Sub_Task_Name', parentEntity: 'Task', parentIdField: 'Task_ID', resource: 'Sub_Tasks' })
 });
 
+var PMS_CORE_EXECUTION_ACTIONS = Object.freeze(['view', 'create', 'edit', 'delete', 'approve', 'import', 'export', 'archive', 'restore']);
+
 var PMS_CORE_EXECUTION_ADMIN_ONLY_RESOURCES = Object.freeze([
   'Users_Admin', 'Project_Assignments', 'Permission_Grants', 'Audit_Logs',
   'System_Settings', 'System_Readiness', 'Triggers', 'Script_Properties',
@@ -156,7 +158,12 @@ function pmsCoreExecutionAuthorize(input) {
   var projectId = pmsCoreExecutionText_(input.projectId);
   var trustedAdmin = actor.isTrustedAdministrator === true;
 
-  if (!resource || !action) return { allowed: false, reason: 'INVALID_REQUEST' };
+  var knownResources = Object.keys(PMS_CORE_EXECUTION_ENTITY_CONTRACT).map(function (entity) {
+    return PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].resource;
+  }).concat(['Project_Schedule', 'Schedule_Dependencies'], PMS_CORE_EXECUTION_ADMIN_ONLY_RESOURCES);
+  if (!resource || !action || knownResources.indexOf(resource) === -1 || PMS_CORE_EXECUTION_ACTIONS.indexOf(action) === -1) {
+    return { allowed: false, reason: 'INVALID_REQUEST' };
+  }
   if (PMS_CORE_EXECUTION_ADMIN_ONLY_RESOURCES.indexOf(resource) !== -1) {
     return trustedAdmin
       ? { allowed: true, reason: 'TRUSTED_ADMINISTRATOR' }
@@ -176,9 +183,9 @@ function pmsCoreExecutionAuthorize(input) {
   var assignments = (input.assignments || []).filter(function (assignment) {
     if (!assignment || assignment.active !== true) return false;
     if (pmsCoreExecutionText_(assignment.projectId) !== projectId) return false;
-    var userMatch = actorUserId && pmsCoreExecutionText_(assignment.userId) === actorUserId;
-    var emailMatch = actorEmail && pmsCoreExecutionText_(assignment.email).toLowerCase() === actorEmail;
-    return Boolean(userMatch || emailMatch);
+    var assignmentUserId = pmsCoreExecutionText_(assignment.userId);
+    if (actorUserId && assignmentUserId) return assignmentUserId === actorUserId;
+    return Boolean(actorEmail && pmsCoreExecutionText_(assignment.email).toLowerCase() === actorEmail);
   });
 
   if (assignments.length !== 1) {
@@ -254,6 +261,7 @@ if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
     PMS_CORE_EXECUTION_ENTITY_CONTRACT: PMS_CORE_EXECUTION_ENTITY_CONTRACT,
     PMS_CORE_EXECUTION_ADMIN_ONLY_RESOURCES: PMS_CORE_EXECUTION_ADMIN_ONLY_RESOURCES,
+    PMS_CORE_EXECUTION_ACTIONS: PMS_CORE_EXECUTION_ACTIONS,
     pmsCoreExecutionValidateHierarchy: pmsCoreExecutionValidateHierarchy,
     pmsCoreExecutionAuthorize: pmsCoreExecutionAuthorize,
     pmsCoreExecutionCanArchive: pmsCoreExecutionCanArchive,
