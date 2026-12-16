@@ -1,12 +1,14 @@
 # Core Project Execution — Canonical Physical Schema Proposal
 
-**Status:** PROPOSAL FOR USER REVIEW — NOT APPROVED FOR INITIALIZATION  
+**Status:** APPROVED FOR IMPLEMENTATION PLANNING (DEC-017; EXTENDED BY DEC-018) — NO INITIALIZATION AUTHORIZED  
 **Date:** 2026-12-16  
 **Scope:** First Core Project Execution vertical slice and its authorization, request, operation and audit support.  
 **Logical authority:** DEC-016 (binding); DEC-008/009/012/013/014/015.  
 **Related design:** `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`, `CORE_EXECUTION_PHYSICAL_CONTRACT.md`, `PERMISSION_GRANT_MIGRATION_CONTRACT.md`, `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`.
 
 ## 1. Executive recommendation
+
+**Approval record:** DEC-017 approved this 13-table planning baseline; DEC-018 extended it to 14 tables by adding canonical `Audit_Logs` and generalizing the existing evidence-chunk owner contract. The approval boundary remains design planning only. See `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` for the exact DEC-018 additions. No headers, manifest, runtime or storage are authorized for initialization.
 
 Retain Google Apps Script + Google Sheets as the initial zero-additional-cost implementation candidate, subject to passing isolated Apps Script/Sheets integration tests for locking, integrity, idempotency, partial-write recovery, backup/restore and performance. This proposal does not approve a platform switch or access any live spreadsheet.
 
