@@ -134,6 +134,6 @@ Key unresolved mismatches:
 - Project_ID persistence/derivation must be closed for every descendant.
 - Project Assignment lifecycle currently has both Assignment_Status and Is_Active; the target authoritative lifecycle field is open.
 - Permission_Grants and the generic Core Execution operation journal are new target entity candidates, not existing approved tables.
-- API Request Ledger Actor_ID is polymorphic in source; target stable User_ID/email snapshot representation remains open.
+- API Request Ledger Actor_ID is polymorphic in source; target stable User_ID plus event-time identity snapshot representation remains open.
 
 The logical hierarchy relationships are aligned with the closure matrix's proposed immediate-parent chain. No existing register rows were modified or promoted by this reconciliation. No physical schema is approved.
