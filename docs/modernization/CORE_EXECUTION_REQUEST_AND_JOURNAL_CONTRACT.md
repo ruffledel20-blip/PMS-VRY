@@ -125,3 +125,16 @@ No generic operation-journal sheet exists in the approved schema today. The adap
 - concurrent external change prevents destructive compensation;
 - rollback failure is retained and request stays non-replayable;
 - all synthetic evidence remains isolated from Production and registered acceptance statuses.
+
+
+## 9. Injected-port implementation evidence
+
+The current pure prototype now has:
+- `CoreExecutionSheetsAdapter.gs`: mutation coordinator implementing request reservation/replay, PREPARED operation evidence, locked reauthorization, full-hierarchy validation, compare-and-set entity write, after-image verification, audit read-back, guarded compensation and INDETERMINATE recovery blocking.
+- `CoreExecutionPortRepository.gs`: repository-interface wrapper exposing get/listByProject/create/update/archive/restore over the injected coordinator.
+- `CoreExecutionService.gs`: can be composed with the port repository; server-side actor/assignment/grant authorization occurs before the repository call, and the coordinator repeats authorization under the mutation lock.
+- `tests/core_execution_service_port_integration.test.js`: synthetic end-to-end proof for canonical resource/action reauthorization, lock-boundary revocation, completed replay, separate Edit/Archive/Restore and non-Administrator Project-create denial.
+
+The five-suite evidence is 56/56 passing in isolated V8 harnesses with test/assert shims: domain 17, in-memory repository 10, service 13, injected-port coordinator 11, service/port integration 5.
+
+The port is still an in-memory fake. No actual Sheets API, Apps Script lock, request ledger, operation journal, audit log or live authorization provider is connected. The logical operation-journal candidate is not an approved physical table.
