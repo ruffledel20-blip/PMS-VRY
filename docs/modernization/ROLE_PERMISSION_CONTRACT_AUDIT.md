@@ -322,3 +322,43 @@ The six canonical keys `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_S
 
 This crosswalk is based on the uploaded sample workbook, current endpoint source evidence and binding DEC-008/009/013/014. It records the resource mapping boundary, not a completed permission migration.
 
+## 18. Deterministic source-action versus canonical applicability exception report — 2026-12-16
+
+The 189 source permission rows were compared read-only with the binding DEC-014 namespace and the 28-resource × nine-action applicability matrix in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` section 57. This comparison evaluates action applicability only; it does not create assignment grants.
+
+### 18.1 Comparison population
+
+- 154 source rows use one of the 22 exact-name canonical resource keys (22 resources × seven roles).
+- The 22 Administrator rows are excluded from assignment-grant comparison because Administrator authority is identity-derived and global.
+- 132 non-Administrator source rows remain for action-applicability comparison.
+- The other 35 source rows are the five source-era resource keys × seven roles and remain unmapped pending endpoint-level decomposition.
+
+### 18.2 Unsupported and conditional source TRUE cells
+
+Among the 132 non-Administrator exact-name rows, source TRUE cells compare with the target applicability matrix as follows:
+
+| Target applicability | Source TRUE cells | Treatment |
+|---|---:|---|
+| S — source-supported | 297 | Candidate only; still requires explicit Assignment_ID mapping and trusted-Administrator review. |
+| N — unsupported | 147 | Must not be migrated as target grants. |
+| A — trusted Administrator only | 6 | Must not become assignment grants. These are Import/Export on Excel_Import_Export for the three broad-privilege source roles. |
+| SYS — system-generated only | 0 | No source TRUE cell observed. |
+| C — conditional | 12 | Require exact operation/state preauthorization and safeguards; source TRUE alone is insufficient. |
+
+The 147 N cells are distributed as follows: Portfolio 18; Projects 9; Progress 6; Milestones 6; Deliverables 3; Permits 6; Risks 6; Issues 6; Repository 6; Weekly_Reports 6; Team_Workload 6; Approvals 3; Change_Management 12; Action_Register 12; Meeting_Management 9; Document_Control 6; Quality_Management 3; Procurement_Logistics 6; Financial_Monitoring 3; Excel_Import_Export 15.
+
+The 12 C cells are three source-role grants each for Deliverables.Approve, Approvals.Delete, Document_Control.Delete and Quality_Management.Delete. These actions remain subject to the exact conditional restrictions in section 57; they are not blanket delete/approve grants.
+
+The N/A/C exceptions occur in the three source roles with broad all-action source ceilings: Project Director, Project Manager and Assistant Project Manager. The Client, Management and Project Team Member rows produced no unsupported/Administrator-only/conditional TRUE cells among the 22 exact-name resource rows in this comparison.
+
+### 18.3 Migration consequences
+
+1. Do not copy the 147 N source TRUE cells into the target.
+2. Do not copy the six A cells into assignment grants; preserve the trusted-Administrator-only boundary.
+3. Do not copy the 12 C cells without their exact target operation/state conditions and independent safeguards.
+4. Treat the 297 S cells as candidates only. They remain role-keyed source evidence and cannot be fanned out to every Assignment_ID carrying the same role.
+5. The five source-era resource rows remain unresolved; no grant may be expanded to the six absent canonical resource keys.
+6. Source Archive/Restore actions do not exist. Target Archive/Restore remain independent, initially FALSE, and applicable only to Projects, Modules, Activities, Tasks and Sub_Tasks under DEC-013/section 57.
+
+This report sharpens PMS-SEC-023 and DEP-125. It does not close either item, approve target grant values or authorize migration. No permission row, assignment, grant, source file, runtime resource or environment was changed.
+
