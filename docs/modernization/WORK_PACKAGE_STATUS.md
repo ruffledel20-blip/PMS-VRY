@@ -1,3 +1,33 @@
+# Current operational checkpoint — Task/Sub-Task dictionary disposition reconciliation tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `8aaa0adbbfa7ddf0939856b4fffceb205f817ae2`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused the existing 755-record, 20-column `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`; no matrix or source audit was recreated.
+- Reconciled all 47 PARTIAL_EVIDENCE Task/Sub-Task dictionary records against their matching 47 FIELD rows in `WP03_ACCEPTANCE_TRACEABILITY.csv`.
+- Replaced generic/undecided target dispositions in those 47 matrix records with the matching proposed canonical entity/key and the existing field-specific consumer, remediation and migration constraints.
+- Crosswalk semantic status for those 47 fields: 41 CONFIRMED_SCOPE_CANDIDATE and six REVIEWED_PARTIAL. These remain proposed target contracts, not approved physical schema.
+- Preserved all dictionary metadata statuses: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED. The 47 Task/Sub-Task dictionary rows remain PARTIAL_EVIDENCE; no evidence status was promoted merely because a crosswalk candidate exists.
+- Preserved existing findings, dependencies, relationships, acceptance IDs and test statuses. No new IDs were created.
+
+### Current programme status
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- All 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN.
+- Relationship register/matrix: 124/124 source-semantic classifications; zero relationship evidence gaps. Field crosswalk parity-only and hierarchy-pending counts remain zero; field crosswalk retains 101 REVIEWED_PARTIAL and three EVIDENCE_GAP records (the three UNCLASSIFIED Quality_NCR fields).
+- Forty STATUS_RECONCILIATION matrix records remain separately tracked; six Main_WBS records have target dispositions, with the remaining records still requiring evidence-led closure.
+- Permission target identity remains Assignment_ID + canonical Resource_Key, one unique row per assignment/resource, nine explicit action flags and all-FALSE initialization. Role_Name + Module_Name remains migration-source evidence only; no role-wide grant fan-out.
+- No canonical physical schema has been approved; no first implementation package has passed readiness review.
+
+### Safety and non-actions
+Documentation/matrix-only change on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, import/export, migration or deployment was executed. Zero-cost, historical ID/data preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Reconcile the remaining 42 PARTIAL_EVIDENCE dictionary fields using existing source evidence, prioritizing Project Calendar Assignment history, Quality Acceptance/NCR/Inspection cross-references, Change Set provenance and API Request Ledger actor/scope/status semantics. Preserve all five UNCLASSIFIED fields. Then close the remaining STATUS_RECONCILIATION target dispositions and permission source-row migration preflight without inventing role grants. Only after those contracts and the full field/FK migration exception design are closed, prepare the canonical schema specification and first bounded implementation package with offline acceptance coverage, TEST-only entry criteria, dry-run reconciliation, rollback and read-back checks. No runtime schema changes before applicable design/readiness conditions are satisfied.
+
+---
+
 # Current operational checkpoint — relationship and field crosswalk closure tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
