@@ -400,7 +400,8 @@ function validateClosureRegisters(rootDir) {
   const typedReferences = read('CANONICAL_TYPED_REFERENCE_REGISTER.csv');
   const mi = Object.fromEntries(matrix.headers.map((v, i) => [v, i]));
   const matrixRows = matrix.rows;
-  if (matrix.headers.length !== 20) add('CLOSURE_MATRIX_HEADER_COUNT_MISMATCH', 'Expected 20 columns.');
+  const expectedMatrixHeaders = ['matrix_id', 'source_record_type', 'source_table_key', 'source_table_label', 'source_field', 'candidate_canonical_field', 'field_role_or_relationship_type', 'source_declared_type', 'source_requiredness', 'relationship_target', 'metadata_status_dictionary', 'metadata_status_crosswalk_before_reconciliation', 'metadata_status_crosswalk_current', 'semantic_review_status_crosswalk', 'traceability_status', 'source_evidence', 'target_disposition', 'target_contract_status', 'closure_gap', 'closure_rule'];
+  if (JSON.stringify(matrix.headers) !== JSON.stringify(expectedMatrixHeaders)) add('CLOSURE_MATRIX_HEADER_MISMATCH', 'Expected the exact ordered 20-column closure matrix contract.');
   const matrixIds = matrixRows.map(row => row[mi.matrix_id]);
   if (new Set(matrixIds).size !== matrixIds.length) add('DUPLICATE_CLOSURE_MATRIX_ID', 'matrix_id values must be unique.');
   const typeCounts = {};
@@ -426,8 +427,12 @@ function validateClosureRegisters(rootDir) {
   if (sourceKeys.size !== 771) add('SOURCE_CROSSWALK_KEY_COLLISION', 'Expected 771 unique source table/field keys; found ' + sourceKeys.size + '.');
   for (const key of sourceKeys) if (!matrixCrossKeys.has(key)) add('SOURCE_CROSSWALK_FIELD_MISSING_FROM_MATRIX', key);
 
-  const targetMatrixCount = typeCounts.APPROVED_TARGET_FIELD + typeCounts.APPROVED_PHYSICAL_TARGET_FIELD;
+  const targetMatrixRows = matrixRows.filter(row => row.source_record_type === 'APPROVED_TARGET_FIELD' || row.source_record_type === 'APPROVED_PHYSICAL_TARGET_FIELD');
+  const targetMatrixCount = targetMatrixRows.length;
   if (targetMatrixCount !== targetDictionary.rows.length || targetMatrixCount !== 108) add('TARGET_FIELD_TRACEABILITY_COUNT_MISMATCH', 'Target dictionary and matrix must both contain 108 approved logical/physical field records.');
+  const targetMatrixKeys = new Set(targetMatrixRows.map(row => String(row.source_table_key).toUpperCase() + '|' + row.source_field));
+  for (const row of targetDictionary.rows) if (!targetMatrixKeys.has(String(row.table_key).toUpperCase() + '|' + row.field_name)) add('TARGET_DICTIONARY_FIELD_MISSING_FROM_MATRIX', row.table_key + '|' + row.field_name);
+  for (const row of targetFields) if (!targetMatrixKeys.has(String(row.source_table).toUpperCase() + '|' + row.source_field)) add('TARGET_CROSSWALK_FIELD_MISSING_FROM_MATRIX', row.source_table + '|' + row.source_field);
 
   const dictRows = fieldDictionary.rows;
   const dictStatusCounts = {};
@@ -445,6 +450,8 @@ function validateClosureRegisters(rootDir) {
   if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
   if (relationshipRegister.rows.length !== 151) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 151 relationship records.');
   if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 relationship traceability rows.');
+  const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
+  for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
   const matrixRelationshipCount = (typeCounts.RELATIONSHIP_REGISTER || 0) + (typeCounts.CANONICAL_TARGET_RELATIONSHIP || 0);
   if (matrixRelationshipCount !== 152) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 152 source/target relationship records, including one separately reviewed Quality Acceptance typed relation.');
