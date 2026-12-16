@@ -63,6 +63,7 @@ function makePort(options={}) {
     readAudit(id) { return clone(state.audits.find(a=>a.Audit_ID===id)||null); },
     newId(prefix) { return prefix+'-'+(++seq); },
     now() { return '2026-12-16T00:00:00.000Z'; },
+    expiryAt(stamp) { return new Date(new Date(stamp).getTime()+90*86400000).toISOString(); },
     fingerprint(value) { return stable(value); },
     makeScopeKey(actor,endpoint,project,key) { return [actor,endpoint,project,key].join('|'); }
   };
@@ -92,6 +93,7 @@ test('commits in order with verified request, operation and audit evidence',()=>
   assert.equal(result.replayed,false);
   assert.equal(x.fake.state.entities.Module.length,1);
   assert.equal(x.fake.state.requests[0].Status,'COMPLETED');
+  assert.ok(x.fake.state.requests[0].Expires_At);
   assert.equal(x.fake.state.operations[0].Status,'COMMITTED');
   assert.equal(x.fake.state.audits.length,1);
   assert.equal(x.fake.state.locked,false);
