@@ -19,7 +19,9 @@ function makePort(options = {}) {
   };
   Object.keys(options.seed || {}).forEach(k => state.entities[k] = clone(options.seed[k]));
   const physicalToDomain = {Projects:'Project', Modules:'Module', Activities:'Activity', Tasks:'Task', Sub_Tasks:'Sub_Task'};
-  let seq = 0, entityWriteAfterPersist = false, auditAfterPersist = false, failRequestProjection = false;
+  let seq = 0, entityWriteAfterPersist = false, auditAfterPersist = false;
+  let failRequestProjection = false, failRequestProjectionAfterPersist = false;
+  let failOperationProjection = false, failOperationProjectionAfterPersist = false;
   const port = {
     acquireLock() { if (state.locked) throw Error('LOCK_BUSY'); state.locked = true; return 'LOCK'; },
     releaseLock(token) { assert.equal(token, 'LOCK'); state.locked = false; },
@@ -65,15 +67,27 @@ function makePort(options = {}) {
       const ix = state.requests.findIndex(r => r.Request_ID === id);
       if (ix < 0 || canonical(state.requests[ix]) !== canonical(expected)) throw Error('REQUEST_PROJECTION_CAS');
       state.requests[ix] = clone(next);
+      if (failRequestProjectionAfterPersist) {
+        failRequestProjectionAfterPersist = false;
+        throw Error('REQUEST_PROJECTION_RESPONSE_LOST');
+      }
     },
     appendRequestEvent(row) { state.requestEvents.push(clone(row)); },
     findRequestEventById(id) { return clone(state.requestEvents.find(r => r.Request_Event_ID === id) || null); },
     findOperationById(id) { return clone(state.operations.find(r => r.Operation_ID === id) || null); },
     appendOperationRow(row) { state.operations.push(clone(row)); },
     updateOperationProjection(id, expected, next) {
+      if (failOperationProjection) {
+        failOperationProjection = false;
+        throw Error('OPERATION_PROJECTION_WRITE_FAILED');
+      }
       const ix = state.operations.findIndex(r => r.Operation_ID === id);
       if (ix < 0 || canonical(state.operations[ix]) !== canonical(expected)) throw Error('OPERATION_PROJECTION_CAS');
       state.operations[ix] = clone(next);
+      if (failOperationProjectionAfterPersist) {
+        failOperationProjectionAfterPersist = false;
+        throw Error('OPERATION_PROJECTION_RESPONSE_LOST');
+      }
     },
     appendOperationEvent(row) { state.operationEvents.push(clone(row)); },
     findOperationEventById(id) { return clone(state.operationEvents.find(r => r.Operation_Event_ID === id) || null); },
@@ -97,7 +111,10 @@ function makePort(options = {}) {
     port, state,
     failEntityWriteAfterPersist() { entityWriteAfterPersist = true; },
     failAuditAfterPersist() { auditAfterPersist = true; },
-    failNextRequestProjection() { failRequestProjection = true; }
+    failNextRequestProjection() { failRequestProjection = true; },
+    failNextRequestProjectionAfterPersist() { failRequestProjectionAfterPersist = true; },
+    failNextOperationProjection() { failOperationProjection = true; },
+    failNextOperationProjectionAfterPersist() { failOperationProjectionAfterPersist = true; }
   };
 }
 
@@ -205,6 +222,55 @@ test('post-audit response projection failure never rolls back committed entity',
   assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
   assert.equal(x.fake.state.entities.Module.length, 1);
   assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+});
+
+test('request projection write that persists then throws is resolved by exact read-back', () => {
+  const x = setup();
+  x.fake.failNextRequestProjectionAfterPersist();
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.requests[0].Status, 'COMPLETED');
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+});
+
+test('request projection failure before persistence records reconciliation without losing committed state', () => {
+  const x = setup();
+  x.fake.failNextRequestProjection();
+  assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.deepEqual(
+    x.fake.state.requestEvents.map(e => e.New_Status),
+    ['IN_PROGRESS', 'COMPLETED', 'RECONCILIATION_REQUIRED']
+  );
+});
+
+test('operation projection failure before persistence compensates create and aligns event history', () => {
+  const x = setup();
+  x.fake.failNextOperationProjection();
+  assert.throws(() => x.adapter.executeMutation(input()), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 0);
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.compensations, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
+  assert.deepEqual(
+    x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['PREPARED', 'ROLLED_BACK']]
+  );
+});
+
+test('operation projection write that persists then throws is resolved by exact read-back', () => {
+  const x = setup();
+  x.fake.failNextOperationProjectionAfterPersist();
+  const result = x.adapter.executeMutation(input());
+  assert.equal(result.result.id, 'MOD-1');
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.operationEvents.map(e => e.New_Status).join(','), 'PREPARED,APPLIED,COMMITTED');
   assert.equal(x.fake.state.audits.length, 1);
   assert.equal(x.fake.state.compensations, 0);
 });
