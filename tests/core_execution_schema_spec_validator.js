@@ -316,8 +316,8 @@ function validateSchemaSpec(spec) {
     const eventTable = tableMap.get(expected.event_table);
     const prior = eventTable && eventTable.column_contracts && eventTable.column_contracts.Prior_Status;
     const details = eventTable && eventTable.column_contracts && eventTable.column_contracts.Event_Details;
-    if (!prior || prior.nullability !== 'NOT_NULL' || prior.initial_event_value !== '') add('EVENT_PRIOR_STATUS_CONTRACT_MISMATCH', expected.event_table);
-    if (!details || details.nullability !== 'NOT_NULL' || details.empty_details_representation !== '{}' || details.oversize_payload_kind !== 'EVENT_DETAILS' || details.owner_type !== expected.owner_type || details.owner_id_field !== expected.owner_id_field) add('EVENT_DETAILS_COLUMN_CONTRACT_MISMATCH', expected.event_table);
+    if (!prior || prior.physical_type !== 'TEXT' || prior.nullability !== 'NOT_NULL' || prior.initial_event_value !== '') add('EVENT_PRIOR_STATUS_CONTRACT_MISMATCH', expected.event_table);
+    if (!details || details.physical_type !== 'TEXT' || details.nullability !== 'NOT_NULL' || details.inline_representation !== 'CANONICAL_COMPACT_JSON_OBJECT' || details.empty_details_representation !== '{}' || details.oversize_representation !== 'Evidence_ID_REFERENCE_IN_SAME_FIELD' || details.oversize_payload_kind !== 'EVENT_DETAILS' || details.owner_type !== expected.owner_type || details.owner_id_field !== expected.owner_id_field) add('EVENT_DETAILS_COLUMN_CONTRACT_MISMATCH', expected.event_table);
   }
   if (eventContracts.inline_representation !== 'Canonical compact JSON object; empty detail payload is the literal {}.' ||
       eventContracts.oversize_representation !== 'The Event_Details cell contains the Evidence_ID; payload is stored as immutable evidence chunks with Payload_Kind EVENT_DETAILS and matching typed owner.') {
