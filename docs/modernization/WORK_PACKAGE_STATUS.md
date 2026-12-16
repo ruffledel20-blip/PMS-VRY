@@ -1,3 +1,42 @@
+# Current operational checkpoint — assignment identity and permission reference closure (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `2016790d25407500c3906d69b1abf4aed9e9950f`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 57–61 and DEC-008/009/013/014 without reopening approved permission architecture.
+- Reconciled six additional identity/permission relationships in the canonical schema closure matrix: Auth_Sessions.User_ID; Project_Assignments.User_ID and Project_ID; Role_Permissions.Role_Name; Project_Assignments.Project_Role/Assigned_Role; and the source Role_Permissions Role_Name + Module_Name identity.
+- The source-to-target disposition now states that Role_Name/Module_Name pairs are migration evidence only. The target grant identity is Assignment_ID + canonical Resource_Key, with one unique row per assignment/resource, nine explicit Boolean action fields and all-FALSE initialization. No role-wide fan-out is permitted.
+- Confirmed source defects and target boundaries: User_ID OR User_Email assignment matching (PMS-SEC-005); last-row-wins duplicate Role_Permissions resolution (PMS-SEC-009); hard-coded role/action and page ceilings; trusted-Administrator-only grant administration; and independent Project/record/approval/archive safeguards.
+- The complete 28-resource × nine-action applicability matrix and assignment-scoped grant lifecycle/read/write/UI design already exist in ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 57–61. DEC-008/009/013/014 remain binding; no new decision was created.
+
+### Current relationship closure
+- Relationship register/matrix: 124/124 aligned.
+- Target semantics classified but contract reconciliation required: 77.
+- Explicit evidence gaps: 47.
+- The 77 classifications do not approve physical schema or runtime authorization. Target permission storage remains a design proposal; exact physical table/field schema, source-row mapping, grant initialization, action gate implementation and acceptance tests remain open.
+
+### Permission/action implementation boundary
+- The target model is Assignment_ID + Resource_Key, not Role_Name + Module_Name. Project_Role and Assigned_Role remain descriptive snapshots only.
+- The target grant editor/API is trusted-Administrator-only. It selects one assignment and one canonical resource, shows the 28-resource × nine-action applicability matrix, disables N/A/system-only/Administrator-only cells, requires reason and before/after review, and audits every accepted change.
+- Assignment deactivation makes grants ineffective while preserving history; role changes do not transfer or alter grants; re-assignment creates a new Assignment_ID with all actions denied.
+- The current source action/page ceilings, alias fallbacks, duplicate resolution, approval-status bypass and UI/backend parity defects remain open under existing findings/dependencies. The design contract does not claim current enforcement or passing tests.
+
+### Programme control and register integrity
+- XWP: 64/64 OPEN; 64/64 have acceptance-scenario references. XWP-015 origin remains UNRESOLVED; no accountable-person owner or explicit sequence field exists, so neither was inferred.
+- Master register: 15 blank finding statuses remain; PMS-SCH-012 whitespace-only status formatting was normalized to AUDITING.
+- Dependency register: ten blank dependency types, DEP-072 blank status, DEP-100/DEP-124 status-column misalignment remain unresolved without original evidence.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. Zero-cost, historical preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Close the remaining 47 relationship evidence gaps, reusing existing source audits and inspecting only missing facets. Prioritize the remaining Project/Module, document/evidence, Change Set provenance and other cross-module references. Do not repeat the 77 classified relationships or completed hierarchy/EVM/permission source reviews. Then complete field/FK migration mapping and permission source-row preflight, produce the canonical schema specification from the closed matrix, and define the first bounded implementation package with explicit TEST-only entry criteria and rollback. Do not begin runtime schema changes until Gate 1 and the package-specific design/readiness conditions are satisfied; TEST before Production; Production only with explicit authorization.
+
+---
+
 # Current operational checkpoint — hierarchy and schedule relationship contract tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
