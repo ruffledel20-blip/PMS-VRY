@@ -153,6 +153,30 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     if (!observed || !same(observed, next)) throw new Error('OPERATION_PROJECTION_READBACK_MISMATCH');
     return observed;
   }
+  function recoverCommittedOperationProjection(expected, committed) {
+    var current = port.findOperationById(expected.Operation_ID);
+    if (!current || current.Operation_ID !== expected.Operation_ID) {
+      throw new Error('COMMITTED_OPERATION_PROJECTION_UNREADABLE');
+    }
+    if (same(current, committed)) return current;
+    if (!same(current, expected)) {
+      throw new Error('COMMITTED_OPERATION_PROJECTION_CHANGED');
+    }
+    try {
+      port.updateOperationProjection(expected.Operation_ID, current, committed);
+    } catch (writeError) {
+      var afterError = port.findOperationById(expected.Operation_ID);
+      if (afterError && same(afterError, committed)) return afterError;
+      throw new Error('COMMITTED_OPERATION_PROJECTION_RECOVERY_UNVERIFIED:' +
+        String(writeError.message || writeError));
+    }
+    var observed = port.findOperationById(expected.Operation_ID);
+    if (!observed || !same(observed, committed)) {
+      throw new Error('COMMITTED_OPERATION_PROJECTION_READBACK_MISMATCH');
+    }
+    return observed;
+  }
+
   function requireInput(input) {
     input = input || {};
     ['requestKey','endpoint','entity','entityId','action','reason'].forEach(function (key) {
@@ -376,6 +400,15 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         message = String(error && error.message || error);
         if (auditCommitted) {
           // A verified business audit is the commit point: never compensate afterward.
+          // If the COMMITTED event was verified but its projection write failed,
+          // recover only from the exact previously verified APPLIED projection.
+          if (operation && operationEventStatus === 'COMMITTED' && committed) {
+            try {
+              operation = recoverCommittedOperationProjection(operation, committed);
+            } catch (operationRecoveryError) {
+              message += '; ' + String(operationRecoveryError.message || operationRecoveryError);
+            }
+          }
           if (request) {
             if (requestEventUnverified) {
               message += '; REQUEST_EVENT_TRANSITION_UNVERIFIED';
