@@ -22,7 +22,7 @@ The factory requires these injected methods:
 - request-ledger lookup/insert/update methods keyed by Scope_Key;
 - operation-journal lookup/insert/update methods keyed by Operation_ID;
 - append/read audit methods;
-- `newId`, `now`, `fingerprint` and `makeScopeKey`.
+- `newId`, `now`, `expiryAt`, `fingerprint` and `makeScopeKey`. The request row must receive a nonblank Expires_At from the port; the prototype does not guess a target retention policy.
 
 A production port must use cryptographic SHA-256 with a versioned canonical serialization for fingerprints, preserve the existing API Request Ledger 13-column contract, and implement exact read-back for every append/update. The fake port's stable JSON fingerprint is only a deterministic test fixture, not a cryptographic implementation.
 
@@ -76,7 +76,7 @@ This is not native Node.js, Apps Script, Google Sheets, browser, multi-user conc
 
 ## 6. Next engineering action
 
-Close the proposed physical fields and relationships for the five hierarchy entities, Assignment_ID-scoped grants, API Request Ledger actor/request correlation and Core Execution operation evidence against the existing canonical schema closure matrix, field dictionary, relationship register and acceptance register. Distinguish existing source fields from genuinely new target candidates; do not create new IDs or promote acceptance statuses without register reconciliation. Only after the physical contract is reviewed and approved should a real Google Sheets port be implemented. Do not bind a spreadsheet or deploy.
+Use `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md` as the current read-only gap list. Close the proposed physical fields and relationships for the five hierarchy entities, Assignment_ID-scoped grants, API Request Ledger actor/request correlation and Core Execution operation evidence against the existing canonical schema closure matrix, field dictionary, relationship register and acceptance register. Distinguish existing source fields from genuinely new target candidates; do not create new IDs or promote acceptance statuses without register reconciliation. Only after the physical contract is reviewed and approved should a real Google Sheets port be implemented. Do not bind a spreadsheet or deploy.
 
 
 ## 7. Repository-interface and service composition tranche
