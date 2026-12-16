@@ -1,3 +1,18 @@
+## Latest checkpoint — physical adapter/recovery contract defined — 2026-12-16
+
+The new `CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md` translates the approved DEC-016/017/018/019 design into exact physical DTO mappings and port/failure semantics. It resolves the design ambiguity for:
+- Request and operation DTOs using `Actor_User_ID` + immutable `Actor_Identity_Snapshot`, not `Actor_ID`.
+- Evidence-ID references/chunks instead of inline before/after image JSON; REQUEST-owned `RESPONSE_JSON` evidence for large responses.
+- Append-only request/operation state events and generalized OPERATION/REQUEST evidence ownership.
+- One Audit_Logs row maximum per Operation_ID, resolved by lookup after ambiguous append; failure/rollback history remains in operation events.
+- Exact-after-image compare-and-set compensation for an uncommitted create/update only; no ordinary delete and no overwriting foreign concurrent changes.
+
+This is a design/contract artifact only. Existing prototype code has NOT yet been aligned to it. No runtime source was changed, no test was executed, and no spreadsheet, Apps Script project, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed.
+
+**Current status remains unchanged:** WP-03 AUDITING/design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. The 56 synthetic V8 tests remain prior supplemental evidence only.
+
+**Exact next action:** implement the contract in the offline injected-port coordinator and synthetic port: canonical request/operation/audit DTOs; append-only event methods; generalized evidence chunk write/read/hash verification; unique Audit_Logs-by-Operation_ID handling; and guarded compensation. Add deterministic failure-injection tests and run them in an isolated local harness. Do not implement SpreadsheetApp/LockService or provision a disposable spreadsheet until offline exit criteria pass and separate environment authorization is obtained.
+
 ## Authorization design update — PMO endpoint disposition prepared — 2026-12-16
 
 A 14-row `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` and §10 of `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` now reconcile PMO endpoints against DEC-014's fixed 28-resource × nine-action namespace. Derived PMO reads map to source-module View grants; unified digest clipboard output requires the exact nine-source Export union; all Project/source checks remain mandatory. No PMO key is added. Digest dispatch is blocked because `dispatch` is not an approved action. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management are deferred; trigger configuration, System Readiness and Audit history remain trusted-Administrator-only.
