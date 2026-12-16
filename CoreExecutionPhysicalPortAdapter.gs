@@ -396,16 +396,43 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         }
         var compensation = 'NOT_REQUIRED';
         if (entityWriteObserved) {
+          var compensationAttempted = false;
+          var compensationWriteError = null;
           try {
             var currentAfterFailure = port.readEntity(entityKey, input.entityId);
             if (!same(currentAfterFailure, after)) throw new Error('CURRENT_ROW_DIFFERS_FROM_ATTEMPTED_AFTER_IMAGE');
+            compensationAttempted = true;
             if (before === null) port.compensateCreatedEntity(entityKey, input.entityId, after);
             else port.writeEntity(entityKey, input.entityId, after, before);
-            if (!same(port.readEntity(entityKey, input.entityId), before)) throw new Error('COMPENSATION_READBACK_MISMATCH');
-            compensation = 'VERIFIED';
           } catch (compensationError) {
+            compensationWriteError = compensationError;
+          }
+          // A storage call can persist the exact compensation and still lose its
+          // response. Classify by read-back, not by the thrown response alone.
+          if (compensationAttempted) {
+            try {
+              if (same(port.readEntity(entityKey, input.entityId), before)) {
+                compensation = 'VERIFIED';
+                if (compensationWriteError) {
+                  message += '; COMPENSATION_RESPONSE_LOST_BUT_BEFORE_IMAGE_VERIFIED:' +
+                    String(compensationWriteError.message || compensationWriteError);
+                }
+              } else {
+                compensation = 'FAILED';
+                message += '; COMPENSATION:' +
+                  String(compensationWriteError && (compensationWriteError.message || compensationWriteError) ||
+                    'COMPENSATION_READBACK_MISMATCH');
+              }
+            } catch (compensationReadError) {
+              compensation = 'FAILED';
+              message += '; COMPENSATION_READBACK:' +
+                String(compensationReadError.message || compensationReadError);
+            }
+          } else {
             compensation = 'FAILED';
-            message += '; COMPENSATION:' + String(compensationError.message || compensationError);
+            message += '; COMPENSATION:' +
+              String(compensationWriteError && (compensationWriteError.message || compensationWriteError) ||
+                'COMPENSATION_NOT_ATTEMPTED');
           }
         }
         if (operation) {
