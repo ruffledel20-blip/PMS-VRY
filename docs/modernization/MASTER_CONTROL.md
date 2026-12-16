@@ -7,6 +7,8 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
+**Latest verification:** user-confirmed complete offline suite 122/122 passed (2026-12-17); schema-focused suite 11/11 passed. These are offline fake-port tests, not live runtime or TEST acceptance evidence.
+
 ## 1. Purpose and authority
 
 This programme governs one comprehensive refactor of PMS-VRY. The repository's modernization control documents are the durable record of scope, decisions, findings, dependencies, status, acceptance criteria and handoffs. Chat conversation is not the authoritative project record.
