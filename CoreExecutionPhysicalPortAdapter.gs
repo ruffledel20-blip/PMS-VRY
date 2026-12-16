@@ -395,32 +395,43 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           }
         }
         if (operation) {
-          try {
-            var nextStatus = compensation === 'FAILED' ? 'ROLLBACK_FAILED' : 'ROLLED_BACK';
-            appendOperationEvent(operation, actor, operationEventStatus || operation.Status, nextStatus, 'MUTATION_FAILED', {
-
-              failure: message, compensation: compensation
-            });
-            var failedOperation = Object.assign({}, operation, {
-              Status: nextStatus, Failure_Details: message.slice(0, 500),
-              Compensation_Details: compensation, Updated_At: port.now()
-            });
-            operation = updateOperation(operation, failedOperation);
-          } catch (journalError) {
-            message += '; OPERATION_JOURNAL:' + String(journalError.message || journalError);
+          if (!operationEventStatus) {
+            // The initial PREPARED event was not verified. Do not manufacture a
+            // later transition from a state whose entry event is unresolved.
+            message += '; OPERATION_PREPARED_EVENT_UNVERIFIED';
+          } else {
+            try {
+              var nextStatus = compensation === 'FAILED' ? 'ROLLBACK_FAILED' : 'ROLLED_BACK';
+              appendOperationEvent(operation, actor, operationEventStatus, nextStatus, 'MUTATION_FAILED', {
+                failure: message, compensation: compensation
+              });
+              var failedOperation = Object.assign({}, operation, {
+                Status: nextStatus, Failure_Details: message.slice(0, 500),
+                Compensation_Details: compensation, Updated_At: port.now()
+              });
+              operation = updateOperation(operation, failedOperation);
+            } catch (journalError) {
+              message += '; OPERATION_JOURNAL:' + String(journalError.message || journalError);
+            }
           }
         }
         if (request) {
-          try {
-            var requestStatus = compensation === 'FAILED' ? 'RECONCILIATION_REQUIRED' : 'INDETERMINATE';
-            appendRequestEvent(request, actor, requestEventStatus || request.Status, requestStatus, 'MUTATION_FAILED', {failure: message});
-            requestEventStatus = requestStatus;
-            var failedRequest = Object.assign({}, request, {
-              Status: requestStatus, Failure_Message: message.slice(0, 500), Updated_At: port.now()
-            });
-            request = updateRequest(request, failedRequest);
-          } catch (requestError) {
-            message += '; REQUEST_JOURNAL:' + String(requestError.message || requestError);
+          if (!requestEventStatus) {
+            // Keep the reservation IN_PROGRESS when its first event is
+            // unverified; a later event must not imply a missing transition.
+            message += '; REQUEST_IN_PROGRESS_EVENT_UNVERIFIED';
+          } else {
+            try {
+              var requestStatus = compensation === 'FAILED' ? 'RECONCILIATION_REQUIRED' : 'INDETERMINATE';
+              appendRequestEvent(request, actor, requestEventStatus, requestStatus, 'MUTATION_FAILED', {failure: message});
+              requestEventStatus = requestStatus;
+              var failedRequest = Object.assign({}, request, {
+                Status: requestStatus, Failure_Message: message.slice(0, 500), Updated_At: port.now()
+              });
+              request = updateRequest(request, failedRequest);
+            } catch (requestError) {
+              message += '; REQUEST_JOURNAL:' + String(requestError.message || requestError);
+            }
           }
         }
         throw new Error('EXECUTION_OUTCOME_REQUIRES_RECONCILIATION:' + message);
