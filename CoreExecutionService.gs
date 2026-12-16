@@ -10,7 +10,8 @@ function pmsCreateCoreExecutionService(dependencies) {
   }
   if (typeof dependencies.resolveActor !== 'function' ||
       typeof dependencies.listAssignments !== 'function' ||
-      typeof dependencies.listGrants !== 'function' ||\n      typeof dependencies.isActionApplicable !== 'function') {
+      typeof dependencies.listGrants !== 'function' ||
+      typeof dependencies.isActionApplicable !== 'function') {
     throw new Error('SERVER_AUTHORIZATION_DEPENDENCIES_REQUIRED');
   }
 
@@ -69,18 +70,19 @@ function pmsCreateCoreExecutionService(dependencies) {
   return {
     get: function (entity, id) {
       var config = configFor(entity);
+      var actor = actorContext();
       var record = dependencies.repository.get(entity, id);
       if (!record) return null;
       var projectId = entity === 'Project'
         ? String(record[config.idField] || '')
         : String(record.Project_ID || '');
-      var actor = actorContext();
       authorize(actor, config.resource, 'view', projectId);
       return record;
     },
     listByProject: function (entity, projectId) {
       var config = configFor(entity);
       var actor = actorContext();
+      if (!dependencies.repository.get('Project', projectId)) throw new Error('PROJECT_NOT_FOUND');
       authorize(actor, config.resource, 'view', projectId);
       return dependencies.repository.listByProject(entity, projectId);
     },
@@ -93,11 +95,11 @@ function pmsCreateCoreExecutionService(dependencies) {
     },
     update: function (entity, id, patch, expectedVersion, request) {
       var config = configFor(entity);
+      var actor = actorContext();
       var current = requireRecord(entity, id);
       var projectId = entity === 'Project'
         ? String(current[config.idField] || '')
         : String(current.Project_ID || '');
-      var actor = actorContext();
       authorize(actor, config.resource, 'edit', projectId);
       return dependencies.repository.update(entity, id, patch, expectedVersion, mutationRequest(actor, request));
     },
