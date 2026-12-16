@@ -531,3 +531,82 @@ test('ambiguous persisted operation-event append is resolved by exact event-ID r
   assert.equal(x.fake.state.operationEvents[0].New_Status, 'PREPARED');
   assert.equal(x.fake.state.operationEvents.filter(e => e.Operation_Event_ID === x.fake.state.operationEvents[0].Operation_Event_ID).length, 1);
 });
+
+test('failed update projection restores the exact before-image and records rollback', () => {
+  const before = {Module_ID:'MOD-1', Project_ID:'PRJ-1', Module_Name:'Old name',
+    Lifecycle_State:'ACTIVE', Record_Version:1};
+  const after = {...before, Module_Name:'New name', Record_Version:2};
+  const x = setup({seed:{Project:[project], Module:[before]}});
+  x.fake.failNextOperationProjection();
+  assert.throws(() => x.adapter.executeMutation(input({
+    requestKey:'request-key-edit-02', action:'edit', before, after
+  })), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.deepEqual(x.fake.port.readEntity('Modules','MOD-1'), before);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
+  assert.deepEqual(
+    x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['APPLIED', 'ROLLED_BACK']]
+  );
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('foreign change during update blocks compensation and requires reconciliation', () => {
+  const before = {Module_ID:'MOD-1', Project_ID:'PRJ-1', Module_Name:'Old name',
+    Lifecycle_State:'ACTIVE', Record_Version:1};
+  const after = {...before, Module_Name:'New name', Record_Version:2};
+  const x = setup({externalChangeAfterWrite:true, seed:{Project:[project], Module:[before]}});
+  assert.throws(() => x.adapter.executeMutation(input({
+    requestKey:'request-key-edit-03', action:'edit', before, after
+  })), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  const current = x.fake.port.readEntity('Modules','MOD-1');
+  assert.equal(current.Module_Name, 'New name');
+  assert.equal(current.External_Change, true);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLBACK_FAILED');
+  assert.deepEqual(
+    x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'PREPARED'], ['PREPARED', 'ROLLBACK_FAILED']]
+  );
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('unverified initial request event leaves the reservation in progress without a false transition', () => {
+  const x = setup();
+  x.fake.port.appendRequestEvent = () => { throw Error('REQUEST_EVENT_NOT_WRITTEN'); };
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /REQUEST_IN_PROGRESS_EVENT_UNVERIFIED/
+  );
+  assert.equal(x.fake.state.requests.length, 1);
+  assert.equal(x.fake.state.requests[0].Status, 'IN_PROGRESS');
+  assert.equal(x.fake.state.requestEvents.length, 0);
+  assert.equal(x.fake.state.operations.length, 0);
+  assert.equal(x.fake.state.writes, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('unverified initial operation event leaves the attempt prepared and request indeterminate', () => {
+  const x = setup();
+  x.fake.port.appendOperationEvent = row => {
+    if (row.New_Status === 'PREPARED') throw Error('OPERATION_EVENT_NOT_WRITTEN');
+    x.fake.state.operationEvents.push(clone(row));
+  };
+  assert.throws(
+    () => x.adapter.executeMutation(input()),
+    /OPERATION_PREPARED_EVENT_UNVERIFIED/
+  );
+  assert.equal(x.fake.state.operations.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'PREPARED');
+  assert.equal(x.fake.state.operationEvents.length, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'INDETERMINATE');
+  assert.deepEqual(
+    x.fake.state.requestEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'IN_PROGRESS'], ['IN_PROGRESS', 'INDETERMINATE']]
+  );
+  assert.equal(x.fake.state.writes, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
