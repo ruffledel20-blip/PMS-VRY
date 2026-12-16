@@ -1,3 +1,38 @@
+# POST-COMMIT FLUSH RECOVERY TEST ADDED — USER VERIFICATION PENDING — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this control-document update:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`  
+**Failure-injection test commit:** `5eb1cfac5bb7d93c8f60ef6cd986908177319375`  
+**Recovery contract clarification commit:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`
+
+## Verified prior baseline
+The user previously ran the complete offline Node.js suite on downloaded source snapshot `c9b7595d64385d4c1ef37bfc2df62de8611143a3`: **108 tests; 108 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo** (155.1799 ms). That evidence applies to that prior snapshot and remains the regression baseline; it does not verify the new flush-failure test.
+
+## Bounded gap and test
+The coordinator calls the required port `flush()` before returning success and again in `finally` before releasing the lock. A failure at the first flush occurs after the unique audit and COMMITTED operation have been verified. The contract requires that this post-commit failure never compensate the business entity or append a rollback audit; instead, the already-completed request is moved to RECONCILIATION_REQUIRED only through a verified request event/projection transition.
+
+Added one deterministic injected-port test:
+- First flush throws `FLUSH_RESPONSE_LOST`.
+- The final flush succeeds.
+- Entity remains present, operation remains COMMITTED, exactly one audit remains, no compensation occurs, request becomes RECONCILIATION_REQUIRED with the verified COMPLETED → RECONCILIATION_REQUIRED event, and the lock is released.
+
+The physical recovery contract now explicitly records this rule. No runtime coordinator behavior or retry/attempt-number semantics were changed.
+
+## Verification status — pending
+The new test has **NOT YET BEEN EXECUTED** by the user. Expected focused physical-port suite count is 41 and expected full-suite count is 109, subject to actual discovery; do not record either as passing until output confirms it.
+
+**Exact next action:** from the extracted repository's `tests` directory run:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Provide the complete outputs. If focused passes, assess the full-suite result. Fix only evidenced failures.
+
+## Scope and programme status
+Offline injected-port test and contract clarification only. No SpreadsheetApp/LockService runtime adapter, live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package or gate status is promoted.
+
+---
+
 # VERIFIED FULL OFFLINE TEST SUITE — 108/108 PASS — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
