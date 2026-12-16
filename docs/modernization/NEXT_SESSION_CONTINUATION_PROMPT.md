@@ -1,3 +1,17 @@
+# LATEST CONTINUATION OVERRIDE — PHYSICAL PORT COORDINATOR DRAFT — 2026-12-16
+
+The current offline implementation draft is `CoreExecutionPhysicalPortAdapter.gs`, with synthetic tests in `tests/core_execution_physical_port_adapter.test.js`. It is a separate injected-port coordinator; the older `CoreExecutionSheetsAdapter.gs` remains a prototype and has not been replaced. The new adapter uses the DEC-018 physical DTO builders, plural physical entity keys at the port boundary, trusted actor resolution, validated Project scope, append-only request/operation events, OPERATION/REQUEST evidence chunks, unique Audit_Logs-by-Operation_ID handling, ambiguous-write read-back and guarded create compensation. It is not a SpreadsheetApp adapter.
+
+The new physical-port suite contains 11 authored tests and is NOT YET EXECUTED. The user separately ran the physical-contract suite 10/10 and legacy adapter suite 11/11; those do not validate the new coordinator. Do not claim new adapter conformance or readiness. Remaining offline coverage includes orphan evidence detection, ambiguous append/projection failure points, update compensation and attempt sequencing.
+
+**Exact next action:** obtain a fresh ZIP from `modernization/control-baseline` because the prior local ZIP is stale, then run:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+in the extracted repository root. Review complete outputs and fix any failures before extending the coordinator. Keep all programme gates and registered acceptance scenarios unchanged.
+
+No SpreadsheetApp/LockService runtime integration, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment is authorized or performed. Continue zero-cost, synthetic/offline work only. TEST remains mandatory before Production, and Production changes require separate explicit approval.
+
 # LATEST CONTINUATION OVERRIDE — OFFLINE PHYSICAL CONTRACT MODULE ADDED — 2026-12-16
 
 The latest bounded implementation increment added `CoreExecutionPhysicalContract.gs` and `tests/core_execution_physical_contract.test.js`. The module contains canonical ordered header constants, DTO builders, operation transition validation, Unicode-safe evidence chunk creation/reconstruction with injected SHA-256, and unique audit append/read-back semantics. The tests are authored but unexecuted; do not describe them as passing. Node is installed in the working container, but the repository checkout is not mounted and outbound network access is unavailable, so run them in a local checkout with `node --test tests/core_execution_physical_contract.test.js`. The existing coordinator remains unaligned and is the next implementation target after executing these tests locally.
