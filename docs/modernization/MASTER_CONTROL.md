@@ -7,7 +7,7 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
-**Latest verification:** user-confirmed complete offline suite 122/122 passed (2026-12-17); schema-focused suite 11/11 passed. These are offline fake-port tests, not live runtime or TEST acceptance evidence.
+**Latest verification:** user-confirmed complete offline suite 123/123 passed (2026-12-17), including all 44 physical port adapter tests. The earlier schema-focused suite passed 11/11. These are offline fake-port tests, not live runtime or TEST acceptance evidence.
 
 ## 1. Purpose and authority
 
