@@ -1,3 +1,24 @@
+# LATEST WHOLE-REPOSITORY OFFLINE REVIEW CHECKPOINT — 2026-12-17
+
+**Review report:** `docs/modernization/WHOLE_REPOSITORY_OFFLINE_REVIEW_BASELINE.md`  
+**Review baseline commit:** `fee0b71e514a4bee393fe40ab9a5603592e8dcc8`  
+**Source inventory update:** `0615113a5594ab47f3ac2bf41200e283c74a6dfc`  
+**Authoritative branch:** `modernization/control-baseline`
+
+The user directed a consolidated whole-repository offline review rather than one-file/one-test increments. This checkpoint supersedes the narrower next-action wording in older handoff sections. The review re-established all three live branches, inventoried the 112-entry authoritative tree, read the required control documents, reconciled register state, inventoried the Core Execution tests and source modules, and revalidated high-risk source paths across Code.gs, Database.gs, Security.gs, Governance.gs, DatabaseSchemaAudit.gs and the initializer modules.
+
+Key verified control totals: 117 master findings (3 Critical, 47 High, 62 Medium, 3 Low, 1 Review; 15 blank statuses), 127 dependencies (110 Open, 13 Audit Required, 10 blank dependency types, one blank status), 64 cross-work-package dependencies all OPEN, and 89 acceptance scenarios all NOT_STARTED. Register semantic anomalies also remain: malformed severity cell PMS-SEC-023; malformed status cells DEP-100 and DEP-124. No status/type/severity was guessed or silently repaired.
+
+Confirmed high-risk paths include the unguarded public runPMSecurityMigration wrapper (PMS-SEC-011), the public default-permission initializer, duplicate initializeFirstAdministrator declarations, import/reset operations targeting getMasterSpreadsheet_ without an explicit TEST-only target, direct-RPC Boolean validation gaps, completed idempotent replay without current reauthorization, Archive/Restore/Edit mismatch, approval/Change Set authorization gaps, and Task/Sub-Task partial-update field loss. See the review report for exact source paths and existing finding IDs.
+
+The seven Core Execution modules have been added to SOURCE_INVENTORY.csv. The 123/123 test result remains user-reported offline fake-port evidence only; all nine current test files cover Core Execution. There is no concrete SpreadsheetApp/LockService persistence adapter and no whole-application automated regression suite. The sample workbook is present in the repository but its binary content was not independently reopened in this review; prior workbook-derived findings remain attributed to the existing audit documents.
+
+**Safety:** no Apps Script function, spreadsheet, Script Property, trigger, email, TEST/DEVELOP/Production resource, migration, deployment or live data was accessed or changed. No source-code correction was made in this review. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+**Next action:** finish the remaining source/control cross-check against the existing domain audits, then prepare and implement coordinated offline correction batches—starting with security entry-point and target isolation—along with functional/static regression tests. Do not request repeated small user test runs; request one consolidated fresh-ZIP verification after the batch. No concrete Sheets adapter or environment provisioning without separate explicit authorization.
+
+---
+
 # VERIFIED FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
