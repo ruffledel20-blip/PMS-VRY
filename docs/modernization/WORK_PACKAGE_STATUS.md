@@ -1987,3 +1987,16 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 **Programme status unchanged:** WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. No schema approval, migration, deployment, grant seeding or live operation.
 
 **Next bounded action:** Make the injected-port coordinator implement the same repository interface as the in-memory adapter, then compose it with the pure service facade using synthetic server-side assignment/grant resolvers. Prove under-lock reauthorization and end-to-end request/operation/audit evidence. Do not create physical headers or connect a spreadsheet.
+
+
+## Service-to-port repository composition tranche — 2026-12-16
+
+- Added `CoreExecutionPortRepository.gs`, which exposes the same repository interface as the in-memory adapter: get, listByProject, create, update, archive and restore. It validates full hierarchy integrity on reads and routes mutations through the injected coordinator.
+- Hardened `CoreExecutionSheetsAdapter.gs` with request-key validation, typed identity/Project-scope checks, locked canonical resource/action reauthorization, full hierarchy validation before and after writes, exact read-back for ambiguous journal/request writes and guarded compensation.
+- Added `tests/core_execution_service_port_integration.test.js` for service-to-port composition. It proves canonical resource/action is rechecked under lock, a lock-boundary revocation prevents writes, completed retries do not duplicate audit/entity writes, Edit/Archive/Restore remain distinct and non-Administrator Project creation is denied.
+- All five committed suites passed in an isolated V8 harness with test/assert shims: domain 17/17, in-memory repository 10/10, service 13/13, injected-port coordinator 11/11, service/port integration 5/5 = **56/56**.
+- These are synthetic harness tests only—not native Node, Apps Script, actual Sheets, real concurrency, migration or registered acceptance scenarios.
+- The port is still fake/in-memory. No current endpoint, Security resolver, UI, physical schema, sheet header, live data, TEST/DEVELOP/Production resource or deployment was changed or accessed.
+- Programme status unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+
+**Next bounded action:** reconcile the proposed hierarchy, grant, request-correlation and operation-evidence fields/relationships against the canonical schema closure matrix, field dictionary, relationship register and acceptance register. Separate source-verified existing fields from new target candidates. Do not create physical headers or mark acceptance scenarios complete without register evidence and approval.
