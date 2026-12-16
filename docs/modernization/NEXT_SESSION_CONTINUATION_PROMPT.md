@@ -1,3 +1,11 @@
+# LATEST USER-DIRECTED OVERRIDE — PERMISSION DESIGN BASELINE RECORDED — 2026-12-16
+
+The latest handoff records a 28-resource × nine-action (252-cell) canonical applicability proposal and the Assignment_ID-scoped permission grant migration contract. These are design artifacts, not grants, not a permission seed and not a physical schema approval. The 189-row sample Role_Permissions table remains source evidence only; 22 exact-name resources have candidate classifications, five source-only resources (35 rows) remain unresolved, and exact non-Administrator Assignment_ID mapping is unavailable. No role fan-out, grants, migrations, runtime changes or environment mutations occurred. DEP-125/126/127/128 remain OPEN; TST-SEC-013 and all 89 acceptance scenarios remain NOT_STARTED.
+
+**Next exact action:** prepare the canonical physical schema specification for review, resolving Permission_Grants storage/uniqueness/version/history, API request replay/retention, operation-journal attempt/evidence model, actor/audit references, typed key types, timestamps/indexes/column order and migration staging/collision/reconciliation/rollback. Keep it a proposal until separately approved. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL REGISTERS CLOSED — 2026-12-16
 
 DEC-016 approval has been recorded. The 48 logical target fields and eight target relationships are now represented in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `CANONICAL_TARGET_FIELD_DICTIONARY.csv`, `RELATIONSHIP_REGISTER.csv` and `WP03_ACCEPTANCE_TRACEABILITY.csv`. CSV row-width/unique-matrix-ID checks passed; all 89 registered acceptance scenarios remain NOT_STARTED. `FIELD_DICTIONARY_BASELINE.csv` remains the unchanged source-evidence dictionary. See the latest `SESSION_HANDOFF.md` and `WORK_PACKAGE_STATUS.md` for exact counts and evidence.
