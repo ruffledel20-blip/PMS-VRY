@@ -6551,3 +6551,41 @@ Make `CoreExecutionSheetsAdapter.gs` implement the same repository interface as 
 ### Continuation prompt cleanup and current checkpoint
 - `8b82b68e7dae64def19f36df5486998051c2e079` — refreshed the top target-first override with the 51-test evidence and exact next action; explicitly marked the older workbook inventory checkpoint as historical and superseded; corrected an escaped newline that had joined two prompt bullets.
 - **Branch HEAD before this handoff refresh:** `8b82b68e7dae64def19f36df5486998051c2e079`.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — service-to-port repository composition — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `f57d86485a3eab4a1627d250f409ae4260bb557c`
+
+### New implementation
+- `9d726547fb20ac137cf36656ed6d7544d094b0db` — added `CoreExecutionPortRepository.gs`, exposing the same repository interface as the in-memory adapter.
+- `1ad2ee574d6634266d5880c8d01c098d2f4afb87` — enforced the source idempotency-key format in the injected-port coordinator.
+- `d68f7a4f374500eaac17b300d025f96433d07305` — added typed identity and Project-scope checks for operation before/after images.
+- `83b7b4829996f21ebc1f2c1d792ff67eab0c1cee` — made the port repository validate complete hierarchy integrity on reads.
+- `fc9305e7d8be892155293d0bed90ba2ec0561fcc` — added `tests/core_execution_service_port_integration.test.js`.
+- `89e1226b99768f673ae7f7205db777d6871f1664` — corrected the integration fixture to inject the domain hierarchy validator.
+- `acef24500af7503687b08586eda33659e4ef2f2f` — updated the injected-port adapter contract with composition/test evidence.
+- `4a43fbaecb8df4a1215fe16139c5130c2ca12973` — updated the DEC-012 request/journal contract with service-to-port evidence.
+- `f57d86485a3eab4a1627d250f409ae4260bb557c` — recorded the tranche in `WORK_PACKAGE_STATUS.md`.
+
+### Integration behavior
+- `CoreExecutionService.gs` can now use `CoreExecutionPortRepository.gs` without changing its repository interface.
+- The service performs Assignment_ID-scoped authorization before repository calls. The injected mutation coordinator re-resolves canonical resource/action authorization under the lock.
+- The port repository supports get/listByProject/create/update/archive/restore; validates hierarchy integrity on reads; preserves immutable identity/parent/Project fields and Record_Version; archive and restore remain separate actions.
+- No actual SpreadsheetApp/LockService port exists. The current port remains a fake test dependency. No runtime endpoint or UI is connected.
+
+### Test evidence
+- Domain 17/17; in-memory repository 10/10; service 13/13; injected-port coordinator 11/11; service/port integration 5/5 = **56/56** passed in isolated V8 harnesses with test/assert shims.
+- The integration suite specifically verifies locked canonical resource/action reauthorization, lock-boundary revocation before request reservation, completed replay without duplicate writes/audit, distinct Edit/Archive/Restore, and non-Administrator Project-create denial.
+- This is not native Node, Apps Script, Google Sheets concurrency, migration, backup/restore, browser/UI or registered acceptance evidence.
+
+### Programme status / non-actions
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+- DEP-115, DEP-070, DEP-069 and DEP-114 remain OPEN. Physical operation-journal and actor/request correlation schema remain proposed/open.
+- No physical schema/header, current endpoint, Security resolver, UI, live spreadsheet, grant, TEST/DEVELOP/Production resource, Script Property or trigger was changed or accessed. No migration or deployment occurred.
+
+### Exact next action
+Reconcile the proposed hierarchy, Assignment_ID grant, API request-correlation and operation-evidence fields/relationships against `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `FIELD_DICTIONARY_BASELINE.csv`, `RELATIONSHIP_REGISTER.csv` and the acceptance registers. Separate source-verified existing fields from genuinely new target candidates. Do not create physical headers or promote acceptance statuses without evidence/approval.
