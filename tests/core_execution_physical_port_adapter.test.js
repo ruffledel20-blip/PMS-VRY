@@ -620,6 +620,50 @@ test('failed update projection restores the exact before-image and records rollb
   assert.equal(x.fake.state.locked, false);
 });
 
+test('update compensation that persists then throws is verified by exact before-image read-back', () => {
+  const before = {Module_ID:'MOD-1', Project_ID:'PRJ-1', Module_Name:'Old name',
+    Lifecycle_State:'ACTIVE', Record_Version:1};
+  const after = {...before, Module_Name:'New name', Record_Version:2};
+  const x = setup({seed:{Project:[project], Module:[before]}});
+  const write = x.fake.port.writeEntity;
+  x.fake.port.writeEntity = (entityKey, id, expected, next) => {
+    write(entityKey, id, expected, next);
+    if (expected && expected.Module_Name === 'New name' && next.Module_Name === 'Old name') {
+      throw Error('UPDATE_COMPENSATION_RESPONSE_LOST');
+    }
+  };
+  x.fake.port.appendAuditRow = () => { throw Error('AUDIT_NOT_WRITTEN'); };
+  assert.throws(() => x.adapter.executeMutation(input({
+    requestKey:'request-key-edit-compensation-01', action:'edit', before, after
+  })), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.deepEqual(x.fake.port.readEntity('Modules','MOD-1'), before);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
+  assert.equal(x.fake.state.operations[0].Compensation_Details, 'VERIFIED');
+  assert.deepEqual(
+    x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['APPLIED', 'ROLLED_BACK']]
+  );
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('create compensation that persists then throws is verified by exact absence read-back', () => {
+  const x = setup();
+  const compensate = x.fake.port.compensateCreatedEntity;
+  x.fake.port.compensateCreatedEntity = (entityKey, id, expectedAfter) => {
+    compensate(entityKey, id, expectedAfter);
+    throw Error('CREATE_COMPENSATION_RESPONSE_LOST');
+  };
+  x.fake.port.appendAuditRow = () => { throw Error('AUDIT_NOT_WRITTEN'); };
+  assert.throws(() => x.adapter.executeMutation(input()), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.port.readEntity('Modules','MOD-1'), null);
+  assert.equal(x.fake.state.compensations, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
+  assert.equal(x.fake.state.operations[0].Compensation_Details, 'VERIFIED');
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
 test('foreign change during update blocks compensation and requires reconciliation', () => {
   const before = {Module_ID:'MOD-1', Project_ID:'PRJ-1', Module_Name:'Old name',
     Lifecycle_State:'ACTIVE', Record_Version:1};
