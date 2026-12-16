@@ -1,3 +1,56 @@
+# LATEST VERIFIED HANDOFF — RECOVERY GUARD IMPLEMENTED; 4 TESTS PENDING — 2026-12-16
+
+This checkpoint supersedes older next-action statements below it.
+
+## Live repository checkpoint
+- Authoritative branch: `modernization/control-baseline`.
+- Current HEAD: `6b6535410369516f2ca7a99660fbd4c9850533e8`.
+- Previous tested baseline HEAD: `d9369f82411872f863f7fcdb9e7149523975e4d7`.
+- Two commits added after that baseline:
+  - `7e676537a2ea80fac38adaed55e0d8e7de7a57d4` — fail closed when an initial request/operation event is not verified.
+  - `6b6535410369516f2ca7a99660fbd4c9850533e8` — add four focused recovery tests.
+- Only `CoreExecutionPhysicalPortAdapter.gs` and `tests/core_execution_physical_port_adapter.test.js` changed in this increment.
+
+## Implementation change
+The coordinator no longer manufactures a later state transition when the initial request IN_PROGRESS event or operation PREPARED event could not be verified:
+- If the initial request event is unverified, the request reservation remains IN_PROGRESS and no operation is created.
+- If the initial operation PREPARED event is unverified, the operation projection remains PREPARED; no rollback event is fabricated. Because the request's IN_PROGRESS event was verified, the request is marked INDETERMINATE.
+- Normal verified transitions and exact compare-and-set compensation remain unchanged.
+- Operation_Sequence and Attempt_Number remain 1 for this single-operation request flow. No retry/attempt sequencing semantics were invented.
+
+## New tests — authored, NOT YET EXECUTED
+Four tests were added:
+1. Failed update projection restores the exact before-image and records APPLIED → ROLLED_BACK.
+2. A foreign change during an update blocks compensation and requires reconciliation.
+3. An unverified initial request event leaves the request IN_PROGRESS without a false follow-on event.
+4. An unverified initial operation event leaves the attempt PREPARED and the request INDETERMINATE.
+
+The physical-port suite is now expected to contain 34 tests (30 previously verified + 4 new tests). The new tests and source change have not yet been run. Do not claim 34/34 or 55/55.
+
+## Exact next action
+Download a fresh ZIP of `modernization/control-baseline`, extract it, and run from the repository root:
+
+```powershell
+node.exe --test tests/core_execution_physical_port_adapter.test.js
+```
+
+If it passes, run the complete three-suite offline regression:
+
+```powershell
+node.exe --test tests/core_execution_physical_contract.test.js
+node.exe --test tests/core_execution_sheets_adapter.test.js
+node.exe --test tests/core_execution_physical_port_adapter.test.js
+```
+
+Return the complete output. Fix any failures before extending the coordinator. Do not change operation sequence/attempt-number semantics without explicit support in the approved contract.
+
+## Programme and environment status
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 registered acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package completion or gate status is promoted.
+
+Offline/injected-port code and synthetic tests only. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Keep zero-cost and all hierarchy, preservation, no-silent-mapping and explicit Production-authorization constraints binding.
+
+---
+
 # LATEST VERIFIED HANDOFF — 51/51 OFFLINE TESTS PASSED — 2026-12-16
 
 This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
