@@ -18,6 +18,7 @@ function makePort(options = {}) {
     evidence: [], audits: [], locked: false, writes: 0, compensations: 0
   };
   Object.keys(options.seed || {}).forEach(k => state.entities[k] = clone(options.seed[k]));
+  const physicalToDomain = {Projects:'Project', Modules:'Module', Activities:'Activity', Tasks:'Task', Sub_Tasks:'Sub_Task'};
   let seq = 0, entityWriteAfterPersist = false, auditAfterPersist = false, failRequestProjection = false;
   const port = {
     acquireLock() { if (state.locked) throw Error('LOCK_BUSY'); state.locked = true; return 'LOCK'; },
@@ -29,12 +30,16 @@ function makePort(options = {}) {
       if (options.denyAuthorization) throw Error('AUTH_DENIED');
       return {projectId: projectId || ''};
     },
-    readEntity(entity, id) {
-      const cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity];
+    readEntity(entityKey, id) {
+      const entity = physicalToDomain[entityKey], cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity];
       return clone(state.entities[entity].find(r => r[cfg.idField] === id) || null);
     },
-    readHierarchy() { return clone(state.entities); },
-    writeEntity(entity, id, expected, after) {
+    readHierarchy() {
+      return {Projects:clone(state.entities.Project), Modules:clone(state.entities.Module),
+        Activities:clone(state.entities.Activity), Tasks:clone(state.entities.Task), Sub_Tasks:clone(state.entities.Sub_Task)};
+    },
+    writeEntity(entityKey, id, expected, after) {
+      const entity = physicalToDomain[entityKey];
       const cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity], rows = state.entities[entity];
       const ix = rows.findIndex(r => r[cfg.idField] === id), current = ix < 0 ? null : rows[ix];
       if (canonical(current) !== canonical(expected)) throw Error('ENTITY_CAS_CONFLICT');
@@ -43,7 +48,8 @@ function makePort(options = {}) {
       if (options.externalChangeAfterWrite) rows[ix < 0 ? rows.length - 1 : ix].External_Change = true;
       if (entityWriteAfterPersist) { entityWriteAfterPersist = false; throw Error('ENTITY_WRITE_RESPONSE_LOST'); }
     },
-    compensateCreatedEntity(entity, id, expectedAfter) {
+    compensateCreatedEntity(entityKey, id, expectedAfter) {
+      const entity = physicalToDomain[entityKey];
       const cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity], rows = state.entities[entity];
       const ix = rows.findIndex(r => r[cfg.idField] === id);
       if (ix < 0 || canonical(rows[ix]) !== canonical(expectedAfter)) throw Error('CREATE_COMPENSATION_CAS_CONFLICT');
