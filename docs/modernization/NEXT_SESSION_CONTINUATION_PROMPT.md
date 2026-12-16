@@ -1,3 +1,11 @@
+# LATEST USER-DIRECTED OVERRIDE — PHYSICAL SCHEMA PROPOSAL PREPARED — 2026-12-16
+
+The latest `SESSION_HANDOFF.md` records the canonical permission applicability/migration design and the new `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md`. The proposal defines ordered headers and storage/recovery rules for the first Core Project Execution vertical slice, but is NOT approved for initialization. DEP-125/126/127/128/129 remain OPEN; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN. No runtime, physical schema, spreadsheet or environment was changed.
+
+**Next exact action:** review the physical proposal against the actual Audit_Logs identity contract and Apps Script/Sheets limits, close only evidence-supported issues, and present the exact physical design decisions requiring user approval. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — PERMISSION DESIGN BASELINE RECORDED — 2026-12-16
 
 The latest handoff records a 28-resource × nine-action (252-cell) canonical applicability proposal and the Assignment_ID-scoped permission grant migration contract. These are design artifacts, not grants, not a permission seed and not a physical schema approval. The 189-row sample Role_Permissions table remains source evidence only; 22 exact-name resources have candidate classifications, five source-only resources (35 rows) remain unresolved, and exact non-Administrator Assignment_ID mapping is unavailable. No role fan-out, grants, migrations, runtime changes or environment mutations occurred. DEP-125/126/127/128 remain OPEN; TST-SEC-013 and all 89 acceptance scenarios remain NOT_STARTED.
