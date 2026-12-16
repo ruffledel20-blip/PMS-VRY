@@ -216,6 +216,30 @@ test('authorization denial reserves no request and releases lock', () => {
   assert.equal(x.fake.state.locked, false);
 });
 
+test('failed edit audit restores the exact before-image with compare-and-set', () => {
+  const before = {Module_ID:'MOD-1', Project_ID:'PRJ-1', Module_Name:'Old name',
+    Lifecycle_State:'ACTIVE', Record_Version:1};
+  const after = {...before, Module_Name:'New name', Record_Version:2};
+  const x = setup({seed:{Project:[project], Module:[before]}});
+  x.fake.port.appendAuditRow = () => { throw Error('AUDIT_NOT_WRITTEN'); };
+  assert.throws(() => x.adapter.executeMutation(input({
+    requestKey:'request-key-edit-01', action:'edit', before, after
+  })), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.deepEqual(x.fake.port.readEntity('Modules','MOD-1'), before);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
+  assert.equal(x.fake.state.compensations, 0);
+});
+
+test('ambiguous persisted write with a foreign after-image is never labelled rolled back', () => {
+  const x = setup({externalChangeAfterWrite:true});
+  x.fake.failEntityWriteAfterPersist();
+  assert.throws(() => x.adapter.executeMutation(input()), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.state.operations[0].Status, 'ROLLBACK_FAILED');
+  assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.entities.Module.length, 1);
+});
+
 test('oversized event details use owner-scoped EVENT_DETAILS evidence', () => {
   const x = setup({}, {inlineEventDetailsLimit:1});
   x.adapter.executeMutation(input());
