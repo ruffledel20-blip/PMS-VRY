@@ -3,6 +3,12 @@
 **Authoritative branch:** `modernization/control-baseline`  
 **Verified HEAD before this documentation update:** `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0`.
 
+### Documentation updates from this continuation
+- `6e63ba9edb5ed244d8e77868400f258c357c2a56` — recorded this live repository/schema closure review in `SESSION_HANDOFF.md`.
+- `2174deac131769976fd9f3889923a7a5803c61d8` — recorded the same substantive checkpoint in `WORK_PACKAGE_STATUS.md`; this was the verified branch HEAD before this handoff refresh.
+- Read-back verification succeeded for both updated files. No other repository files were changed in this tranche.
+- No application source changes, runtime schema changes, tests, migrations, imports/exports, environment mutations or deployments occurred.
+
 ### Live repository verification
 - Repository default branch is `main`; authoritative programme branch remains `modernization/control-baseline`.
 - Current branch heads: authoritative `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0`; `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
