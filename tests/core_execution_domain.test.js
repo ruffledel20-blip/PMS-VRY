@@ -56,6 +56,7 @@ test('rejects a missing immediate parent', () => {
 test('allows identical textual IDs across different entity types because references are typed', () => {
   const data = validData();
   data.Module[0].Module_ID = 'DUP-001';
+  data.Activity[0].Module_ID = 'DUP-001';
   data.Activity[0].Activity_ID = 'DUP-001';
   data.Task[0].Activity_ID = 'DUP-001';
   const result = domain.pmsCoreExecutionValidateHierarchy(data);
