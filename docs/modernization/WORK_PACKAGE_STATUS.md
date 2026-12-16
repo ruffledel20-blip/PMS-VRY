@@ -1,3 +1,11 @@
+## Offline physical-port coordinator draft — 2026-12-16
+
+Added `CoreExecutionPhysicalPortAdapter.gs` and `tests/core_execution_physical_port_adapter.test.js` as a new, offline injected-port implementation draft. It uses the approved physical DTO builders, canonical physical entity keys, trusted actor/project scope, append-only request/operation events, generalized evidence chunks, unique audit append/read-back and guarded create compensation. The older `CoreExecutionSheetsAdapter.gs` remains a prototype and is not replaced or promoted.
+
+The new adapter test suite has 11 authored synthetic cases and has NOT been executed. The earlier 10/10 physical-contract and 11/11 legacy-adapter local results are separate and do not validate this new coordinator. No gate, acceptance, migration or environment status is promoted. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet or environment mutation occurred.
+
+**Next:** run all three Node suites from a fresh ZIP of the current authoritative branch; correct failures and continue offline failure-recovery coverage. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN.
+
 ## Offline physical-contract increment — 2026-12-16
 
 Added `CoreExecutionPhysicalContract.gs` as a pure offline module and `tests/core_execution_physical_contract.test.js` with focused Node test cases. The module centralizes exact approved ordered headers for request ledger/events, operation journal/events, evidence chunks and Audit_Logs; canonical JSON serialization; request/operation/audit row builders; operation transition validation; Unicode-safe evidence chunking and per-chunk/full SHA-256 verification through an injected hash service; and unique Audit_Logs append/read-back with Operation_ID and Audit_ID preflight plus ambiguous-write lookup (never blind retry).
