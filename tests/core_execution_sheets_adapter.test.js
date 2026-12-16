@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const adapterModule = require('../CoreExecutionSheetsAdapter.gs');
+const domain = require('../CoreExecutionDomain.gs');
 
 function stable(value) {
   if (Array.isArray(value)) return '[' + value.map(stable).join(',') + ']';
@@ -25,6 +26,7 @@ function makePort(options={}) {
       if (!actorId) throw Error('ACTOR_REQUIRED');
     },
     readEntity(entity,id) { return clone(state.entities[entity].find(r => r[PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField]===id) || null); },
+    readHierarchy() { return clone(state.entities); },
     writeEntity(entity,id,expected,after) {
       const idField=PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity].idField;
       const rows=state.entities[entity], ix=rows.findIndex(r=>r[idField]===id), current=ix<0?null:rows[ix];
@@ -81,7 +83,7 @@ function input(overrides={}) {
 }
 function setup(options={}) {
   const fake=makePort(Object.assign({seed:{Project:[project]}},options));
-  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port});
+  const adapter=adapterModule.pmsCreateCoreExecutionPortAdapter({port:fake.port,validateHierarchy:domain.pmsCoreExecutionValidateHierarchy});
   return {fake,adapter};
 }
 
@@ -164,4 +166,15 @@ test('lock is released after an invalid input and on all error paths',()=>{
   const x=setup();
   assert.throws(()=>x.adapter.executeMutation(input({action:'delete'})),/INVALID_ACTION/);
   assert.equal(x.fake.state.locked,false);
+});
+
+
+test('rejects a child whose parent is missing from the locked hierarchy snapshot',()=>{
+  const x=setup();
+  assert.throws(()=>x.adapter.executeMutation(input({
+    after:{Module_ID:'MOD-1',Project_ID:'PRJ-MISSING',Module_Name:'Invalid',Lifecycle_State:'ACTIVE',Record_Version:1},
+    projectId:'PRJ-MISSING'
+  })),/HIERARCHY_VALIDATION_FAILED/);
+  assert.equal(x.fake.state.writes,0);
+  assert.equal(x.fake.state.entities.Module.length,0);
 });
