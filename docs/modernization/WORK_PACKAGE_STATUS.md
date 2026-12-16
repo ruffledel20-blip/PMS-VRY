@@ -1,21 +1,18 @@
-# LATEST WHOLE-REPOSITORY OFFLINE REVIEW CHECKPOINT — 2026-12-17
+# LATEST WHOLE-REPOSITORY / RPC SECURITY CHECKPOINT — 2026-12-17
 
-**Review report:** `docs/modernization/WHOLE_REPOSITORY_OFFLINE_REVIEW_BASELINE.md`  
-**Review baseline commit:** `fee0b71e514a4bee393fe40ab9a5603592e8dcc8`  
-**Source inventory update:** `0615113a5594ab47f3ac2bf41200e283c74a6dfc`  
 **Authoritative branch:** `modernization/control-baseline`
+**Crosswalk artifact:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`
+**Crosswalk draft commit:** `f4e9b0b675a9381091c440c5091017ac611956b9`
 
-The user directed a consolidated whole-repository offline review rather than one-file/one-test increments. This checkpoint supersedes the narrower next-action wording in older handoff sections. The review re-established all three live branches, inventoried the 112-entry authoritative tree, read the required control documents, reconciled register state, inventoried the Core Execution tests and source modules, and revalidated high-risk source paths across Code.gs, Database.gs, Security.gs, Governance.gs, DatabaseSchemaAudit.gs and the initializer modules.
+The 107 private RPC endpoints have been inventoried, including 60 idempotent mutation endpoints. All 107 have request-schema entries; entry presence does not establish complete validation or direct-call enforcement. A 107-row draft crosswalk now records source signatures, schema entries, source authorization evidence, target disposition, scope, workflow preconditions and response-data class. It remains a draft and is not an approved grant matrix.
 
-Key verified control totals: 117 master findings (3 Critical, 47 High, 62 Medium, 3 Low, 1 Review; 15 blank statuses), 127 dependencies (110 Open, 13 Audit Required, 10 blank dependency types, one blank status), 64 cross-work-package dependencies all OPEN, and 89 acceptance scenarios all NOT_STARTED. Register semantic anomalies also remain: malformed severity cell PMS-SEC-023; malformed status cells DEP-100 and DEP-124. No status/type/severity was guessed or silently repaired.
+Source review confirms unresolved target discrepancies: Project and hierarchy Archive/Restore still use Edit checks; System Readiness is not restricted to trusted Administrators as DEC-019 requires; deferred digest dispatch, snapshots, escalations and Client Presentation publication still have callable source paths; and PMO/composite source-View unions require exact reconciliation. Direct callable wrappers bypass the common request-schema validator, and completed idempotency replay bypasses current endpoint-specific authorization/workflow checks.
 
-Confirmed high-risk paths include the unguarded public runPMSecurityMigration wrapper (PMS-SEC-011), the public default-permission initializer, duplicate initializeFirstAdministrator declarations, import/reset operations targeting getMasterSpreadsheet_ without an explicit TEST-only target, direct-RPC Boolean validation gaps, completed idempotent replay without current reauthorization, Archive/Restore/Edit mismatch, approval/Change Set authorization gaps, and Task/Sub-Task partial-update field loss. See the review report for exact source paths and existing finding IDs.
+**Next action:** complete the crosswalk review for dynamic registry/report keys, canonical hierarchy mapping, composite source View unions, record ownership/scope and response sensitivity. Then prepare one consolidated offline correction scope for direct-call validation and read-only replay reauthorization. Do not change legacy RPC code, grants or tests until that scope is reviewed.
 
-The seven Core Execution modules have been added to SOURCE_INVENTORY.csv. The latest 124/124 test result remains user-reported offline fake-port evidence only; all nine current test files cover Core Execution. There is no concrete SpreadsheetApp/LockService persistence adapter and no whole-application automated regression suite. The sample workbook is present in the repository but its binary content was not independently reopened in this review; prior workbook-derived findings remain attributed to the existing audit documents.
+The 124/124 full offline test result remains user-reported synthetic/fake-port evidence only. No RPC source, grant, test, live spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed in this tranche.
 
-**Safety:** no Apps Script function, spreadsheet, Script Property, trigger, email, TEST/DEVELOP/Production resource, migration, deployment or live data was accessed or changed. No source-code correction was made in this review. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
-
-**Next action:** complete the bounded endpoint security crosswalk for the 107 callable RPCs and 60 idempotent mutation endpoints, using the binding DEC-019 14-row PMO disposition. Then prepare one coordinated offline correction batch for direct-call schema enforcement and replay reauthorization, with functional/static regression tests. Do not request repeated small user test runs; request one consolidated fresh-ZIP verification after the batch. No concrete Sheets adapter or environment provisioning without separate explicit authorization.
+WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
 
 ---
 
