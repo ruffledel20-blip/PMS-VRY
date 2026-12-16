@@ -1,3 +1,43 @@
+## LATEST CONTINUATION CHECKPOINT — indirect permission endpoint parity review — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this handoff update:** `be758a781e31950e0df8cffba1ac32a1f83577bf`.
+
+### Live repository verification
+- Default branch: `main`; authoritative programme branch: `modernization/control-baseline`.
+- Branch heads at the beginning of this continuation: authoritative branch `1e90a3b04d234f0956687f8a0c13c864e29e3701`; `main` `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- This continuation advanced only `modernization/control-baseline`. Documentation commits in order: `cb1fc3b92caa59f80b9cf94bcc6338809d27ab92` (page/WBS parity audit), `9017fb92a01de7f6164d8753935cfaabf9488ff9` (status), `3d6eef01e535de20a1e9becf366712265d39ec50` (handoff), `8305db6c2d9f68a785909f8278b9af8bc31972ce` (indirect endpoint audit), and `be758a781e31950e0df8cffba1ac32a1f83577bf` (status). No branch merge/switch occurred.
+
+### Completed this tranche
+- Extended `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` with sections 65–66. Source revisions inspected: `Security.gs` SHA `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`, `Code.gs` SHA `0531ce3706fa77fa894a5bec81caea1532874b84`, and `index.html` SHA `99db8255043f6a05628e4c6732a2efb227a7a30f`.
+- Section 65 records role-derived page visibility, Project Register's page-only read gate, mixed WBS role/source-resource capability flags, and the `Excel_Import_Export` visibility mismatch with the trusted-Administrator-only applicability classification.
+- Section 66 maps the fixed-role `assertPrivilegedManagementRole_()`, `assertPrivilegedWbsRole_()` and `assertScheduleActivityPermission_()` helpers and their endpoint families. It distinguishes positive source-module View checks in selected composite readers from missing contributor preauthorization in PMO snapshot read/capture paths.
+- Recorded trusted-Administrator-only boundaries for trigger status/configuration and system readiness, the use of Projects Edit for escalation create/update and snapshot capture, the absence of an approved PMO dispatch grant, and Client Presentation scope response exposure of bearer `Share_Token` values.
+- Retained Project assignment, ownership, parent/ancestry, active-Project, workflow/state, source-module View, audit and trusted-Administrator safeguards as independent target requirements. Reused existing DEP-009, DEP-073, DEP-100, DEP-125 and related security findings; no new IDs or decisions were created.
+
+### Corrected previously supplied PRODUCTION source evidence
+The user had already pasted these four PRODUCTION datasets in the 2026-12-15 conversation:
+- `Role_Permissions`: 189 rows (`PRM-0001`–`PRM-0189`).
+- `Project_Assignments`: one row (`ASG-0001`).
+- `Users`: one row (`USR-001`).
+- `Projects`: one row (`PRJ-BSCS`).
+- Recorded identity chain: `USR-001 → ASG-0001 → PRJ-BSCS`.
+
+Treat these as existing user-supplied migration evidence; do not ask the user to resupply them. They were pasted data, not a live spreadsheet read. Their exact row bodies are not stored in the repository or present in the currently recovered context, so the deterministic 189-row inventory has not been rerun. Recover the original conversation payload before claiming row-level reconciliation. TEST and DEVELOP datasets remain unconfirmed and must be assessed independently.
+
+### Current programme position
+- Permission/action architecture remains a design proposal under DEC-008/009/013/014; no physical schema, grant migration or runtime authorization is approved or implemented.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+- No canonical physical schema or first bounded implementation package has passed readiness review.
+
+### Safety and non-actions
+Read-only repository source inspection and documentation updates only. No application source, runtime schema, spreadsheet, permission row, database, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, preflight, import/export, migration or deployment was executed. Zero-cost, historical preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue the endpoint/action parity review for remaining direct and indirect server-side endpoint families, focusing on per-source preauthorization before composite reads/writes, action separation for create/update/lifecycle operations, and trusted-Administrator-only controls. In parallel, recover the original PRODUCTION pasted table payload from the 2026-12-15 conversation for deterministic offline row-level classification; do not ask the user to resupply it. Confirm TEST and DEVELOP data independently only when available. Then complete field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — permission/page action-parity source review — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
