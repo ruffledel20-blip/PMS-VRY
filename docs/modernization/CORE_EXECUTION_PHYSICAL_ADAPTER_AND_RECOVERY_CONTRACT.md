@@ -133,7 +133,7 @@ Under one shared script lock in a future concrete Sheets port:
 6. Revalidate expected version and hierarchy against the locked snapshot; apply a compare-and-set entity write; read back the exact after-image and validate the full hierarchy again.
 7. Append/read back the APPLIED operation event.
 8. Build the exact canonical Audit_Logs row. Check for an existing Operation_ID first; append only if none exists. Resolve ambiguous append outcomes by read-back lookup, never by blind retry.
-9. Read back the complete audit row by Audit_ID and Operation_ID; update the operation projection's Audit_ID and COMMITTED status, append/read back the COMMITTED event.
+9. Read back the complete audit row by Audit_ID and Operation_ID; append/read back the COMMITTED operation event; then update the operation projection's Audit_ID and COMMITTED status and verify the exact row. If the projection update fails, recover only when read-back proves it is still exactly the previously verified APPLIED projection: perform one guarded compare-and-set to the expected COMMITTED row and verify it. If the projection is already exactly COMMITTED, accept the read-back. If it is unreadable or differs from both exact rows, do not retry or overwrite it; preserve the verified audit/entity outcome and require trusted reconciliation. Never compensate after the audit commit point.
 10. Persist the complete request response inline or as REQUEST-owned RESPONSE_JSON evidence; update request projection and append/read back its terminal event.
 11. Flush pending spreadsheet writes before releasing the lock.
 
@@ -164,6 +164,10 @@ A guarded compensation call can persist the exact restoration/removal and still 
 
 This read-back rule does not relax the exact-after-image compare-and-set precondition and does not permit overwriting a foreign change.
 
+
+### 4.1A COMMITTED event verified but operation projection update fails
+
+The COMMITTED event and operation projection are separate writes. A verified COMMITTED event does not by itself make the current operation projection trustworthy. If the subsequent projection update fails, the coordinator must read the operation row first. It may perform one guarded update only when the row is canonically equal to the last verified APPLIED projection; after the write it must read back and verify the exact COMMITTED row. An exact already-COMMITTED row is accepted. A missing, unreadable, or changed row is not overwritten and requires trusted reconciliation. In all cases after the unique audit commit point, the entity and audit row are preserved; no compensation or rollback audit is permitted. The request is moved to RECONCILIATION_REQUIRED only through its own verified event/projection transition.
 
 ### 4.2 Flush failure after the audit commit point
 
