@@ -1,3 +1,28 @@
+# Current operational checkpoint — Quality source-metadata evidence reconciliation (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD before this checkpoint tranche:** `251fb338bf482f876a2b2731efc6cff2534f520f`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reused `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` sections 2, 6, 9–11, `QUALITY_EVIDENCE_JSON_FIELD_AUDIT.md`, the field dictionary, WP-03 crosswalk and closure matrix; no Quality source audit was repeated.
+- Promoted 12 Quality dictionary fields from PARTIAL_EVIDENCE to VERIFIED_SOURCE_REVIEW: three Quality_Inspections fields, four Quality_NCR fields and five Quality_Acceptance fields. Synchronized the matching 12 WP-03 FIELD rows and 24 corresponding matrix records.
+- Updated source evidence to identify table-specific writer, validator, reader and relevant UI/progress/EVM/export consumers. This is source metadata verification only.
+- Preserved target-contract remediation status, semantic review statuses, acceptance/test statuses, existing finding/dependency/relationship IDs and all migration exceptions. The three Quality_NCR fields Containment_Status, Root_Cause and Disposition remain UNCLASSIFIED.
+
+### Current programme status
+- Field dictionary: 696 VERIFIED_SOURCE_REVIEW, 70 PARTIAL_EVIDENCE and five UNCLASSIFIED (771 total).
+- Task/Sub-Task: 45 PARTIAL_EVIDENCE fields remain; their proposed target dispositions and unresolved assignment, weight/quantity, duration/calendar, status and progress-provenance rules remain as recorded. No unsupported target-contract closure was claimed.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- Quality target contracts remain proposed/remediation-required; PMS-GOV-001/002/003, PMS-HIE-007 and PMS-MIG-002 remain open. No canonical physical schema or bounded implementation package is approved.
+
+### Safety and non-actions
+Documentation/control artifacts only. No Quality source code, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue with Change Set and API Request Ledger field-level source/consumer contracts using their existing audits; then reconcile the remaining STATUS_RECONCILIATION rows and permission source-row migration/action-page parity. Complete field/FK exception, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 # Current operational checkpoint — Task/Sub-Task Project ownership source-evidence closure tranche (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
