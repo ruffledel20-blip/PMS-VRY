@@ -1,3 +1,32 @@
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 55/55 OFFLINE TESTS — 2026-12-16
+
+This override supersedes all older pending-test instructions below it.
+
+## Verified repository and test evidence
+- Authoritative branch: `modernization/control-baseline`.
+- Exact tested HEAD: `5c8ec9dfe7f91ebe748be35af61786388d77de2a`.
+- User downloaded/extracted that branch snapshot and ran all three offline Node.js suites in Windows PowerShell 5.1.
+- `tests/core_execution_physical_port_adapter.test.js`: **34/34 passed**.
+- `tests/core_execution_sheets_adapter.test.js`: **11/11 passed**.
+- `tests/core_execution_physical_contract.test.js`: **10/10 passed**.
+- Total: **55 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo**.
+- The 34-test physical-port suite includes the four newly added recovery cases: exact update compensation, foreign change blocking compensation, unverified initial request event, and unverified initial operation event.
+
+This is user-executed deterministic offline testing with synthetic/injected ports. It validates these suites only; it does not establish Apps Script/Google Sheets integration, concurrency safety, TEST acceptance, migration readiness, Production readiness or gate closure.
+
+## Exact next action
+Run the complete repository Node test suite once from the extracted repository root:
+`node.exe --test`
+
+Return the complete summary and any failures. A previous full-suite run on an earlier snapshot discovered 96 tests, with 69 passing and 27 failing due to CommonJS module-boundary dependency injection (missing domain contract/authorization/hierarchy functions in repository/service tests). Treat that as a known prior diagnostic, not as the result for this tested HEAD. Reconfirm the current full-suite result before deciding whether those dependency-injection defects remain.
+
+After the full-suite result, address the next evidenced offline defect with explicit dependency injection and no permissive fallback; keep unrelated coordinator semantics unchanged. Do not repeat the three focused suites unless source changes affect them; if source changes, rerun affected tests and the complete suite.
+
+## Binding boundaries
+Continue zero-cost and offline only. No SpreadsheetApp/LockService runtime adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Do not invent Operation_Sequence/Attempt_Number retry semantics. Keep Gate 1 OPEN, Gates 2–6 NOT_STARTED, all 89 acceptance scenarios NOT_STARTED, all 64 dependency groups OPEN, and all work-package statuses unchanged absent separate acceptance evidence. Preserve historical data/IDs; no guessed mappings or silent corrections.
+
+---
+
 # LATEST CONTINUATION OVERRIDE — COORDINATOR RECOVERY GUARD ADDED; TESTS PENDING — 2026-12-16
 
 This override supersedes the prior next-action statements below it.

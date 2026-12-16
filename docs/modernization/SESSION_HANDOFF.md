@@ -1,3 +1,41 @@
+# LATEST VERIFIED HANDOFF — USER VERIFIED 55/55 OFFLINE TESTS — 2026-12-16
+
+This checkpoint supersedes older pending-test instructions below it.
+
+## Repository and user-executed validation
+- Authoritative branch: `modernization/control-baseline`.
+- Exact tested HEAD: `5c8ec9dfe7f91ebe748be35af61786388d77de2a`.
+- User ran the three offline Node.js suites from the fresh extracted branch ZIP in Windows PowerShell 5.1:
+  - Physical-port adapter: **34/34 passed**.
+  - Sheets adapter: **11/11 passed**.
+  - Physical execution contract: **10/10 passed**.
+- **55 passed; 0 failed, cancelled, skipped or todo.**
+- The four newly added physical-port recovery tests all passed, covering exact update compensation, foreign after-image protection, unverified initial request event and unverified initial operation event.
+
+## Evidence limits
+These are deterministic offline tests using synthetic/injected ports. They do not establish a concrete Apps Script/Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The Sheets adapter remains a prototype; the physical-port coordinator remains an injected-port offline implementation.
+
+## Programme status unchanged
+- Gate 1: OPEN.
+- Gates 2–6: NOT_STARTED.
+- All 89 registered acceptance scenarios: NOT_STARTED.
+- All 64 cross-work-package dependency groups: OPEN.
+- No work-package completion or gate status is promoted by these tests.
+
+## Exact next action
+Run the full repository suite once from the extracted repository root using:
+```powershell
+node.exe --test
+```
+Return the complete output. A previous full-suite run on an earlier snapshot discovered 96 tests: 69 passed and 27 failed, concentrated in Node CommonJS module-boundary dependency injection (missing domain hierarchy/archive/restore and contract/authorization symbols in repository/service tests). That is prior diagnostic evidence only; verify the current HEAD result rather than assuming the same count or failures.
+
+If the same dependency-injection failures remain, correct the repository/service factories and test wiring by passing explicit domain dependencies. Do not add permissive defaults or global fallbacks. Keep this separate from the now-passing coordinator recovery tranche. After changes, rerun affected suites and the full repository suite.
+
+## Constraints and non-actions
+Offline/synthetic work only. No SpreadsheetApp/LockService adapter, live storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Keep zero-cost. Preserve historical data/IDs, canonical hierarchy and no-silent-mapping rules. TEST remains mandatory before Production; Production changes require separate explicit authorization.
+
+---
+
 # LATEST VERIFIED HANDOFF — RECOVERY GUARD IMPLEMENTED; 4 TESTS PENDING — 2026-12-16
 
 This checkpoint supersedes older next-action statements below it.
