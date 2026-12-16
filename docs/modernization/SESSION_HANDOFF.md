@@ -1,3 +1,27 @@
+## LATEST CONTINUATION CHECKPOINT — Team Workload field-contract closure — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `35a7630d0831c41aae35e6c8622bdac22634834d`.
+
+### Work completed
+- Reused `DOCUMENT_REPORT_FINANCIAL_PROCUREMENT_AUDIT.md` §5, source-reviewed Team_Workload dictionary rows, `Code.gs apiSaveTeamWorkloadAssignment` and `ChangeSet.gs changeSetCleanPayload_`.
+- Closed ten parity-only Team_Workload field semantic candidates in the canonical schema closure matrix and updated the ten matching crosswalk semantic review statuses.
+- Classified optional trimmed profile/scope/remarks text; optional unvalidated date text; and conditional Change Set-only Record_Revision, Updated_By and Updated_At. Explicitly retained that generic workload saves do not stamp the three Change Set provenance fields.
+- Did not reinterpret Employee_ID as Users.User_ID, alter the existing 0–200 workload allocation contract, promote dictionary metadata or create new register IDs.
+
+### Verified result
+- Matrix: 755 records, 20 columns, unique IDs. Crosswalk: 895 records = 771 FIELD + 124 RELATIONSHIP, 16 columns.
+- Semantic `SCHEMA_HEADER_PARITY_ONLY`: 189 → 179 for this tranche.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- No physical schema approval or test execution claimed. Physical nullability/default/precision and manifest/initializer/consumer parity remain open.
+
+### Safety and non-actions
+Documentation-only changes on the authoritative branch. No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests, import/export, migration, deployment or Production action. No branch switch, merge or new branch. Binding architecture, zero-cost, preservation and authorization constraints remain unchanged.
+
+### Exact next action
+Continue with Financial Monitoring and Procurement/Logistics semantic closure using the existing ledger audit and numeric-coercion/overflow evidence. Preserve open amount precision/overflow, currency, optional Module allocation, EVM linkage/deletion and acceptance gaps. Then reconcile remaining schema/FK/consumer decisions, register-integrity exceptions and the 64 XWP ownership/sequence dependencies before assessing Gate 1. Do not begin runtime schema work until applicable gates are satisfied.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Weekly Reports field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `6db7c91d0101eb3a04e4f945018f78949e5c6cf9`.
