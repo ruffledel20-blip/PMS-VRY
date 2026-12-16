@@ -21,7 +21,8 @@
 
 - Added `tests/core_execution_schema_spec_validator.js` (Node.js-only, under `tests/`; it reads and reports and never repairs or mutates source/schema files).
 - Added `tests/core_execution_schema_spec.test.js` with **11 deterministic tests** for the 14-table schema, ordered headers, keys/FKs, external identity reference, typed entity/evidence ownership, event-field contracts, DEC-019 applicability, PMO dispositions and closure-matrix coverage.
-- Static repository cross-checks performed while preparing the validator found no schema/FK, resource/action, source-field coverage, unresolved dictionary-field coverage or target relationship coverage mismatches.
+- Latest validator hardening commits: `78773a2c13ffe82a702b9590415f463172ab1eec` (exact source/target field and relationship traceability) and `c650c7184dc461b41fec11c22b345d4ed7620227` (exact event-column physical representation checks).
+- Static cross-check and validator coverage verify the exact 20-column matrix header/row widths, all 771 source-field keys, all 108 target-field keys, all 72 partial/unclassified dictionary fields, all 124 typed-reference source pairs, all 27 canonical target relationships, all 14 schema tables/FKs, all 252 DEC-019 cells and all 14 PMO dispositions.
 - **The new 11 tests have NOT yet been executed by the user.** The previously supplied 109/109 full-suite result applies to the earlier downloaded source snapshot only; it does not verify these new tests.
 
 **Exact next action:** from the extracted authoritative branch's `tests` directory run:
