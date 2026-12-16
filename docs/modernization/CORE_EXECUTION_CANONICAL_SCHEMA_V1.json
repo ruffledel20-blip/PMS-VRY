@@ -1,0 +1,595 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "specification_id": "PMS-VRY-CORE-EXECUTION-CANONICAL-SCHEMA",
+  "version": "1.0.0",
+  "status": "APPROVED_FOR_IMPLEMENTATION_PLANNING_NOT_INITIALIZED",
+  "as_of": "2026-12-17",
+  "authority": {
+    "logical_contract": "DEC-016",
+    "physical_design_baseline": "DEC-017",
+    "audit_and_evidence_extension": "DEC-018",
+    "resource_action_applicability": "DEC-019"
+  },
+  "scope": "The first Core Project Execution vertical slice only. This is not the complete canonical schema for every PMS-VRY application domain or all 47 source inventory tables.",
+  "governing_hierarchy": [
+    "Project",
+    "Module",
+    "Activity",
+    "Task",
+    "Sub-Task"
+  ],
+  "platform": {
+    "candidate": "Google Apps Script + Google Sheets",
+    "status": "CONDITIONAL_PENDING_ISOLATED_INTEGRATION_AND_CAPACITY_EVIDENCE",
+    "zero_additional_cost_only": true
+  },
+  "physical_representation": {
+    "ids_and_foreign_keys": "Plain-text strings; preserve leading zeroes; exact identity; immutable after creation.",
+    "enum_status_action_resource": "Exact case-sensitive allowlisted text tokens; no silent trim or case folding.",
+    "booleans": "Native Boolean TRUE/FALSE only; reject strings, numbers, blanks and truthiness coercion.",
+    "integer_values": "Numeric integer cells; positive where the contract requires; reject decimals and numeric strings.",
+    "timestamps": "RFC 3339 UTC text, server-generated, fixed precision.",
+    "json": "Canonical compact UTF-8 JSON text with deterministic key order before hashing.",
+    "sha256": "Lowercase 64-character hexadecimal text.",
+    "inline_payload_limit_characters": 40000,
+    "large_payloads": "Immutable ordered chunks with per-chunk and reconstructed full-payload SHA-256; never truncate."
+  },
+  "global_invariants": [
+    "The five hierarchy entities use Projects/Project_ID, Modules/Module_ID, Activities/Activity_ID, Tasks/Task_ID and Sub_Tasks/Sub_Task_ID.",
+    "Each descendant has exactly one immediate-parent FK and a persisted Project_ID scope anchor; its Project_ID must equal the Project reached through the complete parent chain.",
+    "Textual IDs may collide across different entity types; every cross-entity reference is typed.",
+    "No generic update changes identity, parent FK or Project_ID; reparenting is outside this first slice.",
+    "Lifecycle_State is ACTIVE or ARCHIVED and is distinct from business workflow status.",
+    "Record_Version starts at 1 for new records and increments exactly once for a successful mutation; update/archive/restore require exact expected version.",
+    "No physical delete in the first slice; Archive and Restore are separate authorized lifecycle actions.",
+    "Project_Role and Assigned_Role are descriptive only; non-Administrator authorization is scoped to one exact active Assignment_ID.",
+    "New Project Assignments receive no Permission_Grants rows by default; missing grant means DENY.",
+    "Only DEC-019 S/C applicability cells may be candidates for assignment grants; N/A/SYS are not grantable and conditional C rules must be satisfied.",
+    "Scope_Key + nonblank Idempotency_Key is unique for the lifetime of API_Request_Ledger; Expires_At does not authorize row deletion or reuse.",
+    "Request and operation state transitions are append-only events; evidence is immutable and is not pruned automatically.",
+    "Audit_Logs is append-only; Audit_ID is unique; nonblank Operation_ID is unique.",
+    "Historical Audit_ID values are preserved only after complete duplicate/blank-key preflight; no historical key regeneration."
+  ],
+  "tables": [
+    {
+      "name": "Projects",
+      "headers": [
+        "Project_ID",
+        "Project_Name",
+        "Lifecycle_State",
+        "Record_Version"
+      ],
+      "primary_key": [
+        "Project_ID"
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Modules",
+      "headers": [
+        "Module_ID",
+        "Project_ID",
+        "Module_Name",
+        "Lifecycle_State",
+        "Record_Version"
+      ],
+      "primary_key": [
+        "Module_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Activities",
+      "headers": [
+        "Activity_ID",
+        "Project_ID",
+        "Module_ID",
+        "Activity_Name",
+        "Lifecycle_State",
+        "Record_Version"
+      ],
+      "primary_key": [
+        "Activity_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Module_ID",
+          "Modules",
+          "Module_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Tasks",
+      "headers": [
+        "Task_ID",
+        "Project_ID",
+        "Activity_ID",
+        "Task_Name",
+        "Lifecycle_State",
+        "Record_Version"
+      ],
+      "primary_key": [
+        "Task_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Activity_ID",
+          "Activities",
+          "Activity_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Sub_Tasks",
+      "headers": [
+        "Sub_Task_ID",
+        "Project_ID",
+        "Task_ID",
+        "Sub_Task_Name",
+        "Lifecycle_State",
+        "Record_Version"
+      ],
+      "primary_key": [
+        "Sub_Task_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Task_ID",
+          "Tasks",
+          "Task_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Project_Assignments",
+      "headers": [
+        "Assignment_ID",
+        "User_ID",
+        "User_Email",
+        "Project_ID",
+        "Assignment_Status",
+        "Assigned_By_User_ID",
+        "Assigned_By_Identity_Snapshot",
+        "Assigned_At",
+        "Updated_At"
+      ],
+      "primary_key": [
+        "Assignment_ID"
+      ],
+      "unique_keys": [
+        [
+          "User_ID",
+          "Project_ID"
+        ]
+      ],
+      "foreign_keys": [
+        [
+          "User_ID",
+          "Users",
+          "User_ID"
+        ],
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Assigned_By_User_ID",
+          "Users",
+          "User_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Permission_Grants",
+      "headers": [
+        "Assignment_ID",
+        "Resource_Key",
+        "Action_Key",
+        "Is_Allowed",
+        "Grant_Version",
+        "Created_At",
+        "Updated_At"
+      ],
+      "primary_key": [
+        "Assignment_ID",
+        "Resource_Key",
+        "Action_Key"
+      ],
+      "foreign_keys": [
+        [
+          "Assignment_ID",
+          "Project_Assignments",
+          "Assignment_ID"
+        ]
+      ],
+      "policy": "mutable_current_state"
+    },
+    {
+      "name": "Permission_Grant_Events",
+      "headers": [
+        "Grant_Event_ID",
+        "Assignment_ID",
+        "Resource_Key",
+        "Action_Key",
+        "Prior_Is_Allowed",
+        "New_Is_Allowed",
+        "Grant_Version",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Reason",
+        "Request_ID",
+        "Created_At"
+      ],
+      "primary_key": [
+        "Grant_Event_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Assignment_ID+Resource_Key+Action_Key",
+          "Permission_Grants",
+          "Assignment_ID+Resource_Key+Action_Key"
+        ],
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ],
+        [
+          "Request_ID",
+          "API_Request_Ledger",
+          "Request_ID"
+        ]
+      ],
+      "policy": "append_only"
+    },
+    {
+      "name": "API_Request_Ledger",
+      "headers": [
+        "Request_ID",
+        "Scope_Key",
+        "Endpoint",
+        "Idempotency_Key",
+        "Payload_Fingerprint",
+        "Status",
+        "Response_JSON",
+        "Created_At",
+        "Updated_At",
+        "Expires_At",
+        "Failure_Message",
+        "Project_ID",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Response_Evidence_ID"
+      ],
+      "primary_key": [
+        "Request_ID"
+      ],
+      "unique_keys": [
+        [
+          "Scope_Key",
+          "Idempotency_Key"
+        ]
+      ],
+      "foreign_keys": [
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ],
+        [
+          "Response_Evidence_ID",
+          "Core_Execution_Evidence_Chunks",
+          "Evidence_ID"
+        ]
+      ],
+      "policy": "mutable_current_state_no_pruning"
+    },
+    {
+      "name": "API_Request_Events",
+      "headers": [
+        "Request_Event_ID",
+        "Request_ID",
+        "Prior_Status",
+        "New_Status",
+        "Event_Type",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Event_Details",
+        "Created_At"
+      ],
+      "primary_key": [
+        "Request_Event_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Request_ID",
+          "API_Request_Ledger",
+          "Request_ID"
+        ],
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ]
+      ],
+      "policy": "append_only"
+    },
+    {
+      "name": "Core_Execution_Operation_Journal",
+      "headers": [
+        "Operation_ID",
+        "Request_ID",
+        "Operation_Sequence",
+        "Attempt_Number",
+        "Entity_Key",
+        "Entity_ID",
+        "Project_ID",
+        "Action_Key",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Expected_Record_Version",
+        "Before_Image_Evidence",
+        "After_Image_Evidence",
+        "Before_Image_Hash",
+        "After_Image_Hash",
+        "Status",
+        "Audit_ID",
+        "Failure_Details",
+        "Compensation_Details",
+        "Created_At",
+        "Updated_At"
+      ],
+      "primary_key": [
+        "Operation_ID"
+      ],
+      "unique_keys": [
+        [
+          "Request_ID",
+          "Operation_Sequence",
+          "Attempt_Number"
+        ]
+      ],
+      "foreign_keys": [
+        [
+          "Request_ID",
+          "API_Request_Ledger",
+          "Request_ID"
+        ],
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ],
+        [
+          "Audit_ID",
+          "Audit_Logs",
+          "Audit_ID"
+        ],
+        [
+          "Before_Image_Evidence",
+          "Core_Execution_Evidence_Chunks",
+          "Evidence_ID"
+        ],
+        [
+          "After_Image_Evidence",
+          "Core_Execution_Evidence_Chunks",
+          "Evidence_ID"
+        ]
+      ],
+      "typed_reference": {
+        "type_field": "Entity_Key",
+        "id_field": "Entity_ID",
+        "allowed_types": [
+          "Projects",
+          "Modules",
+          "Activities",
+          "Tasks",
+          "Sub_Tasks"
+        ]
+      },
+      "policy": "mutable_attempt_row_with_append_only_events"
+    },
+    {
+      "name": "Core_Execution_Operation_Events",
+      "headers": [
+        "Operation_Event_ID",
+        "Operation_ID",
+        "Prior_Status",
+        "New_Status",
+        "Event_Type",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Event_Details",
+        "Created_At"
+      ],
+      "primary_key": [
+        "Operation_Event_ID"
+      ],
+      "foreign_keys": [
+        [
+          "Operation_ID",
+          "Core_Execution_Operation_Journal",
+          "Operation_ID"
+        ],
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ]
+      ],
+      "policy": "append_only"
+    },
+    {
+      "name": "Core_Execution_Evidence_Chunks",
+      "headers": [
+        "Evidence_ID",
+        "Owner_Type",
+        "Owner_ID",
+        "Payload_Kind",
+        "Chunk_Index",
+        "Chunk_Count",
+        "Payload_Chunk",
+        "Chunk_SHA256",
+        "Full_SHA256",
+        "Created_At"
+      ],
+      "primary_key": [
+        "Evidence_ID",
+        "Chunk_Index"
+      ],
+      "typed_owner": {
+        "type_field": "Owner_Type",
+        "id_field": "Owner_ID",
+        "allowed_types": [
+          "OPERATION",
+          "REQUEST"
+        ],
+        "owner_tables": {
+          "OPERATION": "Core_Execution_Operation_Journal",
+          "REQUEST": "API_Request_Ledger"
+        }
+      },
+      "policy": "immutable"
+    },
+    {
+      "name": "Audit_Logs",
+      "headers": [
+        "Audit_ID",
+        "Occurred_At",
+        "Actor_User_ID",
+        "Actor_Identity_Snapshot",
+        "Resource_Key",
+        "Entity_Key",
+        "Entity_ID",
+        "Project_ID",
+        "Action_Key",
+        "Before_Image_Evidence_ID",
+        "After_Image_Evidence_ID",
+        "Reason",
+        "Request_ID",
+        "Operation_ID"
+      ],
+      "primary_key": [
+        "Audit_ID"
+      ],
+      "unique_keys": [
+        [
+          "Operation_ID"
+        ]
+      ],
+      "foreign_keys": [
+        [
+          "Actor_User_ID",
+          "Users",
+          "User_ID"
+        ],
+        [
+          "Project_ID",
+          "Projects",
+          "Project_ID"
+        ],
+        [
+          "Before_Image_Evidence_ID",
+          "Core_Execution_Evidence_Chunks",
+          "Evidence_ID"
+        ],
+        [
+          "After_Image_Evidence_ID",
+          "Core_Execution_Evidence_Chunks",
+          "Evidence_ID"
+        ],
+        [
+          "Request_ID",
+          "API_Request_Ledger",
+          "Request_ID"
+        ],
+        [
+          "Operation_ID",
+          "Core_Execution_Operation_Journal",
+          "Operation_ID"
+        ]
+      ],
+      "policy": "append_only"
+    }
+  ],
+  "relationship_enforcement": "Application-enforced under a shared ScriptLock for Google Sheets; Sheets does not provide native relational unique/FK constraints or multi-table transactions.",
+  "readiness_gates": {
+    "before_offline_schema_validator": "The ordered headers, key definitions, type families and typed ownership rules in this file may be validated offline without storage access.",
+    "before_runtime_schema_initialization": [
+      "Isolated Apps Script/Sheets integration evidence for locks, read-back, ambiguous writes, partial failures, concurrency, quotas, backup/restore and measured capacity.",
+      "Approved complete canonical manifest/generator/diagnostic/consumer parity for the selected implementation package.",
+      "TEST environment authorization and successful TEST acceptance before any Production operation."
+    ],
+    "before_historical_audit_migration": [
+      "Read-only full Audit_ID blank/duplicate/collision preflight; preserve valid historical IDs; classify every exception without regeneration."
+    ],
+    "before_permission_grant_migration": [
+      "Exact Assignment_ID/User_ID/Project_ID mapping for each grant; explicit approved mapping for each source resource/action; no role fan-out; unresolved records remain denied/quarantined."
+    ]
+  },
+  "linked_acceptance_scenarios": {
+    "ids": [
+      "TST-SCH-001",
+      "TST-SCH-002",
+      "TST-SCH-005",
+      "TST-HIE-001",
+      "TST-REF-003",
+      "TST-REF-007",
+      "TST-REF-015",
+      "TST-SEC-008",
+      "TST-SEC-013",
+      "TST-AUD-001",
+      "TST-GOV-005",
+      "TST-MIG-001",
+      "TST-MIG-002",
+      "TST-SEC-016"
+    ],
+    "status": "NOT_STARTED"
+  },
+  "constraints": [
+    "Zero additional operating cost.",
+    "Preserve historical data and IDs wherever possible.",
+    "No silent data correction, guessed mapping, inferred identity or automatic role fan-out.",
+    "TEST validation before Production.",
+    "No Production changes without explicit authorization.",
+    "No live storage access, schema initialization, migration, deployment or environment mutation is authorized by this specification."
+  ]
+}
