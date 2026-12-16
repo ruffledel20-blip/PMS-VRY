@@ -8,6 +8,10 @@ function pmsCreateCoreExecutionService(dependencies) {
   if (!dependencies.repository || typeof dependencies.repository.get !== 'function') {
     throw new Error('REPOSITORY_DEPENDENCY_REQUIRED');
   }
+  if (!dependencies.entityContract || typeof dependencies.entityContract !== 'object' ||
+      typeof dependencies.authorize !== 'function') {
+    throw new Error('SERVICE_DOMAIN_DEPENDENCIES_REQUIRED');
+  }
   if (typeof dependencies.resolveActor !== 'function' ||
       typeof dependencies.listAssignments !== 'function' ||
       typeof dependencies.listGrants !== 'function' ||
@@ -16,7 +20,7 @@ function pmsCreateCoreExecutionService(dependencies) {
   }
 
   function configFor(entity) {
-    var config = PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity];
+    var config = dependencies.entityContract[entity];
     if (!config) throw new Error('UNKNOWN_ENTITY');
     return config;
   }
@@ -43,7 +47,7 @@ function pmsCreateCoreExecutionService(dependencies) {
     var grants = actor.isTrustedAdministrator
       ? []
       : dependencies.listGrants(assignmentIds, resource, action);
-    var decision = pmsCoreExecutionAuthorize({
+    var decision = dependencies.authorize({
       actor: actor,
       projectId: String(projectId || ''),
       resource: resource,
