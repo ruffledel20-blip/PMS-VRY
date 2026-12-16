@@ -1,3 +1,23 @@
+# LATEST CONTINUATION OVERRIDE — PHYSICAL PORT COORDINATOR DRAFT ADDED — 2026-12-16
+
+The authoritative branch was re-verified at `518d7158ba5cf5f67d7d42f9773e23e2ce7f9b4f` before this handoff update. The latest bounded offline tranche added:
+
+- `CoreExecutionPhysicalPortAdapter.gs`: a new injected-port coordinator that consumes `CoreExecutionPhysicalContract.gs` builders, uses the approved plural physical entity keys at the port boundary, requires trusted actor resolution and server-validated Project scope, writes request/operation projections with append-only state events, writes OPERATION/REQUEST-owned evidence chunks, verifies reconstruction/hashes, applies unique Audit_Logs-by-Operation_ID handling, resolves ambiguous appends by exact read-back, and uses a narrow guarded create-compensation method rather than generic delete.
+- `tests/core_execution_physical_port_adapter.test.js`: deterministic synthetic tests covering canonical DTOs, request replay, response evidence, ambiguous entity/audit writes, exact create compensation, foreign-change protection, post-audit response failure, authorization denial, oversized event evidence and Unicode chunking.
+- Follow-up fixes cover ambiguous row/event/evidence appends, persisted projection read-back, state-event/projection alignment and validated Project scope.
+
+**Validation boundary:** the new physical-port adapter suite is authored but NOT YET EXECUTED. Do not describe the new coordinator as passing or implementation-ready. The user previously executed the separate legacy prototype suite successfully (11/11), and the physical-contract suite separately passed (10/10). Those results do not exercise this new physical-port coordinator. The Node test harness global binding was corrected in commit `29fc60e6e5ea3dcff57b82a1ca3c6b49d76a4a26`.
+
+**Important architecture boundary:** `CoreExecutionSheetsAdapter.gs` remains the older prototype and has not been replaced or promoted. The new physical-port coordinator is a separate offline implementation draft. It is not a SpreadsheetApp adapter and must not be connected to any spreadsheet or runtime. Further review and failure-injection coverage remain necessary, including orphan evidence detection, all projection/append ambiguity paths, update compensation, operation attempt sequencing, and failure recovery from each state transition.
+
+**Next exact action:** download a fresh ZIP of `modernization/control-baseline` (the previous local ZIP predates these commits), extract it to a new folder, and run all three suites from that folder:
+`node.exe --test tests/core_execution_physical_contract.test.js`,
+`node.exe --test tests/core_execution_sheets_adapter.test.js`, and
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`.
+Return the complete outputs. Fix failures before extending the implementation. Keep all acceptance and gate statuses unchanged.
+
+**No environment actions:** no SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, header initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment occurred. No permission grants were seeded. Zero-cost constraint, target hierarchy, data-preservation and explicit Production authorization constraints remain binding.
+
 ## Offline physical-contract increment — 2026-12-16
 
 Added `CoreExecutionPhysicalContract.gs` as a pure offline module and `tests/core_execution_physical_contract.test.js` with focused Node test cases. The module centralizes exact approved ordered headers for request ledger/events, operation journal/events, evidence chunks and Audit_Logs; canonical JSON serialization; request/operation/audit row builders; operation transition validation; Unicode-safe evidence chunking and per-chunk/full SHA-256 verification through an injected hash service; and unique Audit_Logs append/read-back with Operation_ID and Audit_ID preflight plus ambiguous-write lookup (never blind retry).
