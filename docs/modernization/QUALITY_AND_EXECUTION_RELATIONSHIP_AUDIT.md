@@ -248,3 +248,16 @@ The initial register build conservatively marked 20 source relationship types as
 These classifications distinguish real FKs from provenance, event snapshots, mutable email consistency values and non-FK contact metadata. In particular, Activity.Predecessor_ID is a source mirror to a normalized typed Schedule_Dependencies edge; Project_Assignments.User_Email is not an authorization identity; Change_Approvals.Assigned_To requires stable typed User identity and active same-Project assignment; Escalations.Owner_Email remains contact metadata; PMO_Snapshots.Project_ID may carry the explicit PORTFOLIO sentinel; and API_Request_Ledger.Project_ID is a replay scope snapshot, not an authorization decision.
 
 All 124 registered relationships now have an explicit reference-kind classification. This closes classification of the register entries only; it does not approve every physical target FK or close the underlying findings. Exact target schema, nullability/cardinality, historical chain validation and row-level exception handling remain required. No new finding, dependency, relationship or test ID was created; no source or runtime data changed.
+
+
+### 11.5 Source metadata evidence reconciliation — 2026-12-16
+
+A subsequent evidence-led reconciliation promoted 12 existing PARTIAL_EVIDENCE dictionary fields to VERIFIED_SOURCE_REVIEW and synchronized their 12 WP-03 FIELD crosswalk rows plus all 24 corresponding dictionary/crosswalk closure-matrix records. The promoted fields are:
+
+- Quality_Inspections: Inspection_ID, Activity_ID, WBS_ID.
+- Quality_NCR: NCR_ID, Inspection_ID, Activity_ID, WBS_ID.
+- Quality_Acceptance: Sub_Activity_ID, Task_ID, Execution_Node_Type, Execution_Node_ID, WBS_ID.
+
+The promotion records verified current source semantics (table-specific writer, validator, reader and relevant UI/progress/EVM/export consumer evidence). It does not close target remediation or migration gaps: generated-key global uniqueness and collision preflight remain required; Inspection/NCR supplied ancestry must be reconciled; Acceptance source node aliases must agree with the typed discriminator/ID and derived ancestry; and source Module references must be compared with their authoritative execution context. Existing PMS-GOV-001/002/003, PMS-HIE-007 and PMS-MIG-002 remain open. Target contract statuses remain remediation-required; semantic review and acceptance/test statuses were not promoted.
+
+The three Quality_NCR fields Containment_Status, Root_Cause and Disposition remain UNCLASSIFIED. No historical Quality rows were inspected; no new finding, dependency, relationship or test ID was created; no source/runtime/database/TEST/Production resource was modified or accessed.
