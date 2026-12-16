@@ -5,6 +5,7 @@ function pmsCreateCoreExecutionPortRepository(dependencies) {
   dependencies = dependencies || {};
   var port = dependencies.port;
   var coordinator = dependencies.coordinator;
+  if (typeof dependencies.validateHierarchy !== 'function') throw new Error('DOMAIN_VALIDATOR_REQUIRED');
   if (!port || !coordinator || typeof coordinator.executeMutation !== 'function') {
     throw new Error('PORT_AND_COORDINATOR_REQUIRED');
   }
@@ -25,6 +26,8 @@ function pmsCreateCoreExecutionPortRepository(dependencies) {
   function rows(entity) {
     var snapshot = port.readHierarchy();
     if (!snapshot || !Array.isArray(snapshot[entity])) throw new Error('ENTITY_TABLE_UNAVAILABLE');
+    var integrity = dependencies.validateHierarchy(snapshot);
+    if (!integrity || integrity.valid !== true) throw new Error('HIERARCHY_INTEGRITY_ERROR');
     return snapshot[entity];
   }
   function unique(entity, id) {
