@@ -1,3 +1,33 @@
+## LATEST CONTINUATION CHECKPOINT — Project and Module status-reconciliation target dispositions — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**HEAD before this handoff update:** `0b6d92611483876531ef57b582a93d49c8aa4504`.
+
+### Live branch verification
+- `modernization/control-baseline` was verified at `e1f919f68052d19b6d93718ecde60227d1fbce0b` before this tranche; this tranche advanced only that branch.
+- `main` remains at `8a3a2129c7ef40ceb50631607e707926afc2f8a6`; `audit/repository-review` remains at `280f04197e8967b16d51897aeeeeeab2e3944c8d`. No merge or branch switch was performed.
+
+### Completed this tranche
+- Reused the 40 existing STATUS_RECONCILIATION records in CANONICAL_SCHEMA_CLOSURE_MATRIX.csv; no new rows or IDs were created.
+- Added explicit proposed target dispositions and field-specific closure gaps/rules to the remaining 34 undecided records: 23 Projects fields and 11 Modules fields. Preserved the six previously classified Module records.
+- Classified persisted values, derived hierarchy outputs, display labels versus User references, controlled classifications, monetary values, date-only values and calendar-dependent durations under the approved Project → Module → Activity → Task → Sub-Task hierarchy.
+- Kept all 40 records' target-contract status open. This is disposition classification only, not approval of target types, requiredness, nullability, defaults, constraints, physical schema or migration mappings.
+- Read-back validation and final counts are recorded in this session; the field dictionary remains 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED.
+
+### Current programme position
+- All 40 STATUS_RECONCILIATION records now have explicit proposed target dispositions; target contracts remain open pending field/FK mapping, business-rule approval and migration evidence.
+- API_Request_Ledger has 13 source-verified fields; Change_Set_Journal has 17 source-verified fields. Their target gaps remain open, including INDETERMINATE reconciliation and immutable Change Set attempt history.
+- Task/Sub-Task still has 45 PARTIAL_EVIDENCE fields. Quality_NCR.Containment_Status/Root_Cause/Disposition and System_Settings.Setting_Key/Setting_Value remain UNCLASSIFIED.
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP groups OPEN.
+- No canonical physical schema, migration specification or bounded implementation package has passed approval/readiness review.
+
+### Safety and non-actions
+Only documentation/control artifacts on the authoritative branch changed. No source code, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was accessed or modified. No tests, import/export, migration or deployment was executed.
+
+### Exact next action
+Continue the permission source-row migration and action/page parity preflight using DEC-008/009/013/014 and the existing role/resource/action audits. Then complete field/FK migration exception mapping, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package.
+
+---
 ## LATEST CONTINUATION CHECKPOINT — Change Set and API Request Ledger source-evidence closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
