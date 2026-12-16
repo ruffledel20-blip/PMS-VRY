@@ -143,3 +143,10 @@ Then run register-integrity reconciliation and present a physical schema proposa
 ## 5. Approval boundary
 
 **Recommended target decisions are stated above; none are approved by this document.** The 56 synthetic tests are supplemental implementation evidence only. The existing schema/acceptance registers remain unchanged and all registered tests/gates remain open.
+
+
+## 6. Prototype-to-proposal alignment note
+
+The current fake-port coordinator still emits the source-shaped 13-field request row with `Actor_ID` populated from the server-resolved User_ID. It does not yet persist `Actor_Identity_Snapshot` or the proposed split actor fields. This is deliberate because the physical target request schema is not approved and no real port is connected. After approval, update the port contract, request field crosswalk and tests together; do not silently write target fields into the current source header.
+
+The service's current `email` property is an identity snapshot supplied by the server context; password-authenticated users may have a `username:` identity when no email exists. The target audit field is therefore named `Actor_Identity_Snapshot`, not an email-only field.
