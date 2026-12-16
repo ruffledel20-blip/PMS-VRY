@@ -6490,3 +6490,9 @@ Implement a pure service facade over the repository interface and domain kernel.
 
 ### Exact next action
 Close the DEC-012 request/idempotency/write-journal mapping against the existing API Request Ledger and Change Set Journal, then design and test a Google Sheets adapter against an injected fake Sheets port. Keep the adapter disconnected from any configured spreadsheet and do not create physical headers until the schema contract is approved.
+
+
+### Continuation prompt and final verification refresh
+- `f0165ea74c1d426d800783153e8451ed86dc3353` — updated the top target-first continuation override to record the completed pure service facade and set the next action to DEC-012 request/journal mapping plus a fake-port Sheets adapter.
+- Re-executed all three committed test files from the current branch in one isolated V8 harness: domain **17/17**, repository **10/10**, service **13/13**. No failures. This remains a shimmed V8 run, not native Node or Apps Script.
+- **Branch HEAD before this handoff refresh:** `f0165ea74c1d426d800783153e8451ed86dc3353`.
