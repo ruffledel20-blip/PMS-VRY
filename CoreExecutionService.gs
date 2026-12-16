@@ -10,7 +10,7 @@ function pmsCreateCoreExecutionService(dependencies) {
   }
   if (typeof dependencies.resolveActor !== 'function' ||
       typeof dependencies.listAssignments !== 'function' ||
-      typeof dependencies.listGrants !== 'function') {
+      typeof dependencies.listGrants !== 'function' ||\n      typeof dependencies.isActionApplicable !== 'function') {
     throw new Error('SERVER_AUTHORIZATION_DEPENDENCIES_REQUIRED');
   }
 
