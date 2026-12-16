@@ -26,8 +26,6 @@ No SpreadsheetApp/LockService runtime integration, live storage initialization, 
 
 ---
 
----
-
 # Latest user-verified offline validation — 51/51 passed — 2026-12-16
 
 This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
