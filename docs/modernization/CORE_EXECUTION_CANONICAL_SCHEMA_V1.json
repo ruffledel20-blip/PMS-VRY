@@ -375,7 +375,25 @@
           "User_ID"
         ]
       ],
-      "policy": "append_only"
+      "policy": "append_only",
+      "column_contracts": {
+        "Prior_Status": {
+          "physical_type": "TEXT",
+          "nullability": "NOT_NULL",
+          "initial_event_value": "",
+          "meaning": "Empty string is the explicit initial-state sentinel; subsequent events carry the exact prior request status."
+        },
+        "Event_Details": {
+          "physical_type": "TEXT",
+          "nullability": "NOT_NULL",
+          "inline_representation": "CANONICAL_COMPACT_JSON_OBJECT",
+          "empty_details_representation": "{}",
+          "oversize_representation": "Evidence_ID_REFERENCE_IN_SAME_FIELD",
+          "oversize_payload_kind": "EVENT_DETAILS",
+          "owner_type": "REQUEST",
+          "owner_id_field": "Request_ID"
+        }
+      }
     },
     {
       "name": "Core_Execution_Operation_Journal",
@@ -511,7 +529,25 @@
           "User_ID"
         ]
       ],
-      "policy": "append_only"
+      "policy": "append_only",
+      "column_contracts": {
+        "Prior_Status": {
+          "physical_type": "TEXT",
+          "nullability": "NOT_NULL",
+          "initial_event_value": "",
+          "meaning": "Empty string is the explicit initial-state sentinel for OPERATION_PREPARED; subsequent events carry the exact prior operation status."
+        },
+        "Event_Details": {
+          "physical_type": "TEXT",
+          "nullability": "NOT_NULL",
+          "inline_representation": "CANONICAL_COMPACT_JSON_OBJECT",
+          "empty_details_representation": "{}",
+          "oversize_representation": "Evidence_ID_REFERENCE_IN_SAME_FIELD",
+          "oversize_payload_kind": "EVENT_DETAILS",
+          "owner_type": "OPERATION",
+          "owner_id_field": "Operation_ID"
+        }
+      }
     },
     {
       "name": "Core_Execution_Evidence_Chunks",
@@ -704,28 +740,7 @@
     "No live storage access, schema initialization, migration, deployment or environment mutation is authorized by this specification."
   ],
   "specification_format": "PMS-VRY canonical physical schema planning specification",
-  "field_contract_gaps": [
-    {
-      "table": "API_Request_Events",
-      "field": "Prior_Status",
-      "gap": "Exact nullability for the initial request-state event must be confirmed against the approved state-transition implementation before runtime initialization."
-    },
-    {
-      "table": "API_Request_Events",
-      "field": "Event_Details",
-      "gap": "Exact per-event payload schema and requiredness must be validated against the request event builder."
-    },
-    {
-      "table": "Core_Execution_Operation_Events",
-      "field": "Prior_Status",
-      "gap": "Exact nullability for the initial PREPARED event must be confirmed against the approved operation state-transition implementation before runtime initialization."
-    },
-    {
-      "table": "Core_Execution_Operation_Events",
-      "field": "Event_Details",
-      "gap": "Exact per-event payload schema and requiredness must be validated against the operation event builder."
-    }
-  ],
+  "field_contract_gaps": [],
   "scope_limitations": "This 14-table package is the first Core Project Execution vertical slice only. It does not close the full target schema for all application domains.",
   "external_reference_tables": [
     {
@@ -736,5 +751,129 @@
       "scope": "Existing stable identity table outside this bounded 14-table Core Project Execution package; its target schema and lifecycle are governed separately."
     }
   ],
-  "external_reference_policy": "External references are permitted only when explicitly declared here. The validator must verify every external FK against the declared table and key; no other external table is implicitly accepted."
+  "external_reference_policy": "External references are permitted only when explicitly declared here. The validator must verify every external FK against the declared table and key; no other external table is implicitly accepted.",
+  "event_details_contracts": {
+    "inline_representation": "Canonical compact JSON object; empty detail payload is the literal {}.",
+    "oversize_representation": "The Event_Details cell contains the Evidence_ID; payload is stored as immutable evidence chunks with Payload_Kind EVENT_DETAILS and matching typed owner.",
+    "request": {
+      "event_table": "API_Request_Events",
+      "owner_type": "REQUEST",
+      "owner_id_field": "Request_ID",
+      "event_types": {
+        "REQUEST_RESERVED": {
+          "required_fields": [
+            "endpoint"
+          ],
+          "allowed_fields": [
+            "endpoint"
+          ]
+        },
+        "MUTATION_COMPLETED": {
+          "required_fields": [
+            "operationId"
+          ],
+          "allowed_fields": [
+            "operationId"
+          ]
+        },
+        "POST_COMMIT_RESPONSE_FAILURE": {
+          "required_fields": [
+            "failure"
+          ],
+          "allowed_fields": [
+            "failure"
+          ]
+        },
+        "MUTATION_FAILED": {
+          "required_fields": [
+            "failure"
+          ],
+          "allowed_fields": [
+            "failure"
+          ]
+        }
+      }
+    },
+    "operation": {
+      "event_table": "Core_Execution_Operation_Events",
+      "owner_type": "OPERATION",
+      "owner_id_field": "Operation_ID",
+      "event_types": {
+        "OPERATION_PREPARED": {
+          "required_fields": [
+            "entityKey"
+          ],
+          "allowed_fields": [
+            "entityKey"
+          ]
+        },
+        "ENTITY_WRITE_VERIFIED": {
+          "required_fields": [],
+          "allowed_fields": []
+        },
+        "UNIQUE_AUDIT_VERIFIED": {
+          "required_fields": [
+            "auditId"
+          ],
+          "allowed_fields": [
+            "auditId"
+          ]
+        },
+        "MUTATION_FAILED": {
+          "required_fields": [
+            "failure",
+            "compensation"
+          ],
+          "allowed_fields": [
+            "failure",
+            "compensation"
+          ]
+        }
+      }
+    }
+  },
+  "resolved_field_contracts": [
+    {
+      "table": "API_Request_Events",
+      "field": "Prior_Status",
+      "resolution": "NOT_NULL_TEXT; initial REQUEST_RESERVED event stores empty string; later transitions store exact prior status.",
+      "evidence": [
+        "CoreExecutionPhysicalContract.gs:pmsCorePhysicalBuildEventRow",
+        "CoreExecutionPhysicalPortAdapter.gs:appendRequestTransition",
+        "tests/core_execution_physical_port_adapter.test.js:unverified initial request event"
+      ]
+    },
+    {
+      "table": "API_Request_Events",
+      "field": "Event_Details",
+      "resolution": "NOT_NULL; canonical compact JSON object or same-field Evidence_ID reference with REQUEST owner and EVENT_DETAILS payload kind; exact request event payloads are declared in event_details_contracts.request.event_types.",
+      "evidence": [
+        "CoreExecutionPhysicalContract.gs:pmsCorePhysicalBuildEventRow",
+        "CoreExecutionPhysicalPortAdapter.gs:appendRequestEvent/eventDetails and request transition call sites",
+        "tests/core_execution_physical_contract.test.js",
+        "tests/core_execution_physical_port_adapter.test.js"
+      ]
+    },
+    {
+      "table": "Core_Execution_Operation_Events",
+      "field": "Prior_Status",
+      "resolution": "NOT_NULL_TEXT; initial OPERATION_PREPARED event stores empty string; later transitions store exact prior status.",
+      "evidence": [
+        "CoreExecutionPhysicalContract.gs:pmsCorePhysicalBuildEventRow",
+        "CoreExecutionPhysicalPortAdapter.gs:appendOperationTransition",
+        "tests/core_execution_physical_port_adapter.test.js:unverified initial operation event"
+      ]
+    },
+    {
+      "table": "Core_Execution_Operation_Events",
+      "field": "Event_Details",
+      "resolution": "NOT_NULL; canonical compact JSON object or same-field Evidence_ID reference with OPERATION owner and EVENT_DETAILS payload kind; exact operation event payloads are declared in event_details_contracts.operation.event_types.",
+      "evidence": [
+        "CoreExecutionPhysicalContract.gs:pmsCorePhysicalBuildEventRow",
+        "CoreExecutionPhysicalPortAdapter.gs:appendOperationEvent/eventDetails and operation transition call sites",
+        "tests/core_execution_physical_contract.test.js",
+        "tests/core_execution_physical_port_adapter.test.js"
+      ]
+    }
+  ]
 }
