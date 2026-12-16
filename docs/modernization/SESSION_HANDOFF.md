@@ -6594,3 +6594,41 @@ Reconcile the proposed hierarchy, Assignment_ID grant, API request-correlation a
 ### Continuation prompt refresh
 - `62b46016a52ce298183de8e9011f0e4349482074` — updated the top override to record the service/port repository composition, 56/56 synthetic tests and the next schema-closure reconciliation action.
 - **Branch HEAD before this handoff refresh:** `62b46016a52ce298183de8e9011f0e4349482074`.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — schema closure reconciliation — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `dd1c2af8c7cd28bc20c29a6ce37c7403dbabcf0b`
+
+### Additional adapter hardening
+- `8df2d000a0be6903916c9861f699823c2ea15258` — made a request-expiry provider mandatory so API Request Ledger reservations cannot silently omit Expires_At.
+- `b213fc425c1b8aefeb75e01ec57b23274749254c` and `31a84c13566e70c0ef92b2acfc889633e69ecc3b` — updated fake port fixtures to supply deterministic synthetic expiry timestamps.
+- Re-executed all five suites after this code change: 17/17 domain, 10/10 memory repository, 13/13 service, 11/11 port coordinator, 5/5 service/port integration = **56/56** passed in isolated V8 harnesses.
+
+### Schema closure reconciliation
+- `390b17eddd1b39c10071486f56f96da7b427a6e5` — added `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md`.
+- `fba6aa0b22a4ee50a10da415e8f0b56a70250a4a` — linked the reconciliation from `CORE_EXECUTION_PHYSICAL_CONTRACT.md`.
+- `a7e1e55bef79d1ecbcbbb7c18c702dd67477e000` — updated the port adapter contract to require request Expires_At provider and link the current schema closure gap list.
+- `dd1c2af8c7cd28bc20c29a6ce37c7403dbabcf0b` — recorded this review in `WORK_PACKAGE_STATUS.md`.
+
+### Register findings
+- Verified current register sizes: schema closure 755 rows; field dictionary 771; relationship register 124; WP-03 crosswalk 895; acceptance register 89.
+- The canonical immediate-parent chain is already reflected in proposed target dispositions and aligns with the domain kernel: Project → Module → Activity → Task → Sub-Task. Module_ID on Activity, Activity_ID on Task and Task_ID on Sub-Task are immediate parent references; higher ancestors are derived, not duplicate target FKs.
+- The prototype's `Record_Version` is a new target concurrency candidate; existing `Record_Revision` source evidence is a Change Set revision token and must not be assumed equivalent.
+- Lifecycle mapping is inconsistent/open across source entities: Module has a Boolean Is_Archived candidate, Task/Sub-Task map Is_Archived to Lifecycle_State, Activity closure remains incomplete, and Project_Status is business workflow status—not archive lifecycle.
+- Project_ID persisted-versus-derived decision remains to be closed for each descendant.
+- Project_Assignments currently contains Assignment_ID, User_ID, User_Email, Project_ID, role snapshots, Assignment_Status, Is_Active and actor/time snapshots. Target needs one authoritative assignment lifecycle contract; roles remain descriptive only.
+- Permission_Grants and the generic Core Execution operation journal are new target entity candidates, absent from the approved physical inventory. No grant fan-out or physical table is approved.
+- API Request Ledger Actor_ID is polymorphic (User_ID or email fallback); target actor identity/snapshot representation remains open. The fake adapter now requires an expiry provider; it does not decide target retention policy.
+- Existing registered scenarios TST-HIE-001, TST-AUD-001, TST-SEC-008/009/013, TST-REF-015, TST-SCH-005 and TST-GOV-005 remain NOT_STARTED. The 56 synthetic tests do not promote them.
+
+### Programme status / non-actions
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+- No existing schema closure, field dictionary, relationship, traceability, acceptance or dependency register rows were changed or promoted.
+- No physical schema/manifest/header, endpoint, Security resolver, UI, spreadsheet, grant, TEST/DEVELOP/Production resource, Script Property or trigger was changed or accessed. No migration or deployment occurred.
+
+### Exact next action
+Resolve the physical-contract gaps in `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md`: lifecycle field; Record_Version versus Record_Revision; Project_ID persistence; Project Assignment lifecycle; Permission_Grants schema; API Request Ledger actor/scope plus operation-journal evidence. Then update existing closure/dictionary/relationship/acceptance registers only for approved target decisions and prepare a reviewed physical schema proposal. Do not create headers or bind a spreadsheet.
