@@ -1,3 +1,47 @@
+# CURRENT SCHEMA CLOSURE AND FIRST IMPLEMENTATION PACKAGE CHECKPOINT — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source HEAD before this control-record update:** `5ff2c3a741ad54cc1e5ee8234dff902a1b7fbe4f`
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract
+**Status:** design closure tranche completed; offline validator and 11 new deterministic tests committed; user execution pending.
+
+## Confirmed design and traceability progress
+
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: **1,206 data rows**, 20 columns and unique matrix IDs. It covers all **771/771 source fields** in the current acceptance crosswalk, all **108/108 target fields**, all **72 PARTIAL_EVIDENCE/UNCLASSIFIED** dictionary fields, 124 source relationship records, 28 canonical target relationship records (27 corresponding to the current target relationship rows plus one separately reviewed Quality Acceptance typed relationship), and 40 status-reconciliation records.
+- Source evidence inputs: 771-row field dictionary (699 verified, 67 partial, 5 unclassified); 47-table schema inventory; five-row `Project → Module → Activity → Task → Sub-Task` entity map; 151-row relationship register; 124-row typed-reference register; 1,003-row acceptance traceability crosswalk (879 field records and 124 relationship records).
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv` contains 108 target fields: 48 logical and 60 physical planning fields.
+- `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` defines the bounded first slice: **14 tables and 133 ordered columns**. It explicitly declares the external `Users.User_ID` identity reference, typed entity ID mapping, typed evidence owners, evidence group key, six payload kinds, grant/audit uniqueness and the 28×9 authorization contract.
+- The four event-field gaps are closed from the offline row builder, physical adapter and existing test definitions: `Prior_Status` is non-null with an empty-string initial sentinel; `Event_Details` is non-null canonical compact JSON or an owner-scoped `EVENT_DETAILS` Evidence_ID reference; request and operation event payload keys are enumerated in the JSON and physical adapter contract.
+- DEC-019 remains binding design: 28 resources × nine actions (252 cells) and 14 PMO endpoint dispositions. This does not create grants or authorize runtime changes.
+- The physical proposal, DEC-018 addendum, permission grant migration contract and migration plan have been reconciled with DEC-017/018/019. The collision-safe recommendation is to keep legacy source tabs unchanged and rehearse canonical targets in a separate disposable target workbook; provisioning is not authorized.
+
+## Offline validator and test status
+
+- Added `tests/core_execution_schema_spec_validator.js` (Node.js-only, under `tests/`; it reads and reports and never repairs or mutates source/schema files).
+- Added `tests/core_execution_schema_spec.test.js` with **11 deterministic tests** for the 14-table schema, ordered headers, keys/FKs, external identity reference, typed entity/evidence ownership, event-field contracts, DEC-019 applicability, PMO dispositions and closure-matrix coverage.
+- Static repository cross-checks performed while preparing the validator found no schema/FK, resource/action, source-field coverage, unresolved dictionary-field coverage or target relationship coverage mismatches.
+- **The new 11 tests have NOT yet been executed by the user.** The previously supplied 109/109 full-suite result applies to the earlier downloaded source snapshot only; it does not verify these new tests.
+
+**Exact next action:** from the extracted authoritative branch's `tests` directory run:
+
+```powershell
+node.exe --test core_execution_schema_spec.test.js
+node.exe --test
+```
+
+Expected results, pending actual execution: **11/11 focused** and **120/120 full suite**. Paste both complete outputs. Fix only evidenced failures.
+
+## Remaining blockers and boundaries
+
+- The 14-table JSON is the first Core Project Execution slice, not the complete physical schema for all PMS-VRY domains or all 47 source inventory tables. Four event-field gaps are closed; other full-application field/FK and consumer contracts remain open.
+- Assignment_ID-specific permission migration remains blocked on independently identified source snapshots and exact User_ID/Project_ID/Assignment_ID mapping. DEC-019 applicability does not map legacy permission rows; no role-based fan-out or email-only binding.
+- The five-row entity map is not a row-level migration map. Historical Audit_ID blank/duplicate preflight and source-to-target field/FK reconciliation remain prerequisites.
+- No runtime schema initialization, DatabaseSchemaManifest/DB_CONFIG mutation, SpreadsheetApp/LockService adapter execution, live spreadsheet access, environment provisioning, TEST/DEVELOP/Production mutation, migration, deployment, trigger, email or publication occurred.
+- Zero additional operating cost remains binding. No paid services or subscriptions are introduced.
+- Programme gates unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No gate closure is inferred from static validation or synthetic Node tests.
+
+---
+
 # VERIFIED FULL OFFLINE TEST SUITE — 109/109 PASS — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
