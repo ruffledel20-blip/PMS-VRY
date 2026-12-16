@@ -141,6 +141,12 @@ A guarded compensation call can persist the exact restoration/removal and still 
 
 This read-back rule does not relax the exact-after-image compare-and-set precondition and does not permit overwriting a foreign change.
 
+
+### 4.2 Flush failure after the audit commit point
+
+A flush failure after the unique Audit_Logs row and COMMITTED operation state have been verified is a post-commit durability/response failure. It must never trigger entity compensation or a rollback audit. If the request's COMPLETED event and projection were verified, the coordinator may append the matching COMPLETED → RECONCILIATION_REQUIRED transition and update the request projection. If that request transition cannot be verified, preserve the last verified request state and require trusted reconciliation. Release the lock on every path.
+
+
 ## 5. Required injected-port methods
 
 The coordinator must require explicit methods for:
