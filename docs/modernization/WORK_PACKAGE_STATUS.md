@@ -1,3 +1,38 @@
+# Current operational checkpoint — canonical Module field contract tranche (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `a01b0206b010f5951e8f696d00f39e5a23ffdd2a`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed
+- Reconciled 21 parity-only source fields from the legacy Main_WBS record to canonical Module target dispositions using apiSaveMainWbs, apiGetProjectWbsAndSchedule, the active WBS/Gantt UI and the existing field crosswalk.
+- Added six target dispositions to the Main_WBS STATUS_RECONCILIATION records: Main_WBS_ID→Module_ID, Project_ID, Module_Name, Description, WBS_Weight→Module_Weight and Status→Module_Status.
+- Established that WBS_Level=1 and WBS_Type='Module' are fixed entity metadata, not target fields; Parent_WBS_ID is always blank and has no target parent FK; Sequence is a Display_Order candidate; WBS_Code maps to Module_Code with per-Project active uniqueness.
+- Classified Created/Updated actor labels as event snapshots, date fields as timestamps/date candidates, Responsible_Team_Lead as free text, archive state as a lifecycle boolean, and Remarks as descriptive text.
+- Preserved three partial Module field contracts: Module_Description vs Description dual-value conflict, and Module Planned/Actual Progress authority vs child rollup. Did not guess precedence or mark these closed.
+- Preserved partial Record_Revision and Updated_At metadata. No historical values were rewritten.
+
+### Current schema closure result
+- Relationship register/matrix: 124/124 source-semantic classifications; zero relationship evidence gaps. Target contract reconciliation remains open.
+- Field crosswalk: SCHEMA_HEADER_PARITY_ONLY reduced from 101 to 80; 21 Main_WBS fields reviewed. Three are REVIEWED_PARTIAL, not promoted to confirmed.
+- Six Main_WBS status-reconciliation rows now have target dispositions; the remaining status-reconciliation records remain open.
+- Field dictionary metadata remains 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE and five UNCLASSIFIED. No dictionary metadata status was promoted.
+- Legacy field names remain migration-source references only; canonical target naming uses Module terminology.
+
+### Programme control and acceptance
+- XWP: 64/64 OPEN; 64/64 have acceptance-scenario references. XWP-015 originating WP remains UNRESOLVED; no owner or sequence was inferred.
+- Register integrity exceptions remain: 15 blank master finding statuses; ten blank dependency types; DEP-072 blank status; DEP-100/DEP-124 status-column misalignment. PMS-SCH-012 whitespace-only status formatting was normalized to AUDITING.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED.
+- No tests, migrations or deployments were executed.
+
+### Safety and non-actions
+Documentation/matrix changes only on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. Zero-cost, historical data/ID preservation, no silent correction, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Continue field-semantic closure for the remaining 80 SCHEMA_HEADER_PARITY_ONLY fields, using existing source audits first. Prioritize Meetings, Unified_Actions, Change_Approvals, Schedule_Dependencies, Project_Baselines, Project_Calendars and Change_Requests. For each field, reconcile actual header, writer, reader, validator, UI/report/export consumer and target disposition; distinguish persisted values, derived outputs, snapshots, fixed metadata and source-only fields. Preserve the 89 PARTIAL_EVIDENCE and five UNCLASSIFIED fields. Then complete migration field/FK preflight, prepare the canonical schema specification and define the first bounded implementation package with TEST-only entry criteria and rollback. No runtime schema changes before Gate 1 and package-specific readiness conditions; TEST before Production; Production only with explicit authorization.
+
+---
+
 # Current operational checkpoint — canonical relationship crosswalk closed; field-contract closure next (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
