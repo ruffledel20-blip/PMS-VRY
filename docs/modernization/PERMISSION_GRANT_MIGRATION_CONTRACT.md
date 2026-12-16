@@ -1,13 +1,13 @@
 # Permission Grant Migration Contract — Design Baseline
 
 **Status:** DESIGN BASELINE — NO GRANT MIGRATION AUTHORIZED  
-**Authority:** DEC-008, DEC-009, DEC-013, DEC-014, DEC-016  
+**Authority:** DEC-008, DEC-009, DEC-013, DEC-014, DEC-016, DEC-017, DEC-019  
 **Applicability evidence:** `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` §57  
 **Canonical matrix:** `CANONICAL_RESOURCE_ACTION_APPLICABILITY_MATRIX.csv`
 
 ## 1. Purpose and boundary
 
-This contract separates (a) whether an action is applicable to a canonical resource from (b) whether a particular Project Assignment is granted that action. The 28-resource × nine-action applicability matrix contains 252 explicit cells. It is an evidence-backed design baseline extracted without changing the existing source audit. Its cells remain proposed until the endpoint/action contract is formally closed. No row in this matrix grants a user access.
+This contract separates (a) whether an action is applicable to a canonical resource from (b) whether a particular Project Assignment is granted that action. The 28-resource × nine-action applicability matrix contains 252 explicit cells and is binding target authorization design under DEC-019. The 14-row PMO endpoint disposition is also binding under DEC-019. These decisions define applicability and endpoint mapping only: no matrix cell or PMO disposition row grants a user access or creates a Permission_Grants row.
 
 The target grant identity is the approved logical triple `Assignment_ID + Resource_Key + Action_Key`. A grant is effective only through one exact, active Project Assignment whose User_ID matches the authenticated principal and whose Project_ID matches the requested active Project. Role labels and role snapshots are descriptive only. Trusted Administrator global authority remains identity-derived and outside assignment grants.
 
@@ -68,17 +68,18 @@ Before any environment migration:
 - Keep unresolved rows in a quarantine/exception report with reason, evidence and resolution owner. No silent drops, inferred identities, guessed mappings or automatic grant expansion.
 - Apply any future migration only to an isolated TEST snapshot after the mapping is approved; reconcile source-to-target counts, uniqueness, Project/User FK integrity, applicable-action coverage, explicit grant values and exception totals. Production requires separate explicit authorization after TEST acceptance.
 
-## 6. Open decisions before physical schema approval
+## 6. Remaining permission migration prerequisites
 
-- Exact physical storage representation and key/unique enforcement for the logical `Permission_Grants` entity.
-- Whether each applicable resource receives one row per Assignment with action fields, or a normalized one-row-per-Assignment/Resource/Action representation. The logical triple is binding; physical layout is not.
-- Grant revocation/change-event history, versioning and audit event identity.
-- Exact exception/quarantine schema, source fingerprint algorithm/version and snapshot retention.
-- Complete endpoint-level source decomposition for the 35 source-only rows and exact mapping for all 22 exact-name source resources.
-- Assignment-specific migration mapping cannot be completed from the sample workbook; no non-Administrator assignment evidence is present.
-- Exact per-resource source View/Export dependency closure for composite reports, bundles and snapshots.
-- Implementation and acceptance coverage for all C/SYS/A boundaries and cross-resource operations.
+The physical grant design is no longer an open decision: DEC-017 approves the first-slice `Permission_Grants` natural key `(Assignment_ID, Resource_Key, Action_Key)`, strict Boolean `Is_Allowed`, versioning and append-only `Permission_Grant_Events`. DEC-019 binds the 252 applicability cells and the 14-row PMO endpoint disposition. Do not reopen these contracts absent contradictory evidence.
+
+The remaining migration prerequisites are:
+- Complete endpoint-level source decomposition for the 35 source-only role/resource combinations and verify exact source-to-canonical resource/action mapping for the 22 exact-name source resources. DEC-019's target applicability matrix does not by itself prove how each legacy source row maps.
+- Obtain independently identified, read-only source snapshots that contain exact `Assignment_ID`, `User_ID`, `Project_ID`, active assignment lifecycle and source permission rows. The sample workbook's single active Administrator assignment cannot establish non-Administrator grant identities.
+- Map each eligible source permission cell to exactly one Assignment_ID, canonical Resource_Key and applicable Action_Key. No role-based fan-out, email-only matching, implicit default grant or inferred Assignment is allowed.
+- Preserve source Permission_ID, raw role/resource labels, all seven raw action values, source row identity and snapshot fingerprint. Duplicate, malformed, unsupported, conditional or ambiguous values remain explicit migration exceptions.
+- Reconcile grant event history and audit attribution in the migration batch; verify target grant uniqueness, Assignment/User/Project FKs, applicability and explicit Boolean values before any target grant is usable.
+- Execute the linked security acceptance scenarios in an authorized isolated TEST environment before any Production migration. No Production change is authorized.
 
 ## 7. Evidence and status
 
-This document is a design baseline only. It does not change DEC-008/009/013/014/016, create role grants, authorize a migration, close DEP-125/126/127/128, promote any test, initialize a physical schema, connect a live spreadsheet or modify TEST/DEVELOP/Production. All registered acceptance scenarios remain NOT_STARTED.
+This document records migration prerequisites under the binding DEC-008/009/013/014/016/017/019 design. It does not create role grants, authorize a migration, claim closure of assignment-specific source-mapping dependencies, promote any test, initialize a physical schema, connect a live spreadsheet or modify TEST/DEVELOP/Production. All registered acceptance scenarios remain NOT_STARTED.
