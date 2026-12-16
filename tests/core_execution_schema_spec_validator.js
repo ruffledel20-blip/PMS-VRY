@@ -398,14 +398,13 @@ function validateClosureRegisters(rootDir) {
   const entityMap = read('LEGACY_TO_CANONICAL_MAPPING.csv');
   const relationshipRegister = read('RELATIONSHIP_REGISTER.csv');
   const typedReferences = read('CANONICAL_TYPED_REFERENCE_REGISTER.csv');
-  const mi = Object.fromEntries(matrix.headers.map((v, i) => [v, i]));
   const matrixRows = matrix.rows;
   const expectedMatrixHeaders = ['matrix_id', 'source_record_type', 'source_table_key', 'source_table_label', 'source_field', 'candidate_canonical_field', 'field_role_or_relationship_type', 'source_declared_type', 'source_requiredness', 'relationship_target', 'metadata_status_dictionary', 'metadata_status_crosswalk_before_reconciliation', 'metadata_status_crosswalk_current', 'semantic_review_status_crosswalk', 'traceability_status', 'source_evidence', 'target_disposition', 'target_contract_status', 'closure_gap', 'closure_rule'];
   if (JSON.stringify(matrix.headers) !== JSON.stringify(expectedMatrixHeaders)) add('CLOSURE_MATRIX_HEADER_MISMATCH', 'Expected the exact ordered 20-column closure matrix contract.');
-  const matrixIds = matrixRows.map(row => row[mi.matrix_id]);
+  const matrixIds = matrixRows.map(row => row.matrix_id);
   if (new Set(matrixIds).size !== matrixIds.length) add('DUPLICATE_CLOSURE_MATRIX_ID', 'matrix_id values must be unique.');
   const typeCounts = {};
-  for (const row of matrixRows) typeCounts[row[mi.source_record_type]] = (typeCounts[row[mi.source_record_type]] || 0) + 1;
+  for (const row of matrixRows) typeCounts[row.source_record_type] = (typeCounts[row.source_record_type] || 0) + 1;
   const expectedTypes = {
     FIELD_DICTIONARY: 94,
     ACCEPTANCE_CROSSWALK: 812,
