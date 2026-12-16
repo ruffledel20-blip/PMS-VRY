@@ -1,3 +1,39 @@
+# Current operational checkpoint — typed relationship evidence closure and register read-across (2026-12-16)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this checkpoint update:** `961d8aad3597b0d34d096e052227560d82c70853`  
+**Programme phase:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
+
+### Completed in this tranche
+- Read-across of the existing 124-row RELATIONSHIP_REGISTER against the 124 relationship records in the canonical schema closure matrix; source evidence was evaluated for explicit writer, reader, validator and UI/report/export consumer facets.
+- Retained all 20 previously classified relationship contracts unchanged.
+- Classified 41 additional relationships where the existing evidence explicitly covers all four core facets. Their target dispositions are now role-specific (typed FK, typed polymorphic pair, JSON member list, actor snapshot, stable assignment identity, composite identity/version, succession, transaction provenance, controlled value, conditional Project scope, snapshot/correlation, and other evidenced types).
+- Marked 63 relationships as EVIDENCE_GAP because one or more facets are not explicit in the existing matrix evidence. This is a traceability gap, not proof that the source behavior is absent. Missing-facet counts overlap: reader 56, validator 31, consumer 36, writer 25. No source review was repeated for the 41 complete records or the 20 previously classified records.
+- Revalidated the 124 relationship register/matrix record count and retained all existing relationship IDs and crosswalk traceability statuses.
+- Cross-work-package read-across: 64/64 XWP items remain OPEN and 64/64 have acceptance-scenario references. Semantic mapping statuses: 61 MAPPED_CANDIDATES, one PARTIAL_COVERAGE_GAP, one MAPPED_WITH_SOURCE_CLASSIFICATION_NOTE and one META_CROSSWALK_CONTROL.
+- Identified XWP-015 as the sole UNRESOLVED originating-work-package record. Its own note confirms the source row omitted the origin; it remains unresolved rather than guessed. The XWP register has no accountable-person owner or explicit sequence field; do not treat originating WP or numeric ID order as an approved owner/sequence.
+- Normalized the leading whitespace in PMS-SCH-012 status from " AUDITING" to "AUDITING". This was formatting-only and did not change the semantic status.
+
+### Register integrity exceptions retained
+- MASTER_AUDIT_REGISTER.csv: 15 blank finding statuses remain: PMS-SCH-009, PMS-SCH-010, PMS-SCH-011, PMS-SCH-031, PMS-SEC-008, PMS-SEC-010, PMS-REP-004, PMS-REP-005, PMS-REP-006, PMS-REP-007, PMS-REP-008, PMS-REP-009, PMS-API-004, PMS-GOV-010 and PMS-SEC-013.
+- DEPENDENCY_REGISTER.csv: ten dependency types remain blank (DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080). DEP-072 status remains blank. DEP-100 and DEP-124 still have prose in the status column and require source-backed row reconstruction.
+- These values were not inferred. DEP-100/124 were not rewritten because the missing type/status cannot safely be reconstructed from the current row alone.
+
+### Verified result and remaining limits
+- Relationship register/matrix: 124/124 records; matrix relationship dispositions now comprise 61 TARGET_SEMANTICS_CLASSIFIED_CONTRACT_RECONCILIATION_REQUIRED and 63 EVIDENCE_GAP.
+- The 61 classifications are not physical FK/schema approval. Target types, cardinality/nullability, defaults, delete/archive behavior, migration row mapping and acceptance evidence still require closure.
+- The 63 evidence gaps must be closed only at their missing facets; where a facet is genuinely inapplicable, record an evidenced N/A rationale.
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP items OPEN.
+- Zero-cost, historical data/ID preservation, no silent correction, TEST-before-Production and explicit Production authorization remain binding.
+
+### Safety and non-actions
+Documentation and register-formatting changes only on the authoritative branch. No application source, runtime schema, database, spreadsheet, Apps Script, TEST or Production resource was changed or accessed. No test, migration, import/export or deployment was executed. No new finding, dependency, relationship or acceptance ID was created.
+
+### Exact next action
+Close the 63 relationship evidence gaps by reusing the cited existing source audits first and inspecting only the missing writer/reader/validator/consumer facet(s). Prioritize typed Project/Module and execution-node relationships, polymorphic/JSON evidence references, assignment identity and lifecycle/delete guards. Do not repeat the 41 evidence-complete or 20 previously classified relationships. Then resolve the XWP-015 origin only if original source evidence exists, complete the 64-item dependency/sequence read-across without inventing owners or order, and reconcile DEP-100/124 plus remaining blank register classifications only from original source evidence. After that, close remaining permission/action and migration design prerequisites, prepare the canonical schema specification and first bounded implementation package. No runtime schema changes before applicable gates; TEST precedes Production and Production requires explicit authorization.
+
+---
+
 # Current operational checkpoint — Risk, Issue and Approval field-contract reconciliation (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
