@@ -1,3 +1,25 @@
+# VERIFICATION RESULT — LOCK-RELEASE RECOVERY CANDIDATE — 2026-12-17
+
+**User-run full offline test suite: PASS — 124/124.**
+
+The user executed `node.exe --test` from the extracted candidate branch's `tests` directory and supplied the complete output in the conversation. Reported summary:
+
+- tests: 124
+- pass: 124
+- fail: 0
+- cancelled: 0
+- skipped: 0
+- todo: 0
+- duration: 311.4315 ms
+
+The new regression test `lock release response loss after commit reports committed outcome without compensation` passed. The full run also passed the hierarchy/domain, physical contract, 45 physical adapter, schema package, authorization, service, and core execution port test groups shown in the supplied output.
+
+**Evidence classification:** user-provided local Node.js test output, not CI and not a live Apps Script/Google Sheets integration test. It validates the offline JavaScript contracts only. It does not establish ScriptLock semantics, SpreadsheetApp persistence, concurrency, quotas, backup/restore, or deployment readiness.
+
+**Candidate status:** offline correction branch remains separate from `modernization/control-baseline`; no merge or deployment authorized by this test result. Keep live storage untouched. Next work should continue with the next isolated offline security/authorization correction, preceded by current-branch and source verification. Do not repeat the already-passing test batch unless its source changes.
+
+---
+
 # OFFLINE CANDIDATE UPDATE — LOCK-RELEASE RESPONSE LOSS — 2026-12-17
 
 **Programme baseline:** `modernization/control-baseline` at `914d88c2929ffcfb0170abaadbde40ff0961047b` (unchanged).  
