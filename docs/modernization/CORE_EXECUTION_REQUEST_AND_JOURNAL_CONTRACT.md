@@ -29,7 +29,7 @@ Source behavior verified in `Security.gs`:
 - `IN_PROGRESS`, `INDETERMINATE` and `RESET_INVALIDATED` block automatic replay. An uncertain execution outcome is not blindly retried.
 - A response exceeding the configured replay limit becomes `INDETERMINATE`.
 - The source currently retains completed replay for 90 days, prunes up to 20 expired `COMPLETED`/`RESET_INVALIDATED` rows per request, and may reuse an expired matching row. These retention/overwrite semantics are current-source behavior, not a target immutable-history approval.
-- `Actor_ID` may be User_ID or normalized email fallback; it is a polymorphic actor key. `Project_ID` is operation scope, not authorization. The target actor contract should separately capture stable User_ID and immutable email snapshot when schema decisions are approved.
+- `Actor_ID` may be User_ID or normalized email fallback; it is a polymorphic actor key. `Project_ID` is operation scope, not authorization. The target actor contract should separately capture stable User_ID and immutable identity snapshot when schema decisions are approved.
 
 Source locators: `Security.gs:1994–2005` (exact 13-column header check), `2063–2266` (reservation, replay, dispatch, completion and indeterminate recovery), `2268 onward` (RPC dispatcher); `DatabaseSchemaManifest.gs:749–` (manifest headers); `CHANGE_SET_AND_ACTOR_PROVENANCE_AUDIT.md` sections 4 and 9.
 
@@ -72,7 +72,7 @@ The correlation key is not the same as the entity ID, Project Assignment ID or C
 | Entity_Key + Entity_ID | Canonical typed entity identity | Required |
 | Project_ID | Explicit Project scope | Required for non-Project entities; Project create scope rules OPEN |
 | Action_Key | create/edit/archive/restore | Required canonical operation |
-| Actor_User_ID + Actor_Email_Snapshot | Stable actor identity and event-time email snapshot | Proposed; align with actor audit contract |
+| Actor_User_ID + Actor_Identity_Snapshot | Stable actor identity and event-time email/username identity snapshot | Proposed; align with actor audit contract |
 | Expected_Record_Version | Optimistic concurrency precondition | Proposed; physical version contract OPEN |
 | Before_Image + After_Image | Exact recovery and postcondition evidence | Required evidence; encoding/storage OPEN |
 | Before_Image_Hash + After_Image_Hash | Integrity attestation | Proposed |
