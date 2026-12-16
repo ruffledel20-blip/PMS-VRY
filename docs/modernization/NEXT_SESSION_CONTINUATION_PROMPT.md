@@ -1,3 +1,36 @@
+# VERIFIED FULL OFFLINE TEST SUITE — 108/108 PASS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Downloaded and tested source snapshot HEAD:** `c9b7595d64385d4c1ef37bfc2df62de8611143a3`  
+**Relevant implementation commit:** `918b277212e8744c1f26ec2314ab153159ffbf3b`  
+**Failure-injection test commit:** `2d844f533b06576222390b6e6a9b2885e083bfe0`  
+**Recovery contract commit:** `78e1336be938607a5040ec53df4d4e28a7be552e`
+
+## User-verified full-suite result
+The user downloaded the updated branch snapshot and ran `node --test` from the extracted repository's `tests` directory.
+
+- **108 tests; 108 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **155.1799 ms**.
+- The full suite includes both new compensation ambiguity cases:
+  1. Update compensation persists the exact before-image and then throws; exact read-back verifies restoration.
+  2. Create compensation removes the created entity and then throws; exact absence read-back verifies removal.
+- This supersedes the earlier 106/106 checkpoint for the preceding source snapshot.
+- The user supplied the complete output for the full suite. The separately requested focused-only command was not supplied, so only the full-suite result is recorded.
+
+## Change now regression-tested
+The physical adapter now determines ambiguous compensation outcomes by exact read-back after an attempted guarded compensation, including when the storage call throws. A verified exact before-image (update) or exact absence (create) is classified as VERIFIED, with the lost-response diagnostic retained. Unavailable or mismatched read-back, or compensation not attempted, remains FAILED and requires reconciliation. Two synthetic failure-injection tests cover the persist-then-throw cases. Retry/attempt numbering semantics were not changed.
+
+## Evidence boundary
+This is user-executed deterministic offline Node.js test evidence against the downloaded repository snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
+
+## Next action
+Continue with the next bounded offline implementation checkpoint under this continuation prompt. Do not repeat these 108 tests unless relevant source/test changes warrant regression testing. Keep gate, acceptance and dependency statuses unchanged unless separate acceptance evidence supports a change.
+
+## Scope and programme status
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment was performed or authorized. No work-package or gate status is promoted.
+
+---
+
 # RECOVERY COMPENSATION FIX ADDED — USER TEST EXECUTION PENDING — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
