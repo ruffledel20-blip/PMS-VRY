@@ -506,6 +506,54 @@ test('ambiguous persisted operation-row append is resolved by exact operation-ID
   assert.equal(x.fake.state.audits.length, 1);
 });
 
+
+
+test('unverified APPLIED event read-back never appends rollback from a stale PREPARED status', () => {
+  const x = setup();
+  const find = x.fake.port.findOperationEventById;
+  x.fake.port.findOperationEventById = id => {
+    const row = find(id);
+    return row && row.New_Status === 'APPLIED' ? null : row;
+  };
+  assert.throws(() => x.adapter.executeMutation(input()), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 0);
+  assert.equal(x.fake.state.compensations, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'PREPARED');
+  assert.deepEqual(x.fake.state.operationEvents.map(e => e.New_Status), ['PREPARED', 'APPLIED']);
+  assert.equal(x.fake.state.requests[0].Status, 'INDETERMINATE');
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('unverified COMPLETED request event is not followed by a fabricated reconciliation transition', () => {
+  const x = setup();
+  const find = x.fake.port.findRequestEventById;
+  x.fake.port.findRequestEventById = id => {
+    const row = find(id);
+    return row && row.New_Status === 'COMPLETED' ? null : row;
+  };
+  assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.requests[0].Status, 'IN_PROGRESS');
+  assert.deepEqual(x.fake.state.requestEvents.map(e => e.New_Status), ['IN_PROGRESS', 'COMPLETED']);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('response replay rejects evidence returned under a different Evidence_ID', () => {
+  const x = setup({}, {inlineResponseLimit:10, evidenceChunkSize:17});
+  const first = x.adapter.executeMutation(input());
+  const request = x.fake.state.requests[0];
+  const list = x.fake.port.listEvidenceChunks;
+  x.fake.port.listEvidenceChunks = id => list(id).map(row => ({...row, Evidence_ID:'FOREIGN-EVIDENCE-ID'}));
+  assert.throws(() => x.adapter.executeMutation(input()), /IDEMPOTENCY_RESPONSE_EVIDENCE_OWNER_MISMATCH/);
+  assert.equal(x.fake.state.writes, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.ok(first.result);
+  assert.ok(request.Response_Evidence_ID);
+});
+
 test('ambiguous persisted request-event append is resolved by exact event-ID read-back', () => {
   const x = setup();
   let first = true;
