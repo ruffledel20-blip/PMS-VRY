@@ -11,9 +11,20 @@ const seed = () => ({
   Sub_Task: [{ Sub_Task_ID: 'SUB-SYN-001', Project_ID: 'PRJ-SYN-001', Task_ID: 'TSK-SYN-001', Sub_Task_Name: 'Sub-task A', Lifecycle_State: 'ACTIVE', Record_Version: 1 }]
 });
 const req = (key, actor='USR-SYN-001') => ({ actorId: actor, requestKey: key });
+const domainDependencies = {
+  validateHierarchy: domain.pmsCoreExecutionValidateHierarchy,
+  canArchive: domain.pmsCoreExecutionCanArchive,
+  canRestore: domain.pmsCoreExecutionCanRestore
+};
+function createRepository(data, options={}) {
+  return repositoryModule.pmsCreateCoreExecutionMemoryRepository(data, {
+    ...domainDependencies, ...options
+  });
+}
+
 
 test('creates a child only when its typed parent and Project scope resolve', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   const result = repo.create('Task', { Task_ID: 'TSK-SYN-002', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-SYN-001', Task_Name: 'Task B' }, req('create-task-2'));
   assert.equal(result.record.Record_Version, 1);
   assert.equal(repo.get('Task', 'TSK-SYN-002').Task_Name, 'Task B');
@@ -22,14 +33,14 @@ test('creates a child only when its typed parent and Project scope resolve', () 
 });
 
 test('rejects duplicate identity within an entity type but allows typed identities', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   assert.throws(() => repo.create('Task', { Task_ID: 'TSK-SYN-001', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-SYN-001', Task_Name: 'Duplicate' }, req('dup')), /DUPLICATE_TYPED_ID/);
   const result = repo.create('Module', { Module_ID: 'ACT-SYN-001', Project_ID: 'PRJ-SYN-001', Module_Name: 'Typed identity' }, req('typed'));
   assert.equal(result.record.Module_ID, 'ACT-SYN-001');
 });
 
 test('rejects missing and cross-Project parents', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   assert.throws(() => repo.create('Task', { Task_ID: 'TSK-X', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-MISSING', Task_Name: 'Bad' }, req('missing')), /HIERARCHY_VALIDATION_FAILED/);
   const other = { Project_ID: 'PRJ-SYN-002', Project_Name: 'Other', Lifecycle_State: 'ACTIVE', Record_Version: 1 };
   repo.create('Project', { Project_ID: other.Project_ID, Project_Name: other.Project_Name, Lifecycle_State: other.Lifecycle_State }, req('create-project'));
@@ -37,7 +48,7 @@ test('rejects missing and cross-Project parents', () => {
 });
 
 test('updates metadata with version increment and prevents identity, scope and parent changes', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   const updated = repo.update('Task', 'TSK-SYN-001', { Task_Name: 'Revised' }, 1, req('update-1'));
   assert.equal(updated.record.Task_Name, 'Revised');
   assert.equal(updated.record.Record_Version, 2);
@@ -46,13 +57,13 @@ test('updates metadata with version increment and prevents identity, scope and p
 });
 
 test('rejects stale expected version', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   repo.update('Task', 'TSK-SYN-001', { Task_Name: 'First' }, 1, req('first'));
   assert.throws(() => repo.update('Task', 'TSK-SYN-001', { Task_Name: 'Stale' }, 1, req('stale')), /STALE_RECORD_VERSION/);
 });
 
 test('archives bottom-up and restores top-down', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   assert.throws(() => repo.archive('Activity', 'ACT-SYN-001', 1, req('archive-activity')), /ACTIVE_CHILDREN/);
   repo.archive('Sub_Task', 'SUB-SYN-001', 1, req('archive-sub'));
   repo.archive('Task', 'TSK-SYN-001', 1, req('archive-task'));
@@ -63,7 +74,7 @@ test('archives bottom-up and restores top-down', () => {
 });
 
 test('returns prior result for identical idempotent retry without duplicate audit', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   const payload = { Task_ID: 'TSK-RETRY', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-SYN-001', Task_Name: 'Retry safe' };
   const first = repo.create('Task', payload, req('same-key'));
   const retry = repo.create('Task', payload, req('same-key'));
@@ -73,14 +84,14 @@ test('returns prior result for identical idempotent retry without duplicate audi
 });
 
 test('rejects idempotency key reuse with a different payload', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   const payload = { Task_ID: 'TSK-REUSE', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-SYN-001', Task_Name: 'Original' };
   repo.create('Task', payload, req('reuse-key'));
   assert.throws(() => repo.create('Task', { ...payload, Task_Name: 'Changed' }, req('reuse-key')), /IDEMPOTENCY_KEY_REUSE_CONFLICT/);
 });
 
 test('failed staged commit leaves records, audit and idempotency unchanged', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed(), {
+  const repo = createRepository(seed(), {
     beforeCommit: () => { throw new Error('INJECTED_COMMIT_FAILURE'); }
   });
   const before = repo.snapshot();
@@ -91,6 +102,13 @@ test('failed staged commit leaves records, audit and idempotency unchanged', () 
 });
 
 test('rejects malformed actor/request identity', () => {
-  const repo = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repo = createRepository(seed());
   assert.throws(() => repo.create('Task', { Task_ID: 'TSK-X', Project_ID: 'PRJ-SYN-001', Activity_ID: 'ACT-SYN-001', Task_Name: 'Task' }, { requestKey: 'no-actor' }), /SERVER_ACTOR_AND_REQUEST_KEY_REQUIRED/);
+});
+
+test('requires explicit domain dependencies', () => {
+  assert.throws(
+    () => repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed()),
+    /REPOSITORY_DOMAIN_DEPENDENCIES_REQUIRED/
+  );
 });
