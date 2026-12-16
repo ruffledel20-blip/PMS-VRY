@@ -1,3 +1,24 @@
+## LATEST CONTINUATION CHECKPOINT — canonical Module field contract tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `f5fc4dcf6a2789cc24ad41723c1998ec21dbeee4`.
+
+### Work completed
+- Reviewed 21 Main_WBS source fields and assigned canonical Module target dispositions; added six Main_WBS status-reconciliation target mappings.
+- Target semantics: Module_Code unique per Project; WBS_Level/WBS_Type fixed entity metadata; Parent_WBS_ID has no target parent relation; Sequence is a Display_Order candidate; WBS_Weight maps to Module_Weight; Project_ID remains owner.
+- Created/Updated actor values are snapshots; dates and durations have explicit source behavior; Responsible_Team_Lead is free text; archive state is lifecycle; Remarks are descriptive.
+- Kept Module_Description/Description precedence and Module planned/actual progress authority as partial. Record_Revision and Updated_At remain partial.
+- Relationship matrix: 124/124 classified, zero relationship evidence gaps. Field parity-only count: 101 → 80. Field dictionary statuses remain 677 verified, 89 partial and five unclassified.
+- No runtime source/schema/data, spreadsheet, Apps Script, TEST or Production resource changed or accessed. No tests or migrations executed.
+
+### Current status
+WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP items OPEN. Register exceptions remain 15 blank master statuses, ten blank dependency types, DEP-072 blank status and DEP-100/124 malformed status-column content.
+
+### Exact next action
+Continue the 80 remaining field-semantic/target-disposition gaps, starting with Meetings, Unified_Actions, Change_Approvals, Schedule_Dependencies, Project_Baselines, Project_Calendars and Change_Requests. Reuse existing source audits and inspect only missing facets. Preserve 89 partial-evidence and five unclassified fields. Then complete migration field/FK preflight, prepare the canonical schema specification and define the first bounded implementation package with TEST-only entry criteria and rollback. No runtime schema change until Gate 1 and package-specific readiness conditions are satisfied; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — canonical relationship crosswalk closed; field-contract closure next — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
