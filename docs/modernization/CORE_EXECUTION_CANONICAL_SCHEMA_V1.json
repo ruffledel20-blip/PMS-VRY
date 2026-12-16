@@ -276,7 +276,15 @@
           "Request_ID"
         ]
       ],
-      "policy": "append_only"
+      "policy": "append_only",
+      "unique_keys": [
+        [
+          "Assignment_ID",
+          "Resource_Key",
+          "Action_Key",
+          "Grant_Version"
+        ]
+      ]
     },
     {
       "name": "API_Request_Ledger",
@@ -528,7 +536,12 @@
           "REQUEST": "API_Request_Ledger"
         }
       },
-      "policy": "immutable"
+      "policy": "immutable",
+      "group_keys": [
+        [
+          "Evidence_ID"
+        ]
+      ]
     },
     {
       "name": "Audit_Logs",
@@ -591,6 +604,33 @@
           ],
           "when": "Operation_ID is nonblank",
           "rule": "At most one canonical Audit_Logs row per committed Operation_ID."
+        }
+      ],
+      "typed_reference": {
+        "type_field": "Entity_Key",
+        "id_field": "Entity_ID",
+        "allowed_types": [
+          "Projects",
+          "Modules",
+          "Activities",
+          "Tasks",
+          "Sub_Tasks"
+        ]
+      },
+      "typed_references": [
+        {
+          "field": "Before_Image_Evidence_ID",
+          "target_table": "Core_Execution_Evidence_Chunks",
+          "owner_type": "OPERATION",
+          "owner_id_field": "Operation_ID",
+          "payload_kind": "BEFORE_IMAGE"
+        },
+        {
+          "field": "After_Image_Evidence_ID",
+          "target_table": "Core_Execution_Evidence_Chunks",
+          "owner_type": "OPERATION",
+          "owner_id_field": "Operation_ID",
+          "payload_kind": "AFTER_IMAGE"
         }
       ]
     }
