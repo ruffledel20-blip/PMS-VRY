@@ -660,5 +660,15 @@
       "gap": "Exact per-event payload schema and requiredness must be validated against the operation event builder."
     }
   ],
-  "scope_limitations": "This 14-table package is the first Core Project Execution vertical slice only. It does not close the full target schema for all application domains."
+  "scope_limitations": "This 14-table package is the first Core Project Execution vertical slice only. It does not close the full target schema for all application domains.",
+  "external_reference_tables": [
+    {
+      "name": "Users",
+      "primary_key": [
+        "User_ID"
+      ],
+      "scope": "Existing stable identity table outside this bounded 14-table Core Project Execution package; its target schema and lifecycle are governed separately."
+    }
+  ],
+  "external_reference_policy": "External references are permitted only when explicitly declared here. The validator must verify every external FK against the declared table and key; no other external table is implicitly accepted."
 }
