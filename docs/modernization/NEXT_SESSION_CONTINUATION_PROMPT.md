@@ -1,3 +1,9 @@
+# LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL CONTRACT APPROVED — 2026-12-16
+
+The user approved the seven logical target-contract decision groups in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`; see binding DEC-016 in `DECISION_LOG.md`. The proposal is now an approved logical target contract, not a physical schema approval. Continue from the latest `SESSION_HANDOFF.md`: materialize the approved logical fields and relationships in the existing closure/traceability registers, reconcile register integrity, then prepare the physical schema specification and first bounded implementation package. Preserve all open physical and migration decisions; do not infer types, column order, retention, attempt-history or evidence-storage rules. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
 # LATEST USER-DIRECTED OVERRIDE — TARGET-FIRST MODERNIZATION — 2026-12-16
 
 This section supersedes any earlier instruction that treats independent TEST/DEVELOP exports as the next prerequisite for target architecture or core application development.
