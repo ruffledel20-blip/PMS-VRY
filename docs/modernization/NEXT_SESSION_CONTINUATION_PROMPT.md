@@ -1,3 +1,20 @@
+# LATEST USER-DIRECTED OVERRIDE — TARGET-FIRST MODERNIZATION — 2026-12-16
+
+This section supersedes any earlier instruction that treats independent TEST/DEVELOP exports as the next prerequisite for target architecture or core application development.
+
+- The user confirms there is no TEST or DEVELOP data available.
+- Do not ask the user to create or provide TEST/DEVELOP exports merely to continue target-state design or application development.
+- Follow binding DEC-015 in DECISION_LOG.md and the target-state blueprint at docs/modernization/TARGET_STATE_PRODUCT_BLUEPRINT.md.
+- Design the application from approved business capabilities, the canonical Project → Module → Activity → Task → Sub-Task hierarchy, recognized project-management/project-controls practices and verified source-code/business-consumer contracts. The legacy workbook is migration evidence, not the target product specification.
+- Use clearly synthetic, isolated fixtures and deterministic offline tests for target behavior. Synthetic data is not actual TEST/DEVELOP/Production data and must never be seeded into Production.
+- Missing environment snapshots remain a blocker only for environment-specific row-level migration reconciliation and legacy Assignment-specific permission migration. They do not block domain design, authorization-model design, offline application development or tests.
+- TEST validation before Production and explicit authorization for every Production change remain binding.
+- Do not audit/recreate every legacy column by default. Include target fields because a workflow, control, report, integration, historical-evidence requirement or approved migration need justifies them.
+- First bounded development increment: Core Project Execution Vertical Slice as defined in the blueprint. Before coding, inspect the current runtime stack and select the lowest-cost implementation path that satisfies integrity, authorization, audit, backup and performance requirements. Do not switch platforms or mutate a live environment without the relevant approval.
+- Do not claim Gates, tests, migrations or deployments complete without evidence. Existing gate statuses remain unchanged until assessed.
+
+---
+
 # PMS-VRY — Next ChatGPT Conversation Continuation Prompt
 
 Continue the **PMS-VRY Comprehensive Modernization Programme** in the GitHub repository:
