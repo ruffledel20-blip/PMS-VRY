@@ -1,3 +1,22 @@
+# OFFLINE CANDIDATE UPDATE — LOCK-RELEASE RESPONSE LOSS — 2026-12-17
+
+**Programme baseline:** `modernization/control-baseline` at `914d88c2929ffcfb0170abaadbde40ff0961047b` (unchanged).  
+**Isolated correction branch:** `offline/core-execution-lock-release-recovery`  
+**Latest candidate commit:** `2bcdd79d77daa3b8609cb116bfc2dcd0dd3bde38`  
+**Status:** implementation and regression test committed; user verification pending.
+
+The offline coordinator previously called `releaseLock(lock)` in a `finally` block without classifying a thrown release response. If the release call actually released the lock but its response was lost, the thrown error could obscure the already committed business mutation and unique audit row. The candidate now reports `COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED` after an audit commit, and `EXECUTION_OUTCOME_LOCK_RELEASE_UNCONFIRMED` before commit. It does not retry lock release, compensate a committed mutation, alter completed request evidence, or claim that lock state is known.
+
+Added deterministic injected-port test: `lock release response loss after committed mutation reports committed outcome without compensation`. It simulates release taking effect and then throwing. Expected assertions: entity and one audit remain, operation remains COMMITTED, request remains COMPLETED, no compensation, lock is released in the fake port, and the caller receives the explicit committed/lock-release-uncertain error.
+
+The physical adapter test file now contains **45 tests** (previously 44). The prior user-verified full suite was 123/123; the expected new full-suite count is 124, **not yet verified**. No local execution was possible in this session because the execution environment could not resolve github.com. Do not record the new test or suite as passing until the user runs a fresh ZIP.
+
+**Verification request:** download the ZIP for `offline/core-execution-lock-release-recovery`, run `node.exe --test` once from its `tests` directory, and provide the complete output. This single full-suite run includes the 45 physical adapter tests. No separate focused test command is required.
+
+This candidate branch is not the authoritative programme branch and has not been merged. No Apps Script runtime, SpreadsheetApp, ScriptLock, spreadsheet, Script Property, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Keep the candidate separate until the full offline suite result is reviewed.
+
+---
+
 # LATEST WHOLE-REPOSITORY OFFLINE REVIEW CHECKPOINT — 2026-12-17
 
 **Review report:** `docs/modernization/WHOLE_REPOSITORY_OFFLINE_REVIEW_BASELINE.md`  
