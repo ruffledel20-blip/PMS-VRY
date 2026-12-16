@@ -1,3 +1,18 @@
+
+
+### Live repository and schema closure matrix review — 2026-12-16
+
+Verified the authoritative branch head as `c4fd2ace8bfc42f0e5436f7c4e510d0b5d5a8df0` before this documentation update. The authoritative branch is divergent from `main` (1,896 ahead / four behind) and `audit/repository-review` (1,896 ahead / 421 behind); no merge or branch switch occurred.
+
+Reviewed the existing `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`; it already contains 755 records across 20 columns and must not be rebuilt. Composition: 94 field-dictionary records (all 67 partial and five unclassified fields plus 22 selected verified fields), 496 acceptance-crosswalk records, 40 status-reconciliation records, 124 relationship records and one canonical target relationship. The 496 crosswalk records include 307 NOT_EXPLICITLY_MAPPED, 54 REVIEW_AMBIGUOUS and 135 DIRECT_CANDIDATE traceability statuses. The 124 relationship rows have classified semantics but all retain target-contract reconciliation status; 40 status rows remain target-contract open. Matrix dispositions are proposals, not approved physical schema. No dictionary status was promoted and no canonical schema JSON was approved.
+
+The 124-row typed-reference register and migration exception contract provide existing design evidence. Row-level exception counts remain NOT YET MEASURED without independent environment snapshots. The first bounded package candidate is WP-03 schema-registry/initializer/diagnostic parity using TST-SCH-001 and TST-SCH-002, but it is NOT READY until the canonical schema and permission-seed boundary are approved. Tests remain NOT_STARTED.
+
+The prior pasted four-table payload is recorded as Production; the uploaded sample workbook is separate legacy evidence. No independent TEST or DEVELOP exports for Role_Permissions, Project_Assignments, Users and Projects were found. Do not request the prior Production payload again and do not infer TEST/DEVELOP from either source.
+
+No application source/runtime schema, spreadsheet, database, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, migration, import/export or deployment occurred.
+
+**Next:** continue design-only field/FK contract closure and collision-safe migration/reconciliation/rollback design from existing evidence. Independently obtain TEST and DEVELOP snapshots before assignment-specific permission migration or row-level exception measurement. Preserve all current gates and NOT_STARTED statuses.
 # Current operational checkpoint — uploaded legacy workbook inventory and source parity (2026-12-16)
 
 **Authoritative branch:** `modernization/control-baseline`  
