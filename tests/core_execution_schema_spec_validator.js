@@ -108,6 +108,7 @@ function parseCsv(text) {
   const headers = rows[0];
   return {
     headers,
+    rowWidths: rows.slice(1).map(cells => cells.length),
     rows: rows.slice(1).map(cells => {
       const out = {};
       headers.forEach((header, index) => { out[header] = cells[index] === undefined ? '' : cells[index]; });
@@ -339,7 +340,7 @@ function validateClosureRegisters(rootDir) {
   const add = (code, detail) => errors.push({ code, detail });
   const read = name => parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', name), 'utf8'));
   const matrix = read('CANONICAL_SCHEMA_CLOSURE_MATRIX.csv');
-  if (matrix.rows.some(row => Object.keys(row).length !== matrix.headers.length)) add('CLOSURE_MATRIX_ROW_WIDTH_MISMATCH', 'Every matrix row must have exactly 20 columns.');
+  if (matrix.rowWidths.some(width => width !== matrix.headers.length)) add('CLOSURE_MATRIX_ROW_WIDTH_MISMATCH', 'Every matrix row must have exactly 20 columns.');
   const crosswalk = read('WP03_ACCEPTANCE_TRACEABILITY.csv');
   const fieldDictionary = read('FIELD_DICTIONARY_BASELINE.csv');
   const targetDictionary = read('CANONICAL_TARGET_FIELD_DICTIONARY.csv');
