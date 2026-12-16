@@ -1,23 +1,33 @@
-# CURRENT CHECKPOINT — LOCK-RELEASE RECOVERY MERGED; RPC SECURITY CROSSWALK NEXT — 2026-12-17
+# CURRENT CHECKPOINT — RPC SECURITY CROSSWALK DRAFTED; SOURCE DISCREPANCIES CONFIRMED — 2026-12-17
 
-**Authoritative branch:** `modernization/control-baseline`  
-**Verified HEAD:** `2dd70cdbd4180289e7aabfb588b66fb162624d61`  
-**Integration:** fast-forwarded the tested `offline/core-execution-lock-release-recovery` branch; the two branch heads are now identical.
+**Authoritative branch:** `modernization/control-baseline`
+**Verified starting HEAD for this checkpoint:** `f4e9b0b675a9381091c440c5091017ac611956b9`
+**Crosswalk artifact:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`
+**Crosswalk latest commit:** `f4e9b0b675a9381091c440c5091017ac611956b9`
 
-## Integrated change and verification
-- `CoreExecutionPhysicalPortAdapter.gs` now classifies a lock-release response loss without retrying release or compensating a committed mutation. After the audit commit it reports `COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED`; before commit it reports `EXECUTION_OUTCOME_LOCK_RELEASE_UNCONFIRMED`.
-- Added the deterministic injected-port regression test `lock release response loss after commit reports committed outcome without compensation`.
-- The user-reported full offline Node.js suite passed **124/124** (0 failures, 0 skipped, 0 cancelled). This is synthetic/offline evidence only; it does not establish Apps Script/Sheets integration or TEST acceptance.
+## Completed source inventory and draft crosswalk
+- Inventoried all **107** private RPC allowlist endpoints, including all **60** idempotent mutation endpoints.
+- Confirmed **107/107** allowlisted endpoints have an entry in `API_V2_REQUEST_SCHEMAS_`. This proves schema-entry presence only; it does not prove complete nested validation or enforcement on direct callable paths.
+- Added a **107-row draft crosswalk** with source file/signature, idempotency, schema entry, observed source authorization, proposed canonical target disposition, scope, workflow/record preconditions, response-data class and draft status.
+- The crosswalk is an evidence inventory, **not an approved grant matrix or implementation authorization**. Dynamic registry keys, hierarchy entity mappings, composite source unions, scope and response classification still require review.
 
-## Current source-security closure
-Static review confirms 107 unique private RPC allowlist endpoints, all 107 with request-schema entries, and 60 idempotent mutation endpoints. Two entry-path gaps remain:
-1. Direct callable wrappers enforce authentication but do not invoke the common request-schema validator.
-2. A matching COMPLETED idempotency replay returns its cached response before re-running endpoint-specific authorization and business preconditions.
+## Confirmed source/target discrepancies to resolve
+1. `apiArchiveProject` and `apiSetWbsRecordArchived` use current `edit` authorization for lifecycle changes; DEC-013 requires distinct `archive` and `restore` actions.
+2. `apiGetSystemReadinessStatus` currently uses a privileged-management-role guard plus `Projects.view`, while DEC-019 requires trusted-Administrator-only access. The response includes spreadsheet name and ID.
+3. DEC-019 defers/blockades digest dispatch, snapshot capture/read, escalation read/write and Client Presentation generation/publication. Corresponding callable source functions still exist and currently rely on broad Project grants/privileged-role guards. They must remain blocked; do not treat their current implementation as approval.
+4. `apiGetPresentationScopeOptions` currently checks Project access but requires review against the exact source-module View union and metadata redaction contract.
+5. PMO digest, alert, schedule-risk and cross-module reporting require exact source-union reconciliation. Some source readers apply conditional per-module View filtering; do not assume that establishes the full DEC-019 contract.
+6. The direct callable wrappers do not invoke the common request-schema validator. The V2 dispatch path does. All 107 schema entries exist, but the direct-call compatibility and validation contract remains to be reconciled.
+7. Completed idempotency replay returns cached response before re-running endpoint-specific authorization/workflow preconditions. Replay must revalidate current access without repeating the mutation.
 
-The 14-row `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` and DEC-019 remain binding; do not reopen or invent PMO resources/actions. The next bounded design task is the endpoint crosswalk from callable/idempotent endpoints to canonical resource/action, Project/record scope, workflow checks, accepted arguments and response sensitivity. Do not change legacy RPC code or grants until that crosswalk and the offline correction scope are reviewed.
+## Exact next action
+Complete the draft crosswalk review for dynamic registry/report keys, canonical hierarchy entity mapping, composite source View unions, Project/record ownership and response sensitivity. Then present one consolidated offline correction scope for direct-call validation and read-only replay reauthorization for review before changing legacy RPC code, grants or tests.
 
-## Programme controls
-WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. No live Apps Script/Sheets integration, TEST/DEVELOP/Production access, migration, deployment or Production change was performed. Zero-cost, historical preservation, no silent mapping and TEST-before-Production constraints remain binding.
+## Evidence and programme boundaries
+- The 124/124 full offline Node.js result remains user-reported synthetic/fake-port evidence only; it does not establish Apps Script/Sheets integration or TEST acceptance.
+- No RPC source code, grants, tests, live spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed in this crosswalk tranche.
+- WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN.
+- Preserve zero additional operating cost, historical IDs/data, no silent corrections, TEST-before-Production and separate explicit Production authorization.
 
 ---
 
