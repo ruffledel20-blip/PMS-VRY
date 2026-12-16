@@ -1,3 +1,24 @@
+## LATEST CONTINUATION CHECKPOINT — relationship and field crosswalk closure tranche — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `0f4ca4350d68de2e8bf77e49d0bec393d4d5bd0d`.
+
+### Completed
+- Canonical schema closure matrix reconciled against field dictionary, schema inventory, relationship register, entity mapping evidence and acceptance crosswalk.
+- Relationship records: 124/124 source-semantics classified; zero relationship evidence gaps. Relationship crosswalk: 121 confirmed candidates, one false positive, one not applicable, one reviewed partial.
+- Field crosswalk: zero SCHEMA_HEADER_PARITY_ONLY and zero REVIEW_PENDING_HIERARCHY_CONFIRMATION. Current field semantic statuses include 101 REVIEWED_PARTIAL and three EVIDENCE_GAP rows (all three are UNCLASSIFIED Quality_NCR fields).
+- Reconciled 21 Main_WBS→Module field dispositions; six Main_WBS metadata status-reconciliation target mappings; 42 governance/schedule fields; 24 baseline/calendar/quality fields; 15 operational metadata fields.
+- Field dictionary metadata unchanged: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED. Preserve all five unclassified fields.
+- Target permission identity remains Assignment_ID + Resource_Key, one unique row per assignment/resource, nine explicit action flags, all-FALSE initialization; no role-wide grant fan-out.
+
+### Current status
+WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 XWP items OPEN. Register exceptions: 15 blank master statuses, ten blank dependency types, DEP-072 blank status and DEP-100/124 malformed status-column content. No tests, migrations or deployments executed.
+
+### Exact next action
+Close the 89 PARTIAL_EVIDENCE dictionary fields where source evidence supports it, starting with Task/Sub-Task field contracts, assignment/weight/progress provenance, Project calendar assignment history, Quality Acceptance/NCR/Inspection cross-references and Change Set/API ledger provenance. Preserve all five UNCLASSIFIED fields. Complete remaining 40 status-reconciliation target dispositions and permission source-row migration preflight. Then prepare canonical schema specification and first bounded implementation package with TEST-only entry criteria, offline acceptance coverage, dry-run reconciliation, rollback and read-back checks. No runtime schema change until Gate 1 and package-specific readiness conditions are satisfied; TEST before Production; Production only with explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — canonical Module field contract tranche — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`.  
