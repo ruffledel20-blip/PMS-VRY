@@ -120,3 +120,10 @@ All remain NOT_STARTED. The 56 isolated synthetic tests are supplemental unit/in
 ## Recommended target decisions
 
 `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md` now records recommended decisions for the five-entity hierarchy, Project_ID scope, unified Lifecycle_State, Record_Version, Assignment_Status authority, Assignment_ID-scoped Permission_Grants, API Request Ledger actor identity and the separate operation journal. It is explicitly **RECOMMENDATION FOR APPROVAL**, not a binding decision or physical schema approval. No existing closure/dictionary/relationship/acceptance register row was changed to approved.
+
+
+## DEC-016 approval update — 2026-12-16
+
+The user approved the seven logical target-contract decision groups recorded in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`. The proposal is now binding for logical schema closure. This resolves the approval dependency for Lifecycle_State, Record_Version, persisted Project_ID scope, Assignment_Status, Assignment_ID-scoped Permission_Grants, stable request/operation actor identity and the separate Core Execution operation journal.
+
+This approval does **not** close physical representation, exact sheet/table names and column order beyond already binding hierarchy names, physical types/formatting, request-attempt retention/reuse, immutable operation-attempt structure, before/after evidence storage limits, grant-change event history, detailed source-to-target migration mapping or rollback. Those remain explicit physical-schema and migration design gaps. No acceptance scenario or programme gate is promoted by the approval or the 56 synthetic tests.
