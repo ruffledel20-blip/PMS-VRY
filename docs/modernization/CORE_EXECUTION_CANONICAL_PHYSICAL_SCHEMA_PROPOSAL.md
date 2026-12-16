@@ -122,7 +122,7 @@ Proposed tab: `API_Request_Ledger`.
 
 Ordered headers:
 
-`Request_ID, Scope_Key, Endpoint, Idempotency_Key, Payload_Fingerprint, Status, Response_JSON, Created_At, Updated_At, Expires_At, Failure_Message, Project_ID, Actor_User_ID, Actor_Identity_Snapshot`
+`Request_ID, Scope_Key, Endpoint, Idempotency_Key, Payload_Fingerprint, Status, Response_JSON, Created_At, Updated_At, Expires_At, Failure_Message, Project_ID, Actor_User_ID, Actor_Identity_Snapshot, Response_Evidence_ID`
 
 - `Request_ID` unique immutable request identity.
 - `Scope_Key` + nonblank `Idempotency_Key` unique for the lifetime of the ledger; expired rows are not reused or deleted.
@@ -132,7 +132,7 @@ Ordered headers:
 - `Project_ID` is nullable only for genuinely global endpoints; never infer Project scope from the client.
 - `Actor_User_ID` FK and `Actor_Identity_Snapshot` are separate; snapshot is immutable.
 - `Expires_At` controls replay eligibility only; it is not a deletion instruction. No automatic pruning in the first implementation.
-- Oversize `Response_JSON` must use a durable evidence reference or be rejected before mutation; never truncate a committed response.
+- Oversize `Response_JSON` is stored as REQUEST-owned `RESPONSE_JSON` chunks and referenced by `Response_Evidence_ID`; never truncate. A completed request has exactly one complete response representation (inline or verified evidence), subject to the canonical empty-response representation.
 
 Proposed append-only tab: `API_Request_Events`.
 
@@ -157,7 +157,7 @@ Ordered headers:
 - `Action_Key` is create/edit/archive/restore.
 - `Expected_Record_Version` is null on create and required for edit/archive/restore.
 - Before/after evidence fields contain opaque Evidence_ID references, not arbitrary large JSON blobs.
-- `Audit_ID` is required after the canonical audit append is verified; the exact target Audit_Logs key must be proven unique before physical schema approval.
+- `Audit_ID` is required after the canonical `Audit_Logs` append is read back and verified. DEC-018 defines it as the target immutable primary key; historical source IDs still require a complete blank/duplicate preflight before migration.
 - Status is one of PREPARED, APPLIED, COMMITTED, ROLLED_BACK, ROLLBACK_FAILED, RECONCILIATION_REQUIRED. Allowed transitions are specified in Section 5.
 - Failure/compensation fields are bounded diagnostics; detailed evidence belongs in evidence chunks and event rows.
 
@@ -175,14 +175,31 @@ Proposed tab: `Core_Execution_Evidence_Chunks`.
 
 Ordered headers:
 
-`Evidence_ID, Operation_ID, Image_Kind, Chunk_Index, Chunk_Count, Payload_Chunk, Chunk_SHA256, Full_SHA256, Created_At`
+`Evidence_ID, Owner_Type, Owner_ID, Payload_Kind, Chunk_Index, Chunk_Count, Payload_Chunk, Chunk_SHA256, Full_SHA256, Created_At`
 
-- `Image_Kind` is BEFORE or AFTER.
+- `Owner_Type` is exactly `OPERATION` or `REQUEST`; `Owner_ID` is respectively an `Operation_ID` or `Request_ID`.
+- `Payload_Kind` is exactly `BEFORE_IMAGE`, `AFTER_IMAGE`, `RESPONSE_JSON`, `FAILURE_DETAILS`, `COMPENSATION_DETAILS` or `EVENT_DETAILS`.
 - Unique key: `(Evidence_ID, Chunk_Index)`.
-- All chunks for one Evidence_ID share Operation_ID, Image_Kind, Chunk_Count and Full_SHA256.
+- All chunks for one Evidence_ID share Owner_Type, Owner_ID, Payload_Kind, Chunk_Count and Full_SHA256.
 - Chunks are ordered from 1 through Chunk_Count with no gaps/duplicates.
-- Verify each Chunk_SHA256 and reconstructed Full_SHA256 before the operation can reach COMMITTED.
+- Verify each Chunk_SHA256 and reconstructed Full_SHA256 before the owning request/operation can reach its terminal state.
 - No truncation, silent omission or automatic evidence deletion.
+
+
+### 3.8 Canonical Audit_Logs
+
+DEC-018 adds the canonical append-only `Audit_Logs` table as the fourteenth physical table in this Core Project Execution planning baseline. Its exact ordered headers are:
+
+`Audit_ID, Occurred_At, Actor_User_ID, Actor_Identity_Snapshot, Resource_Key, Entity_Key, Entity_ID, Project_ID, Action_Key, Before_Image_Evidence_ID, After_Image_Evidence_ID, Reason, Request_ID, Operation_ID`
+
+- `Audit_ID` is the immutable primary key. New IDs are opaque server-generated UUIDv4 text with collision checking under the shared lock. Preserve valid historical IDs unchanged only after a full blank/duplicate preflight; unresolved keys are migration exceptions.
+- `Operation_ID` is unique when populated for Core Execution operations. One operation can produce at most one committed audit row.
+- `Actor_User_ID` is the authenticated stable user identity; `Actor_Identity_Snapshot` is the immutable event-time identity snapshot. Historical actors are not resolved by email/username unless an exact stable identity mapping is proven.
+- `Resource_Key`, `Entity_Key`, `Entity_ID` and `Action_Key` use canonical target keys. Do not infer them from source-era resource labels or untyped record IDs.
+- `Reason` is required and nonblank for user-initiated mutations. Before/after evidence references, when present, must resolve to complete, hash-verified evidence.
+- Append and read back by both `Audit_ID` and `Operation_ID` before assigning the audit reference to the operation journal. No update, overwrite, physical delete or automatic pruning.
+
+This section incorporates the approved DEC-018 addendum; that addendum remains the detailed authority for historical audit migration treatment and evidence ownership.
 
 ## 4. Indexes and referential integrity
 
@@ -203,6 +220,7 @@ Google Sheets does not provide native indexes, unique constraints or foreign key
 | Core_Execution_Operation_Journal | Operation_ID unique; Request_ID + Operation_Sequence + Attempt_Number unique |
 | Core_Execution_Operation_Events | Operation_Event_ID unique; Operation_ID + event sequence |
 | Core_Execution_Evidence_Chunks | Evidence_ID + Chunk_Index unique |
+| Audit_Logs | Audit_ID unique; nonblank Operation_ID unique for committed Core Execution operations |
 
 Foreign-key checks are application-enforced before and after writes. No cascade delete. A missing/duplicate parent or grant denies and raises an integrity exception.
 
@@ -251,18 +269,18 @@ Reuse existing registered scenarios; do not create duplicate test IDs. At minimu
 
 All currently remain NOT_STARTED. Synthetic V8 tests do not satisfy Apps Script/Sheets integration or registered acceptance execution.
 
-## 9. Decisions still required before physical schema approval
+## 9. Decisions closed and implementation-readiness conditions remaining
 
-1. Approve or amend the exact ordered headers and additional event/evidence tables proposed here.
-2. Confirm whether the first slice remains on Google Apps Script + Google Sheets after injected-failure, concurrency, quota and backup/restore tests.
-3. Verify the exact target Audit_Logs primary key and append semantics; the Operation Journal Audit_ID reference cannot be finalized until this is proven.
-4. Confirm request state transitions and whether lifetime uniqueness of Scope_Key + Idempotency_Key is acceptable; this proposal forbids key reuse and automatic pruning.
-5. Confirm the 40,000-character inline threshold and chunk-table evidence representation.
-6. Confirm the proposed UUIDv4 generation for new IDs only.
-7. Confirm the 28×9 applicability matrix and all conditional boundaries before it is promoted from evidence-backed proposal to binding authorization contract.
-8. Approve grant-event history and operation/request event tables, or select an alternative that preserves equivalent immutable history.
+DEC-017 approved the 13-table physical planning baseline; DEC-018 extended it to the 14-table baseline by approving canonical `Audit_Logs`, generalized REQUEST/OPERATION evidence ownership and `API_Request_Ledger.Response_Evidence_ID`; DEC-019 approved the complete 28-resource × nine-action applicability matrix and the 14-row PMO endpoint disposition. These decisions close the design choices listed in the former Section 9. This proposal must be read together with the DEC-018 addendum and the exact DTO/transition rules in `CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md`; later binding decisions supersede earlier proposal wording.
 
-Until those decisions are separately approved and validated, this document remains a physical design proposal only. No initializer, physical manifest, spreadsheet header, runtime adapter or environment resource may be changed.
+Remaining readiness conditions are evidence and implementation conditions, not permission to reopen approved design:
+1. Complete the source-to-target field/FK mapping and preserve unresolved rows as migration exceptions; the five-row entity map is not a row-level migration map.
+2. Run historical `Audit_ID` blank/duplicate and target collision preflight before any audit-history migration; preserve valid IDs and quarantine exceptions.
+3. Implement and verify the concrete Apps Script/Sheets port only in an explicitly authorized disposable environment; prove shared-lock behavior, read-back, partial-failure recovery, concurrency, quota, capacity and backup/restore.
+4. Reconcile Assignment_ID-specific grant migration from independently identified source snapshots. Never fan out Role_Permissions by role or infer an assignment from email.
+5. Link and execute the existing acceptance scenarios in the authorized test environment. Synthetic Node tests do not close registered acceptance scenarios or platform suitability.
+
+No schema initializer, runtime manifest, live spreadsheet, environment, migration or deployment is authorized by this planning baseline.
 
 
 ## 10. Read-only audit identity and platform constraint verification
