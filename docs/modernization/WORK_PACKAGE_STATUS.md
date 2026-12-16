@@ -2015,3 +2015,16 @@ Reconciled 17 Change_Set_Journal and 26 Document_Register field crosswalks again
 - Programme status unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN. No physical schema, live endpoint, Security resolver, UI, spreadsheet, environment data or deployment was changed/accessed.
 
 **Next bounded action:** Resolve the six physical-contract topics listed in the reconciliation document and update the existing closure/dictionary/relationship/acceptance registers only for approved target decisions. Then prepare a reviewed canonical physical schema proposal; do not create headers or bind a live spreadsheet.
+
+
+## Recommended target field contract prepared — 2026-12-16
+
+- Added `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md` as a recommendation for approval, not a binding decision or physical schema.
+- Recommended one `Lifecycle_State` enum across all five hierarchy entities, distinct from workflow Status; one `Record_Version` concurrency token; persisted Project_ID scope on descendants with parent-chain equality checks; Assignment_Status as authoritative Assignment lifecycle with Is_Active derived; explicit Permission_Grants keyed by Assignment_ID + Resource_Key + Action_Key; and stable Actor_User_ID plus Actor_Identity_Snapshot in target request/operation evidence.
+- Verified source details before recommending: the current authenticated-user resolver always binds authenticated users to Users.User_ID; password identities may have a username snapshot rather than email. Project Assignments currently write Assignment_Status and Is_Active together, and the source active resolver requires both to be active. Project/Module/Activity/Task/Sub-Task currently use Is_Archived for lifecycle; Project_Status is also updated on archive but remains a separate business workflow field.
+- Recommended Record_Revision → Record_Version only where per-domain source evidence proves equivalent semantics; otherwise preserve as migration evidence/exception. Do not persist both target counters.
+- The fake-port request row still uses source-shaped Actor_ID and is explicitly not a physical target schema implementation. It must be changed only after actor field contract approval.
+- No decision-log entry or existing schema closure/dictionary/relationship/acceptance register row was changed. No target field has been marked approved.
+- Programme statuses unchanged: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 dependency groups OPEN.
+
+**Next decision boundary:** obtain approval of the recommended target field contract before updating the existing closure/dictionary/relationship registers and producing the physical schema proposal. No physical header or live storage changes are authorized by the proposal.
