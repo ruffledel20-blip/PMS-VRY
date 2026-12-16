@@ -39,6 +39,7 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
     ['actorId','requestKey','endpoint','entity','entityId','action'].forEach(function (key) {
       if (!String(input[key] || '').trim()) throw new Error('REQUIRED:' + key);
     });
+    if (!/^[A-Za-z0-9._:-]{16,128}$/.test(String(input.requestKey))) throw new Error('INVALID_IDEMPOTENCY_KEY');
     if (!['create','edit','archive','restore'].includes(String(input.action))) throw new Error('INVALID_ACTION');
     if (!input.after || typeof input.after !== 'object') throw new Error('AFTER_IMAGE_REQUIRED');
     return clone(input);
