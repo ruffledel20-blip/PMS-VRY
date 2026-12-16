@@ -1,3 +1,20 @@
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 34/34 OFFLINE TESTS — 2026-12-16
+
+The user has now run all three Node.js test suites from a fresh extracted repository ZIP and supplied complete terminal output confirming **34/34 passed, 0 failed**:
+- `tests/core_execution_physical_contract.test.js`: 10/10.
+- `tests/core_execution_sheets_adapter.test.js`: 11/11.
+- `tests/core_execution_physical_port_adapter.test.js`: 13/13.
+
+This includes both recovery tests added after the earlier 32/32 snapshot: exact before-image restoration after failed edit audit, and an ambiguous persisted write with a foreign after-image is never labelled `ROLLED_BACK`. Current source/test blobs verified on `modernization/control-baseline`: physical contract test `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`; Sheets adapter test `42599c67ad2fdde8076c14e29ca06e5c59d88068`; physical-port adapter test `1ae30a906a621610d945a3a47d4abd1177224357`; adapter implementation `ca49ac3e9dd719ee77852d3df0a2945fd3c46afd`; physical contract `409f3bd7e839159b66e8c660e93174467f26ac33`.
+
+The authoritative branch head was independently rechecked as `84344de39e5587c895715d679072670acccd15fc` before this documentation update. The 34/34 result validates these offline suites only. It does NOT establish Apps Script/Sheets integration, TEST acceptance, production readiness, or gate closure.
+
+**Next bounded offline action:** expand deterministic recovery coverage around evidence ownership/orphan detection, missing/duplicate/reordered/corrupt chunks for each owner and payload kind, request/operation/event/evidence append ambiguity, projection write/read-back failures, update compensation, interrupted state transitions, and operation/attempt sequencing. Inspect the port contract before adding orphan detection; do not invent a global evidence-listing capability if the port does not provide one. Keep all gate and acceptance statuses unchanged.
+
+Continue offline only. No SpreadsheetApp/LockService runtime integration, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment. Preserve zero-cost, canonical hierarchy, historical data/ID preservation, no-silent-mapping and explicit Production authorization constraints.
+
+---
+
 # LATEST CONTINUATION OVERRIDE — 32/32 USER TESTS; TWO NEW RECOVERY TESTS PENDING — 2026-12-16
 
 The user ran all three test suites on snapshot `80904545e6d68e86cd56099876d22471d29fcfca`: 10 physical-contract tests, 11 existing Sheets-prototype tests, and 11 physical-port adapter tests all passed (32/32). These results apply to that snapshot only.
