@@ -18,8 +18,20 @@ const assignment = (projectId='PRJ-SYN-001') => ({
 const grants = (resource, action, allowed=true) => ({
   assignmentId: 'ASN-SYN-001', resource, action, allowed
 });
+const serviceDomainDependencies = {
+  entityContract: domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT,
+  authorize: domain.pmsCoreExecutionAuthorize
+};
+function createRepository(data) {
+  return repositoryModule.pmsCreateCoreExecutionMemoryRepository(data, {
+    validateHierarchy: domain.pmsCoreExecutionValidateHierarchy,
+    canArchive: domain.pmsCoreExecutionCanArchive,
+    canRestore: domain.pmsCoreExecutionCanRestore
+  });
+}
+
 function makeService(options={}) {
-  const repository = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repository = createRepository(seed());
   const actor = options.actor || {
     authenticated: true, userId: 'USR-SYN-001',
     email: 'member@example.invalid', role: 'Project Manager',
@@ -32,6 +44,7 @@ function makeService(options={}) {
     : options.grants;
   let resolveCalls = 0;
   const service = serviceModule.pmsCreateCoreExecutionService({
+    ...serviceDomainDependencies,
     repository,
     resolveActor: () => { resolveCalls++; return actor; },
     listAssignments: () => assignments,
@@ -146,8 +159,9 @@ test('completed retries remain idempotent after authorization is checked', () =>
 
 
 test('fails closed when an action is not applicable to a resource', () => {
-  const repository = repositoryModule.pmsCreateCoreExecutionMemoryRepository(seed());
+  const repository = createRepository(seed());
   const service = serviceModule.pmsCreateCoreExecutionService({
+    ...serviceDomainDependencies,
     repository,
     resolveActor: () => ({ authenticated: true, userId: 'USR-SYN-001', isTrustedAdministrator: true }),
     listAssignments: () => [],
@@ -162,4 +176,18 @@ test('fails closed when an action is not applicable to a resource', () => {
 test('requires authentication before returning missing-record results', () => {
   const x = makeService({ actor: { authenticated: false, userId: '', isTrustedAdministrator: false } });
   assert.throws(() => x.service.get('Task', 'DOES-NOT-EXIST'), /AUTHENTICATION_REQUIRED/);
+});
+
+test('requires explicit domain contract and authorization dependencies', () => {
+  const repository = createRepository(seed());
+  assert.throws(
+    () => serviceModule.pmsCreateCoreExecutionService({
+      repository,
+      resolveActor: () => ({ authenticated: true, userId: 'USR-SYN-001' }),
+      listAssignments: () => [],
+      listGrants: () => [],
+      isActionApplicable: () => true
+    }),
+    /SERVICE_DOMAIN_DEPENDENCIES_REQUIRED/
+  );
 });
