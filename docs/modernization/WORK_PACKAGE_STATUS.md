@@ -1,3 +1,13 @@
+## User-verified offline validation — 34/34 passed — 2026-12-16
+
+The user executed the current three Node.js suites from a fresh extracted repository ZIP and supplied full output: physical contract 10/10, Sheets prototype 11/11, and physical-port coordinator 13/13 — **34/34 passed, 0 failed**. This includes the two recovery edge-case tests added after the previous 32/32 run. The verified current test-file blobs are recorded in `NEXT_SESSION_CONTINUATION_PROMPT.md` and `SESSION_HANDOFF.md`.
+
+This evidence is limited to deterministic offline tests. It does not promote any acceptance scenario, programme gate, TEST validation, integration readiness or production readiness. The coordinator remains an injected-port draft; the older Sheets adapter remains a prototype. No live storage or environment action occurred.
+
+**Next:** continue bounded offline failure-recovery coverage: evidence integrity/ownership and orphan detection where supported by the port contract; ambiguous append and projection failures; update compensation; interrupted transitions; and operation/attempt sequencing. Preserve Gate 1 OPEN, Gates 2–6 NOT_STARTED, all 89 acceptance scenarios NOT_STARTED and all 64 cross-work-package dependency groups OPEN.
+
+---
+
 ## User-verified offline test baseline and recovery edge-case correction — 2026-12-16
 
 The user ran the three suites on branch snapshot `80904545e6d68e86cd56099876d22471d29fcfca`: physical contract 10/10, existing Sheets prototype 11/11, physical-port coordinator 11/11 — **32/32 passed**.
