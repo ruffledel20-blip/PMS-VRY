@@ -1,3 +1,9 @@
+## DEC-018 update — audit/evidence physical design extension approved — 2026-12-16
+
+The user approved the audit/evidence addendum as a 14-table extension to DEC-017. DEC-018 is binding for the physical planning baseline only. Existing closure registers now include +25 target physical fields, +10 relationship/integrity entries and +25 acceptance traceability links. The original source field dictionary remains unchanged. The 89 registered acceptance scenarios remain NOT_STARTED; WP-03 remains in design closure and all existing gate/dependency statuses are unchanged. No schema initialization, runtime integration, live storage access, TEST/DEVELOP/Production mutation, migration or deployment is authorized.
+
+**Next action:** adjudicate all PMO endpoint/resource/action candidates against DEC-014's fixed 28-resource namespace; map with evidence or explicitly defer/reject. Do not add PMO resource keys or `dispatch` silently. Then prepare isolated Apps Script/Sheets integration and recovery testing.
+
 # Target-state design direction — 2026-12-16
 
 **User-approved programme direction:** Do not wait for TEST or DEVELOP exports to design or develop the modernized application. The user confirms those datasets are unavailable. Under DEC-015, use standards-led target-state design and isolated synthetic fixtures for deterministic offline development and tests. TEST/DEVELOP snapshots remain necessary only for environment-specific migration reconciliation and legacy Assignment-specific permission migration.
