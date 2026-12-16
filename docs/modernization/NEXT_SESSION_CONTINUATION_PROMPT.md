@@ -1,4 +1,10 @@
-# LATEST REVIEW OVERRIDE — DEC-018 APPROVED; PMO AUTHORIZATION REVIEW AND INTEGRATION PLAN PREPARED — 2026-12-16
+# LATEST REVIEW OVERRIDE — DEC-019 TARGET AUTHORIZATION DESIGN APPROVED — 2026-12-16
+
+DEC-019 records user approval of the complete 28-resource × 9-action applicability matrix (252 cells) and all 14 PMO endpoint dispositions as the binding target authorization design. The CSV rows now carry binding status. Derived PMO reads use exact source-module View grants and Project scope; digest copy/export requires the full exact nine-source Export union. No PMO resource key or `dispatch` action is added. Trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management remain deferred. Presentation bearer tokens/share URLs must never be returned by ordinary metadata.
+
+**Implementation boundary:** DEC-019 is design approval only. No permission grants, source permission rows, runtime code, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment is authorized. Do not promote acceptance or gate statuses. The next technical task is to resolve Core Execution prototype-to-physical DTO mismatches, implement append-only event/evidence port methods, redesign audit failure paths to guarantee one Audit_Logs row per Operation_ID, and define guarded rollback of an uncommitted create. Then prepare the bounded isolated implementation increment. A disposable Apps Script/Sheets test environment still requires separate explicit authorization; TEST validation before Production remains mandatory.
+
+
 
 DEC-018 and its register materialization are complete. The combined Core Project Execution planning baseline contains 14 tables. The parent physical proposal now states its actual DEC-017/018 approval status.
 
