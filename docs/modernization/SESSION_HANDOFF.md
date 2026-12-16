@@ -1,3 +1,25 @@
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 32/32 BASELINE; RECOVERY EDGE-CASE FIXES ADDED — 2026-12-16
+
+The user downloaded the branch snapshot at `80904545e6d68e86cd56099876d22471d29fcfca` and ran all three suites locally. The user supplied terminal output confirming **32/32 passed, 0 failed**: physical contract 10/10; existing Sheets prototype 11/11; new physical-port coordinator 11/11. These results apply to that exact earlier snapshot.
+
+After receiving those results, branch review identified a recovery classification defect: when an entity write threw after persisting but the read-back was neither the exact before-image nor exact attempted after-image, the coordinator could incorrectly leave `entityWriteObserved` false and classify the operation as `ROLLED_BACK`. The adapter was corrected to distinguish exact no-write proof from an unknown/foreign after-image; unknown outcomes now force guarded compensation/read-back and fail closed as `ROLLBACK_FAILED`/reconciliation when exact restoration cannot be proved.
+
+Two additional synthetic tests were added:
+- failed edit audit restores the exact before-image using compare-and-set;
+- ambiguous persisted write with a foreign after-image is never labelled rolled back.
+
+The new physical-port suite now has **13 authored tests**. The two new tests and the recovery fix have **NOT YET BEEN EXECUTED**. Therefore do not report the current branch as 34/34 or as fully validated. The user’s 32/32 result remains valid for the earlier snapshot only.
+
+Current authoritative branch HEAD was verified at `b9edc5b560c471eeffbcebda4c17a1ac813b2e78` (2026-12-16T14:28:49Z), commit message `Test update rollback and ambiguous foreign write recovery`. Adapter file blob SHA `ca49ac3e9dd719ee77852d3df0a2945fd3c46afd`; physical-port test blob SHA `1ae30a906a621610d945a3a47d4abd1177224357`.
+
+**Next exact action:** obtain a fresh ZIP from `modernization/control-baseline` and rerun all three commands from the extracted repository root:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+Return all outputs. Expect the physical-port suite to report 13 tests if the new snapshot is present. Fix any failures before further implementation.
+
+The current coordinator remains offline/injected-port code only. The old Sheets adapter remains a prototype. No SpreadsheetApp/LockService integration, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment occurred. Keep gate and acceptance statuses unchanged; no Production authorization exists. Zero-cost and all programme architecture constraints remain binding.
+
 # LATEST CONTINUATION OVERRIDE — PHYSICAL PORT COORDINATOR DRAFT ADDED — 2026-12-16
 
 The authoritative branch was re-verified at `518d7158ba5cf5f67d7d42f9773e23e2ce7f9b4f` before this handoff update. The latest bounded offline tranche added:
