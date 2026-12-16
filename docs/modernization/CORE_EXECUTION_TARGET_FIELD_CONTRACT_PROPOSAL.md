@@ -1,10 +1,10 @@
 # Core Execution — Recommended Target Field Contract Decisions
 
-**Status:** RECOMMENDATION FOR APPROVAL — NOT AN APPROVED PHYSICAL SCHEMA  
+**Status:** APPROVED LOGICAL TARGET CONTRACT — PHYSICAL SCHEMA NOT APPROVED  
 **Date:** 2026-12-16  
 **Scope:** Five hierarchy entities, Project Assignments, Permission Grants, API Request Ledger actor scope and Core Execution operation evidence.
 
-This proposal resolves the gaps identified in `CORE_EXECUTION_SCHEMA_CLOSURE_RECONCILIATION.md`. It does not alter existing register rows, source headers, application code or live data.
+User approval recorded as DEC-016 on 2026-12-16. The logical target decisions below are binding for schema closure and implementation design. This approval does not approve physical storage types, sheet/table headers, column order, manifest initialization, live integration, migration execution or deployment. No source headers, application runtime or live data are changed by this approval.
 
 ## 1. Recommended decisions
 
@@ -129,7 +129,7 @@ Before-images/after-images may exceed practical spreadsheet cell limits; final p
 
 ## 4. Required approval and register work
 
-If approved, update the existing:
+Following DEC-016 approval, update the existing:
 - `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with target field records, logical types, nullability, keys, FK targets, defaults/derivations, immutability and source evidence;
 - `FIELD_DICTIONARY_BASELINE.csv` with new target fields and source-to-target disposition;
 - `RELATIONSHIP_REGISTER.csv` with Assignment_ID grants, typed hierarchy relationships, request/operation journal links and cardinality;
@@ -142,7 +142,7 @@ Then run register-integrity reconciliation and present a physical schema proposa
 
 ## 5. Approval boundary
 
-**Recommended target decisions are stated above; none are approved by this document.** The 56 synthetic tests are supplemental implementation evidence only. The existing schema/acceptance registers remain unchanged and all registered tests/gates remain open.
+**The logical target decisions in this document are approved and binding under DEC-016.** The physical schema remains unapproved. The 56 synthetic tests are supplemental implementation evidence only. Existing acceptance scenarios remain NOT_STARTED and programme gates retain their existing statuses until independently assessed.
 
 
 ## 6. Prototype-to-proposal alignment note
