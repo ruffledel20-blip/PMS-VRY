@@ -174,6 +174,12 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
           else throw writeError;
         }
         var persisted = port.readEntity(input.entity, input.entityId);
+        var persistedHierarchy = port.readHierarchy();
+        var persistedHierarchyCheck = dependencies.validateHierarchy(persistedHierarchy);
+        if (!persistedHierarchyCheck || persistedHierarchyCheck.valid !== true) {
+          entityWriteObserved = !same(persisted, before);
+          throw new Error('PERSISTED_HIERARCHY_INVALID');
+        }
         if (!same(persisted, after)) {
           // If the row differs from both before- and after-images, an external
           // writer or partial mutation intervened. Treat it as uncertain and
