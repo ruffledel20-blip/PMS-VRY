@@ -1,11 +1,13 @@
 # Core Project Execution — Audit and Evidence Physical Addendum
 
-**Status:** DESIGN ADDENDUM FOR REVIEW — NO INITIALIZATION AUTHORIZED  
+**Status:** APPROVED PHYSICAL DESIGN EXTENSION (DEC-018) — NO INITIALIZATION AUTHORIZED  
 **Date:** 2026-12-16  
 **Parent baseline:** `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` (user-approved for implementation planning on 2026-12-16)  
 **Scope:** Close the missing target audit contract and correct evidence ownership so the approved request/operation design is internally implementable.
 
 ## 1. Approval boundary
+
+**Approval recorded:** User approved this addendum on 2026-12-16 as an extension of DEC-017. The combined Core Project Execution planning design contains 14 physical tables: the original 13-table baseline plus canonical `Audit_Logs`. The evidence-chunk amendment changes the existing evidence table's ownership contract; it does not add another table. DEC-018 is recorded in `DECISION_LOG.md`. This is design approval only; all implementation, environment, migration and deployment exclusions below remain in force.
 
 The parent 13-table physical design is approved as the planning baseline. This addendum does not authorize spreadsheet/header creation, manifest changes, runtime integration, live storage access, migration, TEST/DEVELOP/Production mutation or deployment.
 
