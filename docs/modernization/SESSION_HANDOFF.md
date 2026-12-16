@@ -6399,3 +6399,50 @@ Reconciled the archive endpoint's generic child-reference scan against the regis
 - Consolidate all 64 Task/Sub-Task dictionary rows into a field-to-consumer matrix with explicit evidence status per reader, writer, UI, CPM, baseline, quality, EVM, print, export and import path. Identify remaining fields for which source evidence is incomplete; do not mark them complete merely because they appear in a broad record object or lexical scan.
 - Resolve remaining target nullability/default/date/calendar/sequence/status/assignment rules from approved decisions or explicit business-owner approval. Do not invent them. Preserve 47 PARTIAL_EVIDENCE and five UNCLASSIFIED fields until complete.
 - Update relevant supporting audits and existing register rows only where new source evidence changes a finding; do not create duplicates. WP-03 remains AUDITING; Gate 1 OPEN; all acceptance scenarios NOT_STARTED. No implementation or TEST/Production action is authorized.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — physical contract and synthetic persistence adapter — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `77c7626d81939fb7ab0b997b99f755af19aed34f`  
+**Prior verified code checkpoint:** `8f934dd88ee60a2b491216e316cbb73eed2c1ac6`
+
+### Live checkpoint
+- Re-read the latest target-first continuation override, core domain contract, decision log, work-package status and source consumers.
+- Confirmed the branch still contains the prior pure-domain kernel and 17-test suite. The current branch head before this tranche was `ff235c67664839e7b3a88be6cefb35dc417a27b1`; the new commits below are the only changes made in this tranche.
+- The continuation prompt contains older historical checkpoint instructions below its top target-first override. Follow the top override and this latest handoff; do not revive the superseded TEST/DEVELOP prerequisite for design work.
+
+### New design and code
+- `ab80d4b0ba1880704cf548297359a56c218048f8` — added `CORE_EXECUTION_PHYSICAL_CONTRACT.md`.
+- `0336606340e56c8b1f14081dd1c53dd3a234f5d8` — added `CORE_EXECUTION_PERSISTENCE_ADAPTER.md`.
+- `cb6c083a65b945079a00cb4787989173fb0b7fb3` — added `CoreExecutionRepository.gs`, a pure in-memory reference adapter.
+- `9ca65b0b2b78cf447d32f1311c7711c2a85794ac` — added `tests/core_execution_repository.test.js`.
+- `8f934dd88ee60a2b491216e316cbb73eed2c1ac6` — corrected staged duplicate checking to inspect the staged entity collection.
+- `9c938c473d0432fd14a70828679ae04e7f8a4728` — expanded the adapter document with exact server/UI consumer locations.
+- `77c7626d81939fb7ab0b997b99f755af19aed34f` — updated this status checkpoint in `WORK_PACKAGE_STATUS.md`.
+
+### Physical and relationship contract
+- Defined typed opaque string identities for the five hierarchy entities, immutable IDs, same-Project ancestry, immediate-parent references, lifecycle candidate and proposed optimistic concurrency token.
+- Defined the proposed natural grant key `(Assignment_ID, Resource_Key, Action_Key)`, strict boolean `Is_Allowed`, exact Assignment → User/Project scope and fail-closed duplicate/missing grant behavior.
+- Explicitly left physical storage types, lifecycle representation, Assignment lifecycle field, persisted Project_ID decision, Record_Version field approval, ID generator, physical table names, exact applicability and migration mapping OPEN. No canonical schema manifest or live sheet headers were created.
+
+### Adapter and source integration findings
+- The in-memory reference adapter implements typed get/list/create/update/archive/restore, whole-hierarchy validation, immutable identity/parent/scope, version compare, completed-request replay, request-key mismatch rejection and staged commit with deterministic failure injection.
+- Exact current source consumers are recorded in `CORE_EXECUTION_PERSISTENCE_ADAPTER.md`: `apiCreateProject` and `apiUpdateProject`; role-derived context construction and permission helpers; Sheets insert/update helpers; and the Project Register form/RPC handler.
+- Project creation's existing automatic creator Assignment insert and compensating delete are specifically identified for replacement by two explicit operations. The target Project create must not create an Assignment or grant as a side effect.
+- The future Sheets adapter must use a lock, re-read/revalidate after lock, journal before multi-range writes, compare after-images before compensation and verify restored before-images. LockService is not a transaction. Existing DEC-012 request/journal infrastructure must be integrated rather than duplicated.
+
+### Test evidence
+- Executed the committed `tests/core_execution_repository.test.js` source in an isolated V8 harness with test/assert shims: **10/10 passed**.
+- Re-executed the committed `tests/core_execution_domain.test.js` source in the same harness: **17/17 passed**.
+- These were isolated V8 harness runs, not native Node.js, Apps Script runtime, Sheets concurrency, UI, migration or registered acceptance tests. The test double's staged commit is not proof of Google Sheets transaction behavior.
+
+### Programme status and non-actions
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- No physical schema or grant set is approved. No production Sheets adapter or service facade is integrated. No application source endpoint, Security resolver, UI, spreadsheet, Script Property, trigger, TEST, DEVELOP or Production resource was changed or accessed.
+- No migration, import/export, grant seeding, deployment or live operation occurred. Zero additional operating cost, historical ID preservation, no silent corrections, TEST-before-Production and explicit Production authorization remain binding.
+
+### Exact next action
+Implement a pure service facade over the repository interface and domain kernel. Actor identity must come from an injected server-only resolver; every request must resolve active Assignment_ID and explicit Resource_Key/Action_Key grant at operation time; Project creation must be trusted-Administrator-only; role labels must not grant access. Add synthetic tests for authorized/denied create/read/update/archive/restore, cross-Project denial and idempotent retries. Keep this facade disconnected from current Apps Script endpoints until physical field decisions and DEC-012 request/journal integration are approved.
