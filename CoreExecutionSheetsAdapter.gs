@@ -145,7 +145,13 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
           else throw writeError;
         }
         var persisted = port.readEntity(input.entity, input.entityId);
-        if (!same(persisted, after)) throw new Error('ENTITY_AFTER_IMAGE_MISMATCH');
+        if (!same(persisted, after)) {
+          // If the row differs from both before- and after-images, an external
+          // writer or partial mutation intervened. Treat it as uncertain and
+          // let guarded compensation refuse to overwrite the foreign state.
+          entityWriteObserved = !same(persisted, before);
+          throw new Error('ENTITY_AFTER_IMAGE_MISMATCH');
+        }
         entityWriteObserved = true;
 
         var auditEvent = {
@@ -161,9 +167,10 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
           throw new Error('AUDIT_READBACK_MISMATCH');
         }
 
-        var committedOperation = updateOperation(operation, {
+        operation = updateOperation(operation, {
           Status: 'COMMITTED', Audit_ID: auditId
         });
+        var committedOperation = operation;
         var result = { entity: input.entity, id: input.entityId, record: after, operationId: operation.Operation_ID };
         updateRequest(request, { Status: 'COMPLETED', Response_JSON: JSON.stringify(result), Failure_Message: '' });
         return { result: result, replayed: false, operation: committedOperation };
