@@ -6,6 +6,16 @@
 **Verified pre-reset HEAD:** `6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`  
 **Status:** EXECUTION RESET / DESIGN CLOSURE — NOT YET IMPLEMENTATION-READY
 
+ 
+## Latest verification checkpoint — 2026-12-17
+
+The user ran the complete offline Node.js suite from a fresh ZIP of `modernization/control-baseline`: **122/122 passed; 0 failures, 0 cancelled, 0 skipped, 0 todo**. This includes all 43 physical-port adapter tests. The separate schema-focused suite passed **11/11**. Test-only correction commit: `0f0ac62f348b7bc18964af06ddaaad2705cc95fe`.
+
+This evidence does not establish live Apps Script/Sheets behavior, TEST acceptance, migration readiness or Production readiness. The ZIP's exact commit SHA was not printed, so the result is attributed to the downloaded branch snapshot rather than a pinned commit.
+
+**Next bounded action:** perform a contract-led offline review of remaining physical coordinator interruption/reconciliation paths and their deterministic test coverage. No runtime adapter execution, environment mutation, migration or deployment is authorized.
+
+
 ## 1. Purpose
 
 This plan corrects the programme's delivery-control approach. The repository has substantial source audits and architecture decisions, but no implemented canonical target schema, modernized runtime foundation, migration rehearsal or executed acceptance tests. Continuing to expand audits without converting the evidence into approved implementation contracts would prolong preparation without delivering the application.
