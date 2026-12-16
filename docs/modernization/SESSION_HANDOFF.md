@@ -1,3 +1,59 @@
+## LATEST CONTINUATION CHECKPOINT — uploaded workbook source inventory and schema parity — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**HEAD immediately before this handoff update:** `184374d819e0ca10cb268dc3383c27cac4882888`.
+
+### Live repository verification
+- Authoritative branch remains `modernization/control-baseline`; default branch `main` is not authoritative.
+- Branch heads verified at the start of this continuation: authoritative branch `4c35adfc414cb6c654d97af2ffb4137c56fe9a2f`; `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- This continuation advanced only the authoritative branch. Documentation commits in this tranche:
+  - `99faac18f1f07673f8fd5f908c6ff796bdcbd951` — direct endpoint/action preflight, section 67.
+  - `8e65004772474006ec0603c2148e28806dcebfa8` — prior direct endpoint checkpoint.
+  - `9ada8fd27932b1b4c17acf534dbe6eff85f6635e` — PMO snapshot completeness, section 68.
+  - `118641bd2dcc2df463b749e8d910720d9a991ade` — DEP-100 evidence refinement.
+  - `6cf3e9af4e5d72a1c198f5db32f55ab410704156` — uploaded workbook schema/source reconciliation.
+  - `ec51206b033c14d5cb85d08506c32e68c590cd96` — sample permission source-row inventory.
+  - `0e1534a0999a770d1a574afbfbca48872ea13031` — PMS-SEC-023 source evidence.
+  - `c0fc4a81766fb0f78283737be4dee94122901586` — DEP-125 source evidence.
+  - `184374d819e0ca10cb268dc3383c27cac4882888` — work-package status checkpoint.
+- No merge/switch occurred and no application source code was committed.
+
+### Uploaded workbook inventory — completed read-only
+Workbook `Sample Legacy Google Sheet Database.xlsx` is at the repository root, uploaded in commit `4c35adfc414cb6c654d97af2ffb4137c56fe9a2f`; blob SHA `3a1df37ddaec05069e0da0f2b9d032277180a7c8`.
+
+- Parsed 47 worksheets. All 47 names match `SCHEMA_INVENTORY.csv`; all ordered headers match exactly. Zero missing/extra sheets and zero header mismatches.
+- Workbook has 771 header fields. The 771 unique `FIELD_DICTIONARY_BASELINE.csv` table/field pairs match the workbook/schema inventory exactly. This confirms header parity only; it does not approve target field contracts.
+- There are 195 populated data rows across six sheets: Users 1; Role_Permissions 189; Project_Assignments 1; Audit_Logs 2; Projects 1; API_Request_Ledger 1. The other 41 worksheets are header-only.
+- The four hierarchy source sheets (`Main_WBS`, `Activities_Schedule`, `Sub_Activities`, `Tasks`) and schedule dependency/baseline/calendar tables are empty in this sample. The workbook contains no populated execution hierarchy rows, historical execution IDs or dependency edges. Do not infer that live/Production tables are empty from this sample.
+- `Auth_Credentials` and `Auth_Sessions` are header-only; there are no credential/session rows in this workbook.
+- The four source hierarchy storage mappings match the existing mapping register: `Main_WBS` → `Modules`; `Activities_Schedule` → `Activities`; `Sub_Activities` → `Tasks`; source `Tasks` → `Sub_Tasks`. Project remains `Projects`. No target headers/types/FKs were approved.
+
+### Permission source-row inventory — completed for the sample workbook
+- `Role_Permissions` has 189 rows, exactly seven roles × 27 source resource names. Every one of the seven action cells is populated. No duplicate Permission_ID or duplicate Role_Name/resource pair was found.
+- Five source-era keys are `WBS_Structure`, `WBS_Schedule`, `Schedule_Activities`, `Dependencies` and `Gantt_Chart`. Six canonical DEC-014 keys are absent from the source permission table: `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_Schedule` and `Schedule_Dependencies`.
+- The sample contains one active Administrator User and one active Project Assignment linked to `PRJ-BSCS`. It does not contain non-Administrator assignment examples from which to infer assignment-grant migration.
+- Workbook row counts/identifiers align with the previously recorded metadata for the user's pasted Production data, but exact cell-for-cell equivalence is not established. The original pasted Production row bodies remain unrecovered. Do not ask the user to resupply them.
+- No role-based fan-out, legacy-key carry-forward or target grant seeding is approved. The target remains Assignment_ID × canonical Resource_Key under DEC-008/009/014.
+
+### Authorization review completed in this tranche
+- Section 67 records direct endpoint findings, including the single `WBS_Schedule.export` gate over a nine-tab/eight-canonical-resource schedule CSV bundle; target behavior requires atomic per-source Export preauthorization.
+- Section 68 records that PMO contributor readers apply source View gates, but the snapshot aggregation layer drops source coverage metadata and can persist partial/restricted alert or overdue counts as ordinary numeric values. Target behavior must preauthorize all required source Views or persist explicit completeness metadata and distinguish restricted/partial from verified zero.
+- DEP-100 and DEP-125 and PMS-SEC-023 were refined with this evidence; no new finding, dependency or decision IDs were created.
+- Existing independent safeguards remain: trusted Administrator, Project assignment, ownership, ancestry, active Project, workflow/state, audit, lock and rollback. No gate or acceptance test was closed.
+
+### Current programme position
+- WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- Field dictionary remains 771 rows: 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE and five UNCLASSIFIED. Workbook header parity does not promote any field metadata or close field/FK contracts.
+- No canonical physical schema or bounded implementation package is approved. No runtime implementation or migration is authorized.
+
+### Safety and non-actions
+Read-only repository/workbook inspection and documentation updates only. No application source, runtime schema, permission row, live spreadsheet, database, Script Property, trigger, TEST or Production resource was changed or accessed. No test, import/export, migration or deployment was executed. Zero additional operating cost, historical ID preservation, no silent corrections, TEST-first and explicit Production authorization remain binding.
+
+### Exact next action
+Complete the source-to-target permission resource/action reconciliation using the now-inventoried 189 sample rows and binding DEC-008/009/013/014. Keep source-era resource names only as migration references; do not fan out grants to the six absent canonical keys or create assignment grants without explicit reviewed mapping. Then continue the remaining field/FK migration exceptions, collision-safe staging, reconciliation and rollback design before canonical schema approval and the first bounded implementation package. Recover/compare the original pasted Production payload only if it becomes available in prior conversation context; do not ask the user to resupply it. TEST and DEVELOP evidence must be confirmed independently.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — direct endpoint and composite export parity preflight — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`  
