@@ -137,3 +137,8 @@ Key unresolved mismatches:
 - API Request Ledger Actor_ID is polymorphic in source; target stable User_ID plus event-time identity snapshot representation remains open.
 
 The logical hierarchy relationships are aligned with the closure matrix's proposed immediate-parent chain. No existing register rows were modified or promoted by this reconciliation. No physical schema is approved.
+
+
+## Recommended target decisions
+
+`CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md` now records recommended decisions for the five-entity hierarchy, Project_ID scope, unified Lifecycle_State, Record_Version, Assignment_Status authority, Assignment_ID-scoped Permission_Grants, API Request Ledger actor identity and the separate operation journal. It is explicitly **RECOMMENDATION FOR APPROVAL**, not a binding decision or physical schema approval. No existing closure/dictionary/relationship/acceptance register row was changed to approved.
