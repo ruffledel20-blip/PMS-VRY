@@ -77,7 +77,7 @@ The existing 13-field API Request Ledger is source-verified in the dictionary. I
 
 The port prototype currently supplies its server actor ID in the `Actor_ID` slot and requires an expiry provider. This is a synthetic contract only; it does not prove the target actor-field design.
 
-**Disposition:** preserve request scope/fingerprint/replay semantics. Decide whether the target schema separates `Actor_User_ID` from `Actor_Email_Snapshot` and whether request attempts become immutable. Do not collapse Project scope into authorization. Reconcile retention and expired-row overwrite behavior with the target history requirement before runtime integration.
+**Disposition:** preserve request scope/fingerprint/replay semantics. Decide whether the target schema separates `Actor_User_ID` from `Actor_Identity_Snapshot` and whether request attempts become immutable. Do not collapse Project scope into authorization. Reconcile retention and expired-row overwrite behavior with the target history requirement before runtime integration.
 
 ### 3.7 Operation journal is a new target candidate
 
