@@ -39,6 +39,7 @@ function fixture(options={}) {
     readAudit(id){return clone(state.audits.find(a=>a.Audit_ID===id)||null);},
     newId(prefix){return prefix+'-'+(++state.seq);},
     now(){return '2026-12-16T00:00:00.000Z';},
+    expiryAt(stamp){return new Date(new Date(stamp).getTime()+90*86400000).toISOString();},
     fingerprint(value){return stable(value);},
     makeScopeKey(actor,endpoint,project,key){return [actor,endpoint,project,key].join('|');}
   };
