@@ -456,7 +456,14 @@
           "Activities",
           "Tasks",
           "Sub_Tasks"
-        ]
+        ],
+        "id_fields": {
+          "Projects": "Project_ID",
+          "Modules": "Module_ID",
+          "Activities": "Activity_ID",
+          "Tasks": "Task_ID",
+          "Sub_Tasks": "Sub_Task_ID"
+        }
       },
       "policy": "mutable_attempt_row_with_append_only_events",
       "typed_references": [
@@ -627,7 +634,14 @@
           "Activities",
           "Tasks",
           "Sub_Tasks"
-        ]
+        ],
+        "id_fields": {
+          "Projects": "Project_ID",
+          "Modules": "Module_ID",
+          "Activities": "Activity_ID",
+          "Tasks": "Task_ID",
+          "Sub_Tasks": "Sub_Task_ID"
+        }
       },
       "typed_references": [
         {
