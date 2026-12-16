@@ -76,3 +76,14 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 **Approval:** User approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` on 2026-12-16 as the physical design baseline for implementation planning. This approves the proposed 13-table design and its stated physical representation/recovery approach as a planning baseline only. It does not authorize schema initialization, header or manifest changes, live storage access, environment mutation, migration, deployment or Production modification.
 
 **Explicit exclusions and open addendum:** Target `Audit_Logs` headers/key/migration semantics were expressly left unresolved in the parent proposal; the canonical Audit_Logs and generalized evidence-chunk amendments are proposed separately in `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` and require review. The 28×9 applicability matrix remains a separate proposal, not a binding authorization contract. Apps Script/Sheets platform suitability remains conditional on isolated integration, concurrency, failure-recovery, quota, backup/restore and capacity evidence. No implementation or test status is promoted by this approval.
+
+
+## DEC-018 — audit and evidence physical design extension approval record
+
+**Approval:** User approved `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` on 2026-12-16 as an extension of DEC-017. The combined Core Project Execution planning design comprises **14 physical tables**: the original 13-table baseline plus canonical `Audit_Logs`. The approved addendum defines its ordered 14-column contract, append-only audit identity/actor/resource/entity semantics, historical Audit_ID duplicate/blank preflight and preservation rules, generalized `Core_Execution_Evidence_Chunks` ownership (`Owner_Type + Owner_ID + Payload_Kind`) and `API_Request_Ledger.Response_Evidence_ID`.
+
+**Rationale:** The operation journal requires a canonical, verifiable audit reference, and oversized request responses require durable evidence ownership without truncation. Historical actor/resource/entity attribution cannot be guessed; source IDs must be preserved only after explicit uniqueness preflight.
+
+**Scope:** Physical design baseline for implementation planning and register traceability only. This decision does not authorize physical header initialization, manifest/runtime changes, live storage access, Apps Script/Sheets integration, TEST/DEVELOP/Production mutation, migration, deployment or Production modification. Historical Audit_ID preflight remains a mandatory migration gate; acceptance scenarios and programme gates remain unchanged.
+
+**Status:** BINDING DESIGN BASELINE — NOT IMPLEMENTATION AUTHORIZATION.
