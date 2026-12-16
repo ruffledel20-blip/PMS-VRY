@@ -179,6 +179,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
     executeMutation: function (rawInput) {
       var input = requireInput(rawInput);
       var actor = null, request = null, operation = null;
+      var requestEventStatus = '', operationEventStatus = '';
       var entityWriteObserved = false, auditCommitted = false, lock = port.acquireLock();
       var before = input.before == null ? null : clone(input.before);
       var after = clone(input.after);
@@ -245,6 +246,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (!storedRequest || !same(storedRequest, request)) throw new Error('REQUEST_APPEND_READBACK_MISMATCH');
         request = storedRequest;
         appendRequestEvent(request, actor, '', 'IN_PROGRESS', 'REQUEST_RESERVED', {endpoint: input.endpoint});
+        requestEventStatus = 'IN_PROGRESS';
 
         var hierarchy = toDomainHierarchy(port.readHierarchy());
         var hierarchyCheck = dependencies.validateHierarchy(hierarchy);
@@ -278,6 +280,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (!storedOperation || !same(storedOperation, operation)) throw new Error('OPERATION_APPEND_READBACK_MISMATCH');
         operation = storedOperation;
         appendOperationEvent(operation, actor, '', 'PREPARED', 'OPERATION_PREPARED', {entityKey: entityKey});
+        operationEventStatus = 'PREPARED';
 
         var staged = clone(hierarchy);
         var rows = staged[input.entity];
@@ -323,7 +326,8 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var persistedHierarchy = toDomainHierarchy(port.readHierarchy());
         var persistedCheck = dependencies.validateHierarchy(persistedHierarchy);
         if (!persistedCheck || persistedCheck.valid !== true) throw new Error('PERSISTED_HIERARCHY_INVALID');
-        appendOperationEvent(operation, actor, 'PREPARED', 'APPLIED', 'ENTITY_WRITE_VERIFIED', {});
+        appendOperationEvent(operation, actor, operationEventStatus || 'PREPARED', 'APPLIED', 'ENTITY_WRITE_VERIFIED', {});
+        operationEventStatus = 'APPLIED';
         var applied = Object.assign({}, operation, {Status: 'APPLIED', Updated_At: port.now()});
         operation = updateOperation(operation, applied);
 
@@ -336,7 +340,8 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         });
         physical.pmsCorePhysicalAppendUniqueAudit(port, auditRow);
         auditCommitted = true;
-        appendOperationEvent(operation, actor, 'APPLIED', 'COMMITTED', 'UNIQUE_AUDIT_VERIFIED', {auditId: auditRow.Audit_ID});
+        appendOperationEvent(operation, actor, operationEventStatus || 'APPLIED', 'COMMITTED', 'UNIQUE_AUDIT_VERIFIED', {auditId: auditRow.Audit_ID});
+        operationEventStatus = 'COMMITTED';
         var committed = Object.assign({}, operation, {Status: 'COMMITTED', Audit_ID: auditRow.Audit_ID, Updated_At: port.now()});
         operation = updateOperation(operation, committed);
 
@@ -347,7 +352,8 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           responseEvidence = appendEvidence('REQUEST', request.Request_ID, 'RESPONSE_JSON', responseJson);
           inlineResponse = '';
         }
-        appendRequestEvent(request, actor, 'IN_PROGRESS', 'COMPLETED', 'MUTATION_COMPLETED', {operationId: operation.Operation_ID});
+        appendRequestEvent(request, actor, requestEventStatus || 'IN_PROGRESS', 'COMPLETED', 'MUTATION_COMPLETED', {operationId: operation.Operation_ID});
+        requestEventStatus = 'COMPLETED';
         var completed = Object.assign({}, request, {
           Status: 'COMPLETED', Response_JSON: inlineResponse,
           Response_Evidence_ID: responseEvidence ? responseEvidence.id : '',
@@ -362,8 +368,9 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           // A verified business audit is the commit point: never compensate afterward.
           if (request) {
             try {
-              appendRequestEvent(request, actor, request.Status, 'RECONCILIATION_REQUIRED',
+              appendRequestEvent(request, actor, requestEventStatus || request.Status, 'RECONCILIATION_REQUIRED',
                 'POST_COMMIT_RESPONSE_FAILURE', {failure: message});
+              requestEventStatus = 'RECONCILIATION_REQUIRED';
               var reconciliation = Object.assign({}, request, {
                 Status: 'RECONCILIATION_REQUIRED', Failure_Message: message.slice(0, 500),
                 Updated_At: port.now()
@@ -390,7 +397,8 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (operation) {
           try {
             var nextStatus = compensation === 'FAILED' ? 'ROLLBACK_FAILED' : 'ROLLED_BACK';
-            appendOperationEvent(operation, actor, operation.Status, nextStatus, 'MUTATION_FAILED', {
+            appendOperationEvent(operation, actor, operationEventStatus || operation.Status, nextStatus, 'MUTATION_FAILED', {
+
               failure: message, compensation: compensation
             });
             var failedOperation = Object.assign({}, operation, {
@@ -405,7 +413,8 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         if (request) {
           try {
             var requestStatus = compensation === 'FAILED' ? 'RECONCILIATION_REQUIRED' : 'INDETERMINATE';
-            appendRequestEvent(request, actor, request.Status, requestStatus, 'MUTATION_FAILED', {failure: message});
+            appendRequestEvent(request, actor, requestEventStatus || request.Status, requestStatus, 'MUTATION_FAILED', {failure: message});
+            requestEventStatus = requestStatus;
             var failedRequest = Object.assign({}, request, {
               Status: requestStatus, Failure_Message: message.slice(0, 500), Updated_At: port.now()
             });
