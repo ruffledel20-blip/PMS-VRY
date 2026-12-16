@@ -2755,3 +2755,73 @@ Composite pages such as Project Overview must retain per-source-resource View fi
 This pass confirms actionable page/action parity gaps already tracked by DEP-009 and DEP-100, and the WBS enforcement/lifecycle dependencies already tracked by DEP-073, DEP-125 and the relevant security findings. No new IDs are created and no binding decision is reopened.
 
 No runtime source, UI, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No tests or migration were run. This is source evidence for the later controlled implementation package, not implementation or readiness approval.
+
+
+
+## 66. Indirect authorization helpers and composite PMO endpoint parity — 2026-12-16
+
+### 66.1 Fixed role helper gates
+
+The current `Code.gs` helper `assertPrivilegedManagementRole_()` authenticates the caller, optionally checks Project assignment, and then permits only the four roles Administrator, Project Director, Project Manager and Assistant Project Manager. It does not evaluate an effective resource/action grant.
+
+The helper is used by the following endpoint families:
+- Alert thresholds and schedule risk: `apiGetAlertThresholdsData()`, `apiGetScheduleRiskData()`.
+- Digest: `apiBuildUnifiedPmoDigest()`, `apiDispatchPmoDigestEmail()`, `apiGetDigestTriggerStatus()`.
+- Escalations: `apiGetEscalationsData()`, `apiUpsertEscalationItem()`.
+- Snapshots: `apiGetSnapshotsAndTemplatesData()`, `apiCapturePmoSnapshot()`.
+- Cross-module work and readiness: `apiGetCrossModuleWorkData()`, `apiGetSystemReadinessStatus()`.
+- Client presentation scope and generation: `apiGetPresentationScopeOptions()`, `apiGenerateClientPresentation()` and related write/refresh endpoints.
+
+The fixed role gate is a second authorization ceiling alongside Project assignment and resource/action checks. For ordinary project-scoped business capabilities, it conflicts with DEC-009's configurable grant model unless a specific independent safeguard justifies the exclusion. Preserve Project assignment, trusted-Administrator checks, record ownership, workflow/state and source-module View requirements; do not preserve a blanket role-name ceiling as a substitute for configurable grants. Candidate PMO resources remain unapproved and no grant is inferred.
+
+### 66.2 Schedule activity and WBS helper gates
+
+`assertScheduleActivityPermission_()` requires Project assignment, restricts the operation to Create/Edit, applies a fixed privileged-role-or-Project-Team-Member allowlist, enforces the Project Team Member's own-activity ownership check for Edit, and then calls `assertPermission_('Schedule_Activities', action, projectId)`.
+
+Target contract:
+- Retain authentication, exact Project assignment and the Team Member ownership rule as independent safeguards.
+- Replace the fixed role allowlist with the approved assignment-scoped canonical grant check.
+- Replace the source-era resource key with the canonical entity/action contract after the source-to-target mapping is approved.
+
+`assertPrivilegedWbsRole_()` requires Project assignment, applies the same four-role allowlist and then calls `assertPermission_('WBS_Structure', action, projectId)`. It is used by Module and Activity save/delete/archive paths and by Task/Sub-Task save and lifecycle paths. One shared source resource therefore currently gates multiple logical hierarchy entities. Target enforcement must resolve to Modules, Activities, Tasks and Sub_Tasks independently, retaining same-Project parent/ancestry, ownership, active-Project and reference-integrity safeguards. Archive and Restore must use the distinct DEC-013 actions; the current shared Edit path is not a valid target mapping.
+
+### 66.3 Composite PMO readers: positive source checks and remaining gaps
+
+Positive patterns:
+- `apiGetAlertThresholdsData()` separately checks View for Team_Workload, Financial_Monitoring and Procurement_Logistics before reading those source datasets.
+- `apiGetScheduleRiskData()` separately checks View for Milestones, Deliverables and Permits.
+- `apiGetCrossModuleWorkData()` separately checks View for Milestones, Deliverables and Permits.
+- Existing executive/portfolio composite-reader patterns in section 10.2 remain positive reference behavior.
+
+These per-source View checks are useful and must survive the modernization. They are currently combined with the blanket privileged-role helper and source `Projects.view`; target policy must derive eligibility from canonical source View grants plus Project scope, not the fixed role allowlist.
+
+Open source-boundary gaps already tracked in sections 9 and 64:
+- `apiGetSnapshotsAndTemplatesData()` returns stored PMO snapshots and computes current metrics after `Projects.view` and Project filtering, but does not establish each source module's View eligibility before returning the aggregate snapshot data.
+- `apiCapturePmoSnapshot()` uses `Projects.edit` for a state-creating snapshot and computes Financial Monitoring and alert/escalation metrics without an explicit preauthorization set for every contributing source module. Preauthorize all contributors before capture; do not infer their View permission from Projects Edit.
+- `apiGetEscalationsData()` reads stored escalation records under Projects View. Its derived candidates call the source-filtered alert and schedule-risk readers, but the stored escalation resource/action contract is not independently represented in the approved 28-resource base. Keep PMO escalation resource proposals unapproved until a binding resource decision exists.
+- `apiUpsertEscalationItem()` uses `Projects.edit` for both create and update. Do not translate this into a new permission resource or grant without an approved target resource decision.
+- `apiDispatchPmoDigestEmail()` uses `Projects.view` and the fixed role helper; the proposed `PMO_Digest.dispatch` action remains proposal-only. No dispatch grant or action column is approved.
+
+### 66.4 Trusted-Administrator-only system boundaries
+
+Two endpoint behaviors require explicit preservation of DEC-008:
+- `apiGetDigestTriggerStatus()` uses the four-role PMO helper and `Projects.view`. It redacts recipient details for non-Administrators but still returns trigger count, configuration metadata and history. Trigger management/configuration is trusted-Administrator-only; the entire trigger status/configuration endpoint must not become available through an ordinary project grant.
+- `apiGetSystemReadinessStatus()` uses the four-role PMO helper and `Projects.view` while returning spreadsheet identity, sheet inventory and trigger count. System readiness is trusted-Administrator-only under the existing system-administration safeguard; Projects View is not a substitute.
+
+These are not ordinary configurable assignment grants. The trusted Administrator identity gate must remain independent and must be applied server-side.
+
+### 66.5 Client Presentation bearer-token boundary
+
+`apiGetPresentationScopeOptions()` currently returns each visible deck's `Share_Token` and constructed `shareUrl` after the PMO role helper and `Projects.view`. This exposes bearer access material through a metadata/scope reader. Existing permission design notes already distinguish Client_Presentation_Tokens from deck metadata and prohibit ordinary View from disclosing bearer credentials.
+
+Target contract: separate deck metadata View from token retrieval, rotation and revocation; do not return bearer tokens in ordinary scope/options responses. Keep Client Presentation resource proposals unapproved pending the applicable decision. Treat the current token exposure as a source remediation item, not as approval for a new grant key.
+
+### 66.6 Implementation implications
+
+This pass confirms the existing endpoint/action enforcement dependencies and does not create new IDs or reopen DEC-008/009/013/014:
+- Remove blanket role-name helper ceilings only where the operation is an ordinary configurable project capability; retain exact Project assignment, ownership, parent/ancestry, state, approval and source-module View safeguards.
+- Keep trusted-Administrator-only system readiness, trigger, user/assignment/grant administration, audit and system-transfer boundaries outside ordinary assignment grants.
+- Preauthorize every source resource/action before a composite read or state-changing capture; no partial contributor access or Projects-grant substitution.
+- Keep PMO candidate resources/actions unapproved; no PMO permission key or grant is introduced by this audit.
+
+No runtime source, UI, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed or accessed. No tests, migration or preflight were run.
