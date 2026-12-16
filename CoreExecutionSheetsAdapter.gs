@@ -79,12 +79,22 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
   }
   function updateOperation(operation, patch) {
     var next = Object.assign({}, operation, patch, { Updated_At: port.now() });
-    port.updateOperation(operation.Operation_ID, operation, next);
+    try { port.updateOperation(operation.Operation_ID, operation, next); }
+    catch (writeError) {
+      var observed = port.findOperation(operation.Operation_ID);
+      if (!observed || !same(observed, next)) throw writeError;
+      return observed; // write may persist before the Sheets call reports failure
+    }
     return verifyOperation(operation.Operation_ID, next);
   }
   function updateRequest(request, patch) {
     var next = Object.assign({}, request, patch, { Updated_At: port.now() });
-    port.updateRequest(request.Request_ID, request, next);
+    try { port.updateRequest(request.Request_ID, request, next); }
+    catch (writeError) {
+      var observed = port.findRequestByScope(request.Scope_Key);
+      if (!observed || !same(observed, next)) throw writeError;
+      return observed; // exact read-back is authoritative after an ambiguous response
+    }
     return verifyRequest(request.Scope_Key, next);
   }
 
@@ -104,7 +114,9 @@ function pmsCreateCoreExecutionPortAdapter(dependencies) {
       var after = clone(input.after);
       try {
         // Re-check identity, assignment, explicit grant and Project state while locked.
-        port.authorize(input.actorId, input.projectId || '', input.entity, input.action);
+        var entityContract = PMS_CORE_EXECUTION_ENTITY_CONTRACT[input.entity];
+        if (!entityContract) throw new Error('UNKNOWN_ENTITY');
+        port.authorize(input.actorId, input.projectId || '', entityContract.resource, input.action);
         var prior = port.findRequestByScope(scopeKey);
         if (prior) {
           if (prior.Payload_Fingerprint !== payloadFingerprint) throw new Error('IDEMPOTENCY_KEY_REUSE_CONFLICT');
