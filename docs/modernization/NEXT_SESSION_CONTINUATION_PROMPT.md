@@ -1,3 +1,34 @@
+# VERIFIED FULL OFFLINE TEST SUITE — 109/109 PASS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest branch HEAD before this evidence update:** `b4040277cf75e4b378efebf0ca2969d7e1b27053`  
+**New failure-injection test commit:** `5eb1cfac5bb7d93c8f60ef6cd986908177319375`  
+**Recovery contract clarification commit:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`
+
+## User-verified result
+The user downloaded a fresh ZIP from the authoritative branch and ran `node --test` from the extracted repository's `tests` directory. The output explicitly includes the new test, **"flush failure after commit preserves the operation and reconciles the completed request"**, and reports:
+
+- **109 tests**
+- **109 passed**
+- **0 failed**
+- **0 cancelled**
+- **0 skipped**
+- **0 todo**
+- Duration: **154.9825 ms**
+
+This confirms the full offline suite, including the new post-commit flush failure test, passed in the user's downloaded snapshot. The console output did not print the archive's exact commit SHA; therefore the test result is attributed to the fresh branch ZIP containing the new test, not asserted as cryptographically pinned to a specific SHA. The latest branch HEAD known when the ZIP was requested was `b4040277cf75e4b378efebf0ca2969d7e1b27053`.
+
+The focused-only adapter command was not separately reported; the full suite is the verified regression result.
+
+## Scope and evidence boundary
+This is deterministic offline Node.js test evidence using injected/fake ports. It does not establish Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety under actual Apps Script locks, TEST acceptance, migration readiness, or Production readiness. No live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed.
+
+**Programme gates unchanged:** Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No gate or work-package closure is inferred from this unit-test result.
+
+**Next bounded action:** continue offline review of the physical coordinator's remaining interrupted request/operation transition paths against the approved contract. Add only contract-supported deterministic failure-injection tests; do not invent retry, attempt-number, or attempt-history semantics. Do not implement live adapters or environment changes.
+
+---
+
 # POST-COMMIT FLUSH RECOVERY TEST ADDED — USER VERIFICATION PENDING — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
