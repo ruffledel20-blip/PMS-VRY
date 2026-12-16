@@ -48,7 +48,18 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
       payloadKind: kind, payload: payload, chunkSize: dependencies.evidenceChunkSize || 30000,
       createdAt: port.now()
     }, {sha256: port.sha256});
-    port.appendEvidenceChunks(chunks);
+    try { port.appendEvidenceChunks(chunks); }
+    catch (writeError) {
+      var afterErrorRows = port.listEvidenceChunks(evidenceId);
+      try {
+        var afterErrorEvidence = physical.pmsCorePhysicalReconstructEvidence(afterErrorRows, {sha256: port.sha256});
+        if (afterErrorEvidence.payload === payload && afterErrorEvidence.ownerType === ownerType &&
+            afterErrorEvidence.ownerId === ownerId && afterErrorEvidence.payloadKind === kind) {
+          return {id: evidenceId, hash: port.sha256(payload)};
+        }
+      } catch (_) {}
+      throw new Error('EVIDENCE_APPEND_OUTCOME_INDETERMINATE:' + String(writeError.message || writeError));
+    }
     var rows = port.listEvidenceChunks(evidenceId);
     var reconstructed = physical.pmsCorePhysicalReconstructEvidence(rows, {sha256: port.sha256});
     if (reconstructed.payload !== payload || reconstructed.evidenceId !== evidenceId ||
@@ -72,7 +83,12 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
       details: detailRef.details, detailsEvidenceId: detailRef.detailsEvidenceId,
       createdAt: port.now()
     }, 'REQUEST');
-    port.appendRequestEvent(row);
+    try { port.appendRequestEvent(row); }
+    catch (writeError) {
+      var afterError = port.findRequestEventById(row.Request_Event_ID);
+      if (!afterError || !same(afterError, row)) throw new Error('REQUEST_EVENT_APPEND_INDETERMINATE:' + String(writeError.message || writeError));
+      return afterError;
+    }
     var observed = port.findRequestEventById(row.Request_Event_ID);
     if (!observed || !same(observed, row)) throw new Error('REQUEST_EVENT_READBACK_MISMATCH');
     return row;
@@ -86,7 +102,12 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
       details: detailRef.details, detailsEvidenceId: detailRef.detailsEvidenceId,
       createdAt: port.now()
     }, 'OPERATION');
-    port.appendOperationEvent(row);
+    try { port.appendOperationEvent(row); }
+    catch (writeError) {
+      var afterError = port.findOperationEventById(row.Operation_Event_ID);
+      if (!afterError || !same(afterError, row)) throw new Error('OPERATION_EVENT_APPEND_INDETERMINATE:' + String(writeError.message || writeError));
+      return afterError;
+    }
     var observed = port.findOperationEventById(row.Operation_Event_ID);
     if (!observed || !same(observed, row)) throw new Error('OPERATION_EVENT_READBACK_MISMATCH');
     return row;
@@ -201,7 +222,13 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           actorIdentitySnapshot: actor.identitySnapshot, projectId: validatedProjectId,
           expiresAt: port.expiryAt(stamp)
         });
-        port.appendRequestRow(request);
+        try { port.appendRequestRow(request); }
+        catch (writeError) {
+          var afterRequestAppendError = port.findRequestByScope(scopeKey);
+          if (!afterRequestAppendError || !same(afterRequestAppendError, request)) {
+            throw new Error('REQUEST_APPEND_OUTCOME_INDETERMINATE:' + String(writeError.message || writeError));
+          }
+        }
         var storedRequest = port.findRequestByScope(scopeKey);
         if (!storedRequest || !same(storedRequest, request)) throw new Error('REQUEST_APPEND_READBACK_MISMATCH');
         request = storedRequest;
@@ -228,7 +255,13 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
           afterImageHash: afterEvidence.hash, createdAt: stamp
         });
         if (port.findOperationById(operationId)) throw new Error('DUPLICATE_OPERATION_ID');
-        port.appendOperationRow(operation);
+        try { port.appendOperationRow(operation); }
+        catch (writeError) {
+          var afterOperationAppendError = port.findOperationById(operationId);
+          if (!afterOperationAppendError || !same(afterOperationAppendError, operation)) {
+            throw new Error('OPERATION_APPEND_OUTCOME_INDETERMINATE:' + String(writeError.message || writeError));
+          }
+        }
         var storedOperation = port.findOperationById(operationId);
         if (!storedOperation || !same(storedOperation, operation)) throw new Error('OPERATION_APPEND_READBACK_MISMATCH');
         operation = storedOperation;
