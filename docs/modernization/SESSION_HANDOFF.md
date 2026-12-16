@@ -6451,3 +6451,42 @@ Implement a pure service facade over the repository interface and domain kernel.
 ### Continuation prompt refresh
 - `f8cf6873970ace6ab0bb0999ca46742bda8b8039` — updated the top target-first override in `NEXT_SESSION_CONTINUATION_PROMPT.md` to record the physical-contract/adapter evidence and make the pure service facade the next action. The older historical instructions remain below as historical context and are superseded by the top override and this handoff.
 - **Branch HEAD before this handoff refresh:** `f8cf6873970ace6ab0bb0999ca46742bda8b8039`.
+
+
+---
+
+## LATEST CONTINUATION CHECKPOINT — Assignment-scoped pure service facade — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this handoff refresh:** `0652e74dd2ddfe1e11a750e22b4f578980fbbae9`
+
+### New work since the physical adapter checkpoint
+- `d53c051929068efee1ee68df3a6eadd185d6115d` — added `CoreExecutionService.gs`, a pure service facade over the domain kernel and repository interface.
+- `1d2e05c473ee15f595f24b5bf67fcc45164f8ed5` — added 11 initial service tests.
+- `3509874936d68b626125136ce495d47d64a58784` and `5b26bbe5581a87120fc8f716c48a14ad67fd29c0` — hardened service fail-closed action applicability/authentication ordering and expanded the synthetic test suite.
+- `ca3b355f614c31c138c56d4fa6a2c813f9b03d7d` and `73a3855c1a6ef6640bbd2ed53b8b6cc84990432f` — corrected the service test fixtures and source after the first harness run.
+- `2faaf50208d7db809eea931ebc1508e6ed86c01a` — enforced resource/action applicability for all service operations.
+- `d7f4192ec12e13c155ee3f499b8692ea3f7b5637` — added `CORE_EXECUTION_SERVICE_CONTRACT.md`.
+- `9cdb7067222b26e96e991544b807c4e576d2aeb1` — linked the service facade into the persistence adapter design.
+- `0652e74dd2ddfe1e11a750e22b4f578980fbbae9` — recorded the service-facade evidence in `WORK_PACKAGE_STATUS.md`.
+
+### Service boundary
+- Server-only dependencies are mandatory: authenticated actor resolver, assignment provider, grant provider, governed resource/action applicability provider and repository.
+- The facade resolves actor identity for every operation, requires authenticated User_ID, derives the audit actor from that server context and ignores any browser-supplied actor ID.
+- Non-Administrator operations require exactly one matching active Assignment_ID and one explicit true grant for canonical resource/action. Duplicate/ambiguous evidence denies. The applicability provider is mandatory and fails closed.
+- Project creation is trusted-Administrator-only and does not create a Project Assignment or grant. Read/list, create, update, archive and restore have distinct authorization actions. Archive and Restore are not aliases for Edit.
+- The service remains disconnected from current Apps Script endpoints and does not itself read Sheets, authentication sessions, Script Properties or live grants.
+
+### Test evidence
+- `tests/core_execution_service.test.js`: **13/13 passed** in an isolated V8 harness with test/assert shims.
+- `tests/core_execution_repository.test.js`: **10/10 passed** in an isolated V8 harness.
+- `tests/core_execution_domain.test.js`: **17/17 passed** in an isolated V8 harness.
+- These are not native Node, Apps Script, Sheets concurrency, UI, migration or registered programme acceptance tests. The in-memory repository is not proof of Sheets atomicity.
+
+### Programme status and non-actions
+- WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+- No canonical physical schema, runtime Sheets adapter or grant seed is approved. No current API endpoint, Security.gs resolver, UI, live spreadsheet, permission data, TEST/DEVELOP/Production resource, Script Property or trigger was changed or accessed.
+- No migration, import/export, deployment or live operation occurred.
+
+### Exact next action
+Close the DEC-012 request/idempotency/write-journal mapping against the existing API Request Ledger and Change Set Journal, then design and test a Google Sheets adapter against an injected fake Sheets port. Keep the adapter disconnected from any configured spreadsheet and do not create physical headers until the schema contract is approved.
