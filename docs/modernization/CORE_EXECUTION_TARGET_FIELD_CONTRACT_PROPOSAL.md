@@ -14,7 +14,7 @@ This proposal resolves the gaps identified in `CORE_EXECUTION_SCHEMA_CLOSURE_REC
 | Project_ID persistence | Persist Project_ID on Module, Activity, Task and Sub_Task; validate it equals the Project reached through the immediate-parent chain | Explicit Project scope simplifies server authorization and Project-scoped reads; existing source and target crosswalks already carry Project_ID on these entities | Treat mismatches as validation failures; migration conflicts remain exceptions |
 | Lifecycle | Use one `Lifecycle_State` enum with `ACTIVE` and `ARCHIVED` on Project, Module, Activity, Task and Sub_Task | One uniform lifecycle contract; Archive and Restore remain distinct actions; business workflow states remain separate | Transform source Is_Archived only from verified Boolean values; Project_Status, Module_Status and Execution_Status remain independent business states |
 | Concurrency | Use one integer `Record_Version` on all five hierarchy entities; initialize at 1; increment once per successful mutation; require exact expected version | Uniform optimistic concurrency across ordinary CRUD, lifecycle and future change-set workflows | Where source Record_Revision is proven to be the same per-record concurrency counter, transform it to Record_Version; otherwise preserve it as migration evidence and record an exception. Do not persist both target fields |
-| Project Assignment lifecycle | Use `Assignment_Status` enum `ACTIVE` / `INACTIVE` as the one authoritative target lifecycle field; derive any Boolean active capability from it | Avoid two mutable sources of truth; source currently writes both Assignment_Status and Is_Active and its resolver requires both to be active | Reconcile conflicts and blanks as migration exceptions unless exact source rules resolve them; Is_Active is not a target authorization field |
+| Project Assignment lifecycle | Use `Assignment_Status` enum `ACTIVE` / `INACTIVE` as the one authoritative target lifecycle field; derive any Boolean active capability from it | Avoid two mutable sources of truth; source currently writes both Assignment_Status and Is_Active and its resolver requires both to be active | Use the verified source active rule during migration: blank/Active status AND blank/truthy flag maps ACTIVE; inactive/unknown status or false/unrecognized flag maps INACTIVE. Preserve both source values; unparseable values remain exceptions. Is_Active is not a target authorization field |
 | Assignment identity/scope | Assignment_ID unique identity; User_ID required FK to Users; Project_ID required FK to Projects; User_Email is a non-authorizing snapshot/consistency value when present | Authorization must resolve the exact Assignment_ID for authenticated User_ID + Project_ID | Role snapshots Project_Role/Assigned_Role remain descriptive only; no grant derives from them |
 | Permission grants | New logical entity with unique composite key `(Assignment_ID, Resource_Key, Action_Key)` and strict Boolean `Is_Allowed` | Directly implements DEC-008/009 and canonical DEC-014 namespace without role fan-out | Assignment_ID FK; Resource_Key and Action_Key controlled by approved applicability matrix; missing/duplicate/false grant denies; grant changes produce audit evidence |
 | API Request Ledger actor | Replace polymorphic target Actor_ID with stable `Actor_User_ID` FK plus `Actor_Identity_Snapshot`; keep Project_ID nullable for global endpoints | Current Actor_ID stores either User_ID or email; target service requires stable authenticated User_ID and audit snapshots | Preserve Request_ID, Scope_Key, Endpoint, Idempotency_Key, Payload_Fingerprint, Status, Response_JSON, timestamps, expiry and failure detail; decide immutable attempt retention and reconciliation before runtime |
@@ -50,7 +50,7 @@ The Project_ID stored on a descendant must equal the Project reached through the
 | Project_ID | Project FK | Required |
 | Assignment_Status | Enum ACTIVE/INACTIVE | Required; authoritative lifecycle |
 | Assigned_By_User_ID | User FK/snapshot | Required for new target assignment event |
-| Assigned_By_Identity_Snapshot | Email snapshot | Retained for event-time audit |
+| Assigned_By_Identity_Snapshot | Identity snapshot | Retained for event-time audit |
 | Assigned_At | Timestamp instant | Required |
 | Updated_At | Timestamp instant | Required on lifecycle change |
 
@@ -87,7 +87,7 @@ Retain the existing source-backed request semantics and field set where possible
 
 Replace the ambiguous actor field in the target contract with:
 - Actor_User_ID (required authenticated User FK)
-- Actor_Email_Snapshot (event-time snapshot)
+- Actor_Identity_Snapshot (event-time email/username identity snapshot)
 
 The exact unique constraint, immutable attempt history, retention and reconciliation state transitions must be closed before implementation. Do not reuse an expired request row if target audit requirements require immutable attempts.
 
@@ -102,7 +102,7 @@ The exact unique constraint, immutable attempt history, retention and reconcilia
 | Project_ID | Project FK/scope | Required for descendants; Project create scope semantics defined separately |
 | Action_Key | Enum | Required: create/edit/archive/restore |
 | Actor_User_ID | User FK | Required |
-| Actor_Email_Snapshot | Email snapshot | Required for event-time audit |
+| Actor_Identity_Snapshot | Identity snapshot | Required for event-time audit |
 | Expected_Record_Version | Integer | Required for update/archive/restore; null on create |
 | Before_Image_JSON / Before_Image_Reference | JSON or durable evidence reference | Before-image for update/lifecycle; absent on create |
 | After_Image_JSON / After_Image_Reference | JSON or durable evidence reference | Intended postcondition |
