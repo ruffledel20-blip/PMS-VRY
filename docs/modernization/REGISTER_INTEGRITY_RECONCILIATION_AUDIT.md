@@ -148,7 +148,7 @@ A fresh quote-aware read-back was performed against the current `modernization/c
 
 | Register | Current records | Structural result | Current status/evidence result |
 |---|---:|---|---|
-| MASTER_AUDIT_REGISTER.csv | 117 | All rows parse to 11 columns; IDs unique | 15 blank finding statuses; one status is whitespace-prefixed `AUDITING`; no status inferred |
+| MASTER_AUDIT_REGISTER.csv | 117 | All rows parse to 11 columns; IDs unique | 15 blank finding statuses; the whitespace-only prefix on PMS-SCH-012 was normalized to `AUDITING` without changing its semantic status; no blank status inferred |
 | DEPENDENCY_REGISTER.csv | 127 | All rows parse to 7 columns; IDs unique | Ten blank dependency types; DEP-072 has blank status; DEP-100 and DEP-124 have prose in the status column and require row-level source reconciliation |
 | CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv | 64 | All rows parse to 11 columns; IDs unique | 64 OPEN |
 | TEST_AND_ACCEPTANCE_REGISTER.csv | 89 | All rows parse to 6 columns; IDs unique | 89 NOT_STARTED |
@@ -159,7 +159,7 @@ A fresh quote-aware read-back was performed against the current `modernization/c
 
 ### Semantic integrity exceptions
 
-- The 15 blank master finding statuses remain exactly as listed in section 7. One additional master status contains leading whitespace before `AUDITING`; retain its semantic value and correct formatting only with an auditable, non-semantic normalization.
+- The 15 blank master finding statuses remain exactly as listed in section 7. The leading whitespace on PMS-SCH-012 was normalized to `AUDITING` as a formatting-only correction; no status was promoted or inferred.
 - The ten blank dependency types remain DEP-065, DEP-069, DEP-070, DEP-071, DEP-072, DEP-074, DEP-075, DEP-076, DEP-077 and DEP-080.
 - DEP-072 has no status.
 - DEP-100 has a long action/UI recommendation embedded in the status column. DEP-124 has a closure instruction embedded in the status column. Both rows are seven columns wide, so width-only validation does not detect the semantic column shift. Reconstruct each row only from the source audit and original evidence; do not infer the intended status or dependency type.
