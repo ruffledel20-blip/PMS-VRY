@@ -149,6 +149,8 @@ test('writes canonical physical DTOs, immutable events, evidence and one audit r
   assert.equal('Before_Image_JSON' in x.fake.state.operations[0], false);
   assert.equal('After_Image_JSON' in x.fake.state.operations[0], false);
   assert.equal(x.fake.state.operations[0].Status, 'COMMITTED');
+  assert.equal(x.fake.state.operations[0].Operation_Sequence, 1);
+  assert.equal(x.fake.state.operations[0].Attempt_Number, 1);
   assert.equal(x.fake.state.operationEvents.map(e => e.New_Status).join(','), 'PREPARED,APPLIED,COMMITTED');
   assert.equal(x.fake.state.requestEvents.map(e => e.New_Status).join(','), 'IN_PROGRESS,COMPLETED');
   assert.equal(x.fake.state.audits.length, 1);
@@ -245,8 +247,8 @@ test('request projection failure before persistence records reconciliation witho
   assert.equal(x.fake.state.compensations, 0);
   assert.equal(x.fake.state.requests[0].Status, 'RECONCILIATION_REQUIRED');
   assert.deepEqual(
-    x.fake.state.requestEvents.map(e => e.New_Status),
-    ['IN_PROGRESS', 'COMPLETED', 'RECONCILIATION_REQUIRED']
+    x.fake.state.requestEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'IN_PROGRESS'], ['IN_PROGRESS', 'COMPLETED'], ['COMPLETED', 'RECONCILIATION_REQUIRED']]
   );
 });
 
@@ -260,8 +262,39 @@ test('operation projection failure before persistence compensates create and ali
   assert.equal(x.fake.state.operations[0].Status, 'ROLLED_BACK');
   assert.deepEqual(
     x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
-    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['PREPARED', 'ROLLED_BACK']]
+    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['APPLIED', 'ROLLED_BACK']]
   );
+});
+
+
+test('silent operation projection no-op preserves event chain and fails closed for reconciliation', () => {
+  const x = setup();
+  x.fake.port.updateOperationProjection = () => {};
+  assert.throws(() => x.adapter.executeMutation(input()), /EXECUTION_OUTCOME_REQUIRES_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 0);
+  assert.equal(x.fake.state.audits.length, 0);
+  assert.equal(x.fake.state.compensations, 1);
+  assert.equal(x.fake.state.operations[0].Status, 'PREPARED');
+  assert.deepEqual(
+    x.fake.state.operationEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'PREPARED'], ['PREPARED', 'APPLIED'], ['APPLIED', 'ROLLED_BACK']]
+  );
+  assert.equal(x.fake.state.locked, false);
+});
+
+test('silent request projection no-op records reconciliation after the completed event without undoing commit', () => {
+  const x = setup();
+  x.fake.port.updateRequestProjection = () => {};
+  assert.throws(() => x.adapter.executeMutation(input()), /COMMITTED_OUTCOME_REQUIRES_REQUEST_RECONCILIATION/);
+  assert.equal(x.fake.state.entities.Module.length, 1);
+  assert.equal(x.fake.state.audits.length, 1);
+  assert.equal(x.fake.state.compensations, 0);
+  assert.equal(x.fake.state.requests[0].Status, 'IN_PROGRESS');
+  assert.deepEqual(
+    x.fake.state.requestEvents.map(e => [e.Prior_Status, e.New_Status]),
+    [['', 'IN_PROGRESS'], ['IN_PROGRESS', 'COMPLETED'], ['COMPLETED', 'RECONCILIATION_REQUIRED']]
+  );
+  assert.equal(x.fake.state.locked, false);
 });
 
 test('operation projection write that persists then throws is resolved by exact read-back', () => {
