@@ -291,3 +291,34 @@ The workbook's permission row counts and identity IDs match the metadata previou
 
 This is a source-row inventory only. It does not approve the proposed grant table, seed values, role mapping, permission migration, schema or implementation. No permission rows or runtime resources were changed.
 
+## 17. Sample source-resource to canonical namespace crosswalk — no grant fan-out
+
+The 27 source resource names divide into 22 exact-name matches with the DEC-014 namespace and five source-era schedule/hierarchy keys. Exact-name match is a namespace crosswalk only; it does not approve action applicability, role-derived grants or automatic migration.
+
+### 17.1 Exact-name resource matches
+
+The following 22 source keys have exact canonical resource-name matches: `Projects`, `Portfolio`, `Progress`, `Milestones`, `Deliverables`, `Permits`, `Risks`, `Issues`, `Repository`, `Weekly_Reports`, `Team_Workload`, `Approvals`, `Change_Management`, `Action_Register`, `Meeting_Management`, `Document_Control`, `Quality_Management`, `Procurement_Logistics`, `Financial_Monitoring`, `Excel_Import_Export`, `Users_Admin` and `Audit_Logs`.
+
+Three of these are not ordinary assignment-grant surfaces: `Users_Admin`, `Audit_Logs` and system database Import/Export remain trusted-Administrator-only under DEC-008/009. Their exact name match does not permit a non-Administrator assignment grant. The remaining exact-name matches still require action applicability and endpoint/UI parity review.
+
+### 17.2 Five source-era keys requiring endpoint-level decomposition
+
+| Source-only key | Target resource disposition | Migration rule |
+|---|---|---|
+| `WBS_Structure` | Modules, Activities, Tasks and Sub_Tasks | One source gate currently covers multiple entity operations. Split by the exact target entity and action; never fan one source grant out to all four. |
+| `WBS_Schedule` | No single one-to-one target key | The source gate is used across hierarchy/schedule readers and writers. Resolve every endpoint to its exact target resource set, including any Project_Schedule, Schedule_Dependencies, Milestones or Deliverables contributor; require all applicable source grants atomically. |
+| `Schedule_Activities` | Activities; Schedule_Dependencies where an Activity dependency edge is changed | Activity Create/Edit must use Activities. A dependency mutation additionally requires the dependency resource; the old grant cannot authorize both by itself. |
+| `Dependencies` | Schedule_Dependencies; Activities as a second resource for Activity dependency edits | Require the exact dependency action and the applicable Activity action before node lookup or mutation. |
+| `Gantt_Chart` | Project_Schedule | DEC-014 binds Gantt to Project_Schedule; no separate Gantt grant survives. |
+
+The six canonical keys `Modules`, `Activities`, `Tasks`, `Sub_Tasks`, `Project_Schedule` and `Schedule_Dependencies` are absent from the sample source Role_Permissions rows. They must not be populated by copying a broad source grant or by role-based expansion.
+
+### 17.3 Action and identity conversion constraints
+
+- Source actions are View, Create, Edit, Delete, Approve, Import and Export. The target adds independently controlled Archive and Restore under DEC-013. No Edit-to-Archive/Restore translation is permitted.
+- Source identity is Role_Name + source resource. Target identity is Assignment_ID + canonical Resource_Key; Project_Role and Assigned_Role are descriptive snapshots only.
+- The workbook has one active Administrator assignment. Administrator global authority remains identity-derived; it does not generate an assignment grant row. The workbook contains no non-Administrator assignment sample, so it cannot establish assignment-specific target grant values.
+- No target permission rows, default grants, grant fan-out or migration seed values are approved by this crosswalk. Conflicting or ambiguous source grants remain unchanged pending explicit review.
+
+This crosswalk is based on the uploaded sample workbook, current endpoint source evidence and binding DEC-008/009/013/014. It records the resource mapping boundary, not a completed permission migration.
+
