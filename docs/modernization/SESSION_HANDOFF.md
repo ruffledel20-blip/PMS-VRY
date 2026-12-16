@@ -1,3 +1,26 @@
+## LATEST CONTINUATION CHECKPOINT — Risk, Issue and Approval field-contract reconciliation — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified HEAD before this handoff update:** `d900961c121e88ef558b0556bd89952d8d471162`.
+
+### Work completed
+- Reused the current dictionary, schema inventory, relationship register, closure matrix, acceptance crosswalk, existing Project Controls audit and source files Code.gs, Governance.gs and index.html.
+- Updated 34 canonical schema matrix records and 48 acceptance crosswalk FIELD entries for Risks, Issues and Approvals.
+- Confirmed Project ownership, optional same-Project Module reference, reader/UI scope and Risk/Issue deletion protections.
+- Reconciled Risk scoring inputs and derived rating, Issue-specific fields/status/priority/date behavior, and generic Approval registry field/action semantics.
+- Kept the generic Approvals registry distinct from staged Change_Approvals; preserved PMS-GOV-006, PMS-GOV-007, PMS-SEC-020 and DEP-128.
+- Crosswalk SCHEMA_HEADER_PARITY_ONLY reduced from 133 to 101. Dictionary metadata statuses, traceability statuses, all finding/dependency IDs and all 89 test statuses remain unchanged.
+
+### Remaining constraints
+- No canonical physical schema is approved. Target physical types, lengths, nullability, defaults, schema-generator/consumer parity and complete migration field/FK mapping remain open.
+- No behavioral test was executed. All 89 acceptance scenarios remain NOT_STARTED.
+- No runtime code, schema, data, Google Sheet, Apps Script, TEST or Production resource was changed or accessed. No migration, import/export or deployment occurred.
+
+### Exact next action
+Continue with evidence-led typed FK and consumer reconciliation using the existing relationship register. For each unresolved relationship, identify the actual writer, reader, validator, UI/report/export consumer, Project/Module ownership rule, lifecycle/delete protection and migration disposition. Reuse completed source audits and existing IDs. Then complete register-integrity exception reconciliation and the 64 XWP ownership/sequence read-across, close remaining permission/action and migration design prerequisites, and prepare the canonical schema specification and first bounded implementation package. Do not start runtime schema changes until applicable design/readiness gates are satisfied; TEST must precede Production and Production requires explicit authorization.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — Client Presentation and Escalation field-contract closure — 2026-12-16
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified HEAD before this handoff update:** `b99f144c043c8845b503064c15743cbe907541de`.
