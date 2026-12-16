@@ -4,6 +4,26 @@
 **Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
 **Current phase:** offline implementation and deterministic verification; no runtime or environment authorization.
 
+## New bounded recovery test — user execution pending — 2026-12-17
+
+Review of the latest coordinator and physical recovery contract identified an uncovered interruption point: the coordinator calls `flush()` once before returning success and again in `finally` before releasing the lock. The existing test covers failure of the first flush, but not failure of the final lock-release flush. The contract requires flush before lock release and states that post-audit-commit flush failure must preserve the entity/audit, avoid compensation, and require request reconciliation through a verified request event/projection transition.
+
+Added test-only commit `6f4e409654b4c1861842b4e8e04dc477163b6f8a`:
+- `final lock-release flush failure after commit requires request reconciliation`
+- The first flush succeeds; the second flush throws.
+- Expected contract assertions: committed entity and audit preserved; no compensation; request transitions COMPLETED → RECONCILIATION_REQUIRED; lock released.
+- No production implementation code or physical schema was changed.
+
+**Verification pending.** The current physical adapter file has 44 tests; expected full-suite count is 123. These are expected counts only, not passing results.
+
+**Exact next action:** from a fresh ZIP of `modernization/control-baseline`, run from the extracted `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+The new test is expected to expose whether the final flush failure is handled by the same post-commit reconciliation contract as the first flush. Do not change implementation until the observed result is reviewed. Runtime integration and environment changes remain unauthorized.
+
+
 ## Latest user-verified offline test evidence — 2026-12-17
 
 The user downloaded a fresh ZIP from the authoritative branch and ran `node.exe --test` from the extracted repository's `tests` directory. The complete suite reports:
@@ -41,7 +61,7 @@ The user supplied the complete output from a fresh branch ZIP:
 
 The latest full-suite output includes the corrected test `operation projection failure after COMMITTED event is recovered by exact guarded read-back`. The focused adapter command was not separately rerun after the test-only correction; its 43 tests are verified as part of the complete suite.
 
-**Next bounded action:** conduct a contract-led offline review of the remaining physical coordinator interruption and reconciliation paths, identify any uncovered contract cases, and add only justified deterministic tests. Keep runtime integration and environment changes unauthorized.
+**Next bounded action:** user-run the newly added final lock-release flush failure test and complete offline regression suite; review any evidenced failure before changing implementation.
 
 ## Programme state and boundaries
 
