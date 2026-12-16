@@ -1,3 +1,39 @@
+# VERIFIED FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
+**Phase:** offline implementation and deterministic verification only.
+
+## User-executed full regression result
+
+The user ran `node.exe --test` from the extracted repository's `tests` directory. The complete output reports:
+
+- **123 tests; 123 passed**
+- **0 failed; 0 cancelled; 0 skipped; 0 todo**
+- Duration: **304.2523 ms**
+- The run includes the new test **`final lock-release flush failure after commit requires request reconciliation`**, which now passes.
+- All 44 physical port adapter tests are included in the 123-test full-suite result.
+
+This confirms the narrow finalizer correction committed as `5a9904e31a8f6a05791397b1b98844b1b5a3919d` satisfies the reported offline regression scenario. The user's console output does not print the downloaded ZIP's exact commit SHA; do not attribute the run to a cryptographically pinned commit. The focused adapter-only command was not separately reported in this turn.
+
+## Evidence boundary and programme state
+
+These are deterministic offline Node.js tests using injected/fake ports. They do **not** establish Apps Script runtime compatibility, a live Google Sheets adapter, actual storage behavior, TEST acceptance, migration readiness or Production readiness.
+
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- All 89 acceptance scenarios remain NOT_STARTED.
+- All 64 cross-work-package dependency groups remain OPEN.
+- The 14-table / 133-column Core Project Execution schema remains a bounded first slice, not the complete application schema.
+- Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight, concrete platform integration and TEST acceptance remain open.
+- Zero additional operating cost, historical preservation, no silent corrections, TEST before Production and separate explicit Production authorization remain binding.
+- No runtime integration, live storage, environment mutation, migration or deployment was performed or authorized.
+
+## Exact next action
+
+Continue offline review of the physical coordinator's remaining interrupted request/operation transition paths against the approved recovery contract. Select the next uncovered contract-supported failure point, add a deterministic regression test, inspect the current implementation, and make only a narrowly justified correction. Do not start a concrete Apps Script/Sheets adapter or mutate any environment without separate explicit authorization.
+
+---
+
 # CURRENT CHECKPOINT — FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
