@@ -11,7 +11,7 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
   var contract = dependencies.contract || {};
   if (!port || typeof port.findAuditById !== 'function' ||
       typeof port.appendAuditRow !== 'function' || typeof port.sha256 !== 'function' ||
-      typeof port.canonicalJson !== 'function') {
+      typeof port.canonicalJson !== 'function' || typeof port.flush !== 'function') {
     throw new Error('CANONICAL_AUDIT_PORT_REQUIRED');
   }
   if (!Array.isArray(contract.resources) || !Array.isArray(contract.actions) ||
@@ -75,7 +75,7 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     if (resourceKey === '' && (entityKey || entityId || projectId)) {
       throw new Error('CANONICAL_AUDIT_GLOBAL_SCOPE_INVALID');
     }
-    if (contract.isApplicable(resourceKey, actionKey) !== true) {
+    if (resourceKey !== '' && contract.isApplicable(resourceKey, actionKey) !== true) {
       throw new Error('CANONICAL_AUDIT_ACTION_NOT_APPLICABLE');
     }
     var expectedFingerprint = port.sha256(port.canonicalJson(descriptor(intent)));
@@ -117,10 +117,12 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     try {
       port.appendAuditRow(expected);
     } catch (writeError) {
+      try { port.flush(); } catch (flushError) { /* read-back below remains authoritative */ }
       var recovered = port.findAuditById(expected.Audit_ID);
       if (recovered && same(recovered, expected)) return {replayed:false,row:recovered,recoveredAfterAmbiguousWrite:true};
       throw new Error('CANONICAL_AUDIT_APPEND_INDETERMINATE:' + String(writeError.message || writeError));
     }
+    port.flush();
     var observed = port.findAuditById(expected.Audit_ID);
     if (!observed || !same(observed, expected)) {
       throw new Error('CANONICAL_AUDIT_READBACK_MISMATCH');
