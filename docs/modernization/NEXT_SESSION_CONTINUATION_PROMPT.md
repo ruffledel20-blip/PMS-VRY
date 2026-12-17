@@ -1510,3 +1510,11 @@ Latest offline CI for the prior documentation head: run 49966260259, **175 passe
 ## DEC-019 Document Control authorization mapping — 2026-12-17
 
 See section 11 of `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. Use only the binding Document_Control actions: view/create/edit/approve. Proposed use-case map: create revision/register external recipient = create; submit/resubmit/update/assign/reassign/issue/internal receipt = edit; approve/reject and proposed controlled reopen = approve; read history = view; external receipt uses a narrowly scoped single-use recipient proof, not a new permission action. Do not use Delete for recovery; import/export/archive/restore remain not applicable. Controlled reopen → approve is provisional and must be reconciled with role/grant details before design freeze. No implementation or grant changes are authorized.
+
+## LATEST SESSION CHECKPOINT — external recipient verification feasibility — 2026-12-17
+
+Read `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` section 12. Current Google documentation supports a conditional zero-cost candidate: built-in Apps Script MailApp sends a short-lived, single-use challenge bound to the exact external recipient assignment and transmittal; a narrowly scoped anonymous web-app route verifies it. Google documents `ANYONE_ANONYMOUS` as a possible access mode and MailApp daily quotas currently at 100 consumer / 1,500 Workspace recipients, subject to change.
+
+Actual deployment access/executeAs, owner account type, domain restrictions, MailApp authorization and quota are not in repository evidence. Candidate is not selected or confirmed. If anonymous access or MailApp cannot be used within existing free quotas, external receipt remains fail-closed; no paid service or caller-entered-email fallback. Persist hashed challenge/attempt evidence, enforce exact assignment binding, expiry, one-time consumption, attempt limits and secret non-disclosure.
+
+DEP-132, XWP-065 and TST-DOC-003 refined; all remain OPEN / NOT_STARTED. No deployment setting, email, source code, schema, live data or environment was changed. Continue with logical schema/relationship reconciliation and remaining whole-application design closure; do not infer recipient cardinality.
