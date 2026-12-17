@@ -912,3 +912,10 @@ The canonical hierarchy remains **Project → Module → Activity → Task → S
 - Source `apiSaveTask` writes the logical Sub-Task; its target endpoint is `apiSaveSubTask`.
 
 Accordingly, `apiSaveSubActivity` is not a target API name. The source function `apiSaveTask` must not be confused with the target Task endpoint. The target Sub-Task parent is a typed `Task_ID` reference; source `Sub_Activity_ID`, source `Parent_Type + Parent_ID`, and `SUB_ACTIVITY` are migration-source representations only. Preserve valid historical identity where possible and classify ambiguous ancestry as an exception rather than guessing. See the source-to-target endpoint mapping in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
+
+
+## 13. Archive/restore source-contract clarification — 2026-12-17
+
+The existing source lifecycle endpoint `apiArchiveExecutionRecord` maps source `recordType=SUB_ACTIVITY` to canonical Task and source `recordType=TASK` to canonical Sub-Task. Its restore path resolves source `Parent_Type + Parent_ID` (or legacy fallback fields) but does not independently require a Task parent before resolution; the current progress engine rejects direct Module/Activity Sub-Task ancestry later and triggers rollback. The target Sub-Task restore contract must validate the typed immediate `Task_ID` FK before any write. Do not carry source `SUB_ACTIVITY`, `Parent_Type`, `Parent_ID` or legacy direct-parent options into the target schema/API.
+
+The same endpoint accepts a `reason` argument but does not pass it to the audit writer; generic Archived/Restored text is recorded instead. DEP-131 remains OPEN. Target lifecycle authorization must select the independent entity-specific Archive or Restore action, never Edit. See `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 10. This is source evidence; no live records were inspected or changed.
