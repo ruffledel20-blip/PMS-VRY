@@ -2119,7 +2119,10 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
     return false;
   }
 
-  if (!exactKeys(response, ['success', 'id', 'status'])) return false;
+  if (endpoint === 'apiApproveEvmPeriodControl') {
+    if (!exactKeys(response, ['success', 'id', 'status', 'reconciledCount', 'reconciledTotal',
+      'reconciledEarnedValueCount', 'reconciledEarnedValueTotal'])) return false;
+  } else if (!exactKeys(response, ['success', 'id', 'status'])) return false;
   const recordId = String(args[1] || '').trim();
   const decision = endpoint === 'apiApproveEvmCostBaseline' || endpoint === 'apiApproveEvmPeriodControl'
     ? 'Approved' : String(args[2] || '').trim();
