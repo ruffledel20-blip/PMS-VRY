@@ -66,6 +66,9 @@ test('operation transitions reject skipped or repeated terminal states', () => {
   assert.equal(physical.pmsCorePhysicalAssertOperationTransition('', 'PREPARED'), true);
   assert.equal(physical.pmsCorePhysicalAssertOperationTransition('PREPARED', 'APPLIED'), true);
   assert.equal(physical.pmsCorePhysicalAssertOperationTransition('APPLIED', 'COMMITTED'), true);
+  for (const prior of ['PREPARED','APPLIED','ROLLBACK_FAILED','RECONCILIATION_REQUIRED']) {
+    assert.equal(physical.pmsCorePhysicalAssertOperationTransition(prior,'ROLLED_BACK'),true);
+  }
   assert.throws(() => physical.pmsCorePhysicalAssertOperationTransition('PREPARED', 'COMMITTED'), /INVALID_OPERATION_TRANSITION/);
   assert.throws(() => physical.pmsCorePhysicalAssertOperationTransition('COMMITTED', 'ROLLED_BACK'), /INVALID_OPERATION_TRANSITION/);
 });
@@ -208,4 +211,27 @@ test('audit ID collision is detected before appending', () => {
   const expected = {Audit_ID:'AUD-4',Operation_ID:'OP-4'};
   assert.throws(() => physical.pmsCorePhysicalAppendUniqueAudit(port, expected), /AUDIT_ID_ALREADY_EXISTS/);
   assert.equal(appends, 0);
+});
+
+
+test('trusted reconciliation can resolve only verified no-commit operation attempts', () => {
+  const details = {
+    resolution:'NO_COMMIT_VERIFIED',
+    evidenceRefs:['EVD-BEFORE-1','EVD-AFTER-1'],
+    auditId:'AUD-1',
+    descriptorFingerprint:'a'.repeat(64),
+    observedEntityHash:'b'.repeat(64)
+  };
+  const row = physical.pmsCorePhysicalBuildEventRow({
+    eventId:'OPEVT-RESOLVE-1',operationId:'OP-1',
+    priorStatus:'RECONCILIATION_REQUIRED',newStatus:'ROLLED_BACK',
+    type:'RECONCILIATION_RESOLVED',actorUserId:'USR-ADMIN',
+    actorIdentitySnapshot:'Administrator identity snapshot',
+    details,createdAt:'2026-12-17T00:00:00.000Z'
+  },'OPERATION');
+  assert.equal(row.New_Status,'ROLLED_BACK');
+  assert.equal(row.Actor_User_ID,'USR-ADMIN');
+  assert.deepEqual(JSON.parse(row.Event_Details),details);
+  assert.throws(() => physical.pmsCorePhysicalAssertOperationTransition('COMMITTED','ROLLED_BACK'),
+    /INVALID_OPERATION_TRANSITION/);
 });
