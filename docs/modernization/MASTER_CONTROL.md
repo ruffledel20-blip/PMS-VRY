@@ -1,3 +1,15 @@
+## CURRENT PROGRAMME CHECKPOINT — assignment identity and Project lifecycle controls — 2026-12-17
+
+The latest bounded source hardening is committed on `modernization/control-baseline`. Exact GitHub Actions run [50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) passed the full offline Node regression **191/191** on `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`.
+
+The assignment resolver and synchronization paths now require exact stable User_ID, unique User and Project references, globally unique Assignment_ID, a unique active User/Project pair, explicit Active/TRUE lifecycle state and consistent email snapshots. Email-only historical rows are preserved and do not grant access. Password/Google session authentication rejects duplicate User_IDs. User update/status and Governance approval-assignee checks were aligned to the central resolver. Archived Projects reject new assignments and ordinary metadata updates; existing assignments remain read-only under DEC-013.
+
+**Programme status is unchanged:** WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; `PMS-SEC-005` OPEN pending actual row-level preflight; `TST-SEC-001` and isolated TEST scenarios NOT_STARTED. Offline tests do not close findings, dependencies, acceptance scenarios or gates.
+
+No live spreadsheet, Apps Script, Drive, TEST, Production, migration or deployment was accessed or changed. Zero additional operating cost. Binding hierarchy remains Project → Module → Activity → Task → Sub-Task; DEC-026 continues to prohibit unnecessary feature expansion.
+
+---
+
 ## VERIFIED LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
 
 **Authoritative branch code/test checkpoint:** `8751b9aaea279622b8a019195ba4c02c45cfe496`  
