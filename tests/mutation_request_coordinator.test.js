@@ -315,3 +315,10 @@ test('operation context refuses foreign request contexts and out-of-order sequen
   assert.throws(()=>x.coordinator.forOperation({},1,'OP-1'),/REQUEST_CONTEXT_NOT_ISSUED_BY_COORDINATOR/);
   assert.throws(()=>x.coordinator.forOperation(result.context,2,'OP-2'),/OPERATION_SEQUENCE_OUT_OF_AUDIT_INTENT_RANGE/);
 });
+
+test('audit intent Project_ID cannot escape the validated request Project scope', () => {
+  const x = setup();
+  assert.throws(()=>x.coordinator.reserve({...keyed,auditIntents:[makeIntent(1,{projectId:'PRJ-OTHER'})]}),
+    /AUDIT_INTENT_PROJECT_SCOPE_INVALID/);
+  assert.equal(x.state.requests.length,0);
+});
