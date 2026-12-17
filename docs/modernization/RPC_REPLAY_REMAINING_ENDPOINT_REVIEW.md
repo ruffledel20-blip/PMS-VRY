@@ -147,3 +147,18 @@ Target authorization must use distinct `Modules.archive|restore` or `Activities.
 ### Lifecycle conclusion
 
 All four entity lifecycle pairs (Project, Module, Activity, Task, Sub-Task) must use independent Archive and Restore actions in the target. Archive/Restore must never be inferred from Edit. Preserve all existing child, ownership, ancestry, cross-module reference, Quality Acceptance, EVM, dependency, governance, audit and rollback protections; add explicit typed-parent validation on Sub-Task restore. Keep the two source lifecycle endpoints fail-closed for completed replay until durable request-to-audit/effect provenance and exact response reconstruction are proven.
+
+
+## 11. Quality Acceptance and derived-progress replay contract
+
+### `apiRecordQualityAcceptance` — remain fail-closed
+
+The source requires `Quality_Management.approve` and explicit Project assignment, rechecking both under Script Lock before the write. It appends a new Quality Acceptance record; it is not an update endpoint. Exactly one execution target is required: Activity, logical Task (source `Sub_Activity_ID`) or logical Sub-Task (source `Task_ID`). It resolves same-Project ownership, active state and Activity/Module ancestry. In Accepted Quantity-Based Accomplishment mode, Activity and Task selections must be leaf nodes; accepted quantity must be finite and positive. At least one unique evidence document is required, and each document must resolve exactly once to an Approved revision in the same Project. The optional source `WBS_ID` is checked for same-Project ownership but is not compared with the Module derived from the selected execution node; this is existing PMS-GOV-002 evidence, not a new finding.
+
+The writer stores the source node fields and source enum values (`SUB_ACTIVITY` for logical Task; `TASK` for logical Sub-Task), immutable evidence-document IDs, authenticated actor email/time, and Accepted status. The source node enum/field names are migration evidence only; the target must use canonical typed Activity/Task/Sub-Task identity and must not retain the ambiguous source labels as target values. The operation appends the acceptance and audit, then immediately recalculates project progress. The response contains the generated Acceptance_ID, Accepted status, accepted quantity and the derived roll-up summary. If recalculation fails, the new acceptance and its audit are compensated.
+
+The progress engine independently validates accepted-record ID uniqueness, exact typed node resolution, active same-Project ancestry, matching node type/ID, leaf status and finite positive quantity before aggregating accepted quantities. It writes derived Activity/Task/Module/Project progress and returns a roll-up. These are constrained derived effects of the authorized initiating action, not independent user Edit grants on every hierarchy entity. The engine is not to be rerun during completed replay.
+
+**Replay remains fail-closed:** the ledger does not provide a durable unique request-to-acceptance/audit identity; the cached response also contains a derived roll-up dependent on all current accepted evidence and hierarchy state. Current document status, actor/assignment, exact node ancestry, acceptance uniqueness and progress recomputation would all need a read-only deterministic contract. Do not accept ID/status equality alone or rerun the append/audit/progress writers.
+
+This review confirms existing PMS-GOV-002, PMS-HIE-003/PMS-HIE-007 and DEP-127 relationships. No finding is added or closed; no target grant mapping or acceptance scenario is approved. The endpoint remains among the 29 fail-closed policies.
