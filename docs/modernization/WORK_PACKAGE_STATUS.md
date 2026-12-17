@@ -27,8 +27,6 @@ Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios
 
 ---
 
----
-
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
 
 Source/test commit \`402e317d28f126b781174636e05ecdacf3437c4e\`; GitHub Actions [run 49950217245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950217245) passed **157/157** Node.js 24 offline tests.
