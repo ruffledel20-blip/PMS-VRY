@@ -1,3 +1,15 @@
+## LATEST DESIGN-CLOSURE CONTROL UPDATE — DEC-026 / exact Assignment identity — 2026-12-17
+
+- User direction is now binding as DEC-026: reuse existing PMS-VRY source capabilities and parameters; no feature expansion or parallel modules/tables without an evidenced essential need.
+- Source capability census confirms the application already contains project setup, hierarchy, schedule/calendar/dependency/Gantt/baseline, progress/EVM, milestones/deliverables, risk/issue, workload, procurement/financial and reporting/client-presentation paths.
+- The approved 14-table Core Execution schema is a first vertical slice only; it does not replace or complete the 47-table source inventory. The runtime manifest still uses source-era hierarchy storage mappings and is not authoritative; full target generator/consumer parity remains OPEN (PMS-SCH-037 / DEP-129).
+- New conformance finding under existing PMS-SEC-005: `CoreExecutionDomain.gs` allows email-only Assignment matching when actor User_ID is missing, and a test explicitly expects it. DEC-016 requires exact stable User_ID; email is not an authorization key. This is not a new feature; remove the fallback and change the test during offline implementation. PMS-SEC-005 and TST-SEC-001 remain OPEN/NOT_STARTED.
+- Latest complete offline CI: [run 50000771921](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50000771921), **177/177 passed** on documentation commit `ebbdca1c017b0850a703226a4f1b5906ba209756`. The pass includes the contradictory email-fallback test and therefore is not security-conformance closure.
+- Scope/status: WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 90 acceptance scenarios NOT_STARTED. No finding/dependency/gate is closed.
+- Next: finish the evidence-backed source-to-target field/relationship/consumer crosswalk for existing feature domains, correct the exact User_ID defect in offline implementation, then align schema generator/diagnostics/consumers and prepare separately authorized TEST validation. No new features; no live/TEST/Production mutation or costs.
+
+---
+
 ## LATEST SESSION HANDOFF — DEC-026 scope, schema boundary and identity conformance — 2026-12-17
 
 Authoritative branch `modernization/control-baseline`; verified code/test head `62262666f6e2d35708b228d211d3cb02ef99652e` (177/177 offline pass); latest documentation head before this handoff update `f9ba552a2317c526137a92fb1b599d45d0db9f62`.
