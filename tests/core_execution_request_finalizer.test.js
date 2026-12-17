@@ -9,7 +9,7 @@ const sha256=v=>crypto.createHash('sha256').update(String(v),'utf8').digest('hex
 const clone=v=>v==null?v:JSON.parse(JSON.stringify(v));
 function makeIntent(n){
  const x={auditId:'AUD-'+n,sequence:n,descriptorFingerprint:'',resourceKey:'Activities',actionKey:'edit',
- entityKey:'Activities',entityId:'ACT-'+n,projectId:'PRJ-1',occurredAt:'2026-12-17T00:00:00.000Z',
+ entityKey:n===1?'Activities':'',entityId:n===1?'ACT-'+n:'',projectId:'PRJ-1',occurredAt:'2026-12-17T00:00:00.000Z',
  reason:'Approved update '+n,beforeImageEvidenceId:'',afterImageEvidenceId:''};
  const d={Audit_ID:x.auditId,Occurred_At:x.occurredAt,Resource_Key:x.resourceKey,Entity_Key:x.entityKey,
  Entity_ID:x.entityId,Project_ID:x.projectId,Action_Key:x.actionKey,
@@ -114,3 +114,9 @@ test('trusted reconciliation confirms no commit only when no business effects ex
  x.finalizer.markIndeterminate(x.context,'write outcome uncertain');
  const result=x.finalizer.reconcile(x.context,'CONFIRM_NO_COMMIT',{failureMessage:'verified no write'});
  assert.equal(result.request.Status,'FAILED');assert.equal(x.state.operations.length,0);assert.equal(x.state.audits.length,0);});
+
+test('hierarchy audit intent cannot complete without its committed operation journal',()=>{const x=setup();
+ x.intents.forEach(intent=>x.auditWriter.append({actorUserId:x.context.Actor_User_ID,
+  actorIdentitySnapshot:x.context.Actor_Identity_Snapshot,requestId:x.context.Request_ID,auditIntent:intent}));
+ assert.throws(()=>x.finalizer.complete(x.context,{responseJson:'{"ok":true}'}),/REQUEST_HIERARCHY_OPERATION_MISSING/);
+ assert.equal(x.state.requests[0].Status,'IN_PROGRESS');});
