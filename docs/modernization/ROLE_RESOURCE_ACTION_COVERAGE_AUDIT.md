@@ -2909,3 +2909,75 @@ No runtime endpoint, snapshot, spreadsheet, permission row, Script Property or t
 **Approval:** The user approved the complete 28-resource × 9-action applicability matrix and the 14-row PMO endpoint authorization disposition. DEC-019 makes the full 252-cell matrix and all 14 endpoint dispositions binding target design. The register CSVs now mark every row `BINDING_TARGET_APPLICABILITY_DEC019` or `BINDING_TARGET_ENDPOINT_DISPOSITION_DEC019`, respectively.
 
 This closes the authorization design decision only. It does not close Gate 1, execute acceptance tests, create permission grants, or authorize implementation/deployment. Existing role/assignment grant eligibility remains subject to the matrix codes, exact Project scope and all source safeguards. All deferred/blocked PMO capabilities remain blocked until a later explicit decision. The full matrix and endpoint disposition must be implemented exactly; no extra resource keys/actions or implicit grants may be introduced.
+
+
+## 70. RPC endpoint entry-path, authorization and idempotency crosswalk — 2026-12-17
+
+The authoritative-branch endpoint census and detailed draft are recorded in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`; the proposed offline implementation boundary is in `RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md`. This section records the source-backed findings that must remain visible in the authorization audit. It does not approve implementation.
+
+### A. Source inventory and schema coverage
+
+| Control | Verified result |
+|---|---:|
+| Private RPC allowlist endpoints | 107 |
+| Endpoint function definitions located | 107 |
+| Idempotent mutation endpoints | 60 |
+| Request-schema entries | 109 |
+| Allowlisted endpoints without a schema entry | 0 |
+| Additional schema-only entries | `apiLoginWithPassword`, `apiLogout` |
+| Nested-object schema definitions | 30 |
+| Endpoint bodies with a direct `assertPermission_` call | 73 |
+| Endpoint bodies without a direct `assertPermission_` call | 34 |
+
+The 34 endpoints without a direct `assertPermission_` call are **not** a count of unprotected endpoints. They include shared authorization helpers, trusted-Administrator checks, composite per-resource permission flags, authenticated context routes and the public Google credential login route. Each endpoint must be classified by its delegated control.
+
+### B. Request-validation entry paths
+
+- `apiDispatchV2` invokes `validateApiV2Request_` before dispatch.
+- The legacy `apiDispatch` compatibility route checks allowlisting/authentication but does not invoke the common request validator.
+- `installApiAuthenticationGuards_` wraps the allowlisted direct-call functions with authentication checks but does not invoke the common argument/object validator. The dedicated Google identity-bootstrap endpoint has separate public authentication semantics.
+- All 107 allowlisted endpoints have schema entries; therefore the principal issue is inconsistent enforcement, not missing top-level entries.
+- `validateApiV2Request_` is permissive when no schema is found, and nested-object coverage is partial. The 30 nested definitions do not establish that all endpoint payloads have complete field, bound, enum, array-item and cross-field validation.
+
+The target must enforce one accepted request contract across direct wrappers, compatibility dispatch and V2 dispatch, preserve explicit login/logout behavior, and fail closed for a private endpoint with no schema. Do not infer that the 34 bodies without a direct permission call are unprotected.
+
+### C. Completed idempotency replay and Project scope
+
+A matching `COMPLETED` ledger row with the same payload fingerprint returns stored `Response_JSON` before the endpoint function is called. The current actor and idempotency identity scope are checked, but endpoint-specific authorization, record ownership and workflow checks are not re-run before cached response disclosure. Target behavior requires read-only current authorization preflight for the exact resource/action, Project assignment, record ownership and relevant disclosure scope. It must not re-run the mutation, append a second audit or alter the completed ledger result.
+
+A separate Project-scope extraction exception affects `apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason)`:
+- It is one of the 60 idempotent endpoints.
+- `projectIdValue` is the third primitive argument.
+- `idempotencyProjectScope_` does not include this endpoint in its third-argument positional map, so its Project scope component is empty.
+- The payload fingerprint still includes all arguments. A different Project_ID with the same key is therefore expected to produce a fingerprint conflict rather than a cross-Project cached-response replay. This is a Project-key namespace collision/availability defect, not evidence of cross-Project disclosure.
+- Add the explicit third-argument Project mapping and regression in the approved implementation tranche.
+
+### D. Canonical resource/action and workflow refinements
+
+- **Hierarchy:** `apiSaveSubActivity` writes the canonical Task entity; `apiSaveTask` writes the canonical Sub-Task entity. The target hierarchy remains Project → Module → Activity → Task → Sub-Task. Save actions map to Tasks.create/edit and Sub_Tasks.create/edit; do not invert these mappings from the source function names.
+- **Lifecycle:** Project, Module, Activity, Task and Sub-Task archive/restore operations currently use Edit-style checks in source. Target requires separate Projects.archive/restore, Modules.archive/restore, Activities.archive/restore, Tasks.archive/restore and Sub_Tasks.archive/restore. Tasks.delete and Sub_Tasks.delete remain not applicable under the binding matrix.
+- **Fixed depth:** `apiSaveProjectWbsDepth` returns fixed-depth metadata and is not a target hierarchy mutation. Retire it or make it a separately scoped read-only/no-op contract; do not assign a fabricated write grant.
+- **Derived progress:** the adopted section 36 policy is constrained system-derived writes, not user Edit grants on every parent entity. Explicit recalculation requires Project_Schedule.edit; Projects.edit only when Progress_Method changes; Quality_Management.view when accepted-quantity evidence is used. Derived hierarchy progress fields are a constrained internal allowlist. Gantt quick-update requires Activities.edit. Progress-log/review Activity synchronization additionally requires Progress.approve and Project_Schedule.edit before the secondary Activity write.
+- **Project register and identity:** `apiGetProjectRegisterData` must enforce Projects.view in addition to its page and Project-scope checks. Role/assignment administration data must be governed by Users_Admin.view and the trusted-Administrator boundary, not Projects.view.
+- **Project Controls and composite readers:** preserve configured canonical resource actions and exact Project/record ownership. Replace hierarchy-wide source View checks with independent Modules, Activities, Tasks, Sub_Tasks and Schedule_Dependencies View checks where those datasets are returned. Registry references to Modules require Modules.view. Conditional Approvals.delete remains conditional.
+- **Update action mismatches:** `apiSaveMeetingRecord` and `apiSaveChangeRequest` currently use Create authorization for both new and existing records. Their update paths require explicit Edit authorization. Preserve the existing Meeting Edit/Approve and Change Management Edit/Approvals Approve transition distinctions.
+- **Approved Change Set:** `apiApplyApprovedChangeSet` checks Approvals.approve and validates the Change Set but does not preauthorize every operation's target resource/action before the Prepared journal or business write. Existing PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062 requires atomic per-operation Edit/Delete preflight for Modules, Activities, Financial_Monitoring, Team_Workload, Risks, Document_Control and Quality_Management; reject the entire Change Set before any write if one operation is unauthorized.
+- **Export:** schedule CSV output spans Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables. Target must preflight the complete canonical Export union. The portfolio CSV source does check the effective Projects.export Boolean after Projects.view; a missing-grant fail-open is not established because the effective permission map populates explicit Boolean action values.
+
+### E. DEC-019 PMO disposition and response sensitivity
+
+The binding 14-row `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` remains unchanged. The endpoint crosswalk preserves these rules:
+
+- PMO Alerts, Schedule Risk and Cross-Module Work use their exact existing source View unions; no new PMO resource/action.
+- Unified Digest read uses the nine-source View union. The current API returns `digestText` after View-oriented checks and the browser Copy Digest control copies it. Copy/export must require the exact nine-source Export union before exportable digest text is returned; View does not imply Export.
+- Manual digest email remains blocked; no dispatch action is approved.
+- Escalations and PMO Snapshots remain deferred and blocked; no Projects.view/edit substitute.
+- System Readiness and Digest Trigger Status are trusted-Administrator-only. Current System Readiness and Trigger Status source paths expose system/trigger metadata through broader management-role paths. Digest Trigger configuration writes do perform a trusted-Administrator check under lock; preserve it and remove the unnecessary Project-grant dependency in the target.
+- Client Presentation metadata requires Projects, Modules, Permits, Milestones, Deliverables and Risks source View grants. Current `apiGetPresentationScopeOptions` reads those sources without independent checks and returns `shareToken` and `shareUrl`; target must enforce each View grant and redact both bearer values.
+- Client Presentation generation/publication and separate bearer-token issuance/retrieval/rotation/revocation remain deferred. Audit_Logs remains trusted-Administrator-only.
+
+### F. Implementation boundary
+
+The crosswalk is a 107-row draft and the correction scope is a proposal for review. No Security.gs, Code.gs, Governance.gs, EVM.gs or ChangeSet.gs implementation was changed in this tranche. No grants, permission rows, historical data, TEST/DEVELOP/Production resources, Script Properties, triggers, email, migration or deployment were accessed or changed. The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence; no Security RPC tests have yet been executed.
+
+**Next action:** review the endpoint crosswalk and offline correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch with its regression tests. Do not merge the diverged offline branch or change executable RPC code without the required review/approval.
