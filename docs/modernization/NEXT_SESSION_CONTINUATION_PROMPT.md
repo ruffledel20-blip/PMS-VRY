@@ -1,3 +1,17 @@
+## CURRENT PROGRAMME DIRECTION — Project Portfolio & Controls System (PPCS) — 2026-12-17
+
+**Product direction (DEC-027):** Continue the existing PMS-VRY repository and its authoritative `modernization/control-baseline` branch as the implementation foundation; the finished product is to be presented as the **Project Portfolio & Controls System (PPCS)**. Do not create a fresh repository or parallel rebuild. Preserve and complete the capabilities already present in the source baseline.
+
+**Scope discipline:** This is a product identity and delivery-direction decision, not approval to add features. DEC-026 remains binding: reuse existing source capabilities, parameters and structures; finalize the necessary design/implementation contracts and repair evidence-backed essential defects only. Do not add modules, tables, roles, workflows, integrations or advanced controls without a demonstrated essential requirement or safety blocker. Keep the system straightforward to operate while retaining sound industry-standard project-management and project-controls methods already required by the agreed scope.
+
+**Delivery approach:** verify the live authoritative branch before each work session; use existing source and tracking evidence; complete essential design closure, repair and test the existing implementation, then conduct controlled acceptance. Do not restart completed audits or redesign sound components. Keep Project → Module → Activity → Task → Sub-Task; preserve historical data/IDs; no guessed mappings or silent corrections; zero additional operating cost; TEST before Production; Production remains untouched absent explicit authorization.
+
+**Programme baseline remains unchanged:** WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Latest recorded exact-HEAD offline CI is run [50033746759](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50033746759), SUCCESS, 196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo. Offline CI is not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness. No finding, dependency, acceptance scenario or gate is closed by this direction decision.
+
+**Immediate continuation:** resume the current bounded design-closure action already recorded in the continuation checkpoint: complete the explicit non-resource event/action disposition for Authentication and global Database operations under the approved Audit_Logs contract, then finalize the writer-specific Module_Name → canonical Resource_Key crosswalk. Keep unresolved target mappings open and preserve historical values.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — Audit_Logs resource attribution source crosswalk — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
