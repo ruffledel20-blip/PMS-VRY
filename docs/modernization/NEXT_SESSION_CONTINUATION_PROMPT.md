@@ -1,3 +1,13 @@
+## LATEST PROGRESS LOG / REVIEW SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiSaveProgressLog` and `apiReviewProgressLog`. Target authorization must distinguish `Progress.create|edit|approve` from conditional `Project_Schedule.edit`: the latter is required only when an approved privileged workflow synchronizes a linked leaf Activity. These paths may update Activity progress/quantity/status/dates, recalculate hierarchy/Project roll-ups and write audit; rollback/read-back spans the secondary effects. A Progress approval must never imply schedule Edit. Completed replay remains fail-closed because current log status cannot prove whether the original request applied the Activity changes or reproduce the exact roll-up/audit response. Detailed source contract is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 12.
+
+No replay policy was enabled; coverage remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed. No source/test code or live environment was changed.
+
+**Next:** continue with the remaining high-impact progress/quality/EVM cross-ledger replay candidates; keep all uncertain paths fail-closed.
+
+---
+
 ## LATEST QUALITY ACCEPTANCE / DERIVED PROGRESS SOURCE REVIEW — 2026-12-17
 
 Reviewed `apiRecordQualityAcceptance` and the project progress engine. The source requires `Quality_Management.approve`, Project assignment, exactly one Activity/Task/Sub-Task execution target, same-Project ancestry and active state; Accepted Quantity-Based mode requires a leaf node. Evidence requires unique same-Project Approved document revisions. The optional source `WBS_ID` is only checked for same-Project ownership, not compared to the selected node's derived Module (existing PMS-GOV-002). The operation appends acceptance and audit, then recalculates derived progress; the response includes a generated ID and roll-up. Completed replay remains fail-closed because request-to-acceptance/audit provenance and current evidence/roll-up state cannot be safely reconstructed without rerunning mutations.
