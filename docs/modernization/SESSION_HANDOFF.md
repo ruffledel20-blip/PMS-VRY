@@ -31,7 +31,7 @@ No live spreadsheet rows, Apps Script deployment, Drive data, TEST, Production, 
 
 ### Next exact action
 
-Continue the existing source-to-target consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`, using their existing evidence and preserving unresolved email-only identity as migration/design exceptions. Then reconcile Project `Completed` versus `Is_Archived` behavior from existing lifecycle evidence without guessing. Keep all TEST and Production boundaries unchanged.
+Continue the `DEP-113` and `DEP-061` stable-identity contracts: determine whether pending Change Approval and Progress Log records require stable User_ID fields and an explicit delegation policy. Do not add schema fields or alter authoring behavior until the target contract is approved. Complete the `DEP-057`/`DEP-060` UI contract for internal User_ID versus external email-only contact snapshots while retaining the backend preservation safeguards. Then reconcile Project `Completed` versus `Is_Archived` behavior from existing lifecycle evidence without guessing. Keep all TEST and Production boundaries unchanged.
 
 ---
 
