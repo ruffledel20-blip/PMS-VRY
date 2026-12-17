@@ -240,6 +240,8 @@ test('ordered audit intents persist under one Request_ID and bind multiple opera
   assert.equal(op2.Operation_Sequence,2);
   assert.equal(op1.Audit_ID,'AUD-1');
   assert.equal(op2.Audit_ID,'AUD-2');
+  assert.equal(op1.auditId,'AUD-1');
+  assert.equal(op1.descriptorFingerprint,intents[0].descriptorFingerprint);
   assert.equal(op1.Audit_Descriptor_Fingerprint,intents[0].descriptorFingerprint);
   assert.equal(Object.isFrozen(op1),true);
   assert.equal(x.state.requests.length,1);
@@ -321,4 +323,17 @@ test('audit intent Project_ID cannot escape the validated request Project scope'
   assert.throws(()=>x.coordinator.reserve({...keyed,auditIntents:[makeIntent(1,{projectId:'PRJ-OTHER'})]}),
     /AUDIT_INTENT_PROJECT_SCOPE_INVALID/);
   assert.equal(x.state.requests.length,0);
+});
+
+test('idempotency fingerprint binds the ordered audit intent descriptors', () => {
+  const x = setup();
+  const firstIntent = makeIntent(1);
+  x.coordinator.reserve({...keyed,auditIntents:[firstIntent]});
+  const row = x.state.requests[0];
+  row.Status = 'COMPLETED';
+  row.Response_JSON = '{"ok":true}';
+  const changedIntent = makeIntent(1,{auditId:'AUD-CHANGED'});
+  assert.throws(()=>x.coordinator.reserve({...keyed,auditIntents:[changedIntent]}),
+    /IDEMPOTENCY_KEY_REUSE_CONFLICT/);
+  assert.equal(x.state.requests.length,1);
 });
