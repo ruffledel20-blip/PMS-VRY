@@ -2950,7 +2950,7 @@ A separate Project-scope extraction exception affects `apiArchiveExecutionRecord
 - `projectIdValue` is the third primitive argument.
 - `idempotencyProjectScope_` does not include this endpoint in its third-argument positional map, so its Project scope component is empty.
 - The payload fingerprint still includes all arguments. A different Project_ID with the same key is therefore expected to produce a fingerprint conflict rather than a cross-Project cached-response replay. This is a Project-key namespace collision/availability defect, not evidence of cross-Project disclosure.
-- Add the explicit third-argument Project mapping and regression in the approved implementation tranche.
+- Reuse existing DEP-105 and TST-SEC-008: add the explicit third-argument Project mapping and verify ledger Project_ID/Scope_Key separation in the approved implementation tranche.
 
 ### D. Canonical resource/action and workflow refinements
 
