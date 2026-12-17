@@ -103,3 +103,26 @@ The canonical hierarchy is **Project → Module → Activity → Task → Sub-Ta
 The same source-only rule applies to source field/table names such as `Sub_Activity_ID`, `Sub_Activities`, source `Tasks.Task_ID`, `Parent_Type`, `Parent_ID`, and enum `SUB_ACTIVITY`: resolve them only as explicit migration evidence. The target uses typed canonical identity and parent relationships, including the Sub-Task's immediate `Task_ID` foreign key. Preserve historical IDs where possible; ambiguous, duplicate, missing, conflicting or invalid ancestry is a reconciliation exception, never an inferred reparenting or silent correction.
 
 The crosswalk now separates the source `Endpoint` from `Target_Endpoint_Name`. Its target resource/action mappings remain draft and replay remains fail-closed; this naming correction does not approve permissions, implementation or migration.
+
+
+## 9. Focused hierarchy and dependency source-contract review
+
+### `apiSaveActivity` — remain fail-closed
+
+The source writer has a redundant but meaningful authorization sequence: updates first call `assertPermission_('Schedule_Activities','edit',Project_ID)` before resolving the Activity ID; then `assertScheduleActivityPermission_` rebuilds authenticated context, checks Project assignment, restricts the role to the privileged Project roles or Project Team Member, limits Project Team Member edits to Activities created by/assigned to that account, and checks source `Schedule_Activities.create|edit`. The writer requires an active Project and an active Module in the same Project as the Activity's immediate parent. Reparenting is blocked when execution children or governed/history records still reference the Activity.
+
+The source Activity form manages only its single predecessor relationship. On create with a predecessor it requires source `Dependencies.create`; on update, a submitted/existing predecessor or active successor dependency requires source `Dependencies.edit`. It rejects foreign/archived/self/cyclic predecessors, duplicate active managed links and attempts to overwrite a separately managed CPM relationship. It preserves other independently managed CPM links. The write path can update/create the Activity, deactivate or update a managed dependency, recalculate the Project progress roll-up and write an audit event; compensation restores affected Activity/dependency rows and recalculates progress on failure. The response is `{success, activity, rollSummary}`.
+
+Target authorization must use `Activities.create|edit` and conditional `Schedule_Dependencies.create|edit`, never source `Schedule_Activities` or `Dependencies`. The target contract must decide the precise dependency Edit condition rather than silently inheriting the source's broad update gate when an unchanged relationship merely exists. **Replay remains fail-closed:** current Activity equality alone cannot prove the exact dependency mutations, audit event and derived roll-up response produced by the original request; the ledger does not provide a unique durable request-to-each-effect identity.
+
+### `apiSaveExecutionDependency` — remain fail-closed
+
+Before resolving schedule nodes, the source attempts both `Dependencies.create` and `Dependencies.edit`; if neither is granted it denies. After inspecting current managed links and active pairs, it requires Edit for a change/clear of an existing managed relationship or Create for a new pair. Node lookup enforces an active Project, globally unique node ID across the source Activity, source Sub-Activity (canonical Task) and source Task (canonical Sub-Task) tables, same-Project ownership and non-archived state. Activity cannot be the successor because Activity predecessor maintenance belongs to the Activity editor. It rejects self-links, cycles and duplicate active predecessor/successor pairs; it retains separately managed relationships while replacing only the primary link managed by this workflow.
+
+The mutation may archive one or more old managed links, update an existing pair, or create a generated dependency row; each path writes audit and uses compensating rollback. The response is path-dependent: a dependency record, or `dependency: null` with a cleared count. The target resource is `Schedule_Dependencies`, and the target endpoint name is `apiSaveScheduleDependency`; source `Dependencies` and `apiSaveExecutionDependency` remain source references only. **Replay remains fail-closed** because the current state and variable response do not uniquely prove the original multi-row/audit mutation.
+
+### Hierarchy replay conclusion
+
+The Task and Sub-Task source writers also recalculate the Project progress engine and return a roll-up summary; both use the source privileged-WBS helper, source table/ID conventions and source audit labels. Reparenting and progress validation depend on the full same-Project Module/Activity/Task ancestry and references from Quality Acceptance, EVM and governance records. These conditions reinforce the fail-closed disposition for all five hierarchy/dependency mutation endpoints. No replay policy is enabled by this review.
+
+No new audit finding or dependency status is created/closed by this source-contract review. The canonical hierarchy and source-to-target endpoint names in section 8 remain binding. Replay coverage remains 31 implemented / 29 fail-closed.
