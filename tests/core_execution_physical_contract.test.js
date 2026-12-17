@@ -145,6 +145,48 @@ test('audit append verifies unique Operation_ID and resolves ambiguous persisted
     Object.assign({}, expected, {Audit_ID:'AUD-4'})), /AUDIT_OPERATION_ID_CONFLICT/);
 });
 
+test('ambiguous audit append requires an exact full-row match through both lookup keys', () => {
+  const expected = {
+    Audit_ID:'AUD-5',Occurred_At:'now',Actor_User_ID:'USR-1',
+    Actor_Identity_Snapshot:'User One',Resource_Key:'Modules',Entity_Key:'Modules',
+    Entity_ID:'MOD-1',Project_ID:'PRJ-1',Action_Key:'create',
+    Before_Image_Evidence_ID:'',After_Image_Evidence_ID:'E-AFTER',
+    Reason:'Create module',Request_ID:'REQ-1',Operation_ID:'OP-5'
+  };
+  let appends = 0;
+  const port = {
+    findAuditByOperationId(id) { return id === expected.Operation_ID ? expected : null; },
+    findAuditById(id) {
+      return id === expected.Audit_ID
+        ? Object.assign({}, expected, {Reason:'altered after append'})
+        : null;
+    },
+    appendAuditRow() { appends++; throw Error('WRITE_RESPONSE_LOST'); }
+  };
+  assert.throws(() => physical.pmsCorePhysicalAppendUniqueAudit(port, expected),
+    /AUDIT_APPEND_OUTCOME_INDETERMINATE/);
+  assert.equal(appends, 1);
+});
+
+test('successful audit append is not accepted unless Audit_ID read-back is exact', () => {
+  const expected = {
+    Audit_ID:'AUD-6',Occurred_At:'now',Actor_User_ID:'USR-1',
+    Actor_Identity_Snapshot:'User One',Resource_Key:'Modules',Entity_Key:'Modules',
+    Entity_ID:'MOD-1',Project_ID:'PRJ-1',Action_Key:'create',
+    Before_Image_Evidence_ID:'',After_Image_Evidence_ID:'E-AFTER',
+    Reason:'Create module',Request_ID:'REQ-1',Operation_ID:'OP-6'
+  };
+  let appends = 0;
+  const port = {
+    findAuditByOperationId() { return appends ? expected : null; },
+    findAuditById() { return null; },
+    appendAuditRow() { appends++; }
+  };
+  assert.throws(() => physical.pmsCorePhysicalAppendUniqueAudit(port, expected),
+    /AUDIT_READBACK_MISMATCH/);
+  assert.equal(appends, 1);
+});
+
 test('audit ID collision is detected before appending', () => {
   const existing = {Audit_ID:'AUD-4',Operation_ID:'OP-OTHER'};
   let appends = 0;
