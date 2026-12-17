@@ -145,7 +145,7 @@ function getUserAssignedProjectIds_(userId, email) {
   if (!uid) return [];
   const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
   const userMatches = users.filter(function (user) { return String(user.User_ID || '').trim() === uid; });
-  if (userMatches.length !== 1) return [];
+  if (userMatches.length !== 1 || !isTruthySheetFlag_(userMatches[0].Is_Active)) return [];
   const canonicalEmail = String(userMatches[0].Email || '').trim().toLowerCase();
   if (suppliedEmail && canonicalEmail && suppliedEmail !== canonicalEmail) return [];
 
@@ -190,6 +190,9 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
   const userMatches = users.filter(function (u) { return String(u.User_ID || '').trim() === userId; });
   if (userMatches.length !== 1) throw new Error('The exact User_ID must resolve to one Users record before assignment synchronization.');
+  if (!isTruthySheetFlag_(userMatches[0].Is_Active) && desired.length) {
+    throw new Error('Project assignments cannot be activated for an inactive Users record.');
+  }
 
   const projects = getTableRecords_(DB_CONFIG.TABS.PROJECTS) || [];
   const projectCounts = Object.create(null);
