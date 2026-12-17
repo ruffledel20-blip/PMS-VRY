@@ -322,16 +322,16 @@ function validateSchemaSpec(spec) {
     request: {
       event_table: 'API_Request_Events', owner_type: 'REQUEST', owner_id_field: 'Request_ID',
       event_types: {
-        REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint']},
+        REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId']},
         MUTATION_COMPLETED: {required: ['operationId'], allowed: ['operationId', 'operationIds']},
-        REQUEST_COMPLETED: {required: ['endpoint'], allowed: ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId']},
-        REQUEST_FAILED: {required: ['endpoint', 'failure'], allowed: ['endpoint', 'failure']},
+        REQUEST_COMPLETED: {required: ['endpoint'], allowed: ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId', 'changeSetId', 'appliedOperationCount', 'changeSetStatus']},
+        REQUEST_FAILED: {required: ['endpoint', 'failure'], allowed: ['endpoint', 'failure', 'changeSetId', 'changeRequestId']},
         POST_COMMIT_RESPONSE_FAILURE: {required: ['failure'], allowed: ['failure']},
         POST_COMMIT_FINAL_FLUSH_FAILURE: {required: ['failure'], allowed: ['failure']},
         MUTATION_FAILED: {required: ['failure'], allowed: ['failure']},
         RESET_INVALIDATED: {required: ['reason'], allowed: ['reason']},
-        RECONCILIATION_RESOLVED: {required: ['resolution', 'evidenceRefs'], allowed: ['resolution', 'evidenceRefs']},
-        RECONCILIATION_RESUMED: {required: ['attemptNumber', 'operationId'], allowed: ['attemptNumber', 'operationId', 'operationIds']}
+        RECONCILIATION_RESOLVED: {required: ['resolution', 'evidenceRefs'], allowed: ['resolution', 'evidenceRefs', 'reconciliationRequestId', 'changeSetId']},
+        RECONCILIATION_RESUMED: {required: ['attemptNumber', 'operationId'], allowed: ['attemptNumber', 'operationId', 'operationIds', 'reconciliationRequestId', 'changeSetId']}
       }
     },
     operation: {
