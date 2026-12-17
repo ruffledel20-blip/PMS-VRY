@@ -69,6 +69,9 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
     });
     intents.forEach(function(intent){
       var op=byAudit[intent.auditId]||null;
+      var hierarchyKeys=['Projects','Modules','Activities','Tasks','Sub_Tasks'];
+      if(hierarchyKeys.indexOf(intent.entityKey)!==-1&&!op)throw new Error('REQUEST_HIERARCHY_OPERATION_MISSING:'+intent.auditId);
+      if(op&&hierarchyKeys.indexOf(op.Entity_Key)===-1)throw new Error('REQUEST_NON_HIERARCHY_OPERATION_FORBIDDEN');
       var expected=auditWriter.buildRow({actorUserId:c.Actor_User_ID,actorIdentitySnapshot:c.Actor_Identity_Snapshot,
         requestId:c.Request_ID,operationId:op?op.Operation_ID:'',auditIntent:intent});
       var actual=port.findAuditById(intent.auditId);
