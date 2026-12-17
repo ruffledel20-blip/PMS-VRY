@@ -776,3 +776,9 @@ The user approved both presented Option C policies; DEC-020 and DEC-021 are now 
 - No runtime implementation, schema initialization, live data access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment was authorized or performed.
 
 **Next:** close the detailed Document Control target contracts for revision-attempt history, revision lineage, internal/external recipient identity and transmittal assignment; reconcile schema, endpoint authorization, audit, UI and migration exceptions. Then continue the remaining whole-application design closure. Preserve the canonical Project → Module → Activity → Task → Sub-Task hierarchy and all zero-cost/TEST-before-Production/explicit-Production-authorization constraints.
+
+## LATEST DOCUMENT CONTROL DESIGN PROPOSAL — 2026-12-17
+
+Created `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` from current Governance.gs, Document_Register manifest and relationship evidence. DEC-020/021 remain binding policy; the detailed contract is a proposal only. It defines same-revision reopen as a new append-only review attempt, new revision numbering across rejected records with supersession to latest Approved predecessor, and separate registered internal/external recipient identities with persisted transmittal assignments and immutable receipts. External verification channel and physical headers remain unresolved pending zero-cost platform/security review. Recipient cardinality is the one remaining immediate user-level design question. Findings/dependencies remain OPEN; TST-DOC-002/003 NOT_STARTED; no runtime or environment change.
+
+**Next:** resolve recipient cardinality, then complete logical relationship and physical schema reconciliation for Document Control without changing live resources.
