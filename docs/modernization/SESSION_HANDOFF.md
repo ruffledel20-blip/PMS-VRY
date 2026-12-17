@@ -1,30 +1,32 @@
-## CURRENT SESSION CHECKPOINT — shared Request Finalizer prototype — 2026-12-17
+## CURRENT SESSION CHECKPOINT — shared Request Finalizer and hierarchy operation reconciliation guard — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Implementation/test checkpoint:** `9b981569038039bf00b5247414c1d56cb37aa09d`.  
-**Exact-commit offline CI:** [run 50076604893](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50076604893) — SUCCESS, **255 passed / 0 failed / 0 skipped**. The run executed `node --test tests/*.test.js` on the exact implementation/test commit.  
-**Documentation refresh baseline:** live branch HEAD `f9b78235a6395df33513a9b230f3c6a8c93c0c13` before this documentation refresh; subsequent commits in this refresh are documentation/register-only.
+**Implementation/test checkpoint:** `09523b68aa54dd6532e8a1c73e86a308aff8f58c`.  
+**Exact-commit offline CI:** [run 50077277773](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50077277773) — SUCCESS, **256 passed / 0 failed / 0 skipped**. The workflow ran `node --test tests/*.test.js` on this exact implementation/test commit.  
+**Previous failed CI:** run 50077164550 exposed a test-fixture omission (`Entity_Key` was absent from the synthetic committed operation row); the fixture was corrected and the new exact-HEAD run passed. The failure was not hidden or counted as a pass.
 
 ### Completed this tranche
 - Added `CoreExecutionRequestFinalizer.gs`, an isolated injected-port request finalizer with deterministic `REQUEST_COMPLETED`, `REQUEST_FAILED`, `REQUEST_INDETERMINATE` and `REQUEST_RECONCILIATION_REQUIRED` events.
-- The finalizer accepts only a request context issued by the shared coordinator and requires the caller-held transaction lock. The coordinator exposes an in-process `isRequestContext` verifier; no client-forgeable context token is accepted.
-- Completion requires every declared Audit_ID to exact-match the complete canonical Audit_Logs row and every linked operation to be COMMITTED with the exact `UNIQUE_AUDIT_VERIFIED` event. Inline response JSON or REQUEST-owned RESPONSE_JSON evidence is verified before request projection.
-- Terminal events use deterministic IDs and exact read-back. Request projections use compare-and-set/read-back; ambiguous event/projection outcomes recover only from exact observation. FAILED is denied after any operation/audit side effect. INDETERMINATE and RECONCILIATION_REQUIRED preserve the original Request_ID and block automatic replay.
-- Added trusted reconciliation decisions `CONFIRM_COMMITTED`, `CONFIRM_NO_COMMIT` and `KEEP_BLOCKED` behind an injected trusted-authorization callback. The boundary never performs or retries a business write.
-- Exact-HEAD CI run 50076604893 passed **255/255**. This includes the two additional tests for trusted confirmation of committed and no-commit outcomes. No physical header/table/column or canonical schema change.
+- The finalizer accepts only a request context issued by the shared coordinator and requires the caller-held transaction lock. The coordinator exposes an in-process `isRequestContext` verifier.
+- Completion requires exact canonical read-back of every declared Audit_ID, and every linked hierarchy operation must be COMMITTED with its exact `UNIQUE_AUDIT_VERIFIED` event. A hierarchy Audit_ID cannot complete without its hierarchy Operation_Journal row; Core Execution operations cannot represent non-hierarchy entities.
+- Non-hierarchy audit intents may be completed without Operation_ID, preserving the approved distinction between the hierarchy operation journal and other resource audit events.
+- Inline response JSON or REQUEST-owned RESPONSE_JSON evidence is verified before projection. Terminal events use deterministic IDs and exact read-back. Request projections use compare-and-set/read-back; ambiguous event/projection outcomes recover only from exact observation.
+- FAILED is denied after any operation/audit side effect. INDETERMINATE and RECONCILIATION_REQUIRED preserve the original Request_ID and block automatic replay. Trusted reconciliation decisions `CONFIRM_COMMITTED`, `CONFIRM_NO_COMMIT` and `KEEP_BLOCKED` are behind an injected authorization callback and never perform/retry a business write.
+- Exact-HEAD CI run 50077277773 passed **256/256**. No physical header/table/column or canonical schema change.
 
 ### Explicit limitations
 - This remains an offline injected-port prototype; no RPC endpoint, CoreExecutionService, physical Sheets adapter or live Apps Script ScriptLock integration was changed.
-- The trusted authorization callback is only a test-port seam, not live Administrator authorization. The component does not yet resume/retry business operations, reconstruct arbitrary partial execution, or replace isolated TEST reconciliation.
+- Trusted authorization is an injected test-port seam, not live Administrator authorization. Business-operation resume/retry, arbitrary partial-execution reconstruction and isolated TEST reconciliation remain outstanding.
 - No live storage, TEST/DEVELOP/Production, Drive, email, migration or deployment resource was accessed or changed.
 
 ### Programme controls
 WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. Offline Node CI is not isolated TEST acceptance. Preserve Project → Module → Activity → Task → Sub-Task, historical data/IDs, no guessed mappings, zero additional operating cost, TEST-before-Production and explicit Production authorization.
 
 ### Next exact action
-Complete the trusted reconciliation/resume contract with deterministic tests for terminal event/projection conflicts, every ambiguous append/flush boundary, authorization by a distinct trusted actor, and safe continuation using the original Request_ID with new Operation_ID/Attempt_Number only after verified reconciliation. Keep all RPC/Sheets integration and TEST access behind the existing separate gates and explicit authorization.
+Complete the trusted reconciliation/resume contract with a separately resolved trusted actor, exact conflict handling for terminal events/projections, and safe continuation using the original Request_ID with a new Operation_ID/Attempt_Number only after verified reconciliation. Add deterministic tests for every ambiguous append/flush boundary. Keep RPC/Sheets integration and TEST access behind existing gates and explicit authorization.
 
 ---
+
 
 
 ## CURRENT SESSION CHECKPOINT — hierarchy Operation Writer prototype — 2026-12-17
