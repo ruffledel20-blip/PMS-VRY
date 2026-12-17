@@ -7,7 +7,7 @@
 - `DEP-113` and `DEP-061` remain the next identity-contract crosswalk targets. `DEP-057`/`DEP-060` now have backend preservation and conditional validation safeguards but remain open for UI internal-versus-external identity parity and TEST acceptance. `PMS-GOV-004`, `PMS-SCH-027` and `DEP-125` remain open.
 - No live sheets, Apps Script, Drive, TEST, Production, migration or deployment was accessed or changed; zero additional cost.
 
-**Next:** continue the existing identity consumer crosswalk for the open dependencies above, then reconcile Project Completed versus Archived semantics from current source evidence. Preserve the five-level hierarchy and DEC-026 scope; do not add features.
+**Next:** define the minimal stable-identity and delegation contract for `DEP-113` and `DEP-061` without adding schema fields or changing authoring behavior before approval; complete the existing UI identity crosswalk for `DEP-057`/`DEP-060`; then reconcile Project Completed versus Archived semantics. Preserve the five-level hierarchy and DEC-026 scope.
 
 ---
 
