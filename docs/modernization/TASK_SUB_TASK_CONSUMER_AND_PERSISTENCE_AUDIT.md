@@ -902,3 +902,13 @@ Reused PMS-SCH-027, PMS-SCH-038, PMS-SCH-037, PMS-GOV-004, PMS-GOV-011, PMS-AUD-
 
 ### 32.6 Validation and safety
 The closure matrix contains 623 unique IDs and 20 columns; the WP-03 crosswalk retains 771 FIELD and 124 RELATIONSHIP rows and 16 columns. All 64 Task/Sub-Task field rows and eight existing relationship crosswalk rows are updated. No source code, runtime database, spreadsheet, Apps Script project, TEST or Production resource was modified or accessed. No test, import, export, migration or deployment was executed. WP-03 remains AUDITING; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+
+## 12. Binding target API naming clarification — 2026-12-17
+
+The canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. The existing source function names are migration/source references only:
+
+- Source `apiSaveSubActivity` writes the logical Task; its target endpoint is `apiSaveTask`.
+- Source `apiSaveTask` writes the logical Sub-Task; its target endpoint is `apiSaveSubTask`.
+
+Accordingly, `apiSaveSubActivity` is not a target API name. The source function `apiSaveTask` must not be confused with the target Task endpoint. The target Sub-Task parent is a typed `Task_ID` reference; source `Sub_Activity_ID`, source `Parent_Type + Parent_ID`, and `SUB_ACTIVITY` are migration-source representations only. Preserve valid historical identity where possible and classify ambiguous ancestry as an exception rather than guessing. See the source-to-target endpoint mapping in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
