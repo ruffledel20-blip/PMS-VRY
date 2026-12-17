@@ -1,8 +1,8 @@
-## CURRENT SESSION CHECKPOINT — PPCS request/audit contract and state-machine closure — 2026-12-17
+## CURRENT SESSION CHECKPOINT — PPCS request context and state-machine schema closure — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Latest verified offline source/test baseline:** commit `f29503d63657255e83e02c309dd5921cb6286f91`; [GitHub Actions run 50038175403](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50038175403) — SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**.  
-**Branch comparison:** current branch is 54 commits ahead and 0 behind that tested baseline. GitHub comparison confirms all intervening changes are documentation/register files only; no application source or test files changed. Documentation-only commits did not trigger another regression workflow.  
+**Latest offline regression:** [GitHub Actions run 50042776586](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50042776586) — SUCCESS, **197 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. This run includes the canonical request state-machine and event-contract schema validator test.  
+**Source/test baseline comparison:** current branch is 71 commits ahead and 0 behind the prior application-source baseline `f29503d63657255e83e02c309dd5921cb6286f91`. The intervening changes are documentation/register and two offline schema-test files only; no application runtime source changed.  
 **Product direction:** DEC-027 — Project Portfolio & Controls System (PPCS), continuing from PMS-VRY; no fresh repository or parallel rebuild.
 
 ### Completed this session
@@ -16,21 +16,22 @@
   - Same key under another actor/endpoint/Project is a different scope and cannot replay the other request. Scope_Key is never a foreign key.
   - Expiry controls replay eligibility only. Request rows are never pruned, deleted, overwritten or reused; an expired idempotent intent requires a new key and Request_ID.
   - Project_ID is resolved from exact server-side entity/parent ancestry before reservation; Project creation preallocates and validates its Project_ID; blank scope is reserved for approved global requests.
-- Identified source-to-target conflicts: legacy Security.gs validates a 13-column ledger rather than the approved 15-column target; the dispatcher uses a separate keyed-only wrapper, argument/payload Project scope before full validation, actor lowercasing/email fallback and expired-row pruning/reuse. The physical builder and Core Execution adapters require a nonblank key.
 - Clarified adapter evidence: `CoreExecutionPhysicalPortAdapter.gs` already demonstrates stable actor/snapshot, authorization-returned Project scope, target-format request/operation/audit rows, append/read-back request and operation events, evidence chunking and failure/reconciliation safeguards. It remains an isolated injected-port prototype, requires a key, creates one Request_ID and one operation per adapter call, and is not integrated with the RPC dispatcher. The older `CoreExecutionSheetsAdapter.gs` uses source-shaped Actor_ID and has no request-event writer; it must not remain a conflicting target path.
-- Added a file-by-file implementation sequence in `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.7 and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md` §11. It covers schema/header alignment, shared keyed/unkeyed request context, actor/snapshot/Project propagation, request events, adapter/service/repository integration, cross-domain writers and existing test files.
-- Proposed the finite request state machine in physical proposal §3.5.2 and audit semantics §9.8: IN_PROGRESS, COMPLETED, FAILED, INDETERMINATE, RECONCILIATION_REQUIRED and RESET_INVALIDATED. The transition rules distinguish proven rollback from unknown outcomes and post-commit inconsistency; all uncertain states block replay.
-- Identified the remaining schema-package mismatch: `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` registers four request event types, while PhysicalPortAdapter also emits `POST_COMMIT_FINAL_FLUSH_FAILURE`; reset invalidation and trusted reconciliation/resume event contracts are not yet registered. The state-machine proposal remains unapproved/unclosed until the canonical schema JSON and its tests incorporate the exact bounded event details and transition matrix.
-- Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` with request, scope, actor, Project, idempotency, expiry, event, operation and audit correlation requirements; existing test IDs remain and NOT_STARTED status is preserved.
-- Updated `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with target Status, Expires_At, actor, Project and request-event prototype evidence.
+- Identified source-to-target conflicts: legacy Security.gs validates a 13-column ledger rather than the approved 15-column target; it uses a separate keyed-only wrapper, argument/payload Project scope before full validation, actor lowercasing/email fallback and expired-row pruning/reuse. The physical builder and Core Execution adapters require a nonblank key. Trusted reconciliation/resume is not implemented in runtime.
+- Added the finite request state machine to `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`: IN_PROGRESS, COMPLETED, FAILED, INDETERMINATE, RECONCILIATION_REQUIRED and RESET_INVALIDATED; exact legal transitions; replay eligibility; terminal states; and bounded event contracts for reservation, completion, failure, post-commit response/final-flush failure, reset invalidation, reconciliation resolution and resume.
+- Updated `tests/core_execution_schema_spec_validator.js` and `tests/core_execution_schema_spec.test.js` to enforce the exact state set/transition matrix/event payload schemas and reject illegal terminal-state reopening. Run 50042776586 passed 197/197. This closes schema-level lifecycle design only; it does not prove runtime behavior.
+- Added the file-by-file implementation sequence in `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.7 and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md` §11.
+- Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` with request, scope, actor, Project, idempotency, expiry, event, operation and audit correlation requirements; existing acceptance IDs remain and runtime acceptance stays NOT_STARTED.
+- Updated `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with target Status, Expires_At, actor, Project and request-event field semantics.
 - Updated existing `PMS-SCH-028` and `DEP-058`; both remain OPEN. No finding/dependency was closed and no new IDs were created.
 
 ### Validation
+- Latest offline Node regression: 197/197 passed, 0 failed, 0 skipped.
 - MASTER_AUDIT_REGISTER: 118 data rows × 11 columns; no malformed rows.
 - DEPENDENCY_REGISTER: 128 data rows × 7 columns; no malformed rows.
 - WP03_ACCEPTANCE_TRACEABILITY: 1,199 data rows × 16 columns; no malformed rows.
 - CANONICAL_SCHEMA_CLOSURE_MATRIX: 1,402 data rows × 20 columns; no malformed rows.
-- All linked acceptance scenarios remain NOT_STARTED. The 196 passing Node tests are offline regression evidence only, not Apps Script/Sheets integration, isolated TEST acceptance, migration readiness or Production readiness.
+- Linked acceptance scenarios remain NOT_STARTED unless separately evidenced. Offline schema tests are not Apps Script/Sheets integration, isolated TEST acceptance, migration readiness or Production readiness.
 
 ### Binding scope and safeguards
 - Preserve Project → Module → Activity → Task → Sub-Task.
@@ -39,10 +40,13 @@
 - Zero additional operating cost; no paid services or subscriptions.
 - TEST before Production; Production remains untouched without explicit authorization.
 - WP-03 remains AUDITING / bounded design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED.
-- No runtime, tests, physical headers/schema, live Sheets, Apps Script, Drive, TEST, Production, migration or deployment changed or accessed.
+- No application runtime source, physical headers/schema, live Sheets, Apps Script, Drive, TEST, Production, migration or deployment changed or accessed. Only documentation and offline schema tests changed.
 
 ### Next exact action
-Reconcile the proposed request state machine with `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` and `tests/core_execution_schema_spec.test.js`: register the exact allowed states/transitions, including FAILED, INDETERMINATE, RECONCILIATION_REQUIRED and RESET_INVALIDATED; register all bounded request event types/details, including POST_COMMIT_FINAL_FLUSH_FAILURE, RESET_INVALIDATED, RECONCILIATION_RESOLVED and RECONCILIATION_RESUMED; and add acceptance checks for legal/illegal transitions, immutable event read-back and multi-operation completion details. Keep the state-machine change as schema/design work until its acceptance contract is internally consistent; do not modify runtime, initialize physical headers or deploy.
+Complete the endpoint-by-endpoint request-context propagation and lock-boundary map for the active legacy RPC mutation writers in `Code.gs`, `Governance.gs`, `ChangeSet.gs`, `EVM.gs`, `Database.gs` and `Security.gs`. Identify where each endpoint authenticates, validates Project ancestry, acquires/releases locks, writes business rows and emits Audit_Logs; define how one immutable request context can be propagated without nested-lock deadlocks or bypassing endpoint-specific authorization/replay policies. Then reconcile the shared audit writer and the physical-port adapter integration plan. Keep this as design work until the execution/environment gates authorize runtime changes; do not initialize physical headers or deploy.
+
+---
+
 
 ---
 
