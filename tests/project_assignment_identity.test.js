@@ -296,3 +296,15 @@ test('Governance user validation requires exact stable User_ID assignment identi
     /exact, explicitly active User_ID Project Assignment/
   );
 });
+
+
+test('only the dedicated archive/restore endpoint can bypass archived Project write protection', () => {
+  const permission = extractFunction(security, 'assertPermission_');
+  const archiveProject = extractFunction(code, 'apiArchiveProject');
+  const updateProject = extractFunction(code, 'apiUpdateProject');
+  assert.match(permission, /pid && actionKey !== 'view' && allowArchivedProjectLifecycle !== true/);
+  assert.doesNotMatch(permission, /moduleKey !== 'Projects' && actionKey !== 'view'/);
+  assert.match(archiveProject, /assertPermission_\('Projects', 'edit', projectId, true\)/);
+  assert.match(updateProject, /assertPermission_\('Projects', 'edit', projectId\)/);
+  assert.doesNotMatch(updateProject, /assertPermission_\('Projects', 'edit', projectId, true\)/);
+});
