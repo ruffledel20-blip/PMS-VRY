@@ -368,6 +368,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       Actor_User_ID: requestContext.Actor_User_ID,
       Actor_Identity_Snapshot: requestContext.Actor_Identity_Snapshot,
       Project_ID: requestContext.Project_ID,
+      Lock_Owner_Mode: requestContext.Lock_Owner_Mode,
       Operation_ID: operationId,
       Operation_Sequence: sequence,
       Audit_ID: intent.auditId,
