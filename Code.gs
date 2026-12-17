@@ -4456,15 +4456,11 @@ function assertExecutionTaskAssignee_(projectId, userId, email) {
   const pid = String(projectId || '').trim();
   const uid = String(userId || '').trim();
   const mail = String(email || '').trim().toLowerCase();
+  // Email-only assignees remain legacy/external contact snapshots. They do
+  // not resolve a PMS user or grant project access; DEP-060 remains open until
+  // the existing UI can distinguish internal users from external contacts.
+  if (!uid) return true;
   const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
-  if (!uid) {
-    if (mail && users.some(function (user) {
-      return String(user.Email || '').trim().toLowerCase() === mail;
-    })) {
-      throw new Error('A registered internal assignee requires an explicit stable User_ID; email-only identity is not accepted.');
-    }
-    return true;
-  }
   const userMatches = users.filter(function (user) { return String(user.User_ID || '').trim() === uid; });
   if (userMatches.length !== 1 || !isTruthySheetFlag_(userMatches[0].Is_Active)) {
     throw new Error('Task assignee User_ID must resolve to exactly one active Users record.');
