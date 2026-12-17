@@ -215,3 +215,38 @@ The source upsert requires `Action_Register.create|edit` and Project assignment.
 The separate transition endpoint requires `Action_Register.edit`, Project assignment and exact Action ownership, validates the transition graph, stamps closure actor/time and writes audit. It skips the active-Project check for Completed/Cancelled closure. Its source-rule replay policy is already implemented: reauthorize current `Action_Register.edit`, Project assignment and exact Action_ID ownership, and verify the current status matches the cached response. Do not count this endpoint as newly enabled by this review.
 
 The create/upsert and Change Request/approval endpoints remain fail-closed because current state cannot uniquely reconstruct the original request, stage assignment/delegation, source-pair/evidence mutation, actor attribution and audit result. No replay policy is enabled by this section. Existing PMS-SEC-026, PMS-GOV-005, DEP-113, DEP-121 and DEP-128 remain OPEN; no duplicate finding is created.
+
+
+## 15. Change Set execution authorization and transaction review — 2026-12-17
+
+Read-only source review of `ChangeSet.gs` confirms that the per-operation authorization preflight is already present:
+
+- `changeSetRequireProject_` requires `Approvals.approve` and an active Project.
+- `createAppsScriptChangeSetAdapter_.withLock` clears the authorization context cache, rechecks `Approvals.approve`, Project assignment, active Project and authenticated actor identity under the script lock.
+- `adapter.authorizeOperation` maps all seven supported domains to canonical resources and checks the exact Edit or Delete action plus Project assignment.
+- `executeApprovedChangeSetAppsScript_` runs `authorizeOperation` for every operation before the Prepared journal and before business writes. Document Control and Quality Management deletes remain blocked in the generic Change Set path because their deletion applicability is conditional.
+- The endpoint validates approved Change Request/stages, exact source/target baseline identities and consecutive approved baseline history before preflight.
+
+This corrects the stale source description in PMS-SEC-024 / DEP-126. Their statuses remain OPEN because TST-SEC-014 is NOT_STARTED and source inspection alone does not prove all domain/action combinations, mixed-operation denial-before-write, isolated TEST behavior or programme acceptance. The crosswalk source description has been corrected; no target authorization mapping is approved by this evidence.
+
+Other existing Change Set blockers remain:
+- PMS-API-009 / DEP-114: Document_Register and Quality_Inspections lack Change_Set_ID and Change_Request_ID in the authoritative schema. `changeSetCleanPayload_` still stamps both fields; `updateRecordById_` ignores keys absent from sheet headers, so exact after-image verification and compensation can fail. These domains must remain blocked until schema support or pre-write schema rejection is implemented.
+- DEP-070: retry after Rolled_Back reuses one journal row and overwrites prior attempt before-image/operation/failure detail; preserve append-only attempt history in the target contract.
+- DEP-069 / PMS-GOV-008: Administrator reconciliation hashes the evidence note but does not retain its text or a durable restricted evidence reference; later reviewers cannot inspect the rationale.
+- Generic Change Set create operations remain disabled. `apiApplyApprovedChangeSet` and `apiReconcileChangeSetJournal` are non-idempotent in the crosswalk; no replay policy is implied.
+
+No application/test source or live environment was changed. No finding/dependency was closed; no gate, acceptance status or implementation authorization changed.
+
+## 16. Document revision and transmittal recipient review — 2026-12-17
+
+Read-only review of `Governance.gs`, `DatabaseSchemaManifest.gs` and the active Document Control UI confirms:
+
+1. `apiCreateDocumentRevision` requires a nonblank Drive_File_ID but does not verify file existence/access (PMS-DOC-001 / DEP-063).
+2. `apiSubmitDocumentRevisionForReview` records Submitted_By; approval and rejection check Document_Control.approve, Project assignment and UnderReview state but do not require the reviewer to differ from Submitted_By (PMS-GOV-005 / DEP-064).
+3. A Rejected revision is terminal, while the next revision writer requires the latest revision to be Approved. No governed recovery endpoint exists; the same document-number sequence can be blocked (PMS-DOC-002 / DEP-123).
+4. Revision creation chooses the latest Approved revision and max+1 but does not validate the complete pre-existing supersession chain before extending it (PMS-SCH-024 / DEP-055).
+5. New source finding PMS-DOC-003 / DEP-132: no intended recipient is stored for a transmittal. The receipt endpoint accepts a client-supplied email, confirms only that it equals the authenticated active Project user's email, and records it without comparing it to a persisted assignment. The canonical Document_Register schema contains no recipient identity field/relation. The UI's "Your registered recipient email" prompt is not server-side assignment evidence. Any active Project user can therefore claim receipt of another recipient's transmittal.
+
+The target contract must bind each transmittal to an explicit recipient identity (stable User_ID and any required email snapshot), the exact document revision/transmittal and Project; receipt is permitted only for the assigned active recipient. Do not guess recipients for historical records. TST-DOC-003 has been added and remains NOT_STARTED.
+
+The five Document Control replay policies remain present in the crosswalk, but replay reauthorization does not close the underlying workflow defects. No replay count changes. No application/test source, live environment or production data changed. All related findings/dependencies remain OPEN; programme gates and acceptance status remain unchanged.
