@@ -10,7 +10,7 @@
 - Implemented the already-binding DEC-016 identity rule in `CoreExecutionDomain.gs`: a non-Administrator must have a nonblank authenticated stable `User_ID`; active Assignment matching now requires exact `Assignment.User_ID === actor.userId`. Email is not used as an authorization fallback.
 - Replaced the contradictory email-only authorization test and added a separate test rejecting an Assignment without an exact stable `User_ID`.
 - Code commit: `6b04a5f0e6f181bc132df8fbe47fc808d909de1c`.
-- Test commit / current branch HEAD: `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998`.
+- Test commit: `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998`.
 
 ### Verification and status
 
