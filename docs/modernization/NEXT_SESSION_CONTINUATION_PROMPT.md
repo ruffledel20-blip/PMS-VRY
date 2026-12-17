@@ -1,8 +1,8 @@
 ## CURRENT SESSION CHECKPOINT — trusted operation no-commit reconciliation — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Exact implementation/test HEAD:** `281c666850506f6760414a6e6abe297ee84e83b6`.  
-**Exact-HEAD offline CI:** [run 50095507408](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50095507408) — workflow job SUCCESS, **272 passed / 0 failed / 0 skipped**. The job ran `node --test tests/*.test.js` against this exact commit.
+**Exact implementation/test HEAD:** `3e6f45a1a248731a57cf3af5b5f38c57a54358e2`.  
+**Exact-HEAD offline CI:** [run 50095738505](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50095507408) — workflow job SUCCESS, **272 passed / 0 failed / 0 skipped**. The job ran `node --test tests/*.test.js` against this exact commit.
 
 ### Completed
 - Added `CORE_EXECUTION_RECONCILIATION_RESUME_CONTRACT.md`, defining evidence-based attempt classification and same-Request_ID resume invariants without new physical tables/columns.
