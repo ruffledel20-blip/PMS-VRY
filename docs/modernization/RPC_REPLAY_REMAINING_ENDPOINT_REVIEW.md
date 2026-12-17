@@ -84,3 +84,22 @@ Verified current source authorization is `assertPermission_('WBS_Schedule', 'app
 The cached response and current audit summary cannot prove that the original immutable snapshot remains intact. Current approval/assignment, revision and Change Request preconditions also require revalidation. There is no durable idempotency-request-to-baseline/audit identity. **No replay policy is enabled.** Keep fail-closed; ID/revision-only matching is insufficient.
 
 These are source-contract clarifications, not new audit findings or target authorization approvals. The existing 31 implemented / 29 fail-closed policy count is unchanged.
+
+
+## 8. Binding hierarchy terminology and source-to-target endpoint names
+
+The canonical hierarchy is **Project → Module → Activity → Task → Sub-Task**. This is an existing binding architecture decision, not an open naming question. Source identifiers below are retained only to inspect existing code and map historical data; they are not target API names, resource names, labels, schema fields or UI terminology.
+
+| Existing source function (migration/source reference only) | Logical entity written by current source | Canonical target endpoint name | Canonical target resource |
+|---|---|---|---|
+| `apiSaveMainWbs` | Module | `apiSaveModule` | `Modules` |
+| `apiSaveActivity` | Activity | `apiSaveActivity` | `Activities` |
+| `apiSaveSubActivity` | Task | `apiSaveTask` | `Tasks` |
+| `apiSaveTask` | Sub-Task | `apiSaveSubTask` | `Sub_Tasks` |
+| `apiSaveExecutionDependency` | Schedule Dependency | `apiSaveScheduleDependency` | `Schedule_Dependencies` |
+
+**Critical correction:** the existing source function named `apiSaveSubActivity` writes the logical Task record (source `Sub_Activities` table / `Sub_Activity_ID`); the existing source function named `apiSaveTask` writes the logical Sub-Task record (source `Tasks` table / `Task_ID`). Therefore `apiSaveSubActivity` must not be carried into the target API, and the existing `apiSaveTask` source function name must not be mistaken for the target Task endpoint. The target names are `apiSaveTask` for Task and `apiSaveSubTask` for Sub-Task.
+
+The same source-only rule applies to source field/table names such as `Sub_Activity_ID`, `Sub_Activities`, source `Tasks.Task_ID`, `Parent_Type`, `Parent_ID`, and enum `SUB_ACTIVITY`: resolve them only as explicit migration evidence. The target uses typed canonical identity and parent relationships, including the Sub-Task's immediate `Task_ID` foreign key. Preserve historical IDs where possible; ambiguous, duplicate, missing, conflicting or invalid ancestry is a reconciliation exception, never an inferred reparenting or silent correction.
+
+The crosswalk now separates the source `Endpoint` from `Target_Endpoint_Name`. Its target resource/action mappings remain draft and replay remains fail-closed; this naming correction does not approve permissions, implementation or migration.
