@@ -102,7 +102,7 @@ The canonical hierarchy is **Project → Module → Activity → Task → Sub-Ta
 
 The same source-only rule applies to source field/table names such as `Sub_Activity_ID`, `Sub_Activities`, source `Tasks.Task_ID`, `Parent_Type`, `Parent_ID`, and enum `SUB_ACTIVITY`: resolve them only as explicit migration evidence. The target uses typed canonical identity and parent relationships, including the Sub-Task's immediate `Task_ID` foreign key. Preserve historical IDs where possible; ambiguous, duplicate, missing, conflicting or invalid ancestry is a reconciliation exception, never an inferred reparenting or silent correction.
 
-The crosswalk now separates the source `Endpoint` from `Target_Endpoint_Name`. Its target resource/action mappings remain draft and replay remains fail-closed; this naming correction does not approve permissions, implementation or migration.
+The crosswalk's existing `Canonical_Target_Resource_Action_Disposition` field records canonical target endpoint names separately from the source `Endpoint`. Its target resource/action mappings remain draft and replay remains fail-closed; this naming correction does not approve permissions, implementation or migration.
 
 
 ## 9. Focused hierarchy and dependency source-contract review
