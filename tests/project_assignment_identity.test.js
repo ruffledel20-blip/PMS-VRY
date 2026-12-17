@@ -377,3 +377,33 @@ test('Task internal assignee rejects an inactive or ambiguous Users identity', (
     /exactly one active Users record/
   );
 });
+
+
+test('inactive Users records receive no effective or newly synchronized Project assignments', () => {
+  const rows = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  const reader = assignmentSandbox(rows);
+  const readerGetter = reader.sandbox.getTableRecords_;
+  reader.sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }];
+    return readerGetter(tab);
+  };
+  assert.deepEqual(Array.from(reader.sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+
+  const sync = assignmentSandbox(rows);
+  const syncGetter = sync.sandbox.getTableRecords_;
+  sync.sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }];
+    return syncGetter(tab);
+  };
+  assert.throws(
+    () => sync.sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }, ['P-1'], null, 'NOW'),
+    /cannot be activated for an inactive Users record/
+  );
+  assert.equal(sync.calls.updates.length, 0);
+  assert.equal(sync.calls.inserts.length, 0);
+
+  sync.sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }, [], null, 'NOW');
+  assert.equal(sync.calls.updates[0].updates.Assignment_Status, 'Inactive');
+});
