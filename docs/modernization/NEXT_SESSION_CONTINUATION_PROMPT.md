@@ -1,28 +1,31 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-17 — 30 SOURCE-RULE REPLAY POLICIES VERIFIED
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Source/test commit:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`  
-**GitHub Actions:** [run 49957239488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957239488) passed **173/173** Node.js offline tests; 0 failed, 0 cancelled, 0 skipped.  
-**Branch HEAD before this documentation update:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`.  
+**Source/test commit:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**GitHub Actions:** [run 49957608488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957608488) passed **175/175** Node.js offline tests; 0 failed, 0 cancelled, 0 skipped.  
+**Branch HEAD before this documentation update:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`.  
 **Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
 
 ## Replay-policy progress
 
-The authorization crosswalk now records **30 implemented source-rule replay policies / 30 fail-closed endpoints** among 60 idempotent mutation endpoints. This is current-source replay reauthorization only; it does not approve draft target permission mappings or close underlying audit findings.
+The authorization crosswalk now records **31 implemented source-rule replay policies / 29 fail-closed endpoints** among 60 idempotent mutation endpoints. This is current-source replay reauthorization only; it does not approve draft target permission mappings or close underlying audit findings.
 
-New policy: `apiSaveMeetingRecord`. Completed replay rechecks current `Meeting_Management.create`, Project assignment and active Project; requires one unique current Meeting_ID owned by the Project; requires the current Created_By to match the authenticated actor; verifies the current Scheduled state; revalidates the current chair's Project membership; and permits only the exact minimal `{success, meetingId, status}` response. Three behavioral tests cover valid replay, wrong Project/actor/state, duplicate identity, stale chair membership and malformed/expanded responses.
+Two additional create-replay policies are implemented and behaviorally tested:
+
+- `apiSaveMeetingRecord`: current `Meeting_Management.create`, Project assignment and active Project; unique current Meeting_ID and same-Project ownership; same original creator; current Scheduled state; current chair membership; exact minimal success response.
+- `apiSaveChangeRequest`: current `Change_Management.create`, Project assignment and active Project; unique current Change_Request_ID and same-Project ownership; `Requested_By` must match the authenticated actor; current Draft state; current supporting-document validity and captured source-baseline identity/revision; exact minimal success response.
 
 The EVM tranche remains eight of nine implemented. `apiCalculateEvmPeriod` stays fail-closed: its calculation path does not itself revalidate all current execution references, Quality Acceptance links and approved evidence documents needed for safe replay disclosure. Full cumulative formula, control, provenance and exact snapshot recomputation is also still required. Do not weaken this to ID/status-only matching.
 
 ## Remaining review and programme status
 
-A source inventory of the 30 unresolved endpoints was completed across Project creation, baselines, WBS/Activity/Task/Dependency writes, progress, Quality Acceptance, Change Governance, calendar, trigger, escalation, deletion and archive workflows. Complex multi-record writes, progress rollups, hierarchy/reference checks, deferred capabilities and deletion audit correlation remain distinct replay-policy blockers. Continue the holistic source review; add policies only where current authorization, ownership, actor, response disclosure and side effects can be completely reconstructed and behaviorally tested.
+The remaining 29 unresolved endpoints cover Project creation/baselines, WBS/Activity/Task/Dependency writes, progress, Quality Acceptance, Change Governance transitions/approvals, calendar, trigger, escalation, deletion and archive workflows. Complex multi-record writes, progress rollups, hierarchy/reference checks, deferred capabilities and deletion audit correlation remain distinct replay-policy blockers. Continue the holistic source review; add policies only where current authorization, ownership, actor, response disclosure and side effects can be completely reconstructed and behaviorally tested.
 
 Existing findings remain OPEN: `PMS-SCH-024`, `PMS-NUM-001`, `PMS-SCH-022`, `PMS-SEC-022 / DEC-013`, and `PMS-SEC-023 / DEC-014`. No new finding was created and no audit/dependency status changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN; WP-03 remains AUDITING.
 
 ## Verification and boundary
 
-The 173/173 result is the complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
+The 175/175 result is the complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
 
 **Next exact action:** continue the holistic endpoint review, prioritizing high-impact hierarchy, progress, Quality/Change Governance and lifecycle/deletion paths. Keep every unresolved endpoint fail-closed until its complete source-specific replay contract and behavioral tests pass. Keep tracking documents synchronized and do not modify live environments.
 
