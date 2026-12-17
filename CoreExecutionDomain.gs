@@ -179,13 +179,15 @@ function pmsCoreExecutionAuthorize(input) {
   if (!projectId) return { allowed: false, reason: 'PROJECT_SCOPE_REQUIRED' };
 
   var actorUserId = pmsCoreExecutionText_(actor.userId);
-  var actorEmail = pmsCoreExecutionText_(actor.email).toLowerCase();
+  // DEC-016: stable authenticated User_ID is mandatory for non-Administrators.
+  // Email is a display/consistency snapshot only and must never authorize access.
+  if (!actorUserId) {
+    return { allowed: false, reason: 'AUTHENTICATED_USER_ID_REQUIRED' };
+  }
   var assignments = (input.assignments || []).filter(function (assignment) {
     if (!assignment || assignment.active !== true) return false;
     if (pmsCoreExecutionText_(assignment.projectId) !== projectId) return false;
-    var assignmentUserId = pmsCoreExecutionText_(assignment.userId);
-    if (actorUserId && assignmentUserId) return assignmentUserId === actorUserId;
-    return Boolean(actorEmail && pmsCoreExecutionText_(assignment.email).toLowerCase() === actorEmail);
+    return pmsCoreExecutionText_(assignment.userId) === actorUserId;
   });
 
   if (assignments.length !== 1) {
