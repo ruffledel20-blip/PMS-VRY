@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const security = fs.readFileSync(path.join(__dirname, '..', 'Security.gs'), 'utf8');
+const evmSource = fs.readFileSync(path.join(__dirname, '..', 'EVM.gs'), 'utf8');
 const start = security.indexOf('const PMS_IDEMPOTENCY_REPLAY_POLICIES_ =');
 const end = security.indexOf('\n});', start);
 const registry = security.slice(start, end);
@@ -15,12 +16,12 @@ const baseline = {
     JSON.stringify([{ controlPeriod: '2026-01', startDate: '2026-01-01', endDate: '2026-01-31', plannedValue: 100 }])
 };
 
-test('seven EVM mutation endpoints have source-specific replay policies', () => {
+test('eight EVM mutation endpoints have source-specific replay policies', () => {
   const endpoints = [
     'apiCreateEvmCostBaseline', 'apiApproveEvmCostBaseline',
     'apiCreateEvmEarnedValueEvidence', 'apiReviewEvmEarnedValueEvidence',
     'apiCreateEvmActualCost', 'apiReviewEvmActualCost',
-    'apiSubmitEvmPeriodControl'
+    'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl'
   ];
   for (const endpoint of endpoints) {
     assert.match(registry, new RegExp(endpoint + ': Object\\.freeze'));
@@ -28,8 +29,8 @@ test('seven EVM mutation endpoints have source-specific replay policies', () => 
   assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, 28);
 });
 
-test('period-control approval and EVM calculation remain fail-closed', () => {
-  assert.doesNotMatch(registry, /apiApproveEvmPeriodControl: Object\\.freeze/);
+test('EVM snapshot calculation remains fail-closed pending deterministic snapshot recomputation', () => {
+  assert.match(registry, /apiApproveEvmPeriodControl: Object\\.freeze/);
   assert.doesNotMatch(registry, /apiCalculateEvmPeriod: Object\\.freeze/);
 });
 
@@ -46,6 +47,7 @@ test('EVM replay helper requires exact response records, current Project permiss
     'evmValidateEvidenceReferences_',
     'evmValidateQualityAcceptance_',
     'evmApprovedDocuments_',
+    'evmRecomputePeriodControlApprovalReplay_',
     "record[reviewSpec.actorField]"
   ]) assert.ok(body.includes(required), 'missing EVM replay control: ' + required);
 });
@@ -57,7 +59,10 @@ function loadEvmReplaySandbox(record, latestBaseline, tabRows) {
     EVM_COST_BASELINES: 'EVM_Cost_Baselines',
     EVM_EARNED_VALUE_EVIDENCE: 'EVM_Earned_Value_Evidence',
     EVM_ACTUAL_COSTS: 'EVM_Actual_Costs',
-    EVM_PERIOD_CONTROLS: 'EVM_Period_Controls'
+    EVM_PERIOD_CONTROLS: 'EVM_Period_Controls',
+    EVM_PERIOD_SNAPSHOTS: 'EVM_Period_Snapshots',
+    QUALITY_ACCEPTANCE: 'Quality_Acceptance',
+    AUDIT_LOGS: 'Audit_Logs'
   };
   const rows = Object.assign({
     EVM_Cost_Baselines: [latestBaseline],
@@ -83,10 +88,40 @@ function loadEvmReplaySandbox(record, latestBaseline, tabRows) {
     evmAssertBaselineIntegrity_() { return true; },
     evmAssertApprovedCostChangeRequest_() { return true; },
     evmAssertPeriodOpenForReview_() { return true; },
+    evmAssertUniqueLedgerIdentities_(items, idField) {
+      const seen = new Set();
+      for (const item of items || []) {
+        const id = String(item[idField] || '').trim();
+        if (!id || seen.has(id)) throw new Error('duplicate or blank ledger identity');
+        seen.add(id);
+      }
+      return true;
+    },
+    evmAssertFinancialSourceLinks_(items, projectId) {
+      const seen = new Set();
+      for (const item of items || []) {
+        if (String(item.Approval_Status) === 'Rejected') continue;
+        const sourceId = String(item.Source_Financial_ID || '').trim();
+        if (!sourceId) continue;
+        if (seen.has(sourceId)) throw new Error('duplicate financial source');
+        seen.add(sourceId);
+        const matches = (rows.Financial_Monitoring || []).filter(x =>
+          String(x.Financial_ID) === sourceId && String(x.Project_ID) === projectId);
+        if (matches.length !== 1 || String(matches[0].Cost_Category) !== String(item.Cost_Category)) {
+          throw new Error('financial source mismatch');
+        }
+      }
+      return true;
+    },
     evmValidateEvidenceReferences_() { return true; },
     evmValidateQualityAcceptance_() { return { Status: 'Accepted' }; },
     evmApprovedDocuments_(projectId, ids) { return ids; },
     evmDate_(value) { return String(value); },
+    evmMoney_(value) {
+      const amount = Number(value);
+      if (!Number.isFinite(amount) || amount < 0) throw new Error('invalid EVM amount');
+      return amount;
+    },
     evmCanonicalJson_(value) {
       if (value === null || typeof value !== 'object') return JSON.stringify(value);
       if (Array.isArray(value)) return '[' + value.map(sandbox.evmCanonicalJson_).join(',') + ']';
@@ -101,6 +136,10 @@ function loadEvmReplaySandbox(record, latestBaseline, tabRows) {
   const helperEnd = security.indexOf('\nconst PMS_IDEMPOTENCY_REPLAY_POLICIES_', helperStart);
   vm.runInNewContext(security.slice(helperStart, helperEnd) +
     '\nthis.authorize = authorizeEvmReplay_;', sandbox);
+  const replayStart = evmSource.indexOf('function evmRecomputePeriodControlApprovalReplay_(');
+  const replayEnd = evmSource.indexOf('\nfunction apiApproveEvmPeriodControl', replayStart);
+  assert.ok(replayStart >= 0 && replayEnd > replayStart, 'period-control replay recomputation helper must exist');
+  vm.runInNewContext(evmSource.slice(replayStart, replayEnd), sandbox);
   return { sandbox, rows };
 }
 
@@ -273,4 +312,79 @@ test('revised baseline approval replay rechecks the exact prior approved revisio
     ['PRJ-1', 'CB-2'], {}, JSON.stringify({
       success: true, id: 'CB-2', status: 'Approved'
     })), false);
+});
+
+test('period-control approval replay recomputes both ledgers and withholds stale aggregates', () => {
+  const control = {
+    EVM_Control_ID: 'PC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01',
+    Period_Start: '2026-01-01', Period_End: '2026-01-31',
+    As_Of_Date: '2026-01-31', Currency_Code: 'PHP', Measurement_Method: 'Physical',
+    Evidence_Document_IDs_JSON: '[]', Status: 'Approved',
+    Submitted_By: 'submitter@example.test', Approved_By: 'approver@example.test',
+    Declared_EV_Evidence_Count: 1, Declared_Earned_Value_Total: 40,
+    Declared_Actual_Cost_Count: 1, Declared_Actual_Cost_Total: 50
+  };
+  const evidence = {
+    EV_Evidence_ID: 'EV-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01', Evidence_Date: '2026-01-15',
+    Currency_Code: 'PHP', Measurement_Method: 'Physical', Earned_Value_Amount: 40,
+    Approval_Status: 'Approved', Evidence_Document_IDs_JSON: '[]'
+  };
+  const actual = {
+    Actual_Cost_ID: 'AC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01', Cost_Date: '2026-01-15',
+    Currency_Code: 'PHP', Actual_Cost_Amount: 50, Cost_Category: 'Materials',
+    Approval_Status: 'Approved', Evidence_Document_IDs_JSON: '[]'
+  };
+  const setup = loadEvmReplaySandbox(control, baseline, {
+    EVM_Period_Controls: [control],
+    EVM_Earned_Value_Evidence: [evidence],
+    EVM_Actual_Costs: [actual]
+  });
+  const response = {
+    success: true, id: 'PC-1', status: 'Approved',
+    reconciledCount: 1, reconciledTotal: 50,
+    reconciledEarnedValueCount: 1, reconciledEarnedValueTotal: 40
+  };
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), true);
+  assert.equal(setup.sandbox.lastAction, 'approve');
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify({ ...response, reconciledTotal: 49 })), false);
+  setup.rows.EVM_Actual_Costs = [{ ...actual, Actual_Cost_Amount: 51 }];
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
+  setup.rows.EVM_Actual_Costs = [actual];
+  setup.rows.EVM_Period_Controls = [control, { ...control, EVM_Control_ID: 'PC-2' }];
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
+});
+
+test('period-control approval replay requires a different submitter and approved baseline revision', () => {
+  const control = {
+    EVM_Control_ID: 'PC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01',
+    Period_Start: '2026-01-01', Period_End: '2026-01-31',
+    As_Of_Date: '2026-01-31', Currency_Code: 'PHP', Measurement_Method: 'Physical',
+    Evidence_Document_IDs_JSON: '[]', Status: 'Approved',
+    Submitted_By: 'approver@example.test', Approved_By: 'approver@example.test',
+    Declared_EV_Evidence_Count: 0, Declared_Earned_Value_Total: 0,
+    Declared_Actual_Cost_Count: 0, Declared_Actual_Cost_Total: 0
+  };
+  const setup = loadEvmReplaySandbox(control, baseline, { EVM_Period_Controls: [control] });
+  const response = {
+    success: true, id: 'PC-1', status: 'Approved',
+    reconciledCount: 0, reconciledTotal: 0,
+    reconciledEarnedValueCount: 0, reconciledEarnedValueTotal: 0
+  };
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
+  const independent = { ...control, Submitted_By: 'submitter@example.test' };
+  setup.rows.EVM_Period_Controls = [independent];
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), true);
+  setup.sandbox.latestBaseline = { ...baseline, Baseline_Revision: 2 };
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
 });

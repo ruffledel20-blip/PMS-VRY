@@ -775,6 +775,120 @@ function apiSubmitEvmPeriodControl(projectId, payload) {
   } finally { if (ownsLock) lock.releaseLock(); }
 }
 
+
+/**
+ * Reconstructs the approved period-control aggregate response from current ledgers.
+ * Read-only: used only to decide whether a cached approval response may be disclosed.
+ */
+function evmRecomputePeriodControlApprovalReplay_(projectId, record) {
+  const pid = String(projectId || '').trim();
+  if (!pid || !record || String(record.Project_ID || '').trim() !== pid) return null;
+  const baseline = evmGetLatestApprovedBaseline_(pid);
+  if (!baseline || String(record.Cost_Baseline_ID || '') !== String(baseline.Cost_Baseline_ID || '') ||
+      Number(record.Baseline_Revision) !== Number(baseline.Baseline_Revision)) return null;
+
+  const controlStart = evmDate_(record.Period_Start, 'Period_Start');
+  const controlEnd = evmDate_(record.Period_End, 'Period_End');
+  const controlAsOf = evmDate_(record.As_Of_Date, 'As_Of_Date');
+  const baselinePeriods = JSON.parse(String(baseline.Time_Phased_Periods_JSON || '[]'));
+  if (!Array.isArray(baselinePeriods)) return null;
+  const baselinePeriod = baselinePeriods.find(function (period) {
+    return String(period.controlPeriod) === String(record.Control_Period || '');
+  });
+  if (!baselinePeriod || String(baselinePeriod.startDate) !== controlStart ||
+      String(baselinePeriod.endDate) !== controlEnd || controlAsOf !== controlEnd ||
+      String(record.Currency_Code || '').toUpperCase() !== String(baseline.Currency_Code || '').toUpperCase() ||
+      !String(record.Measurement_Method || '').trim()) return null;
+
+  const controls = (getTableRecords_(DB_CONFIG.TABS.EVM_PERIOD_CONTROLS) || []).filter(function (row) {
+    return String(row.Project_ID || '') === pid &&
+      String(row.Cost_Baseline_ID || '') === String(record.Cost_Baseline_ID || '') &&
+      Number(row.Baseline_Revision) === Number(record.Baseline_Revision) &&
+      String(row.Control_Period || '') === String(record.Control_Period || '') &&
+      String(row.As_Of_Date || '') === controlAsOf &&
+      String(row.Status || '') !== 'Rejected';
+  });
+  if (controls.length !== 1 ||
+      String(controls[0].EVM_Control_ID || '') !== String(record.EVM_Control_ID || '')) return null;
+
+  const controlDocumentIds = JSON.parse(String(record.Evidence_Document_IDs_JSON || '[]'));
+  const verifiedControlDocuments = evmApprovedDocuments_(pid, controlDocumentIds, false, 'EVM period reconciliation evidence');
+  if (evmCanonicalJson_(verifiedControlDocuments) !== evmCanonicalJson_(controlDocumentIds)) return null;
+
+  const earnedValues = (getTableRecords_(DB_CONFIG.TABS.EVM_EARNED_VALUE_EVIDENCE) || []).filter(function (row) {
+    return String(row.Project_ID) === pid && String(row.Cost_Baseline_ID) === String(record.Cost_Baseline_ID) &&
+      Number(row.Baseline_Revision) === Number(record.Baseline_Revision) &&
+      String(row.Control_Period) === String(record.Control_Period);
+  });
+  evmAssertUniqueLedgerIdentities_(earnedValues, 'EV_Evidence_ID', 'EVM earned-value evidence ledger');
+  earnedValues.forEach(function (row) {
+    const date = evmDate_(row.Evidence_Date, 'Earned Value Evidence_Date');
+    if (date < controlStart || date > controlAsOf) throw new Error('Earned Value evidence date is outside the selected approved control period.');
+  });
+  if (earnedValues.some(function (row) {
+    return String(row.Approval_Status) !== 'Approved' && String(row.Approval_Status) !== 'Rejected';
+  })) return null;
+  const approvedEarnedValues = earnedValues.filter(function (row) {
+    return String(row.Approval_Status) === 'Approved';
+  });
+  let earnedValueTotal = 0;
+  approvedEarnedValues.forEach(function (row) {
+    if (String(row.Currency_Code).toUpperCase() !== String(record.Currency_Code).toUpperCase() ||
+        String(row.Measurement_Method) !== String(record.Measurement_Method)) throw new Error('Earned Value evidence does not match the approved period control.');
+    evmValidateEvidenceReferences_(pid, row.Activity_ID, row.WBS_ID, row.Sub_Activity_ID, row.Task_ID);
+    if (row.Source_Acceptance_ID) {
+      evmValidateQualityAcceptance_(pid, row.Source_Acceptance_ID,
+        row.Activity_ID, row.WBS_ID, row.Sub_Activity_ID, row.Task_ID);
+    }
+    const ids = JSON.parse(String(row.Evidence_Document_IDs_JSON || '[]'));
+    const verified = evmApprovedDocuments_(pid, ids, true, 'Earned Value evidence');
+    if (evmCanonicalJson_(verified) !== evmCanonicalJson_(ids)) throw new Error('Earned Value evidence documents changed.');
+    earnedValueTotal += evmMoney_(row.Earned_Value_Amount, 'Earned_Value_Amount');
+  });
+  if (approvedEarnedValues.length !== Number(record.Declared_EV_Evidence_Count) ||
+      Math.abs(earnedValueTotal - Number(record.Declared_Earned_Value_Total)) > 0.01) return null;
+
+  const baselineActuals = (getTableRecords_(DB_CONFIG.TABS.EVM_ACTUAL_COSTS) || []).filter(function (row) {
+    return String(row.Project_ID) === pid && String(row.Cost_Baseline_ID) === String(record.Cost_Baseline_ID) &&
+      Number(row.Baseline_Revision) === Number(record.Baseline_Revision);
+  });
+  evmAssertUniqueLedgerIdentities_(baselineActuals, 'Actual_Cost_ID', 'EVM Actual Cost ledger');
+  evmAssertFinancialSourceLinks_(baselineActuals, pid, record.Cost_Baseline_ID,
+    record.Baseline_Revision, 'EVM Actual Cost ledger');
+  const actuals = baselineActuals.filter(function (row) {
+    return String(row.Control_Period) === String(record.Control_Period);
+  });
+  actuals.forEach(function (row) {
+    const date = evmDate_(row.Cost_Date, 'Actual Cost Cost_Date');
+    if (date < controlStart || date > controlAsOf) throw new Error('Actual Cost date is outside the selected approved control period.');
+  });
+  if (actuals.some(function (row) {
+    return String(row.Approval_Status) !== 'Approved' && String(row.Approval_Status) !== 'Rejected';
+  })) return null;
+  const approvedActuals = actuals.filter(function (row) {
+    return String(row.Approval_Status) === 'Approved';
+  });
+  let actualCostTotal = 0;
+  approvedActuals.forEach(function (row) {
+    if (String(row.Currency_Code).toUpperCase() !== String(record.Currency_Code).toUpperCase()) {
+      throw new Error('Actual Cost ledger contains a currency mismatch.');
+    }
+    const ids = JSON.parse(String(row.Evidence_Document_IDs_JSON || '[]'));
+    const verified = evmApprovedDocuments_(pid, ids, true, 'Actual Cost evidence');
+    if (evmCanonicalJson_(verified) !== evmCanonicalJson_(ids)) throw new Error('Actual Cost evidence documents changed.');
+    actualCostTotal += evmMoney_(row.Actual_Cost_Amount, 'Actual_Cost_Amount');
+  });
+  if (approvedActuals.length !== Number(record.Declared_Actual_Cost_Count) ||
+      Math.abs(actualCostTotal - Number(record.Declared_Actual_Cost_Total)) > 0.01) return null;
+
+  return {
+    reconciledCount: approvedActuals.length,
+    reconciledTotal: actualCostTotal,
+    reconciledEarnedValueCount: approvedEarnedValues.length,
+    reconciledEarnedValueTotal: earnedValueTotal
+  };
+}
+
 function apiApproveEvmPeriodControl(projectId, controlId) {
   const lock = LockService.getScriptLock();
   const ownsLock = !lock.hasLock();

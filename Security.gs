@@ -1975,6 +1975,11 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
       tab: DB_CONFIG.TABS.EVM_ACTUAL_COSTS, idField: 'Actual_Cost_ID',
       actorField: 'Approved_By', stateField: 'Approval_Status', action: 'approve',
       submittedByField: 'Submitted_By'
+    },
+    apiApproveEvmPeriodControl: {
+      tab: DB_CONFIG.TABS.EVM_PERIOD_CONTROLS, idField: 'EVM_Control_ID',
+      actorField: 'Approved_By', stateField: 'Status', action: 'approve',
+      submittedByField: 'Submitted_By'
     }
   };
   const createSpec = createSpecs[endpoint];
@@ -2124,6 +2129,17 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
   if (String(record[reviewSpec.stateField] || '') !== decision ||
       String(record[reviewSpec.actorField] || '').trim().toLowerCase() !== actor ||
       String(record[reviewSpec.submittedByField] || '').trim().toLowerCase() === actor) return false;
+
+  if (endpoint === 'apiApproveEvmPeriodControl') {
+    if (!exactKeys(response, ['success', 'id', 'status', 'reconciledCount', 'reconciledTotal',
+      'reconciledEarnedValueCount', 'reconciledEarnedValueTotal'])) return false;
+    const aggregates = evmRecomputePeriodControlApprovalReplay_(projectId, record);
+    if (!aggregates) return false;
+    return Number(response.reconciledCount) === aggregates.reconciledCount &&
+      Number(response.reconciledTotal) === aggregates.reconciledTotal &&
+      Number(response.reconciledEarnedValueCount) === aggregates.reconciledEarnedValueCount &&
+      Number(response.reconciledEarnedValueTotal) === aggregates.reconciledEarnedValueTotal;
+  }
 
   if (endpoint === 'apiApproveEvmCostBaseline') {
     evmAssertBaselineIntegrity_(record);
