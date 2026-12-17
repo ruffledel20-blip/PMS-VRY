@@ -162,3 +162,22 @@ The progress engine independently validates accepted-record ID uniqueness, exact
 **Replay remains fail-closed:** the ledger does not provide a durable unique request-to-acceptance/audit identity; the cached response also contains a derived roll-up dependent on all current accepted evidence and hierarchy state. Current document status, actor/assignment, exact node ancestry, acceptance uniqueness and progress recomputation would all need a read-only deterministic contract. Do not accept ID/status equality alone or rerun the append/audit/progress writers.
 
 This review confirms existing PMS-GOV-002, PMS-HIE-003/PMS-HIE-007 and DEP-127 relationships. No finding is added or closed; no target grant mapping or acceptance scenario is approved. The endpoint remains among the 29 fail-closed policies.
+
+
+## 12. Progress submission/review and conditional schedule synchronization
+
+### `apiSaveProgressLog` — remain fail-closed
+
+The source requires `Progress.create` for a new log or `Progress.edit` for an existing log and an active Project. Update scope is immutable; existing log ownership is checked. Project Team Members may edit only their own unreviewed logs; Approved/Rejected logs cannot be edited through the ordinary save path. Setting Approval_Status to Approved or Rejected additionally requires `Progress.approve`. Module and optional Activity references must be same-Project and active; the Activity must remain eligible/incomplete and belong to the selected Module.
+
+The optional schedule-apply path is role/status/request dependent. When selected, it additionally requires `Project_Schedule.edit` and a leaf Activity, then updates Activity actual/reported progress, quantity and status, may stamp actual start/finish dates, and recalculates hierarchy/Project progress. The log, audit and optional Activity/roll-up writes are read back and compensated together on failure. The response contains the log and a conditional rollup summary.
+
+Target permissions are `Progress.create|edit`, `Progress.approve` for approval decisions, and `Project_Schedule.edit` only for the approved schedule-synchronization effect. Replay remains fail-closed because the cached response may include conditional Activity/date/quantity changes and a derived roll-up; current log equality alone does not prove the exact original secondary effects or audit event.
+
+### `apiReviewProgressLog` — remain fail-closed
+
+The source requires `Progress.approve`, an active Project and a same-Project Progress Log with a valid decision transition. Repeating the same decision returns an idempotent no-op response without another audit. The linked Activity and Module are re-resolved, must remain same-Project/active, and the Activity's current Module must still match the log. If an Approved decision requests schedule synchronization, the source additionally requires `Project_Schedule.edit` and a leaf Activity; it updates Activity progress/quantity/status and may stamp actual dates, then recalculates hierarchy/Project progress. The decision log, audit and optional Activity/roll-up effects are read back and compensated on failure. The response contains the updated log and a conditional roll-up result.
+
+Target authorization must preserve the conditional `Project_Schedule.edit` check and must not treat `Progress.approve` as permission to edit the schedule. Replay remains fail-closed: current decision status alone cannot prove whether the original request synchronized the Activity, which exact after-image was applied, or the roll-up/audit response. Do not rerun the decision, Activity update or progress engine during replay.
+
+These source contracts support the existing progress and derived-effect controls, including DEP-127. No audit/dependency finding is added or closed; replay remains 31 implemented / 29 fail-closed.
