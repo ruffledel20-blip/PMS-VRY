@@ -1,0 +1,69 @@
+# RPC Completed-Replay Remaining Endpoint Review
+
+**Review date:** 2026-12-17  
+**Authoritative branch:** `modernization/control-baseline`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**Offline regression evidence:** GitHub Actions run [49957608488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957608488), 175 passed, 0 failed, 0 cancelled, 0 skipped.  
+**Review scope:** all 29 endpoints still marked `FAIL_CLOSED_NOT_IMPLEMENTED` in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`, checked against the live source bodies in `Code.gs`, `Governance.gs`, `EVM.gs` and the replay dispatcher/policy registry in `Security.gs`.
+
+## 1. Result
+
+All 29 unresolved endpoints were reviewed as a single source-contract tranche. No additional replay policy is enabled by this review. The existing fail-closed behavior is retained because each endpoint either has material secondary effects, needs current-state/provenance reconstruction beyond a simple record-ID/status check, performs global/system side effects, or is explicitly blocked by DEC-019.
+
+The 31 existing policies remain `IMPLEMENTED_SOURCE_RULE_REAUTHORIZATION`; the 29 reviewed endpoints remain `FAIL_CLOSED_NOT_IMPLEMENTED`. This is replay-readiness only. It does not approve target resource/action mappings, close authorization findings, establish integration readiness, or authorize TEST/Production mutation.
+
+## 2. Source-to-crosswalk corrections
+
+The source review found five crosswalk descriptions that did not accurately describe the current executable source path. The crosswalk is corrected with this addendum:
+
+| Endpoint | Verified current source behavior | Crosswalk correction |
+|---|---|---|
+| `apiQuickUpdateGanttActivity` | Calls `assertPermission_('Activities', 'edit', pid)`; resolves the Activity in the supplied Project, rejects archived/cross-Project records, updates allowlisted schedule/progress fields, recalculates project progress, writes audit, and compensates on failure. Response contains the updated Activity and roll-up summary. | Source authorization is `Activities.edit`, matching the target Activity resource. Remove the stale `WBS_Schedule.edit` source claim and stale source-resource-mismatch status. Replay remains fail-closed because the Activity and derived roll-up response must both be reconstructed exactly. |
+| `apiRecalculateWeightedProgress` | Calls `Project_Schedule.edit`; additionally requires `Projects.edit` only when changing `Progress_Method`, and `Quality_Management.view` when Accepted Quantity mode is used. It snapshots and recalculates hierarchy progress with rollback/read-back safeguards. | Source authorization is `Project_Schedule.edit` plus the stated conditional checks, matching the target disposition. Remove the stale `WBS_Schedule.edit` source claim and source-resource-mismatch status. Replay remains fail-closed pending complete deterministic current hierarchy and quality-evidence recomputation. |
+| `apiSaveDigestTriggerConfig` | Rejects every enable request immediately under DEC-019. Disabling an existing trigger configuration proceeds under `assertAdministrator_()` while holding the configuration lock; it changes Script Properties/triggers and writes audit, with compensating restoration on failure. | Replace the stale Projects.view / `isPhase17Admin_` description. Record trusted-Administrator authorization and disable-only behavior. No Project grant authorizes this global configuration operation. Replay remains fail-closed because current Script Property, trigger inventory and audit/rollback state must be reconciled. |
+| `apiCapturePmoSnapshot` | An unconditional DEC-019 error is the first executable statement. The subsequent authorization and storage code is unreachable. | Record no executed source authorization and identify the endpoint as blocked before any read/write path. Do not infer a Projects.edit grant from unreachable code. |
+| `apiUpsertEscalationItem` | An unconditional DEC-019 error is the first executable statement. The subsequent authorization and storage code is unreachable. | Record no executed source authorization and identify the endpoint as blocked before any read/write path. Do not infer a Projects.edit grant from unreachable code. |
+
+These corrections describe the current branch source. They do not change DEC-019 or authorize deferred capabilities.
+
+## 3. Reviewed endpoint disposition
+
+| Review area | Endpoints | Why replay remains fail-closed |
+|---|---|---|
+| Canonical hierarchy and relationships | `apiSaveMainWbs`, `apiSaveActivity`, `apiSaveSubActivity`, `apiSaveTask`, `apiSaveExecutionDependency` | Current parent/ancestry, same-Project ownership, active/archive state, safe reparenting, dependency graph/cycle state, conditional dependency writes, and exact response fields must be reconstructed. Historical IDs and ambiguous legacy parent representations cannot be inferred. |
+| Schedule and derived progress | `apiQuickUpdateGanttActivity`, `apiRecalculateWeightedProgress` | Both have derived progress effects. Gantt replay returns both a full Activity and roll-up summary; weighted recalculation writes across the hierarchy and may use Quality Acceptance evidence. A matching Activity ID or status is insufficient. |
+| Progress entry and approval | `apiSaveProgressLog`, `apiReviewProgressLog` | Save may update a linked Activity and recalculate hierarchy progress; review may approve/reject and optionally synchronize the Activity. Reauthorization must cover current approval state, reviewer/submitter ownership, secondary schedule permission, complete roll-up state, audit and rollback evidence. |
+| Quality acceptance | `apiRecordQualityAcceptance` | Appends accepted-quantity evidence, validates one execution node and its ancestry, validates supporting documents, then recalculates project progress. A replay policy must verify the exact acceptance row, current evidence-document validity, ancestry and derived progress state without rerunning the mutation. |
+| EVM calculation | `apiCalculateEvmPeriod` | The stored snapshot depends on the latest approved baseline, cumulative period controls, all EV/AC evidence, source provenance, completeness declarations, currency, formula outputs and segregation-of-duties controls. Full deterministic snapshot reconstruction is still required. |
+| Change Governance | `apiRecordChangeApproval`, `apiTransitionChangeRequest`, `apiUpsertUnifiedAction` | Approval stages include named assignees, delegation, role matching, stage order, no-self-approval and immutable decisions. Change Request transitions depend on approval chains and approved baseline revisions. Unified Actions depend on live source-record links, owner identity, evidence documents and lifecycle transitions. Minimal ID/status responses do not by themselves prove the complete current workflow contract. |
+| Project, baseline and calendar | `apiCreateProject`, `apiCreateProjectBaseline`, `apiAssignProjectCalendar`, `apiCreateProjectCalendarVersion` | Project creation writes a Project, creator assignment and audit as one compensated workflow. Baseline creation captures an immutable source snapshot and audit. Calendar assignment uses immutable versions, optimistic assignment versions and history; version creation is trusted-Administrator global configuration. Replay must verify all related rows and exact response disclosure. |
+| Delete and dynamic registry | `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWbsRecord`, `apiDeleteWeeklyReport` | Deletion removes the source row and returns a minimal success result. Existing before-image audit evidence is not uniquely linked to the original idempotency request. A record-ID/action match cannot distinguish delete/recreate/delete lifecycles. WBS and registry deletes also have source-specific cross-module, governed-record and reference-integrity preflights. Keep all deletion replay fail-closed until a durable unique request-to-audit-event identity exists and is tested. |
+| Archive and restore | `apiArchiveExecutionRecord`, `apiSetWbsRecordArchived` | Lifecycle direction has distinct target actions. Archive checks children and historical/governance/evidence references; restore must re-resolve valid active ancestry. These operations also recalculate derived progress and return a roll-up summary. Do not enable replay from ID/archive-flag matching alone. |
+| Global trigger and deferred PMO capabilities | `apiSaveDigestTriggerConfig`, `apiCapturePmoSnapshot`, `apiUpsertEscalationItem` | Trigger configuration is a trusted-Administrator global operation; enabling is blocked and only disabling is currently allowed. Snapshot capture and escalation upsert are blocked by immediate DEC-019 throws; their trailing code is unreachable. Deferred capabilities remain blocked regardless of replay-policy coverage. |
+
+**Count check:** 5 hierarchy/dependency endpoints + 2 schedule/derived-progress endpoints + 2 progress endpoints + 1 quality endpoint + 1 EVM endpoint + 3 governance endpoints + 4 project/baseline/calendar endpoints + 6 delete endpoints + 2 archive/restore endpoints + 3 global/PMO endpoints = 29.
+
+## 4. Security and integrity rules retained
+
+1. A completed replay must reconstruct current authentication from the current token and verify the original actor before consulting the endpoint policy.
+2. The policy must recheck the exact current source authorization, Project assignment/scope, record ownership, active/archive state, lifecycle and all relevant secondary references.
+3. The policy must validate the exact stored response shape and only disclose fields that remain valid against current state.
+4. Replay must never re-run the original mutation, progress engine, audit writer, trigger operation, or deletion.
+5. No generated identity, audit event, parent mapping, or historical reference may be guessed.
+6. Deletion replay remains blocked without a unique durable link between the idempotency request and the exact original audit event.
+7. DEC-019-deferred operations remain blocked; unreachable code is not an authorization contract.
+8. Keep all 29 endpoints fail-closed until the complete source-specific contract and behavioral tests pass.
+
+## 5. Programme status and boundary
+
+- Existing replay-policy coverage remains **31 implemented / 29 fail-closed** of 60 idempotent mutation endpoints.
+- The 175/175 result is the existing Node.js offline regression on the source/test commit above; this documentation review does not claim a new test run.
+- Target resource/action mappings remain subject to their existing approval/status controls. Replay-policy implementation does not approve them.
+- No new audit finding was created. Existing audit/dependency findings and statuses were not promoted or closed.
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN; WP-03 remains AUDITING.
+- No Apps Script/Sheets runtime, live spreadsheet, permission grant, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed.
+- Zero additional operating cost, historical-data/ID preservation, no silent correction, TEST-before-Production and explicit Production authorization remain binding.
+
+## 6. Next action
+
+Continue the endpoint-policy design only where a complete read-only current-state and response-disclosure contract can be proven. Prioritize the remaining create/update candidates only after verifying exact response shape, generated-ID resolution, actor/assignment ownership, immutable evidence and all secondary effects. Otherwise preserve fail-closed behavior. Keep the audit, dependency, acceptance, work-package and handoff registers synchronized; do not modify live environments.
