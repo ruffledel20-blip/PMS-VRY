@@ -967,3 +967,69 @@ Project creation must preallocate its exact Project_ID under its current lock be
 
 
 Change Set apply/reconciliation correlation is also closed without a new physical column: the original `REQUEST_RESERVED` Event_Details carries `changeSetId`/`changeRequestId`; reconciliation reservation carries `reconciliationOfRequestId`; and the original request receives `RECONCILIATION_RESOLVED`/`RECONCILIATION_RESUMED` with the reconciliation RPC's separate Request_ID and evidence references. The reconciler must find exactly one original apply request by Change_Set_ID + Change_Request_ID + validated Project_ID + endpoint and verify the ledger row; zero/multiple matches fail closed. `Change_Set_Journal` remains its existing 17-column shape.
+
+
+### 9.12. Shared Mutation Request Coordinator / Operation Writer / Canonical Audit Writer interface — 2026-12-17
+
+This section converts §§9.9–9.11 and the validated schema extension into one implementable interface contract. It does not authorize endpoint integration, runtime/schema initialization, live data access or TEST/Production changes.
+
+#### 9.12.1. Single ownership boundary
+
+The target request coordinator is the sole owner of the durable request lifecycle and the immutable request context. It must not impose a second ScriptLock on an endpoint that already owns one. Each endpoint declares exactly one lock mode:
+
+- **COORDINATOR_OWNS_LOCK:** coordinator acquires, flushes and releases the lock for endpoints with no existing lock owner.
+- **CALLER_OWNS_LOCK:** an endpoint/helper that already acquired the lock invokes the coordinator only after lock acquisition and passes an unforgeable in-process lock-held capability; the coordinator verifies ownership and never reacquires/releases it.
+- **TOP_LEVEL_TRANSFER:** endpoints with unconditional waitLock semantics (notably Change Set and database transfer/reset families) remain top-level lock owners. Their request reservation and writers execute inside that same critical section; no outer dispatcher lock is added.
+
+A missing/invalid ownership capability fails closed. Authorization, assignment/ownership checks, entity and parent-chain validation, and Project_ID derivation stay inside the existing critical section and precede request reservation. No callback may release a lock owned by another layer.
+
+#### 9.12.2. Immutable request context
+
+After endpoint preflight, the coordinator creates one immutable server-only context with these exact semantic fields:
+
+- `Request_ID`: unique durable API_Request_Ledger primary key.
+- `Actor_User_ID`: exact authenticated Users.User_ID; never email or a normalized/lowercased substitute.
+- `Actor_Identity_Snapshot`: immutable event-time identity snapshot.
+- `Endpoint`: canonical target endpoint name, never a legacy alias.
+- `Project_ID`: exact server-validated scope; blank only for an explicitly global endpoint. Project creation preallocates its exact ID before reservation.
+- `Idempotency_Key`: exact client key for idempotent endpoints; blank for non-idempotent intents.
+- `Scope_Key`: deterministic digest for keyed requests; for non-idempotent requests, a unique digest including the newly generated Request_ID.
+- `Payload_Fingerprint`: deterministic canonical payload digest for both request classes.
+- `Lock_Owner_Mode` and an internal lock-held capability: process-local coordination data, not persisted or accepted from client input.
+- `Audit_Intents`: ordered immutable non-Core audit descriptors and pre-generated Audit_IDs, if applicable.
+
+The context is frozen after reservation. Writers cannot replace actor, endpoint, Project_ID, Request_ID, Scope_Key or idempotency metadata. No writer may mint a second Request_ID.
+
+#### 9.12.3. Reservation and replay order
+
+1. Establish/verify the one lock owner.
+2. Resolve the exact stable actor and immutable snapshot.
+3. Run endpoint-specific authentication, permission, active Project_Assignment, object ownership, workflow, lifecycle and typed-parent/ancestry checks.
+4. Derive Project_ID from validated server-side entities/ancestry; reject conflicting client scope. Preallocate Project_ID for Project creation.
+5. Apply the endpoint's existing replay policy. Idempotent endpoints require a nonblank key. Non-idempotent endpoints require a blank key and always create a new Request_ID.
+6. For keyed requests, recompute and verify Scope_Key from exact actor/endpoint/Project/key, compare the canonical payload fingerprint, reauthorize before replay, replay only a read-back-verified COMPLETED response, reject changed payload, and block every non-completed state. Expiry never permits pruning or reuse.
+7. For blank-key requests, generate a fresh Request_ID and request-specific Scope_Key containing it; do not look up or replay a prior intent.
+8. Append API_Request_Ledger and the initial REQUEST_RESERVED event (including Change Set linkage and non-Core auditIntents where required); exact-read-back both, reconstructing REQUEST-owned EVENT_DETAILS evidence when chunked.
+9. Only after all reservation evidence is verified may a business writer execute.
+
+The request row is never deleted or reused. Expires_At controls replay eligibility only. Endpoint-specific replay policy remains authoritative; no global allowlist shortcut may bypass endpoint authorization.
+
+#### 9.12.4. Writer contracts and operation sequencing
+
+- **Core Execution Operation Writer:** accepts only the immutable context and the exact validated hierarchy mutation. It does not acquire a lock, resolve actor, reserve a request or create a Request_ID. For each actual hierarchy mutation it creates a unique Operation_ID, contiguous Operation_Sequence and Attempt_Number under the same Request_ID; persists before/after evidence and append-only operation events; records the intended Audit_ID and canonical descriptor fingerprint in OPERATION_PREPARED before the entity write; then exact-read-backs the entity and audit row. Operation_ID remains limited to Core Execution journal events.
+- **Canonical Audit Writer:** accepts the immutable context plus one typed event descriptor. It supports only the approved 28 Resource_Key values/nine Action_Key values and the approved optional/blank Entity and Project shapes. It does not infer Resource_Key from Module_Name or Entity_ID from Record_ID. It appends the predeclared Audit_ID, flushes and exact-reads by Audit_ID, comparing every canonical field including Request_ID, Actor_User_ID/snapshot, validated Project_ID, Resource/Action, typed entity, reason, evidence IDs and optional Operation_ID.
+- **Non-Core multi-event request:** all required event descriptors are precomputed before the first business write; ordered Audit_ID/sequence/fingerprint descriptors are stored in REQUEST_RESERVED.auditIntents. Large details use existing REQUEST-owned EVENT_DETAILS evidence chunks and must be reconstructed and verified before any write. Non-Core rows share Request_ID and leave Operation_ID blank unless an independently approved Core Execution operation exists.
+- **Read-only audited export:** reserves a durable non-idempotent Request_ID, writes no Operation_ID, appends per-resource export audit intents and completes through REQUEST_COMPLETED only after the response/evidence and audit rows are verified.
+
+#### 9.12.5. Failure, compensation and reconciliation
+
+- Before any business write, an unverified request reservation/event/evidence result stops execution; no later transition may be appended from a stale or unverified status.
+- Before audit commit, compensation is allowed only when read-back proves the exact attempted after-image is still present; compensation must restore and verify the exact before-image. Unknown/foreign state fails closed and remains reconciliation-required.
+- After any canonical Audit_Logs row is verified committed, never compensate/delete the business row or audit row. Any later response, projection, flush or lock-release ambiguity is a committed outcome requiring request reconciliation.
+- On write-then-throw for Audit_Logs, lookup by the predeclared Audit_ID and compare the complete expected row. Exact match means committed; absent/conflicting/unreadable means reconciliation. Never generate a replacement Audit_ID or blind-retry.
+- A request with multiple operations completes only after all operations, all intended audit rows, response representation/evidence, terminal request event, projections and flush have been verified. Trusted reconciliation/resume retains Request_ID and allocates new Operation_ID/Attempt_Number; it never invents missing event history.
+
+#### 9.12.6. Offline acceptance before integration
+
+Add deterministic tests for each lock-owner mode/no nested lock; actor casing and no email fallback; validated Project scope and Project preallocation; keyed replay/conflict/reauthorization; blank-key distinct Request_ID/Scope_Key; no pruning/reuse; reservation/event/evidence append-readback; 1–101 ordered audit intents and chunk reconstruction; duplicate/conflicting/missing Audit_ID outcomes; multi-operation sequence/attempt under one Request_ID; mixed resource/action/entity shapes and optional Operation_ID; Change Set correlation; audited export completion; pre-commit exact compensation; post-commit no-compensation; and reconciliation after every ambiguous append/flush/release boundary. Existing acceptance IDs remain NOT_STARTED until their defined execution environment and evidence requirements are met.
+
