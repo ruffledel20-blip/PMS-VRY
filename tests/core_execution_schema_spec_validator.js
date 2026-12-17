@@ -431,6 +431,10 @@ function validateClosureRegisters(rootDir) {
   const targetMatrixCount = targetMatrixRows.length;
   const approvedTargetDictionaryRows = targetDictionary.rows.filter(row => row.metadata_status !== 'PROPOSED_LOGICAL_CONTRACT_PHYSICAL_SPEC_OPEN');
   const proposedDocumentControlDictionaryRows = targetDictionary.rows.filter(row => row.metadata_status === 'PROPOSED_LOGICAL_CONTRACT_PHYSICAL_SPEC_OPEN');
+  const targetDictionaryKeys = targetDictionary.rows.map(row => row.table_key + '|' + row.field_name);
+  if (targetDictionary.rows.length !== 254) add('TARGET_DICTIONARY_RECORD_COUNT_MISMATCH', 'Expected 254 target dictionary rows: 108 approved and 146 proposed Document Control fields.');
+  if (new Set(targetDictionaryKeys).size !== targetDictionaryKeys.length) add('DUPLICATE_TARGET_DICTIONARY_FIELD', 'Target dictionary table_key/field_name pairs must be unique.');
+
   if (targetMatrixCount !== approvedTargetDictionaryRows.length || targetMatrixCount !== 108) add('TARGET_FIELD_TRACEABILITY_COUNT_MISMATCH', 'Approved target dictionary and matrix must both contain 108 logical/physical field records.');
   const targetMatrixKeys = new Set(targetMatrixRows.map(row => String(row.source_table_key).toUpperCase() + '|' + row.source_field));
   for (const row of approvedTargetDictionaryRows) if (!targetMatrixKeys.has(String(row.table_key).toUpperCase() + '|' + row.field_name)) add('TARGET_DICTIONARY_FIELD_MISSING_FROM_MATRIX', row.table_key + '|' + row.field_name);
@@ -456,15 +460,15 @@ function validateClosureRegisters(rootDir) {
   if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
   if (relationshipRegister.rows.length !== 205) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 205 relationship records, including proposed Document Control relationships; two pre-existing Project_Assignments duplicate tuples remain unchanged.');
   if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 source relationship traceability rows.');
-  const proposedActorTraceFields = crosswalk.rows.filter(row => row.record_type === 'TARGET_FIELD');
-  const proposedActorTraceRelationships = crosswalk.rows.filter(row => row.record_type === 'TARGET_RELATIONSHIP');
-  if (proposedActorTraceFields.length !== 146) add('DOCUMENT_CONTROL_TRACE_FIELD_COUNT_MISMATCH', 'Expected 146 proposed target-field traceability records.');
-  if (proposedActorTraceRelationships.length !== 54) add('DOCUMENT_CONTROL_TRACE_RELATIONSHIP_COUNT_MISMATCH', 'Expected 54 proposed target relationship traceability records.');
-  const proposedActorTraceFieldKeys = new Set(proposedActorTraceFields.map(row => row.target_table_or_entity + '|' + row.target_key));
-  for (const row of proposedDocumentControlDictionaryRows) if (!proposedActorTraceFieldKeys.has(row.table_key + '|' + row.field_name)) add('DOCUMENT_CONTROL_FIELD_TRACEABILITY_MISSING', row.table_key + '|' + row.field_name);
-  const proposedActorTraceRelationshipKeys = new Set(proposedActorTraceRelationships.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
+  const proposedDocumentControlTraceFields = crosswalk.rows.filter(row => row.record_type === 'TARGET_FIELD');
+  const proposedDocumentControlTraceRelationships = crosswalk.rows.filter(row => row.record_type === 'TARGET_RELATIONSHIP');
+  if (proposedDocumentControlTraceFields.length !== 146) add('DOCUMENT_CONTROL_TRACE_FIELD_COUNT_MISMATCH', 'Expected 146 proposed target-field traceability records.');
+  if (proposedDocumentControlTraceRelationships.length !== 54) add('DOCUMENT_CONTROL_TRACE_RELATIONSHIP_COUNT_MISMATCH', 'Expected 54 proposed target relationship traceability records.');
+  const proposedDocumentControlTraceFieldKeys = new Set(proposedDocumentControlTraceFields.map(row => row.target_table_or_entity + '|' + row.target_key));
+  for (const row of proposedDocumentControlDictionaryRows) if (!proposedDocumentControlTraceFieldKeys.has(row.table_key + '|' + row.field_name)) add('DOCUMENT_CONTROL_FIELD_TRACEABILITY_MISSING', row.table_key + '|' + row.field_name);
+  const proposedDocumentControlTraceRelationshipKeys = new Set(proposedDocumentControlTraceRelationships.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
   const docActorRelationshipRows = relationshipRegister.rows.filter(row => (row.source_table === 'Document_Revision_Review_Attempts' && row.source_field === 'Submitted_By_User_ID') || (['Document_Revision_Events', 'Document_Transmittal_Events', 'Transmittal_Recipient_Assignment_Events'].includes(row.source_table) && row.source_field === 'Actor_User_ID'));
-  for (const row of docActorRelationshipRows) if (!proposedActorTraceRelationshipKeys.has(row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key)) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_TRACEABILITY_MISSING', row.source_table + '|' + row.source_field);
+  for (const row of docActorRelationshipRows) if (!proposedDocumentControlTraceRelationshipKeys.has(row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key)) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_TRACEABILITY_MISSING', row.source_table + '|' + row.source_field);
   const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
   for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
@@ -495,7 +499,7 @@ function validateClosureRegisters(rootDir) {
   ]);
   const docTargetRelationshipRows = relationshipRegister.rows.filter(row => docTargetTableNames.has(row.source_table));
   const docTargetMatrixRows = canonicalMatrixRows.filter(row => docTargetTableNames.has(row.source_table_label));
-  const docTargetTraceRows = proposedActorTraceRelationships.filter(row => docTargetTableNames.has(row.source_table));
+  const docTargetTraceRows = proposedDocumentControlTraceRelationships.filter(row => docTargetTableNames.has(row.source_table));
   if (docTargetRelationshipRows.length !== 54 || docTargetMatrixRows.length !== 54 || docTargetTraceRows.length !== 54) {
     add('DOCUMENT_CONTROL_RELATIONSHIP_TRACEABILITY_COUNT_MISMATCH', JSON.stringify({
       relationshipRegister: docTargetRelationshipRows.length,
@@ -521,10 +525,11 @@ function validateClosureRegisters(rootDir) {
       closureMatrixRows: matrixRows.length,
       sourceFieldsCovered: sourceKeys.size,
       targetFieldsCovered: targetMatrixCount,
+      targetDictionaryRows: targetDictionary.rows.length,
       proposedLogicalDocumentControlFields: proposedDocumentControlDictionaryRows.length,
       proposedDocumentControlActorRelationships: docActorRelationshipRows.length,
-      proposedDocumentControlTraceFields: proposedActorTraceFields.length,
-      proposedDocumentControlTraceRelationships: proposedActorTraceRelationships.length,
+      proposedDocumentControlTraceFields: proposedDocumentControlTraceFields.length,
+      proposedDocumentControlTraceRelationships: proposedDocumentControlTraceRelationships.length,
       proposedDocumentControlRelationships: docTargetRelationshipRows.length,
       partialAndUnclassifiedFields: dictStatusCounts.PARTIAL_EVIDENCE + dictStatusCounts.UNCLASSIFIED,
       sourceInventoryTables: schemaInventory.rows.length,
