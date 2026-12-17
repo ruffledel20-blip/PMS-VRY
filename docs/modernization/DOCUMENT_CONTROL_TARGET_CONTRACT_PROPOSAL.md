@@ -739,3 +739,16 @@ Therefore:
 - This is a design blocker, not a new binding decision. DEC-016/017/018 remain unchanged; no existing approval is silently expanded.
 
 The canonical field dictionary/closure matrix retain `Operation_ID` as a proposed correlation field with an unresolved target. The relationship register intentionally contains no Document Control `Operation_ID` FK or Audit_Logs entity FK until the cross-domain journal/audit contract is approved. Existing Core Execution operation and audit relationships remain unchanged.
+
+
+### 21.11 Recommended minimal cross-domain audit resolution — pending approval
+
+For review, the least disruptive zero-cost candidate is:
+
+1. Keep `Core_Execution_Operation_Journal` and its `Operation_ID` contract scoped to the five hierarchy entities already approved by DEC-016/017/018. Do not rename it or broaden its `Entity_Key` allowlist as part of Document Control.
+2. Use `Request_ID` → `API_Request_Ledger.Request_ID` for RPC-originated Document Control attempts/events/receipts. The domain event/attempt/receipt IDs remain the immutable identity of each domain record.
+3. Extend the shared `Audit_Logs.Entity_Key` typed-entity allowlist through an explicit DEC-018 addendum to include the approved Document Control aggregate/event entity keys. A shared audit row can then reference the exact canonical domain entity/event ID and the originating `Request_ID`.
+4. Leave `Audit_Logs.Operation_ID` blank for non-Core Execution Document Control operations; preserve its existing typed FK and uniqueness semantics for Core Execution operations only.
+5. After approval, remove `Operation_ID` from Document Control event/attempt/receipt envelopes unless a distinct, evidenced operation identity is still required. Do not make that removal now; it is a proposed cross-domain contract change.
+
+This candidate reuses the existing request ledger and shared audit surface, avoids a second per-domain operation journal and avoids expanding the Core Execution journal beyond its approved purpose. It does require an explicit audit-schema extension and corresponding tests, so it is not binding and is not authorization to change DEC-018, physical headers or runtime code. If the user prefers a single generalized application operation journal, that alternative must be designed as a coherent replacement/extension rather than an implicit alias.
