@@ -242,3 +242,74 @@ test('quality inspection result replay requires the current approved permission 
   );
   assert.equal(result, true);
 });
+\n
+function createCompletedReplayHarness(currentContext, policyResult) {
+  const calls = [];
+  const sandbox = {
+    AUTH_CALL_TOKEN_: 'previous-token',
+    AUTH_CONTEXT_CACHE_: { key: 'previous', value: {} },
+    DB_CONFIG: { TABS: {
+      AUTH_SESSIONS: 'Auth_Sessions', USERS: 'Users',
+      ROLE_PERMISSIONS: 'Role_Permissions', PROJECT_ASSIGNMENTS: 'Project_Assignments'
+    }},
+    PMS_IDEMPOTENCY_REPLAY_POLICIES_: {
+      testEndpoint: {
+        status: 'APPROVED',
+        authorize(args, ctx, responseJson) {
+          calls.push({ type: 'policy', args, ctx, responseJson });
+          return policyResult;
+        }
+      }
+    },
+    invalidateTableCache_(tabName) { calls.push({ type: 'invalidate', tabName }); },
+    getCurrentUserContext_() {
+      calls.push({ type: 'context', token: sandbox.AUTH_CALL_TOKEN_ });
+      return currentContext;
+    }
+  };
+  vm.runInNewContext(
+    functionBody('authorizeCompletedIdempotencyReplay_') +
+      '\\nthis.authorizeCompletedIdempotencyReplay_ = authorizeCompletedIdempotencyReplay_;',
+    sandbox
+  );
+  return { authorize: sandbox.authorizeCompletedIdempotencyReplay_, sandbox, calls };
+}
+
+test('completed replay refreshes authorization state and passes stored response after actor verification', () => {
+  const harness = createCompletedReplayHarness({
+    authenticated: true, email: 'person@example.test', user: { userId: 'USER-1' }
+  }, true);
+  const result = harness.authorize('testEndpoint', ['arg'], 'current-token', 'user-1', '{"success":true}');
+  assert.equal(result, true);
+  assert.deepEqual(harness.calls.filter(x => x.type === 'invalidate').map(x => x.tabName), [
+    'Auth_Sessions', 'Users', 'Role_Permissions', 'Project_Assignments'
+  ]);
+  assert.equal(harness.calls.find(x => x.type === 'context').token, 'current-token');
+  assert.equal(harness.calls.find(x => x.type === 'policy').responseJson, '{"success":true}');
+  assert.equal(harness.sandbox.AUTH_CALL_TOKEN_, '');
+  assert.equal(harness.sandbox.AUTH_CONTEXT_CACHE_, null);
+});
+
+test('completed replay rejects an actor change before invoking the endpoint policy', () => {
+  const harness = createCompletedReplayHarness({
+    authenticated: true, email: 'person@example.test', user: { userId: 'USER-2' }
+  }, true);
+  assert.throws(
+    () => harness.authorize('testEndpoint', [], 'current-token', 'user-1', '{"success":true}'),
+    /actor does not match/
+  );
+  assert.equal(harness.calls.some(x => x.type === 'policy'), false);
+  assert.equal(harness.sandbox.AUTH_CALL_TOKEN_, '');
+  assert.equal(harness.sandbox.AUTH_CONTEXT_CACHE_, null);
+});
+
+test('completed replay rejects a policy denial after rebuilding current identity', () => {
+  const harness = createCompletedReplayHarness({
+    authenticated: true, email: 'person@example.test', user: { userId: 'USER-1' }
+  }, false);
+  assert.throws(
+    () => harness.authorize('testEndpoint', [], 'current-token', 'user-1', '{"success":true}'),
+    /current endpoint authorization or response-disclosure checks did not pass/
+  );
+  assert.equal(harness.calls.some(x => x.type === 'policy'), true);
+});
