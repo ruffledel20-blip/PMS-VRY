@@ -463,6 +463,7 @@ function validateClosureRegisters(rootDir) {
   const proposedActorTraceFieldKeys = new Set(proposedActorTraceFields.map(row => row.target_table_or_entity + '|' + row.target_key));
   for (const row of proposedActorDictionaryRows) if (!proposedActorTraceFieldKeys.has(row.table_key + '|' + row.field_name)) add('DOCUMENT_CONTROL_ACTOR_FIELD_TRACEABILITY_MISSING', row.table_key + '|' + row.field_name);
   const proposedActorTraceRelationshipKeys = new Set(proposedActorTraceRelationships.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
+  const docActorRelationshipRows = relationshipRegister.rows.filter(row => (row.source_table === 'Document_Revision_Review_Attempts' && row.source_field === 'Submitted_By_User_ID') || (['Document_Revision_Events', 'Document_Transmittal_Events', 'Transmittal_Recipient_Assignment_Events'].includes(row.source_table) && row.source_field === 'Actor_User_ID'));
   for (const row of docActorRelationshipRows) if (!proposedActorTraceRelationshipKeys.has(row.source_table + '|' + row.source_field + '|' + row.target_table + '|' + row.target_key)) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_TRACEABILITY_MISSING', row.source_table + '|' + row.source_field);
   const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
   for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
@@ -477,7 +478,6 @@ function validateClosureRegisters(rootDir) {
   const targetRelationRows = relationshipRegister.rows.filter(row => targetTableNames.has(row.source_table) && /DEC-016|DEC-017|DEC-018/.test(row.source_evidence_or_open_question || ''));
   if (targetRelationRows.length !== 27) add('TARGET_RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 27 DEC-016/017/018 target relationship rows; found ' + targetRelationRows.length + '.');
   for (const row of targetRelationRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('TARGET_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
-  const docActorRelationshipRows = relationshipRegister.rows.filter(row => (row.source_table === 'Document_Revision_Review_Attempts' && row.source_field === 'Submitted_By_User_ID') || (['Document_Revision_Events', 'Document_Transmittal_Events', 'Transmittal_Recipient_Assignment_Events'].includes(row.source_table) && row.source_field === 'Actor_User_ID'));
   if (docActorRelationshipRows.length !== 4) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_COUNT_MISMATCH', 'Expected four conditional Document Control actor relationships.');
   for (const row of docActorRelationshipRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
