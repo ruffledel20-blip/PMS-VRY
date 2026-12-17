@@ -8179,3 +8179,8 @@ No deployed settings were inspected or changed; no email was sent; no applicatio
 **Exact next action:** verify the live branch head and CI for the latest documentation commit; then reconcile the multi-recipient relationship cardinalities and transmittal issue/cancel/reissue lifecycle against canonical schema and relationship registers, updating the affected tracking records without changing source code or environments.
 
 No application source/test code, physical schema, live data, TEST/DEVELOP/Production resource, deployment, email or migration was changed.
+
+
+## Post-decision offline CI evidence — 2026-12-17
+
+GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc3297da00 and completed with conclusion SUCCESS. The “Complete Node.js offline regression” job completed successfully. This is offline repository regression only; it is not isolated TEST acceptance, migration validation or Production approval.
