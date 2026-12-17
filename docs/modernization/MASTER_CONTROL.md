@@ -1,3 +1,9 @@
+# Latest verification addendum — 2026-12-17
+
+The authoritative branch is at `30d1d63ced9b7e37aa28e078fecc93cb031e4210`. GitHub Actions [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935) completed the full Node.js offline regression on that documentation-only branch update: **175 passed, 0 failed**, Node.js 24. The application/test source baseline remains `bbc2764cffe933bd4bdf3676cc813dc02044bc30`; the five commits after it contain documentation-only changes. Replay-policy coverage remains 31 implemented / 29 fail-closed. No runtime integration, TEST acceptance, migration, deployment, audit closure, dependency closure or Production authorization is implied.
+
+---
+
 # PMS-VRY Comprehensive Modernization Programme
 
 **Programme ID:** PMS-VRY-MODERNIZATION  
