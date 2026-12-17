@@ -1932,9 +1932,88 @@ const PMS_IDEMPOTENT_MUTATION_ENDPOINTS_ = Object.freeze([
   'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl', 'apiCalculateEvmPeriod'
 ]);
 const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
-  // Intentionally empty: all 60 idempotent endpoints remain DRAFT_NOT_APPROVED
-  // in RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv. A policy must provide
-  // an endpoint-specific, read-only authorization and response-disclosure check.
+  // These policies preserve the exact current source permission checks and add
+  // current Project assignment, exact record ownership and response/current-state
+  // matching. They disclose only the minimal success/identity/status response.
+  apiApproveDocumentRevision: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Document_Control', action: 'approve', tab: 'DOCUMENT_REGISTER',
+      idField: 'Document_Record_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'documentRecordId', status: 'Approved', label: 'Document revision'
+    });
+  }}),
+  apiRejectDocumentRevision: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Document_Control', action: 'approve', tab: 'DOCUMENT_REGISTER',
+      idField: 'Document_Record_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'documentRecordId', status: 'Rejected', label: 'Document revision'
+    });
+  }}),
+  apiSubmitDocumentRevisionForReview: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Document_Control', action: 'edit', tab: 'DOCUMENT_REGISTER',
+      idField: 'Document_Record_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'documentRecordId', status: 'UnderReview',
+      responseExtraField: 'transmittalNumber', recordExtraField: 'Transmittal_Number',
+      label: 'Document revision'
+    });
+  }}),
+  apiVerifyQualityAction: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Quality_Management', action: 'approve', tab: 'QUALITY_ACTIONS',
+      idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'qualityActionId', status: 'Verified', label: 'Quality Action'
+    });
+  }}),
+  apiTransitionQualityAction: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Quality_Management', action: 'edit', tab: 'QUALITY_ACTIONS',
+      idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'qualityActionId', statusArg: 2, label: 'Quality Action'
+    });
+  }}),
+  apiTransitionQualityNcr: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Quality_Management',
+      // Trim before choosing the action so whitespace cannot downgrade a close
+      // operation from approve to edit during replay authorization.
+      action: function (values) { return String(values[2] || '').trim() === 'Closed' ? 'approve' : 'edit'; },
+      tab: 'QUALITY_NCR', idField: 'NCR_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'ncrId', statusArg: 2, label: 'Quality NCR'
+    });
+  }}),
+  apiTransitionUnifiedAction: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Action_Register', action: 'edit', tab: 'UNIFIED_ACTIONS',
+      idField: 'Action_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'actionId', statusArg: 2, label: 'Unified Action'
+    });
+  }}),
+  apiTransitionMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Meeting_Management',
+      action: function (values) { return String(values[2] || '').trim() === 'Closed' ? 'approve' : 'edit'; },
+      tab: 'MEETINGS', idField: 'Meeting_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'meetingId', statusArg: 2, label: 'Meeting'
+    });
+  }}),
+  apiAcknowledgeDocumentTransmittal: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    const projectId = String(args[0] || '').trim();
+    const documentId = String(args[1] || '').trim();
+    const recipient = String(args[2] || '').trim().toLowerCase();
+    if (!projectId || !documentId || !recipient ||
+        recipient !== String((ctx && ctx.email) || '').trim().toLowerCase()) return false;
+    const current = assertPermission_('Document_Control', 'edit', projectId);
+    assertProjectAssignment_(current, projectId);
+    const row = findRecordRowById_(DB_CONFIG.TABS.DOCUMENT_REGISTER, 'Document_Record_ID', documentId);
+    assertRecordProjectOwnership_(row, projectId, 'Document revision');
+    const response = JSON.parse(String(responseJson || ''));
+    return response && response.success === true &&
+      String(response.documentRecordId || '') === documentId &&
+      String(response.transmittalNumber || '') === String(row.Transmittal_Number || '') &&
+      String(response.receivedAt || '') === String(row.Transmittal_Received_At || '') &&
+      String(row.Transmittal_Received_By || '').trim().toLowerCase() === recipient;
+  }})
 });
 const PMS_IDEMPOTENCY_RETENTION_DAYS_ = 90;
 const PMS_IDEMPOTENCY_MAX_RESPONSE_CHARS_ = 40000;
@@ -2074,6 +2153,31 @@ function invalidateCompletedIdempotencyReplays_(reason, updatedAt) {
  * parsing/disclosure inside the approved endpoint policy; the dispatcher only
  * parses the response for return after this gate succeeds.
  */
+function authorizeProjectRecordReplay_(args, ctx, responseJson, config) {
+  const projectId = String(args[config.projectArg] || '').trim();
+  const recordId = String(args[config.recordArg] || '').trim();
+  if (!projectId || !recordId) return false;
+  const action = typeof config.action === 'function' ? config.action(args) : config.action;
+  const current = assertPermission_(config.module, action, projectId);
+  assertProjectAssignment_(current, projectId);
+  const record = findRecordRowById_(DB_CONFIG.TABS[config.tab], config.idField, recordId);
+  // This resolver intentionally rejects archived records. Replay disclosure
+  // does not inherit the source mutation's ability to bypass a later archive.
+  assertRecordProjectOwnership_(record, projectId, config.label || 'Record');
+  const response = JSON.parse(String(responseJson || ''));
+  if (!response || response.success !== true ||
+      String(response[config.responseIdField] || '') !== recordId) return false;
+  const expectedStatus = config.statusArg === undefined
+    ? String(config.status || '')
+    : String(args[config.statusArg] || '').trim();
+  if (expectedStatus &&
+      (String(response.status || '') !== expectedStatus ||
+       String(record.Status || '') !== expectedStatus)) return false;
+  if (config.responseExtraField &&
+      String(response[config.responseExtraField] || '') !== String(record[config.recordExtraField] || '')) return false;
+  return true;
+}
+
 function authorizeCompletedIdempotencyReplay_(endpoint, args, token, expectedActor, storedResponseJson) {
   const policy = PMS_IDEMPOTENCY_REPLAY_POLICIES_[String(endpoint || '').trim()];
   if (!policy || policy.status !== 'APPROVED' || typeof policy.authorize !== 'function') {
