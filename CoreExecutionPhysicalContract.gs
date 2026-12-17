@@ -269,7 +269,11 @@ function pmsCorePhysicalAppendUniqueAudit(port, expectedRow) {
   }
   if (existing) {
     if (!pmsCorePhysicalRowsEqual_(existing, expectedRow)) throw new Error('AUDIT_OPERATION_ID_CONFLICT');
-    return existing;
+    var existingById = port.findAuditById(expectedRow.Audit_ID);
+    if (!existingById || !pmsCorePhysicalRowsEqual_(existingById, expectedRow)) {
+      throw new Error('AUDIT_READBACK_MISMATCH');
+    }
+    return existingById;
   }
   try {
     port.appendAuditRow(expectedRow);
