@@ -411,7 +411,7 @@ The following map distinguishes the endpoint's own lock from a helper-owned lock
 | Project controls and progress (`Code.gs`) | `apiSaveProjectControlRecord`, `apiDeleteProjectControlRecord`, `apiSaveProgressLog`, `apiReviewProgressLog` | Exact registry or Progress permission; validates Project ownership and linked hierarchy. Progress review may also update a linked Activity and recalculate derived roll-ups. | Each uses ownership-aware ScriptLock and is idempotency-eligible. Progress review must use one Request_ID for both Progress.approve and the correlated Project_Schedule.edit secondary event, with separate evidence. |
 | Weekly reporting, workload, procurement and financials (`Code.gs`) | `apiSaveWeeklyReport`, `apiDeleteWeeklyReport`, `apiSaveTeamWorkloadAssignment`, `apiDeleteTeamWorkloadAssignment`, `apiSaveProcurementItem`, `apiDeleteProcurementItem`, `apiSaveFinancialItem`, `apiDeleteFinancialItem` | Exact resource/action permission and Project/record ownership checks; optional Module or source references are checked against the same Project. | Each uses ownership-aware ScriptLock and is idempotency-eligible. Project scope must come from validated record/parent ancestry, not the argument-only digest helper. |
 | Project calendar (`Code.gs` + `Database.gs`) | `apiCreateProjectCalendarVersion` → `createProjectCalendarVersion_()`; `apiAssignProjectCalendar` → `assignProjectCalendarToProject_()` | Calendar catalog creation requires trusted Administrator. Assignment requires `WBS_Schedule.edit`, active Project and exact calendar/version/hash/assignment history. | RPC wrappers do not acquire a lock themselves. The Database.gs helpers acquire ScriptLock with `hasLock()` ownership checks and revalidate authorization after lock acquisition. Both endpoints are idempotency-eligible. Preserve helper-owned locking; do not add an unconditional dispatcher lock without refactoring. |
-| Aggregate export (`Code.gs`) | `apiExportScopedDatasetCsv` | Performs exact Export permission checks for the selected dataset; composite Schedule export reads nine source tables that map to the eight approved canonical resource keys. | No ScriptLock; appends an Audit_Logs event after reading/export assembly; not in the idempotency allowlist. It is an audited RPC request and needs a durable Request_ID, atomic permission preflight and one correlated event per included canonical resource. It has no Core Execution Operation_ID. |
+| Aggregate export (`Code.gs`) | `apiExportScopedDatasetCsv` | Performs exact Export permission checks for the selected dataset; composite Schedule export reads nine source tables that map to the eight approved canonical resource keys. | No ScriptLock; appends an Audit_Logs event after reading/export assembly; not in the idempotency allowlist. It is an audited RPC request and needs a durable non-idempotent Request_ID, atomic permission preflight, `REQUEST_COMPLETED` (endpoint/rowCount/canonical resource set/optional response evidence), and one correlated Export event per included canonical resource. It has no Core Execution Operation_ID; oversized CSV response is stored as evidence. |
 | PMO digest export (`Code.gs`) | `apiExportUnifiedPmoDigest` | Read-only digest construction after preflighting the complete Export permission union. | No business mutation and no audit append in this endpoint; do not classify it as a mutation merely because it returns an export-like payload. |
 | Digest safeguard (`Code.gs`) | `apiSaveDigestTriggerConfig` | Trusted Administrator only; enabling is rejected under DEC-019; only disabling is currently allowed. | Ownership-aware ScriptLock; currently listed as idempotency-eligible. Target is a global non-resource edit event with blank Project/entity scope, bounded reason and verified before/after trigger/property evidence. |
 | Deferred PMO/Client Presentation endpoints (`Code.gs`) | `apiUpsertEscalationItem`, `apiCapturePmoSnapshot`, `apiDispatchPmoDigestEmail`, `apiGenerateClientPresentation`; escalation read is also deferred | Each blocked endpoint throws immediately under DEC-019 before its legacy writer body. | Do not include their unreachable legacy writes in the active request-writer map, do not assign resource keys, and do not create request/audit rows for rejected calls. |
@@ -441,104 +441,3 @@ The following map distinguishes the endpoint's own lock from a helper-owned lock
 #### D. Closure status
 
 This census closes the source discovery portion of the request-context/lock map, not implementation readiness. The target coordinator must still be designed against the endpoint preflight boundaries above, and the current legacy writer integration remains unresolved. No runtime code, physical header, live data, TEST/Production environment or deployment was changed. Keep `PMS-SCH-028` and `DEP-058` OPEN until the shared coordinator, lock composition, request propagation and failure/replay acceptance are implemented and verified.
-
-
-### 9.9. RPC request-context and ScriptLock boundary map — 2026-12-17
-
-A request coordinator must not blindly wrap every `apiDispatchV2` call in a new ScriptLock. The current code has mixed lock ownership and nested helpers:
-
-| Source area | Existing lock owner / writer pattern | Request-context integration rule |
-|---|---|---|
-| `Security.gs apiDispatchV2` | Unkeyed calls dispatch directly without an outer lock. The keyed `dispatchIdempotentMutationV2_()` acquires ScriptLock, reserves its current ledger row and calls `apiDispatch`. | Keep the ephemeral response-correlation ID separate. The keyed path may pass its already-reserved context into the endpoint; do not create a second row. Unkeyed endpoints establish their durable context inside their existing lock boundary. Do not add a second global lock around all endpoints. |
-| `Code.gs` user/admin endpoints | `apiCreateUser`, `apiUpdateUser`, `apiAdminResetPassword`, `apiAdminDeleteUser` and `apiToggleUserStatus` acquire ScriptLock directly. Many Project/WBS/Progress/Report/Team/Procurement/Financial handlers use an `ownsLock = !lock.hasLock()` pattern. | Preserve endpoint authorization and existing lock ownership. Reserve request after authentication/validation under the held lock and before the first row write. |
-| `Code.gs` common transaction helpers | `saveRecordAndAuditUnderLock_()` and `deleteRecordWithAuditRollbackUnderLock_()` require the ScriptLock to already be held. `insertRecord_()`, `updateRecordById_()` and delete helpers acquire only when the current execution does not already hold it. | The request reservation helper called by these transactions must require/recognize the existing lock; it must not reacquire a held lock. Reservation must occur before the first helper business write, not inside `writeAuditLog_()` after the write. Direct-write endpoints must explicitly reserve before their first write. |
-| `Governance.gs` | Meeting, Change Request, Approval, Action and Quality endpoints acquire ScriptLock, then repeat permission/assignment/project checks inside the lock; they use common save/audit helpers or direct writes. | Establish one request context after the under-lock authorization and project validation, then pass it to all audit writes in that endpoint. Do not weaken segregation-of-duties checks. |
-| `ChangeSet.gs` | `createAppsScriptChangeSetAdapter_().withLock()` owns ScriptLock and rechecks Approvals permission, assignment, active Project and actor identity. The apply path can write multiple domain operations and audit events. Reconciliation endpoint has its own ScriptLock. | Reserve one request context inside the existing `withLock` transaction before journal/domain writes. All per-operation events and the Change_Management envelope share it. Preserve the existing Change_Set_Journal email snapshot and do not add a second lock. |
-| `EVM.gs` | Each public EVM endpoint acquires ScriptLock; `evmPersistNewRecordAndAuditUnderLock_()` and update helper assume the caller's lock. | Reserve request once inside the endpoint lock after current Financials/Project/SoD validation; pass it through `evmWriteAudit_()` and persistence helpers. |
-| `Database.gs` | Calendar version/assignment endpoints acquire ScriptLock; generic insert/update/delete helpers detect an already-held lock. | Calendar catalog change is global (blank Project_ID); assignment is Project-scoped. Reserve after trusted Administrator/Project validation under the existing lock. Do not let generic helpers create duplicate request contexts. |
-| `Security.gs` authentication/session | Login, credential and session endpoints have their own ScriptLock and emit approved non-resource auth/session events. | Keep LOGIN/LOGOUT/session events under the approved non-resource classification; they are not resource-mutation/export request rows unless a later explicit contract says otherwise. |
-
-**Audited export exception (important):** `Code.gs apiExportScopedDatasetCsv()` is read-only with respect to business records but writes an `EXPORT_CSV` Audit_Logs event. It does not acquire a business mutation lock and is not in the durable idempotency allowlist. Target behavior must still reserve one non-idempotent durable Request_ID (blank Idempotency_Key, request-specific Scope_Key) before export/audit; complete with `REQUEST_COMPLETED` (endpoint, rowCount, canonical resource set and optional Response_Evidence_ID), leave Operation_ID blank, and correlate each included canonical-resource Export audit row to the same Request_ID. Portfolio export is global (blank Project_ID); scoped export uses the exact validated Project_ID. Oversized CSV response data belongs in evidence chunks, not inline Response_JSON.
-
-**Project creation sequencing:** current `apiCreateProject()` generates its ID as part of the first Project insert. Target flow must allocate and validate the immutable Project_ID under the existing ScriptLock before reserving the request, then insert the Project and creator assignment with that provided ID. Never use an unvalidated client Project_ID as the request scope.
-
-**Blocked/deferred allowlist warning:** `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` currently includes Escalation, PMO Snapshot and Document Control endpoint names even though DEC-019/DEC-026 block/defer them. The target request coordinator must consult the authoritative endpoint disposition before reservation and must not activate or create request rows for blocked/deferred calls. Digest trigger configuration remains trusted-Administrator-only and disable-only.
-
-**Lock safety acceptance:** prove that a keyed request already holding ScriptLock does not deadlock in lock-aware endpoints; unkeyed requests reserve inside their endpoint's existing lock; unconditional-lock endpoints are not called under a second outer lock; shared helpers reject calls without the required lock; Change Set and EVM multi-event transactions preserve one Request_ID; and read-only export reserves/completes its own request without wrapping the entire read in a business mutation lock. Apps Script lock behavior must ultimately be tested in isolated TEST; offline mocks are not proof of platform lock semantics.
-
-
-### 9.10. Core Execution prototype and shared audit-writer integration — 2026-12-17
-
-Review of `CoreExecutionService.gs`, `CoreExecutionPortRepository.gs`, `CoreExecutionSheetsAdapter.gs`, `CoreExecutionPhysicalPortAdapter.gs` and `CoreExecutionPhysicalContract.gs` confirms that the current code is an offline prototype, not an integrated PPCS request coordinator or shared Audit_Logs writer.
-
-#### A. Prototype boundary findings
-
-| Component | Current behavior | Gap against approved target |
-|---|---|---|
-| CoreExecutionService | Pure five-entity facade; resolves actor and checks action applicability, assignment and grants before calling repository. | Resolves actor outside the physical adapter lock; actor shape has User_ID/email/admin flag but no immutable identity snapshot or durable Request_ID. |
-| CoreExecutionPortRepository | Maps five hierarchy entity operations to the coordinator. | Requires actorId and nonblank requestKey; creates synthetic CoreExecution.* endpoint names; passes actorId but physical adapter resolves actor independently. |
-| CoreExecutionSheetsAdapter | Earlier injected-port prototype. | Uses legacy 13-field request row/Actor_ID, requires key, has no request/operation event tables or evidence chunks, and appends a source-shaped audit event. Not the approved physical target. |
-| CoreExecutionPhysicalPortAdapter | Stronger injected-port prototype: resolves actor/authorization under lock; reserves request and event; writes one operation and event; chunks evidence; verifies read-backs; flushes before release; reconciles uncertain outcomes. | Owns its lock and Request_ID creation; requires nonblank key; supports exactly one operation (sequence 1, attempt 1); cannot act as a general multi-domain request coordinator. |
-| CoreExecutionPhysicalContract | Defines 15-field request row, request/operation events, hierarchy operation journal, evidence chunks and 14-field Audit_Logs builders. | Builders and enums are intentionally restricted to the hierarchy-operation slice, not the full canonical Audit_Logs event space. |
-
-#### B. Physical builder limits confirmed in source
-
-1. `PMS_CORE_PHYSICAL_ENUMS.Entity_Key` contains only Projects, Modules, Activities, Tasks and Sub_Tasks; `Action_Key` contains only create/edit/archive/restore. These are the Core Execution operation-journal values, not the full 28-resource/nine-action Audit_Logs namespace.
-2. `pmsCorePhysicalBuildAuditRow()` requires nonblank Resource_Key, Entity_Key, Entity_ID, Action_Key, Reason, Request_ID and Operation_ID, and requires Resource_Key=Entity_Key. The approved shared audit contract also needs global events with blank Resource/Entity fields, aggregate exports with blank Entity fields, non-hierarchy typed Entity_Key values, optional Operation_ID, and approved cases where Resource_Key differs from Entity_Key (e.g. Progress review's Project_Schedule event against Activities).
-3. `pmsCorePhysicalAppendUniqueAudit()` uses Operation_ID for uniqueness/replay. This is appropriate for one audit row per Core Execution operation, but not for Change Set, EVM, Governance, global safeguard or export events where Operation_ID is blank.
-4. `pmsCorePhysicalBuildRequestRow()` and `CoreExecutionPhysicalPortAdapter.requireInput()` require a nonblank Idempotency_Key. The adapter does not implement the approved blank-key non-idempotent request path or request-specific Scope_Key.
-5. The physical adapter resolves actor and creates Request_ID internally, while CoreExecutionService independently resolves actor before repository invocation. They do not share one immutable request-context object.
-6. The physical adapter emits one operation per request with Operation_Sequence=1 and Attempt_Number=1. It cannot represent multi-operation requests or one request that includes both a hierarchy operation and separately attributed Progress/Governance events.
-7. Project creation currently authorizes with blank Project scope in the service/repository path. The target request contract requires the new Project_ID to be allocated and validated before reservation. Keep global Projects.create authorization scope distinct from the resulting Project_ID stored in request context.
-8. The physical adapter acquires/releases its own ScriptLock. It must not run beneath an unconditional dispatcher/endpoint lock; if a shared coordinator owns the lock, the operation writer must execute in an already-locked mode.
-
-#### C. Required PPCS composition — no new physical table or field approved
-
-**1. Shared Mutation Request Coordinator**
-
-- Owns one ScriptLock and one immutable request context for the complete RPC mutation.
-- Resolves stable authenticated User_ID and immutable identity snapshot once under lock.
-- Runs the endpoint-specific preflight policy: exact permission/action, trusted Administrator identity, Project Assignment, record ownership, active Project, workflow checks, exact entity/parent ancestry and canonical Project_ID.
-- Separates authorization scope from request Project_ID where needed, especially Project creation.
-- Applies endpoint idempotency policy: nonblank key only for eligible keyed endpoints; blank key plus a new Request_ID and request-specific Scope_Key for every non-idempotent intent.
-- Reserves and exact-read-back verifies API_Request_Ledger plus the append-only API_Request_Events reservation before the first business write.
-- Passes the same immutable context to domain writer, hierarchy operation writer, canonical audit writer, evidence owner and response finalizer.
-- Holds the lock through exact business/evidence/audit/journal/request read-back, terminal request state/event, response persistence and final Spreadsheet flush.
-
-**2. Specialized Core Execution Operation Writer**
-
-- Consumes the coordinator's existing request context; it does not resolve actor again, create a second Request_ID, reserve a second request row or acquire another lock.
-- Remains restricted to Project/Module/Activity/Task/Sub-Task and their approved create/edit/archive/restore operations.
-- Writes one operation-journal row per actual hierarchy mutation, with ordered Operation_Sequence and per-attempt Attempt_Number; multiple operations may share one Request_ID.
-- Owns hierarchy before/after evidence, operation events, expected-version checks, exact read-back and guarded compensation/reconciliation.
-- Supplies exact committed Operation_ID and intended Audit_ID to the shared audit writer. Non-hierarchy events never receive a synthetic Operation_ID.
-
-**3. Shared Canonical Audit Writer**
-
-- Replaces legacy `writeAuditLog_()` behavior at the target storage boundary. Accepts immutable request context plus a validated event descriptor: Resource_Key, Action_Key, optional typed Entity_Key/Entity_ID, optional Project_ID, before/after evidence references, bounded Reason and optional Operation_ID.
-- Uses the complete 28-resource/nine-action applicability map and approved typed Entity_Key allowlist, not the five-value Core Execution enum.
-- Supports blank Resource_Key/Entity fields for approved global events; blank Entity fields for aggregate exports; and Resource_Key/Entity_Key differences only where the approved writer crosswalk requires them.
-- Requires exact durable Request_ID for every audited user RPC request. Operation_ID is populated only from an exact committed Core Execution operation.
-- Generates Audit_ID before append, collision-checks, appends, flushes and exact-read-back verifies by Audit_ID. Core Execution additionally verifies Operation_ID uniqueness. For non-Core events with blank Operation_ID, define/test an append-recovery intent using already-approved request/operation event details so ambiguous appends are resolved without blind duplicate append; do not add an unapproved column/table or delete audit rows.
-- Never destructively compensates audit history. Uncertain outcomes preserve all request/operation/audit attempts and enter INDETERMINATE or RECONCILIATION_REQUIRED.
-
-#### D. Legacy writer boundary
-
-- Legacy `Security.gs writeAuditLog_()` writes Timestamp/User_Email/User_Name/Action/Module_Name/Record_ID/Previous_Value/Updated_Value/Reason_For_Change. It lacks stable Actor_User_ID, canonical Resource/Entity/Action, Project_ID, Request_ID, Operation_ID and evidence references; it cannot be carried forward unchanged.
-- Existing save/delete rollback helpers and EVM compensation paths are source transaction helpers, not the target append-only audit contract. Refactor them so a later failure never deletes an already-appended audit event to simulate rollback.
-- Preserve historical source Audit_Logs rows exactly. The canonical writer applies only to new target writes after controlled schema cutover; no guessed historical backfill or in-place rewrite.
-- Keep both prototype adapters out of the live RPC path until one approved coordinator, one canonical audit writer and the real Apps Script/Sheets port are integrated and isolated TEST acceptance passes.
-
-#### E. Required acceptance
-
-1. One actor resolver call per request; exact User_ID/snapshot propagate unchanged through request, events, operations, evidence and audit.
-2. Keyed and blank-key requests both reserve exactly one durable Request_ID; keyed replay reauthorizes; blank-key requests always receive a new Request_ID/Scope_Key.
-3. Project create stores its preallocated Project_ID while separately applying global Projects.create authorization.
-4. One request supports multiple ordered hierarchy operations plus multiple non-operation audit events; only hierarchy operations have Operation_ID.
-5. Shared audit writer supports all canonical resources/actions, global/aggregate events, optional Operation_ID and permitted Resource_Key/Entity_Key distinctions.
-6. Ambiguous audit append resolves by exact intended Audit_ID/read-back or enters reconciliation; no blind retry and no audit-row deletion.
-7. One lock owner across coordinator/endpoints/adapters; no nested wait/deadlock, premature release or missing final flush.
-8. Change Set, EVM, Governance, database transfer/reset, calendar helpers, digest trigger, progress secondary writes and audited exports share the same request context without being forced into the hierarchy operation journal.
-9. Offline prototype tests remain prototype evidence only; concrete Sheets port, header parity, concurrency, partial-failure, quota/capacity and TEST acceptance remain separate gates.
-
-**Closure:** The adapter boundaries and required coordinator / specialized operation writer / shared audit writer composition are documented. This is design closure evidence only, not implementation authorization. Keep `PMS-SCH-028` and `DEP-058` OPEN until the coordinator, generic audit append-recovery and multi-operation semantics are approved and acceptance-tested.
