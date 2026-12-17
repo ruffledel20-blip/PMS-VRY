@@ -226,6 +226,8 @@ test('request state machine rejects unapproved transitions and terminal-state re
   const base = readSpec();
   assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'COMPLETED' && t.event_type === 'REQUEST_COMPLETED'));
   assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'FAILED' && t.event_type === 'REQUEST_FAILED'));
+  assert.deepEqual(base.event_details_contracts.request.event_types.REQUEST_FAILED.allowed_fields, ['endpoint', 'failure']);
+  assert.equal(base.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields.includes('operationId'), false);
   const invalid = readSpec();
   invalid.request_state_machine.transitions.push({
     from: 'FAILED', to: 'IN_PROGRESS', event_type: 'RECONCILIATION_RESUMED',
