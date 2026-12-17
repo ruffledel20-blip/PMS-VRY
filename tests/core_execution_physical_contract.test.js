@@ -145,7 +145,7 @@ test('audit append verifies unique Operation_ID and resolves ambiguous persisted
     Object.assign({}, expected, {Audit_ID:'AUD-4'})), /AUDIT_OPERATION_ID_CONFLICT/);
 });
 
-test('ambiguous audit append requires an exact full-row match through both lookup keys', () => {
+test('existing Operation_ID match requires exact Audit_ID full-row verification', () => {
   const expected = {
     Audit_ID:'AUD-5',Occurred_At:'now',Actor_User_ID:'USR-1',
     Actor_Identity_Snapshot:'User One',Resource_Key:'Modules',Entity_Key:'Modules',
@@ -165,7 +165,7 @@ test('ambiguous audit append requires an exact full-row match through both looku
   };
   assert.throws(() => physical.pmsCorePhysicalAppendUniqueAudit(port, expected),
     /AUDIT_READBACK_MISMATCH/);
-  assert.equal(appends, 1);
+  assert.equal(appends, 0);
 });
 
 test('successful audit append is not accepted unless Audit_ID read-back is exact', () => {
