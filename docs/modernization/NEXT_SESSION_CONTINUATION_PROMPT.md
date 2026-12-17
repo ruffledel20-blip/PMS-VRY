@@ -1,3 +1,24 @@
+## LATEST SESSION CHECKPOINT — DEC-022 relationship and lifecycle reconciliation — 2026-12-17
+
+The live authoritative branch was verified at the pre-work head `b77ee71b77b0a1698810d119b7429226cd76542d`; the only commit after its parent changed the continuation prompt to record CI run 49969215072. Branch inventory: `main` (default, non-authoritative) and `modernization/control-baseline` (authoritative). Latest recorded offline CI succeeded on `f3d19bb54ab4bc110c73b1205790b2fc3297da00`; this is not TEST acceptance.
+
+Completed a bounded logical design reconciliation for DEC-020/021/022:
+- Removed the stale proposal statement that recipient cardinality was unresolved. Multiple recipients with independent receipts are binding; one recipient is one assignment.
+- Added candidate logical entities and relationships for Document_Revisions, review attempts/events, External_Recipients, Document_Transmittals, recipient assignments/events, receipts, external verification attempts and transmittal lifecycle events.
+- Defined same-Project scope, exactly one recipient per assignment, zero-or-one accepted receipt per assignment, append-only history, frozen recipient set, and cancel/supersede/reissue invariants.
+- Defined Pending / Partially received / Fully received as derived acknowledgement progress across all issued assignments, not a directly editable lifecycle state.
+- Added 13 logical relationship candidates to RELATIONSHIP_REGISTER.csv and CANONICAL_SCHEMA_CLOSURE_MATRIX.csv. The records are explicitly marked proposed logical contracts, not physical schema approval.
+- Updated DEP-132 and XWP-065. Existing finding/dependency/XWP statuses remain OPEN; TST-DOC-003 remains NOT_STARTED and its current acceptance coverage already includes independent receipts and issue/cancel/reissue controls.
+
+The source table name `Document_Register` and its identifiers are migration-source references only. The candidate target entity uses canonical `Document_Revisions` naming; source IDs may be preserved only through explicit collision-safe mapping. No legacy source name is proposed as a target convention.
+
+Still open: final physical table/field/key/index/retention design; full schema/consumer reconciliation; controlled-reopen `Document_Control.approve` role/grant review; actual zero-cost external verification feasibility (deployment access/executeAs, account/domain restrictions, MailApp authorization/quota); and offline implementation/acceptance. No application/test source, physical schema, runtime manifest, live data, TEST/DEVELOP/Production resource, migration, email or deployment changed.
+
+Programme position unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; WP-03 AUDITING/design closure; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependencies OPEN; replay remains 31 implemented / 29 fail-closed.
+
+**Next exact action:** complete the controlled-reopen authorization/role-grant review against DEC-019 and DEC-020, then reconcile Document Control candidate fields and event/receipt lifecycle with the full canonical schema closure matrix and migration/consumer contracts. Keep external verification fail-closed until zero-cost platform feasibility is evidenced. No runtime implementation or environment mutation without separate authorization.
+
+
 ## CURRENT DESIGN CHECKPOINT — Document Control — 2026-12-17
 
 Read `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` after DEC-020/021. The proposal is source-backed but not yet a physical schema approval. It covers append-only revision events, both rejected-revision recovery paths, safe revision sequence/supersession, registered internal/external recipient identities, explicit transmittal assignments and immutable receipts. External verification channel is unresolved and must be zero-additional-cost compatible.
