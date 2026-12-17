@@ -166,6 +166,25 @@ test('large REQUEST_RESERVED details are chunked and reconstructed before contex
   assert.equal(JSON.parse(evidence.payload).endpoint,keyed.endpoint);
 });
 
+test('explicit global endpoints retain blank Project scope', () => {
+  const x = setup();
+  const result = x.coordinator.reserve({
+    endpoint:'apiExportPortfolioCsv',idempotent:false,idempotencyKey:'',
+    payload:{projectId:'',dataset:'portfolio'}
+  });
+  assert.equal(result.context.Project_ID,'');
+  assert.equal(x.state.requests[0].Project_ID,'');
+});
+
+test('lock capability is single-use', () => {
+  const x = setup();
+  x.state.locked = true;
+  const capability = x.coordinator.createLockCapability('CALLER_OWNS_LOCK');
+  x.coordinator.reserve({...keyed,lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability});
+  assert.throws(() => x.coordinator.reserve({...keyed,lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability}),
+    /LOCK_OWNERSHIP_CAPABILITY_REQUIRED/);
+});
+
 test('authorization/preflight denial reserves no request', () => {
   const x = setup({deny:true});
   assert.throws(() => x.coordinator.reserve(keyed),/REQUEST_PREFLIGHT_DENIED/);
