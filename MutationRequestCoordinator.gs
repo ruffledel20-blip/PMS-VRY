@@ -262,8 +262,10 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       if (input.projectId !== undefined && String(input.projectId || '') !== projectId) {
         throw new Error('UNVALIDATED_PROJECT_SCOPE_MISMATCH');
       }
+      var auditIntents = validateAuditIntents(input.auditIntents, projectId);
       var fingerprint = port.fingerprint({
-        endpoint: endpoint, projectId: projectId, payload: clone(input.payload)
+        endpoint: endpoint, projectId: projectId, payload: clone(input.payload),
+        auditIntents: auditIntents
       });
       if (typeof fingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(fingerprint)) {
         throw new Error('INVALID_PAYLOAD_FINGERPRINT');
