@@ -269,7 +269,7 @@ function createCompletedReplayHarness(currentContext, policyResult) {
   };
   vm.runInNewContext(
     functionBody('authorizeCompletedIdempotencyReplay_') +
-      '\\nthis.authorizeCompletedIdempotencyReplay_ = authorizeCompletedIdempotencyReplay_;',
+      '\nthis.authorizeCompletedIdempotencyReplay_ = authorizeCompletedIdempotencyReplay_;',
     sandbox
   );
   return { authorize: sandbox.authorizeCompletedIdempotencyReplay_, sandbox, calls };
