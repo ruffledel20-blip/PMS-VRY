@@ -1,8 +1,8 @@
 ## CURRENT SESSION CHECKPOINT — assignment integrity and Project lifecycle controls — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Latest implementation/test commit:** `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`  
-**Exact offline CI:** [run 50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) — completed SUCCESS on that exact commit; **191 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+**Latest implementation/test commit:** `c5de22e348714913d56915ab0a3267cb272bdc27`  
+**Exact offline CI:** [run 50005628010](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) — completed SUCCESS on that exact commit; **192 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
 
 ### Completed in this session
 
@@ -12,12 +12,12 @@
 - User profile updates and activation/deactivation now act on exact `User_ID` assignments only. Conflicting snapshots block email changes; blank snapshots are not populated; email-only legacy rows are not mapped or changed. Deactivation revokes only explicit Active/TRUE assignments; reactivation does not revive historical assignments.
 - User creation read-back now requires pre-existing email-matched assignment rows to remain unchanged.
 - Governance assignee validation now reuses the exact assignment resolver; email-only Project_Assignments rows and noncanonical lifecycle values no longer satisfy project assignment eligibility.
-- Added a shared Project archive predicate. Ordinary Project metadata updates and new assignments are blocked for archived Projects; existing archived assignments remain read-only under DEC-013.
+- Added a shared Project archive predicate and centralized archived-write guard. All ordinary project-scoped writes, including generic `Projects.edit` paths, are blocked for archived Projects; only the dedicated archive/restore endpoint may bypass the guard. Existing archived assignments remain read-only under DEC-013. Separate Archive/Restore action parity remains open under DEP-125.
 - Updated the existing `PMS-SEC-005` audit row. No new finding, dependency or feature was created.
 
 ### Scope and evidence limits
 
-- The 191/191 result is deterministic offline Node regression only. It is not Apps Script/Sheets integration, row-level data preflight, TEST acceptance, migration rehearsal or Production readiness.
+- The 192/192 result is deterministic offline Node regression only. It is not Apps Script/Sheets integration, row-level data preflight, TEST acceptance, migration rehearsal or Production readiness.
 - Static source preflight is complete for the listed code paths. Actual `Project_Assignments`, `Users` and `Projects` row-level reconciliation has **not** been run against live sheets or an environment export. The sample legacy workbook does not establish the non-Administrator assignment population.
 - `PMS-SEC-005` remains **OPEN** pending real row-level evidence and linked acceptance. `TST-SEC-001` and all isolated TEST scenarios remain **NOT_STARTED**. WP-03 remains AUDITING / bounded design closure; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
 - Existing adjacent identity contracts remain open: `DEP-113` (Change Approval assignee identity), `DEP-061` (Progress Log submitter identity), `DEP-057`/`DEP-060` (Sub-Task assignee identity), and `PMS-GOV-004`/`PMS-SCH-027`. `DEP-125` still governs full per-entity Archive/Restore action parity. No statuses were promoted.
