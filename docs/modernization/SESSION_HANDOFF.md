@@ -8156,3 +8156,11 @@ Created `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` after source reinspection
 ## DEC-019 mapping checkpoint — 2026-12-17
 
 Reconciled the Document Control target use-case inventory against DEC-019's binding applicability matrix. The proposal uses only Document_Control.view/create/edit/approve; it explicitly excludes Delete as a recovery mechanism and keeps import/export/archive/restore unsupported. The proposed controlled-reopen mapping to approve remains provisional pending endpoint-level role/grant review. No grants or runtime changes were made.
+
+## Session checkpoint — zero-cost external recipient verification feasibility — 2026-12-17
+
+Reviewed current Google Apps Script documentation. A built-in MailApp + assignment-bound, short-lived, single-use email challenge is a plausible no-additional-paid-provider candidate. Google documents web-app access modes ANYONE (logged-in users) and ANYONE_ANONYMOUS (including users not logged in), plus execution as deploying user or accessing user. MailApp daily recipient quota is currently 100 for consumer accounts and 1,500 for Workspace; quota is per user and subject to change. PropertiesService is a small key/value configuration store and must not be used as the authoritative recipient/receipt ledger.
+
+The repository contains no appsscript.json deployment manifest or proof of actual deployed access/executeAs, account type, domain administrator policy or MailApp authorization/quota. Therefore the candidate is conditional, not confirmed. If no-login access or MailApp authorization/quota is unavailable, external receipt remains fail-closed and delivery-pending; no paid provider, alternate sender or caller-email fallback. Proposal §12 records the exact caveats and controls. DEP-132/XWP-065/TST-DOC-003 refined; all remain OPEN / NOT_STARTED as appropriate.
+
+No deployed settings were inspected or changed; no email was sent; no application code, schema or live data changed.
