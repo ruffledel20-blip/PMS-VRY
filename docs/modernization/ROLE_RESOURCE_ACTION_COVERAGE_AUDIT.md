@@ -2981,3 +2981,22 @@ The binding 14-row `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` remains unchange
 The crosswalk is a 107-row draft and the correction scope is a proposal for review. No Security.gs, Code.gs, Governance.gs, EVM.gs or ChangeSet.gs implementation was changed in this tranche. No grants, permission rows, historical data, TEST/DEVELOP/Production resources, Script Properties, triggers, email, migration or deployment were accessed or changed. The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence; no Security RPC tests have yet been executed.
 
 **Next action:** review the endpoint crosswalk and offline correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch with its regression tests. Do not merge the diverged offline branch or change executable RPC code without the required review/approval.
+
+
+## 71. Approved offline RPC security implementation checkpoint — 2026-12-17
+
+Following explicit user approval, an offline-only correction tranche was committed on `modernization/control-baseline`:
+
+- Uniform request-schema validation across direct wrappers, legacy `apiDispatch` and `apiDispatchV2`, with missing-schema fail-closed behavior.
+- Third positional Project_ID mapping for `apiArchiveExecutionRecord` (existing DEP-105 / TST-SEC-008).
+- Canonical resource/action preflight for every Change Set operation before journal/business writes; conditionally applicable generic deletes remain denied.
+- Trusted-Administrator-only System Readiness and Digest Trigger Status; trigger configuration cannot enable deferred PMO dispatch; scheduled handler is inert.
+- Separate PMO Digest View and Export APIs with exact nine-source View and Export unions; export text is withheld from the read response.
+- DEC-019 deferred PMO email dispatch, scheduled dispatch, snapshot and escalation capabilities remain blocked.
+- Client Presentation metadata now checks the six-source View union and omits bearer values; generation/publication remains blocked.
+- Section 36 weighted progress, Gantt Activity update and linked Progress Log synchronization use canonical target resources/actions.
+- Automated GitHub Actions regression run 49942515680 passed 143/143 offline Node tests.
+
+**Unresolved and still blocking security completion:** completed idempotency replay reauthorization and exact record-ownership policies; endpoint-by-endpoint semantic completion of nested request schemas; dynamic registry authorization and remaining report/CSV export and response-sensitivity controls. Do not report these as complete. The existing crosswalk and register statuses remain draft/open; no new audit/test/dependency IDs or guessed mappings were introduced.
+
+No live services, grants, historical data, Script Properties, triggers, emails, TEST/DEVELOP or Production resources were accessed or modified. No new cost or paid service was introduced.

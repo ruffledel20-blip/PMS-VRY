@@ -5,7 +5,7 @@
 **Source reviewed:** `Security.gs` blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`  
 **Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`  
 **Crosswalk coverage:** 107 allowlisted RPC endpoints; 60 idempotent mutation endpoints; 107/107 allowlisted endpoints have request-schema entries.  
-**Status:** PROPOSED OFFLINE CORRECTION SCOPE — NOT IMPLEMENTATION AUTHORIZATION.
+**Status:** APPROVED OFFLINE IMPLEMENTATION IN PROGRESS — NOT LIVE/TEST/PRODUCTION AUTHORIZATION.
 
 ## 1. Confirmed entry-path findings
 
@@ -130,3 +130,27 @@ The existing 124/124 Core Execution result remains user-reported offline fake-po
 This document defines the proposed offline correction scope only. It does **not** authorize Security.gs implementation or grant changes.
 
 **Next action:** review the 107-row endpoint crosswalk and this correction scope as one unit. Once the scope is accepted, implement one coordinated offline Security RPC correction batch with its regression tests, then request one fresh-ZIP full offline verification rather than repeated one-file/one-test runs.
+
+
+## 7. Implementation progress — 2026-12-17
+
+The user approved offline implementation of this scope. The following corrections have been committed to `modernization/control-baseline`:
+
+- Common request-schema validation now runs on direct authenticated wrappers, legacy `apiDispatch`, and `apiDispatchV2`; missing schema entries fail closed.
+- `apiArchiveExecutionRecord` now extracts Project_ID from positional argument index 2 for idempotency scope.
+- Change Set execution preflights each operation against its canonical target resource/action before Prepared journal or business writes. Generic Document_Control and Quality_Management deletes fail closed while conditional applicability is unresolved.
+- System Readiness and Digest Trigger Status require trusted Administrator identity. Digest trigger configuration is Administrator-only and cannot enable dispatch while DEC-019 defers it; the scheduled handler is inert.
+- Unified PMO Digest read requires the exact nine-source View union and returns counts only. A separate Export RPC requires the exact nine-source Export union before returning clipboard-ready report text; the UI calls it only on Copy.
+- Manual PMO digest dispatch, scheduled dispatch, snapshot read/capture and escalation read/write remain blocked under DEC-019.
+- Client Presentation metadata requires Projects, Modules, Permits, Milestones, Deliverables and Risks View grants and omits bearer tokens/share URLs. Generation/publication remains blocked.
+- Weighted progress, Gantt quick-update and linked Progress Log Activity synchronization follow the adopted section 36 canonical resource/action policy.
+- GitHub Actions now runs the full repository Node test suite on pushes. Latest verified run: 143 passed, 0 failed, 0 skipped; [run 49942515680](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942515680).
+
+### Remaining blocking implementation work
+
+- Completed idempotency replay still returns cached responses without a completed endpoint-specific current reauthorization/record-ownership policy. This is **not fixed** and remains the next security priority.
+- Nested request-schema semantics are not yet complete for all 107 endpoints; field bounds, enums, array item shapes and cross-field constraints require evidence-based endpoint review.
+- Dynamic registry authorization, Project Register View, `apiSaveProjectWbsDepth` disposition, remaining report/CSV export unions, and remaining response sensitivity/record-ownership checks remain open.
+- The 143-test suite includes offline source-contract tests and the Core Execution offline suite; it does not prove Apps Script runtime, live Sheets, TEST acceptance or Production readiness.
+
+No live Apps Script/Sheets, grants, permission rows, historical data, Script Properties, triggers, email, TEST/DEVELOP or Production resources were modified or accessed. No paid services were introduced. Existing register statuses and gates remain unchanged.

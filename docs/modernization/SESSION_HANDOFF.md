@@ -1,4 +1,49 @@
-# CURRENT CHECKPOINT — RPC SECURITY CROSSWALK RECONCILED; OFFLINE CORRECTION SCOPE READY FOR REVIEW — 2026-12-17
+# CURRENT CHECKPOINT — APPROVED OFFLINE RPC SECURITY IMPLEMENTATION IN PROGRESS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this documentation checkpoint:** `264521dee5418b32ac4e2c6ded1c5315dac1106b`  
+**User direction:** complete the design efficiently, then begin execution as soon as the required design and TEST gates permit; zero additional operating cost is mandatory.  
+**Automated regression:** GitHub Actions run [49942515680](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942515680) — **143 passed, 0 failed, 0 skipped** on Node.js 24 / GitHub-hosted Ubuntu. This is offline Node testing, including source-contract tests; it is not Apps Script/Sheets integration or TEST acceptance.
+
+## Completed offline implementation in this tranche
+
+- Added GitHub Actions workflow `.github/workflows/core-execution-offline-regression.yml`; pushes to this authoritative branch run `node --test tests/*.test.js`.
+- `Security.gs`: declared request schemas are enforced on direct authenticated RPC wrappers, legacy `apiDispatch`, and `apiDispatchV2`; missing schemas fail closed.
+- `Security.gs`: `apiArchiveExecutionRecord` Project_ID is included at positional argument index 2 in the idempotency Project scope (existing DEP-105 / TST-SEC-008).
+- `ChangeSet.gs`: all Change Set operations receive canonical resource/action preflight before Prepared journal or business writes. Generic deletes for conditionally applicable Document_Control and Quality_Management remain fail-closed.
+- `Code.gs`: System Readiness and Digest Trigger Status require trusted Administrator identity; trigger configuration no longer depends on Projects.view and may only disable existing triggers while DEC-019 dispatch is deferred.
+- `Code.gs` / `index.html`: Unified PMO Digest read and export are separate. Read checks the exact nine-source View union and withholds clipboard-ready text; Export checks the exact nine-source Export union before returning text. The UI requests Export only when Copy is selected.
+- `Code.gs`: manual and scheduled PMO digest dispatch are blocked/inert; snapshot and escalation read/write are blocked under DEC-019.
+- `Code.gs` / `index.html`: Client Presentation metadata checks Projects, Modules, Permits, Milestones, Deliverables and Risks View grants and omits bearer token/share URL fields. Generation/publication remains blocked under DEC-019.
+- `Code.gs`: adopted section 36 progress policy is applied to weighted recalculation; Gantt quick-update uses Activities.edit; linked Progress Log Activity synchronization requires Project_Schedule.edit.
+- Added `tests/security_rpc_ingress_contract.test.js` and `tests/security_rpc_target_controls.test.js`; the complete repository suite currently reports 143/143.
+
+## Critical remaining work — do not mark the security batch complete
+
+1. **Completed idempotency replay reauthorization is still outstanding.** The current replay path can still return cached `Response_JSON` without a fixed endpoint-specific policy, current canonical View/source-union checks, and exact record-ownership verification. Do not claim this vulnerability is fixed, and do not weaken it with guessed generic mappings.
+2. Expand semantic validation of nested request schemas endpoint-by-endpoint: required fields, field bounds, enums, array item contracts and cross-field invariants. Do not reject unknown fields without compatibility evidence.
+3. Complete remaining crosswalk-driven corrections and tests: dynamic registry authorization, Project Register View gate, endpoint-specific record ownership, `apiSaveProjectWbsDepth` retirement/read-only disposition, exact report/CSV export unions, and remaining endpoint response-sensitivity controls.
+4. Review the current source and test diffs together, then run one consolidated full regression after the complete tranche. The 143 passing tests do not prove Apps Script runtime or live Sheets behavior.
+5. Continue whole-application design closure; do not mistake this RPC tranche or the 14-table Core Execution first slice for a completed application design.
+
+## Programme state and non-negotiable controls
+
+- WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependencies remain OPEN.
+- Master Audit Register remains 117 findings (92 OPEN, 7 DESIGN_REQUIRED, 3 AUDITING, 15 blank statuses). Dependency Register remains 127 rows (110 OPEN, 13 AUDIT_REQUIRED, one NOT_STARTED, one blank and two malformed status cells). Do not guess or silently repair statuses.
+- No grants, permission rows, historical records, Script Properties, live triggers, emails, snapshots, TEST/DEVELOP resources, or Production data were modified or accessed.
+- No live Apps Script/Sheets execution, migration, deployment, or Production change is authorized by this approval. TEST validation remains mandatory before Production; Production requires separate explicit authorization.
+- Use only free repository tooling and GitHub Actions for offline validation. No paid APIs, Gemini generation, subscriptions, or new operating-cost services.
+- Preserve historical data and IDs. Legacy names remain migration-source references only, never target architecture conventions.
+- No branch merge or new branch. Keep changes on `modernization/control-baseline`; leave `main` and `audit/repository-review` untouched.
+
+**Next action:** continue the approved offline RPC security batch by designing and implementing endpoint-specific completed-replay reauthorization from the 107-row crosswalk, including explicit record-owner resolvers and fail-closed handling for dynamic/blocked endpoints. Add deterministic regression coverage before considering the batch ready for merge or TEST.
+
+---
+
+## Superseded historical checkpoint follows
+
+# HISTORICAL CHECKPOINT — RPC SECURITY CROSSWALK RECONCILED (SUPERSEDED)
 
 **Authoritative branch:** `modernization/control-baseline`  
 **Source code review base:** `edeae99420411b7080fde724fa538e92016a4fd6` (reviewed executable source files unchanged in this tranche)  

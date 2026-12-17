@@ -1,4 +1,23 @@
-# LATEST WHOLE-REPOSITORY / RPC SECURITY DESIGN CHECKPOINT — 2026-12-17
+# LATEST CHECKPOINT — APPROVED OFFLINE RPC SECURITY IMPLEMENTATION IN PROGRESS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified code/test checkpoint:** `264521dee5418b32ac4e2c6ded1c5315dac1106b`  
+**Automated regression:** [GitHub Actions run 49942515680](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942515680) — **143 passed, 0 failed, 0 skipped**.
+
+The approved offline RPC tranche has implemented uniform schema enforcement across direct wrappers and both dispatch paths, missing-schema fail-closed behavior, the archive endpoint's third-argument Project scope mapping, Change Set per-operation canonical authorization preflight, trusted-Administrator system metadata boundaries, DEC-019 blocks for email/scheduled dispatch/snapshots/escalations/Client Presentation publication, Client Presentation token redaction and source View gates, separate PMO Digest View/Export paths, and the adopted section 36 progress/Gantt authorization rules.
+
+**Important incomplete control:** completed idempotency replay still needs a fixed endpoint-specific reauthorization registry and exact record-ownership verification. Nested schema semantic completeness and remaining crosswalk-driven endpoint/export controls also remain open. Do not mark the RPC security tranche complete.
+
+143 tests are offline Node.js tests on GitHub-hosted Ubuntu. They do not establish Apps Script compatibility, live Google Sheets integration, TEST acceptance or Production readiness. No live services, grants, permission rows, historical records, triggers, email, migration, deployment or Production data were touched.
+
+WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependencies OPEN. Existing master/dependency register exceptions remain unresolved. Zero additional operating cost, historical preservation, no guessed mappings, TEST before Production, and separate explicit Production authorization remain binding.
+
+**Next:** continue endpoint-specific completed-replay reauthorization and its regression tests, then finish the remaining whole-application design closure before starting the authorized free/offline execution path.
+
+---
+
+## Previous checkpoint (historical)
+# HISTORICAL WHOLE-REPOSITORY CHECKPOINT (SUPERSEDED)
 
 **Authoritative branch:** `modernization/control-baseline`  
 **Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` — 107 unique endpoint rows; 60 idempotent endpoints; all 107 schema entries present.  
