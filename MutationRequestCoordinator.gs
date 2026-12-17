@@ -322,7 +322,9 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       if (!observedRequest || !same(observedRequest, request)) {
         throw new Error('REQUEST_APPEND_READBACK_MISMATCH');
       }
-      var reservationDetails = clone(preflight.eventDetails || {});\n      if (auditIntents.length) reservationDetails.auditIntents = auditIntents.map(clone);\n      appendReservedEvent(observedRequest, actor, endpoint, reservationDetails);
+      var reservationDetails = clone(preflight.eventDetails || {});
+      if (auditIntents.length) reservationDetails.auditIntents = auditIntents.map(clone);
+      appendReservedEvent(observedRequest, actor, endpoint, reservationDetails);
       var requestContext = freezeDeep({
         Request_ID: requestId, Actor_User_ID: actor.userId,
         Actor_Identity_Snapshot: actor.identitySnapshot, Endpoint: endpoint,
