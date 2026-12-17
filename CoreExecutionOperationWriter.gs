@@ -13,7 +13,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
   if (!port || !physical || !auditWriter ||
       typeof auditWriter.append !== 'function') throw new Error('OPERATION_WRITER_DEPENDENCIES_REQUIRED');
   [
-    'newId','now','sha256','flush','readEntity','appendEvidenceChunks','listEvidenceChunks',
+    'newId','now','sha256','flush','isLockHeld','readEntity','appendEvidenceChunks','listEvidenceChunks',
     'appendOperationRow','findOperationById','appendOperationEvent',
     'findOperationEventById','updateOperationProjection'
   ].forEach(function (name) {
@@ -113,9 +113,16 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     return observed;
   }
 
+  function assertSharedLockHeld(context) {
+    if (!context || context.Lock_Owner_Mode === 'COORDINATOR_OWNS_LOCK' || port.isLockHeld() !== true) {
+      throw new Error('SHARED_TRANSACTION_LOCK_NOT_HELD');
+    }
+  }
+
   function prepare(operationContext, input) {
     input = input || {};
     if (!operationContext || typeof operationContext !== 'object' || dependencies.isIssuedOperationContext(operationContext) !== true) throw new Error('ISSUED_OPERATION_CONTEXT_REQUIRED');
+    assertSharedLockHeld(operationContext);
     var requestId = requiredText(operationContext.Request_ID,'Request_ID',false);
     var actorUserId = requiredText(operationContext.Actor_User_ID,'Actor_User_ID',false);
     var actorSnapshot = requiredText(operationContext.Actor_Identity_Snapshot,'Actor_Identity_Snapshot',false);
@@ -208,6 +215,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
 
   function markEntityWriteVerified(handle) {
     if (!preparedHandles || !handle || !preparedHandles.has(handle)) throw new Error('PREPARED_OPERATION_HANDLE_REQUIRED');
+    assertSharedLockHeld(handle.operationContext);
     var expected = JSON.parse(handle.afterImageJson);
     var current = port.findOperationById(handle.operation.Operation_ID);
     if (!current) throw new Error('OPERATION_NOT_FOUND');
