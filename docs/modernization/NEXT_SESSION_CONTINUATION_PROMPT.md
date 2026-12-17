@@ -1,37 +1,30 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM PERIOD APPROVAL REPLAY: 8 OF 9 IMPLEMENTED
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — 30 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Source/test commit:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`  
-**Latest full offline regression:** [GitHub Actions run 49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346) — **170 passed, 0 failed, 0 cancelled, 0 skipped**.  
-**Branch HEAD before this documentation update:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`.  
-**Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
+**Source/test commit:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`  
+**GitHub Actions:** [run 49957239488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957239488) passed **173/173** Node.js offline tests; 0 failed, 0 cancelled, 0 skipped.  
+**Branch HEAD before this documentation update:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`.  
+**Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
 
-## Completed EVM replay tranche
+## Replay-policy progress
 
-Eight of the nine idempotent EVM mutation endpoints now have source-specific, read-only completed-replay reauthorization policies. The crosswalk records **29 implemented / 31 fail-closed** of 60 idempotent endpoints.
+The authorization crosswalk now records **30 implemented source-rule replay policies / 30 fail-closed endpoints** among 60 idempotent mutation endpoints. This is current-source replay reauthorization only; it does not approve draft target permission mappings or close underlying audit findings.
 
-The newly implemented `apiApproveEvmPeriodControl` replay policy:
-- Rechecks current `Financials.approve` authorization, active Project/assignment, record ownership, original actor, and submitter/approver separation.
-- Requires the exact approved control record and exact seven-field response shape, including numeric aggregate fields.
-- Reconstructs EV and AC totals from current baseline-period ledgers; verifies declared counts/totals, unique ledger/control identities, period dates, currency and measurement method.
-- Revalidates current Financial source links/category, execution references, Quality Acceptance status/uniqueness, and approved evidence documents before disclosing the cached aggregate response.
+New policy: `apiSaveMeetingRecord`. Completed replay rechecks current `Meeting_Management.create`, Project assignment and active Project; requires one unique current Meeting_ID owned by the Project; requires the current Created_By to match the authenticated actor; verifies the current Scheduled state; revalidates the current chair's Project membership; and permits only the exact minimal `{success, meetingId, status}` response. Three behavioral tests cover valid replay, wrong Project/actor/state, duplicate identity, stale chair membership and malformed/expanded responses.
 
-The eight implemented endpoints are `apiCreateEvmCostBaseline`, `apiApproveEvmCostBaseline`, `apiCreateEvmEarnedValueEvidence`, `apiReviewEvmEarnedValueEvidence`, `apiCreateEvmActualCost`, `apiReviewEvmActualCost`, `apiSubmitEvmPeriodControl`, and `apiApproveEvmPeriodControl`.
+The EVM tranche remains eight of nine implemented. `apiCalculateEvmPeriod` stays fail-closed: its calculation path does not itself revalidate all current execution references, Quality Acceptance links and approved evidence documents needed for safe replay disclosure. Full cumulative formula, control, provenance and exact snapshot recomputation is also still required. Do not weaken this to ID/status-only matching.
 
-Intentionally fail-closed: `apiCalculateEvmPeriod`. Its response is a cumulative snapshot; replay still requires deterministic recomputation of the current approved baseline, all cumulative periods, EV/AC ledgers, completeness controls, source provenance, formula outputs and exact snapshot before any cached result can be disclosed. Do not weaken this to ID/status-only matching.
+## Remaining review and programme status
 
-## Existing findings and programme status
+A source inventory of the 30 unresolved endpoints was completed across Project creation, baselines, WBS/Activity/Task/Dependency writes, progress, Quality Acceptance, Change Governance, calendar, trigger, escalation, deletion and archive workflows. Complex multi-record writes, progress rollups, hierarchy/reference checks, deferred capabilities and deletion audit correlation remain distinct replay-policy blockers. Continue the holistic source review; add policies only where current authorization, ownership, actor, response disclosure and side effects can be completely reconstructed and behaviorally tested.
 
-- **PMS-SCH-024 remains OPEN**. The replay helper now rechecks period-control evidence and acceptance uniqueness, but this does not remediate every corresponding source mutation/approval path.
-- **PMS-NUM-001** (finite cumulative EVM AC results) and **PMS-SCH-022** (snapshot source-ID provenance) remain OPEN.
-- WBS Archive/Restore and deletion authorization findings remain **PMS-SEC-022 / DEC-013** and **PMS-SEC-023 / DEC-014**. No duplicate findings were created or existing findings closed.
-- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. WP-03 remains AUDITING; no work-package or gate was promoted by replay-policy work.
+Existing findings remain OPEN: `PMS-SCH-024`, `PMS-NUM-001`, `PMS-SCH-022`, `PMS-SEC-022 / DEC-013`, and `PMS-SEC-023 / DEC-014`. No new finding was created and no audit/dependency status changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN; WP-03 remains AUDITING.
 
 ## Verification and boundary
 
-The 170/170 result is the repository's complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
+The 173/173 result is the complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
 
-**Next exact action:** define and test the deterministic read-only recomputation contract for `apiCalculateEvmPeriod`. Implement it only if the complete current baseline/period/ledger/control/provenance and snapshot response can be independently reproduced; otherwise retain fail-closed behavior and proceed to the next unresolved endpoint. Keep all tracking documents synchronized and do not reopen approved target architecture or modify live environments.
+**Next exact action:** continue the holistic endpoint review, prioritizing high-impact hierarchy, progress, Quality/Change Governance and lifecycle/deletion paths. Keep every unresolved endpoint fail-closed until its complete source-specific replay contract and behavioral tests pass. Keep tracking documents synchronized and do not modify live environments.
 
 ---
 

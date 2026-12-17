@@ -1,24 +1,30 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM PERIOD APPROVAL REPLAY: 8 OF 9 IMPLEMENTED
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — 30 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Source/test commit:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`  
-**GitHub Actions:** [run 49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346) passed **170/170** complete Node.js offline tests.  
-**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The only remote branches are `main` and `modernization/control-baseline`.
+**Source/test commit:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`  
+**GitHub Actions:** [run 49957239488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957239488) passed **173/173** Node.js offline tests; 0 failed, 0 cancelled, 0 skipped.  
+**Branch HEAD before this documentation update:** `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`.  
+**Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
 
 ## Replay-policy progress
 
-Eight of nine EVM idempotent mutation endpoints have endpoint-specific current-authorization and response-disclosure policies. The crosswalk records **29 implemented / 31 fail-closed** of 60 idempotent endpoints. `apiApproveEvmPeriodControl` now recomputes its aggregate response from current EV/AC ledgers, checks the approved baseline and period, unique control/ledger identities, financial source links, execution/acceptance references, evidence documents, numeric response shape and submitter/approver separation.
+The authorization crosswalk now records **30 implemented source-rule replay policies / 30 fail-closed endpoints** among 60 idempotent mutation endpoints. This is current-source replay reauthorization only; it does not approve draft target permission mappings or close underlying audit findings.
 
-`apiCalculateEvmPeriod` remains fail-closed until its full cumulative snapshot can be deterministically recomputed from the current baseline, period controls, EV/AC ledgers and source provenance. Do not permit ID/status-only replay.
+New policy: `apiSaveMeetingRecord`. Completed replay rechecks current `Meeting_Management.create`, Project assignment and active Project; requires one unique current Meeting_ID owned by the Project; requires the current Created_By to match the authenticated actor; verifies the current Scheduled state; revalidates the current chair's Project membership; and permits only the exact minimal `{success, meetingId, status}` response. Three behavioral tests cover valid replay, wrong Project/actor/state, duplicate identity, stale chair membership and malformed/expanded responses.
 
-PMS-SCH-024, PMS-NUM-001 and PMS-SCH-022 remain OPEN. Replay mitigation does not close the underlying source-workflow findings.
+The EVM tranche remains eight of nine implemented. `apiCalculateEvmPeriod` stays fail-closed: its calculation path does not itself revalidate all current execution references, Quality Acceptance links and approved evidence documents needed for safe replay disclosure. Full cumulative formula, control, provenance and exact snapshot recomputation is also still required. Do not weaken this to ID/status-only matching.
+
+## Remaining review and programme status
+
+A source inventory of the 30 unresolved endpoints was completed across Project creation, baselines, WBS/Activity/Task/Dependency writes, progress, Quality Acceptance, Change Governance, calendar, trigger, escalation, deletion and archive workflows. Complex multi-record writes, progress rollups, hierarchy/reference checks, deferred capabilities and deletion audit correlation remain distinct replay-policy blockers. Continue the holistic source review; add policies only where current authorization, ownership, actor, response disclosure and side effects can be completely reconstructed and behaviorally tested.
+
+Existing findings remain OPEN: `PMS-SCH-024`, `PMS-NUM-001`, `PMS-SCH-022`, `PMS-SEC-022 / DEC-013`, and `PMS-SEC-023 / DEC-014`. No new finding was created and no audit/dependency status changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN; WP-03 remains AUDITING.
 
 ## Verification and boundary
 
-The 170/170 result is offline Node.js regression only. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN. WP-03 remains AUDITING. No live spreadsheet/runtime, permission grant, TEST/DEVELOP/Production resource, historical record, migration or deployment was accessed or changed. Zero-cost and all preservation/authorization constraints remain binding.
+The 173/173 result is the complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
 
-**Next exact action:** complete the read-only recomputation contract for `apiCalculateEvmPeriod`; implement only if every current input and derived snapshot value can be independently reconstructed and tested. Otherwise keep it fail-closed and continue with the next unresolved endpoint. Do not modify live environments.
-
+**Next exact action:** continue the holistic endpoint review, prioritizing high-impact hierarchy, progress, Quality/Change Governance and lifecycle/deletion paths. Keep every unresolved endpoint fail-closed until its complete source-specific replay contract and behavioral tests pass. Keep tracking documents synchronized and do not modify live environments.
 
 ---
 

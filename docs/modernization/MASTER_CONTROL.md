@@ -7,7 +7,7 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
-**Latest verification:** source/test commit `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`; GitHub Actions run 49955596346 passed 170/170 Node.js offline tests. Authoritative branch HEAD before this documentation update: `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`. Replay coverage is 29 implemented / 31 fail-closed of 60 idempotent endpoints; eight of nine EVM mutation endpoints have endpoint-specific policies. `apiCalculateEvmPeriod` remains fail-closed pending deterministic read-only snapshot recomputation. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
+**Latest verification:** source/test commit `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`; GitHub Actions run [49957239488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957239488) passed **173/173** Node.js offline tests. Authoritative branch HEAD before this documentation update: `f9b61bdccbb41462bc7bb302c7d9dfde29a409e7`. Replay coverage is **30 implemented / 30 fail-closed** of 60 idempotent endpoints. The new `apiSaveMeetingRecord` policy rechecks current create permission, Project assignment, active Project, unique record ownership, original actor, Scheduled state and current chair membership. Eight of nine EVM endpoints have endpoint-specific policies; `apiCalculateEvmPeriod` remains fail-closed because complete cumulative recomputation and source-provenance revalidation are not yet established. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
 
 ## 1. Purpose and authority
 
