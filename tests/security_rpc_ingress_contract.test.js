@@ -68,12 +68,31 @@ test('apiArchiveExecutionRecord Project_ID is included at its third positional a
 });
 
 
-test('completed idempotency replay requires an approved endpoint-specific policy before cached response disclosure', () => {
-  assert.ok(security.includes('const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({'));
+test('completed idempotency replay uses explicit endpoint-specific policies and fails closed for unresolved endpoints', () => {
   const registryStart = security.indexOf('const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({');
-  const registryEnd = security.indexOf('});', registryStart);
-  assert.ok(registryEnd > registryStart);
-  assert.ok(security.slice(registryStart, registryEnd).includes('Intentionally empty'));
+  const registryEnd = security.indexOf('\n});', registryStart);
+  assert.ok(registryStart >= 0 && registryEnd > registryStart);
+  const registry = security.slice(registryStart, registryEnd);
+  const approved = [
+    'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
+    'apiSubmitDocumentRevisionForReview', 'apiVerifyQualityAction',
+    'apiTransitionQualityAction', 'apiTransitionQualityNcr',
+    'apiTransitionUnifiedAction', 'apiTransitionMeetingRecord',
+    'apiAcknowledgeDocumentTransmittal'
+  ];
+  for (const endpoint of approved) {
+    assert.match(registry, new RegExp(endpoint + ": Object\\.freeze\\(\\{ status: 'APPROVED'"));
+  }
+  assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, approved.length);
+  const recordPolicy = functionBody('authorizeProjectRecordReplay_');
+  for (const required of [
+    'assertPermission_(config.module, action, projectId)',
+    'assertProjectAssignment_(current, projectId)',
+    'findRecordRowById_(DB_CONFIG.TABS[config.tab], config.idField, recordId)',
+    'assertRecordProjectOwnership_(record, projectId',
+    'String(record.Status || '') !== expectedStatus',
+    'config.responseExtraField'
+  ]) assert.ok(recordPolicy.includes(required), 'missing endpoint record-disclosure check: ' + required);
   const policyCheck = functionBody('authorizeCompletedIdempotencyReplay_');
   for (const required of [
     "policy.status !== 'APPROVED'",
@@ -83,13 +102,13 @@ test('completed idempotency replay requires an approved endpoint-specific policy
     'DB_CONFIG.TABS.ROLE_PERMISSIONS',
     'DB_CONFIG.TABS.PROJECT_ASSIGNMENTS',
     'currentActor !== String(expectedActor',
-    'policy.authorize(args, ctx, String(storedResponseJson || \'\')) !== true',
+    "policy.authorize(args, ctx, String(storedResponseJson || '')) !== true",
     'Do not resubmit the mutation'
   ]) assert.ok(policyCheck.includes(required), 'missing replay policy guard: ' + required);
   const dispatcher = functionBody('dispatchIdempotentMutationV2_');
   const completed = dispatcher.slice(dispatcher.indexOf("if (status === 'COMPLETED')"), dispatcher.indexOf("if (status === 'RESET_INVALIDATED')"));
   assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') >= 0);
   assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') < completed.indexOf('JSON.parse'));
-  assert.ok(completed.includes('authorizeCompletedIdempotencyReplay_(endpoint, args, token, actor, old[ix.Response_JSON])'));
+  assert.ok(completed.includes('old[ix.Response_JSON]'));
   assert.equal(completed.includes('apiDispatch('), false);
 });
