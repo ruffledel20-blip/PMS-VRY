@@ -223,6 +223,9 @@ test('schema specification records all event-specific detail payload contracts',
 
 
 test('request state machine rejects unapproved transitions and terminal-state reopening', () => {
+  const base = readSpec();
+  assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'COMPLETED' && t.event_type === 'REQUEST_COMPLETED'));
+  assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'FAILED' && t.event_type === 'REQUEST_FAILED'));
   const invalid = readSpec();
   invalid.request_state_machine.transitions.push({
     from: 'FAILED', to: 'IN_PROGRESS', event_type: 'RECONCILIATION_RESUMED',
