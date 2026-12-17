@@ -1,3 +1,26 @@
+## LATEST SESSION CHECKPOINT — WP-03 actor traceability and source-consumer inventory — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Latest verified checkpoint before this tracking update: `8e6b0f9ef390f2211571f16af6eb4eafcfc1e54f`. A GitHub Actions run was queued for this commit (run 49977392581); its result must be checked before claiming validation. The previous 175/175 offline regression belongs to commit `8f388a05436578d4c1fd44854d9f71c936e26616`, before the current WP-03 changes, and is not evidence for this checkpoint.
+
+Completed in this session:
+- Added 14 `TARGET_FIELD` records and four `TARGET_RELATIONSHIP` records to `WP03_ACCEPTANCE_TRACEABILITY.csv` for the §18 actor contract. These are clearly separated from source FIELD/RELATIONSHIP crosswalks; existing 771 source-field and 124 source-relationship counts remain unchanged. WP-03 currently contains 1,021 data records, including the 14 new target actor fields and four target conditional relationships.
+- Extended the closure validator and tests to assert exact actor traceability counts and verify each new field/relationship against the canonical target dictionary and relationship register. Corrected the traceability row count assertion after parsing the CSV (all rows have the expected 16 columns).
+- Added a source-consumer inventory to `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` §19 and `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md` §12.
+
+Verified source boundary:
+- `Governance.gs` current revision/submit/reject/approve/receipt writers and governance read model use the existing document row.
+- `Security.gs` contains the current RPC allowlist/request schemas, Project/permission checks and current-row receipt/replay guards.
+- `Database.gs` and `DatabaseSchemaManifest.gs` declare only the current document table headers; no runtime declarations for the four proposed attempt/event entities were found.
+- `index.html` renders the current document list/actions and has no attempt/event/assignment history projection.
+- `ChangeSet.gs` includes the document domain and current-row workflow/delete protections; `Code.gs` has shared document-reference/delete and broad import/export/backup surfaces that still need detailed consumer closure.
+- No current source writer was found for the four proposed entities, append-only event sequence allocation, immutable event actor snapshots, or system actor allowlist.
+
+This confirms an implementation gap; it does not authorize source-code changes. The target event/attempt/assignment entities remain proposed logical design. Physical schema, runtime, manifests, live data, Apps Script/Sheets resources, TEST/DEVELOP/Production environments, migration, email and deployment were not changed. TST-DOC-002/003 remain NOT_STARTED; PMS-DOC-002/003 and DEP-123/132 remain OPEN. No audit finding, XWP or gate was closed/promoted.
+
+**Next exact action:** check run 49977392581 for the latest checkpoint and repair any validation failures without weakening assertions. Then complete the source-consumer census for Code.gs import/export/backup, reports/search, Drive/document-reference lifecycle, audit projections, all API wrappers, and Change Set/event exclusions; record an explicit contract or evidence-backed N/A for every surface. Only after that close physical field/snapshot/sequence/retention/locking details and migration exceptions. Keep TEST before Production, no Production modification without explicit authorization, and preserve the zero-additional-operating-cost constraint.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control actor-field reconciliation and offline validation — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. The reconciled design/test commit is `8f388a05436578d4c1fd44854d9f71c936e26616`. GitHub Actions [run 49976776581](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49976776581) completed successfully: **175 passed, 0 failed**, Node.js offline regression. Two intermediate runs failed while the existing register validator still expected the pre-change counts; the failures were inspected, the validator was extended to distinguish approved physical/logical fields from proposed logical actor fields, and exact count/relationship assertions were updated. The final run passed; no assertion was removed or weakened.
