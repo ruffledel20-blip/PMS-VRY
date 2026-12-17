@@ -631,9 +631,10 @@ Candidate entity: `External_Recipients`.
 
 Candidate ordered fields:
 
-`External_Recipient_ID, Display_Name, Organization_Name, Contact_Email, Contact_Verification_State, Contact_Verified_At, Recipient_State, Created_By_User_ID, Created_By_Assignment_ID, Created_At, Updated_By_User_ID, Updated_By_Assignment_ID, Updated_At, Record_Version`
+`External_Recipient_ID, Project_ID, Display_Name, Organization_Name, Contact_Email, Contact_Verification_State, Contact_Verified_At, Recipient_State, Created_By_User_ID, Created_By_Assignment_ID, Created_At, Updated_By_User_ID, Updated_By_Assignment_ID, Updated_At, Record_Version`
 
 - `External_Recipient_ID` is a stable opaque identity; do not use email as the primary key.
+- `Project_ID` is required and scopes the registered external recipient to exactly one Project, consistent with the existing canonical target relationship. Reuse across Projects requires a separately approved identity model; do not infer or silently share an external identity.
 - `Display_Name` is required; `Organization_Name` and `Contact_Email` are optional unless a selected zero-cost verification channel requires email.
 - Candidate verification values: `UNVERIFIED`, `VERIFIED`, `REVOKED`. Candidate lifecycle values: `ACTIVE`, `INACTIVE`.
 - Email uniqueness, normalization and change/reverification policy require a separate privacy and identity review. Email alone never establishes assignment or identity.
@@ -679,7 +680,7 @@ Candidate ordered fields:
 
 ### 21.7 External receipt verification attempts
 
-Candidate entity: `External_Receipt_Verification_Attempts`.
+Candidate entity: `Transmittal_Recipient_Verification_Attempts`.
 
 Candidate ordered fields:
 
@@ -709,7 +710,7 @@ Candidate ordered fields:
 | Transmittal_Recipient_Assignments.External_Recipient_ID | External_Recipients.External_Recipient_ID | Conditional external recipient FK. |
 | Transmittal_Recipient_Assignment_Events.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One assignment to ordered immutable events. |
 | Transmittal_Receipts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | Zero or one immutable accepted receipt per assignment. |
-| External_Receipt_Verification_Attempts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One external assignment to zero or many immutable attempts. |
+| Transmittal_Recipient_Verification_Attempts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One external assignment to zero or many immutable attempts. |
 | USER actor assignment fields | Project_Assignments.Assignment_ID | Exact grant-bearing assignment; User_ID and Project_ID must match and assignment must have been active at event time. |
 
 ### 21.9 Decisions intentionally not inferred
