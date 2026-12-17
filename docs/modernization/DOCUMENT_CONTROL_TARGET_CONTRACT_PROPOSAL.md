@@ -127,3 +127,40 @@ No specific delivery channel or authentication mechanism is selected by this pro
 ## 8. Status boundary
 
 DEC-020 and DEC-021 are binding policy decisions. This document is a target-contract proposal only. PMS-DOC-002 / DEP-123 / XWP-059 and PMS-DOC-003 / DEP-132 / XWP-065 remain OPEN; TST-DOC-002 and TST-DOC-003 remain NOT_STARTED. No application source, physical schema, live data, TEST/DEVELOP/Production resource, migration, email dispatch or deployment has been changed or authorized.
+
+## 9. Source-backed endpoint authorization, UI and read contract
+
+### 9.1 Current endpoint action map
+
+The current source maps the five reviewed workflow operations as follows. This is a description of the existing source, not approval of target resource/action names or future action applicability.
+
+| Current endpoint | Current permission/action | Source checks and state transition |
+|---|---|---|
+| `apiCreateDocumentRevision` | `Document_Control.create` | Project assignment; rechecks permission under lock; rejects archived Project; creates Draft and selects the latest Approved predecessor; requires next sequential revision. |
+| `apiSubmitDocumentRevisionForReview` | `Document_Control.edit` | Project assignment; rechecks under lock; rejects archived Project; Draft → UnderReview; also creates/records transmittal number, issuer and issue time. |
+| `apiApproveDocumentRevision` | `Document_Control.approve` | Project assignment; rechecks under lock; UnderReview → Approved; stamps reviewer/approver. |
+| `apiRejectDocumentRevision` | `Document_Control.approve` | Project assignment; rechecks under lock; UnderReview → Rejected; stamps reviewer and reason/comments. |
+| `apiAcknowledgeDocumentTransmittal` | `Document_Control.edit` | Project assignment; rechecks under lock; caller email must equal authenticated email and active Project user; issued transmittal required; duplicate receipt denied; receipt snapshot written once. |
+
+The central `assertPermission_` rejects writes to archived Projects before the administrator shortcut; `assertProjectAssignment_` is also enforced. The target must preserve those checks and the under-lock reauthorization/ownership checks. Target endpoint names and exact resource/action applicability must be resolved against the binding authorization matrix; do not create a bypass or infer a new privileged action.
+
+### 9.2 Source-backed workflow gaps and UI/read contract
+
+- **Reviewer independence (PMS-GOV-005 / DEP-064):** approval and rejection do not compare the authenticated reviewer with `Submitted_By`. A user with both Edit and Approve can decide their own submission. Both target review decisions and any reopened review attempt must enforce reviewer != submitter and preserve reviewer identity/time.
+- **Drive file integrity (PMS-DOC-001 / DEP-063):** Draft creation requires a nonblank `Drive_File_ID`, but does not verify that the file exists or is accessible. The target must validate file identity/access at a controlled write boundary and during migration preflight; never replace or repair a file reference silently.
+- **Transmittal lifecycle coupling:** current `apiSubmitDocumentRevisionForReview` issues the transmittal as part of submission. Target design must distinguish review submission from transmittal preparation/issue and recipient assignment so that an issued communication has a complete, immutable recipient set and provenance. Whether the final UI exposes one combined guided workflow or separate steps is a usability choice; persisted lifecycle events must remain distinct.
+- **Current UI:** Document Control shows a seven-column Document Register list and forms for Draft creation, submit/approve/reject, and receipt. The receipt form asks the caller to type “Your registered recipient email”; that field is not server-side assignment evidence. There is no UI for revision-attempt history, controlled reopen/resubmit, external recipient registration, explicit recipient assignment/reassignment or per-recipient receipts.
+- **Current read model:** `apiGetGovernanceData` returns Project-scoped document rows under Document_Control view access. Target read APIs must expose appropriately filtered revision-event history, recipient assignments and receipts without leaking external verification secrets or unauthorized Project data. The read model must preserve historical source snapshots separately from verified target identity links.
+- **Current transmittal semantics:** the current row stores one receipt snapshot. The target must support a separate receipt per recipient assignment if multiple recipients are approved; do not finalize recipient cardinality until the user decides it.
+
+### 9.3 Required target endpoint/use-case inventory (proposed)
+
+The target contract must cover, at minimum: create revision; submit review attempt; approve/reject review attempt; reopen a rejected revision; resubmit a reopened revision; register/verify an external recipient; assign/reassign recipient(s); issue transmittal; acknowledge receipt; and read revision/recipient/receipt history.
+
+For each use case specify: exact Project and record ownership; active Project state; stable actor and recipient identity; exact authorization resource/action from the approved matrix; independent submitter/reviewer rule; state transition; concurrency/lock behavior; append-only event and audit writes; idempotency/replay eligibility; exact read-back; failure/compensation behavior; UI; import/export; and migration exception handling. A missing, ambiguous or non-applicable permission mapping must fail closed.
+
+## 10. Session source-review result and design boundary
+
+This continuation rechecked `Governance.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `index.html`, the endpoint authorization crosswalk, relationship register and affected audit/dependency/test rows. It confirms the already registered PMS-GOV-005 / DEP-064 reviewer-segregation gap and PMS-DOC-001 / DEP-063 Drive file verification gap; it does not create duplicate findings.
+
+Recipient cardinality remains explicitly unresolved. The prior recommendation for multiple recipients is not user approval. No physical schema, target action matrix, external verification channel or runtime implementation is approved by this proposal.
