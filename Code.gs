@@ -4452,6 +4452,34 @@ function apiSaveSubActivity(payload) {
   } finally { if (ownsLock) lock.releaseLock(); }
 }
 
+function assertExecutionTaskAssignee_(projectId, userId, email) {
+  const pid = String(projectId || '').trim();
+  const uid = String(userId || '').trim();
+  const mail = String(email || '').trim().toLowerCase();
+  const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
+  if (!uid) {
+    if (mail && users.some(function (user) {
+      return String(user.Email || '').trim().toLowerCase() === mail;
+    })) {
+      throw new Error('A registered internal assignee requires an explicit stable User_ID; email-only identity is not accepted.');
+    }
+    return true;
+  }
+  const userMatches = users.filter(function (user) { return String(user.User_ID || '').trim() === uid; });
+  if (userMatches.length !== 1 || !isTruthySheetFlag_(userMatches[0].Is_Active)) {
+    throw new Error('Task assignee User_ID must resolve to exactly one active Users record.');
+  }
+  const userEmail = String(userMatches[0].Email || '').trim().toLowerCase();
+  if (mail && (!userEmail || mail !== userEmail)) {
+    throw new Error('Task assignee email snapshot does not match the exact User_ID.');
+  }
+  const assignedProjectIds = getUserAssignedProjectIds_(uid, userEmail);
+  if (assignedProjectIds.indexOf(pid) === -1) {
+    throw new Error('Internal task assignee must have one exact active Project Assignment for this Project.');
+  }
+  return true;
+}
+
 function apiSaveTask(payload) {
   const lock = LockService.getScriptLock();
   const ownsLock = !lock.hasLock();
@@ -4488,17 +4516,23 @@ function apiSaveTask(payload) {
       String(existing.Sub_Activity_ID || '').trim() !== ancestry.Sub_Activity_ID
     );
     if (parentChanged) assertExecutionReparentSafe_('TASK', requestedId, projectId);
-    const normalized = normalizeExecutionChildPayload_({
+    const normalizedInput = {
       Name: payload.Task_Name, Code: payload.Task_Code, Description: payload.Description,
-      Sequence: payload.Sequence, Assigned_To_User_ID: payload.Assigned_To_User_ID,
-      Assigned_To_Email: payload.Assigned_To_Email, Unit: payload.Unit,
+      Sequence: payload.Sequence, Unit: payload.Unit,
       Target_Quantity: payload.Target_Quantity, Actual_Quantity: payload.Actual_Quantity,
       Weight: payload.Task_Weight, Baseline_Start_Date: payload.Baseline_Start_Date,
       Baseline_Finish_Date: payload.Baseline_Finish_Date, Baseline_Duration: payload.Baseline_Duration,
       Actual_Start_Date: payload.Actual_Start_Date, Actual_Finish_Date: payload.Actual_Finish_Date,
       Actual_Duration: payload.Actual_Duration, Planned_Progress: payload.Planned_Progress,
       Actual_Progress: payload.Actual_Progress, Status: payload.Status
-    }, 'Sub-Task');
+    };
+    if (Object.prototype.hasOwnProperty.call(payload, 'Assigned_To_User_ID') && payload.Assigned_To_User_ID !== undefined) {
+      normalizedInput.Assigned_To_User_ID = payload.Assigned_To_User_ID;
+    }
+    if (Object.prototype.hasOwnProperty.call(payload, 'Assigned_To_Email') && payload.Assigned_To_Email !== undefined) {
+      normalizedInput.Assigned_To_Email = payload.Assigned_To_Email;
+    }
+    const normalized = normalizeExecutionChildPayload_(normalizedInput, 'Sub-Task');
     normalized.Baseline_Duration = resolveExecutionBaselineDuration_(normalized);
     const now = getNowTimestamp_();
     const record = Object.assign({}, ancestry, {
@@ -4532,6 +4566,12 @@ function apiSaveTask(payload) {
       ['Planned_Progress', 'Reported_Planned_Progress'], ['Actual_Progress', 'Reported_Actual_Progress'],
       ['Status', 'Status']
     ]);
+    const assignmentChanged = !existing ||
+      String(record.Assigned_To_User_ID || '').trim() !== String(existing.Assigned_To_User_ID || '').trim() ||
+      String(record.Assigned_To_Email || '').trim().toLowerCase() !== String(existing.Assigned_To_Email || '').trim().toLowerCase();
+    if (assignmentChanged) {
+      assertExecutionTaskAssignee_(projectId, record.Assigned_To_User_ID, record.Assigned_To_Email);
+    }
     if (!existing) { record.Created_By = ctx.email; record.Created_At = now; }
     const auditAction = existing ? 'UPDATE_TASK' : 'CREATE_TASK';
     const priorAuditIds = (getTableRecords_(DB_CONFIG.TABS.AUDIT_LOGS) || []).filter(row =>
