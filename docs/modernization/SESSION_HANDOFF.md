@@ -1,3 +1,31 @@
+## CURRENT SESSION CHECKPOINT — trusted operation no-commit reconciliation — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Exact implementation/test HEAD:** `281c666850506f6760414a6e6abe297ee84e83b6`.  
+**Exact-HEAD offline CI:** [run 50095507408](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50095507408) — workflow job SUCCESS, **272 passed / 0 failed / 0 skipped**. The job ran `node --test tests/*.test.js` against this exact commit.
+
+### Completed
+- Added `CORE_EXECUTION_RECONCILIATION_RESUME_CONTRACT.md`, defining evidence-based attempt classification and same-Request_ID resume invariants without new physical tables/columns.
+- Extended `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` and its strict validator with an operation-level `RECONCILIATION_RESOLVED` event for trusted `NO_COMMIT_VERIFIED) outcomes. The event binds the exact OPERATION_PREPARED Audit_ID/fingerprint, owner-typed before/after evidence references and observed before-image hash/ABSENT sentinel.
+- Extended the existing operation status transition contract to allow trusted, evidence-backed resolution to `ROLLED_BACK` from `PREPARED`, `APPLIED`, `ROLLBACK_FAILED` and `RECONCILIATION_REQUIRED`. COMMITTED can never transition to ROLLED_BACK.
+- Added isolated `CoreExecutionOperationReconciler.gs`. It requires an issued original request context, held shared lock, exact request identity/event-chain verification, current endpoint/Project authorization revalidation, a separately resolved Administrator, and explicit trusted authorization. It verifies the operation event chain, audit intent, immutable evidence ownership/hashes, exact current before-image (or create absence), and absence of Audit_Logs rows by both Audit_ID and Operation_ID before resolving no-commit.
+- Operation reconciliation event append, projection and flush ambiguity recover only by exact read-back; conflicting or unverified outcomes remain blocked.
+- Added nine focused reconciliation tests covering exact no-commit, after-image conflict, existing audit row, self-review, authorization revalidation, actor/context mismatch, append-before/after-persist, projection-before/after-persist and flush ambiguity. Full offline suite passed 272/272.
+
+### Explicit limitations
+- This tranche resolves one prior operation attempt to a verified `ROLLED_BACK` state; it does **not yet** append request-level `RECONCILIATION_RESUMED`, rehydrate an issued request context after process restart, allocate the next Operation_ID/Attempt_Number, or execute the new attempt.
+- Trusted Administrator resolution, current authorization revalidation and request-event-chain verification are injected ports, not live authentication/authorization or Apps Script/Sheets integration.
+- A current exact after-image with no verified audit commit remains blocked; it cannot be converted into a new attempt. A separate finish-existing-attempt/compensation path remains open.
+- The canonical logical event contract changed; no physical headers/tables/columns were added. No RPC, CoreExecutionService, Sheets adapter, Apps Script ScriptLock, TEST/DEVELOP/Production, live data, migration or deployment was changed.
+
+### Programme controls
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. Offline Node CI is not isolated Apps Script/Sheets TEST acceptance. Zero additional operating cost, five-level hierarchy, historical-data/ID preservation, no guessed mappings, TEST-before-Production and explicit Production authorization remain binding.
+
+### Next exact action
+Implement the request-level resume boundary: verify the original request is still `INDETERMINATE` or `RECONCILIATION_REQUIRED`; require all earlier operation sequences to be exact committed and the selected sequence's every prior attempt to be `ROLLED_BACK`; append a deterministic, append-only `RECONCILIATION_RESUMED` event attributed to the trusted Administrator; recover event/projection/flush ambiguity by exact read-back; then issue a coordinator-controlled operation context with the same Request_ID/actor/scope/audit intent, new Operation_ID and `max(Attempt_Number)+1`. Add restart/context rehydration and repeated-resume failure-injection tests. Do not integrate RPC/Sheets or access TEST until gates and separate authorization permit it.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — trusted reconciliation identity and terminal-write recovery — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
