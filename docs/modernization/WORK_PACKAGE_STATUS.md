@@ -1,3 +1,17 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 21 REPLAY POLICIES
+
+Source/test commit \`54e751b1068ef1f5852c2f3d690e67a2a0640e78\`; GitHub Actions [run 49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests.
+
+Added update-only \`apiSaveWeeklyReport\` replay reauthorization: current \`Weekly_Reports.edit\`, assignment, active Project, exact current report fields, and linked Module ownership. Create replay remains fail-closed. Previous tranche added fixed-key \`apiSaveProjectControlRecord\` update-only policy.
+
+Crosswalk coverage: **21 implemented / 39 fail-closed** of 60 idempotent endpoints. Deletion remains fail-closed because the audit before-image lacks a unique durable correlation to the idempotency request; record-ID/action matching is ambiguous across repeated delete/recreate/delete lifecycles.
+
+WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was accessed or changed.
+
+**Next:** WBS archive/delete and dynamic-registry delete review with exact audit-event identity, ownership, lifecycle and reference-integrity checks; then continue EVM/other source-specific policies.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
 
 Source/test commit \`402e317d28f126b781174636e05ecdacf3437c4e\`; GitHub Actions [run 49950217245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950217245) passed **157/157** Node.js 24 offline tests.
