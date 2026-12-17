@@ -495,7 +495,8 @@ function validateClosureRegisters(rootDir) {
   const dictRows = fieldDictionary.rows;
   const dictStatusCounts = {};
   for (const row of dictRows) dictStatusCounts[row.metadata_status] = (dictStatusCounts[row.metadata_status] || 0) + 1;
-  if (dictRows.length !== 771 || dictStatusCounts.VERIFIED_SOURCE_REVIEW !== 699 || dictStatusCounts.PARTIAL_EVIDENCE !== 67 || dictStatusCounts.UNCLASSIFIED !== 5) add('FIELD_DICTIONARY_BASELINE_MISMATCH', JSON.stringify(dictStatusCounts));
+  // 2026-12-17 source review classified System_Settings.Setting_Key/Setting_Value as PARTIAL_EVIDENCE; total unresolved fields remain 72.
+  if (dictRows.length !== 771 || dictStatusCounts.VERIFIED_SOURCE_REVIEW !== 699 || dictStatusCounts.PARTIAL_EVIDENCE !== 69 || dictStatusCounts.UNCLASSIFIED !== 3) add('FIELD_DICTIONARY_BASELINE_MISMATCH', JSON.stringify(dictStatusCounts));
   const unresolvedDictKeys = new Set(matrixRows.filter(row => row.source_record_type === 'FIELD_DICTIONARY').map(row => row.source_table_key + '|' + row.source_field));
   for (const row of dictRows.filter(row => row.metadata_status === 'PARTIAL_EVIDENCE' || row.metadata_status === 'UNCLASSIFIED')) {
     if (!unresolvedDictKeys.has(row.table_key + '|' + row.field_name)) add('UNRESOLVED_DICTIONARY_FIELD_MISSING', row.table_key + '|' + row.field_name);
