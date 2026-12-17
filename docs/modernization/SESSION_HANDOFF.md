@@ -1,3 +1,16 @@
+## LATEST VALIDATION UPDATE — WP-03 actor traceability validator repair — 2026-12-17
+
+Follow-up to the shared-consumer census checkpoint: corrected commit `4dea118d2ff6f0b42c04447281d2a8b3b335f75d` removed the temporal-dead-zone error, but GitHub Actions run [49977856767](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49977856767) still failed **173/175**. Both failures were actor-relationship traceability assertions. Log inspection showed the relationship register header is `target_table_or_entity`, while the validator incorrectly read `target_table`, yielding an empty target key.
+
+Corrective change: commit `df9b7aa53e26564f41628fc77a72cbf9bfb76cfd` now compares against `row.target_table_or_entity`. The exact four relationship records remain required and are still compared by source table, source field, target entity and target key. No expected count or assertion was removed or weakened. A new workflow run for this correction has not yet been retrieved; **validation remains pending and no pass is claimed**.
+
+Previous failure history remains: run 49977462366 on `bd403bd21ac5c4f051a8675c5dc8d1f5c595eda7` failed 173/175 due to declaration order. The first correction fixed that issue; run 49977856767 then exposed the target-column mismatch; `df9b7aa` addresses that second defect.
+
+Source-consumer census, register changes and safety boundaries remain as documented in the preceding checkpoint. No application runtime source, physical schema, runtime manifest, live data, Apps Script/Sheets resource, backup/import/reset/export, Drive object, migration, email, TEST or Production environment was changed or accessed. TST-DOC-002/003 remain NOT_STARTED; PMS-DOC-002/003 and DEP-123/132 remain OPEN; no gate or finding was closed/promoted.
+
+**Next exact action:** verify a full Node.js offline regression on `df9b7aa53e26564f41628fc77a72cbf9bfb76cfd` or a later authoritative-branch head. If it fails, inspect exact logs and fix the cause without weakening assertions. Then complete remaining dashboard/search/report and Drive lifecycle source review, reconcile registers, and proceed to physical schema closure only after source consumers and migration exceptions are resolved.
+
+---
 ## LATEST SESSION CHECKPOINT — WP-03 shared Document Control consumer census and CI defect repair — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. This session resumed from recorded checkpoint `bd403bd21ac5c4f051a8675c5dc8d1f5c595eda7`. The failed full offline regression was GitHub Actions run [49977462366](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49977462366) on that commit: **173 passed, 2 failed**. Both failures had the same validator defect: `ReferenceError: Cannot access 'docActorRelationshipRows' before initialization` at `tests/core_execution_schema_spec_validator.js:466`, caused by using the `const` before its declaration.
