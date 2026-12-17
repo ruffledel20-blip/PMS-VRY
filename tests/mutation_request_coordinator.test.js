@@ -49,7 +49,8 @@ function setup(options = {}) {
       return {valid:true,projectId:payload.projectId || ''};
     },
     inlineEventDetailsLimit: options.inlineEventDetailsLimit || 20000,
-    evidenceChunkSize: options.evidenceChunkSize || 5
+    evidenceChunkSize: options.evidenceChunkSize || 5,
+    auditIntentContract: {resources:['Activities','Portfolio'],actions:['create','edit'],entityKeys:['Activities','Projects']}
   });
   return {state,port,coordinator};
 }
