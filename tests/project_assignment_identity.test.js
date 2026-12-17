@@ -324,7 +324,7 @@ test('Task assignee validation requires exact active internal User_ID and Projec
   assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', '', 'external@example.com'), true);
   assert.throws(
     () => sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'other@example.com'),
-    /exact active Project Assignment/
+    /email snapshot/
   );
   assert.throws(
     () => sandbox.assertExecutionTaskAssignee_('P-2', 'U-1', 'same@example.com'),
