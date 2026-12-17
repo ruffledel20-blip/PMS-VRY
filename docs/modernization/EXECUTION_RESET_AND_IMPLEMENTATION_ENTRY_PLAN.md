@@ -1,8 +1,8 @@
 ## CURRENT EXECUTION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
 
-- Latest implementation/test commit: `c5de22e348714913d56915ab0a3267cb272bdc27`.
-- Exact offline CI run [50005628010](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005628010) passed **192/192** (0 failures, 0 skipped).
-- Assignment source controls now validate exact User_ID identity, globally unique Assignment_ID, unique active User/Project pair, exact Users/Projects references, explicit Active/TRUE lifecycle and non-authorizing email snapshots. Session-token user resolution rejects duplicate IDs; Governance project-user validation reuses the central resolver; user update/status operations no longer mutate email-only assignment rows.
+- Latest implementation/test commit: `7961c8015dccae16faab9e7cefc6754ab1e28ffa`.
+- Exact offline CI run [50006764365](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50006764365) passed **196/196** (0 failures, 0 skipped).
+- Assignment source controls now validate exact active User_ID identity, globally unique Assignment_ID, unique active User/Project pair, exact Users/Projects references, explicit Active/TRUE lifecycle and non-authorizing email snapshots. Inactive Users receive no effective grants. Sub-Task saves preserve omitted stable assignee IDs and validate supplied/changed internal IDs against the same-Project assignment resolver; email-only values remain snapshots pending UI identity parity. Session-token user resolution rejects duplicate IDs; Governance project-user validation reuses the central resolver; user update/status operations no longer mutate email-only assignment rows.
 - Archived Project eligibility is consistent for new grants and all ordinary project-scoped writes; only the dedicated archive/restore endpoint may bypass the central guard. Existing archived assignments retain read-only access per DEC-013; separate action parity remains DEP-125 open. Project Completed is not equated with Archived absent an approved lifecycle rule.
 - This is source/offline evidence only. No row-level live data preflight, Apps Script/Sheets integration, isolated TEST acceptance, migration rehearsal or Production readiness is established.
 - `PMS-SEC-005` remains OPEN; `TST-SEC-001` and all TEST acceptance remain NOT_STARTED; WP-03 AUDITING, Gate 1 OPEN, Gates 2–6 NOT_STARTED.
