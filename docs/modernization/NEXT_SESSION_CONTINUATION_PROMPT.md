@@ -1,3 +1,24 @@
+# LATEST CHECKPOINT ADDENDUM — 2026-12-17 — DOCUMENTATION HEAD REGRESSION VERIFIED
+
+**Authoritative branch HEAD:** `30d1d63ced9b7e37aa28e078fecc93cb031e4210`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30` (source files unchanged in the documentation-only commits after this baseline).  
+**GitHub Actions:** [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935), job “Complete Node.js offline regression” — **175 passed, 0 failed**, Node.js 24. The workflow ran every repository test file and completed successfully. The log also confirms the final lock-release flush recovery test passed.  
+**Branch inventory:** `main` (default, non-authoritative) and `modernization/control-baseline` (authoritative). Default-branch HEAD recorded as `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`.
+
+## What changed since the source/test baseline
+
+The five commits after `bbc2764` are documentation-only. They added `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`, corrected five source-evidence rows in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`, and updated `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `MASTER_CONTROL.md` and this continuation prompt. No application source, test source, target authorization decision, audit status or dependency status changed.
+
+## Current replay position
+
+**31 implemented source-rule replay policies / 29 fail-closed endpoints** of 60 idempotent endpoints. No new policy was enabled by the remaining-endpoint review. The five crosswalk corrections are source-description corrections only; they do not approve target resource/action mappings.
+
+## Exact next action
+
+Continue the remaining 29 endpoint source-contract analysis, selecting the next create/update candidate only if the entire current authorization, actor identity, generated-record resolution, Project ownership/assignment, secondary writes, audit evidence and exact response disclosure can be reconstructed read-only and behaviorally tested. Otherwise retain fail-closed behavior. Do not modify live Apps Script/Sheets, permissions, Script Properties, triggers, TEST/DEVELOP/Production data, or deploy. Keep the audit/dependency/acceptance/work-package/handoff registers synchronized; change audit/dependency statuses only when supported by new evidence.
+
+---
+
 # LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
