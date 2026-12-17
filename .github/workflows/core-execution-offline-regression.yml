@@ -1,3 +1,4 @@
+# Uses only GitHub's standard Ubuntu runner and the repository's built-in Node test runner.
 name: Core Execution Offline Regression
 
 on:
