@@ -1,3 +1,28 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 19 REPLAY POLICIES
+
+**Authoritative branch:** \`modernization/control-baseline\`  
+**Verified source/test commit:** \`3455467310df01d24add0f1f53805b8f9bd61d49\`  
+**Full offline regression:** [GitHub Actions run 49949599196](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49949599196) — **156 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Three additional update-only replay policies
+
+Added read-only completed-replay reauthorization for:
+- \`apiSaveFinancialItem\` — current \`Financials.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+- \`apiSaveProcurementItem\` — current \`Procurement.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+- \`apiSaveTeamWorkloadAssignment\` — current \`Team_Workload.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+
+These policies deliberately authorize only update replays with an existing record ID in the original payload. Create requests have no existing payload ID and remain fail-closed; no generated ID is inferred from a mutable or incomplete response. A replay never reruns the mutation. The helper rejects unexpected response shapes, missing records, stale returned fields, changed Project ownership, archived records/Modules, and revoked permission or assignment.
+
+The crosswalk now records **19 implemented source-rule replay policies** and **41 fail-closed/not implemented** idempotent endpoints. This is replay-readiness evidence only; it does not approve the draft target resource/action mappings.
+
+## Verification and boundary
+
+The 156/156 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It does not establish Apps Script/Sheets runtime behavior or TEST acceptance. No live spreadsheet, grants, historical records, Script Properties, triggers, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
+
+**Next exact action:** review the remaining deletion and dynamic-registry idempotent endpoints against their audit-log ownership, fixed registry configuration, exact response disclosure and secondary-reference preconditions. Keep unresolved endpoints fail-closed; add policies only where source evidence and behavioral tests establish the complete read-only reauthorization contract.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 16 REPLAY POLICIES
 
 **Branch before documentation update:** `3a4ecdcca2850df48993ab21fbc64c587e820be9`  
