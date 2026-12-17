@@ -156,16 +156,9 @@ The user approved offline implementation of this scope. The following correction
 No live Apps Script/Sheets, grants, permission rows, historical data, Script Properties, triggers, email, TEST/DEVELOP or Production resources were modified or accessed. No paid services were introduced. Existing register statuses and gates remain unchanged.
 
 
-## 8. Interim completed-replay mitigation — 2026-12-17
+## 8. Interim completed-replay mitigation — 2026-12-17 (superseded by section 9)
 
-The approved offline implementation now includes a fail-closed policy gate before any completed `Response_JSON` is parsed or returned. The endpoint policy registry is intentionally empty: all 60 idempotent endpoint rows in the current crosswalk remain `DRAFT_NOT_APPROVED`. A missing/unapproved policy therefore withholds the cached response and tells the caller to reconcile the original operation rather than resubmit it. The completed replay branch does not call `apiDispatch` and cannot rerun the original mutation.
-
-The policy hook invalidates the Role_Permissions cache and reconstructs current authentication context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets on the current context path; only Role_Permissions and System_Settings are CacheService-backed. Nine endpoint-specific read-only policies are now installed; the other 51 idempotent endpoints remain fail-closed until verified.
-
-Regression coverage was added in `tests/security_rpc_ingress_contract.test.js`. The full offline GitHub Actions run [49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) passed **144 tests, 0 failures, 0 skips** on Node.js 24.
-
-**Disposition:** the cached-response disclosure path is fail-closed, but endpoint-specific replay authorization is not complete. All completed idempotency retries are temporarily unavailable until the 60 endpoint policies are individually verified. Continue with endpoint body/response-shape review and behavioral tests for permission revocation, assignment removal, ownership change, archived records, actor mismatch, cache invalidation and no duplicate mutations/audits. This offline result is not Apps Script/Sheets integration or TEST acceptance.
-
+The initial fail-closed mitigation prevented every completed replay from disclosing cached response data or rerunning the mutation while endpoint policies were unverified. Section 9 records the subsequent implementation of nine source-evidence-backed policies. The remaining 51 idempotent endpoints continue to fail closed. The target authorization crosswalk remains draft; replay-policy readiness is tracked separately in its dedicated columns.
 
 ## 9. Endpoint-specific replay policy tranche — 2026-12-17
 
