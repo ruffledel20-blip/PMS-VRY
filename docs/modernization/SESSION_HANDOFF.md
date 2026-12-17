@@ -1,3 +1,15 @@
+## LATEST HIERARCHY SOURCE-CONTRACT REVIEW — 2026-12-17
+
+The canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Source-to-target API names are recorded in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8 and the crosswalk's `Target_Endpoint_Name` column. In particular, source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Neither source function name is to be reused as a mismatched target name.
+
+The focused source review of `apiSaveActivity` and `apiSaveExecutionDependency` is recorded in section 9. It confirms conditional dependency authorization, same-Project hierarchy/ancestry checks, separate CPM relationship ownership, cycle/duplicate protection, progress roll-ups, audit and compensating rollback. Both remain fail-closed for completed replay because current state cannot uniquely reconstruct the original multi-record, audit and derived-response effects. No replay policy was enabled; count remains **31 implemented / 29 fail-closed**.
+
+No source or test code changed. No audit/dependency status, gate, acceptance status or implementation authorization changed. The last completed offline regression remains run 49959268508 (175 passed, 0 failed) on its recorded source/test baseline; subsequent changes are documentation-only. A workflow run associated with the current documentation head is pending and must not be described as passed until it completes.
+
+**Next:** continue the remaining source-specific replay review, prioritizing Project/Module/Activity/Task/Sub-Task lifecycle and derived progress/Quality Acceptance paths. Keep unresolved replay endpoints fail-closed and keep all live environments untouched.
+
+---
+
 # FOLLOW-UP SOURCE REVIEW ADDENDUM — 2026-12-17 — PROJECT CREATE CONTRACTS
 
 A focused source review of `apiCreateProject` and `apiCreateProjectBaseline` has been added to `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`, and their crosswalk evidence has been expanded.
