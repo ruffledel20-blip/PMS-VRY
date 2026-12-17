@@ -75,6 +75,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   assert.ok(registryStart >= 0 && registryEnd > registryStart);
   const registry = security.slice(registryStart, registryEnd);
   const approved = [
+    'apiUpdateProject', 'apiArchiveProject',
     'apiCreateDocumentRevision', 'apiCreateQualityNcr',
     'apiCreateQualityAction', 'apiSaveQualityInspection',
     'apiRecordQualityInspectionResult', 'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
