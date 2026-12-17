@@ -858,8 +858,55 @@
             "endpoint",
             "changeSetId",
             "changeRequestId",
-            "reconciliationOfRequestId"
-          ]
+            "reconciliationOfRequestId",
+            "auditIntents"
+          ],
+          "payload_constraints": {
+            "auditIntents": {
+              "type": "array",
+              "min_items": 1,
+              "max_items": 101,
+              "unique_by": "auditId",
+              "sequence_field": "sequence",
+              "sequence_rule": "contiguous_ascending_from_1",
+              "item_required_fields": [
+                "auditId",
+                "sequence",
+                "descriptorFingerprint",
+                "resourceKey",
+                "actionKey",
+                "entityKey",
+                "entityId",
+                "projectId",
+                "occurredAt",
+                "reason",
+                "beforeImageEvidenceId",
+                "afterImageEvidenceId"
+              ],
+              "item_allowed_fields": [
+                "auditId",
+                "sequence",
+                "descriptorFingerprint",
+                "resourceKey",
+                "actionKey",
+                "entityKey",
+                "entityId",
+                "projectId",
+                "occurredAt",
+                "reason",
+                "beforeImageEvidenceId",
+                "afterImageEvidenceId"
+              ],
+              "descriptor_fingerprint": "SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64",
+              "resource_key": "BLANK_OR_ONE_OF_28_CANONICAL_RESOURCE_KEYS",
+              "action_key": "ONE_OF_NINE_CANONICAL_ACTION_KEYS",
+              "entity_key_entity_id": "BOTH_BLANK_OR_BOTH_PRESENT_AND_TYPED_BY_AUDIT_LOGS_ALLOWLIST",
+              "project_id": "BLANK_FOR_GLOBAL_SCOPE_OR_EXACT_VALIDATED_PROJECT_ID",
+              "occurred_at": "ISO_8601_UTC",
+              "reason": "NONBLANK_MAX_500_CHARACTERS",
+              "evidence_ids": "BLANK_OR_EXISTING_TYPED_EVIDENCE_ID"
+            }
+          }
         },
         "MUTATION_COMPLETED": {
           "required_fields": [
@@ -965,8 +1012,15 @@
             "entityKey"
           ],
           "allowed_fields": [
-            "entityKey"
-          ]
+            "entityKey",
+            "auditId",
+            "descriptorFingerprint"
+          ],
+          "payload_constraints": {
+            "audit_intent_pair": "AUDIT_ID_AND_DESCRIPTOR_FINGERPRINT_MUST_BE_BOTH_PRESENT_OR_BOTH_ABSENT",
+            "audit_id": "OPAQUE_UNIQUE_AUDIT_ID",
+            "descriptor_fingerprint": "SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64; REQUIRED_FOR_NEW_TARGET_OPERATION_WRITES"
+          }
         },
         "ENTITY_WRITE_VERIFIED": {
           "required_fields": [],

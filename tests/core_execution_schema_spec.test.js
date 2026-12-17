@@ -211,7 +211,7 @@ test('schema specification records all event-specific detail payload contracts',
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.required_fields, ['endpoint']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_FAILED.required_fields, ['endpoint', 'failure']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields, ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId', 'changeSetId', 'appliedOperationCount', 'changeSetStatus']);
-  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.allowed_fields, ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.allowed_fields, ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId', 'auditIntents']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.RECONCILIATION_RESOLVED.allowed_fields, ['resolution', 'evidenceRefs', 'reconciliationRequestId', 'changeSetId']);
   for (const type of ['REQUEST_COMPLETED', 'REQUEST_FAILED', 'POST_COMMIT_FINAL_FLUSH_FAILURE', 'RESET_INVALIDATED', 'RECONCILIATION_RESOLVED', 'RECONCILIATION_RESUMED']) {
     assert.ok(spec.event_details_contracts.request.event_types[type], 'missing request event type ' + type);
@@ -219,10 +219,40 @@ test('schema specification records all event-specific detail payload contracts',
   assert.deepEqual(spec.request_state_machine.replay_eligible_statuses, ['COMPLETED']);
   assert.deepEqual(spec.request_state_machine.terminal_statuses, ['FAILED', 'RESET_INVALIDATED']);
   assert.deepEqual(spec.event_details_contracts.operation.event_types.OPERATION_PREPARED.required_fields, ['entityKey']);
+  assert.ok(spec.event_details_contracts.operation.event_types.OPERATION_PREPARED.allowed_fields.includes('auditId'));
+  assert.ok(spec.event_details_contracts.operation.event_types.OPERATION_PREPARED.allowed_fields.includes('descriptorFingerprint'));
   assert.deepEqual(spec.event_details_contracts.operation.event_types.UNIQUE_AUDIT_VERIFIED.required_fields, ['auditId']);
   assert.deepEqual(spec.event_details_contracts.operation.event_types.MUTATION_FAILED.required_fields, ['failure', 'compensation']);
 });
 
+
+
+test('audit intent event details are bounded, typed and replay-verifiable', () => {
+  const spec = readSpec();
+  const intent = {
+    auditId: 'AUD-1', sequence: 1, descriptorFingerprint: 'a'.repeat(64),
+    resourceKey: 'Modules', actionKey: 'create', entityKey: 'Modules', entityId: 'MOD-1',
+    projectId: 'PRJ-1', occurredAt: '2026-12-17T00:00:00.000Z',
+    reason: 'Create module', beforeImageEvidenceId: '', afterImageEvidenceId: 'EVD-1'
+  };
+  const valid = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule',auditIntents:[intent]});
+  assert.equal(valid.valid,true,JSON.stringify(valid.errors));
+  const globalIntent = Object.assign({},intent,{auditId:'AUD-2',resourceKey:'',actionKey:'edit',entityKey:'',entityId:'',projectId:''});
+  assert.equal(validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiDisableDigestTrigger',auditIntents:[globalIntent]}).valid,true);
+  const duplicate = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule',auditIntents:[intent,Object.assign({},intent,{sequence:2})]});
+  assert.ok(duplicate.errors.some(e=>e.code==='AUDIT_INTENT_ID_DUPLICATE'));
+  const badTyped = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule',auditIntents:[Object.assign({},intent,{entityKey:'Modules',entityId:''})]});
+  assert.ok(badTyped.errors.some(e=>e.code==='AUDIT_INTENT_TYPED_ENTITY_INVALID'));
+  const badHash = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule',auditIntents:[Object.assign({},intent,{descriptorFingerprint:'bad'})]});
+  assert.ok(badHash.errors.some(e=>e.code==='AUDIT_INTENT_FINGERPRINT_INVALID'));
+  const tooMany = Array.from({length:102},(_,i)=>Object.assign({},intent,{auditId:'AUD-'+(i+1),sequence:i+1}));
+  const overflow = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiChangeSetApply',auditIntents:tooMany});
+  assert.ok(overflow.errors.some(e=>e.code==='AUDIT_INTENT_CARDINALITY_INVALID'));
+  const prepared = validator.validateEventDetailPayload(spec,'operation','OPERATION_PREPARED',{entityKey:'Modules',auditId:'AUD-3',descriptorFingerprint:'b'.repeat(64)});
+  assert.equal(prepared.valid,true,JSON.stringify(prepared.errors));
+  const mismatched = validator.validateEventDetailPayload(spec,'operation','OPERATION_PREPARED',{entityKey:'Modules',auditId:'AUD-3'});
+  assert.ok(mismatched.errors.some(e=>e.code==='OPERATION_AUDIT_INTENT_PAIR_MISMATCH'));
+});
 
 test('request state machine rejects unapproved transitions and terminal-state reopening', () => {
   const base = readSpec();

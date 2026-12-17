@@ -322,7 +322,7 @@ function validateSchemaSpec(spec) {
     request: {
       event_table: 'API_Request_Events', owner_type: 'REQUEST', owner_id_field: 'Request_ID',
       event_types: {
-        REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId']},
+        REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId', 'auditIntents']},
         MUTATION_COMPLETED: {required: ['operationId'], allowed: ['operationId', 'operationIds']},
         REQUEST_COMPLETED: {required: ['endpoint'], allowed: ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId', 'changeSetId', 'appliedOperationCount', 'changeSetStatus']},
         REQUEST_FAILED: {required: ['endpoint', 'failure'], allowed: ['endpoint', 'failure', 'changeSetId', 'changeRequestId']},
@@ -337,13 +337,44 @@ function validateSchemaSpec(spec) {
     operation: {
       event_table: 'Core_Execution_Operation_Events', owner_type: 'OPERATION', owner_id_field: 'Operation_ID',
       event_types: {
-        OPERATION_PREPARED: {required: ['entityKey'], allowed: ['entityKey']},
+        OPERATION_PREPARED: {required: ['entityKey'], allowed: ['entityKey', 'auditId', 'descriptorFingerprint']},
         ENTITY_WRITE_VERIFIED: {required: [], allowed: []},
         UNIQUE_AUDIT_VERIFIED: {required: ['auditId'], allowed: ['auditId']},
         MUTATION_FAILED: {required: ['failure', 'compensation'], allowed: ['failure', 'compensation']}
       }
     }
   };
+
+  const expectedPayloadConstraints = {
+    request: { REQUEST_RESERVED: { auditIntents: {
+      type: 'array', min_items: 1, max_items: 101, unique_by: 'auditId',
+      sequence_field: 'sequence', sequence_rule: 'contiguous_ascending_from_1',
+      item_required_fields: ['auditId','sequence','descriptorFingerprint','resourceKey','actionKey','entityKey','entityId','projectId','occurredAt','reason','beforeImageEvidenceId','afterImageEvidenceId'],
+      item_allowed_fields: ['auditId','sequence','descriptorFingerprint','resourceKey','actionKey','entityKey','entityId','projectId','occurredAt','reason','beforeImageEvidenceId','afterImageEvidenceId'],
+      descriptor_fingerprint: 'SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64',
+      resource_key: 'BLANK_OR_ONE_OF_28_CANONICAL_RESOURCE_KEYS',
+      action_key: 'ONE_OF_NINE_CANONICAL_ACTION_KEYS',
+      entity_key_entity_id: 'BOTH_BLANK_OR_BOTH_PRESENT_AND_TYPED_BY_AUDIT_LOGS_ALLOWLIST',
+      project_id: 'BLANK_FOR_GLOBAL_SCOPE_OR_EXACT_VALIDATED_PROJECT_ID',
+      occurred_at: 'ISO_8601_UTC',
+      reason: 'NONBLANK_MAX_500_CHARACTERS',
+      evidence_ids: 'BLANK_OR_EXISTING_TYPED_EVIDENCE_ID'
+    }}},
+    operation: { OPERATION_PREPARED: {
+      audit_intent_pair: 'AUDIT_ID_AND_DESCRIPTOR_FINGERPRINT_MUST_BE_BOTH_PRESENT_OR_BOTH_ABSENT',
+      audit_id: 'OPAQUE_UNIQUE_AUDIT_ID',
+      descriptor_fingerprint: 'SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64; REQUIRED_FOR_NEW_TARGET_OPERATION_WRITES'
+    }}
+  };
+  for (const kind of ['request','operation']) {
+    const actualTypes = (eventContracts[kind] || {}).event_types || {};
+    for (const [eventType, expectedConstraints] of Object.entries(expectedPayloadConstraints[kind])) {
+      if (JSON.stringify((actualTypes[eventType] || {}).payload_constraints || {}) !== JSON.stringify(expectedConstraints)) {
+        add('EVENT_DETAILS_PAYLOAD_CONSTRAINT_MISMATCH', kind + '.' + eventType);
+      }
+    }
+  }
+
   for (const kind of ['request', 'operation']) {
     const actual = eventContracts[kind] || {};
     const expected = expectedEvents[kind];
@@ -523,6 +554,56 @@ function validateSchemaSpec(spec) {
     errors,
     metrics: { tableCount: tables.length, columnCount, externalReferenceCount: externalRows.length, fieldContractGapCount: gaps.length, resolvedFieldContractCount: resolved.length }
   };
+}
+
+
+function validateEventDetailPayload(spec, kind, eventType, payload) {
+  const errors = [];
+  const add = (code, detail) => errors.push({code, detail});
+  const contracts = spec && spec.event_details_contracts && spec.event_details_contracts[kind];
+  const definition = contracts && contracts.event_types && contracts.event_types[eventType];
+  if (!definition) return {valid:false, errors:[{code:'UNKNOWN_EVENT_DETAIL_CONTRACT',detail:String(kind)+'.'+String(eventType)}]};
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return {valid:false,errors:[{code:'EVENT_DETAILS_OBJECT_REQUIRED',detail:eventType}]};
+  for (const key of definition.required_fields || []) if (!Object.prototype.hasOwnProperty.call(payload,key)) add('EVENT_DETAIL_REQUIRED_FIELD_MISSING',key);
+  for (const key of Object.keys(payload)) if (!(definition.allowed_fields || []).includes(key)) add('EVENT_DETAIL_FIELD_NOT_ALLOWED',key);
+  const validId = value => typeof value === 'string' && /^[A-Za-z0-9._:-]{1,128}$/.test(value);
+  const validHash = value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value);
+  if (kind === 'request' && eventType === 'REQUEST_RESERVED' && Object.prototype.hasOwnProperty.call(payload,'auditIntents')) {
+    const intents = payload.auditIntents;
+    if (!Array.isArray(intents) || intents.length < 1 || intents.length > 101) add('AUDIT_INTENT_CARDINALITY_INVALID','auditIntents must contain 1..101 ordered entries');
+    else {
+      const seen = new Set();
+      const auditTable = (spec.tables || []).find(table => table.name === 'Audit_Logs');
+      const entityKeys = new Set((auditTable && auditTable.typed_reference && auditTable.typed_reference.allowed_types) || CORE_EXECUTION_ENTITY_KEYS);
+      const required = ['auditId','sequence','descriptorFingerprint','resourceKey','actionKey','entityKey','entityId','projectId','occurredAt','reason','beforeImageEvidenceId','afterImageEvidenceId'];
+      for (let i=0;i<intents.length;i++) {
+        const item=intents[i], label='auditIntents['+i+']';
+        if (!item || typeof item !== 'object' || Array.isArray(item)) { add('AUDIT_INTENT_OBJECT_REQUIRED',label); continue; }
+        for (const key of required) if (!Object.prototype.hasOwnProperty.call(item,key)) add('AUDIT_INTENT_FIELD_MISSING',label+'.'+key);
+        for (const key of Object.keys(item)) if (!required.includes(key)) add('AUDIT_INTENT_FIELD_NOT_ALLOWED',label+'.'+key);
+        if (!validId(item.auditId)) add('AUDIT_INTENT_ID_INVALID',label+'.auditId');
+        else if (seen.has(item.auditId)) add('AUDIT_INTENT_ID_DUPLICATE',item.auditId);
+        else seen.add(item.auditId);
+        if (!Number.isInteger(item.sequence) || item.sequence !== i+1) add('AUDIT_INTENT_SEQUENCE_INVALID',label+'.sequence');
+        if (!validHash(item.descriptorFingerprint)) add('AUDIT_INTENT_FINGERPRINT_INVALID',label+'.descriptorFingerprint');
+        if (typeof item.resourceKey !== 'string' || (item.resourceKey !== '' && !EXPECTED_RESOURCES.includes(item.resourceKey))) add('AUDIT_INTENT_RESOURCE_INVALID',label+'.resourceKey');
+        if (typeof item.actionKey !== 'string' || !EXPECTED_ACTIONS.includes(item.actionKey)) add('AUDIT_INTENT_ACTION_INVALID',label+'.actionKey');
+        if (typeof item.entityKey !== 'string' || typeof item.entityId !== 'string' || ((item.entityKey === '') !== (item.entityId === '')) || (item.entityKey !== '' && !entityKeys.has(item.entityKey))) add('AUDIT_INTENT_TYPED_ENTITY_INVALID',label+'.entityKey/entityId');
+        if (item.resourceKey === '' && (item.entityKey !== '' || item.entityId !== '' || item.projectId !== '')) add('AUDIT_INTENT_GLOBAL_SCOPE_INVALID',label);
+        if (typeof item.projectId !== 'string') add('AUDIT_INTENT_PROJECT_ID_INVALID',label+'.projectId');
+        if (typeof item.occurredAt !== 'string' || !Number.isFinite(Date.parse(item.occurredAt)) || new Date(item.occurredAt).toISOString() !== item.occurredAt) add('AUDIT_INTENT_TIMESTAMP_INVALID',label+'.occurredAt');
+        if (typeof item.reason !== 'string' || !item.reason.trim() || item.reason.length > 500) add('AUDIT_INTENT_REASON_INVALID',label+'.reason');
+        for (const field of ['beforeImageEvidenceId','afterImageEvidenceId']) if (typeof item[field] !== 'string' || (item[field] !== '' && !validId(item[field]))) add('AUDIT_INTENT_EVIDENCE_ID_INVALID',label+'.'+field);
+      }
+    }
+  }
+  if (kind === 'operation' && eventType === 'OPERATION_PREPARED') {
+    const hasId=Object.prototype.hasOwnProperty.call(payload,'auditId'), hasHash=Object.prototype.hasOwnProperty.call(payload,'descriptorFingerprint');
+    if (hasId !== hasHash) add('OPERATION_AUDIT_INTENT_PAIR_MISMATCH','auditId and descriptorFingerprint must be present together');
+    if (hasId && !validId(payload.auditId)) add('OPERATION_AUDIT_ID_INVALID','auditId');
+    if (hasHash && !validHash(payload.descriptorFingerprint)) add('OPERATION_AUDIT_FINGERPRINT_INVALID','descriptorFingerprint');
+  }
+  return {valid:errors.length===0,errors};
 }
 
 function validateApplicabilityMatrix(matrix) {
@@ -779,6 +860,7 @@ module.exports = {
   EXPECTED_RESOURCES,
   parseCsv,
   validateSchemaSpec,
+  validateEventDetailPayload,
   validateApplicabilityMatrix,
   validatePmoDisposition,
   validateClosureRegisters,
