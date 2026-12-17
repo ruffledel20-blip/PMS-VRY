@@ -39,8 +39,12 @@ function extractFunction(source, name) {
 function assignmentSandbox(rows) {
   const calls = { updates: [], inserts: [] };
   const sandbox = {
-    DB_CONFIG: { TABS: { PROJECT_ASSIGNMENTS: 'Project_Assignments', PROJECTS: 'Projects' } },
-    getTableRecords_(tab) { return tab === 'Projects' ? [{ Project_ID: 'P-1' }, { Project_ID: 'P-2' }] : rows; },
+    DB_CONFIG: { TABS: { USERS: 'Users', PROJECT_ASSIGNMENTS: 'Project_Assignments', PROJECTS: 'Projects' } },
+    getTableRecords_(tab) {
+      if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'TRUE' }];
+      if (tab === 'Projects') return [{ Project_ID: 'P-1', Is_Archived: 'FALSE' }, { Project_ID: 'P-2', Is_Archived: 'FALSE' }];
+      return rows;
+    },
     normalizeRoleName_(role) { return role || 'Project Manager'; },
     getNowTimestamp_() { return 'NOW'; },
     batchUpdateRecordsById_(tab, key, updates) { calls.updates.push({ tab, key, updates }); },
@@ -49,6 +53,7 @@ function assignmentSandbox(rows) {
   vm.createContext(sandbox);
   vm.runInContext([
     extractFunction(code, 'isProjectAssignmentActive_'),
+    extractFunction(code, 'isProjectAssignmentForUser_'),
     extractFunction(code, 'getUserAssignedProjectIds_'),
     extractFunction(code, 'syncUserProjectAssignments_')
   ].join('\n'), sandbox);
@@ -116,17 +121,23 @@ test('authenticated context derives Project assignments only from exact stable U
     { Assignment_ID: 'A-4', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
   ];
   const sandbox = {
-    DB_CONFIG: { TABS: { ROLE_PERMISSIONS: 'Role_Permissions', PROJECT_ASSIGNMENTS: 'Project_Assignments' } },
+    DB_CONFIG: { TABS: { USERS: 'Users', PROJECTS: 'Projects', ROLE_PERMISSIONS: 'Role_Permissions', PROJECT_ASSIGNMENTS: 'Project_Assignments' } },
     normalizeRoleName_(role) { return role || 'Project Manager'; },
     getEffectiveRolePermissions_() { return {}; },
     getCachedTableRecords_() { return []; },
-    getTableRecords_() { return rows; },
+    getTableRecords_(tab) {
+      if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'TRUE' }];
+      if (tab === 'Projects') return [{ Project_ID: 'P-1' }, { Project_ID: 'P-2' }];
+      return rows;
+    },
     getRolePageAccess_() { return {}; },
     Logger: { log() {} }
   };
   vm.createContext(sandbox);
   vm.runInContext([
     extractFunction(code, 'isProjectAssignmentActive_'),
+    extractFunction(code, 'isProjectAssignmentForUser_'),
+    extractFunction(code, 'getUserAssignedProjectIds_'),
     extractFunction(security, 'buildAuthenticatedUserContext_')
   ].join('\n'), sandbox);
   const context = sandbox.buildAuthenticatedUserContext_(
@@ -135,4 +146,69 @@ test('authenticated context derives Project assignments only from exact stable U
     false
   );
   assert.deepEqual(Array.from(context.assignedProjectIds), ['P-1']);
+});
+
+
+test('assignment authorization fails closed for duplicate IDs, duplicate active pairs and ambiguous references', () => {
+  const duplicateId = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' },
+    { Assignment_ID: 'A-1', User_ID: 'U-2', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  assert.deepEqual(Array.from(assignmentSandbox(duplicateId).sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+
+  const duplicatePair = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' },
+    { Assignment_ID: 'A-2', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  assert.deepEqual(Array.from(assignmentSandbox(duplicatePair).sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+
+  const missingProject = [
+    { Assignment_ID: 'A-3', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-MISSING', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  assert.deepEqual(Array.from(assignmentSandbox(missingProject).sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+});
+
+test('assignment authorization requires unique User_ID and Project_ID references', () => {
+  const rows = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  const { sandbox } = assignmentSandbox(rows);
+  sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [
+      { User_ID: 'U-1', Email: 'same@example.com' },
+      { User_ID: 'U-1', Email: 'same@example.com' }
+    ];
+    if (tab === 'Projects') return [{ Project_ID: 'P-1' }];
+    return rows;
+  };
+  assert.deepEqual(Array.from(sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+
+  const projectAmbiguous = assignmentSandbox(rows);
+  projectAmbiguous.sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com' }];
+    if (tab === 'Projects') return [{ Project_ID: 'P-1' }, { Project_ID: 'P-1' }];
+    return rows;
+  };
+  assert.deepEqual(Array.from(projectAmbiguous.sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), []);
+});
+
+test('session User_ID resolution rejects missing or duplicate user identities', () => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(security, 'findUniqueUserById_'), sandbox);
+  const user = { User_ID: 'U-1', Email: 'same@example.com' };
+  assert.equal(sandbox.findUniqueUserById_([user], 'U-1'), user);
+  assert.equal(sandbox.findUniqueUserById_([user, { User_ID: 'U-1' }], 'U-1'), null);
+  assert.equal(sandbox.findUniqueUserById_([user], ''), null);
+});
+
+test('user profile and status lifecycle consumers do not resolve or mutate assignments by email alone', () => {
+  const updateUser = extractFunction(code, 'apiUpdateUser');
+  assert.match(updateUser, /isProjectAssignmentForUser_\(a, userId\)/);
+  assert.match(updateUser, /conflictingActiveAssignments/);
+  assert.doesNotMatch(updateUser, /assignmentEmail === oldEmail/);
+  assert.doesNotMatch(updateUser, /originalEmail === oldEmail/);
+  assert.match(updateUser, /if \(String\(a\.User_Email \|\| ''\)\.trim\(\)\) assignmentPatch\.User_Email = email/);
+  assert.match(code, /const assignmentBeforeImages = !setActive\s*\? relatedAssignments\.filter\(isProjectAssignmentActive_\)/);
+  assert.match(code, /return isProjectAssignmentForUser_\(row, id\);/);
 });
