@@ -926,3 +926,12 @@ Only after the offline contract passes may the separately authorized isolated TE
 ### 11.4 Request status/event state-machine closure remains open
 
 The request state machine and complete bounded event details are now registered in `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`; the offline validator and tests enforce the exact status set, transitions, replay eligibility and event type schemas. GitHub Actions run 50042776586 passed 197/197. This closes schema-level lifecycle design only. Runtime reconciliation/resume, Security dispatcher event integration, expired-row no-prune/no-reuse behavior and the legacy adapter disposition remain open. Do not infer runtime acceptance from the schema test.
+
+
+### 11.5 RPC lock-boundary and audited-export integration
+
+The active endpoint/lock census is recorded in `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.9. The dispatcher cannot simply acquire a new ScriptLock around every endpoint: keyed requests currently acquire the lock in `dispatchIdempotentMutationV2_()`, unkeyed endpoints acquire their own locks, several helpers require an already-held lock, and Change Set/database transfer endpoints use unconditional `waitLock()`. Preserve one lock owner per request and integrate reservation inside the existing endpoint/transaction boundary after under-lock authorization and exact Project validation. Do not introduce nested lock acquisition or move authorization outside the critical section.
+
+The census also confirms `Code.gs apiExportScopedDatasetCsv()` is read-only on business records but writes an Export Audit_Logs event. It therefore needs a durable non-idempotent Request_ID, blank Idempotency_Key, request-specific Scope_Key and a `REQUEST_COMPLETED` event; each canonical resource Export audit row shares the Request_ID and Operation_ID remains blank. Portfolio export is global; scoped export uses validated Project_ID. The new `REQUEST_COMPLETED`/`REQUEST_FAILED` event contracts are now registered in the canonical schema and covered by the 197-test offline suite.
+
+Project creation must preallocate its exact Project_ID under its current lock before request reservation and first row write. Blocked/deferred Escalation, PMO Snapshot, digest dispatch and Document Control endpoints remain excluded even though legacy endpoint names appear in the idempotency allowlist. See audit semantics §9.9 for the complete family-by-family lock and authorization map.
