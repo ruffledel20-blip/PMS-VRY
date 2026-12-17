@@ -126,3 +126,24 @@ The mutation may archive one or more old managed links, update an existing pair,
 The Task and Sub-Task source writers also recalculate the Project progress engine and return a roll-up summary; both use the source privileged-WBS helper, source table/ID conventions and source audit labels. Reparenting and progress validation depend on the full same-Project Module/Activity/Task ancestry and references from Quality Acceptance, EVM and governance records. These conditions reinforce the fail-closed disposition for all five hierarchy/dependency mutation endpoints. No replay policy is enabled by this review.
 
 No new audit finding or dependency status is created/closed by this source-contract review. The canonical hierarchy and source-to-target endpoint names in section 8 remain binding. Replay coverage remains 31 implemented / 29 fail-closed.
+
+
+## 10. Focused archive/restore source-contract review
+
+### `apiArchiveExecutionRecord` — source Task/Sub-Task lifecycle
+
+The source `recordType='SUB_ACTIVITY'` selects the logical Task row; source `recordType='TASK'` selects the logical Sub-Task row. Both archive and restore currently call the same privileged-WBS Edit helper, then require an active Project and same-Project record ownership. Archive of a Task blocks active Sub-Tasks. Archive of either node validates ownership of cross-module references, blocks non-terminal Quality Acceptance references, Unified Action references, submitted/approved EVM evidence and active schedule dependency edges. Restore re-resolves the Task's Activity/Module ancestry; for a Sub-Task it resolves the stored source `Parent_Type + Parent_ID` (or source fallback fields) and compares stored ancestry with the resolved parent.
+
+The restore path does not independently require the immediate parent to be a Task before resolving the legacy discriminator; the current progress engine subsequently rejects direct Module/Activity Sub-Task parentage and the mutation is compensated. The target contract must make the immediate typed `Task_ID` parent requirement explicit before mutation. Source `SUB_ACTIVITY`, `Parent_Type`, `Parent_ID` and the source record-type discriminator are migration evidence only. The accepted `reason` argument is not passed to the audit writer: audit receives only a generic Archived/Restored description. This is already tracked by DEP-131; do not close it without read-back evidence.
+
+The operation writes the archive flag and audit, recalculates project progress and compensates on failure. The response is minimal `{success, recordType, recordId, isArchived}`. Target authorization must use the entity-specific `Tasks.archive|restore` or `Sub_Tasks.archive|restore` actions, not shared WBS Edit. Replay remains fail-closed because current references, audit provenance and derived progress effects cannot be uniquely reconstructed from the minimal response.
+
+### `apiSetWbsRecordArchived` — source Module/Activity lifecycle
+
+The source `main` type represents Module and `activity` represents Activity. Both directions currently use the same privileged-WBS Edit helper. Archive blocks active child Activities/Tasks/Sub-Tasks, checks cross-module reference safety and blocks Unified Action references. Restore revalidates the active Project for Module or resolves the Activity's Module parent. It writes the archive flag and audit, recalculates project progress and rolls back on failure; unlike the execution-node endpoint, it passes the supplied reason to the audit writer. The response includes the record type/ID, archive state and roll-up summary.
+
+Target authorization must use distinct `Modules.archive|restore` or `Activities.archive|restore` actions. The source `main`/ `activity` type strings and WBS resource/audit labels are not target names. Replay remains fail-closed because the lifecycle preflight, audit and roll-up effects are not uniquely tied to the cached request response. These source findings remain within existing DEP-112/DEP-125/DEP-131 and DEC-013 controls; no new finding is created and no status is promoted.
+
+### Lifecycle conclusion
+
+All four entity lifecycle pairs (Project, Module, Activity, Task, Sub-Task) must use independent Archive and Restore actions in the target. Archive/Restore must never be inferred from Edit. Preserve all existing child, ownership, ancestry, cross-module reference, Quality Acceptance, EVM, dependency, governance, audit and rollback protections; add explicit typed-parent validation on Sub-Task restore. Keep the two source lifecycle endpoints fail-closed for completed replay until durable request-to-audit/effect provenance and exact response reconstruction are proven.
