@@ -153,3 +153,5 @@ The user selected Option C, recorded as binding design decision DEC-021. A trans
 - PMS-DOC-003 / DEP-132 / XWP-065 remain OPEN pending target identity/schema/API design and acceptance. TST-DOC-003 remains NOT_STARTED.
 
 No application source, live document rows, Drive files, TEST/DEVELOP/Production resources or deployment were changed by recording these decisions.
+
+A detailed target-contract proposal is now available at `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. It translates DEC-020/021 into proposed revision-event, supersession, recipient-registration, transmittal-assignment and receipt-evidence models. It is not a physical schema approval or implementation authorization. It identifies three remaining design items: recipient cardinality (one vs multiple), zero-cost external verification channel, and final physical schema/constraints.
