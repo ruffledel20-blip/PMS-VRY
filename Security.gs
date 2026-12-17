@@ -1965,6 +1965,14 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       label: 'Team workload assignment', parentLabel: 'Workload assignment Module'
     });
   }}),
+  apiSaveWeeklyReport: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, {
+      module: 'Weekly_Reports', tab: 'WEEKLY_REPORTS',
+      idField: 'Report_ID', requestIdField: 'Report_ID', responseRecordField: 'report',
+      projectField: 'Project_ID', parentField: 'Main_WBS_ID',
+      label: 'Weekly report', parentLabel: 'Weekly report Module'
+    });
+  }}),
   apiSaveProjectControlRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectControlRegistryUpdateReplay_(args, ctx, responseJson);
   }}),
