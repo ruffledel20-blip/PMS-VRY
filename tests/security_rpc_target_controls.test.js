@@ -130,6 +130,9 @@ test('Scheduled PMO digest dispatch is inert and new enabling is denied under DE
   assert.ok(handler.indexOf('return;') < handler.indexOf('readPhase17Config_'));
   const config = body(code, 'apiSaveDigestTriggerConfig');
   assert.match(config, /if \(enabled\) throw new Error\('Scheduled PMO digest dispatch is deferred under DEC-019/);
+  const html = read('index.html');
+  assert.match(html, /id="sched-trig-enabled" \\\u0024\\\{cfg\.enabled \? 'checked' : 'disabled'\\\}/);
+  assert.match(html, /Existing schedules may be disabled; new schedules cannot be enabled/);
 });
 
 test('DEC-019 deferred publication, email dispatch, snapshot and escalation endpoints are blocked before side effects', () => {
