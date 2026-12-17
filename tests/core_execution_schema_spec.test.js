@@ -47,6 +47,7 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.metrics.closure.hierarchyEntityMappings, 5);
   assert.equal(report.metrics.closure.typedReferenceRecords, 124);
   assert.equal(report.metrics.closure.relationshipRegisterRows, 205);
+  assert.equal(report.metrics.closure.targetDictionaryRows, 254);
   assert.equal(report.metrics.closure.proposedLogicalDocumentControlFields, 146);
   assert.equal(report.metrics.closure.proposedDocumentControlActorRelationships, 4);
   assert.equal(report.metrics.closure.proposedDocumentControlTraceFields, 146);
