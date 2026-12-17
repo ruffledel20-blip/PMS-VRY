@@ -1,3 +1,38 @@
+## CURRENT SESSION CHECKPOINT — assignment integrity and Project lifecycle controls — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest implementation/test commit:** `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`  
+**Exact offline CI:** [run 50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) — completed SUCCESS on that exact commit; **191 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Completed in this session
+
+- Centralized assignment authorization around exact stable `User_ID`. Effective assignment reads now require one matching Users record, one Projects record, a globally unique nonblank `Assignment_ID`, one active User/Project pair, explicit `Assignment_Status=Active` and `Is_Active=TRUE`, and a consistent nonblank `User_Email` snapshot. Invalid/ambiguous rows do not grant access.
+- Assignment synchronization now preflights exact User and Project references and global Assignment_ID uniqueness; duplicate active pairs and conflicting email snapshots block synchronization. New assignments to archived Projects are rejected.
+- Password/Google session authentication now rejects missing or duplicate `User_ID` records rather than selecting the first match.
+- User profile updates and activation/deactivation now act on exact `User_ID` assignments only. Conflicting snapshots block email changes; blank snapshots are not populated; email-only legacy rows are not mapped or changed. Deactivation revokes only explicit Active/TRUE assignments; reactivation does not revive historical assignments.
+- User creation read-back now requires pre-existing email-matched assignment rows to remain unchanged.
+- Governance assignee validation now reuses the exact assignment resolver; email-only Project_Assignments rows and noncanonical lifecycle values no longer satisfy project assignment eligibility.
+- Added a shared Project archive predicate. Ordinary Project metadata updates and new assignments are blocked for archived Projects; existing archived assignments remain read-only under DEC-013.
+- Updated the existing `PMS-SEC-005` audit row. No new finding, dependency or feature was created.
+
+### Scope and evidence limits
+
+- The 191/191 result is deterministic offline Node regression only. It is not Apps Script/Sheets integration, row-level data preflight, TEST acceptance, migration rehearsal or Production readiness.
+- Static source preflight is complete for the listed code paths. Actual `Project_Assignments`, `Users` and `Projects` row-level reconciliation has **not** been run against live sheets or an environment export. The sample legacy workbook does not establish the non-Administrator assignment population.
+- `PMS-SEC-005` remains **OPEN** pending real row-level evidence and linked acceptance. `TST-SEC-001` and all isolated TEST scenarios remain **NOT_STARTED**. WP-03 remains AUDITING / bounded design closure; Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- Existing adjacent identity contracts remain open: `DEP-113` (Change Approval assignee identity), `DEP-061` (Progress Log submitter identity), `DEP-057`/`DEP-060` (Sub-Task assignee identity), and `PMS-GOV-004`/`PMS-SCH-027`. `DEP-125` still governs full per-entity Archive/Restore action parity. No statuses were promoted.
+- Project `Completed` remains a workflow status distinct from `Is_Archived`; no unapproved equivalence or assignment rule was inferred. Archived Projects remain read-only, not silently reclassified as deleted.
+
+### Safety
+
+No live spreadsheet rows, Apps Script deployment, Drive data, TEST, Production, migration, import/export or deployment were accessed or changed. Only repository source, offline tests and tracking documents changed. No paid service or additional operating cost was incurred.
+
+### Next exact action
+
+Continue the existing source-to-target consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`, using their existing evidence and preserving unresolved email-only identity as migration/design exceptions. Then reconcile Project `Completed` versus `Is_Archived` behavior from existing lifecycle evidence without guessing. Keep all TEST and Production boundaries unchanged.
+
+---
+
 ## VERIFIED LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
 
 **Authoritative branch code/test checkpoint:** `8751b9aaea279622b8a019195ba4c02c45cfe496`  
