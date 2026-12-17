@@ -1,3 +1,16 @@
+## USER-APPROVED DOCUMENT CONTROL DECISIONS — 2026-12-17
+
+Read DEC-020 and DEC-021 in full. Both are binding design decisions, not implementation authorization.
+
+- Rejected revisions: Option C — both controlled same-revision reopen/resubmission with append-only review-attempt history and creation of a new sequential revision linked to the latest Approved predecessor. Preserve rejection events and all historical lineage.
+- Transmittal recipients: Option C — registered internal PMS-VRY users and formally registered external recipients with distinct identity, authorization and verification. Persist explicit assignment to the exact Project/document revision/transmittal. External verification must be zero-additional-cost compatible. Never infer historical recipients.
+- Tracking: PMS-DOC-002 / DEP-123 / XWP-059; PMS-DOC-003 / DEP-132 / XWP-065; TST-DOC-002 / TST-DOC-003. Findings/dependencies/XWPs remain OPEN; tests remain NOT_STARTED.
+- No implementation, schema initialization, live storage access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment is authorized.
+
+**Next exact action:** complete the target contracts for revision attempt/event history, sequence/supersession lineage, registered internal/external recipient identity, transmittal assignment and receipt proof. Reconcile schema, API authorization, UI/readback, audit, migration exceptions and deterministic offline acceptance; then continue the remaining whole-application design closure. Preserve Project → Module → Activity → Task → Sub-Task, zero-cost, TEST-before-Production and explicit Production authorization constraints.
+
+---
+
 ## LATEST SOURCE-CONTRACT REVIEW — 2026-12-17
 
 Read-only Change Set and Document Control review completed.
