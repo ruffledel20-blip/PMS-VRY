@@ -1,3 +1,29 @@
+## CURRENT SESSION CHECKPOINT — System_Settings source semantics reconciled — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking update:** `235fbf05a91239cbd42720bf706d3b07bce231e3`  
+**Latest exact-HEAD offline CI:** [run 50032960279](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50032960279) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Work completed
+- Completed a bounded source census of `System_Settings` across `Code.gs`, `Database.gs`, `Security.gs`, `index.html`, `Governance.gs`, `ChangeSet.gs`, `EVM.gs`, `DatabaseSchemaManifest.gs`, `FreshDatabaseInitializer.gs` and `DatabaseSchemaAudit.gs`.
+- Confirmed `apiGetBootstrapData` reads `Setting_Key` / `Setting_Value` and exposes only the explicit allowlisted `enable_financial_module` key. No generic writer, seeder, validator, Administrator editor or other source consumer is evidenced.
+- Confirmed the UI interprets `enable_financial_module` as enabled only when its value is case-insensitive `TRUE`; blank/missing values fall back to TRUE, and any other nonblank value disables the financial UI. Other setting keys remain server-side and their semantics are unknown.
+- Updated the existing two source-field dictionary rows, their two closure-matrix field rows, and the two existing WP-03 traceability rows. No new audit finding, dependency, feature or test scenario was created.
+
+### Classification and remaining contract
+- `Setting_Key`: global configuration key; source does not enforce nonblank/unique values. Duplicate keys silently overwrite earlier values in the bootstrap map. Target recommendation is nonblank uniqueness; duplicate historical rows must become explicit exceptions, not be auto-deduplicated.
+- `Setting_Value`: key-dependent value stored as a source string. Only `enable_financial_module` has an evidenced boolean-like interpretation. Preserve unknown values without coercion; define type/default/allowed values per approved key.
+- Both fields are now **PARTIAL_EVIDENCE**, not UNCLASSIFIED. Their target table/physical representation, uniqueness enforcement and any settings-management behavior remain OPEN. `TST-SCH-002` is structural header parity only and is not semantic acceptance.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- No finding, dependency, acceptance scenario or gate was closed. No source code, target schema JSON, physical header, runtime, live spreadsheet, TEST, Production, migration or deployment changed. Zero additional operating cost.
+
+### Next exact action
+Resolve the remaining `Audit_Logs.Module_Name` → canonical `Resource_Key` target attribution decision using the existing 28-resource namespace and actual audit writers. Do not introduce aliases or new resource keys. Reuse the existing authorization/audit crosswalk and preserve system-event attribution separately.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — Sub-Task assignee UI contract and Project lifecycle semantics — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
