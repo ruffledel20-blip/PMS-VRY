@@ -91,8 +91,10 @@ function pmsCorePhysicalAssertHeaders(tableName, actualHeaders) {
 
 function pmsCorePhysicalBuildRequestRow(input) {
   input = input || {};
-  var required = ['requestId','scopeKey','endpoint','idempotencyKey','payloadFingerprint',
+  var required = ['requestId','scopeKey','endpoint','payloadFingerprint',
     'createdAt','actorUserId','actorIdentitySnapshot'];
+  var idempotencyKey = input.idempotencyKey == null ? '' : String(input.idempotencyKey);
+  if (idempotencyKey !== idempotencyKey.trim()) throw new Error('INVALID_IDEMPOTENCY_KEY');
   required.forEach(function (key) {
     if (!pmsCorePhysicalText_(input[key])) throw new Error('REQUEST_FIELD_REQUIRED:' + key);
   });
@@ -104,7 +106,7 @@ function pmsCorePhysicalBuildRequestRow(input) {
   if (response && evidenceId) throw new Error('REQUEST_RESPONSE_REPRESENTATION_CONFLICT');
   return {
     Request_ID: input.requestId, Scope_Key: input.scopeKey, Endpoint: input.endpoint,
-    Idempotency_Key: input.idempotencyKey, Payload_Fingerprint: input.payloadFingerprint,
+    Idempotency_Key: idempotencyKey, Payload_Fingerprint: input.payloadFingerprint,
     Status: input.status || 'IN_PROGRESS', Response_JSON: response,
     Created_At: input.createdAt, Updated_At: input.updatedAt || input.createdAt,
     Expires_At: input.expiresAt || '', Failure_Message: input.failureMessage || '',
