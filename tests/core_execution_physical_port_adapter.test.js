@@ -45,6 +45,13 @@ function makePort(options = {}) {
         Activities:clone(state.entities.Activity), Tasks:clone(state.entities.Task), Sub_Tasks:clone(state.entities.Sub_Task)};
     },
     writeEntity(entityKey, id, expected, after) {
+      if (options.assertPreparedAuditIntent) {
+        const prepared = state.operationEvents.find(e => e.Event_Type === 'OPERATION_PREPARED');
+        assert.ok(prepared, 'prepared operation event must precede entity write');
+        const details = JSON.parse(prepared.Event_Details);
+        assert.ok(details.auditId);
+        assert.match(details.descriptorFingerprint, /^[a-f0-9]{64}$/);
+      }
       const entity = physicalToDomain[entityKey];
       const cfg = domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT[entity], rows = state.entities[entity];
       const ix = rows.findIndex(r => r[cfg.idField] === id), current = ix < 0 ? null : rows[ix];
@@ -142,7 +149,7 @@ function setup(options = {}, adapterOptions = {}) {
 }
 
 test('writes canonical physical DTOs, immutable events, evidence and one audit row', () => {
-  const x = setup();
+  const x = setup({assertPreparedAuditIntent:true});
   const result = x.adapter.executeMutation(input());
   assert.equal(result.replayed, false);
   assert.equal(x.fake.state.requests[0].Status, 'COMPLETED');
@@ -159,6 +166,9 @@ test('writes canonical physical DTOs, immutable events, evidence and one audit r
   assert.equal(x.fake.state.requestEvents.map(e => e.New_Status).join(','), 'IN_PROGRESS,COMPLETED');
   assert.equal(x.fake.state.audits.length, 1);
   assert.equal(x.fake.state.audits[0].Operation_ID, x.fake.state.operations[0].Operation_ID);
+  const preparedDetails = JSON.parse(x.fake.state.operationEvents[0].Event_Details);
+  assert.equal(preparedDetails.auditId, x.fake.state.audits[0].Audit_ID);
+  assert.equal(preparedDetails.descriptorFingerprint, sha256(canonical(x.fake.state.audits[0])));
   assert.ok(x.fake.state.evidence.some(e => e.Payload_Kind === 'AFTER_IMAGE'));
   assert.equal(x.fake.state.locked, false);
 });

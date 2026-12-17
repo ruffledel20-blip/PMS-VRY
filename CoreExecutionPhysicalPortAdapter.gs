@@ -202,7 +202,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
   return {
     executeMutation: function (rawInput) {
       var input = requireInput(rawInput);
-      var actor = null, request = null, operation = null;
+      var actor = null, request = null, operation = null, auditRow = null, auditDescriptorFingerprint = '';
       var requestEventStatus = '', operationEventStatus = '';
       var requestEventUnverified = false, operationEventUnverified = false;
       var entityWriteObserved = false, auditCommitted = false, lock = port.acquireLock();
@@ -295,6 +295,14 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var beforeEvidence = before === null ? null :
           appendEvidence('OPERATION', operationId, 'BEFORE_IMAGE', physical.pmsCorePhysicalCanonicalJson(before));
         var afterEvidence = appendEvidence('OPERATION', operationId, 'AFTER_IMAGE', physical.pmsCorePhysicalCanonicalJson(after));
+        auditRow = physical.pmsCorePhysicalBuildAuditRow({
+          auditId: port.newId('AUD'), occurredAt: port.now(), actorUserId: actor.userId,
+          actorIdentitySnapshot: actor.identitySnapshot, resourceKey: entityKey, entityKey: entityKey,
+          entityId: input.entityId, projectId: validatedProjectId, actionKey: input.action,
+          beforeEvidenceId: beforeEvidence && beforeEvidence.id, afterEvidenceId: afterEvidence.id,
+          reason: input.reason, requestId: request.Request_ID, operationId: operationId
+        });
+        auditDescriptorFingerprint = port.sha256(physical.pmsCorePhysicalCanonicalJson(auditRow));
         operation = physical.pmsCorePhysicalBuildOperationRow({
           operationId: operationId, requestId: request.Request_ID, operationSequence: 1, attemptNumber: 1,
           entityKey: entityKey, entityId: input.entityId, projectId: validatedProjectId,
@@ -313,7 +321,7 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var storedOperation = port.findOperationById(operationId);
         if (!storedOperation || !same(storedOperation, operation)) throw new Error('OPERATION_APPEND_READBACK_MISMATCH');
         operation = storedOperation;
-        appendOperationTransition(operation, actor, '', 'PREPARED', 'OPERATION_PREPARED', {entityKey: entityKey});
+        appendOperationTransition(operation, actor, '', 'PREPARED', 'OPERATION_PREPARED', {entityKey: entityKey, auditId: auditRow.Audit_ID, descriptorFingerprint: auditDescriptorFingerprint});
         operationEventStatus = 'PREPARED';
 
         var staged = clone(hierarchy);
@@ -365,13 +373,6 @@ function pmsCreateCoreExecutionPhysicalPortAdapter(dependencies) {
         var applied = Object.assign({}, operation, {Status: 'APPLIED', Updated_At: port.now()});
         operation = updateOperation(operation, applied);
 
-        var auditRow = physical.pmsCorePhysicalBuildAuditRow({
-          auditId: port.newId('AUD'), occurredAt: port.now(), actorUserId: actor.userId,
-          actorIdentitySnapshot: actor.identitySnapshot, resourceKey: entityKey, entityKey: entityKey,
-          entityId: input.entityId, projectId: validatedProjectId, actionKey: input.action,
-          beforeEvidenceId: beforeEvidence && beforeEvidence.id, afterEvidenceId: afterEvidence.id,
-          reason: input.reason, requestId: request.Request_ID, operationId: operation.Operation_ID
-        });
         physical.pmsCorePhysicalAppendUniqueAudit(port, auditRow);
         auditCommitted = true;
         appendOperationTransition(operation, actor, operationEventStatus || 'APPLIED', 'COMMITTED', 'UNIQUE_AUDIT_VERIFIED', {auditId: auditRow.Audit_ID});
