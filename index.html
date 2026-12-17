@@ -6729,6 +6729,11 @@ button, input, select, textarea { min-height: 2.25rem; }
 
       const alertOpts = APP_STATE.alertsState || {};
       const schedOpts = APP_STATE.scheduleRiskState || {};
+      APP_STATE.pmoDigestOptions = {
+        maxAllocPct: alertOpts.maxAllocPct || 100,
+        budgetWarnPct: alertOpts.budgetWarnPct || 85,
+        lookaheadDays: schedOpts.lookaheadDays || 7
+      };
 
       PMS_SERVER_RUN
         .withSuccessHandler(res => {
@@ -6738,11 +6743,7 @@ button, input, select, textarea { min-height: 2.25rem; }
         .withFailureHandler(err => {
           body.innerHTML = `<div class="p-4 rounded bg-red-50 border border-red-200 text-red-700">Failed to build digest: ${escapeHtmlSafe_(err.message)}</div>`;
         })
-        .apiBuildUnifiedPmoDigest(APP_STATE.selectedProjectId || '', {
-          maxAllocPct: alertOpts.maxAllocPct || 100,
-          budgetWarnPct: alertOpts.budgetWarnPct || 85,
-          lookaheadDays: schedOpts.lookaheadDays || 7
-        });
+        .apiBuildUnifiedPmoDigest(APP_STATE.selectedProjectId || '', APP_STATE.pmoDigestOptions);
     }
 
     function closePmoDigestModal() {
@@ -6780,41 +6781,42 @@ button, input, select, textarea { min-height: 2.25rem; }
         <div class="space-y-2">
           <div class="flex items-center justify-between">
             <label class="font-bold text-slate-800">Digest Brief Preview</label>
-            <button type="button" onclick="copyUnifiedDigestText_()" class="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
-              Copy Digest
+            <button type="button" id="btn-copy-unified-digest" onclick="copyUnifiedDigestText_()" class="px-3 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
+              Export &amp; Copy Digest
             </button>
           </div>
-          <textarea id="unified-digest-textarea" rows="13" class="w-full font-mono text-[11px] p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-800">${escapeHtmlSafe_(res.digestText || '')}</textarea>
+          <textarea id="unified-digest-textarea" rows="13" readonly placeholder="Digest text is released only after the complete Export permission check." class="w-full font-mono text-[11px] p-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-800"></textarea>
         </div>
 
-        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 space-y-2.5">
-          <div class="font-bold text-slate-800">Optional Email Dispatch</div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[10px] font-semibold text-slate-600 mb-1">Recipient Email(s)</label>
-              <input type="text" id="digest-recipient-email" placeholder="name@example.com, name@example.com" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
-            </div>
-            <div>
-              <label class="block text-[10px] font-semibold text-slate-600 mb-1">Subject Line</label>
-              <input type="text" id="digest-subject-line" value="${escapeHtmlSafe_(defaultSubj)}" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <button type="button" id="btn-send-pmo-digest" onclick="sendUnifiedDigestEmail_()" class="px-3.5 py-1.5 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold">
-              ✉ Send Digest Email
-            </button>
-          </div>
+        <div class="p-3.5 rounded-lg border border-slate-200 bg-slate-50/70 text-slate-600">
+          Manual PMO digest email dispatch is deferred under DEC-019. No email is sent from this screen.
         </div>
       `;
     }
 
     function copyUnifiedDigestText_() {
       const ta = document.getElementById('unified-digest-textarea');
+      const btn = document.getElementById('btn-copy-unified-digest');
       if (!ta) return;
-      ta.select();
-      try { navigator.clipboard?.writeText(ta.value); } catch (e) {}
-      document.execCommand('copy');
-      alert('Unified PMO digest copied to clipboard.');
+      if (btn) { btn.disabled = true; btn.textContent = 'Checking Export access...'; }
+      PMS_SERVER_RUN
+        .withSuccessHandler(res => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Export & Copy Digest'; }
+          if (!res || res.success !== true || typeof res.digestText !== 'string') {
+            alert('Digest export was not authorized or returned an invalid response.');
+            return;
+          }
+          ta.value = res.digestText;
+          ta.select();
+          try { navigator.clipboard?.writeText(ta.value); } catch (e) {}
+          document.execCommand('copy');
+          alert('Unified PMO digest exported and copied.');
+        })
+        .withFailureHandler(err => {
+          if (btn) { btn.disabled = false; btn.textContent = 'Export & Copy Digest'; }
+          alert('Digest export denied: ' + (err && err.message ? err.message : err));
+        })
+        .apiExportUnifiedPmoDigest(APP_STATE.selectedProjectId || '', APP_STATE.pmoDigestOptions || {});
     }
 
     function sendUnifiedDigestEmail_() {
