@@ -151,3 +151,18 @@ test('post-resolution flush ambiguity recovers without a duplicate operation eve
  assert.equal(r.operation.Status,'ROLLED_BACK');
  assert.equal(x.state.operationEvents.filter(e=>e.Event_Type==='RECONCILIATION_RESOLVED').length,1);
 });
+
+
+test('current endpoint authorization and Project scope must be revalidated before no-commit resolution',()=>{
+ const x=setup({authorizationValid:false});
+ assert.throws(()=>x.reconciler.resolveNoCommit(x.context,'OP-OLD'),/RECONCILIATION_CURRENT_AUTHORIZATION_OR_SCOPE_UNVERIFIED/);
+ assert.equal(x.state.operationEvents.length,3);
+ assert.equal(x.state.operations[0].Status,'RECONCILIATION_REQUIRED');
+});
+
+test('operation attempt actor and immutable request context must match exactly',()=>{
+ const x=setup();
+ x.state.operations[0].Actor_User_ID='USR-OTHER';
+ assert.throws(()=>x.reconciler.resolveNoCommit(x.context,'OP-OLD'),/RECONCILIATION_AUDIT_INTENT_NOT_MATCHED/);
+ assert.equal(x.state.operationEvents.length,3);
+});
