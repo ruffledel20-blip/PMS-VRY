@@ -1,3 +1,30 @@
+## VERIFIED LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
+
+**Authoritative branch code/test checkpoint:** `8751b9aaea279622b8a019195ba4c02c45cfe496`  
+**GitHub Actions:** [run 50003490697](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50003490697) completed successfully on that exact commit.
+
+### Implemented and verified
+- `Code.gs:isProjectAssignmentActive_` requires `Assignment_Status=Active` and explicit `Is_Active=TRUE`; blank, missing, unknown, `YES`, `1` and terminal values fail closed.
+- `Code.gs:getUserAssignedProjectIds_` and `Security.gs:buildAuthenticatedUserContext_` require exact stable `User_ID`. `User_Email` is only a consistency snapshot when present; it never identifies a user or substitutes for User_ID.
+- `Code.gs:syncUserProjectAssignments_` matches by exact `User_ID`, rejects conflicting nonblank email snapshots and no longer rewrites existing assignment identity fields. Email-only legacy rows remain untouched for explicit migration review.
+- Added `tests/project_assignment_identity.test.js` with five focused cases covering lifecycle strictness, exact identity reads, synchronization non-mutation, conflicting snapshot rejection and authenticated-context scope.
+- Updated the free GitHub Actions workflow concurrency group to isolate commits, preventing an old hung run from blocking the current commit's verification. The workflow remains push-triggered on the authoritative branch and uses the standard public-repository Ubuntu runner.
+
+### Exact verification result
+- Complete offline suite: **183 tests, 183 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** (Node.js `node --test tests/*.test.js`).
+- The first run on an earlier intermediate test fixture had two test-harness failures; both were corrected. The successful 183/183 run is on exact code/test commit `8751b9a...`, not the failed intermediate commit.
+- This is deterministic offline regression only; it is not Apps Script/Sheets integration, isolated TEST acceptance, migration rehearsal or Production readiness.
+
+### Status remains controlled
+- `PMS-SEC-005` remains **OPEN**. Identity fallback and incomplete lifecycle grants are corrected and verified, but full source preflight requirements (unique Assignment_ID, unique active User/Project pair, exact Users/Projects references and active Project eligibility) still require evidence and acceptance reconciliation.
+- `TST-SEC-001` and isolated TEST scenarios remain **NOT_STARTED**. No gate, dependency or acceptance scenario is closed by offline tests.
+- No live data, Apps Script, Sheets, Drive, TEST or Production was accessed or changed. No migration, deployment, paid service or additional operating cost was incurred.
+
+### Next bounded action
+Continue the existing read-only assignment preflight and Project lifecycle/reference validation, then finish the current source-to-target consumer crosswalk. Preserve legacy email-only and ambiguous rows; do not infer mappings or add feature scope.
+
+---
+
 ## LATEST LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
