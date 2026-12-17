@@ -101,3 +101,25 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 **Scope limitation:** DEC-019 approves the authorization design baseline only. It does not create or seed Permission_Grants, modify Role_Permissions or any source permission row, implement resolver/endpoint changes, provision or access a spreadsheet, run tests, modify TEST/DEVELOP/Production, migrate data, deploy, send email, publish presentations or issue/retrieve/rotate/revoke tokens. Those actions remain subject to implementation readiness, TEST validation and separate explicit authorization.
 
 **Status:** BINDING TARGET DESIGN — NOT IMPLEMENTATION AUTHORIZATION.
+
+## DEC-020 — rejected document revision recovery policy
+
+- **Date:** 2026-12-17
+- **Decision:** Adopt Option C. Support both (1) a controlled reopen/resubmission path for a rejected revision and (2) creation of a new sequential revision from the latest approved predecessor.
+- **Rationale:** A rejection must remain visible and auditable without permanently blocking the document-number series. Some corrections may be handled as a governed new review attempt on the same revision; substantive changes may require a new revision. Neither path may erase the rejection or corrupt revision lineage.
+- **Scope:** Document Control revision lifecycle, Document_Register target schema, transition/API contracts, UI, audit history, migration exceptions and TST-DOC-002.
+- **Required controls:** Preserve each rejection as an append-only review event with actor, timestamp and reason/comments. Reopening/resubmission requires an explicitly authorized transition and a recorded new attempt; it must not overwrite the prior rejection event. A new revision must receive the next valid sequence and link to the latest Approved predecessor, never to a rejected revision. Define the rule for a document with no approved predecessor, and prevent duplicate/gapped or ambiguous revision chains. Preserve all historical records and do not infer or rewrite lineage.
+- **Alternatives considered:** Option A, new revision only; Option B, reopen/resubmit only; Option C, both under separate governed paths.
+- **Approval:** User-selected Option C.
+- **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
+
+## DEC-021 — internal and external transmittal recipient policy
+
+- **Date:** 2026-12-17
+- **Decision:** Adopt Option C. A transmittal may be assigned to either a registered internal PMS-VRY user or a formally registered external recipient. Internal and external recipients use distinct identity, authorization and verification rules.
+- **Rationale:** Document transmittals may need to reach parties outside the application while receipt must remain attributable to the actual intended recipient. A caller-supplied email address alone is not proof of assignment or identity.
+- **Scope:** Document Control/transmittals, recipient identity and registration model, recipient assignment relationship, receipt API/UI, audit evidence, migration exceptions and TST-DOC-003.
+- **Required controls:** Persist an explicit recipient assignment bound to the exact Project, document revision and transmittal. Internal recipients resolve to a stable active User identity and require the applicable Project authorization. External recipients must have a durable registered external-recipient identity and a separately defined, zero-additional-cost verification and authorization path; do not assume an external identity provider or paid service. Receipt must be accepted only for the exact assigned recipient after the appropriate identity proof, and must preserve actor/recipient identity, receipt time and comments as immutable audit evidence. Recipient reassignment, if permitted, is explicit, authorized and audited. Historical transmittals without reliable recipient evidence remain unassigned/unverified and must not be backfilled by guess.
+- **Alternatives considered:** Option A, internal registered users only; Option B, internal plus formally registered external recipients; Option C, both with distinct authorization and verification.
+- **Approval:** User-selected Option C.
+- **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
