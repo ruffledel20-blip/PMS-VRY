@@ -802,3 +802,7 @@ These decisions do not authorize application implementation, schema initializati
 ## Document Control source-contract refinement — 2026-12-17
 
 The current source action map and UI/read limitations are recorded in `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. A fresh review reconfirmed PMS-GOV-005 / DEP-064 reviewer self-decision, PMS-DOC-001 / DEP-063 Drive file existence/access verification, and PMS-DOC-003 / DEP-132 recipient assignment. Transmittal issue is coupled to review submission in current source; target must separate the persisted issue/assignment lifecycle. Current UI/read model lacks review-attempt and recipient/receipt history. These are design requirements only; no duplicate findings or authorization changes were made. All affected findings/dependencies remain OPEN and tests NOT_STARTED.
+
+## DEC-019 authorization reconciliation — Document Control — 2026-12-17
+
+The Document Control target proposal now maps the DEC-020/021 use cases to the binding DEC-019 applicability matrix without adding resource keys or actions. Document_Control supports view/create/edit/approve; Delete remains conditional only through the approved Change Set documents domain; import/export/archive/restore remain not applicable. Proposed use-case mapping and the one provisional reopen-to-approve mapping are recorded in proposal section 11. No new authorization decision or grant is made; the proposed endpoint mapping remains subject to endpoint-level review and tests.
