@@ -1,3 +1,13 @@
+## LATEST QUALITY ACCEPTANCE / DERIVED PROGRESS SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiRecordQualityAcceptance` and the project progress engine. The source requires `Quality_Management.approve`, Project assignment, exactly one Activity/Task/Sub-Task execution target, same-Project ancestry and active state; Accepted Quantity-Based mode requires a leaf node. Evidence requires unique same-Project Approved document revisions. The optional source `WBS_ID` is only checked for same-Project ownership, not compared to the selected node's derived Module (existing PMS-GOV-002). The operation appends acceptance and audit, then recalculates derived progress; the response includes a generated ID and roll-up. Completed replay remains fail-closed because request-to-acceptance/audit provenance and current evidence/roll-up state cannot be safely reconstructed without rerunning mutations.
+
+Source node fields/enums are migration references only. The target uses canonical typed Activity, Task and Sub-Task identity; do not retain source `SUB_ACTIVITY`/ambiguous `TASK` labels as target values. Detailed evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 11. Replay remains **31 implemented / 29 fail-closed**; no audit/dependency status or gate changed, no code/test source or live environment changed.
+
+**Next:** continue the remaining source-specific replay review, including progress submission/review and any conditional Activity synchronization; keep unresolved endpoints fail-closed.
+
+---
+
 ## LATEST HIERARCHY LIFECYCLE SOURCE REVIEW — 2026-12-17
 
 Reviewed the source Module/Activity and Task/Sub-Task archive/restore workflows. The existing execution-node restore path resolves legacy parent discriminators but does not itself enforce the canonical immediate Task parent before attempting restoration; the progress engine rejects direct Module/Activity Sub-Task ancestry later, triggering rollback. The target must enforce the typed `Task_ID` parent before mutation. The execution-node lifecycle also accepts but does not persist its reason argument (DEP-131 remains OPEN). All entity Archive and Restore actions remain separate from Edit under DEC-013/DEP-112/DEP-125. Full evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 10 and `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md` section 13.
