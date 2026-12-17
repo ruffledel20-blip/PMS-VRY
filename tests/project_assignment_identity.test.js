@@ -127,6 +127,7 @@ test('authenticated context derives Project assignments only from exact stable U
   const sandbox = {
     DB_CONFIG: { TABS: { USERS: 'Users', PROJECTS: 'Projects', ROLE_PERMISSIONS: 'Role_Permissions', PROJECT_ASSIGNMENTS: 'Project_Assignments' } },
     normalizeRoleName_(role) { return role || 'Project Manager'; },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').trim().toUpperCase() === 'TRUE'; },
     getEffectiveRolePermissions_() { return {}; },
     getCachedTableRecords_() { return []; },
     getTableRecords_(tab) {
@@ -405,5 +406,5 @@ test('inactive Users records receive no effective or newly synchronized Project 
   assert.equal(sync.calls.inserts.length, 0);
 
   sync.sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }, [], null, 'NOW');
-  assert.equal(sync.calls.updates[0].updates.Assignment_Status, 'Inactive');
+  assert.equal(sync.calls.updates[0].updates[0].updates.Assignment_Status, 'Inactive');
 });
