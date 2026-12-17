@@ -1366,3 +1366,10 @@ First report:
 5. whether the recorded reset plan remains valid.
 
 Then continue the exact next action. Do not ask the user to repeat information already present in the repository. Do not restart the programme or produce another broad audit summary unless new evidence makes that necessary.
+
+
+# HIERARCHY NAMING CLARIFICATION — 2026-12-17
+
+The binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Existing source function names are not target API names: source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Target APIs, resources, fields, labels and UI must use canonical names only. Source terms may appear only to identify the exact code/data being migrated. The crosswalk now has a separate `Target_Endpoint_Name` column, and the detailed mapping is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
+
+This is a terminology/crosswalk correction only. It does not change replay-policy counts, authorization approval, audit/dependency statuses, gates, acceptance status or implementation authorization. No application/test source or live environment was changed.
