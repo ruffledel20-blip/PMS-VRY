@@ -204,3 +204,60 @@ test('operation writer refuses to proceed after the shared caller lock is releas
  assert.equal(x.state.operations[0].Status,'PREPARED');
  assert.equal(x.state.audits.length,0);
 });
+
+test('edit operation stores the predeclared before and after images and rejects stale before-image',()=>{
+ const x=setup();
+ const before={Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Planning'};
+ const after={Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Mobilization'};
+ x.state.entity=clone(before);
+ const intent=makeIntent({
+  auditId:'AUD-EDIT-1',actionKey:'edit',reason:'Update Activity',
+  beforeImageEvidenceId:'EVD-BEFORE-1',afterImageEvidenceId:'EVD-AFTER-EDIT-1'
+ });
+ x.state.locked=true;
+ const capability=x.coordinator.createLockCapability('CALLER_OWNS_LOCK');
+ const reservation=x.coordinator.reserve({
+  endpoint:'apiUpdateActivity',idempotent:true,idempotencyKey:'activity-edit-key-0001',
+  payload:{projectId:'PRJ-1',entityId:'ACT-1'},auditIntents:[intent],
+  lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability
+ });
+ const context=x.coordinator.forOperation(reservation.context,1,'OP-EDIT-1');
+ const handle=x.writer.prepare(context,{
+  entityKey:'Activities',entityId:'ACT-1',actionKey:'edit',projectId:'PRJ-1',
+  reason:'Update Activity',beforeImage:before,afterImage:after
+ });
+ const beforeEvidence=physical.pmsCorePhysicalReconstructEvidence(
+  x.state.evidence.filter(r=>r.Evidence_ID==='EVD-BEFORE-1'),{sha256}
+ );
+ assert.equal(beforeEvidence.payloadKind,'BEFORE_IMAGE');
+ assert.equal(beforeEvidence.payload,canonical(before));
+ assert.equal(handle.operation.Before_Image_Evidence,'EVD-BEFORE-1');
+ x.state.entity=clone(after);
+ const result=x.writer.commit(handle);
+ assert.equal(result.operation.Status,'COMMITTED');
+ assert.equal(result.audit.Before_Image_Evidence_ID,'EVD-BEFORE-1');
+});
+
+test('edit operation refuses a stale before-image before creating operation or evidence rows',()=>{
+ const x=setup();
+ x.state.entity={Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Changed elsewhere'};
+ const intent=makeIntent({
+  auditId:'AUD-EDIT-2',actionKey:'edit',reason:'Update Activity',
+  beforeImageEvidenceId:'EVD-BEFORE-2',afterImageEvidenceId:'EVD-AFTER-EDIT-2'
+ });
+ x.state.locked=true;
+ const capability=x.coordinator.createLockCapability('CALLER_OWNS_LOCK');
+ const reservation=x.coordinator.reserve({
+  endpoint:'apiUpdateActivity',idempotent:true,idempotencyKey:'activity-edit-key-0002',
+  payload:{projectId:'PRJ-1',entityId:'ACT-1'},auditIntents:[intent],
+  lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability
+ });
+ const context=x.coordinator.forOperation(reservation.context,1,'OP-EDIT-2');
+ assert.throws(()=>x.writer.prepare(context,{
+  entityKey:'Activities',entityId:'ACT-1',actionKey:'edit',projectId:'PRJ-1',
+  reason:'Update Activity',beforeImage:{Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Planning'},
+  afterImage:{Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Mobilization'}
+ }),/STALE_BEFORE_IMAGE/);
+ assert.equal(x.state.operations.length,0);
+ assert.equal(x.state.evidence.length,0);
+});
