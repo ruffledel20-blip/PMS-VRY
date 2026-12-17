@@ -34,10 +34,10 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
     if(e.evidenceId!==id||e.ownerType!=='REQUEST'||e.ownerId!==requestId||e.payloadKind!==kind)throw new Error('REQUEST_EVIDENCE_OWNER_OR_KIND_MISMATCH');
     return e;
   }
-  function detailReference(requestId,details){
+  function detailReference(requestId,details,eventId){
     var json=port.canonicalJson(details),limit=Number(dependencies.inlineEventDetailsLimit||20000);
     if(json.length<=limit)return {details:details};
-    var id=port.newId('EVD'),rows=physical.pmsCorePhysicalCreateEvidence({
+    var id='EVD-'+port.sha256(eventId+'|EVENT_DETAILS').slice(0,32),rows=physical.pmsCorePhysicalCreateEvidence({
       evidenceId:id,ownerType:'REQUEST',ownerId:requestId,payloadKind:'EVENT_DETAILS',payload:json,
       chunkSize:Number(dependencies.evidenceChunkSize||30000),createdAt:port.now()
     },{sha256:port.sha256});
@@ -88,15 +88,20 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
     if(!observed||!same(observed,after))throw new Error('REQUEST_FINAL_PROJECTION_READBACK_MISMATCH');
     return observed;
   }
-  function appendTerminalEvent(c,prior,status,details){
+  function appendTerminalEvent(c,current,status,details,trustedActor){
     var type=eventTypes[status],id='REQEVT-'+port.sha256(c.Request_ID+'|'+type);
-    var ref=detailReference(c.Request_ID,details);
+    var existing=port.findRequestEventById(id);
+    var prior=existing?existing.Prior_Status:current.Status;
+    if(existing&&current.Status!==prior&&current.Status!==status)throw new Error('REQUEST_TERMINAL_EVENT_STATE_CONFLICT');
+    if(!existing&&current.Status===status)throw new Error('REQUEST_TERMINAL_EVENT_MISSING_FOR_TERMINAL_PROJECTION');
+    var ref=detailReference(c.Request_ID,details,id);
+    var actor=trustedActor||{userId:c.Actor_User_ID,identitySnapshot:c.Actor_Identity_Snapshot};
     var expected=physical.pmsCorePhysicalBuildEventRow({
       eventId:id,requestId:c.Request_ID,priorStatus:prior,newStatus:status,type:type,
-      actorUserId:c.Actor_User_ID,actorIdentitySnapshot:c.Actor_Identity_Snapshot,
-      details:ref.details,detailsEvidenceId:ref.detailsEvidenceId,createdAt:port.now()
+      actorUserId:actor.userId,actorIdentitySnapshot:actor.identitySnapshot,
+      details:ref.details,detailsEvidenceId:ref.detailsEvidenceId,
+      createdAt:existing?existing.Created_At:port.now()
     },'REQUEST');
-    var existing=port.findRequestEventById(id);
     if(existing){if(!same(existing,expected))throw new Error('REQUEST_TERMINAL_EVENT_ID_COLLISION');return existing;}
     try{port.appendRequestEvent(expected);}catch(err){
       var recovered=port.findRequestEventById(id);
@@ -107,11 +112,11 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
     if(!observed||!same(observed,expected))throw new Error('REQUEST_TERMINAL_EVENT_READBACK_MISMATCH');
     return observed;
   }
-  function transition(c,status,options,trusted){
+  function transition(c,status,options,trustedActor){
     assertContext(c);options=options||{};
     var current=requestRow(c),recon=['INDETERMINATE','RECONCILIATION_REQUIRED'];
-    if(current.Status!== 'IN_PROGRESS'&&current.Status!==status&&
-      !(trusted===true&&recon.indexOf(current.Status)!==-1))throw new Error('REQUEST_TERMINAL_STATE_CONFLICT:'+current.Status);
+    if(current.Status!=='IN_PROGRESS'&&current.Status!==status&&
+      !(trustedActor&&recon.indexOf(current.Status)!==-1))throw new Error('REQUEST_TERMINAL_STATE_CONFLICT:'+current.Status);
     if(status==='COMPLETED'){
       verifyOutcomes(c);
       var response=options.responseJson==null?'':String(options.responseJson),evidenceId=options.responseEvidenceId||'';
@@ -129,11 +134,13 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
     next.Response_JSON=status==='COMPLETED'?String(options.responseJson||''):'';
     next.Response_Evidence_ID=status==='COMPLETED'?String(options.responseEvidenceId||''):'';
     next.Failure_Message=['FAILED','INDETERMINATE','RECONCILIATION_REQUIRED'].includes(status)?String(options.failureMessage||status):'';
+    if(current.Status===status&&(current.Response_JSON!==next.Response_JSON||
+      current.Response_Evidence_ID!==next.Response_Evidence_ID||current.Failure_Message!==next.Failure_Message))
+      throw new Error('REQUEST_TERMINAL_PROJECTION_CONFLICT');
     var details={operationCount:(port.listOperationsByRequestId(c.Request_ID)||[]).length,
       auditIntentCount:c.Audit_Intents.length,responseEvidenceId:next.Response_Evidence_ID,
       responseSha256:next.Response_JSON?port.sha256(next.Response_JSON):''};
-    appendTerminalEvent(c,current.Status,status,details);
-    if(current.Status===status){if(!same(current,next))throw new Error('REQUEST_TERMINAL_PROJECTION_CONFLICT');}
+    appendTerminalEvent(c,current,status,details,trustedActor);
     var stored=current.Status===status?current:updateProjection(current,next);
     port.flush();
     return {request:stored,eventType:eventTypes[status],replayed:current.Status===status};
@@ -144,12 +151,18 @@ function pmsCreateCoreExecutionRequestFinalizer(dependencies) {
   function requireReconciliation(c,message){return transition(c,'RECONCILIATION_REQUIRED',{failureMessage:message},false);}
   function reconcile(c,decision,details){
     assertContext(c);details=details||{};
+    if(typeof dependencies.resolveTrustedActor!=='function')throw new Error('TRUSTED_ACTOR_RESOLVER_REQUIRED');
+    var resolved=dependencies.resolveTrustedActor({requestId:c.Request_ID,requestActorUserId:c.Actor_User_ID});
+    if(!resolved||resolved.isAdministrator!==true||!resolved.userId||!resolved.identitySnapshot||
+      resolved.userId===c.Actor_User_ID)throw new Error('INDEPENDENT_TRUSTED_ADMINISTRATOR_REQUIRED');
+    var trustedActor={userId:String(resolved.userId),identitySnapshot:String(resolved.identitySnapshot)};
     if(typeof port.authorizeTrustedReconciliation!=='function'||
-      port.authorizeTrustedReconciliation({requestId:c.Request_ID,requestActorUserId:c.Actor_User_ID,decision:decision})!==true)
-      throw new Error('TRUSTED_RECONCILIATION_AUTHORIZATION_REQUIRED');
-    if(decision==='CONFIRM_COMMITTED')return transition(c,'COMPLETED',details,true);
-    if(decision==='CONFIRM_NO_COMMIT')return transition(c,'FAILED',{failureMessage:details.failureMessage||'TRUSTED_RECONCILIATION_CONFIRMED_NO_COMMIT'},true);
-    if(decision==='KEEP_BLOCKED')return transition(c,'RECONCILIATION_REQUIRED',{failureMessage:details.failureMessage||'TRUSTED_RECONCILIATION_REMAINS_BLOCKED'},true);
+      port.authorizeTrustedReconciliation({requestId:c.Request_ID,requestActorUserId:c.Actor_User_ID,
+        trustedActorUserId:trustedActor.userId,trustedActorIdentitySnapshot:trustedActor.identitySnapshot,
+        decision:decision})!==true)throw new Error('TRUSTED_RECONCILIATION_AUTHORIZATION_REQUIRED');
+    if(decision==='CONFIRM_COMMITTED')return transition(c,'COMPLETED',details,trustedActor);
+    if(decision==='CONFIRM_NO_COMMIT')return transition(c,'FAILED',{failureMessage:details.failureMessage||'TRUSTED_RECONCILIATION_CONFIRMED_NO_COMMIT'},trustedActor);
+    if(decision==='KEEP_BLOCKED')return transition(c,'RECONCILIATION_REQUIRED',{failureMessage:details.failureMessage||'TRUSTED_RECONCILIATION_REMAINS_BLOCKED'},trustedActor);
     throw new Error('TRUSTED_RECONCILIATION_DECISION_INVALID');
   }
   return Object.freeze({complete:complete,fail:fail,markIndeterminate:markIndeterminate,
