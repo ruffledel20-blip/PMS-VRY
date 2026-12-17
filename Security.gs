@@ -606,9 +606,12 @@ function buildAuthenticatedUserContext_(user, identity, isAdmin) {
   try {
     const assignments = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
     const authenticatedUserId = String(user.User_ID || '').trim();
+    const authenticatedEmail = String(user.Email || '').trim().toLowerCase();
     assignedProjectIds = authenticatedUserId
       ? assignments.filter(function (a) {
-          return String(a.User_ID || '').trim() === authenticatedUserId &&
+          const assignmentEmail = String(a.User_Email || '').trim().toLowerCase();
+          const emailConsistent = !assignmentEmail || !authenticatedEmail || assignmentEmail === authenticatedEmail;
+          return String(a.User_ID || '').trim() === authenticatedUserId && emailConsistent &&
             isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
         }).map(a => String(a.Project_ID).trim()).filter((id, index, all) => id && all.indexOf(id) === index)
       : [];
