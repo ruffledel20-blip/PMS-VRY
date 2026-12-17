@@ -1,3 +1,25 @@
+## CURRENT SESSION CHECKPOINT — System_Settings metadata baseline and validator parity — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this handoff refresh:** `d92724609e5563f59ff554ec165123cbaf968648`  
+**Latest exact-HEAD offline CI:** [run 50033585947](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50033585947) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Work completed
+- Updated `FIELD_DICTIONARY_BASELINE.csv`, the two corresponding `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` field rows and `WP03_ACCEPTANCE_TRACEABILITY.csv` with source-backed `System_Settings.Setting_Key` / `Setting_Value` semantics.
+- Both fields are now PARTIAL_EVIDENCE rather than UNCLASSIFIED. Total unresolved source-field count remains 72; the status split is 699 VERIFIED_SOURCE_REVIEW / 69 PARTIAL_EVIDENCE / 3 UNCLASSIFIED.
+- The first CI run correctly detected that the schema validator still hard-coded the old 699/67/5 status split. Updated only the validator's expected metadata counts to 699/69/3 and added an explanatory comment. No application source, physical schema or runtime behavior changed.
+- Re-ran the complete GitHub Actions offline suite on the exact current HEAD: 196/196 passed.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- System_Settings target representation remains open; no physical schema, uniqueness enforcement, generic settings writer or management UI was approved.
+- No audit finding, dependency, acceptance scenario or gate was closed. No live Sheets, Apps Script, Drive, TEST, Production, migration, import/export or deployment was accessed or changed. Zero additional operating cost.
+
+### Next exact action
+Resolve the existing `Audit_Logs.Module_Name` → canonical `Resource_Key` target attribution decision. Inventory the actual audit writer literals and map only to the existing 28-resource namespace; keep non-resource/system events separately and explicitly typed. Do not create aliases or new resource keys. Preserve the current source values and historical audit records.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — System_Settings source semantics reconciled — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
