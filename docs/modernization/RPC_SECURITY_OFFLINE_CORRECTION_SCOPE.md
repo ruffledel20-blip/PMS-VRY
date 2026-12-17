@@ -1,0 +1,119 @@
+# RPC Security Offline Correction Scope — Design Review
+
+**Date:** 2026-12-17  
+**Authoritative branch at drafting:** `modernization/control-baseline`  
+**Source reviewed:** `Security.gs` blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`  
+**Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`  
+**Crosswalk coverage:** 107 allowlisted RPC endpoints; 60 idempotent mutation endpoints; 107/107 allowlisted endpoints have request-schema entries.  
+**Status:** PROPOSED OFFLINE CORRECTION SCOPE — NOT IMPLEMENTATION AUTHORIZATION.
+
+## 1. Confirmed entry-path findings
+
+### 1.1 Direct callable endpoint wrappers
+
+`installApiAuthenticationGuards_` wraps the 107-name private API allowlist, except the dedicated `apiLoginWithGoogleCredential` identity-bootstrap endpoint. The wrapper obtains the current user context and checks authentication, then calls the original endpoint. It does **not** call `validateApiV2Request_`.
+
+Consequently, a direct call to an allowlisted endpoint does not receive the common request-schema validation performed by `apiDispatchV2`. Endpoint-local validation may exist, but it is not a consistent substitute for the declared request contract.
+
+### 1.2 Legacy compatibility dispatcher
+
+`apiDispatch(functionName, args, token)` checks the endpoint allowlist and authentication, sets the call token, and invokes the endpoint. It does **not** call `validateApiV2Request_`.
+
+This is a second schema-validation bypass when the compatibility dispatcher is called directly. Calls through `apiDispatchV2` do validate the argument array and schema before dispatch. The correction must cover both direct endpoint wrappers and the compatibility dispatcher without creating an unvalidated internal route or unintentionally validating twice.
+
+### 1.3 Schema inventory is not proof of complete validation
+
+- `API_V2_REQUEST_SCHEMAS_` contains **109** entries: the 107 allowlisted endpoints plus the dedicated password-login and logout routes.
+- Every one of the 107 allowlisted endpoints has a schema entry.
+- `validateApiV2Request_` returns true when no schema is found. Private allowlisted endpoints should fail closed if their schema is absent.
+- Nested object validation is defined only where an `API_V2_OBJECT_SCHEMAS_` entry exists. The current validator checks declared required fields and basic types but does not generally reject unknown nested keys or prove all field lengths, enums, numeric ranges, array item shapes and cross-field invariants.
+
+The endpoint crosswalk records schema-entry presence and source signatures. It does not yet certify that every schema is semantically complete. The three authentication routes require their own explicit compatibility treatment; do not wrap or block the unauthenticated identity-verification flow as though it were an authenticated Project RPC.
+
+## 2. Confirmed completed-idempotency replay finding
+
+In `dispatchIdempotentMutationV2_`, a matching ledger row with status `COMPLETED` and the same payload fingerprint returns the stored `Response_JSON` before calling `apiDispatch`. The current actor is authenticated and the actor/endpoint/Project/key scope is checked, but the endpoint's own authorization and record/workflow guards are not re-executed before the cached response is disclosed.
+
+A user's role grants, trusted-Administrator status, Project assignment, record ownership or source-module access may have changed since the original request. The cached response can therefore be returned without proving that the caller still has the current right to receive it. This is a source-confirmed design gap; it is not evidence of a live exploit.
+
+## 3. Proposed coordinated correction batch
+
+### A. One request-validation contract across all supported ingress paths
+
+1. Make the declared request schema mandatory for every private allowlisted endpoint; unknown or missing private endpoint schemas deny by default.
+2. Enforce schema validation before any endpoint mutation, idempotency-ledger reservation, audit write or external side effect.
+3. Cover direct endpoint wrappers and the legacy `apiDispatch` compatibility route, as well as the existing `apiDispatchV2` route.
+4. Preserve the three explicit authentication routes (`apiLoginWithPassword`, `apiLoginWithGoogleCredential`, `apiLogout`) with their own declared schemas and unauthenticated/authenticated semantics.
+5. Reconcile nested payload schemas against the accepted argument contract in the crosswalk. Add required fields, types, bounds, enumerations, array-item contracts and cross-field invariants where source evidence supports them. Decide endpoint-by-endpoint whether unknown nested fields are rejected; do not silently break accepted clients.
+6. Use one internal validated dispatch path so validation cannot be skipped by a compatibility route and cannot be accidentally bypassed by a wrapper/original-function reference. Avoid a mutable global “already validated” flag.
+
+### B. Read-only reauthorization before completed replay disclosure
+
+1. Add a fixed endpoint authorization-policy registry derived from the reviewed crosswalk. Every idempotent endpoint must have an explicit policy; missing/unknown policy denies replay disclosure by default.
+2. Resolve the current actor from the supplied session token at replay time, under the same serialized execution boundary. Keep token context available to authorization helpers during the policy check and clear it in a `finally` path.
+3. Recheck the current canonical resource/action entitlement, trusted-Administrator boundary where required, Project assignment/global scope, exact record ownership and any source-union requirements relevant to disclosure.
+4. For dynamic registry/report endpoints, resolve only the fixed server-side registry key and deny unknown keys. For composite endpoints, require the complete approved source View union or the specifically approved partial-response contract; never substitute a broad page or management-role gate.
+5. Keep DEC-019 deferred capabilities blocked: digest dispatch, snapshot capture/read, escalation read/write and Client Presentation generation/publication. Trigger configuration and System Readiness remain trusted-Administrator-only. Client Presentation metadata must follow the exact source View union and must never return a bearer token or share URL.
+6. Revalidate authorization to disclose the cached response, not the pre-mutation business transition. A successful original request may have changed the workflow state; replay must not rerun the mutation or incorrectly require the old pre-state. Apply only those current-state checks necessary to establish current read/disclosure entitlement.
+7. If reauthorization fails, do not return cached response and do not re-run the mutation. Do not append a second mutation audit or change the completed ledger result merely because the replay caller is no longer authorized.
+8. Preserve the existing actor + endpoint + Project + idempotency-key scope and payload fingerprint conflict behavior.
+
+### C. Crosswalk-driven source/target reconciliation required before implementation
+
+The 107-row crosswalk is a draft. Material items already captured include:
+
+- Project, Module and Activity archive/restore source checks currently use Edit; DEC-013 requires distinct Archive and Restore actions.
+- Execution hierarchy save/archive functions use source WBS permissions but map to canonical Tasks and Sub_Tasks; source identifiers are migration evidence only.
+- System Readiness and Digest Trigger Status expose system metadata under broader Project/management-role checks than DEC-019 permits. Digest trigger writes do perform an Administrator check under lock; target design should remove the unnecessary Project-grant dependency while preserving the trusted-Administrator check.
+- Project Register reads use a page gate and assignment filtering without a Projects.view check.
+- Role/assignment administration responses need the Users_Admin boundary; global identity administration remains trusted-Administrator-only.
+- PMO and composite reads require exact source View unions, not a new PMO permission resource.
+- Schedule CSV export spans several canonical resources but currently uses a single source schedule Export check; the target contract requires the exact canonical Export union.
+- Portfolio CSV export does check the effective Projects.export Boolean after Projects.view. Security.gs constructs permission action values as explicit Booleans, so a missing-grant fail-open is **not** established by this source path.
+- `apiSaveMeetingRecord` and `apiSaveChangeRequest` currently use a create permission check for both new and existing records; update authorization requires explicit reconciliation.
+- Conditional action applicability (for example Approvals.delete) must remain conditional, not become an ordinary assignment grant.
+
+The target namespace and applicability must remain exactly those in DEC-001/002/013/014 and the binding 28-resource × 9-action matrix. No legacy-oriented key may be introduced as a target resource/action.
+
+## 4. Required offline regression coverage
+
+Add one consolidated Security RPC test tranche using mocked/injected Apps Script services. It must prove:
+
+### Request validation
+- Valid and invalid direct calls to a wrapped endpoint.
+- Unauthenticated direct calls are rejected before endpoint execution.
+- Valid and invalid calls through `apiDispatch`.
+- `apiDispatchV2` rejects invalid input before idempotency reservation or mutation.
+- Missing schema for a private allowlisted endpoint fails closed.
+- Authentication routes preserve their explicit request and session semantics.
+- Nested payload required fields, primitive types, bounds, enums, arrays and cross-field rules match the reviewed schemas.
+- No mutation, audit write or ledger reservation occurs after validation failure.
+
+### Completed replay reauthorization
+- An authorized first request executes exactly once and stores its completed response.
+- An authorized matching replay returns the same stored response without another mutation or audit.
+- Replay is denied after role/resource grant revocation, Project assignment revocation, record ownership change or loss of trusted-Administrator status.
+- Composite-source replay is denied when a required source View entitlement is no longer present.
+- Dynamic registry/report keys and record types are allowlisted; unknown values deny.
+- Deferred DEC-019 capabilities remain blocked.
+- Failed replay reauthorization neither discloses the cached response nor retries the mutation.
+- Token context is restored/cleared correctly on success and every error path.
+
+The existing 124/124 Core Execution result remains user-reported offline fake-port evidence. It is a separate test suite and does not cover these Security RPC cases.
+
+## 5. Explicit non-scope and safety controls
+
+- No permission grants or role rows are seeded, edited or migrated.
+- No legacy resource namespace is promoted into the target architecture.
+- No Production or live Apps Script/Sheets operation.
+- No spreadsheet, Script Property, trigger, email, snapshot, publication, import/export, migration or deployment is executed.
+- No TEST/DEVELOP resource is provisioned or modified.
+- No new paid service, API, subscription or operating cost.
+- Historical IDs and data remain preserved; no guessed mappings or silent corrections.
+- Any eventual integration must be isolated and explicitly authorized; TEST validation remains mandatory before Production, and Production requires separate explicit authorization.
+
+## 6. Review/approval boundary and next action
+
+This document defines the proposed offline correction scope only. It does **not** authorize Security.gs implementation or grant changes.
+
+**Next action:** review the 107-row endpoint crosswalk and this correction scope as one unit. Once the scope is accepted, implement one coordinated offline Security RPC correction batch with its regression tests, then request one fresh-ZIP full offline verification rather than repeated one-file/one-test runs.
