@@ -35,7 +35,7 @@ test('Change Set adapter maps all seven operation domains to canonical target re
     resources: 'Team_Workload', risk: 'Risks', documents: 'Document_Control',
     quality: 'Quality_Management'
   })) {
-    assert.match(adapter, new RegExp(domain + ':\\s*' + resource));
+    assert.match(adapter, new RegExp(domain + ':\\s*\\\'' + resource + '\\\''));
   }
 });
 
