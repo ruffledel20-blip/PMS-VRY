@@ -1,6 +1,6 @@
 ## LATEST PROGRAMME CHECKPOINT — DEC-025 and Document Control acceptance reconciliation — 2026-12-17
 
-**Authoritative branch:** `modernization/control-baseline`. **Verified branch HEAD before this final checkpoint refresh:** `be0d9d0e8776fff7896832a45f5aa9d2f763fc20`. This is the tracking checkpoint commit; it follows validated code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Other live branch: `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; main remains non-authoritative. The immediately preceding verified base was `0f688226cfec479787cb10fa38b487c8f8410903`.
+**Authoritative branch:** `modernization/control-baseline`. **Verified branch HEAD before this final checkpoint refresh:** `90ed164691fec52b8c13f39507ba55a91c507b70`. This was the tracking checkpoint commit; it follows validated code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Other live branch: `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; main remains non-authoritative. The immediately preceding verified base was `0f688226cfec479787cb10fa38b487c8f8410903`.
 
 ### Binding design and completed reconciliation
 
@@ -24,9 +24,10 @@
 The live head's initial run 49996576525 failed **176/177** because one assertion expected 108 target fields while the verified closure returned 109. After correcting that stale expectation, run 49997198657 failed **176/177** because another assertion expected 206 closure relationship records while the matrix contains 207 (124 source relationships +83 canonical target relationships). Both assertions were corrected to the counts evidenced by the registers; no coverage or assertion was removed or weakened.
 
 - GitHub Actions [run 49997302502](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997302502): **177/177 passed, 0 failed** on code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`.
-- GitHub Actions [run 49997510623](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997510623): **177/177 passed, 0 failed** on tracking checkpoint commit `be0d9d0e8776fff7896832a45f5aa9d2f763fc20`; the changes since the code/test commit were documentation-only.
+- GitHub Actions [run 49997510623](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997510623): **177/177 passed, 0 failed** on tracking checkpoint commit `be0d9d0e8776fff7896832a45f5aa9d2f763fc20`.
+- GitHub Actions [run 49997665095](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997665095): **177/177 passed, 0 failed** on the latest verified checkpoint commit `90ed164691fec52b8c13f39507ba55a91c507b70`.
 
-The repository is public and both runs used the standard `ubuntu-latest` GitHub-hosted runner, which GitHub documents as free and unlimited for public repositories. No paid runner, service or add-on was used. These results are offline Node.js regression only—not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
+The repository is public and all three runs used the standard `ubuntu-latest` GitHub-hosted runner, which GitHub documents as free and unlimited for public repositories. No paid runner, service or add-on was used. These results are offline Node.js regression only—not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
 
 ### Safety and next exact action
 
