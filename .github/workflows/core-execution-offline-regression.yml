@@ -11,7 +11,8 @@ permissions:
   contents: read
 
 concurrency:
-  group: core-execution-regression-${{ github.ref }}
+  # Isolate each commit so a stale or hung run cannot block verification of the current HEAD.
+  group: core-execution-regression-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
