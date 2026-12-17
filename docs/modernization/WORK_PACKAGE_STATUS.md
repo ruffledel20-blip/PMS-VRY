@@ -765,3 +765,14 @@ Added replay policies for Project update and archive/restore. They require curre
 The binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Existing source function names are not target API names: source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Target APIs, resources, fields, labels and UI must use canonical names only. Source terms may appear only to identify the exact code/data being migrated. The crosswalk's existing `Canonical_Target_Resource_Action_Disposition` field records canonical target endpoint names separately from the source `Endpoint`; the detailed mapping is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
 
 This is a terminology/crosswalk correction only. It does not change replay-policy counts, authorization approval, audit/dependency statuses, gates, acceptance status or implementation authorization. No application/test source or live environment was changed.
+
+## LATEST USER DECISIONS — Document Control — 2026-12-17
+
+The user approved both presented Option C policies; DEC-020 and DEC-021 are now binding design decisions.
+
+- **Rejected revisions:** support both controlled reopening/resubmission of the same revision with append-only review-attempt history and creation of a new sequential revision from the latest Approved predecessor. Preserve all rejection events and revision lineage.
+- **Transmittal recipients:** support registered internal PMS-VRY users and formally registered external recipients with distinct identity, authorization and verification. Persist explicit assignment to the exact Project/document revision/transmittal; external verification must remain compatible with zero additional operating cost.
+- Tracking updated: PMS-DOC-002 / DEP-123 / XWP-059; PMS-DOC-003 / DEP-132 / new XWP-065; TST-DOC-002 and TST-DOC-003. Findings/dependencies/XWPs remain OPEN; tests remain NOT_STARTED.
+- No runtime implementation, schema initialization, live data access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment was authorized or performed.
+
+**Next:** close the detailed Document Control target contracts for revision-attempt history, revision lineage, internal/external recipient identity and transmittal assignment; reconcile schema, endpoint authorization, audit, UI and migration exceptions. Then continue the remaining whole-application design closure. Preserve the canonical Project → Module → Activity → Task → Sub-Task hierarchy and all zero-cost/TEST-before-Production/explicit-Production-authorization constraints.
