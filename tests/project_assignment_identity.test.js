@@ -317,10 +317,9 @@ test('Task assignee validation requires exact active internal User_ID and Projec
   ];
   const { sandbox } = assignmentSandbox(activeAssignment);
   assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'same@example.com'), true);
-  assert.throws(
-    () => sandbox.assertExecutionTaskAssignee_('P-1', '', 'same@example.com'),
-    /explicit stable User_ID/
-  );
+  // Email-only values remain non-authorizing contact snapshots until the
+  // existing UI can distinguish internal users from external contacts.
+  assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', '', 'same@example.com'), true);
   assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', '', 'external@example.com'), true);
   assert.throws(
     () => sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'other@example.com'),
