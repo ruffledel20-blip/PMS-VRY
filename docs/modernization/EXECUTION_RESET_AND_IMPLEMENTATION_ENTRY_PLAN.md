@@ -1,3 +1,31 @@
+## PROJECT-MANAGEMENT PROFESSIONAL PRACTICE PRINCIPLE — 2026-12-17
+
+The user further clarified that PMS-VRY must remain simple to operate while its underlying design follows recognized industry project-management and project-controls practice. This is a binding product-design direction: **professional project-management rigor underneath; simple, clear and practical experience on the surface.**
+
+### Required design coverage
+The core product design must account for, where applicable to the project type and scale:
+- Scope and work breakdown: Project → Module → Activity → Task → Sub-Task; deliverables, acceptance criteria, scope change and traceability.
+- Schedule management: calendars, working/non-working days, durations, dependencies, constraints, milestones, schedule baselines, critical-path analysis, forecast dates and schedule variance.
+- Cost management: approved budgets/baselines, commitments, actual costs, estimates to complete, estimate at completion, variance and cost forecasts where cost tracking is in scope.
+- Progress and performance measurement: clear progress rules, weighted roll-ups, planned versus actual progress, milestone status, earned value management where suitable, and explainable performance indicators.
+- Resource and responsibility management: accountable owners, assignments, availability/capacity and workload visibility.
+- Risk, issue and change control: identified risks/issues, probability/impact, response/mitigation, owners, due dates, decisions and controlled change history.
+- Quality and delivery: requirements, acceptance criteria, reviews, defects/nonconformities and approvals.
+- Reporting and client presentation: reliable dashboards, status summaries, milestone and deliverable views, schedule/cost trends, S-curves or equivalent visualizations when data supports them, forecasts, and controlled client-facing reports.
+
+### Calculation and relationship integrity
+- Define each metric with its purpose, unit, inputs, formula, timing, rounding/display rule, owner and source of truth. Show planned, actual, baseline and forecast values distinctly; never silently substitute one for another.
+- Define typed relationships and cardinality, parent-child roll-up rules, dependency semantics, cycle prevention, date/calendar behavior and status-transition rules before implementation.
+- Use recognized methods such as Work Breakdown Structure, network scheduling/critical path and Earned Value Management where appropriate; do not force a heavyweight method onto projects that do not need it.
+- Every roll-up, percentage, forecast and variance must be reproducible from traceable source records. Missing, stale or invalid inputs must be visible; do not invent defaults or present misleading precision.
+- Keep calculation logic centralized and tested. Reports and dashboards must consume the same authoritative calculations as operational screens.
+- Keep the user experience straightforward: progressive disclosure, sensible defaults only where formally defined, plain-language labels and clear explanations of complex indicators.
+
+### Scope and delivery discipline
+This principle does not authorize immediate implementation, new physical tables, paid services, live-data changes, migration or Production deployment. Existing hierarchy, approved decisions, historical IDs, access controls and audit safeguards remain binding. The core project-management and client-presentation baseline takes priority; advanced capabilities are phased according to demonstrated value and dependencies. All proposed formulas and relationships must be documented, validated with tests and accepted in TEST before Production.
+
+---
+
 ## USER-DIRECTED SCOPE CLARIFICATION — simple project management and client presentation — 2026-12-17
 
 The user clarified the programme's practical purpose: **manage projects and make project information easier to present to clients**. This scope direction supersedes any tendency to expand the programme into a broad corporate-governance or enterprise-document-management platform.
