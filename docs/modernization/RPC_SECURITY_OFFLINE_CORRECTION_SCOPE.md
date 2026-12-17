@@ -186,3 +186,22 @@ Added behavioral tests for current-token context reconstruction after authorizat
 ## 12. Project-level replay policy tranche — 2026-12-17
 
 Added `apiUpdateProject` and `apiArchiveProject` policies. Both recheck current `Projects.edit`, Project assignment and exact Project identity, then require canonical equality between the stored full Project response and the current Project row. Archive/restore additionally verifies that the current archived state matches the original flag; the Project-specific resolver permits a valid restore replay for an archived Project. Behavioral tests cover exact response match, stale response denial and archive-state matching. The registry now has 16 implemented policies and 44 fail-closed endpoints. Full offline regression [run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644) passed **155/155**.
+
+
+## Additional update-only replay policies — 2026-12-17
+
+Three additional policies were implemented in \`Security.gs\` and covered by the consolidated offline regression:
+
+- \`apiSaveFinancialItem\`: current \`Financials.edit\`; current assignment and active Project; response item ID and Project match the original update request; every returned item field matches the current row; linked Module ownership is rechecked.
+- \`apiSaveProcurementItem\`: equivalent update-only checks under current \`Procurement.edit\`, using the configured Procurement tab and validating the linked Module.
+- \`apiSaveTeamWorkloadAssignment\`: current \`Team_Workload.edit\`; verifies \`Assigned_Project_ID\`, exact current assignment fields and linked Module ownership.
+
+The helper requires an existing ID in the original payload. Create operations for these endpoints remain fail-closed because the original payload has no existing record ID; the policy does not infer a generated ID. It is read-only and never calls the endpoint or repeats its writes. Unexpected response shape, stale response fields, missing/archived/cross-Project records, inactive Projects, missing linked Modules, or revoked authorization withhold the cached response.
+
+The replay crosswalk now records 19 implemented source-rule policies and 41 fail-closed/not implemented idempotent endpoints. The draft target authorization mappings are unchanged.
+
+Full offline Node.js 24 regression [run 49949599196](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49949599196): **156 passed, 0 failed, 0 skipped**, tested source/test commit \`3455467310df01d24add0f1f53805b8f9bd61d49\`.
+
+No live Apps Script/Sheets, TEST/DEVELOP/Production, grants, historical data, Script Properties, triggers, migration or deployment were accessed or changed. No additional operating cost was introduced.
+
+**Next:** continue with deletion and dynamic-registry endpoints, requiring exact audit-log identity/ownership and fixed registry key resolution before any policy is approved.
