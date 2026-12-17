@@ -1,3 +1,38 @@
+## LATEST MASTER CONTROL CHECKPOINT — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Current branch inventory confirms `main` and `modernization/control-baseline`; main is non-authoritative. Latest retrieved branch commit before this update: `e4ba7564b38d70ce004d504af0893ec8ff72d439`. File read-back is verified; independent live branch-ref SHA lookup is not exposed by the GitHub connector.
+
+### Programme control status
+
+- Binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**.
+- WP-03 remains **AUDITING / bounded design closure**.
+- Gate 1 remains **OPEN**; Gates 2–6 remain **NOT_STARTED**.
+- Current acceptance register: **90 scenarios, all NOT_STARTED**.
+- Current cross-work-package dependency register: **65 items, all OPEN**.
+- Master Audit Register: 118 records; Dependency Register: 128 records.
+- PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 remains OPEN; TST-DOC-002/003 remain NOT_STARTED.
+- DEC-020, DEC-021 and DEC-022 remain binding. No new binding decision was recorded.
+
+### Current bounded deliverable
+
+Document Control's candidate logical field set is now represented in the target dictionary (254 rows: 108 approved +146 proposed), schema closure matrix (1,406 rows), WP-03 traceability (1,203 rows), relationship register (205 rows) and acceptance coverage. Fifty-four Document Control typed relationships are reconciled across the relevant registers. All 146 new fields remain proposal-only; no physical schema or runtime authorization is inferred.
+
+### Open cross-domain decision — implementation blocker
+
+The approved DEC-016/017/018 Core Execution operation journal and Audit_Logs typed Entity_Key allowlists are restricted to Projects, Modules, Activities, Tasks and Sub_Tasks. Document Control entities are outside that scope. No Document Control Operation_ID FK to Core_Execution_Operation_Journal remains in the registers; Request_ID may reference API_Request_Ledger.Request_ID; shared Audit_Logs entity correlation remains unresolved.
+
+The recommended minimal path in proposal §21.11 is pending explicit user approval: keep Core Execution journal hierarchy-only; use Request_ID for Document Control request correlation; extend Audit_Logs.Entity_Key through a DEC-018 addendum to Document Control aggregate/event entities; leave Audit_Logs.Operation_ID blank for non-Core Execution operations. Do not silently extend DEC-016/017/018 or freeze physical schema before this decision.
+
+### Verification and controls
+
+GitHub Actions [run 49982114662](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982114662) passed **175/175, 0 failed** on `ebae5d14574e886d43e7cf026cd6eeaacdaac6a7` (offline Node.js regression). Later changes are documentation-only. This is not Apps Script/Sheets integration, TEST acceptance or Production readiness.
+
+Zero additional operating cost, historical ID/data preservation, no guessed mappings or silent corrections, TEST before Production, and no Production changes without explicit authorization remain binding. No application runtime, physical schema, live data, Apps Script/Sheets, migration, TEST or Production resource was changed.
+
+**Next control action:** obtain explicit approval for the proposed DEC-018 cross-domain audit addendum (or direct a different coherent audit/operation design) before closing the Document Control correlation contract.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control aggregate field-set proposal — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Current committed HEAD after this tranche: `f900d71b2340da6b9487f88ce2134edfcb1d1c06`. The branch was confirmed by successful sequential GitHub contents updates and commit read-back. Repository branch inventory still identifies `main` and `modernization/control-baseline`; the connector does not expose a separate branch-ref SHA lookup, so the previous pre-tranche HEAD `27d800abfcd2ac00abc5531fb992e2c99f7e9c30` remains the last independently recorded prior head. Do not treat the older checkpoint as current.
