@@ -215,7 +215,7 @@ The EVM source review revalidated PMS-SCH-022 / DEP-052 / XWP-010 / XWP-011 / TS
 
 ## Execution field classification tranche — 2026-12-13
 
-Thirteen additional fields were classified from the actual Sub-Activity, Sub-Task and Quality Acceptance writers/readers: archive flags, creation/update timestamps, reported planned/actual progress inputs, progress-source initialization flags and acceptance event timestamp. The review traced the execution child normalizer and hierarchy progress calculator, including 0–100 validation and legacy fallback behavior. `FIELD_DICTIONARY_BASELINE.csv` remains 771 rows, now with **57 UNCLASSIFIED**. This is source-review metadata only; no stored values or runtime data were inspected or changed. The canonical type labels describe API/domain semantics, not proof of native spreadsheet cell types.
+Thirteen additional fields were classified from the existing source writers/readers for the canonical Task, Sub-Task and Quality Acceptance entities (source terminology only): archive flags, creation/update timestamps, reported planned/actual progress inputs, progress-source initialization flags and acceptance event timestamp. The review traced the execution child normalizer and hierarchy progress calculator, including 0–100 validation and legacy fallback behavior. `FIELD_DICTIONARY_BASELINE.csv` remains 771 rows, now with **57 UNCLASSIFIED**. This is source-review metadata only; no stored values or runtime data were inspected or changed. The canonical type labels describe API/domain semantics, not proof of native spreadsheet cell types.
 
 
 ## API idempotency ledger field classification tranche — 2026-12-13
@@ -516,7 +516,7 @@ PMS-SEC-022 / DEP-112 records that Module/Activity and Task/Sub-Task lifecycle e
 
 ## WBS Structure hard-coded role-ceiling cross-check — 2026-12-14
 
-PMS-SEC-001 now also records that apiSaveMainWbs, apiSaveSubActivity and apiSaveTask require a hard-coded privileged-role check for WBS_Structure Create/Edit, blocking otherwise Administrator-configured grants to other roles under DEC-009. PMS-SEC-022 separately records Archive/Restore using Edit. No new finding/dependency was added; no source/grant/data/TEST/Production resource was changed.
+PMS-SEC-001 records that the existing source functions apiSaveMainWbs, apiSaveSubActivity and apiSaveTask require a hard-coded privileged-role check for source WBS_Structure Create/Edit, blocking otherwise Administrator-configured grants to other roles under DEC-009. These function names are source/migration references only; target API/entity names follow Project → Module → Activity → Task → Sub-Task. PMS-SEC-022 separately records Archive/Restore using Edit. No new finding/dependency was added; no source/grant/data/TEST/Production resource was changed.
 
 
 ## WP-02 canonical permission contract checkpoint — 2026-12-14
