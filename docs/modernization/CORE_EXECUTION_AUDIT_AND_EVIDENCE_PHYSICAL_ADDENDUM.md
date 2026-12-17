@@ -140,3 +140,19 @@ No schema initialization, runtime manifest change, live storage access, environm
 - **Deferred/blocked writers:** Escalations, PMO Snapshot capture, manual PMO digest dispatch and Client Presentation generation/publication remain excluded from target audit writes while their DEC-019 dispositions block/defer those operations. Client Presentation metadata reads use the approved underlying source View grants and do not create a separate resource. Do not map Escalations to `Action_Register`, create PMO/Client Presentation resource keys, or add a `dispatch` action.
 
 These clarifications apply existing DEC-014, DEC-018 and DEC-019 contracts; they add no resource key or action and do not authorize runtime changes, live data access, TEST/Production mutation or deployment.
+
+
+## 6. Request foreign-key and audit correlation contract — 2026-12-17
+
+For every user-initiated resource mutation and RPC-originated cross-domain mutation that writes Audit_Logs, `Request_ID` must reference the exact durable `API_Request_Ledger.Request_ID` created and read-back verified before the first business-data write. The request identity is created once and propagated unchanged. The `apiDispatchV2` response-correlation ID is not persisted and is never a valid FK.
+
+- Core Execution audit rows require both the durable Request_ID and the exact committed `Operation_ID`; the operation journal must reference the same Request_ID and its Audit_ID must be read-back verified against the append-only Audit_Logs row.
+- Other approved RPC-originated domain events (including Change Set and any separately gated Document Control implementation) carry the durable Request_ID and leave Operation_ID blank unless their own approved contract explicitly creates a Core Execution operation reference.
+- Composite exports, progress-review secondary mutations and other multi-event requests share one Request_ID. Each Core Execution operation retains its own Operation_ID; aggregate non-Core Execution events do not synthesize one.
+- Idempotent calls use a nonblank Idempotency_Key and deterministic Scope_Key. Non-idempotent calls use a blank Idempotency_Key, a new Request_ID for every intent and a unique request-specific Scope_Key; they are not eligible for automatic replay. The existing physical columns are sufficient.
+- Request rows and their event/evidence history are not automatically pruned or reused. Expiration affects replay eligibility only. This is necessary because Audit_Logs, operation journal, request events and evidence may retain Request_ID references indefinitely under the approved no-pruning policy.
+- Authentication/session and trusted system events that are not mutation requests may leave Request_ID blank under their separately approved non-resource event classification.
+
+The exact stable Actor_User_ID, immutable Actor_Identity_Snapshot and validated Project_ID are copied from the same server-established request context to the ledger, operation, evidence and audit records. For Project creation, allocate/validate the new Project_ID before request reservation. No identity, scope or request reference is inferred from email, Scope_Key, Record_ID or an ephemeral dispatcher token.
+
+This closes the logical FK/correlation semantics within DEC-018's approved headers. It does not authorize runtime changes, physical initialization, live data access, migration, TEST/Production mutation or deployment.
