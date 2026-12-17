@@ -1,3 +1,12 @@
+## CURRENT SESSION CHECKPOINT — multi-operation request audit intents and shared Canonical Audit Writer — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified code/test commit:** `82c4283024746ff99da312ced3ac9f8d025ff49a`.  
+**Exact-commit offline CI:** [run 50060716582](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50060716582) — SUCCESS, **233 passed / 0 failed / 0 skipped**.  
+**Programme status:** WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; TST-AUD-001 NOT_STARTED. Both components remain isolated injected-port prototypes; no RPC/live environment/physical schema integration.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — isolated shared request coordinator prototype — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
