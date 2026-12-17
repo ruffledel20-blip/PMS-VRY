@@ -6883,6 +6883,13 @@ function safePhase11Records_(sheetName) {
  */
 function apiGetExecutiveDashboardData(activeProjectId) {
   const pid = activeProjectId ? String(activeProjectId).trim() : '';
+  const digestViewSources = [
+    'Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics',
+    'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits'
+  ];
+  digestViewSources.forEach(function (resource) {
+    assertPermission_(resource, 'view', pid || null);
+  });
   const ctx = assertPermission_('Projects', 'view', pid || null);
 
   const projectsAll = safePhase11Records_(resolvePhase11TabName_('projects'));
@@ -7765,6 +7772,26 @@ function apiGetScheduleRiskData(activeProjectId, options) {
  * into a single unified PMO digest payload.
  */
 function apiBuildUnifiedPmoDigest(activeProjectId, options) {
+  const result = buildUnifiedPmoDigestContent_(activeProjectId, options);
+  // Read-only digest summary contains no clipboard-ready report text.
+  return { success: true, counts: result.counts };
+}
+
+function apiExportUnifiedPmoDigest(activeProjectId, options) {
+  const pid = activeProjectId ? String(activeProjectId).trim() : '';
+  const exportSources = [
+    'Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics',
+    'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits'
+  ];
+  // Preflight the complete Export union atomically before report text is returned.
+  exportSources.forEach(function (resource) {
+    assertPermission_(resource, 'export', pid || null);
+  });
+  const result = buildUnifiedPmoDigestContent_(pid, options);
+  return { success: true, digestText: result.digestText, counts: result.counts };
+}
+
+function buildUnifiedPmoDigestContent_(activeProjectId, options) {
   const pid = activeProjectId ? String(activeProjectId).trim() : '';
   assertPrivilegedManagementRole_(pid || null);
   const opts = options || {};
