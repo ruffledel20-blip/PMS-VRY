@@ -1,20 +1,21 @@
 # LATEST WHOLE-REPOSITORY / RPC SECURITY DESIGN CHECKPOINT — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` — 107 unique endpoint rows; 60 idempotent endpoints; 107/107 schema entries present.  
-**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` — proposed design for review.
+**Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` — 107 unique endpoint rows; 60 idempotent endpoints; all 107 schema entries present.  
+**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` — proposed offline correction design for review.  
+**Authorization audit:** Section 70 of `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` now records the current RPC findings.
 
-The crosswalk has been reconciled against the binding 28-resource × 9-action matrix, canonical hierarchy field-reference map and DEC-019 PMO endpoint disposition. Structural validation confirms 107 unique endpoint rows, complete source-function/signature coverage, schema-entry presence for every allowlisted endpoint, no legacy-oriented target resource names, and no unsupported target resource/action references. The crosswalk remains a draft, not an approved grant matrix.
+The crosswalk has been reconciled against the binding 28-resource × 9-action matrix, canonical hierarchy map and DEC-019 PMO dispositions. Validation confirms all source functions/signatures and schema entries are present, no legacy-oriented target resource names remain in target dispositions, and no unsupported target resource/action references were introduced. The draft also records Project scope, response sensitivity, dynamic registry/export mappings and workflow checks.
 
-Source review confirms direct callable wrappers and legacy `apiDispatch` omit common request-schema validation; `apiDispatchV2` validates. The common validator is permissive when a schema is missing and nested validation is partial. Completed idempotency replay returns cached response before endpoint-specific current authorization is re-run.
+Source findings include direct-wrapper and legacy `apiDispatch` schema-validation bypasses; completed idempotency replay without endpoint-specific current reauthorization; missing third-argument Project scope extraction for `apiArchiveExecutionRecord`; missing per-operation authorization preflight for approved Change Sets; digest copy/export missing its exact source Export union; and bearer-token fields returned by Client Presentation metadata. Section 36 derived-progress policy, Archive/Restore actions and trusted-Administrator boundaries are preserved.
 
-The proposed correction scope covers consistent validation across all supported entry paths and read-only reauthorization before cached replay disclosure, with one consolidated offline regression tranche. It also records canonical hierarchy mappings, Archive/Restore/Edit mismatches, composite View unions, dynamic export/resource mappings, trusted-Administrator boundaries and DEC-019 blocked capabilities.
+The existing offline recovery branch is diverged (4 commits ahead, 32 behind); its four ahead commits are documentation-only. The useful Section 70 findings were reconciled into the authoritative branch. No branch merge was performed.
 
-**No Security.gs implementation, grants, permission rows or tests were changed.** Do not start source implementation until the crosswalk and correction scope are reviewed and accepted. The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence only.
+**No executable RPC source, grants, permission rows or tests were changed.** The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence only. The correction scope is not implementation authorization.
 
 WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was touched. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
 
-**Next:** review the crosswalk and correction scope together; then one coordinated offline Security RPC correction batch and one fresh-ZIP full regression after acceptance.
+**Next:** review the crosswalk and correction scope together; after acceptance, one coordinated offline Security RPC correction batch and one fresh-ZIP full regression.
 
 ---
 
