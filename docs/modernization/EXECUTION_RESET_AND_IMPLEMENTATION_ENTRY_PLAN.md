@@ -1,3 +1,28 @@
+## USER-DIRECTED SCOPE CLARIFICATION — simple project management and client presentation — 2026-12-17
+
+The user clarified the programme's practical purpose: **manage projects and make project information easier to present to clients**. This scope direction supersedes any tendency to expand the programme into a broad corporate-governance or enterprise-document-management platform.
+
+### Product priorities
+1. Manage projects using the binding hierarchy **Project → Module → Activity → Task → Sub-Task**.
+2. Make project status, progress, schedule, milestones, deliverables, issues/risks and supporting evidence easy to understand.
+3. Provide clear, professional, client-ready project dashboards and reports, with controlled sharing of only the information intended for clients.
+4. Keep setup, daily workflows, permissions and screens straightforward; retain the existing seven System Roles unless a concrete product requirement proves a change is necessary.
+5. Preserve historical records and essential authorization/audit safeguards without adding process or data structures that do not materially support project management or client presentation.
+6. Keep the solution at zero additional operating cost and test before Production.
+
+### Scope discipline
+- Prioritize a usable end-to-end project-management and client-reporting baseline over further speculative governance or document-control expansion.
+- Do not add Executive Sponsor, DPO, Records Custodian or other governance job titles as application System Roles merely to model organizational responsibilities.
+- Keep existing approved decisions and safety controls recorded; do not silently revoke or rewrite them. Advanced Document Control features (including external recipient verification, cryptographic content-integrity gates and elaborate event/retention machinery) are not to block the core project-management/client-presentation baseline unless a concrete requirement or safety issue demonstrates they are essential.
+- Keep proposed Document Control fields and entities proposal-only; do not initialize them or change runtime/physical schema as part of this scope clarification.
+- Do not remove existing source data, historical IDs, access controls or audit evidence to make the system appear simpler. Simplify the user experience and defer nonessential capability rather than weaken safeguards.
+- No Production, live-data, migration, deployment or paid-service action is authorized by this clarification.
+
+### Programme status
+This is a user-directed product-scope clarification, not a new technical schema decision. The Decision Log is therefore unchanged. Existing WP/gate/finding/dependency/acceptance statuses remain unchanged pending a deliberate scope-to-work-package reconciliation. The next tranche is to map the current design and open work into: (a) essential core project-management/client-presentation baseline, (b) essential safety and data-preservation controls, and (c) optional/deferred advanced features; then propose a short, practical implementation sequence.
+
+---
+
 ## APPROVED DESIGN CHECKPOINT — DEC-018 Document Control audit extension — 2026-12-17
 
 User approved the minimal cross-domain audit resolution as a design-only DEC-018 addendum. `Audit_Logs.Entity_Key` now includes the five Core Execution hierarchy entities plus ten proposed Document Control aggregate/event entities and their exact ID fields. `Core_Execution_Operation_Journal.Entity_Key` remains hierarchy-only. Current RPC-originated Document Control records use `Request_ID` → `API_Request_Ledger.Request_ID`; Document Control target contracts omit `Operation_ID`, and `Audit_Logs.Operation_ID` remains blank for these operations. The Document Control entity definitions remain proposed logical schemas, not physical/runtime authorization.

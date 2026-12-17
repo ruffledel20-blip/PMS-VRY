@@ -1,3 +1,28 @@
+## USER-DIRECTED SCOPE CLARIFICATION — simple project management and client presentation — 2026-12-17
+
+The user clarified the programme's practical purpose: **manage projects and make project information easier to present to clients**. This scope direction supersedes any tendency to expand the programme into a broad corporate-governance or enterprise-document-management platform.
+
+### Product priorities
+1. Manage projects using the binding hierarchy **Project → Module → Activity → Task → Sub-Task**.
+2. Make project status, progress, schedule, milestones, deliverables, issues/risks and supporting evidence easy to understand.
+3. Provide clear, professional, client-ready project dashboards and reports, with controlled sharing of only the information intended for clients.
+4. Keep setup, daily workflows, permissions and screens straightforward; retain the existing seven System Roles unless a concrete product requirement proves a change is necessary.
+5. Preserve historical records and essential authorization/audit safeguards without adding process or data structures that do not materially support project management or client presentation.
+6. Keep the solution at zero additional operating cost and test before Production.
+
+### Scope discipline
+- Prioritize a usable end-to-end project-management and client-reporting baseline over further speculative governance or document-control expansion.
+- Do not add Executive Sponsor, DPO, Records Custodian or other governance job titles as application System Roles merely to model organizational responsibilities.
+- Keep existing approved decisions and safety controls recorded; do not silently revoke or rewrite them. Advanced Document Control features (including external recipient verification, cryptographic content-integrity gates and elaborate event/retention machinery) are not to block the core project-management/client-presentation baseline unless a concrete requirement or safety issue demonstrates they are essential.
+- Keep proposed Document Control fields and entities proposal-only; do not initialize them or change runtime/physical schema as part of this scope clarification.
+- Do not remove existing source data, historical IDs, access controls or audit evidence to make the system appear simpler. Simplify the user experience and defer nonessential capability rather than weaken safeguards.
+- No Production, live-data, migration, deployment or paid-service action is authorized by this clarification.
+
+### Programme status
+This is a user-directed product-scope clarification, not a new technical schema decision. The Decision Log is therefore unchanged. Existing WP/gate/finding/dependency/acceptance statuses remain unchanged pending a deliberate scope-to-work-package reconciliation. The next tranche is to map the current design and open work into: (a) essential core project-management/client-presentation baseline, (b) essential safety and data-preservation controls, and (c) optional/deferred advanced features; then propose a short, practical implementation sequence.
+
+---
+
 ## LATEST PROGRAMME CHECKPOINT — DEC-025 and Document Control acceptance reconciliation — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified branch HEAD before this final checkpoint refresh:** `90ed164691fec52b8c13f39507ba55a91c507b70`. This was the tracking checkpoint commit; it follows validated code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Other live branch: `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; main remains non-authoritative. The immediately preceding verified base was `0f688226cfec479787cb10fa38b487c8f8410903`.
