@@ -66,3 +66,25 @@ test('apiArchiveExecutionRecord Project_ID is included at its third positional a
   const body = functionBody('idempotencyProjectScope_');
   assert.match(body, /apiArchiveExecutionRecord:\s*2/);
 });
+
+
+test('completed idempotency replay requires an approved endpoint-specific policy before cached response disclosure', () => {
+  const registry = security.match(/const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object\\.freeze\\(\\{([\\s\\S]*?)\\}\\);/);
+  assert.ok(registry, 'replay policy registry must exist');
+  assert.match(registry[1], /Intentionally empty/);
+  const policyCheck = functionBody('authorizeCompletedIdempotencyReplay_');
+  assert.match(policyCheck, /policy\\.status !== 'APPROVED'/);
+  assert.match(policyCheck, /typeof policy\\.authorize !== 'function'/);
+  assert.match(policyCheck, /DB_CONFIG\\.TABS\\.AUTH_SESSIONS/);
+  assert.match(policyCheck, /DB_CONFIG\\.TABS\\.USERS/);
+  assert.match(policyCheck, /DB_CONFIG\\.TABS\\.ROLE_PERMISSIONS/);
+  assert.match(policyCheck, /DB_CONFIG\\.TABS\\.PROJECT_ASSIGNMENTS/);
+  assert.match(policyCheck, /currentActor !== String\\(expectedActor/);
+  assert.match(policyCheck, /policy\\.authorize\\(args, ctx\\) !== true/);
+  assert.match(policyCheck, /Do not resubmit the mutation/);
+  const dispatcher = functionBody('dispatchIdempotentMutationV2_');
+  const completed = dispatcher.slice(dispatcher.indexOf("if (status === 'COMPLETED')"), dispatcher.indexOf("if (status === 'RESET_INVALIDATED')"));
+  assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') >= 0);
+  assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') < completed.indexOf('JSON.parse'));
+  assert.doesNotMatch(completed, /apiDispatch\\s*\\(/);
+});
