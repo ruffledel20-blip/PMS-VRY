@@ -1,3 +1,15 @@
+# FOLLOW-UP SOURCE REVIEW ADDENDUM — 2026-12-17 — PROJECT CREATE CONTRACTS
+
+A focused source review of `apiCreateProject` and `apiCreateProjectBaseline` has been added to `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`, and their crosswalk evidence has been expanded.
+
+- `apiCreateProject`: current authorization is `Projects.create` with no Project ID; it writes a Project, creator Project_Assignments row and CREATE_PROJECT audit event with compensating rollback. The idempotency ledger does not provide a durable unique link to those secondary writes/audit event. A generated ID and matching current row alone do not prove the original create. Replay remains fail-closed.
+- `apiCreateProjectBaseline`: current source requires `WBS_Schedule.approve`, active Project and no unapplied approved Change Request; it captures an immutable snapshot, while the response omits `Snapshot_JSON` and audit Updated_Value records only ID/Project/revision. The original snapshot cannot be proven from the cached response. Replay remains fail-closed.
+- Replay count remains **31 implemented / 29 fail-closed**. No policy was enabled, no target authorization mapping was approved, and no audit/dependency status changed.
+
+**Next:** continue the source-specific review of the remaining create/update and hierarchy workflows. Do not add replay policies where request-to-write provenance, current authorization, ownership, secondary effects or exact response disclosure cannot be fully proven. Keep all uncertain endpoints fail-closed.
+
+---
+
 # LATEST VERIFIED SOURCE/TEST CHECKPOINT — 2026-12-17
 
 **Authoritative branch at test time:** `modernization/control-baseline`, commit `e9c7af11322c72700dc8d0d404bb4724375db6cf`.  
