@@ -164,7 +164,7 @@ test('ambiguous audit append requires an exact full-row match through both looku
     appendAuditRow() { appends++; throw Error('WRITE_RESPONSE_LOST'); }
   };
   assert.throws(() => physical.pmsCorePhysicalAppendUniqueAudit(port, expected),
-    /AUDIT_APPEND_OUTCOME_INDETERMINATE/);
+    /AUDIT_READBACK_MISMATCH/);
   assert.equal(appends, 1);
 });
 
