@@ -22,7 +22,7 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     if(!id)throw new Error('RECONCILIATION_EVIDENCE_ID_MISSING:'+kind);
     var value=physical.pmsCorePhysicalReconstructEvidence(port.listEvidenceChunks(id),{sha256:port.sha256});
     if(value.evidenceId!==id||value.ownerType!=='OPERATION'||value.ownerId!==op.Operation_ID||
-       value.payloadKind!==kind||value.payload!==expected||port.sha256(value.payload)!==expectedHash)
+       value.payloadKind!==kind||(expected!==undefined&&value.payload!==expected)||port.sha256(value.payload)!==expectedHash)
       throw new Error('RECONCILIATION_EVIDENCE_MISMATCH:'+kind);
     return value.payload;
   }
@@ -46,7 +46,9 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
         throw new Error('RECONCILIATION_ATTEMPT_HAS_COMMIT_EVIDENCE');
       status=e.New_Status;
     });
-    if(status!==op.Status)throw new Error('RECONCILIATION_OPERATION_PROJECTION_EVENT_MISMATCH');
+    var last=events[events.length-1];
+    if(status!==op.Status&&!(last.Event_Type==='RECONCILIATION_RESOLVED'&&op.Status===last.Prior_Status&&last.New_Status==='ROLLED_BACK'))
+      throw new Error('RECONCILIATION_OPERATION_PROJECTION_EVENT_MISMATCH');
   }
   function resolveNoCommit(requestContext,operationId){
     if(!requestContext||dependencies.isIssuedRequestContext(requestContext)!==true)
@@ -65,7 +67,10 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     if(!Number.isInteger(sequence)||sequence<1||sequence>requestContext.Audit_Intents.length)
       throw new Error('RECONCILIATION_OPERATION_SEQUENCE_INVALID');
     var intent=requestContext.Audit_Intents[sequence-1];
-    if(!intent||intent.sequence!==sequence||intent.auditId!==opAuditId(op,requestContext,intent))
+    if(!intent||intent.sequence!==sequence||intent.auditId!==opAuditId(op,requestContext,intent)||
+       op.Actor_User_ID!==requestContext.Actor_User_ID||op.Actor_Identity_Snapshot!==requestContext.Actor_Identity_Snapshot||
+       op.Project_ID!==requestContext.Project_ID||op.Entity_Key!==intent.entityKey||op.Entity_ID!==intent.entityId||
+       op.Action_Key!==intent.actionKey)
       throw new Error('RECONCILIATION_AUDIT_INTENT_NOT_MATCHED');
     var trusted=dependencies.resolveTrustedActor({requestId:request.Request_ID,requestActorUserId:request.Actor_User_ID});
     if(!trusted||trusted.isAdministrator!==true||!trusted.userId||!trusted.identitySnapshot||
@@ -89,9 +94,9 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     if(create){
       if(op.Before_Image_Evidence||op.Before_Image_Hash)throw new Error('RECONCILIATION_CREATE_BEFORE_IMAGE_CONFLICT');
     }else{
-      beforeJson=evidence(op.Before_Image_Evidence,op,'BEFORE_IMAGE',null,op.Before_Image_Hash);
+      beforeJson=evidence(op.Before_Image_Evidence,op,'BEFORE_IMAGE',undefined,op.Before_Image_Hash);
     }
-    var afterJson=evidence(op.After_Image_Evidence,op,'AFTER_IMAGE',null,op.After_Image_Hash);
+    var afterJson=evidence(op.After_Image_Evidence,op,'AFTER_IMAGE',undefined,op.After_Image_Hash);
     var currentEntity=port.readEntity(op.Entity_Key,op.Entity_ID);
     var observedHash;
     if(create){
@@ -105,8 +110,8 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     }
     if(port.findAuditById(intent.auditId)!==null)throw new Error('RECONCILIATION_AUDIT_ID_NOT_ABSENT');
     if(port.findAuditByOperationId(op.Operation_ID)!==null)throw new Error('RECONCILIATION_OPERATION_AUDIT_NOT_ABSENT');
-    if(op.Status==='ROLLED_BACK'){
-      if(events[events.length-1].New_Status!=='ROLLED_BACK')throw new Error('RECONCILIATION_ROLLED_BACK_EVENT_MISSING');
+    if(op.Status==='ROLLED_BACK'&&events[events.length-1].New_Status==='ROLLED_BACK'&&
+       events[events.length-1].Event_Type!=='RECONCILIATION_RESOLVED'){
       return {resolved:true,replayed:true,operation:op,trustedActor:{userId:String(trusted.userId),identitySnapshot:String(trusted.identitySnapshot)}};
     }
 
@@ -130,7 +135,7 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     var observedEvent=port.findOperationEventById(eventId);
     if(!observedEvent||!same(observedEvent,expected))throw new Error('RECONCILIATION_EVENT_READBACK_MISMATCH');
     var next=clone(op);next.Status='ROLLED_BACK';next.Failure_Details='NO_COMMIT_VERIFIED';
-    next.Compensation_Details='TRUSTED_NO_COMMIT_VERIFIED';next.Updated_At=port.now();
+    next.Compensation_Details='TRUSTED_NO_COMMIT_VERIFIED';next.Updated_At=existing?existing.Created_At:port.now();
     if(op.Status!=='ROLLED_BACK'){
       try{port.updateOperationProjection(op.Operation_ID,op,next);}catch(updateError){
         var recoveredOperation=port.findOperationById(op.Operation_ID);
