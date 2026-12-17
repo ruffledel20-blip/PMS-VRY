@@ -164,3 +164,27 @@ For each use case specify: exact Project and record ownership; active Project st
 This continuation rechecked `Governance.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `index.html`, the endpoint authorization crosswalk, relationship register and affected audit/dependency/test rows. It confirms the already registered PMS-GOV-005 / DEP-064 reviewer-segregation gap and PMS-DOC-001 / DEP-063 Drive file verification gap; it does not create duplicate findings.
 
 Recipient cardinality remains explicitly unresolved. The prior recommendation for multiple recipients is not user approval. No physical schema, target action matrix, external verification channel or runtime implementation is approved by this proposal.
+
+## 11. Proposed endpoint-to-authorization mapping under DEC-019
+
+DEC-019 binds the canonical 28-resource × 9-action matrix. For `Document_Control`, the applicable actions are `view`, `create`, `edit` and `approve`; `delete` is conditional only for eligible non-approved revisions through the controlled Change Set documents domain; `import`, `export`, `archive` and `restore` are not applicable. The target must not add a new resource key or action to support DEC-020/021.
+
+The following is the proposed endpoint mapping for target design review. It uses only DEC-019-applicable actions and is not yet an endpoint implementation authorization:
+
+| Target use case | Proposed authorization | Boundary |
+|---|---|---|
+| Create a new document revision | `Document_Control.create` | Project-scoped; next sequence; latest Approved predecessor; immutable history. |
+| Submit a Draft or reopened revision for review | `Document_Control.edit` | Project-scoped; appends a review-attempt event; submitter identity fixed for that attempt. |
+| Approve or reject a review attempt | `Document_Control.approve` | Project-scoped; reviewer must differ from that attempt's submitter; decision event append-only. |
+| Reopen a Rejected revision | `Document_Control.approve` (proposed) | Controlled workflow transition, not ordinary record edit; reason required; prior rejection retained; new attempt ID created. |
+| Register an external recipient | `Document_Control.create` | Internal authorized actor creates a durable external identity; duplicate/ambiguous identities fail closed. |
+| Update or deactivate an external recipient | `Document_Control.edit` | Explicit actor/reason/time audit; cannot rewrite past assignments or receipts. |
+| Assign or reassign a transmittal recipient | `Document_Control.edit` | Exact Project/document revision/transmittal; explicit assignment history; reassignment never overwrites prior assignment. |
+| Issue a transmittal | `Document_Control.edit` | Separate issue event after required recipient assignment(s) are persisted; immutable issuer/time and issued content reference. |
+| Acknowledge receipt — internal recipient | `Document_Control.edit` | Authenticated active User_ID must equal exact assigned recipient and have Project authorization. |
+| Acknowledge receipt — external recipient | Scoped single-use recipient proof, not a new permission action | Proof is bound to exact registered external identity + assignment + transmittal; no general-purpose bearer-token administration or new permission resource/action. |
+| Read revision, recipient and receipt history | `Document_Control.view` | Project-scoped; secrets/verifiers excluded; historical snapshots distinguished from verified identity links. |
+
+The `approve` mapping for reopening is a proposal because the action governs a controlled workflow transition; it must be checked against the detailed role/grant model and target endpoint contract before the authorization matrix is frozen. The other mappings are also subject to endpoint-specific preflight, ownership, active-state, segregation, lock, audit, replay and read-back tests.
+
+**Explicit exclusions:** Do not use `Document_Control.delete` to reopen, replace or repair a rejected revision. DEC-019 makes Delete conditional only through the approved Change Set documents domain for eligible non-approved revisions; it is not a general recovery action. Do not add `dispatch`, a new recipient resource key, or Document_Control import/export/archive/restore actions. A verified external receipt proof is a narrowly scoped authentication challenge, not a general dispatch or token-management permission.
