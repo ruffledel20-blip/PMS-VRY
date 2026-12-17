@@ -71,6 +71,32 @@ test('Client Presentation metadata requires every canonical source View grant an
   assert.doesNotMatch(options, /shareToken:|shareUrl:/);
 });
 
+test('Unified PMO Digest read uses the exact nine-source View union and withholds clipboard text', () => {
+  const builder = body(code, 'buildUnifiedPmoDigestContent_');
+  for (const resource of ['Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics', 'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits']) {
+    assert.match(builder, new RegExp("'" + resource + "'"));
+  }
+  const readApi = body(code, 'apiBuildUnifiedPmoDigest');
+  assert.match(readApi, /return \{ success: true, counts: result\.counts \}/);
+  assert.doesNotMatch(readApi, /digestText:/);
+});
+
+test('Unified PMO Digest export preflights all nine Export grants before returning report text', () => {
+  const exportApi = body(code, 'apiExportUnifiedPmoDigest');
+  for (const resource of ['Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics', 'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits']) {
+    assert.match(exportApi, new RegExp("'" + resource + "'"));
+  }
+  assert.ok(exportApi.indexOf("assertPermission_(resource, 'export'") < exportApi.indexOf('buildUnifiedPmoDigestContent_'));
+  assert.match(exportApi, /digestText: result\.digestText/);
+});
+
+test('Unified PMO Digest UI requests a separate server-authorized export before copying', () => {
+  const html = read('index.html');
+  assert.match(html, /\.apiExportUnifiedPmoDigest\(/);
+  assert.match(html, /Export &amp; Copy Digest/);
+  assert.match(html, /Manual PMO digest email dispatch is deferred under DEC-019/);
+});
+
 test('DEC-019 deferred publication, email dispatch, snapshot and escalation endpoints are blocked before side effects', () => {
   const cases = [
     ['apiGenerateClientPresentation', 'Client Presentation generation and publication are deferred'],
