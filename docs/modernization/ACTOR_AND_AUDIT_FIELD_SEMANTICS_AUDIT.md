@@ -248,3 +248,24 @@ The source audit module labels for these writers already match canonical resourc
 Document Control source writers also exist in Governance.gs, but their advanced target physical schema and runtime remain proposal-only/deferred under DEC-026 and the Document Control gate controls. Their source actions (create, edit/submit/receipt, approve/reject) are not authorization to implement them in the core baseline; do not let this deferred scope block PPCS core completion.
 
 The remaining audit-design blocker is the mixed Change Set envelope in ChangeSet.gs. It can contain multiple target operations with different canonical resources and create/edit/delete actions. Target attribution must preserve each exact operation's resource/action and entity identity, while separately correlating the Change_Management approval/apply/reconciliation event; do not collapse the entire Change Set into one guessed Action_Key. Also reconcile the Change Request approval resource ambiguity above. No runtime, physical schema or historical audit data was changed or accessed.
+
+
+### 9.4. Change Set mixed-operation audit attribution — 2026-12-17
+
+The Change Set adapter provides an exact domain-to-resource map and accepts only `update` and `delete` in the current baseline; generic `create` is explicitly rejected. The target audit recommendation is:
+
+| Change Set domain | Canonical Resource_Key | Operation action → Action_Key | Entity_Key / Entity_ID |
+|---|---|---|---|
+| `scope` | `Modules` | update→`edit`; delete→`delete` | `Modules` + exact Module_ID |
+| `schedule` | `Activities` | update→`edit`; delete→`delete` | `Activities` + exact Activity_ID |
+| `cost` | `Financial_Monitoring` | update→`edit`; delete→`delete` | blank; source financial IDs are not in the approved Entity_Key allowlist |
+| `resources` | `Team_Workload` | update→`edit`; delete→`delete` | blank; assignment IDs are not in the approved Entity_Key allowlist |
+| `risk` | `Risks` | update→`edit`; delete→`delete` | blank; risk IDs are not in the approved Entity_Key allowlist |
+| `quality` | `Quality_Management` | update→`edit`; delete is blocked by the current adapter | blank; quality IDs are not in the approved Entity_Key allowlist |
+| `documents` | `Document_Control` | update→`edit`; delete is blocked by the current adapter | blank; deferred/proposal-only under DEC-026 until its separate gate |
+
+For each applied operation, write one target Audit_Logs event with its exact canonical Resource_Key/Action_Key, validated Project_ID and, only for the two approved hierarchy entity types, exact typed Entity_Key/Entity_ID. All operation events share the originating Request_ID. Leave Operation_ID blank: Change Set operations are not Core Execution Operation_Journal records, and Change_Set_ID is not an approved Entity_Key. Preserve before/after evidence through the approved evidence-chunk owner contract; a delete has a before-image and no after-image.
+
+Separately retain one Change Set transaction-envelope event under Resource_Key=`Change_Management`, Action_Key=`edit`, with blank Entity fields, validated Project_ID, the same Request_ID and a bounded reason code for `CHANGE_SET_PREPARED`, `CHANGE_SET_APPLY_ATTEMPT` or `CHANGE_SET_RECONCILIATION`. This envelope describes the Change Set journal state, not a substitute for the per-operation audit events. It must preserve the existing append-only attempt/reconciliation history.
+
+This is the recommended logical mapping derived from the current adapter's exact domain/resource/action checks and DEC-018/019. It does not authorize source/runtime changes, Document Control implementation, or TEST/Production mutation. The Change Request Approved/Rejected transition's `Approvals` versus `Change_Management` Resource_Key remains separately open.
