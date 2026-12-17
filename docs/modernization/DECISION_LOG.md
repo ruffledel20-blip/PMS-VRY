@@ -183,3 +183,10 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 - **Required controls:** Verify every ancestor lookup; fail closed on inaccessible, missing, ambiguous or cyclic ancestry. Reject shortcut MIME types including `application/vnd.google-apps.shortcut` and `application/vnd.google-apps.drive-sdk`. Do not follow shortcuts as a substitute for membership and do not move/copy files or change sharing.
 - **Approval basis:** The user delegated programme and technical decisions to the assistant on 2026-12-17; selected as the bounded fail-closed design.
 - **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
+
+
+## DEC-026 — reuse existing source; finalize design without feature expansion — 2026-12-17
+
+| DEC-026 | Reuse the existing PMS-VRY source-code capabilities, parameters and structures as the product baseline; finalize only the design/implementation contracts and repair evidence-backed essential defects. Do not add new features, tables, modules, roles, workflows, integrations or advanced controls absent a demonstrated essential requirement or safety blocker. | The current source already contains the basic project-management and reporting structures. The user's objective is a practical project-management application with clear client presentation, not another expansion of feature scope. Reuse reduces complexity, preserves existing work and supports the zero-additional-cost constraint. | BINDING — USER-DIRECTED PRODUCT SCOPE |
+
+**Scope and safeguards:** DEC-026 supplements but does not supersede DEC-001 through DEC-025. The five-level hierarchy, approved permission and audit contracts, historical ID/data preservation, no guessed mappings, zero-cost rule, TEST-before-Production and explicit Production authorization remain binding. Advanced Document Control expansion remains deferred/proposal-only and must not block the core baseline. This decision does not authorize runtime schema changes, live data, TEST provisioning/mutation, migration or deployment.

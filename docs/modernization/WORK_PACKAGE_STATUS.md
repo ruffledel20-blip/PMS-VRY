@@ -1,3 +1,51 @@
+## LATEST DELIVERY / DESIGN-CLOSURE CHECKPOINT — reuse existing source; no feature expansion — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified HEAD before this documentation update:** `62262666f6e2d35708b228d211d3cb02ef99652e`
+**Other branch:** `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9` (non-authoritative).
+**User direction recorded:** Record substantive discussions, decisions, scope clarifications, findings, tests and handoffs in the programme tracking documents. The existing source code already contains the basic parameters and structure; finalize its design and proceed to execution. Do not add more complicated or optional features.
+
+### Binding product/delivery decision (DEC-026)
+
+Reuse the current PMS-VRY source-code capabilities and existing parameters/structures as the baseline. Finalize only the design and implementation contracts needed to make those existing capabilities coherent, canonical, secure, testable and usable. Do not introduce new features, tables, modules, roles, workflows, integrations or advanced controls unless source evidence demonstrates an essential requirement or safety blocker. Preserve all existing binding decisions DEC-001 through DEC-025; this direction does not authorize weakening historical-data, identity, security, audit, fail-closed, TEST-before-Production or zero-cost controls. Advanced Document Control expansion remains deferred and proposal-only; it must not block the core project-management/client-presentation baseline.
+
+### Live verification
+
+- Latest GitHub Actions run [49999582730](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49999582730) completed successfully on this exact HEAD.
+- The workflow executed the complete repository Node.js offline regression: **177 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** (about 1.08 seconds).
+- This verifies deterministic offline tests only. It is not a concrete Apps Script/Google Sheets integration test, isolated TEST acceptance, migration validation or Production readiness.
+
+### Existing-source capability census — reuse, do not expand
+
+Read-only review of current `Code.gs`, `Database.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `FreshDatabaseInitializer.gs` and Core Execution modules confirms existing application structures for Project overview/portfolio, five-level execution records, project calendars, schedule dependencies, Gantt/CPM and baselines, weighted progress and progress logs/reviews, milestones, deliverables, risk/issue/project-control records, resource/workload assignments, procurement/financial monitoring, weekly reports and client-presentation/reporting paths. These are existing source capabilities to retain and reconcile—not a request to add parallel modules or new features.
+
+### Evidence-backed design blockers (remain OPEN; no status promoted)
+
+1. **Runtime schema authority and hierarchy storage mismatch — PMS-SCH-037 / DEP-129.** The approved Core Execution JSON is explicitly a first 14-table vertical slice, not a complete target schema for all 47 source inventory tables. The runtime manifest still declares hierarchy storage alignment pending and its internal mapping is source-era: Project → Projects/Project_ID; Module → Main_WBS/Main_WBS_ID; Activity → Activities_Schedule/Activity_ID; Task → Sub_Activities/Sub_Activity_ID; Sub-Task → Tasks/Task_ID. This conflicts with binding DEC-001/002 and canonical target storage Projects, Modules, Activities, Tasks and Sub_Tasks. `FreshDatabaseInitializer.gs` also remains coupled to the 47-table manifest and `DB_CONFIG.TABS`; a manifest-only edit would not align diagnostics, specialized accessors, writers/readers, UI, reports and exports. The 14-table JSON has no authority to silently replace or omit the existing schedule/progress/cost/risk/reporting source domains.
+2. **Canonical Task/Sub-Task writer/UI crosswalk and partial-update semantics — DEP-130 and linked field/lifecycle findings.** Existing source function names `apiSaveSubActivity` and `apiSaveTask` are source identifiers only; target names must be `apiSaveTask` and `apiSaveSubTask`. Omitted fields must remain unchanged; explicit clears must be distinguishable and tested. Existing open audit items covering field ranges/date/status semantics and lifecycle audit reasons remain open.
+3. **Physical persistence integration — Core Execution adapter contract.** The offline coordinator/port tests do not themselves constitute a concrete `SpreadsheetApp` + `LockService` implementation. The concrete Sheets port, schema/header parity, native cell types, locking, read-back, ambiguous-write recovery, concurrency, backup/restore and capacity evidence remain required before an isolated TEST implementation can be accepted.
+4. **Existing feature-domain schema/consumer parity.** Reconcile the already-present calendar, schedule, baseline, progress/EVM, milestone/deliverable, risk/issue, resource, financial and reporting data/relationships to the canonical hierarchy and current permission contracts. Reuse existing source fields/tables where evidence supports them; do not invent duplicate feature structures. Every unresolved legacy mapping remains explicit and quarantined rather than guessed.
+
+### Scope and status
+
+- Core objective: straightforward project management and clear client-facing presentation, backed by sound existing calculations and controls.
+- No additional feature scope is approved. Do not create new feature tables merely to make the model look more complete.
+- The five-level hierarchy remains Project → Module → Activity → Task → Sub-Task.
+- Programme statuses remain unchanged: WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios remain NOT_STARTED; PMS-SCH-037 and DEP-129/130 remain OPEN. No finding, dependency, test scenario or gate is closed by this review or by the offline test pass.
+- No runtime source, manifest, initializer, physical headers, spreadsheet, Apps Script project, Script Properties, Drive content, TEST, Production, migration or deployment was changed or accessed.
+
+### Exact next design-closure work
+
+1. Reconcile the existing 47-table/source feature inventory against the approved five-level target hierarchy and existing feature consumers, using existing field/relationship registers; classify each existing field as retained target field, renamed canonical field, derived output, snapshot/evidence or source-only migration evidence. Do not add a new feature model.
+2. Finish the source-to-target writer/reader/UI/API/report/export crosswalk and resolve only material missing/contradictory contracts.
+3. Close the existing Core Execution storage contract against the runtime generator, diagnostics, validators and persistence port; keep the concrete Apps Script/Sheets integration and TEST evidence as a separately gated execution prerequisite.
+4. Reconcile the linked acceptance coverage and offline tests; keep all TEST scenarios NOT_STARTED until actually executed in the authorized isolated environment.
+5. Update the registers and this handoff after each work session. Do not report design closure until every essential target field, relationship, calculation, consumer, permission and migration exception has an evidence-backed disposition.
+
+**Safety:** Continue only with free repository/offline work. Do not provision, bind or mutate TEST, live data or Production; do not incur costs. TEST acceptance remains mandatory before Production, and Production requires explicit user authorization.
+
+---
+
 ## USER-DIRECTED DELIVERY RESET — reuse existing source and proceed to execution — 2026-12-17
 
 **Authoritative branch at checkpoint:** `modernization/control-baseline`
