@@ -489,3 +489,80 @@ Further source checks across the complete current Document Control implementatio
 - **Audit projection:** current lifecycle writes use the shared save-and-audit path and create audit evidence, but there is no separate append-only Document Control event writer, per-parent event sequence, event-to-attempt linkage or immutable User_ID/system actor snapshot. Audit_Logs are not a substitute for the proposed domain event entities. Target event and audit records need explicit shared operation/request correlation without collapsing their distinct purposes.
 
 **Closure status:** current Document Control read/write, RPC allowlist/schema, replay, UI, Change Set, database manifest, delete/reference, CSV export, import, backup/template, reset and named report/dashboard paths have now been source-reviewed. Remaining open items are the physical specification, migration exception model, backup/restore proof for future canonical event tables, zero-cost external verification feasibility, and any separate Project-folder ownership policy. No runtime source or environment was changed.
+## 20. Proposed physical encoding and event-envelope closure — recommendation for review — 2026-12-17
+
+This section proposes a consistent physical representation for the four append-only attempt/event entities. It is a design recommendation, not a physical-schema approval. The existing canonical target field dictionary currently contains the 14 proposed actor fields but does not yet enumerate the complete event envelopes; the complete field set must be added to the canonical dictionary, closure matrix and relationship register only after this proposal is reconciled with the whole-application operation/audit contracts.
+
+### 20.1 Storage and identity encoding
+
+| Data concept | Recommended representation | Required invariant |
+|---|---|---|
+| Primary IDs and FK IDs | Immutable text strings; new IDs are server-generated opaque UUIDv4 values. | Preserve source IDs only when unique and collision-safe; otherwise explicit mapping/quarantine. No row-number IDs or ID reuse. |
+| Attempt/Event sequences | Positive integer values starting at 1, stored as numeric integers. | Unique composite `(Parent_ID, Sequence)`; strictly increasing and contiguous. Allocate under the same Project-scoped lock as the state change. Never repair a gap or duplicate silently. |
+| Timestamps | ISO-8601 UTC text with explicit `Z` offset. | Required event/submit time; parse strictly; no local-time ambiguity or invented migration timestamp. |
+| Controlled state/type values | Canonical uppercase text codes. | Validate against entity-specific allowlists; no free-text status or source-label passthrough. |
+| Actor identity snapshot | Nonblank immutable text using the existing DEC-016/018 event-time identity-snapshot convention. | USER snapshot comes only from server-resolved authenticated identity (email or username); SYSTEM snapshot identifies the allowlisted component; LEGACY_UNRESOLVED preserves the exact source snapshot. Never use it as an authorization key. |
+| Event details | Optional canonical JSON text (`Event_Details`) with an event-type-specific allowlist. | Reject malformed/unknown fields; no bearer challenge secrets, passwords or unrelated payloads. Keep reason and state fields explicit rather than hiding them in JSON. |
+| Nullable conditional references | Empty cell for not-applicable references; never sentinel IDs. | USER/SYSTEM/LEGACY_UNRESOLVED combinations are mutually exclusive and validated before write. |
+
+These encodings align with the existing Core Execution physical planning pattern: opaque text IDs, stable User_ID references, immutable Actor_Identity_Snapshot text, append-only event rows and canonical JSON event details. Google Sheets has no declarative secondary indexes; do not invent SQL indexes. Use bounded batch reads and request-scoped in-memory maps for parent/sequence/ID lookups, with ScriptLock-protected sequence allocation and verified read-back. Do not add a paid database or external service.
+
+### 20.2 Candidate ordered fields — review attempts
+
+Recommended candidate ordered fields for `Document_Revision_Review_Attempts`:
+
+`Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID, Operation_ID`
+
+- `Review_Attempt_ID`: immutable UUIDv4 text primary key.
+- `Document_Revision_ID`: required text FK to exactly one revision; same Project.
+- `Attempt_Sequence`: positive integer; unique and contiguous within the revision.
+- `Submitted_By_User_ID`: required stable authenticated User FK for every new attempt.
+- `Submitter_Identity_Snapshot`: required immutable event-time identity text; not an authorization key.
+- `Submitted_At`: required UTC timestamp.
+- `Request_ID` and `Operation_ID`: required correlation to the originating RPC request and committed operation. No attempt row is created without a verifiable operation outcome.
+
+Attempt outcome is derived from the immutable revision-event chain. Do not add a second mutable attempt status. The attempt row is never updated or deleted.
+
+### 20.3 Candidate ordered fields — revision, transmittal and assignment events
+
+Recommended common event envelope fields are the entity-specific event ID, typed parent ID, parent-local sequence, controlled event type, actor discriminator, conditional actor references, immutable actor snapshot, prior/resulting state, reason, event details, event time, request correlation and operation correlation.
+
+- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+- `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+- `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+
+`Review_Attempt_ID` is nullable only for the revision-created event; every submit/reject/approve/reopen/resubmit event references the exact attempt required by §18. All other parent IDs are required. Event IDs are immutable UUIDv4 text; `(Parent_ID, Event_Sequence)` is unique. `Operation_ID` is required for every committed event. `Request_ID` is required for RPC-originated user events and may be null only for a separately approved autonomous system event. The current system-actor allowlist should start EMPTY because no autonomous Document Control event is presently required; add a code only after an exact event, owner, trigger and failure policy are separately approved. SYSTEM must never be used to bypass missing authentication.
+
+### 20.4 Actor assignment provenance — additional recommended closure
+
+DEC-016/018 establish stable `Actor_User_ID` and immutable identity snapshots. Because effective authorization is granted to an exact Project Assignment, I additionally recommend recording the exact authorizing assignment on every USER-originated attempt/event: `Submitted_By_Assignment_ID` on review attempts and `Actor_Assignment_ID` on the three event entities. Each is a required text FK to `Project_Assignments.Assignment_ID` for USER actors and null for SYSTEM/LEGACY_UNRESOLVED. The referenced assignment must match the event's User_ID and parent Project_ID and must have been active when the event occurred. This preserves the exact grant-bearing assignment after a user's assignment is later revoked or replaced. This is a new proposal requiring reconciliation into the canonical dictionary and relationship register; it is not yet a binding decision or approved field.
+
+### 20.5 Event-type and state-transition rules
+
+| Entity | Event type | Prior state | Resulting state | Reason required |
+|---|---|---|---|---|
+| Revision | `REVISION_CREATED` | blank | `DRAFT` | No |
+| Revision | `REVIEW_SUBMITTED` | `DRAFT` | `UNDER_REVIEW` | No |
+| Revision | `REVIEW_REJECTED` | `UNDER_REVIEW` | `REJECTED` | Yes; rejection reason/comments |
+| Revision | `REVIEW_APPROVED` | `UNDER_REVIEW` | `APPROVED` | No; comments optional |
+| Revision | `REVIEW_REOPENED` | `REJECTED` | `DRAFT` | Yes; controlled reopen reason |
+| Revision | `REVIEW_RESUBMITTED` | `DRAFT` | `UNDER_REVIEW` | No; must reference the new attempt |
+| Transmittal | `TRANSMITTAL_PREPARED` | blank | `PREPARED` | No |
+| Transmittal | `TRANSMITTAL_ISSUED` | `PREPARED` | `ISSUED` | No; freezes the validated recipient set |
+| Transmittal | `TRANSMITTAL_CANCELLED` | `ISSUED` | `CANCELLED` | Yes |
+| Transmittal | `TRANSMITTAL_SUPERSEDED` | `ISSUED` | `SUPERSEDED` | Yes; replacement transmittal required |
+| Assignment | `ASSIGNMENT_CREATED` | blank | `ASSIGNED` | No |
+| Assignment | `ASSIGNMENT_SUPERSEDED` | `ASSIGNED` | `SUPERSEDED` | Yes; replacement assignment or transmittal reference in details |
+
+Prior/resulting state must be populated exactly for state transitions and blank only for a documented non-state event. Event-specific details may carry a replacement transmittal/assignment ID, issue-content hash or other controlled evidence reference. The assignment event is appended to the old assignment; a replacement is a new assignment ID. No in-place recipient mutation after issue.
+
+### 20.6 Correlation, atomicity, retention and migration
+
+- Every event/attempt append and its parent-state projection occur under the same Project-scoped ScriptLock and operation boundary. Read back by immutable event ID and `(Parent_ID, Sequence)` before reporting success.
+- The event/attempt append, state projection, request/operation journal and audit outcome must either commit consistently or leave a detectable `RECONCILIATION_REQUIRED` state. Never compensate or append a guessed inverse event after an ambiguous write; resolve by exact read-back and trusted reconciliation.
+- `Request_ID` links to the request ledger; `Operation_ID` links to the operation journal. The shared Audit_Logs record remains distinct and correlates by Operation_ID while identifying the event entity/ID; do not duplicate or mutate the event to add an Audit_ID after append.
+- No event/attempt/accepted receipt is physically deleted, overwritten, reordered or automatically pruned. Retention/archival requires a separate approved policy and verified backup/restore parity. Generic import, Change Set and start-fresh paths must exclude immutable event history from replacement/clearing.
+- Migration creates an event only when parent, event type, event time, actor snapshot and required lineage are evidenced. If a required envelope element is missing, preserve the source row as a migration exception instead of fabricating a canonical event. `LEGACY_UNRESOLVED` is permitted only for otherwise complete historical events with unresolved actor identity; it is not a general missing-data bucket.
+- External accepted receipts remain separate immutable `Transmittal_Receipts` bound to exactly one `Recipient_Assignment_ID`; internal/external recipient identity stays on the receipt/assignment model, not in the event actor discriminator. External verification attempts never become receipts unless the exact challenge is validly consumed.
+
+**Closure boundary:** this proposal provides recommended encodings and candidate ordered fields for the four attempt/event entities. It does not yet close the complete transmittal, recipient-assignment, receipt or verification-attempt physical field sets, nor does it authorize physical initialization or runtime code. Reconcile the new actor-assignment provenance recommendation, correlation FKs, exact field dictionary rows, acceptance coverage, quota/retention and full migration exception register before schema freeze.
