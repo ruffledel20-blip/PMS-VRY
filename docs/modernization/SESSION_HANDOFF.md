@@ -7839,3 +7839,11 @@ No permission grants, role rows, live Apps Script/Sheets data, Script Properties
 - Remaining endpoints include deletion/dynamic registries, hierarchy archive/restore, complex writes/secondary effects, EVM segregation, trusted global admin and DEC-019 blocks. Keep them fail-closed pending endpoint-specific policy and tests.
 - Cache note: only Role_Permissions and System_Settings are CacheService-backed; session, user and assignment reads are direct. Replay invalidates Role_Permissions before context rebuild.
 - No live app, TEST or Production resources changed; no deployment or paid service.
+
+
+## Additional RPC replay policies — 2026-12-17
+
+- Expanded the registry from 13 to 14 endpoint policies by adding `apiRecordQualityInspectionResult`. It rechecks Quality_Management.approve, current Project assignment, exact Quality_Inspections.Inspection_ID ownership, Completed status and response result value against the current row.
+- The registry now has 14 implemented source-rule policies; 46 of the 60 idempotent endpoints remain fail-closed/not implemented. Create replay policies resolve record IDs from the stored response and verify current Project ownership/state.
+- Full Node.js 24 offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786): **150 passed, 0 failed, 0 skipped**.
+- No live app, TEST or Production resources were changed; no deployment or paid service.

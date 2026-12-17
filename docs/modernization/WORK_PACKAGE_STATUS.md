@@ -544,3 +544,8 @@ Nine idempotent endpoints now have endpoint-specific read-only replay reauthoriz
 The crosswalk now records replay readiness separately from target authorization disposition: 9 implemented source-rule reauthorization policies, 51 idempotent endpoints remain fail-closed/not implemented. The 51 include deletion, dynamic registries, WBS hierarchy archive/restore, secondary effects, EVM segregation-of-duties, trusted global administration and DEC-019-blocked endpoints.
 
 Full offline regression [run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954): **148 passed, 0 failed, 0 skipped**. This is not live Apps Script/Sheets integration or TEST acceptance. No live data, grants, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed.
+
+
+## RPC replay policy expansion — 2026-12-17
+
+The endpoint-specific replay registry now covers 14 of 60 idempotent endpoints; 46 remain fail-closed/not implemented. Added Quality Inspection result replay with current Quality_Management.approve, Project assignment, exact Inspection_ID ownership, Completed status and result-value matching. Create policies resolve new record IDs from the cached response and verify current Project ownership/state. Full offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150/150**. Offline tests do not establish live integration or TEST acceptance.

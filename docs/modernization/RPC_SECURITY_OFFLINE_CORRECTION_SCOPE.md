@@ -162,12 +162,17 @@ The initial fail-closed mitigation prevented every completed replay from disclos
 
 ## 9. Endpoint-specific replay policy tranche — 2026-12-17
 
-Nine idempotent endpoints now have explicit read-only reauthorization callbacks in `PMS_IDEMPOTENCY_REPLAY_POLICIES_`: document approve/reject/submit-for-review/transmittal acknowledgement; Quality Action verify/transition; Quality NCR transition; Unified Action transition; Meeting transition. Each checks the endpoint's current source permission, current Project assignment, exact current record ownership and the stored response's identity and status/details against the current record. The generic helper rejects archived records and stale statuses. Close transitions require current approve permission.
+Fourteen idempotent endpoints now have explicit read-only reauthorization callbacks in `PMS_IDEMPOTENCY_REPLAY_POLICIES_`: document revision create/approve/reject/submit-for-review/transmittal acknowledgement; Quality NCR/Action/Inspection creation; Quality Inspection result recording; Quality Action verify/transition; Quality NCR transition; Unified Action transition; Meeting transition. Each checks the endpoint's current source permission, current Project assignment, exact current record ownership and the stored response's identity and status/details against the current record. The generic helper rejects archived records and stale statuses. Close transitions require current approve permission.
 
 The policy receives the raw stored response JSON only after the current authenticated context is rebuilt. The dispatcher parses and returns the cached response only after the policy returns true. All other idempotent endpoints remain fail-closed.
 
-The crosswalk adds `Replay_Policy_Status` and `Replay_Policy_Evidence`, separate from the still-draft target authorization `Crosswalk_Status`: nine policies implemented, 51 fail-closed/not implemented. Behavioral tests cover current-record success, revoked assignment, changed Project ownership, archived records and stale response status. Full offline regression [run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954) passed **148/148**.
+The crosswalk adds `Replay_Policy_Status` and `Replay_Policy_Evidence`, separate from the still-draft target authorization `Crosswalk_Status`: 14 policies implemented, 46 fail-closed/not implemented. Behavioral tests cover current-record success, revoked assignment, changed Project ownership, archived records and stale response status. Full offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150/150**.
 
 Cache design verified: `Role_Permissions` and `System_Settings` are CacheService-backed; Auth_Sessions, Users and Project_Assignments are direct sheet reads in the current authentication path. The replay gate invalidates Role_Permissions before context reconstruction.
 
 Remaining 51 endpoints require endpoint-specific work for delete/dynamic registries, WBS hierarchy archive/restore, secondary writes, EVM segregation-of-duties, trusted global admin and DEC-019 blocks. No live app, TEST or Production resources were changed. This offline validation is not TEST acceptance.
+
+
+## 10. Additional Quality Inspection replay policy — 2026-12-17
+
+Added `apiRecordQualityInspectionResult` to the approved read-only replay registry. The policy requires current `Quality_Management.approve`, current Project assignment, exact `Quality_Inspections.Inspection_ID` ownership, and equality between the stored response's inspection ID, Completed status and result value and the current record. The offline behavioral regression covers this path. Full suite [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150 tests, 0 failures, 0 skips**. The replay registry now covers 14 endpoints; the other 46 idempotent endpoints remain fail-closed.

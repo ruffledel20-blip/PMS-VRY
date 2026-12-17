@@ -1,3 +1,28 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 14 REPLAY POLICIES
+
+**Branch before documentation update:** `2a5f9bd67a83e7d67a3a91b728fdb1fc6a823147`  
+**Latest policy/test commits:** `7c250328ef9cb77abdd535e77be3af46e3a00377` / `2a5f9bd67a83e7d67a3a91b728fdb1fc6a823147`  
+**Latest full offline regression:** [GitHub Actions run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) — **150 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Replay policy coverage
+
+The registry now contains 14 source-evidence-backed, read-only endpoint policies:
+- Document: create revision, submit for review, acknowledge transmittal, approve and reject revision.
+- Quality: create NCR, create Quality Action, save inspection request, record inspection result, verify Quality Action, transition Quality Action and transition NCR.
+- Governance: transition Unified Action and transition Meeting.
+
+Create policies resolve the new record ID from the stored response, then verify current Project assignment, exact record ownership and expected current record state. Document revision creation also checks the returned revision number against the stored record. Quality inspection result replay checks that the result value and Completed state still match the current record. Existing transition/review policies continue to check current action grants and response/current-record status.
+
+The crosswalk's separate replay columns now report **14 implemented source-rule reauthorization policies** and **46 fail-closed/not implemented** idempotent endpoints. Target authorization decisions remain draft; replay readiness does not approve target resource/action mappings.
+
+## Validation
+
+Behavioral offline tests now cover new-record ID resolution in addition to current-record authorization, assignment revocation, cross-Project ownership, archived records and stale response status. The complete suite passed 150/150. This remains offline validation only, not Apps Script/Sheets integration or TEST acceptance. No live application, TEST or Production resources were modified or accessed.
+
+**Next:** continue the remaining 46 endpoint reviews. Prioritize dynamic registry, deletion, WBS hierarchy/archive/restore, secondary writes and EVM segregation. Do not enable an endpoint without exact current authorization and response-disclosure evidence.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — ENDPOINT-SPECIFIC REPLAY POLICIES
 
 **Authoritative branch before this documentation commit:** `70f3deb367a82ded4632cf8aa9e1bee870c128ce`  
