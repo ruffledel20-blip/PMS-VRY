@@ -1965,6 +1965,9 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       label: 'Team workload assignment', parentLabel: 'Workload assignment Module'
     });
   }}),
+  apiSaveProjectControlRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectControlRegistryUpdateReplay_(args, ctx, responseJson);
+  }}),
   apiCreateDocumentRevision: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
       module: 'Document_Control', action: 'create', tab: 'DOCUMENT_REGISTER',
@@ -2322,6 +2325,52 @@ function authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, config) {
       assertRecordProjectOwnership_(parent, projectId, config.parentLabel || 'Linked Module');
     }
   }
+  return true;
+}
+
+function authorizeProjectControlRegistryUpdateReplay_(args, ctx, responseJson) {
+  const projectId = String(args[0] || '').trim();
+  const registryKey = String(args[1] || '').trim();
+  const payload = args[2];
+  if (!projectId || !registryKey || !payload || typeof payload !== 'object' || Array.isArray(payload) ||
+      !CONTROLS_REGISTRY_CONFIG ||
+      !Object.prototype.hasOwnProperty.call(CONTROLS_REGISTRY_CONFIG, registryKey)) return false;
+  const config = CONTROLS_REGISTRY_CONFIG[registryKey];
+  if (!config || !config.module || !config.tab || !config.idCol) return false;
+  const recordId = String(payload[config.idCol] || '').trim();
+  if (!recordId) return false; // Create replays remain fail-closed.
+
+  const response = JSON.parse(String(responseJson || ''));
+  if (!response || response.success !== true || !response.record ||
+      typeof response.record !== 'object' || Array.isArray(response.record) ||
+      Object.keys(response).length !== 2 ||
+      !Object.prototype.hasOwnProperty.call(response, 'success') ||
+      !Object.prototype.hasOwnProperty.call(response, 'record')) return false;
+  const returned = response.record;
+  if (String(returned[config.idCol] || '').trim() !== recordId ||
+      String(returned.Project_ID || '').trim() !== projectId) return false;
+
+  const current = assertPermission_(config.module, 'edit', projectId);
+  assertProjectAssignment_(current, projectId);
+  assertExecutionProjectActive_(projectId);
+  const record = findRecordRowById_(config.tab, config.idCol, recordId);
+  assertRecordProjectOwnership_(record, projectId, registryKey + ' record');
+
+  // findRecordRowById_ adds a volatile row coordinate. It is not business
+  // data and must not be used to distinguish a replay from the current row.
+  const returnedFields = Object.keys(returned).filter(function (field) { return field !== '_rowIndex'; }).sort();
+  const currentFields = Object.keys(record).filter(function (field) { return field !== '_rowIndex'; }).sort();
+  if (!returnedFields.length || returnedFields.length !== currentFields.length ||
+      returnedFields.some(function (field, index) { return field !== currentFields[index]; })) return false;
+  for (let i = 0; i < returnedFields.length; i++) {
+    const field = returnedFields[i];
+    if (String(returned[field] == null ? '' : returned[field]) !==
+        String(record[field] == null ? '' : record[field])) return false;
+  }
+
+  const hasWbsReferences = ['Main_WBS_ID', 'Related_Main_WBS_ID']
+    .some(function (field) { return String(returned[field] || '').trim() !== ''; });
+  if (hasWbsReferences) changeSetValidateProjectReferences_('risk', projectId, returned);
   return true;
 }
 
