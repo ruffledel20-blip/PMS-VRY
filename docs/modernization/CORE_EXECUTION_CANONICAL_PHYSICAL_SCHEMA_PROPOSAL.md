@@ -137,7 +137,7 @@ Ordered headers:
 
 The existing 15-column `API_Request_Ledger` remains the single durable request registry. No additional request/transaction table or field is introduced.
 
-**One request row per mutation intent**
+**One request row per audited RPC action**
 - Every user-initiated RPC action that emits an Audit_Logs event—including resource mutations, cross-domain mutations and aggregate exports—must establish exactly one durable `Request_ID` and verify its ledger row before its first business write or audit append. Authentication/session events and trusted system events that are not mutation/export requests remain under their separately approved non-resource event classification.
 - The request context is established once after authentication and request validation. It contains the exact authenticated `Actor_User_ID`, immutable `Actor_Identity_Snapshot`, canonical endpoint, validated `Project_ID` (blank only for a genuinely global endpoint), `Request_ID`, and idempotency metadata. Pass this immutable context unchanged to the service, repository/adapter, operation journal, evidence writer and audit writer.
 - The request row is the authoritative owner of `Request_ID`; downstream components must not generate a replacement ID. `Audit_Logs.Request_ID`, `Core_Execution_Operation_Journal.Request_ID`, request evidence and request events must reference that exact row.
@@ -359,7 +359,9 @@ The request `Status` field is a current-state projection; `API_Request_Events` i
 |---|---|---|
 | blank | IN_PROGRESS | Server request coordinator; exact ledger-row and `REQUEST_RESERVED` event read-back before business write |
 | IN_PROGRESS | COMPLETED | Transaction coordinator; all operations and Audit_Logs references verified; complete inline/chunked response verified; completion event read-back |
+| IN_PROGRESS | COMPLETED | Transaction coordinator; audited non-mutating request such as CSV export; all per-resource Audit_Logs rows and response/evidence verified; `REQUEST_COMPLETED` event read-back |
 | IN_PROGRESS | FAILED | Coordinator proves no business write or verifies exact compensation to before-image; no audit commit; failure event read-back |
+| IN_PROGRESS | FAILED | Coordinator proves an audited non-mutating request failed before any audit commit; `REQUEST_FAILED` event read-back |
 | IN_PROGRESS | INDETERMINATE | Coordinator cannot prove final business/event outcome; append/read-back uncertainty blocks all replay |
 | IN_PROGRESS | RECONCILIATION_REQUIRED | Compensation failed, journal/audit evidence conflicts, or a verified commit cannot be finalized safely |
 | COMPLETED | RECONCILIATION_REQUIRED | Post-commit response/projection/final flush failure; never compensate a verified audit commit |
@@ -372,6 +374,8 @@ The request `Status` field is a current-state projection; `API_Request_Events` i
 
 **Controlled request event types and details**
 - `REQUEST_RESERVED`: required `endpoint`.
+- `REQUEST_COMPLETED`: required `endpoint`; optional `rowCount`, canonical `resourceKeys` and `responseEvidenceId`. Used for audited non-mutating RPC actions such as export; Operation_ID remains blank.
+- `REQUEST_FAILED`: required `endpoint` and `failure`. Used for failed audited non-mutating RPC actions.
 - `MUTATION_COMPLETED`: required `operationId` (the first/only operation for backward compatibility); optional `operationIds` array lists every operation in a multi-operation request.
 - `MUTATION_FAILED`: required `failure`; optional `operationId`/`operationIds` correlate the failed attempt. Compensation outcome is recorded in the corresponding Operation_Events; the request event does not duplicate it.
 - `POST_COMMIT_RESPONSE_FAILURE`: required `failure`.
