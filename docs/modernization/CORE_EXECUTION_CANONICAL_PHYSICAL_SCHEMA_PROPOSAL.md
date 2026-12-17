@@ -132,6 +132,32 @@ Ordered headers:
 - `Project_ID` is nullable only for genuinely global endpoints; never infer Project scope from the client.
 - `Actor_User_ID` FK and `Actor_Identity_Snapshot` are separate; snapshot is immutable.
 - `Expires_At` controls replay eligibility only; it is not a deletion instruction. No automatic pruning in the first implementation.
+
+### 3.5.1 Request identity and idempotency semantics — design closure, 2026-12-17
+
+The existing 15-column `API_Request_Ledger` remains the single durable request registry. No additional request/transaction table or field is introduced.
+
+**One request row per mutation intent**
+- Every user-initiated resource mutation and every RPC-originated cross-domain mutation that emits an Audit_Logs event must establish exactly one durable `Request_ID` and verify its ledger row before the first business-data write.
+- The request context is established once after authentication and request validation. It contains the exact authenticated `Actor_User_ID`, immutable `Actor_Identity_Snapshot`, canonical endpoint, validated `Project_ID` (blank only for a genuinely global endpoint), `Request_ID`, and idempotency metadata. Pass this immutable context unchanged to the service, repository/adapter, operation journal, evidence writer and audit writer.
+- The request row is the authoritative owner of `Request_ID`; downstream components must not generate a replacement ID. `Audit_Logs.Request_ID`, `Core_Execution_Operation_Journal.Request_ID`, request evidence and request events must reference that exact row.
+- For Project creation, allocate and validate the new immutable Project_ID before reserving the request, then persist it in the request row; do not leave Project_ID blank at commit. Genuinely global requests retain blank Project_ID.
+
+**Idempotent versus non-idempotent intents**
+- Idempotent endpoint + client-supplied key: `Idempotency_Key` is nonblank; `Scope_Key` is a deterministic SHA-256 digest of the exact stable Actor_User_ID, canonical endpoint, validated Project_ID and normalized key; `Payload_Fingerprint` covers the canonical request payload. Same scope + same fingerprint may replay only a verified COMPLETED response after current authorization is rechecked. Same scope + different fingerprint is a conflict. IN_PROGRESS/INDETERMINATE is never automatically re-executed.
+- Non-idempotent endpoint, or an endpoint called without an idempotency key: `Idempotency_Key` is blank; a new opaque Request_ID is generated for every intent; `Scope_Key` remains nonblank and unique by hashing a request-specific tuple including that Request_ID; `Payload_Fingerprint` still records the canonical request payload. These rows are never eligible for automatic replay. Repeating the same business payload is a new intent, not a duplicate request.
+- The blank-key rule uses the existing schema's explicit uniqueness condition (`Scope_Key` + nonblank `Idempotency_Key`); it does not add a column or weaken Request_ID uniqueness. The physical row builder and adapter tests must be aligned to permit a blank key only for non-idempotent requests and to reject it for endpoints configured as idempotent.
+- An expired key is not reused and its row is not overwritten. `Expires_At` controls replay eligibility only. A caller must use a new key for a new idempotent intent after expiry.
+
+**Retention, events and correlation**
+- Request_ID is immutable and unique. Request rows are never automatically deleted, pruned, or reused; a referenced request must remain available for every Audit_Logs, operation-journal, request-event and evidence FK. This also applies to non-idempotent requests. Capacity/quota limits are a stop-and-assess condition under the zero-cost policy, not permission to prune history.
+- Request state changes update only the permitted current-state/response fields and append one immutable `API_Request_Events` row per transition. Actor_User_ID, identity snapshot, endpoint, initial Project_ID, Scope_Key, idempotency key, payload fingerprint and creation time are immutable.
+- A Core Execution request may contain multiple operations. Each operation attempt receives a distinct Operation_ID and sequence/attempt number under the same Request_ID. Each committed Core Execution audit event carries both IDs. A non-Core Execution audit event carries the durable Request_ID and leaves Operation_ID blank unless its own approved contract explicitly defines a Core Execution operation reference.
+- A request that becomes INDETERMINATE remains blocked from replay until trusted-Administrator reconciliation proves the business, operation, evidence and audit after-state. Reconciliation does not rewrite the original request identity or prior operation attempt; a new attempt, if authorized by the state machine, gets a new Operation_ID and incremented Attempt_Number under the same Request_ID.
+- Authentication/session events and trusted system events that do not represent a mutation request may leave Request_ID blank under their approved non-resource event classification. Never populate it with the ephemeral `apiDispatchV2` response-correlation token.
+
+This closes the request identity and non-idempotent correlation interpretation within the already approved physical fields. It does not authorize schema initialization, runtime changes, live storage access, TEST/Production mutation, migration or deployment.
+
 - Oversize `Response_JSON` is stored as REQUEST-owned `RESPONSE_JSON` chunks and referenced by `Response_Evidence_ID`; never truncate. A completed request has exactly one complete response representation (inline or verified evidence), subject to the canonical empty-response representation.
 
 Proposed append-only tab: `API_Request_Events`.
