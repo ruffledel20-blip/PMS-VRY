@@ -124,22 +124,18 @@ function apiGetBootstrapData() {
  */
 function isProjectAssignmentActive_(assignment) {
   if (!assignment || typeof assignment !== 'object') return false;
-  const status = String(assignment.Assignment_Status == null ? '' : assignment.Assignment_Status).trim().toLowerCase();
-  const statusActive = !status || status === 'active';
-  const flagActive = assignment.Is_Active === undefined || assignment.Is_Active === ''
-    ? true : isTruthySheetFlag_(assignment.Is_Active);
-  return statusActive && flagActive;
+  const status = String(assignment.Assignment_Status == null ? '' : assignment.Assignment_Status).trim();
+  const flag = assignment.Is_Active;
+  const explicitlyActive = flag === true || String(flag == null ? '' : flag).trim().toUpperCase() === 'TRUE';
+  return status === 'Active' && explicitlyActive;
 }
 
-function getUserAssignedProjectIds_(userId, email) {
+function getUserAssignedProjectIds_(userId) {
   const uid = String(userId || '').trim();
-  const mail = String(email || '').trim().toLowerCase();
+  if (!uid) return [];
   return (getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || []).filter(function (a) {
-    const matches = (uid && String(a.User_ID || '').trim() === uid) ||
-      (mail && String(a.User_Email || '').trim().toLowerCase() === mail);
-    const assignmentActive = isProjectAssignmentActive_(a);
-    const active = assignmentActive;
-    return matches && active && a.Project_ID;
+    return String(a.User_ID || '').trim() === uid &&
+      isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
   }).map(function (a) { return String(a.Project_ID).trim(); })
     .filter(function (id, index, all) { return id && all.indexOf(id) === index; });
 }
@@ -158,12 +154,9 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   desired.forEach(function (pid) { if (!known[pid]) throw new Error('Cannot assign user to unknown Project_ID: ' + pid); });
 
   const sheetRows = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
+  if (!userId) throw new Error('A stable User_ID is required to synchronize Project assignments.');
   const activeRows = sheetRows.filter(function (a) {
-    const matches = (userId && String(a.User_ID || '').trim() === userId) ||
-      (email && String(a.User_Email || '').trim().toLowerCase() === email);
-    const assignmentActive = isProjectAssignmentActive_(a);
-    const active = assignmentActive;
-    return matches && active;
+    return String(a.User_ID || '').trim() === userId && isProjectAssignmentActive_(a);
   });
   const activeByProject = {};
   const activeAssignmentCounts = Object.create(null);
