@@ -481,6 +481,39 @@ function validateClosureRegisters(rootDir) {
   if (docActorRelationshipRows.length !== 4) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_COUNT_MISMATCH', 'Expected four conditional Document Control actor relationships.');
   for (const row of docActorRelationshipRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
+  const docTargetTableNames = new Set([
+    'Document_Revisions',
+    'Document_Revision_Review_Attempts',
+    'Document_Revision_Events',
+    'Document_Transmittals',
+    'Document_Transmittal_Events',
+    'External_Recipients',
+    'Transmittal_Recipient_Assignments',
+    'Transmittal_Recipient_Assignment_Events',
+    'Transmittal_Receipts',
+    'Transmittal_Recipient_Verification_Attempts'
+  ]);
+  const docTargetRelationshipRows = relationshipRegister.rows.filter(row => docTargetTableNames.has(row.source_table));
+  const docTargetMatrixRows = canonicalMatrixRows.filter(row => docTargetTableNames.has(row.source_table_label));
+  const docTargetTraceRows = proposedActorTraceRelationships.filter(row => docTargetTableNames.has(row.source_table));
+  if (docTargetRelationshipRows.length !== 54 || docTargetMatrixRows.length !== 54 || docTargetTraceRows.length !== 54) {
+    add('DOCUMENT_CONTROL_RELATIONSHIP_TRACEABILITY_COUNT_MISMATCH', JSON.stringify({
+      relationshipRegister: docTargetRelationshipRows.length,
+      closureMatrix: docTargetMatrixRows.length,
+      acceptanceTraceability: docTargetTraceRows.length
+    }));
+  }
+  const docTargetTraceKeys = new Set(docTargetTraceRows.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
+  for (const row of docTargetRelationshipRows) {
+    const key = canonicalKey(row);
+    if (!matrixRelationKeys.has(key)) add('DOCUMENT_CONTROL_RELATIONSHIP_MISSING_FROM_MATRIX', key);
+    if (!docTargetTraceKeys.has(key)) add('DOCUMENT_CONTROL_RELATIONSHIP_MISSING_FROM_ACCEPTANCE_TRACEABILITY', key);
+  }
+  const unsupportedOperationFks = docTargetRelationshipRows.filter(row =>
+    row.source_field === 'Operation_ID' && row.target_table_or_entity === 'Core_Execution_Operation_Journal'
+  );
+  if (unsupportedOperationFks.length) add('DOCUMENT_CONTROL_UNAPPROVED_CORE_EXECUTION_OPERATION_FK', 'Document Control Operation_ID must not reference the hierarchy-only Core_Execution_Operation_Journal.');
+
   return {
     valid: errors.length === 0,
     errors,
@@ -492,6 +525,7 @@ function validateClosureRegisters(rootDir) {
       proposedDocumentControlActorRelationships: docActorRelationshipRows.length,
       proposedDocumentControlTraceFields: proposedActorTraceFields.length,
       proposedDocumentControlTraceRelationships: proposedActorTraceRelationships.length,
+      proposedDocumentControlRelationships: docTargetRelationshipRows.length,
       partialAndUnclassifiedFields: dictStatusCounts.PARTIAL_EVIDENCE + dictStatusCounts.UNCLASSIFIED,
       sourceInventoryTables: schemaInventory.rows.length,
       hierarchyEntityMappings: entityMap.rows.length,
