@@ -6,13 +6,40 @@
 
 **Delivery approach:** verify the live authoritative branch before each work session; use existing source and tracking evidence; complete essential design closure, repair and test the existing implementation, then conduct controlled acceptance. Do not restart completed audits or redesign sound components. Keep Project → Module → Activity → Task → Sub-Task; preserve historical data/IDs; no guessed mappings or silent corrections; zero additional operating cost; TEST before Production; Production remains untouched absent explicit authorization.
 
-**Programme baseline remains unchanged:** WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Latest recorded exact-HEAD offline CI is run [50033746759](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50033746759), SUCCESS, 196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo. Offline CI is not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness. No finding, dependency, acceptance scenario or gate is closed by this direction decision.
+**Programme baseline remains unchanged:** WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Latest exact-HEAD offline CI is [run 50035659348](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50035659348), SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**, on `b021130d41d1b9bd51d0b9da04b6ee7c98cf1ca2`. Offline CI is not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
 
-**Immediate continuation:** resume the current bounded design-closure action already recorded in the continuation checkpoint: complete the explicit non-resource event/action disposition for Authentication and global Database operations under the approved Audit_Logs contract, then finalize the writer-specific Module_Name → canonical Resource_Key crosswalk. Keep unresolved target mappings open and preserve historical values.
+**Immediate continuation:** the DEC-018 Module_Name→Resource_Key and non-resource event/action contract is now defined and recorded. Do not reopen it absent contradictory evidence. Continue with the Audit_Logs.Record_ID→typed Entity_Key/Entity_ID and Actor_User_ID/Actor_Identity_Snapshot crosswalk using exact source table/key and authenticated User_ID evidence. Keep historical ambiguities unresolved, preserve PMO capture block DEC-019, and do not expand scope.
 
 ---
 
-## CURRENT PROGRAMME CHECKPOINT — assignment identity and Project lifecycle controls — 2026-12-17
+## CURRENT SESSION CHECKPOINT — Audit_Logs resource and non-resource event contract defined — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking refresh:** `b021130d41d1b9bd51d0b9da04b6ee7c98cf1ca2`  
+**Latest exact-HEAD offline CI:** [run 50035659348](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50035659348) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Work completed
+- Finalized the writer-specific Module_Name→Resource_Key map under the existing 28-resource namespace.
+- Applied DEC-018 to non-resource events without adding schema: blank Resource_Key/Entity fields, one of the nine approved Action_Key values, and a bounded machine-readable Reason code.
+- Authentication LOGIN: Action_Key=create; reason AUTHENTICATION_LOGIN_PASSWORD or AUTHENTICATION_LOGIN_GOOGLE_OAUTH; Auth_Sessions remains the session record.
+- DATABASE_START_FRESH: Action_Key=delete, no resource/entity/project. DATABASE_IMPORT: Excel_Import_Export/import. DATABASE_EXPORT and DATABASE_TEMPLATE_EXPORT: Excel_Import_Export/export.
+- WBS_Structure/WBS_Schedule map by exact writer/table/entity to Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies or Project_Schedule. Meetings→Meeting_Management; Project_Calendars→Project_Schedule; EVM/Financials→Financial_Monitoring; Procurement→Procurement_Logistics.
+- Updated the existing DEC-018 addendum, closure matrix, actor/audit semantics audit, PMS-SCH-028, DEP-058 and WP-03 traceability. The Module_Name target contract is DEFINED; historical migration remediation remains required.
+
+### Remaining work and safety
+- Historical Audit_Logs rows were not inspected. Ambiguous Module_Name/Record_ID combinations remain migration exceptions; no automatic mapping.
+- PMS-SCH-028 and DEP-058 remain OPEN for stable actor identity, API idempotency Scope_Key verification, contextual Record_ID/typed Entity_Key mapping, PMO snapshot and Change Set provenance.
+- DEC-027 is binding: product identity is PPCS; continue the existing PMS-VRY repository without parallel rebuild or feature expansion.
+- No application source, physical schema, live data, TEST, Production, migration or deployment changed. No new resource, action, table or field was added. Zero additional operating cost.
+
+### Next exact action
+Complete the Audit_Logs.Record_ID→typed Entity_Key/Entity_ID and Actor_User_ID/Actor_Identity_Snapshot crosswalk using exact source table/key and authenticated User_ID evidence. Keep PMO snapshot capture blocked under DEC-019.
+
+---
+
+
+
+## PREVIOUS PROGRAMME CHECKPOINT — assignment identity and Project lifecycle controls — 2026-12-17
 
 The latest bounded source hardening is committed on `modernization/control-baseline`. Exact GitHub Actions run [50006764365](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50006764365) passed the full offline Node regression **196/196** on `7961c8015dccae16faab9e7cefc6754ab1e28ffa`.
 
