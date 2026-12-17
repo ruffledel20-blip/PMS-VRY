@@ -3121,7 +3121,7 @@ function assertPageAccess_(pageName, projectId) {
  * Central backend authorization.
  * action: view | create | edit | delete | approve | import | export
  */
-function assertPermission_(moduleName, action, projectId) {
+function assertPermission_(moduleName, action, projectId, allowArchivedProjectLifecycle) {
   const ctx = getCurrentUserContext_();
   if (!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error) || 'Authentication required.');
   const aliases = {
@@ -3137,10 +3137,11 @@ function assertPermission_(moduleName, action, projectId) {
   const projectOptional = moduleKey === 'Portfolio' || moduleKey === 'Users_Admin' || moduleKey === 'Audit_Logs' ||
     (moduleKey === 'Projects' && (actionKey === 'view' || actionKey === 'create'));
   const pid = String(projectId || '').trim();
-  // Archived projects are read-only across every project module. Keep the
-  // Projects module writable so authorized users can restore the project.
+  // Archived Projects are read-only for every ordinary write, including
+  // project-scoped endpoints that use Projects.edit as their permission gate.
+  // Only the dedicated archive/restore endpoint may bypass this lifecycle gate.
   // Apply this before the Administrator shortcut as well.
-  if (pid && moduleKey !== 'Projects' && actionKey !== 'view') {
+  if (pid && actionKey !== 'view' && allowArchivedProjectLifecycle !== true) {
     const project = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid);
     if (!project) throw new Error('Project not found.');
     if (typeof isProjectArchived_ === 'function' && isProjectArchived_(project)) {
