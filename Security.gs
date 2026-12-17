@@ -2129,7 +2129,18 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
     evmAssertBaselineIntegrity_(record);
     const latest = evmGetLatestApprovedBaseline_(projectId);
     if (!latest || String(latest.Cost_Baseline_ID || '') !== recordId) return false;
-    if (record.Source_Change_Request_ID) {
+    const priorApproved = (getTableRecords_(DB_CONFIG.TABS.EVM_COST_BASELINES) || []).filter(function (row) {
+      return String(row.Project_ID || '') === projectId &&
+        String(row.Status || '') === 'Approved' &&
+        String(row.Cost_Baseline_ID || '') !== recordId;
+    }).sort(function (a, b) { return Number(a.Baseline_Revision) - Number(b.Baseline_Revision); });
+    if (Number(record.Baseline_Revision) === 1) {
+      if (priorApproved.length || String(record.Supersedes_Cost_Baseline_ID || '')) return false;
+    } else {
+      const previous = priorApproved.length ? priorApproved[priorApproved.length - 1] : null;
+      if (!previous || Number(previous.Baseline_Revision) !== Number(record.Baseline_Revision) - 1 ||
+          String(record.Supersedes_Cost_Baseline_ID || '') !== String(previous.Cost_Baseline_ID || '') ||
+          !String(record.Source_Change_Request_ID || '').trim()) return false;
       evmAssertApprovedCostChangeRequest_(projectId, record.Source_Change_Request_ID, recordId);
     }
     return true;
