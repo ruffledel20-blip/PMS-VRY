@@ -1,3 +1,17 @@
+## LATEST CONTINUATION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest implementation/test commit:** `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`  
+**Verified offline CI:** [run 50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) — **191 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+This session extended exact User_ID assignment identity across the legacy authorization consumers. `getUserAssignedProjectIds_` now grants only through exact stable User_ID with unique Users/Projects references, globally unique Assignment_ID, one active User/Project pair, explicit Assignment_Status=Active and Is_Active=TRUE, and a consistent User_Email snapshot when present. `syncUserProjectAssignments_` rejects ambiguous IDs/references and new grants to archived Projects. Session-token authentication rejects duplicate User_IDs. User update/status paths mutate only exact User_ID assignment rows; email-only legacy rows remain unchanged. Governance project-user validation uses the central resolver. A shared archive predicate blocks ordinary Project metadata edits and new assignments to archived Projects; existing archived Projects remain read-only under DEC-013.
+
+**Open status is unchanged:** `PMS-SEC-005` remains OPEN pending actual row-level assignment preflight and acceptance; `TST-SEC-001` and isolated TEST scenarios remain NOT_STARTED; WP-03 AUDITING, Gate 1 OPEN, Gates 2–6 NOT_STARTED. Offline regression is not TEST acceptance. No live data, Apps Script, Sheets, Drive, TEST, Production, migration or deployment was accessed or changed. Zero additional cost.
+
+**Next exact action:** continue the existing source-to-target identity consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`, then reconcile Project Completed versus Archived semantics from current source evidence. Preserve Project → Module → Activity → Task → Sub-Task and DEC-026's no-feature-expansion scope.
+
+---
+
 ## VERIFIED LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
 
 **Authoritative branch code/test checkpoint:** `8751b9aaea279622b8a019195ba4c02c45cfe496`  
