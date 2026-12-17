@@ -78,6 +78,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
     'apiUpdateProject', 'apiArchiveProject',
     'apiSaveFinancialItem', 'apiSaveProcurementItem', 'apiSaveTeamWorkloadAssignment',
     'apiSaveProjectControlRecord',
+    'apiSaveWeeklyReport',
     'apiCreateDocumentRevision', 'apiCreateQualityNcr',
     'apiCreateQualityAction', 'apiSaveQualityInspection',
     'apiRecordQualityInspectionResult', 'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
@@ -477,5 +478,54 @@ test('Project Controls registry update replay resolves only fixed registry keys 
   assert.equal(sandbox.authorize(['PRJ-1', 'Risks', { Risk_ID: 'RSK-1' }], {}, stale), false);
   const extra = JSON.stringify({ success: true, record, leaked: 'unexpected' });
   assert.equal(sandbox.authorize(['PRJ-1', 'Risks', { Risk_ID: 'RSK-1' }], {}, extra), false);
+});
+
+
+
+test('Weekly Report update replay rechecks current edit authorization, active Project and exact current report data', () => {
+  const helper = functionBody('authorizeProjectPayloadUpdateReplay_');
+  const record = {
+    Report_ID: 'WKR-1', Project_ID: 'PRJ-1', Main_WBS_ID: '',
+    Reporting_Week: '2026-W50', Reporting_Period: 'December 2026',
+    Submitted_By: 'Project Lead (lead@example.test)', Submission_Date: '2026-12-17T01:00:00Z',
+    Accomplishments: 'Completed foundation works', Remarks: ''
+  };
+  const calls = [];
+  const sandbox = {
+    DB_CONFIG: { TABS: { WEEKLY_REPORTS: 'Weekly_Reports', MAIN_WBS: 'Modules' } },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push(['permission', moduleName, action, projectId]);
+      return { ok: true };
+    },
+    assertProjectAssignment_(ctx, projectId) { calls.push(['assignment', projectId]); },
+    assertExecutionProjectActive_(projectId) { calls.push(['active', projectId]); },
+    findRecordRowById_(tab, idField, id) {
+      calls.push(['lookup', tab, idField, id]);
+      return record;
+    },
+    assertRecordProjectOwnership_(row, projectId, label) {
+      calls.push(['ownership', projectId, label]);
+      if (!row || String(row.Project_ID || '') !== projectId) throw new Error('ownership denied');
+    },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').toUpperCase() === 'TRUE'; }
+  };
+  vm.runInNewContext(helper + '\nthis.authorize = authorizeProjectPayloadUpdateReplay_;', sandbox);
+  const config = {
+    module: 'Weekly_Reports', tab: 'WEEKLY_REPORTS',
+    idField: 'Report_ID', requestIdField: 'Report_ID', responseRecordField: 'report',
+    projectField: 'Project_ID', parentField: 'Main_WBS_ID', label: 'Weekly report'
+  };
+  assert.equal(sandbox.authorize(
+    ['PRJ-1', { Report_ID: 'WKR-1' }], {}, JSON.stringify({ success: true, report: record }), config
+  ), true);
+  assert.deepEqual(calls.map(call => call[0]), ['permission', 'assignment', 'active', 'lookup', 'ownership']);
+  assert.equal(calls[0][1], 'Weekly_Reports');
+  const stale = JSON.stringify({ success: true, report: { ...record, Accomplishments: 'Stale content' } });
+  assert.equal(sandbox.authorize(
+    ['PRJ-1', { Report_ID: 'WKR-1' }], {}, stale, config
+  ), false);
+  assert.equal(sandbox.authorize(
+    ['PRJ-1', {}], {}, JSON.stringify({ success: true, report: record }), config
+  ), false);
 });
 
