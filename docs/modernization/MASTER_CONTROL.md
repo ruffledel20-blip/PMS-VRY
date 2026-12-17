@@ -7,7 +7,7 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
-**Latest verification:** source/test checkpoint `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run 49950449234 passed 158/158 Node.js 24 offline tests. Latest authoritative branch HEAD before this documentation update: `1cd832321c906893b834431781faa7897371243d`. These are offline tests, not Apps Script/Sheets integration or TEST acceptance. Current next action is bounded EVM replay-policy closure; WBS lifecycle, WBS deletion and dynamic-registry deletion review has been completed and recorded in the continuation/handoff.
+**Latest verification:** EVM source/test checkpoint `8305b0bac064ceb9bda340d082e245482496751c`; GitHub Actions run 49953607029 passed 166/166 Node.js offline tests. Authoritative branch HEAD before the current documentation update: `64f4f6b6dfd81ce73e2e371ad87830144eabfba1`. Replay coverage is 28 implemented / 32 fail-closed of 60 idempotent endpoints; seven of nine EVM mutation endpoints have endpoint-specific policies. EVM period-control approval and EVM snapshot calculation remain fail-closed pending full read-only recomputation. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
 
 ## 1. Purpose and authority
 
