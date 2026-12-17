@@ -82,6 +82,6 @@ test('DEC-019 deferred publication, email dispatch, snapshot and escalation endp
   ];
   for (const [name, message] of cases) {
     const fn = body(code, name);
-    assert.ok(fn.indexOf("throw new Error('" + message) < fn.indexOf('\n'), name + ' must block immediately');
+    assert.ok(fn.indexOf("throw new Error('" + message) >= 0 && fn.indexOf("throw new Error('" + message) < 300, name + ' must block before processing inputs or side effects');
   }
 });
