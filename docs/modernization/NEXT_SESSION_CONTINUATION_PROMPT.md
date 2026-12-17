@@ -1,3 +1,20 @@
+## LATEST SESSION CHECKPOINT — Document Control actor identity and event contract — 2026-12-17
+
+Live repository recheck at session start: default branch `main`; authoritative branch `modernization/control-baseline`; only those two branches were returned by the complete paged branch search. The branch-ref lookup resolved to pre-session HEAD `926b88d47048efd4098c670bb97590745733e0ce`; the preceding checkpoint's recorded HEAD `e74b9873084ca8aaea3508a7e029521ae0ec914e` was therefore stale. Commit `926b88d` changed only the continuation prompt. GitHub Actions push run [49971971344](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49971971344) completed successfully for that commit. The preceding full offline suite was 175/175 on `e74b987`; no application/test source changed in the prompt-only commit. Offline CI is not Apps Script/Sheets integration or TEST acceptance.
+
+Completed this bounded design tranche:
+- Read the required continuation prompt and all seven mandatory control documents on the authoritative branch, plus the Document Control proposal and relevant decision/dependency/relationship evidence.
+- Added proposal §18 defining stable actor identity and event-field semantics for `Document_Revision_Review_Attempts`, `Document_Revision_Events`, `Document_Transmittal_Events` and `Transmittal_Recipient_Assignment_Events`.
+- New internal submissions and user-originated events require authenticated stable `User_ID` plus immutable identity snapshot. SYSTEM is an explicit allowlisted autonomous-actor exception, never an authentication fallback. `LEGACY_UNRESOLVED` is migration-only; historical email snapshots are never guessed into User FKs. External recipient proof remains bound to its exact assignment and separate identity namespace.
+- Defined event envelope, conditional actor references, attempt/event linkage, sequence/locking, state/audit correlation and fail-closed/reconciliation behavior. Exact physical types, snapshot shape, indexes, retention and system-event allowlist remain open for whole-application schema closure.
+- Updated DEP-123/132 actor-identity requirements and programme tracking. No audit finding/dependency/XWP was closed; TST-DOC-002/003 remain NOT_STARTED; no gate was promoted.
+
+No runtime or test source, physical schema, manifest, live data, Apps Script/Sheets resource, TEST/DEVELOP/Production environment, migration, email or deployment was changed. Binding hierarchy, zero-cost, preservation/no-silent-correction, TEST-before-Production and explicit Production authorization remain unchanged.
+
+**Next exact action:** reconcile the §18 actor fields and conditional User relationships into the canonical schema closure matrix, relationship register and field dictionary; then complete the four event entities' exact field types/nullability/keys/indexes/retention and source reader/UI/report/export/import consumers. Keep external receipt verification fail-closed until actual zero-cost deployment feasibility is evidenced.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control cross-feature evidence reconciliation — 2026-12-17
 
 Authoritative branch `modernization/control-baseline` was reverified at HEAD `e74b9873084ca8aaea3508a7e029521ae0ec914e`; default branch `main` remains non-authoritative. Branch inventory remains the two branches `main` and `modernization/control-baseline`.
