@@ -66,6 +66,21 @@ Exact ordered headers:
 
   This is a design-only addendum. The ten Document Control entities remain proposed logical target entities; this approval does not approve their physical sheet headers, runtime manifest, data migration or source implementation. No Document Control audit row may be written until its entity contract and corresponding implementation gates are approved.
 
+### Non-resource event classification under DEC-018
+
+The approved Audit_Logs fields support explicitly classified non-resource/global events without adding a Resource_Key or extending the nine Action_Key values. Resource_Key is populated only for resource events. For a non-resource event, Resource_Key, Entity_Key, Entity_ID and Project_ID are blank unless exact validated scope exists; Action_Key remains one of the approved nine actions and Reason is a bounded machine-readable event code.
+
+| Source event | Resource_Key | Action_Key | Reason |
+|---|---|---|---|
+| Password login | blank | `create` | `AUTHENTICATION_LOGIN_PASSWORD` |
+| Google OAuth login | blank | `create` | `AUTHENTICATION_LOGIN_GOOGLE_OAUTH` |
+| Database Start Fresh | blank | `delete` | `DATABASE_START_FRESH` |
+| Database import | `Excel_Import_Export` | `import` | `DATABASE_IMPORT` |
+| Database backup export | `Excel_Import_Export` | `export` | `DATABASE_EXPORT` |
+| Database template export | `Excel_Import_Export` | `export` | `DATABASE_TEMPLATE_EXPORT` |
+
+For authentication events, Auth_Sessions remains the session record; Session_ID is not forced into Audit_Logs.Entity_Key/Entity_ID because Auth_Sessions is outside the approved entity allowlist. Database import/export operations are trusted-Administrator operations and align with the existing Administrator-only Excel_Import_Export import/export applicability. Database Start Fresh is a global non-resource delete event. Actor_User_ID is the exact authenticated User_ID when available, with immutable Actor_Identity_Snapshot. No Authentication, Database or SYSTEM Resource_Key is created, and no new Action_Key is introduced. This is a logical application of the approved fields only; historical migration remains evidence-gated.
+
 ## 3. Evidence chunk ownership amendment
 
 Replace the original operation-only evidence-chunk header contract with this general evidence-owner contract:
