@@ -1,3 +1,27 @@
+## CURRENT SESSION CHECKPOINT — Audit_Logs resource and non-resource event contract defined — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking update:** `8bb40a7e95d15ee2b1ac6b1a76bbf54e2834b82f`  
+**Latest exact-HEAD offline CI:** [run 50035060322](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50035060322) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Work completed
+- Finalized the writer-specific Module_Name→Resource_Key map using the existing canonical 28-resource namespace and actual audit writer evidence.
+- Applied the existing DEC-018 field contract to non-resource events without adding schema: Resource_Key/Entity fields blank; Action_Key remains one of the nine approved actions; Reason is a bounded machine-readable event code.
+- Authentication LOGIN maps to Action_Key=create with reason AUTHENTICATION_LOGIN_PASSWORD or AUTHENTICATION_LOGIN_GOOGLE_OAUTH; Auth_Sessions remains the session record.
+- DATABASE_START_FRESH maps to Action_Key=delete with reason DATABASE_START_FRESH and no resource/entity/project. DATABASE_IMPORT maps to Excel_Import_Export/import; DATABASE_EXPORT and DATABASE_TEMPLATE_EXPORT map to Excel_Import_Export/export, each with its own reason code.
+- Resource mappings include Meetings→Meeting_Management; Project_Calendars→Project_Schedule; EVM/Financials→Financial_Monitoring; Procurement→Procurement_Logistics; WBS_Structure/WBS_Schedule map by exact writer/table/entity to Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies or Project_Schedule.
+- Updated the existing DEC-018 addendum, closure-matrix rows, actor/audit semantics audit, PMS-SCH-028, DEP-058 and WP-03 traceability. The Module_Name target contract is now DEFINED; migration remediation remains required.
+
+### Remaining work
+- Historical Audit_Logs rows were not inspected. Keep unresolved Module_Name/Record_ID combinations as migration exceptions; no historical auto-mapping.
+- PMS-SCH-028 and DEP-058 remain OPEN for stable actor identity, API idempotency Scope_Key verification, contextual Record_ID/typed Entity_Key mapping, PMO snapshot and Change Set provenance. No audit finding or dependency is closed.
+- No physical schema, application source, live Audit_Logs row, Sheets, Apps Script, Drive, TEST, Production, migration or deployment changed. No new resource, action, table or field was added. Zero additional operating cost.
+
+### Next exact action
+Complete the remaining Audit_Logs.Record_ID→typed Entity_Key/Entity_ID and Actor_User_ID/Actor_Identity_Snapshot crosswalk, using exact source table/key and authenticated User_ID evidence. Keep PMO snapshot capture blocked under DEC-019 and preserve historical ambiguity.
+
+---
+
 ## CURRENT PROGRAMME DIRECTION — Project Portfolio & Controls System (PPCS) — 2026-12-17
 
 **Product direction (DEC-027):** Continue the existing PMS-VRY repository and its authoritative `modernization/control-baseline` branch as the implementation foundation; the finished product is to be presented as the **Project Portfolio & Controls System (PPCS)**. Do not create a fresh repository or parallel rebuild. Preserve and complete the capabilities already present in the source baseline.
