@@ -324,6 +324,8 @@ function validateSchemaSpec(spec) {
       event_types: {
         REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint']},
         MUTATION_COMPLETED: {required: ['operationId'], allowed: ['operationId', 'operationIds']},
+        REQUEST_COMPLETED: {required: ['endpoint'], allowed: ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId']},
+        REQUEST_FAILED: {required: ['endpoint', 'failure'], allowed: ['endpoint', 'failure']},
         POST_COMMIT_RESPONSE_FAILURE: {required: ['failure'], allowed: ['failure']},
         POST_COMMIT_FINAL_FLUSH_FAILURE: {required: ['failure'], allowed: ['failure']},
         MUTATION_FAILED: {required: ['failure'], allowed: ['failure']},
@@ -401,8 +403,20 @@ function validateSchemaSpec(spec) {
     },
     {
       "from": "IN_PROGRESS",
+      "to": "COMPLETED",
+      "event_type": "REQUEST_COMPLETED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
       "to": "FAILED",
       "event_type": "MUTATION_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
+      "to": "FAILED",
+      "event_type": "REQUEST_FAILED",
       "authority": "transaction_coordinator"
     },
     {
@@ -413,8 +427,20 @@ function validateSchemaSpec(spec) {
     },
     {
       "from": "IN_PROGRESS",
+      "to": "INDETERMINATE",
+      "event_type": "REQUEST_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
       "to": "RECONCILIATION_REQUIRED",
       "event_type": "MUTATION_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
+      "to": "RECONCILIATION_REQUIRED",
+      "event_type": "REQUEST_FAILED",
       "authority": "transaction_coordinator"
     },
     {
@@ -479,7 +505,8 @@ function validateSchemaSpec(spec) {
     "INDETERMINATE and RECONCILIATION_REQUIRED block automatic replay and require trusted-Administrator evidence-based resolution.",
     "A resumed request keeps the same Request_ID and receives a new Operation_ID and incremented Attempt_Number.",
     "RESET_INVALIDATED retains the request row and all history; it only disables replay of the prior response.",
-    "An ambiguous event append cannot be followed by another transition from a stale Prior_Status."
+    "An ambiguous event append cannot be followed by another transition from a stale Prior_Status.",
+    "Audited non-mutating RPC actions such as exports receive a durable Request_ID, complete through REQUEST_COMPLETED and leave Operation_ID blank."
   ]
 };
   if (JSON.stringify(requestMachine) !== JSON.stringify(expectedRequestMachine)) {
