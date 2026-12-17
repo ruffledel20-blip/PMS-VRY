@@ -794,3 +794,7 @@ DEC-020 and DEC-021 are binding design decisions:
 - Transmittals support registered internal users and formally registered external recipients under distinct identity, authorization and verification rules.
 
 These decisions do not authorize application implementation, schema initialization, live storage access, data migration, TEST/DEVELOP mutation, email dispatch or deployment. External recipient verification must fit the zero-additional-cost policy. Historical rejection events, revision lineage, transmittal assignments and receipt evidence must be preserved; no guessed historical recipient or lineage mappings are permitted. PMS-DOC-002/003, DEP-123/132 and XWP-059/065 remain OPEN; TST-DOC-002/003 remain NOT_STARTED.
+
+## Document Control target-contract proposal — 2026-12-17
+
+`DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` now translates DEC-020 and DEC-021 into a source-backed target proposal. It covers append-only revision review attempts, safe supersession, distinct internal/external recipient identities, explicit transmittal assignments and immutable receipts. The proposal remains non-binding pending logical/physical schema review; no implementation is authorized. The remaining user-level cardinality question is whether each transmittal may have multiple assigned recipients with independent receipts or exactly one recipient.
