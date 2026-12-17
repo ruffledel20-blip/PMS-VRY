@@ -605,12 +605,13 @@ function buildAuthenticatedUserContext_(user, identity, isAdmin) {
   let assignedProjectIds = [];
   try {
     const assignments = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
-    assignedProjectIds = assignments.filter(function (a) {
-      const sameUser = String(a.User_Email || '').trim().toLowerCase() === String(user.Email || '').trim().toLowerCase() ||
-        (user.User_ID && String(a.User_ID || '').trim() === String(user.User_ID).trim());
-      const assignmentActive = isProjectAssignmentActive_(a);
-      return sameUser && assignmentActive && a.Project_ID;
-    }).map(a => String(a.Project_ID).trim()).filter((id, index, all) => id && all.indexOf(id) === index);
+    const authenticatedUserId = String(user.User_ID || '').trim();
+    assignedProjectIds = authenticatedUserId
+      ? assignments.filter(function (a) {
+          return String(a.User_ID || '').trim() === authenticatedUserId &&
+            isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
+        }).map(a => String(a.Project_ID).trim()).filter((id, index, all) => id && all.indexOf(id) === index)
+      : [];
   } catch (e) { Logger.log('Unable to read project assignments: ' + e.message); }
   const profile = { userId: user.User_ID || '', email: String(identity || user.Email || ''), fullName: user.Full_Name || identity || '', position: user.Position || '', department: user.Department || user.Department_Or_Team || '', roleName: roleName };
   return { authenticated: true, email: profile.email, fullName: profile.fullName, role: roleName, user: profile, isAdmin: Boolean(isAdmin), isGlobalViewer: Boolean(isAdmin), assignedProjectIds: assignedProjectIds, permissions: rolePerms, pageAccess: getRolePageAccess_(roleName) };
