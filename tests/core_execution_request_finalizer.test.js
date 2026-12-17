@@ -103,3 +103,14 @@ test('large response evidence must belong to the request and reconstruct as JSON
 test('foreign request context and missing shared lock are rejected',()=>{const x=setup();
  assert.throws(()=>x.finalizer.complete({}, {responseJson:'{"ok":true}'}),/ISSUED_REQUEST_CONTEXT_REQUIRED/);
  x.state.locked=false;assert.throws(()=>x.finalizer.fail(x.context,'denied'),/SHARED_TRANSACTION_LOCK_NOT_HELD/);});
+
+test('trusted reconciliation confirms a committed outcome without creating another audit',()=>{const x=setup({authorized:true});seed(x);
+ x.finalizer.markIndeterminate(x.context,'response outcome uncertain');
+ const before=x.state.audits.length;
+ const result=x.finalizer.reconcile(x.context,'CONFIRM_COMMITTED',{responseJson:'{"ok":true}'});
+ assert.equal(result.request.Status,'COMPLETED');assert.equal(x.state.audits.length,before);
+ assert.equal(x.state.requestEvents.at(-1).Prior_Status,'INDETERMINATE');});
+test('trusted reconciliation confirms no commit only when no business effects exist',()=>{const x=setup({authorized:true});
+ x.finalizer.markIndeterminate(x.context,'write outcome uncertain');
+ const result=x.finalizer.reconcile(x.context,'CONFIRM_NO_COMMIT',{failureMessage:'verified no write'});
+ assert.equal(result.request.Status,'FAILED');assert.equal(x.state.operations.length,0);assert.equal(x.state.audits.length,0);});
