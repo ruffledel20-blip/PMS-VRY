@@ -507,7 +507,7 @@ function validateClosureRegisters(rootDir) {
       acceptanceTraceability: docTargetTraceRows.length
     }));
   }
-  const docTargetTraceKeys = new Set(docTargetTraceRows.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
+  const docTargetTraceKeys = new Set(docTargetTraceRows.map(canonicalKey));
   for (const row of docTargetRelationshipRows) {
     const key = canonicalKey(row);
     if (!matrixRelationKeys.has(key)) add('DOCUMENT_CONTROL_RELATIONSHIP_MISSING_FROM_MATRIX', key);
