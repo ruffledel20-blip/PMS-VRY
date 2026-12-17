@@ -77,7 +77,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   const approved = [
     'apiCreateDocumentRevision', 'apiCreateQualityNcr',
     'apiCreateQualityAction', 'apiSaveQualityInspection',
-    'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
+    'apiRecordQualityInspectionResult', 'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
     'apiSubmitDocumentRevisionForReview', 'apiVerifyQualityAction',
     'apiTransitionQualityAction', 'apiTransitionQualityNcr',
     'apiTransitionUnifiedAction', 'apiTransitionMeetingRecord',
@@ -226,4 +226,19 @@ test('create replay policy resolves the new record ID from the stored response a
   );
   assert.equal(result, true);
   assert.deepEqual(harness.calls.map(call => call.type), ['permission', 'assignment', 'lookup', 'ownership']);
+});
+
+test('quality inspection result replay requires the current approved permission and matching result record', () => {
+  const harness = createReplayRecordPolicyHarness({
+    Project_ID: 'PRJ-1', Inspection_ID: 'INSP-2', Status: 'Completed', Result: 'Pass'
+  });
+  const result = harness.authorize(
+    ['PRJ-1', 'INSP-2', 'Pass'], {},
+    JSON.stringify({ success: true, inspectionId: 'INSP-2', status: 'Completed', result: 'Pass' }),
+    { module: 'Quality_Management', action: 'approve', tab: 'QUALITY_INSPECTIONS',
+      idField: 'Inspection_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'inspectionId', status: 'Completed',
+      responseExtraField: 'result', recordExtraField: 'Result' }
+  );
+  assert.equal(result, true);
 });
