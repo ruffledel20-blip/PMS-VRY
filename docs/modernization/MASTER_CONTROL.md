@@ -1,3 +1,30 @@
+## LATEST OFFLINE IDENTITY-CONFORMANCE IMPLEMENTATION — 2026-12-17
+
+**Authoritative branch HEAD:** `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998` (verified after the implementation commits).  
+**Preceding live HEAD:** `1154a7eac977207aed16a4fb5c0f0b4097bcf1c9`.  
+**Non-authoritative main:** `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`.
+
+### Work completed in this session
+
+- Re-read the continuation prompt and required programme controls on the live authoritative branch.
+- Implemented the already-binding DEC-016 identity rule in `CoreExecutionDomain.gs`: a non-Administrator must have a nonblank authenticated stable `User_ID`; active Assignment matching now requires exact `Assignment.User_ID === actor.userId`. Email is not used as an authorization fallback.
+- Replaced the contradictory email-only authorization test and added a separate test rejecting an Assignment without an exact stable `User_ID`.
+- Code commit: `6b04a5f0e6f181bc132df8fbe47fc808d909de1c`.
+- Test commit / current branch HEAD: `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998`.
+
+### Verification and status
+
+- The preceding offline CI run `50001022557` passed on the prior documentation-only HEAD `1154a7e...`; it predates this code/test correction and does not verify this change.
+- No workflow run or status check was returned for `5ed1a07...` at the time of this checkpoint. The updated focused test and complete offline regression therefore remain **verification pending**, not passed.
+- `PMS-SEC-005` remains **OPEN**; `TST-SEC-001` remains **NOT_STARTED**. No finding, dependency, acceptance scenario or gate is closed by the code change alone.
+- No spreadsheet, Apps Script project, Drive data, TEST or Production environment was accessed or changed. No migration, deployment, paid service or additional operating cost was incurred.
+
+### Next bounded action
+
+Run the focused `tests/core_execution_domain.test.js` test and the complete repository offline regression against this exact HEAD; inspect and correct only evidenced failures. Then continue the existing source-to-target field/relationship/consumer crosswalk and runtime schema/consumer parity work. Preserve the approved five-level hierarchy and do not expand feature scope. TEST execution still requires separate explicit authorization; Production remains prohibited without explicit user authorization.
+
+---
+
 ## LATEST DESIGN-CLOSURE CONTROL UPDATE — DEC-026 / exact Assignment identity — 2026-12-17
 
 - User direction is now binding as DEC-026: reuse existing PMS-VRY source capabilities and parameters; no feature expansion or parallel modules/tables without an evidenced essential need.
