@@ -1,3 +1,30 @@
+## CURRENT SESSION CHECKPOINT — PPCS offline request/audit contract regression — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified code/test commit:** `1a989883ab163a41d6458e69aa22658b96673c64`.  
+**Exact-commit offline CI:** [run 50052649678](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50052649678) — SUCCESS, **202 passed / 0 failed / 0 skipped**. The workflow ran `node --test tests/*.test.js` on GitHub's standard Ubuntu runner.
+
+### Completed this tranche
+- Added four deterministic offline regression tests across the existing PhysicalPortAdapter and PhysicalContract test files:
+  - empty idempotency key is rejected before lock acquisition or request reservation;
+  - the current adapter fails closed when its own lock is already held;
+  - an existing Operation_ID match is not accepted unless the full canonical row also exact-matches by Audit_ID;
+  - a successful audit append is not accepted without exact Audit_ID read-back.
+- Corrected `pmsCorePhysicalAppendUniqueAudit`: when an Operation_ID row already exists, it now independently looks up the expected Audit_ID and compares every canonical field before returning a replay result. This closes the discovered audit replay/read-back gap without changing physical headers, tables or columns.
+- Initial CI failures were resolved and the exact final commit passed all 202 tests.
+- Existing acceptance/finding/dependency IDs and statuses are retained; no gate or TEST acceptance was promoted.
+
+### Confirmed implementation boundary
+The PhysicalPortAdapter remains an isolated injected-port prototype. It owns its lock, requires a nonblank idempotency key and creates one operation per request. It does **not** implement caller-owned/top-level lock transfer, blank-key non-idempotent reservations, immutable shared request context, multi-operation sequencing, or persistence/consumption of non-Core `REQUEST_RESERVED.auditIntents`. The shared Mutation Request Coordinator and shared Canonical Audit Writer remain design contracts, not integrated runtime components. These limitations are not hidden by the passing offline suite.
+
+### Programme status and safeguards
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**. TST-AUD-001 and runtime/Sheets acceptance remain **NOT_STARTED**. No live Apps Script, Sheets, Drive, TEST, Production, migration or deployment resource was accessed or changed. Preserve Project → Module → Activity → Task → Sub-Task, historical IDs/data, no guessed mappings, zero additional operating cost and TEST-before-Production.
+
+### Next exact action
+Build the isolated injected-port shared Mutation Request Coordinator described in §9.12, without RPC/runtime integration: first implement immutable request context, the three explicit lock-owner modes, keyed versus blank-key reservation/replay rules, and exact REQUEST_RESERVED event/evidence read-back. Add deterministic offline tests for those contracts. Then extend the same Request_ID to multiple ordered operations and predeclared audit intents, and implement the shared Canonical Audit Writer. Do not add physical tables/columns or touch TEST/Production.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS shared mutation request interface design — 2026-12-17
 
 **Current authoritative branch:** `modernization/control-baseline`.  
