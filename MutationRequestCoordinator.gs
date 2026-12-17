@@ -385,11 +385,16 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
     return !!(issuedOperationContexts && context && issuedOperationContexts.has(context));
   }
 
+  function isRequestContext(context) {
+    return !!(issuedRequestContexts && context && issuedRequestContexts.has(context));
+  }
+
   return Object.freeze({
     createLockCapability: createLockCapability,
     reserve: reserve,
     forOperation: forOperation,
-    isOperationContext: isOperationContext
+    isOperationContext: isOperationContext,
+    isRequestContext: isRequestContext
   });
 }
 
