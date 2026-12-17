@@ -90,7 +90,10 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     if (resourceKey !== '' && contract.isApplicable(resourceKey, actionKey) !== true) {
       throw new Error('CANONICAL_AUDIT_ACTION_NOT_APPLICABLE');
     }
-    if (typeof intent.descriptorFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(intent.descriptorFingerprint)) {\n      throw new Error('CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_INVALID');\n    }\n    var expectedFingerprint = port.sha256(port.canonicalJson(descriptor(intent)));
+    if (typeof intent.descriptorFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(intent.descriptorFingerprint)) {
+      throw new Error('CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_INVALID');
+    }
+    var expectedFingerprint = port.sha256(port.canonicalJson(descriptor(intent)));
     if (intent.descriptorFingerprint !== expectedFingerprint) {
       throw new Error('CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_MISMATCH');
     }
