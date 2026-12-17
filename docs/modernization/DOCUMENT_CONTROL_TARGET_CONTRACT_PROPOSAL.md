@@ -297,3 +297,21 @@ Acknowledgement progress is derived, not manually set: Pending (zero assignments
 ### 14.4 Physical schema boundary
 
 The relationship register and canonical schema closure matrix carry these logical candidates, explicitly marked `PROPOSED_LOGICAL_CONTRACT_NOT_PHYSICAL_SCHEMA_APPROVAL`. Physical headers, keys, indexes, retention, runtime manifest, implementation, TEST, migration and deployment remain unapproved. External verification remains conditional on zero-cost platform/security evidence.
+
+
+## 15. Controlled reopen authorization and assignment-grant review
+
+The binding DEC-019 applicability matrix marks `Document_Control.approve` as supported and `Document_Control.edit` as a separate supported action. DEC-008/009 make effective grants Project-Assignment-scoped: the authorization identity is the active `Assignment_ID` plus canonical resource/action; role labels are descriptive only. Missing grant rows/actions deny. No role-based grant, role ceiling or grant fan-out is inferred.
+
+**Recommended controlled-reopen mapping:** require the active Project Assignment's explicit `Document_Control.approve` grant. Do not use `edit`, `delete`, a new resource key or a new action as a fallback. This keeps reopen as a controlled workflow transition rather than an ordinary content edit, while staying inside DEC-019's binding action vocabulary. This is a proposed use-case mapping, not a grant seed or a new role decision.
+
+The reopen endpoint must, under the Project-scoped lock:
+- verify authenticated active User, exact active Project Assignment, active Project, exact revision ownership and current `Rejected` state;
+- recheck `Document_Control.approve` immediately before mutation;
+- require a bounded nonblank reason and append an immutable `REOPENED` event linked to the rejected revision and prior review attempt;
+- create a new review-attempt identity only when the revision is resubmitted; resubmission itself uses `Document_Control.edit`;
+- preserve all prior submitter, reviewer, rejection, reason/comment, actor and timestamp evidence;
+- enforce reviewer != submitter for the new attempt's approve/reject decision, independently of who reopened it;
+- provide exact read-back, idempotency and rollback/reconciliation evidence; fail closed on duplicate or ambiguous attempt/event history.
+
+No particular role name is granted this action by design. An Administrator-managed grant must be explicit for the exact Assignment_ID + Document_Control.approve cell; trusted Administrator global identity remains a separate system safeguard. The recommendation does not authorize grant creation, runtime changes or migration.
