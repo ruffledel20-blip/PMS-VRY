@@ -371,6 +371,8 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       Operation_Sequence: sequence,
       Audit_ID: intent.auditId,
       Audit_Descriptor_Fingerprint: intent.descriptorFingerprint,
+      auditId: intent.auditId,
+      descriptorFingerprint: intent.descriptorFingerprint,
       Audit_Intent: intent
     });
   }
