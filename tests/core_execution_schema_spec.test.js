@@ -207,7 +207,29 @@ test('schema specification records all event-specific detail payload contracts',
   assert.equal(spec.resolved_field_contracts.length, 4);
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.required_fields, ['endpoint']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.required_fields, ['operationId']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.allowed_fields, ['operationId', 'operationIds']);
+  for (const type of ['POST_COMMIT_FINAL_FLUSH_FAILURE', 'RESET_INVALIDATED', 'RECONCILIATION_RESOLVED', 'RECONCILIATION_RESUMED']) {
+    assert.ok(spec.event_details_contracts.request.event_types[type], 'missing request event type ' + type);
+  }
+  assert.deepEqual(spec.request_state_machine.replay_eligible_statuses, ['COMPLETED']);
+  assert.deepEqual(spec.request_state_machine.terminal_statuses, ['FAILED', 'RESET_INVALIDATED']);
   assert.deepEqual(spec.event_details_contracts.operation.event_types.OPERATION_PREPARED.required_fields, ['entityKey']);
   assert.deepEqual(spec.event_details_contracts.operation.event_types.UNIQUE_AUDIT_VERIFIED.required_fields, ['auditId']);
   assert.deepEqual(spec.event_details_contracts.operation.event_types.MUTATION_FAILED.required_fields, ['failure', 'compensation']);
+});
+
+
+test('request state machine rejects unapproved transitions and terminal-state reopening', () => {
+  const invalid = readSpec();
+  invalid.request_state_machine.transitions.push({
+    from: 'FAILED', to: 'IN_PROGRESS', event_type: 'RECONCILIATION_RESUMED',
+    authority: 'trusted_administrator'
+  });
+  const report = validator.validateSchemaSpec(invalid);
+  assert.ok(report.errors.some(error => error.code === 'REQUEST_STATE_MACHINE_MISMATCH'));
+
+  const missingEvent = readSpec();
+  delete missingEvent.event_details_contracts.request.event_types.RESET_INVALIDATED;
+  const eventReport = validator.validateSchemaSpec(missingEvent);
+  assert.ok(eventReport.errors.some(error => error.code === 'EVENT_TYPE_SET_MISMATCH'));
 });
