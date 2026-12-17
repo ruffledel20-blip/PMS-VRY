@@ -1,3 +1,1493 @@
+## CURRENT DESIGN CHECKPOINT — Document Control — 2026-12-17
+
+Read `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` after DEC-020/021. The proposal is source-backed but not yet a physical schema approval. It covers append-only revision events, both rejected-revision recovery paths, safe revision sequence/supersession, registered internal/external recipient identities, explicit transmittal assignments and immutable receipts. External verification channel is unresolved and must be zero-additional-cost compatible.
+
+**One user clarification remains:** Should one transmittal support multiple independently assigned recipients with separate receipts, or exactly one assigned recipient? The proposal recommends multiple; do not treat this as approved until confirmed.
+
+Keep PMS-DOC-002/003, DEP-123/132, XWP-059/065 OPEN and TST-DOC-002/003 NOT_STARTED. Do not change application source, physical schema, live data, TEST/DEVELOP/Production, migrate, send email or deploy without separate authorization. Preserve Project → Module → Activity → Task → Sub-Task, zero-cost, TEST-before-Production and no-Production-change constraints.
+
+---
+
+## USER-APPROVED DOCUMENT CONTROL DECISIONS — 2026-12-17
+
+Read DEC-020 and DEC-021 in full. Both are binding design decisions, not implementation authorization.
+
+- Rejected revisions: Option C — both controlled same-revision reopen/resubmission with append-only review-attempt history and creation of a new sequential revision linked to the latest Approved predecessor. Preserve rejection events and all historical lineage.
+- Transmittal recipients: Option C — registered internal PMS-VRY users and formally registered external recipients with distinct identity, authorization and verification. Persist explicit assignment to the exact Project/document revision/transmittal. External verification must be zero-additional-cost compatible. Never infer historical recipients.
+- Tracking: PMS-DOC-002 / DEP-123 / XWP-059; PMS-DOC-003 / DEP-132 / XWP-065; TST-DOC-002 / TST-DOC-003. Findings/dependencies/XWPs remain OPEN; tests remain NOT_STARTED.
+- No implementation, schema initialization, live storage access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment is authorized.
+
+**Next exact action:** complete the target contracts for revision attempt/event history, sequence/supersession lineage, registered internal/external recipient identity, transmittal assignment and receipt proof. Reconcile schema, API authorization, UI/readback, audit, migration exceptions and deterministic offline acceptance; then continue the remaining whole-application design closure. Preserve Project → Module → Activity → Task → Sub-Task, zero-cost, TEST-before-Production and explicit Production authorization constraints.
+
+---
+
+## LATEST SOURCE-CONTRACT REVIEW — 2026-12-17
+
+Read-only Change Set and Document Control review completed.
+
+- Change Set: current source already preauthorizes every operation's exact canonical resource Edit/Delete action and Project assignment under the execution lock, before Prepared journal/business writes. The old missing-preflight wording in PMS-SEC-024 / DEP-126 was stale and is corrected. Both remain OPEN pending TST-SEC-014 behavioral and isolated TEST acceptance.
+- Change Set provenance remains blocked for Document_Register and Quality_Inspections (PMS-API-009 / DEP-114). DEP-070 append-only attempt history and DEP-069 reconciliation evidence retention remain open.
+- Document Control: existing findings PMS-DOC-001, PMS-DOC-002, PMS-GOV-005, PMS-SCH-024 and dependencies DEP-063/064/123/055 remain open.
+- New finding PMS-DOC-003 / DEP-132: transmittal receipt is not bound to a persisted intended recipient; caller-supplied authenticated email is accepted without matching an assigned recipient. TST-DOC-003 added, NOT_STARTED. Historical recipients must not be guessed.
+- No application/test source or live environment changed. Replay remains 31 implemented / 29 fail-closed. No gate, acceptance, dependency or finding was closed; no implementation or Production authorization was granted.
+
+**Next:** consolidate the remaining source findings into bounded canonical target contracts and acceptance coverage; retain fail-closed behavior wherever provenance or authorization cannot be proven. Preserve the canonical hierarchy Project → Module → Activity → Task → Sub-Task and all zero-cost/TEST-before-Production/no-Production-change constraints.
+
+---
+
+## LATEST REGRESSION VERIFICATION — 2026-12-17
+
+The offline regression initially found one documentation-induced failure: the authorization crosswalk had 15 columns while the repository test requires exactly 14 (174/175 passed). The crosswalk was corrected without changing the test: the canonical target endpoint names are now recorded inside the existing `Canonical_Target_Resource_Action_Disposition` field, and the original 14-column schema is restored. No test was weakened or modified.
+
+GitHub Actions run **49962498812** on commit `073c1f0a0068e98c69d252dfd37e21f5ad9ad918` completed successfully: **175 passed, 0 failed**, Node.js 24. The full offline regression job ran every repository test file. The latest source/test baseline remains unchanged; all work in this continuation is documentation-only. Do not describe the earlier 174/175 run as the final result.
+
+The current crosswalk is 14 columns on every row and retains canonical endpoint mappings in the existing target-disposition field. Canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. All source legacy identifiers are migration references only. Replay coverage remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed.
+
+**Next:** continue Change Set execution and Document Control revision source-contract/replay reviews. Preserve the zero-cost, TEST-before-Production and no-Production-change constraints.
+
+---
+
+## LATEST CHANGE GOVERNANCE SOURCE REVIEW — 2026-12-17
+
+Reviewed Change Request approval stages, Change Request transitions, and Unified Action create/update/transition contracts. Confirmed the existing PMS-SEC-026 / DEP-128 action-separation issue: the source chooses Approvals.edit or Approvals.approve from the requested status, not stage existence, so new stages can be created without Approvals.create or directly in a decision state. A further stage-level segregation gap is now recorded in the same finding: the assigned approver is checked against the authenticated actor, but not against the parent Change Request.Requested_By; final-transition actor independence does not prevent the requester from deciding their own stage. The target must reject requester self-decision at the stage boundary.
+
+Also confirmed DEP-113: approval assignees/delegators are persisted as email snapshots without Assigned_To_User_ID; DEP-121: ordinary Unified Action update can change Source_Module/Source_Record_ID; DEP-096: source record ownership is checked but no separate source-feature View grant is checked in the current source writer. `apiTransitionUnifiedAction` already has source-rule replay reauthorization; it was not newly enabled. Full source analysis is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 14 and the crosswalk. Existing findings/dependencies remain OPEN; no duplicate finding or replay policy was added.
+
+No application/test source or live environment was changed. Programme gates and acceptance status remain unchanged. Replay remains **31 implemented / 29 fail-closed**.
+
+**Next:** continue the remaining Change Set execution and Document Control revision source-contract/replay reviews; preserve immutable approval history, exact source provenance and fail-closed behavior.
+
+---
+
+## LATEST EVM CALCULATION / SNAPSHOT SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiCalculateEvmPeriod`. The current source gate is `Financials.create` through the legacy alias resolver; target is `Financial_Monitoring.create`. The writer requires the latest approved time-phased baseline, matching period-end dates, cumulative Approved EV/AC rows and one independently Approved completeness control per period. It stores immutable cumulative EV and AC source ID arrays and calculated metrics. However, the calculation path does not itself revalidate every EV execution-node ancestry, Quality Acceptance source and current evidence-document approval; cumulative AC/EV and derived metrics need finite-result guards; and the snapshot reader does not reconcile both source ID arrays (existing PMS-SCH-022, PMS-SCH-024, PMS-NUM-001 / DEP-052, DEP-055, DEP-095). Replay remains fail-closed pending deterministic full source/control/provenance/formula reconstruction. Evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 13 and the crosswalk.
+
+Replay remains **31 implemented / 29 fail-closed**. No replay policy, audit/dependency status, gate, acceptance status or implementation authorization changed. No application/test source or live environment was changed. The latest documentation-head workflow remains pending/queued until a completed conclusion is returned; no new test pass is claimed.
+
+**Next:** continue the remaining EVM/Change Governance source-contract review; keep unresolved endpoints fail-closed.
+
+---
+
+## LATEST PROGRESS LOG / REVIEW SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiSaveProgressLog` and `apiReviewProgressLog`. Target authorization must distinguish `Progress.create|edit|approve` from conditional `Project_Schedule.edit`: the latter is required only when an approved privileged workflow synchronizes a linked leaf Activity. These paths may update Activity progress/quantity/status/dates, recalculate hierarchy/Project roll-ups and write audit; rollback/read-back spans the secondary effects. A Progress approval must never imply schedule Edit. Completed replay remains fail-closed because current log status cannot prove whether the original request applied the Activity changes or reproduce the exact roll-up/audit response. Detailed source contract is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 12.
+
+No replay policy was enabled; coverage remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed. No source/test code or live environment was changed.
+
+**Next:** continue with the remaining high-impact progress/quality/EVM cross-ledger replay candidates; keep all uncertain paths fail-closed.
+
+---
+
+## LATEST QUALITY ACCEPTANCE / DERIVED PROGRESS SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiRecordQualityAcceptance` and the project progress engine. The source requires `Quality_Management.approve`, Project assignment, exactly one Activity/Task/Sub-Task execution target, same-Project ancestry and active state; Accepted Quantity-Based mode requires a leaf node. Evidence requires unique same-Project Approved document revisions. The optional source `WBS_ID` is only checked for same-Project ownership, not compared to the selected node's derived Module (existing PMS-GOV-002). The operation appends acceptance and audit, then recalculates derived progress; the response includes a generated ID and roll-up. Completed replay remains fail-closed because request-to-acceptance/audit provenance and current evidence/roll-up state cannot be safely reconstructed without rerunning mutations.
+
+Source node fields/enums are migration references only. The target uses canonical typed Activity, Task and Sub-Task identity; do not retain source `SUB_ACTIVITY`/ambiguous `TASK` labels as target values. Detailed evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 11. Replay remains **31 implemented / 29 fail-closed**; no audit/dependency status or gate changed, no code/test source or live environment changed.
+
+**Next:** continue the remaining source-specific replay review, including progress submission/review and any conditional Activity synchronization; keep unresolved endpoints fail-closed.
+
+---
+
+## LATEST HIERARCHY LIFECYCLE SOURCE REVIEW — 2026-12-17
+
+Reviewed the source Module/Activity and Task/Sub-Task archive/restore workflows. The existing execution-node restore path resolves legacy parent discriminators but does not itself enforce the canonical immediate Task parent before attempting restoration; the progress engine rejects direct Module/Activity Sub-Task ancestry later, triggering rollback. The target must enforce the typed `Task_ID` parent before mutation. The execution-node lifecycle also accepts but does not persist its reason argument (DEP-131 remains OPEN). All entity Archive and Restore actions remain separate from Edit under DEC-013/DEP-112/DEP-125. Full evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 10 and `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md` section 13.
+
+Replay remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed; no source/test code or live environment was changed. The latest documentation-head GitHub Actions run is still pending at the time of this note; do not claim a new pass until it completes.
+
+**Next:** review the Quality Acceptance and derived-progress replay contracts against the canonical leaf-node and evidence-document requirements; preserve fail-closed behavior where current source/evidence provenance cannot be reconstructed.
+
+---
+
+## LATEST HIERARCHY SOURCE-CONTRACT REVIEW — 2026-12-17
+
+The canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Source-to-target API names are recorded in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8 and the crosswalk's `Target_Endpoint_Name` column. In particular, source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Neither source function name is to be reused as a mismatched target name.
+
+The focused source review of `apiSaveActivity` and `apiSaveExecutionDependency` is recorded in section 9. It confirms conditional dependency authorization, same-Project hierarchy/ancestry checks, separate CPM relationship ownership, cycle/duplicate protection, progress roll-ups, audit and compensating rollback. Both remain fail-closed for completed replay because current state cannot uniquely reconstruct the original multi-record, audit and derived-response effects. No replay policy was enabled; count remains **31 implemented / 29 fail-closed**.
+
+No source or test code changed. No audit/dependency status, gate, acceptance status or implementation authorization changed. The last completed offline regression remains run 49959268508 (175 passed, 0 failed) on its recorded source/test baseline; subsequent changes are documentation-only. A workflow run associated with the current documentation head is pending and must not be described as passed until it completes.
+
+**Next:** continue the remaining source-specific replay review, prioritizing Project/Module/Activity/Task/Sub-Task lifecycle and derived progress/Quality Acceptance paths. Keep unresolved replay endpoints fail-closed and keep all live environments untouched.
+
+---
+
+# FOLLOW-UP SOURCE REVIEW ADDENDUM — 2026-12-17 — PROJECT CREATE CONTRACTS
+
+A focused source review of `apiCreateProject` and `apiCreateProjectBaseline` has been added to `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`, and their crosswalk evidence has been expanded.
+
+- `apiCreateProject`: current authorization is `Projects.create` with no Project ID; it writes a Project, creator Project_Assignments row and CREATE_PROJECT audit event with compensating rollback. The idempotency ledger does not provide a durable unique link to those secondary writes/audit event. A generated ID and matching current row alone do not prove the original create. Replay remains fail-closed.
+- `apiCreateProjectBaseline`: current source requires `WBS_Schedule.approve`, active Project and no unapplied approved Change Request; it captures an immutable snapshot, while the response omits `Snapshot_JSON` and audit Updated_Value records only ID/Project/revision. The original snapshot cannot be proven from the cached response. Replay remains fail-closed.
+- Replay count remains **31 implemented / 29 fail-closed**. No policy was enabled, no target authorization mapping was approved, and no audit/dependency status changed.
+
+**Next:** continue the source-specific review of the remaining create/update and hierarchy workflows. Do not add replay policies where request-to-write provenance, current authorization, ownership, secondary effects or exact response disclosure cannot be fully proven. Keep all uncertain endpoints fail-closed.
+
+---
+
+# LATEST VERIFIED SOURCE/TEST CHECKPOINT — 2026-12-17
+
+**Authoritative branch at test time:** `modernization/control-baseline`, commit `e9c7af11322c72700dc8d0d404bb4724375db6cf`.  
+**GitHub Actions:** [run 49959110646](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49959110646), workflow run 138 — **175 passed, 0 failed**, Node.js 24. The workflow executed every repository test file; the final lock-release flush recovery case passed.  
+**Source/test scope:** the 10 commits after `bbc2764cffe933bd4bdf3676cc813dc02044bc30` are documentation-only; no application or test source changed. The replay review remains **31 implemented / 29 fail-closed**. No new replay policy was enabled.  
+**Limit:** offline regression only; not Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live environment or deployment was accessed or changed. The documentation-only commit(s) following this test do not change the tested source.
+
+---
+
+# LATEST CHECKPOINT ADDENDUM — 2026-12-17 — DOCUMENTATION HEAD REGRESSION VERIFIED
+
+**Authoritative branch HEAD:** `30d1d63ced9b7e37aa28e078fecc93cb031e4210`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30` (source files unchanged in the documentation-only commits after this baseline).  
+**GitHub Actions:** [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935), job “Complete Node.js offline regression” — **175 passed, 0 failed**, Node.js 24. The workflow ran every repository test file and completed successfully. The log also confirms the final lock-release flush recovery test passed.  
+**Branch inventory:** `main` (default, non-authoritative) and `modernization/control-baseline` (authoritative). Default-branch HEAD recorded as `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`.
+
+## What changed since the source/test baseline
+
+The five commits after `bbc2764` are documentation-only. They added `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`, corrected five source-evidence rows in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`, and updated `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `MASTER_CONTROL.md` and this continuation prompt. No application source, test source, target authorization decision, audit status or dependency status changed.
+
+## Current replay position
+
+**31 implemented source-rule replay policies / 29 fail-closed endpoints** of 60 idempotent endpoints. No new policy was enabled by the remaining-endpoint review. The five crosswalk corrections are source-description corrections only; they do not approve target resource/action mappings.
+
+## Exact next action
+
+Continue the remaining 29 endpoint source-contract analysis, selecting the next create/update candidate only if the entire current authorization, actor identity, generated-record resolution, Project ownership/assignment, secondary writes, audit evidence and exact response disclosure can be reconstructed read-only and behaviorally tested. Otherwise retain fail-closed behavior. Do not modify live Apps Script/Sheets, permissions, Script Properties, triggers, TEST/DEVELOP/Production data, or deploy. Keep the audit/dependency/acceptance/work-package/handoff registers synchronized; change audit/dependency statuses only when supported by new evidence.
+
+---
+
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Source/test commit:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**GitHub Actions:** [run 49957608488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957608488) passed **175/175** Node.js offline tests; 0 failed, 0 cancelled, 0 skipped.  
+**Branch HEAD before this documentation update:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`.  
+**Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
+
+## Replay-policy progress
+
+The authorization crosswalk now records **31 implemented source-rule replay policies / 29 fail-closed endpoints** among 60 idempotent mutation endpoints. This is current-source replay reauthorization only; it does not approve draft target permission mappings or close underlying audit findings.
+
+Two additional create-replay policies are implemented and behaviorally tested:
+
+- `apiSaveMeetingRecord`: current `Meeting_Management.create`, Project assignment and active Project; unique current Meeting_ID and same-Project ownership; same original creator; current Scheduled state; current chair membership; exact minimal success response.
+- `apiSaveChangeRequest`: current `Change_Management.create`, Project assignment and active Project; unique current Change_Request_ID and same-Project ownership; `Requested_By` must match the authenticated actor; current Draft state; current supporting-document validity and captured source-baseline identity/revision; exact minimal success response.
+
+The EVM tranche remains eight of nine implemented. `apiCalculateEvmPeriod` stays fail-closed: its calculation path does not itself revalidate all current execution references, Quality Acceptance links and approved evidence documents needed for safe replay disclosure. Full cumulative formula, control, provenance and exact snapshot recomputation is also still required. Do not weaken this to ID/status-only matching.
+
+## Remaining review and programme status
+
+The remaining 29 unresolved endpoints cover Project creation/baselines, WBS/Activity/Task/Dependency writes, progress, Quality Acceptance, Change Governance transitions/approvals, calendar, trigger, escalation, deletion and archive workflows. Complex multi-record writes, progress rollups, hierarchy/reference checks, deferred capabilities and deletion audit correlation remain distinct replay-policy blockers. Continue the holistic source review; add policies only where current authorization, ownership, actor, response disclosure and side effects can be completely reconstructed and behaviorally tested.
+
+Existing findings remain OPEN: `PMS-SCH-024`, `PMS-NUM-001`, `PMS-SCH-022`, `PMS-SEC-022 / DEC-013`, and `PMS-SEC-023 / DEC-014`. No new finding was created and no audit/dependency status changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN; WP-03 remains AUDITING.
+
+## Verification and boundary
+
+The 175/175 result is the complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
+
+**Next exact action:** continue the holistic endpoint review, prioritizing high-impact hierarchy, progress, Quality/Change Governance and lifecycle/deletion paths. Keep every unresolved endpoint fail-closed until its complete source-specific replay contract and behavioral tests pass. Keep tracking documents synchronized and do not modify live environments.
+
+---
+
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
+
+**Authoritative branch:** \`modernization/control-baseline\`  
+**Source/test commit:** \`402e317d28f126b781174636e05ecdacf3437c4e\`  
+**Full offline regression:** [GitHub Actions run 49950217245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950217245) — **157 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Fixed-key Project Controls registry update replay
+
+Added read-only update replay reauthorization for \`apiSaveProjectControlRecord\`:
+- The caller-supplied registry key must be an own key of the fixed server-side \`CONTROLS_REGISTRY_CONFIG\`; arbitrary/prototype keys are rejected.
+- The original payload must contain the configured record ID. Create replay remains fail-closed.
+- Current permission is resolved from the fixed registry entry's \`cfg.module\` and requires \`edit\`; current Project assignment and active Project are rechecked.
+- The record is resolved only through the configured table and ID column, and current Project ownership is enforced.
+- The stored response must have the exact \`{success, record}\` shape and its record fields must exactly match the current row. Volatile \`_rowIndex\` is excluded from comparison.
+- Any supplied Module references are revalidated using the same source reference validator.
+
+This policy does not change target resource/action mapping approval. The replay crosswalk now records **20 implemented source-rule policies** and **40 fail-closed/not implemented** idempotent endpoints.
+
+## Deletion replay remains fail-closed
+
+Deletion endpoints return a minimal success response after removing the source record. The current audit record stores a before-image, but the replay policy interface does not carry a unique audit-event identity or durable request-to-audit link. A record ID/action match alone cannot distinguish repeated delete/recreate/delete lifecycles. Therefore no deletion replay policy was enabled. Deletion endpoints remain fail-closed until the audit/request evidence can uniquely identify the original mutation without guessing.
+
+## Verification and boundary
+
+The 157/157 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It is not Apps Script/Sheets integration or TEST acceptance. No live spreadsheet, permission grant, historical record, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
+
+**Next exact action:** continue reviewing WBS archive/delete and dynamic-registry delete replay. Keep them fail-closed until their original audit event, ownership, lifecycle and reference-integrity evidence can be uniquely reconstructed. Then proceed through EVM and remaining source-specific workflow policies.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 19 REPLAY POLICIES
+
+**Authoritative branch:** \`modernization/control-baseline\`  
+**Verified source/test commit:** \`3455467310df01d24add0f1f53805b8f9bd61d49\`  
+**Full offline regression:** [GitHub Actions run 49949599196](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49949599196) — **156 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Three additional update-only replay policies
+
+Added read-only completed-replay reauthorization for:
+- \`apiSaveFinancialItem\` — current \`Financials.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+- \`apiSaveProcurementItem\` — current \`Procurement.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+- \`apiSaveTeamWorkloadAssignment\` — current \`Team_Workload.edit\`, active Project and assignment, exact response-field/current-row match, and linked Module ownership.
+
+These policies deliberately authorize only update replays with an existing record ID in the original payload. Create requests have no existing payload ID and remain fail-closed; no generated ID is inferred from a mutable or incomplete response. A replay never reruns the mutation. The helper rejects unexpected response shapes, missing records, stale returned fields, changed Project ownership, archived records/Modules, and revoked permission or assignment.
+
+The crosswalk now records **19 implemented source-rule replay policies** and **41 fail-closed/not implemented** idempotent endpoints. This is replay-readiness evidence only; it does not approve the draft target resource/action mappings.
+
+## Verification and boundary
+
+The 156/156 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It does not establish Apps Script/Sheets runtime behavior or TEST acceptance. No live spreadsheet, grants, historical records, Script Properties, triggers, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
+
+**Next exact action:** review the remaining deletion and dynamic-registry idempotent endpoints against their audit-log ownership, fixed registry configuration, exact response disclosure and secondary-reference preconditions. Keep unresolved endpoints fail-closed; add policies only where source evidence and behavioral tests establish the complete read-only reauthorization contract.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 16 REPLAY POLICIES
+
+**Branch before documentation update:** `3a4ecdcca2850df48993ab21fbc64c587e820be9`  
+**Latest full offline regression:** [GitHub Actions run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644) — **155 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Additional Project-level replay policies
+
+Added source-rule policies for `apiUpdateProject` and `apiArchiveProject`. Both require current `Projects.edit`, current Project assignment and exact Project identity. The stored full Project response must canonically match the current Project row, so later changes withhold stale responses. The archive/restore policy also verifies the current archived state against the original `archiveFlag`; it uses a Project-specific resolver so a valid restore replay is not rejected merely because the Project is archived.
+
+The registry and crosswalk now record **16 implemented source-rule replay policies** and **44 fail-closed/not implemented** idempotent endpoints. The target authorization crosswalk remains draft; these policies preserve current source checks and do not approve target resource/action mappings.
+
+Behavioral tests cover exact Project response matching, stale response denial, and archive-state matching. Full offline regression passed 155/155. No live app, TEST or Production resources were changed.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — REPLAY AUTHENTICATION REGRESSION
+
+**Branch before documentation update:** `3c83acde6fc88c55c40c74a76d1a0992fc5c43dd`  
+**Latest full offline regression:** [GitHub Actions run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) — **153 passed, 0 failed, 0 skipped** on Node.js 24.
+
+The 14 endpoint-specific policies remain unchanged. Added behavioral tests for the completed-replay dispatcher verifying that it invalidates the relevant table cache paths, rebuilds context using the current token, verifies the authenticated actor against the original ledger actor before calling the endpoint policy, passes raw stored response JSON to the policy, and rejects actor changes or policy denials. The crosswalk still records 14 implemented source-rule replay policies and 46 fail-closed/not implemented; target authorization decisions remain draft.
+
+No live Apps Script/Sheets, TEST or Production resources were modified or accessed. This is offline validation only, not TEST acceptance.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 14 REPLAY POLICIES
+
+**Branch before documentation update:** `2a5f9bd67a83e7d67a3a91b728fdb1fc6a823147`  
+**Latest policy/test commits:** `7c250328ef9cb77abdd535e77be3af46e3a00377` / `2a5f9bd67a83e7d67a3a91b728fdb1fc6a823147`  
+**Latest full offline regression:** [GitHub Actions run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) — **150 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Replay policy coverage
+
+The registry now contains 14 source-evidence-backed, read-only endpoint policies:
+- Document: create revision, submit for review, acknowledge transmittal, approve and reject revision.
+- Quality: create NCR, create Quality Action, save inspection request, record inspection result, verify Quality Action, transition Quality Action and transition NCR.
+- Governance: transition Unified Action and transition Meeting.
+
+Create policies resolve the new record ID from the stored response, then verify current Project assignment, exact record ownership and expected current record state. Document revision creation also checks the returned revision number against the stored record. Quality inspection result replay checks that the result value and Completed state still match the current record. Existing transition/review policies continue to check current action grants and response/current-record status.
+
+The crosswalk's separate replay columns now report **14 implemented source-rule reauthorization policies** and **46 fail-closed/not implemented** idempotent endpoints. Target authorization decisions remain draft; replay readiness does not approve target resource/action mappings.
+
+## Validation
+
+Behavioral offline tests now cover new-record ID resolution in addition to current-record authorization, assignment revocation, cross-Project ownership, archived records and stale response status. The complete suite passed 150/150. This remains offline validation only, not Apps Script/Sheets integration or TEST acceptance. No live application, TEST or Production resources were modified or accessed.
+
+**Next:** continue the remaining 46 endpoint reviews. Prioritize dynamic registry, deletion, WBS hierarchy/archive/restore, secondary writes and EVM segregation. Do not enable an endpoint without exact current authorization and response-disclosure evidence.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — ENDPOINT-SPECIFIC REPLAY POLICIES
+
+**Authoritative branch before this documentation commit:** `70f3deb367a82ded4632cf8aa9e1bee870c128ce`  
+**Policy implementation:** `202738545fdc305fc10734be41e41cb5381f76c8`  
+**Behavioral regression tests:** `70f3deb367a82ded4632cf8aa9e1bee870c128ce`  
+**Latest full offline regression:** [GitHub Actions run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954) — **148 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Nine implemented replay policies
+
+The explicit registry now has source-evidence-backed, read-only reauthorization policies for:
+- `apiApproveDocumentRevision`
+- `apiRejectDocumentRevision`
+- `apiSubmitDocumentRevisionForReview`
+- `apiAcknowledgeDocumentTransmittal`
+- `apiVerifyQualityAction`
+- `apiTransitionQualityAction`
+- `apiTransitionQualityNcr`
+- `apiTransitionUnifiedAction`
+- `apiTransitionMeetingRecord`
+
+These policies recheck the exact current source permission, current Project assignment, exact record-to-Project ownership, and the stored response identity/status against the current record. The transmittal acknowledgement policy also checks that the authenticated caller remains the recipient and that the stored transmittal/receipt details match the current Document Register row. For Quality NCR and Meeting transitions, a close operation requires the current approve action.
+
+The policy helper rejects archived records. A stale stored status, missing record, cross-Project record, archived record or revoked assignment withholds the cached response. Policies parse the raw stored JSON only after the current authenticated context has been reconstructed.
+
+## Remaining 51 idempotent endpoints
+
+The crosswalk now includes separate `Replay_Policy_Status` and `Replay_Policy_Evidence` columns. This does not change the draft target authorization decisions in `Crosswalk_Status`. Nine policies are marked `IMPLEMENTED_SOURCE_RULE_REAUTHORIZATION`; the remaining 51 are `FAIL_CLOSED_NOT_IMPLEMENTED`. Non-idempotent endpoints are `NOT_APPLICABLE`.
+
+The remaining endpoints include complex create/update payloads, deletion, dynamic registries, WBS hierarchy ownership and archive/restore, secondary writes, EVM segregation of duties, trusted global administration, and DEC-019-blocked capabilities. They remain blocked until their precise response disclosure and ownership rules are implemented and tested.
+
+## Cache behavior verified against Database.gs
+
+Only `Role_Permissions` and `System_Settings` are CacheService-backed. The replay check invalidates `Role_Permissions` before rebuilding the context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets by the authentication/context functions; their invalidation calls are harmless no-ops unless those tables are later made cacheable. Do not describe all four as cached tables.
+
+## Validation and limitations
+
+The offline regression now includes behavioral harness checks for successful current-record replay authorization, revoked Project assignment, changed Project ownership, archived records and stale response status. The complete suite passed 148/148. This does not prove Apps Script/Sheets integration or TEST acceptance. No live data, permission grants, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. No paid service was introduced.
+
+**Next:** continue the endpoint-by-endpoint review for the remaining 51 idempotent endpoints. Do not enable a policy without source evidence, exact response-record resolution and a passing behavioral regression. Keep Production behind explicit separate authorization.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — COMPLETED REPLAY MITIGATION
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest verified branch HEAD before this documentation update:** `d870538df8b0f3a8526918f0921dedb6a98c8302`  
+**Source correction commit:** `f8c6be0a22599c98d1c75c29a9661b8d1a41de65`  
+**Regression-test correction commit:** `d870538df8b0f3a8526918f0921dedb6a98c8302`  
+**Latest full offline regression:** [GitHub Actions run 49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) — **144 passed, 0 failed, 0 skipped** on Node.js 24 / GitHub-hosted Ubuntu.
+
+## Completed interim security mitigation
+
+- `Security.gs` now requires an approved endpoint-specific replay policy before disclosing any stored `COMPLETED` idempotency response.
+- The replay policy registry is intentionally empty because all 60 idempotent endpoints in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` remain `DRAFT_NOT_APPROVED`.
+- Therefore, matching completed replays currently fail closed with a reconciliation instruction. They do not disclose cached response data and do not rerun the original mutation.
+- The policy hook invalidates the Role_Permissions cache and reconstructs current authentication context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets on the current context path (they are not CacheService-backed in Database.gs). It confirms the original actor and requires an endpoint policy to approve current authorization and response disclosure before a cached response can be returned.
+- Regression coverage verifies that the policy gate runs before cached JSON parsing and that the completed replay branch does not dispatch the mutation.
+
+**Important limitation:** this is a protective interim mitigation, not completion of endpoint-specific replay authorization. Completed-request retries are intentionally unavailable for all 60 endpoints until their source authorization, exact Project/record ownership and response-disclosure rules are reviewed and approved. Clients must reconcile the original operation; they must not resubmit it with a new key merely to bypass this block.
+
+## Remaining security work
+
+1. Build and verify endpoint-specific policies from source evidence, including dynamic registry keys, hierarchy ownership, EVM segregation of duties, workflow state, conditional secondary writes, trusted Administrator operations and DEC-019 blocks.
+2. Add behavioral tests for grant revocation, Project-assignment removal, changed record ownership, archived records, actor mismatch, cache invalidation and no duplicate mutation/audit.
+3. Complete semantic request-schema review for all 107 endpoints and remaining crosswalk-driven source/target corrections.
+4. Run a consolidated full offline regression after the complete endpoint-policy tranche.
+5. Keep TEST integration and all Production actions behind their existing separate authorization gates.
+
+Offline tests do not establish Apps Script/Sheets integration, TEST acceptance or Production readiness. No grants, permission rows, historical records, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. No paid services were introduced. Programme gates, acceptance scenarios and dependency statuses remain unchanged.
+
+---
+
+# LATEST VERIFICATION ADDENDUM — 2026-12-17
+
+**Latest source/test commit:** `4dd39c0fc7ff9e0f83ba49daf838f897f9fe1870`  
+**Latest automated regression:** [GitHub Actions run 49942958810](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942958810) — **143 passed, 0 failed, 0 skipped**.  
+**Additional UI safeguard:** Digest Trigger UI now disables enabling when no schedule is active; an existing active schedule can still be unchecked/disabled. The server rejects enabling and the scheduled handler remains inert under DEC-019.  
+**Outstanding top priority:** completed idempotency replay still requires endpoint-specific current reauthorization and exact record-ownership checks. Do not treat the RPC security tranche as complete.
+
+---
+
+# CURRENT CHECKPOINT — APPROVED OFFLINE RPC SECURITY IMPLEMENTATION IN PROGRESS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD before this documentation checkpoint:** `264521dee5418b32ac4e2c6ded1c5315dac1106b`  
+**User direction:** complete the design efficiently, then begin execution as soon as the required design and TEST gates permit; zero additional operating cost is mandatory.  
+**Automated regression:** GitHub Actions run [49942515680](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942515680) — **143 passed, 0 failed, 0 skipped** on Node.js 24 / GitHub-hosted Ubuntu. This is offline Node testing, including source-contract tests; it is not Apps Script/Sheets integration or TEST acceptance.
+
+## Completed offline implementation in this tranche
+
+- Added GitHub Actions workflow `.github/workflows/core-execution-offline-regression.yml`; pushes to this authoritative branch run `node --test tests/*.test.js`.
+- `Security.gs`: declared request schemas are enforced on direct authenticated RPC wrappers, legacy `apiDispatch`, and `apiDispatchV2`; missing schemas fail closed.
+- `Security.gs`: `apiArchiveExecutionRecord` Project_ID is included at positional argument index 2 in the idempotency Project scope (existing DEP-105 / TST-SEC-008).
+- `ChangeSet.gs`: all Change Set operations receive canonical resource/action preflight before Prepared journal or business writes. Generic deletes for conditionally applicable Document_Control and Quality_Management remain fail-closed.
+- `Code.gs`: System Readiness and Digest Trigger Status require trusted Administrator identity; trigger configuration no longer depends on Projects.view and may only disable existing triggers while DEC-019 dispatch is deferred.
+- `Code.gs` / `index.html`: Unified PMO Digest read and export are separate. Read checks the exact nine-source View union and withholds clipboard-ready text; Export checks the exact nine-source Export union before returning text. The UI requests Export only when Copy is selected.
+- `Code.gs`: manual and scheduled PMO digest dispatch are blocked/inert; snapshot and escalation read/write are blocked under DEC-019.
+- `Code.gs` / `index.html`: Client Presentation metadata checks Projects, Modules, Permits, Milestones, Deliverables and Risks View grants and omits bearer token/share URL fields. Generation/publication remains blocked under DEC-019.
+- `Code.gs`: adopted section 36 progress policy is applied to weighted recalculation; Gantt quick-update uses Activities.edit; linked Progress Log Activity synchronization requires Project_Schedule.edit.
+- Added `tests/security_rpc_ingress_contract.test.js` and `tests/security_rpc_target_controls.test.js`; the complete repository suite currently reports 143/143.
+
+## Critical remaining work — do not mark the security batch complete
+
+1. **Completed idempotency replay reauthorization is still outstanding.** The current replay path can still return cached `Response_JSON` without a fixed endpoint-specific policy, current canonical View/source-union checks, and exact record-ownership verification. Do not claim this vulnerability is fixed, and do not weaken it with guessed generic mappings.
+2. Expand semantic validation of nested request schemas endpoint-by-endpoint: required fields, field bounds, enums, array item contracts and cross-field invariants. Do not reject unknown fields without compatibility evidence.
+3. Complete remaining crosswalk-driven corrections and tests: dynamic registry authorization, Project Register View gate, endpoint-specific record ownership, `apiSaveProjectWbsDepth` retirement/read-only disposition, exact report/CSV export unions, and remaining endpoint response-sensitivity controls.
+4. Review the current source and test diffs together, then run one consolidated full regression after the complete tranche. The 143 passing tests do not prove Apps Script runtime or live Sheets behavior.
+5. Continue whole-application design closure; do not mistake this RPC tranche or the 14-table Core Execution first slice for a completed application design.
+
+## Programme state and non-negotiable controls
+
+- WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependencies remain OPEN.
+- Master Audit Register remains 117 findings (92 OPEN, 7 DESIGN_REQUIRED, 3 AUDITING, 15 blank statuses). Dependency Register remains 127 rows (110 OPEN, 13 AUDIT_REQUIRED, one NOT_STARTED, one blank and two malformed status cells). Do not guess or silently repair statuses.
+- No grants, permission rows, historical records, Script Properties, live triggers, emails, snapshots, TEST/DEVELOP resources, or Production data were modified or accessed.
+- No live Apps Script/Sheets execution, migration, deployment, or Production change is authorized by this approval. TEST validation remains mandatory before Production; Production requires separate explicit authorization.
+- Use only free repository tooling and GitHub Actions for offline validation. No paid APIs, Gemini generation, subscriptions, or new operating-cost services.
+- Preserve historical data and IDs. Legacy names remain migration-source references only, never target architecture conventions.
+- No branch merge or new branch. Keep changes on `modernization/control-baseline`; leave `main` and `audit/repository-review` untouched.
+
+**Next action:** continue the approved offline RPC security batch by designing and implementing endpoint-specific completed-replay reauthorization from the 107-row crosswalk, including explicit record-owner resolvers and fail-closed handling for dynamic/blocked endpoints. Add deterministic regression coverage before considering the batch ready for merge or TEST.
+
+---
+
+## Superseded historical checkpoint follows
+
+# HISTORICAL CHECKPOINT — RPC SECURITY CROSSWALK RECONCILED (SUPERSEDED)
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Source code review base:** `edeae99420411b7080fde724fa538e92016a4fd6` (reviewed executable source files unchanged in this tranche)  
+**Crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` (107 endpoint rows; blob `cfeaea39bf2cfb4a543f084ce80e81dd883081a6`)  
+**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` (blob `4c8dfe45dd04d387fc390e48cfdeb8d8518e6cc9`)  
+**Authorization audit:** `docs/modernization/ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` Section 70 (blob `9b0b17b13e06c28f2a7234b71dd5d91e1144a39f`).
+
+## Verified endpoint crosswalk
+
+- 107 private RPC allowlist endpoints; 60 idempotent mutation endpoints.
+- 109 request-schema entries overall: all 107 allowlisted endpoints plus password login and logout. 30 nested-object schema definitions.
+- 73 endpoint bodies contain a direct `assertPermission_` call; 34 do not. The 34 are not assumed unprotected: they include helper-based authorization, trusted-Administrator checks, composite per-resource flags, authenticated context routes and the public Google credential login route.
+- Crosswalk structure validated: 107 unique endpoint rows; all source function definitions/signatures located; 107/107 schema entries present; no legacy-oriented target resource names; no unsupported target resource/action references against the binding matrix. Conditional actions remain conditional.
+
+## Confirmed entry-path and replay findings
+
+1. Direct callable wrappers enforce authentication but do not invoke the common request-schema validator.
+2. Legacy `apiDispatch` enforces allowlisting/authentication but omits common request-schema validation. `apiDispatchV2` validates before dispatch.
+3. The common validator returns true if a schema is missing; nested validation is partial and does not generally reject unknown keys or establish every field bound, enum, array-item or cross-field constraint.
+4. A matching COMPLETED idempotency replay returns cached response before endpoint-specific authorization/record/workflow checks are re-run.
+5. `apiArchiveExecutionRecord` has Project_ID as its third primitive argument, but `idempotencyProjectScope_` omits that positional mapping. Its payload fingerprint still includes Project_ID, so this is a Project-key namespace collision/availability defect, not evidence of cross-Project cached disclosure. Existing DEP-105 and TST-SEC-008 are reused.
+6. `apiApplyApprovedChangeSet` checks Approvals.approve but lacks atomic per-operation resource/action preflight before its Prepared journal/business writes. Existing PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062 applies.
+7. Unified Digest read requires the nine-source View union; Copy Digest must separately require the exact nine-source Export union before returning exportable digestText.
+8. `apiGetPresentationScopeOptions` currently returns `shareToken` and `shareUrl` through ordinary metadata and reads source datasets without independent source View checks. `apiGenerateClientPresentation` also returns a token/URL but remains deferred/blocked.
+9. `apiSaveProjectWbsDepth` is a fixed-depth compatibility endpoint, not a target hierarchy mutation. Retire or make it read-only/no-op; do not invent a write grant.
+10. Adopted section 36 policy governs derived progress: Project_Schedule.edit for explicit recalculation; Projects.edit only when Progress_Method changes; Quality_Management.view for accepted-quantity mode; derived hierarchy writes remain constrained internal effects. Gantt quick-update requires Activities.edit; linked Progress Activity synchronization additionally requires Progress.approve and Project_Schedule.edit.
+11. System Readiness and Digest Trigger Status are not fully aligned with the trusted-Administrator-only boundary. Digest Trigger configuration writes do perform an Administrator check under lock; preserve that check and remove unnecessary Project-grant dependency in the target.
+12. Project Register requires Projects.view in addition to page/Project-scope checks; Meeting and Change Request save endpoints currently use Create checks for updates; schedule CSV export needs the full canonical Export union.
+
+## Canonical and DEC-019 reconciliation
+
+The crosswalk records the canonical five-level hierarchy mapping (source Sub-Activity save → Tasks; source Task save → Sub_Tasks), separate Archive/Restore actions, Users_Admin identity boundaries, exact composite source View unions, dynamic registry/report keys, export unions, Project scope and response sensitivity. The binding 14-row DEC-019 disposition remains unchanged: digest dispatch, snapshot capture/read, escalation read/write and Client Presentation generation/publication remain blocked/deferred; System Readiness and trigger status/configuration are trusted-Administrator-only; presentation metadata must redact bearer values.
+
+## Register reconciliation
+
+- Reused existing IDs; no new audit/dependency/test IDs were created.
+- TST-API-002 now covers consistent request-schema enforcement across direct wrappers, legacy `apiDispatch` and `apiDispatchV2`, plus nested schema/writer parity.
+- TST-SEC-008 now explicitly covers the third-argument Project_ID scope for `apiArchiveExecutionRecord`; XWP-013 references existing DEP-105.
+- All 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN.
+- Master register remains 117 findings (92 OPEN, 7 DESIGN_REQUIRED, 3 AUDITING, 15 blank statuses). Dependency register remains 127 rows (110 OPEN, 13 AUDIT_REQUIRED, one NOT_STARTED, one blank and two malformed status cells). No unresolved register values were guessed or silently repaired.
+
+## Diverged offline branch
+
+The existing `offline/core-execution-lock-release-recovery` branch has four documentation-only commits ahead, including Section 70 and three checkpoint updates. Its Section 70 evidence has been reconciled into the authoritative crosswalk, correction scope, audit Section 70 and existing traceability registers. It remains divergent and was **not merged**. No new branch was created; `main` and `audit/repository-review` were not modified.
+
+## Proposed offline correction scope and boundary
+
+`RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` defines one coordinated batch for consistent schema enforcement across direct wrappers, compatibility dispatch and V2 dispatch, plus read-only current authorization revalidation before cached idempotency replay disclosure. It includes archive scope extraction, Change Set operation preflight, digest Export, bearer redaction and a consolidated regression plan.
+
+This scope is a proposal for review, not implementation authorization. **No Security.gs/Code.gs/Governance.gs/EVM.gs/ChangeSet.gs source code, grants, permission rows or tests have been changed.** The 124/124 Core Execution result remains user-reported synthetic/fake-port evidence only. No live Apps Script/Sheets, TEST/DEVELOP/Production, spreadsheet, Script Property, trigger, email, migration or deployment was accessed or changed.
+
+WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Zero-cost, historical preservation, no silent mapping, TEST-before-Production and separate explicit Production authorization remain binding.
+
+**Exact next action:** review the 107-row endpoint crosswalk and correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch and request one fresh-ZIP full regression, not repeated micro-tests.
+
+---
+
+
+---
+
+
+---
+
+
+---
+
+# RPC SECURITY IMPACT REVIEW — CURRENT SOURCE VERIFIED — 2026-12-17
+
+**Candidate branch:** `offline/core-execution-lock-release-recovery`  
+**Source HEAD reviewed:** `445a7677dc1541642c3a0b8c64e31a96b16f622a`  
+**Authoritative programme branch:** `modernization/control-baseline` (unchanged).  
+**Disposition:** source finding confirmed; no RPC implementation change made.
+
+## 1. Completed idempotent replay skips endpoint-specific authorization
+
+In `Security.gs`, `dispatchIdempotentMutationV2_` authenticates the current actor and derives actor/endpoint/Project/key scope. When a matching ledger row has status `COMPLETED` and the payload fingerprint matches, it returns `JSON.parse(Response_JSON)` at the replay branch before calling `apiDispatch`. Therefore the endpoint function's current authorization and business preconditions are not re-executed on replay.
+
+Positive source examples:
+- `Code.gs apiUpdateProject` performs `assertPermission_('Projects', 'edit', projectId)` at the start of execution.
+- `Code.gs apiSaveActivity` checks Schedule Activity permissions, record ownership, and any dependency permission before mutation.
+- `Governance.gs apiSaveMeetingRecord` checks `Meeting_Management.create` and Project assignment.
+- `Governance.gs apiRecordChangeApproval` checks the current Approvals action, Project assignment, approver assignment, role and workflow order.
+
+A user's grant or Project assignment can change after the original request completed. The actor/endpoint/Project/key identity scope does not itself prove that the actor remains authorized. A matching replay can therefore disclose the previously stored response without re-running the endpoint-specific authorization checks. This is a confirmed authorization revalidation gap in the current code path, not evidence that any live request was exploited.
+
+**Required target behavior:** re-resolve current identity, exact endpoint resource/action requirements, Project assignment, record ownership and relevant workflow/state preconditions before disclosing a cached response. The check must be read-only and must not re-run the mutation. Composite endpoints require all source checks. Define a reviewed endpoint-to-authorization contract rather than guessing from function names or reusing a broad role gate.
+
+## 2. Direct callable endpoint wrappers enforce authentication only
+
+`installApiAuthenticationGuards_` wraps each name in `PMS_API_ALLOWLIST_` and checks only that `getCurrentUserContext_()` is authenticated before calling the original function. The endpoint name is available in the wrapper closure, but no common argument/schema validator is called there.
+
+By contrast, `apiDispatchV2` calls `validateApiV2Request_(endpoint, args)` before dispatch. `apiDispatch` does not call that validator, and `validateApiV2Request_` returns true when an endpoint has no entry in `API_V2_REQUEST_SCHEMAS_`. The versioned schemas therefore do not establish complete validation coverage for all allowlisted endpoints or all direct calls.
+
+This confirms an inconsistent validation boundary. It does **not** establish that every direct endpoint is exploitable: individual endpoint implementations contain their own validation and authorization checks, and some request schemas are intentionally versioned/partial. A blanket invocation of the current V2 validator from every wrapper is not safe until schema coverage and legacy argument compatibility are reconciled.
+
+**Required target behavior:** inventory every callable endpoint and its accepted argument contract; classify direct-call compatibility; complete authoritative schemas for all exposed routes; then enforce the same endpoint-specific validation at every supported entry path before endpoint execution. Preserve login/logout and explicitly public tokenized endpoints under their separate contracts. Unknown/unclassified routes fail closed only after an approved compatibility transition plan.
+
+## 3. Decision boundary and next implementation tranche
+
+DEC-019 explicitly approves target authorization design only; it does not authorize resolver/endpoint changes, grant creation, migration, runtime integration, or deployment. The current branch contains no endpoint authorization policy registry that can be safely applied to all existing legacy endpoints without further design and crosswalk work.
+
+Accordingly, this review makes no Security.gs changes and does not modify `PMS_API_ALLOWLIST_`, `API_V2_REQUEST_SCHEMAS_`, the idempotency ledger, grants, source permissions, or any live data. Existing DEP-100 / DEP-125 and the authorization coverage audits remain open; do not close or silently reinterpret them. The replay reauthorization and universal entry-point validation gaps require explicit endpoint-level crosswalks and regression coverage as part of the authorized target implementation tranche.
+
+**Next action:** prepare a bounded endpoint security crosswalk from `PMS_API_ALLOWLIST_` and `PMS_IDEMPOTENT_MUTATION_ENDPOINTS_` to exact canonical resource/action, Project/record scope, workflow checks, accepted argument schema, and response sensitivity. Reconcile all 14 DEC-019 PMO endpoint dispositions and existing DEP-100/DEP-125 constraints. Do not change legacy RPC code or target grants until that crosswalk and implementation scope are approved.
+
+**Evidence boundary:** static current-source review only. No endpoint was invoked, no ledger or spreadsheet read at runtime, no user grants changed, no tests were added for the legacy RPC path, and no Apps Script deployment or TEST/DEVELOP/Production resource was accessed or changed.
+
+---
+
+# VERIFICATION RESULT — LOCK-RELEASE RECOVERY CANDIDATE — 2026-12-17
+
+**User-run full offline test suite: PASS — 124/124.**
+
+The user executed `node.exe --test` from the extracted candidate branch's `tests` directory and supplied the complete output in the conversation. Reported summary:
+
+- tests: 124
+- pass: 124
+- fail: 0
+- cancelled: 0
+- skipped: 0
+- todo: 0
+- duration: 311.4315 ms
+
+The new regression test `lock release response loss after commit reports committed outcome without compensation` passed. The full run also passed the hierarchy/domain, physical contract, 45 physical adapter, schema package, authorization, service, and core execution port test groups shown in the supplied output.
+
+**Evidence classification:** user-provided local Node.js test output, not CI and not a live Apps Script/Google Sheets integration test. It validates the offline JavaScript contracts only. It does not establish ScriptLock semantics, SpreadsheetApp persistence, concurrency, quotas, backup/restore, or deployment readiness.
+
+**Candidate status:** offline correction branch remains separate from `modernization/control-baseline`; no merge or deployment authorized by this test result. Keep live storage untouched. Next work should continue with the next isolated offline security/authorization correction, preceded by current-branch and source verification. Do not repeat the already-passing test batch unless its source changes.
+
+---
+
+# OFFLINE CANDIDATE UPDATE — LOCK-RELEASE RESPONSE LOSS — 2026-12-17
+
+**Programme baseline:** `modernization/control-baseline` at `914d88c2929ffcfb0170abaadbde40ff0961047b` (unchanged).  
+**Isolated correction branch:** `offline/core-execution-lock-release-recovery`  
+**Latest candidate commit:** `2bcdd79d77daa3b8609cb116bfc2dcd0dd3bde38`  
+**Status:** implementation and regression test committed; user verification pending.
+
+The offline coordinator previously called `releaseLock(lock)` in a `finally` block without classifying a thrown release response. If the release call actually released the lock but its response was lost, the thrown error could obscure the already committed business mutation and unique audit row. The candidate now reports `COMMITTED_OUTCOME_LOCK_RELEASE_UNCONFIRMED` after an audit commit, and `EXECUTION_OUTCOME_LOCK_RELEASE_UNCONFIRMED` before commit. It does not retry lock release, compensate a committed mutation, alter completed request evidence, or claim that lock state is known.
+
+Added deterministic injected-port test: `lock release response loss after committed mutation reports committed outcome without compensation`. It simulates release taking effect and then throwing. Expected assertions: entity and one audit remain, operation remains COMMITTED, request remains COMPLETED, no compensation, lock is released in the fake port, and the caller receives the explicit committed/lock-release-uncertain error.
+
+The physical adapter test file now contains **45 tests** (previously 44). The prior user-verified full suite was 123/123; the expected new full-suite count is 124, **not yet verified**. No local execution was possible in this session because the execution environment could not resolve github.com. Do not record the new test or suite as passing until the user runs a fresh ZIP.
+
+**Verification request:** download the ZIP for `offline/core-execution-lock-release-recovery`, run `node.exe --test` once from its `tests` directory, and provide the complete output. This single full-suite run includes the 45 physical adapter tests. No separate focused test command is required.
+
+This candidate branch is not the authoritative programme branch and has not been merged. No Apps Script runtime, SpreadsheetApp, ScriptLock, spreadsheet, Script Property, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Keep the candidate separate until the full offline suite result is reviewed.
+
+---
+
+# LATEST WHOLE-REPOSITORY OFFLINE REVIEW CHECKPOINT — 2026-12-17
+
+**Review report:** `docs/modernization/WHOLE_REPOSITORY_OFFLINE_REVIEW_BASELINE.md`  
+**Review baseline commit:** `fee0b71e514a4bee393fe40ab9a5603592e8dcc8`  
+**Source inventory update:** `0615113a5594ab47f3ac2bf41200e283c74a6dfc`  
+**Authoritative branch:** `modernization/control-baseline`
+
+The user directed a consolidated whole-repository offline review rather than one-file/one-test increments. This checkpoint supersedes the narrower next-action wording in older handoff sections. The review re-established all three live branches, inventoried the 112-entry authoritative tree, read the required control documents, reconciled register state, inventoried the Core Execution tests and source modules, and revalidated high-risk source paths across Code.gs, Database.gs, Security.gs, Governance.gs, DatabaseSchemaAudit.gs and the initializer modules.
+
+Key verified control totals: 117 master findings (3 Critical, 47 High, 62 Medium, 3 Low, 1 Review; 15 blank statuses), 127 dependencies (110 Open, 13 Audit Required, 10 blank dependency types, one blank status), 64 cross-work-package dependencies all OPEN, and 89 acceptance scenarios all NOT_STARTED. Register semantic anomalies also remain: malformed severity cell PMS-SEC-023; malformed status cells DEP-100 and DEP-124. No status/type/severity was guessed or silently repaired.
+
+Confirmed high-risk paths include the unguarded public runPMSecurityMigration wrapper (PMS-SEC-011), the public default-permission initializer, duplicate initializeFirstAdministrator declarations, import/reset operations targeting getMasterSpreadsheet_ without an explicit TEST-only target, direct-RPC Boolean validation gaps, completed idempotent replay without current reauthorization, Archive/Restore/Edit mismatch, approval/Change Set authorization gaps, and Task/Sub-Task partial-update field loss. See the review report for exact source paths and existing finding IDs.
+
+The seven Core Execution modules have been added to SOURCE_INVENTORY.csv. The 123/123 test result remains user-reported offline fake-port evidence only; all nine current test files cover Core Execution. There is no concrete SpreadsheetApp/LockService persistence adapter and no whole-application automated regression suite. The sample workbook is present in the repository but its binary content was not independently reopened in this review; prior workbook-derived findings remain attributed to the existing audit documents.
+
+**Safety:** no Apps Script function, spreadsheet, Script Property, trigger, email, TEST/DEVELOP/Production resource, migration, deployment or live data was accessed or changed. No source-code correction was made in this review. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+
+**Next action:** finish the remaining source/control cross-check against the existing domain audits, then prepare and implement coordinated offline correction batches—starting with security entry-point and target isolation—along with functional/static regression tests. Do not request repeated small user test runs; request one consolidated fresh-ZIP verification after the batch. No concrete Sheets adapter or environment provisioning without separate explicit authorization.
+
+---
+
+# VERIFIED FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
+**Phase:** offline implementation and deterministic verification only.
+
+## User-executed full regression result
+
+The user ran `node.exe --test` from the extracted repository's `tests` directory. The complete output reports:
+
+- **123 tests; 123 passed**
+- **0 failed; 0 cancelled; 0 skipped; 0 todo**
+- Duration: **304.2523 ms**
+- The run includes the new test **`final lock-release flush failure after commit requires request reconciliation`**, which now passes.
+- All 44 physical port adapter tests are included in the 123-test full-suite result.
+
+This confirms the narrow finalizer correction committed as `5a9904e31a8f6a05791397b1b98844b1b5a3919d` satisfies the reported offline regression scenario. The user's console output does not print the downloaded ZIP's exact commit SHA; do not attribute the run to a cryptographically pinned commit. The focused adapter-only command was not separately reported in this turn.
+
+## Evidence boundary and programme state
+
+These are deterministic offline Node.js tests using injected/fake ports. They do **not** establish Apps Script runtime compatibility, a live Google Sheets adapter, actual storage behavior, TEST acceptance, migration readiness or Production readiness.
+
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
+- All 89 acceptance scenarios remain NOT_STARTED.
+- All 64 cross-work-package dependency groups remain OPEN.
+- The 14-table / 133-column Core Project Execution schema remains a bounded first slice, not the complete application schema.
+- Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight, concrete platform integration and TEST acceptance remain open.
+- Zero additional operating cost, historical preservation, no silent corrections, TEST before Production and separate explicit Production authorization remain binding.
+- No runtime integration, live storage, environment mutation, migration or deployment was performed or authorized.
+
+## Exact next action
+
+Continue offline review of the physical coordinator's remaining interrupted request/operation transition paths against the approved recovery contract. Select the next uncovered contract-supported failure point, add a deterministic regression test, inspect the current implementation, and make only a narrowly justified correction. Do not start a concrete Apps Script/Sheets adapter or mutate any environment without separate explicit authorization.
+
+---
+
+# CURRENT CHECKPOINT — FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
+**Phase:** offline implementation and deterministic verification only.
+
+## User-executed regression evidence
+
+The user ran `node.exe --test` from the fresh branch ZIP after adding the final-flush test:
+- 123 tests; 122 passed; 1 failed.
+- The sole failure was `final lock-release flush failure after commit requires request reconciliation`.
+- Observed error: `FINAL_FLUSH_FAILED` escaped from the coordinator's `finally` block.
+- The remaining 122 tests passed.
+
+## Narrow correction committed; verification pending
+
+Production coordinator correction commit: `5a9904e31a8f6a05791397b1b98844b1b5a3919d`.
+
+The finalizer now catches a final flush failure after the audit commit point, preserves the committed entity/audit and operation, appends a verified request transition to `RECONCILIATION_REQUIRED` when the request event chain is verified, updates the request projection, reports a reconciliation-required outcome, and releases the lock in a nested `finally`. It does not compensate after audit commit. If request evidence is already unverified, it does not fabricate a transition.
+
+**Not yet verified.** No claim is made that the correction passes tests. User must download a fresh ZIP of the authoritative branch and run from its `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Expected counts remain 44 focused / 123 full-suite tests; actual results are pending.
+
+No concrete SpreadsheetApp/LockService port, runtime integration, TEST/DEVELOP/Production access, data migration, or deployment is authorized. The correction changes only the offline coordinator finalization path.
+
+---
+
+# CURRENT CHECKPOINT — COMMITTED OPERATION PROJECTION RECOVERY — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
+**Current phase:** offline implementation and deterministic verification; no runtime or environment authorization.
+
+## New bounded recovery test — user execution pending — 2026-12-17
+
+Review of the latest coordinator and physical recovery contract identified an uncovered interruption point: the coordinator calls `flush()` once before returning success and again in `finally` before releasing the lock. The existing test covers failure of the first flush, but not failure of the final lock-release flush. The contract requires flush before lock release and states that post-audit-commit flush failure must preserve the entity/audit, avoid compensation, and require request reconciliation through a verified request event/projection transition.
+
+Added test-only commit `6f4e409654b4c1861842b4e8e04dc477163b6f8a`:
+- `final lock-release flush failure after commit requires request reconciliation`
+- The first flush succeeds; the second flush throws.
+- Expected contract assertions: committed entity and audit preserved; no compensation; request transitions COMPLETED → RECONCILIATION_REQUIRED; lock released.
+- No production implementation code or physical schema was changed.
+
+**Verification pending.** The current physical adapter file has 44 tests; expected full-suite count is 123. These are expected counts only, not passing results.
+
+**Exact next action:** from a fresh ZIP of `modernization/control-baseline`, run from the extracted `tests` directory:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+The new test is expected to expose whether the final flush failure is handled by the same post-commit reconciliation contract as the first flush. Do not change implementation until the observed result is reviewed. Runtime integration and environment changes remain unauthorized.
+
+
+## Latest user-verified offline test evidence — 2026-12-17
+
+The user downloaded a fresh ZIP from the authoritative branch and ran `node.exe --test` from the extracted repository's `tests` directory. The complete suite reports:
+
+- **122 tests; 122 passed**
+- **0 failed; 0 cancelled; 0 skipped; 0 todo**
+- Duration: **307.8777 ms**
+- The complete run includes all **43 tests** in `core_execution_physical_port_adapter.test.js`, including the corrected committed-operation-projection failure-injection test.
+- The schema-focused command was separately run earlier and passed **11/11**.
+
+The prior 121/122 run exposed that the test injected failure on the APPLIED projection rather than the COMMITTED projection. Test-only correction commit: `0f0ac62f348b7bc18964af06ddaaad2705cc95fe`. The corrected test now targets only `next.Status === 'COMMITTED'`; no production implementation code changed in that correction.
+
+This is offline deterministic Node.js evidence using injected/fake ports. It does not verify Apps Script runtime compatibility, a live Google Sheets adapter, actual storage behavior, TEST acceptance, migration readiness or Production readiness. The console output does not identify the ZIP's exact commit SHA; attribute the result to the fresh branch ZIP containing the test correction, not to a cryptographically pinned SHA.
+
+## Approved recovery correction now committed
+
+Review identified a post-audit-commit failure path: the COMMITTED operation event could be verified while the operation projection update failed before persistence, leaving the event history at COMMITTED but the projection at APPLIED.
+
+The user approved a deterministic failure-injection test and a narrowly scoped correction. The branch now contains:
+
+- Test commit `36eca72382baf6337fcbd6e97b8e1a5f1278e733`: operation projection failure after the verified COMMITTED event.
+- Implementation commit `de79251957a263a52e814ef067ac4deff38717b7`: read-back-first recovery; update only if the current projection exactly equals the last verified APPLIED row; verify the exact COMMITTED row after one guarded compare-and-set.
+- Test commit `7563649dabd9d66601420b5af9bfa120d9b69105`: changed/foreign projection test proves recovery does not overwrite a changed row or blindly retry.
+- Contract commit `93d62d9d9f6f8d9574625e615a713df03f77ac51`: records the event/projection order and recovery boundary.
+
+After the audit commit point, the entity and unique audit row are never compensated. If the operation projection is unreadable or differs from both the exact APPLIED and expected COMMITTED rows, it is preserved for trusted reconciliation. The request follows its own verified reconciliation path.
+
+## Verification status — latest full offline suite passed
+
+The user supplied the complete output from a fresh branch ZIP:
+
+- Physical port adapter: **43/43 passed**, included in the full-suite run.
+- Complete offline suite: **122/122 passed; 0 failures**.
+- Schema-focused suite: **11/11 passed** in the earlier separate run.
+
+The latest full-suite output includes the corrected test `operation projection failure after COMMITTED event is recovered by exact guarded read-back`. The focused adapter command was not separately rerun after the test-only correction; its 43 tests are verified as part of the complete suite.
+
+**Next bounded action:** user-run the newly added final lock-release flush failure test and complete offline regression suite; review any evidenced failure before changing implementation.
+
+## Programme state and boundaries
+
+- The 14-table / 133-column Core Project Execution schema remains a bounded first-slice planning contract, not the complete PMS-VRY schema.
+- DEC-016/017/018/019 remain binding design decisions. They do not authorize runtime initialization, a concrete Sheets adapter, live storage access, environment provisioning, migration or deployment.
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN.
+- Assignment_ID-specific permission migration, full-application field/FK/consumer closure, historical Audit_ID preflight and TEST integration/acceptance remain open prerequisites.
+- Zero additional operating cost, historical preservation, no silent corrections, TEST before Production and separate explicit Production authorization remain binding.
+- No SpreadsheetApp/LockService execution, live spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed.
+
+
+---
+
+# VERIFIED FULL OFFLINE TEST SUITE — 109/109 PASS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest branch HEAD before this evidence update:** `b4040277cf75e4b378efebf0ca2969d7e1b27053`  
+**New failure-injection test commit:** `5eb1cfac5bb7d93c8f60ef6cd986908177319375`  
+**Recovery contract clarification commit:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`
+
+## User-verified result
+The user downloaded a fresh ZIP from the authoritative branch and ran `node --test` from the extracted repository's `tests` directory. The output explicitly includes the new test, **"flush failure after commit preserves the operation and reconciles the completed request"**, and reports:
+
+- **109 tests**
+- **109 passed**
+- **0 failed**
+- **0 cancelled**
+- **0 skipped**
+- **0 todo**
+- Duration: **154.9825 ms**
+
+This confirms the full offline suite, including the new post-commit flush failure test, passed in the user's downloaded snapshot. The console output did not print the archive's exact commit SHA; therefore the test result is attributed to the fresh branch ZIP containing the new test, not asserted as cryptographically pinned to a specific SHA. The latest branch HEAD known when the ZIP was requested was `b4040277cf75e4b378efebf0ca2969d7e1b27053`.
+
+The focused-only adapter command was not separately reported; the full suite is the verified regression result.
+
+## Scope and evidence boundary
+This is deterministic offline Node.js test evidence using injected/fake ports. It does not establish Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety under actual Apps Script locks, TEST acceptance, migration readiness, or Production readiness. No live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed.
+
+**Programme gates unchanged:** Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No gate or work-package closure is inferred from this unit-test result.
+
+**Next bounded action:** continue offline review of the physical coordinator's remaining interrupted request/operation transition paths against the approved contract. Add only contract-supported deterministic failure-injection tests; do not invent retry, attempt-number, or attempt-history semantics. Do not implement live adapters or environment changes.
+
+---
+
+# POST-COMMIT FLUSH RECOVERY TEST ADDED — USER VERIFICATION PENDING — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Branch HEAD before this control-document update:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`  
+**Failure-injection test commit:** `5eb1cfac5bb7d93c8f60ef6cd986908177319375`  
+**Recovery contract clarification commit:** `4b2f663fe7c678b083c83b8cfbc4568b8f8dafaa`
+
+## Verified prior baseline
+The user previously ran the complete offline Node.js suite on downloaded source snapshot `c9b7595d64385d4c1ef37bfc2df62de8611143a3`: **108 tests; 108 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo** (155.1799 ms). That evidence applies to that prior snapshot and remains the regression baseline; it does not verify the new flush-failure test.
+
+## Bounded gap and test
+The coordinator calls the required port `flush()` before returning success and again in `finally` before releasing the lock. A failure at the first flush occurs after the unique audit and COMMITTED operation have been verified. The contract requires that this post-commit failure never compensate the business entity or append a rollback audit; instead, the already-completed request is moved to RECONCILIATION_REQUIRED only through a verified request event/projection transition.
+
+Added one deterministic injected-port test:
+- First flush throws `FLUSH_RESPONSE_LOST`.
+- The final flush succeeds.
+- Entity remains present, operation remains COMMITTED, exactly one audit remains, no compensation occurs, request becomes RECONCILIATION_REQUIRED with the verified COMPLETED → RECONCILIATION_REQUIRED event, and the lock is released.
+
+The physical recovery contract now explicitly records this rule. No runtime coordinator behavior or retry/attempt-number semantics were changed.
+
+## Verification status — pending
+The new test has **NOT YET BEEN EXECUTED** by the user. Expected focused physical-port suite count is 41 and expected full-suite count is 109, subject to actual discovery; do not record either as passing until output confirms it.
+
+**Exact next action:** from the extracted repository's `tests` directory run:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Provide the complete outputs. If focused passes, assess the full-suite result. Fix only evidenced failures.
+
+## Scope and programme status
+Offline injected-port test and contract clarification only. No SpreadsheetApp/LockService runtime adapter, live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package or gate status is promoted.
+
+---
+
+# VERIFIED FULL OFFLINE TEST SUITE — 108/108 PASS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Downloaded and tested source snapshot HEAD:** `c9b7595d64385d4c1ef37bfc2df62de8611143a3`  
+**Relevant implementation commit:** `918b277212e8744c1f26ec2314ab153159ffbf3b`  
+**Failure-injection test commit:** `2d844f533b06576222390b6e6a9b2885e083bfe0`  
+**Recovery contract commit:** `78e1336be938607a5040ec53df4d4e28a7be552e`
+
+## User-verified full-suite result
+The user downloaded the updated branch snapshot and ran `node --test` from the extracted repository's `tests` directory.
+
+- **108 tests; 108 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **155.1799 ms**.
+- The full suite includes both new compensation ambiguity cases:
+  1. Update compensation persists the exact before-image and then throws; exact read-back verifies restoration.
+  2. Create compensation removes the created entity and then throws; exact absence read-back verifies removal.
+- This supersedes the earlier 106/106 checkpoint for the preceding source snapshot.
+- The user supplied the complete output for the full suite. The separately requested focused-only command was not supplied, so only the full-suite result is recorded.
+
+## Change now regression-tested
+The physical adapter now determines ambiguous compensation outcomes by exact read-back after an attempted guarded compensation, including when the storage call throws. A verified exact before-image (update) or exact absence (create) is classified as VERIFIED, with the lost-response diagnostic retained. Unavailable or mismatched read-back, or compensation not attempted, remains FAILED and requires reconciliation. Two synthetic failure-injection tests cover the persist-then-throw cases. Retry/attempt numbering semantics were not changed.
+
+## Evidence boundary
+This is user-executed deterministic offline Node.js test evidence against the downloaded repository snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
+
+## Next action
+Continue with the next bounded offline implementation checkpoint under this continuation prompt. Do not repeat these 108 tests unless relevant source/test changes warrant regression testing. Keep gate, acceptance and dependency statuses unchanged unless separate acceptance evidence supports a change.
+
+## Scope and programme status
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment was performed or authorized. No work-package or gate status is promoted.
+
+---
+
+# RECOVERY COMPENSATION FIX ADDED — USER TEST EXECUTION PENDING — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Current branch HEAD before this control-document update:** `78e1336be938607a5040ec53df4d4e28a7be552e`  
+**Implementation commit:** `918b277212e8744c1f26ec2314ab153159ffbf3b`  
+**Failure-injection test commit:** `2d844f533b06576222390b6e6a9b2885e083bfe0`  
+**Contract clarification commit:** `78e1336be938607a5040ec53df4d4e28a7be552e`
+
+## Verified prior baseline
+Immediately before this change, the user ran the full offline suite on downloaded source snapshot `9dc9902af68f395f5bcba564aa29ed638fe98f0a`: **106 tests; 106 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo** (148.1053 ms). That result remains valid for that earlier snapshot only.
+
+## Bounded recovery gap and change
+Review found that a guarded update/create compensation call could persist the exact restoration/removal and then throw because its response was lost. The coordinator previously treated the thrown response as compensation failure without checking the resulting entity state.
+
+The offline coordinator now:
+- records whether the guarded compensation call was actually attempted;
+- reads the entity back after the call, including when the call throws;
+- classifies update compensation as VERIFIED only when the exact canonical before-image is observed;
+- classifies create compensation as VERIFIED only when exact absence is observed;
+- preserves a diagnostic when the write call threw but read-back proves the compensation; and
+- fails closed when the read-back is unavailable, mismatched, or compensation was not attempted.
+
+Two synthetic tests were added: ambiguous update compensation and ambiguous create compensation, each persisting the exact compensation and then throwing. The physical adapter/recovery contract now states this read-back rule. No retry/attempt numbering semantics were changed.
+
+## Verification status — pending
+The two new tests and coordinator change are **NOT YET EXECUTED** by the user. Expected physical-port suite count is 40 and expected full-suite count is 108, subject to actual test discovery; do not record either as passing until the complete user output confirms it.
+
+**Exact next action:** from the extracted repository's `tests` directory run:
+```powershell
+node.exe --test core_execution_physical_port_adapter.test.js
+node.exe --test
+```
+Provide the complete output for both. If the focused suite passes, assess the full suite; fix only evidenced failures.
+
+## Scope and programme status
+This is offline injected-port work with synthetic failure tests only. No SpreadsheetApp/LockService adapter, live storage, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment was accessed or changed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package or gate status is promoted.
+
+---
+
+# VERIFIED FULL OFFLINE TEST SUITE — 106/106 PASS — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Downloaded and tested source snapshot HEAD:** `9dc9902af68f395f5bcba564aa29ed638fe98f0a`  
+**User execution:** Windows PowerShell; Node.js built-in test runner; command executed from the extracted repository's `tests` directory.
+
+## User-verified result
+The user ran `node --test` and supplied the complete output:
+
+- **106 tests; 106 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **148.1053 ms**.
+- The full run includes all 38 physical-port adapter tests, including the unverified COMMITTED-event recovery case.
+- This supersedes the earlier 38/38 focused-only checkpoint and the 105/105 result for the prior source snapshot.
+
+## Evidence boundary
+This is user-executed deterministic offline Node.js test evidence against the downloaded repository snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
+
+## Next action
+Use this verified full-suite checkpoint to reassess the next bounded offline implementation step under the continuation instructions. Do not repeat the full suite unless relevant source/test changes warrant regression testing. Keep gate, acceptance and dependency statuses unchanged unless separate acceptance evidence supports a change.
+
+## Scope and programme status
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment was performed or authorized.
+
+---
+
+---
+
+# VERIFIED FULL OFFLINE TEST SUITE — 105/105 PASS — 2026-12-16
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Tested implementation snapshot:** source, test and recovery-contract changes through `29e9e2ebc968570dd4572182ae227d4b566e1742`.  
+**Branch HEAD when this checkpoint was recorded:** `9f8ba206683a32ac9454087fbf26aafc0e45d8af` (control-document commits may advance HEAD without changing the tested source snapshot).
+
+## User-verified full-suite result
+The user downloaded a fresh ZIP of the authoritative branch and ran `node --test` from the extracted repository's `tests` directory.
+
+- **105 tests; 105 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: **158.4691 ms**.
+- All three new recovery tests passed:
+  1. An unverified APPLIED event read-back does not trigger a fabricated rollback from stale PREPARED status.
+  2. An unverified COMPLETED request event does not trigger a fabricated reconciliation transition from stale IN_PROGRESS status after audit commit.
+  3. Response replay rejects reconstructed evidence with an Evidence_ID different from the request's Response_Evidence_ID.
+- This supersedes the previous 102/102 checkpoint and resolves the pending-test instruction for this tranche.
+
+## What this evidence establishes — and does not establish
+This is user-executed deterministic offline Node.js test evidence for the downloaded branch snapshot and synthetic/injected ports. It does not establish Google Apps Script runtime compatibility, a concrete live Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure.
+
+## Next action
+Continue with the next authorized implementation checkpoint in this continuation prompt. Do not ask the user to rerun these 105 tests absent a relevant source change or a new regression need. No further code change is claimed in this checkpoint.
+
+## Scope and programme status
+No SpreadsheetApp/LockService runtime integration, live storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, triggers, email, publication or deployment. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. This offline test result does not promote a work-package or gate status.
+
+---
+
+# VERIFIED FULL OFFLINE TEST SUITE — 102/102 PASS — 2026-12-16
+
+## User-verified full-suite result
+- User downloaded a fresh ZIP of `modernization/control-baseline` and ran `node --test` from its `tests` directory.
+- **102 tests; 102 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo.**
+- Reported duration: 154.7101 ms.
+- This verifies the offline Node.js test suite for the downloaded branch snapshot. The branch snapshot included the test-fixture correction commit `ba8fdd70d9124d0d80674153f15e2d67c2bbb373` and continuation/control-document commits through `fe67772bae61fbdce0bd52112a56a1b7348cb43a`.
+- This is user-reported execution evidence; it is not a CI run and does not establish Google Apps Script runtime, live Google Sheets integration, concurrency guarantees, TEST acceptance, migration readiness, Production readiness, or gate closure.
+
+## Next programme action
+- Preserve the 102/102 result as the verified offline test baseline.
+- Continue from the next authorized implementation work package/checkpoint in the continuation instructions; do not repeat the completed full suite unless source changes warrant regression testing.
+- Keep all live integrations, environment mutations, migration, deployment and Production changes outside scope unless separately authorized.
+
+## Gate status unchanged
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package completion or gate status is promoted by this unit-test result alone.
+
+---
+
+# LATEST TEST FIX CHECKPOINT — CORRECT NESTED DOMAIN REFERENCE — 2026-12-16
+
+## User's latest full-suite result
+- User ran `node --test` from the repository's `tests` directory.
+- **102 tests; 91 passed; 11 failed; 0 cancelled/skipped/todo.**
+- All 11 failures originate in `tests/core_execution_sheets_adapter.test.js` setup at line 87, before adapter operations execute.
+- The exact defect was `domain.domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT`. The test imports `CoreExecutionDomain.gs` as `domain`; the module exports `PMS_CORE_EXECUTION_ENTITY_CONTRACT` directly, so the nested `domain.domain` access is invalid.
+ 
+## Implemented
+- Corrected the single fixture reference to `domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT`.
+- No runtime/adapter source change was required for this defect.
+- Code commit: `ba8fdd70d9124d0d80674153f15e2d67c2bbb373`.
+
+## Verification and next action
+- The correction has **not yet been executed**. The 91/11 result is evidence for the pre-correction snapshot only.
+- Download a fresh ZIP of `modernization/control-baseline`; from its `tests` directory run `node.exe --test` and provide the complete output.
+- Do not report the full suite as passing until that run confirms it.
+- Continue offline/synthetic-port only. No live Apps Script, spreadsheet, environment mutation, migration or deployment.
+
+## Programme gates
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package status promotion.
+
+---
+
+# LATEST TEST FIX CHECKPOINT — REMOVE FINAL TEST-ONLY GLOBAL — 2026-12-16
+
+## User's latest full-suite result
+- **102 tests; 95 passed; 7 failed; 0 cancelled/skipped/todo.**
+- All five service/port integration tests now pass.
+- The remaining seven failures were in `core_execution_sheets_adapter.test.js`.
+- Source inspection confirmed `CoreExecutionSheetsAdapter.gs` now uses the injected `dependencies.entityContract` at all contract lookups; it contains no remaining `PMS_CORE_EXECUTION_ENTITY_CONTRACT` global reference.
+- The remaining global references were in the coordinator test fixture's fake-port helpers, after its former global assignment had been removed. This caused the coordinator to fail before exercising its expected mutations/recovery assertions.
+
+## Implemented
+- Replaced all four remaining test-helper references with `domain.PMS_CORE_EXECUTION_ENTITY_CONTRACT` in `tests/core_execution_sheets_adapter.test.js`.
+- No production/runtime code change was needed for this latest correction.
+- Commit: `1e497c320d63e23748ae11afa547a00f011006c9`.
+
+## Verification
+- The latest correction has **not yet been executed**. The 95/7 result is the user's previous snapshot, not verification of this commit.
+- Next action: download a fresh ZIP of `modernization/control-baseline`; from its `tests` directory run `node.exe --test` and provide the complete output.
+- Continue to treat all tests as offline/synthetic-port evidence only. No live Apps Script, spreadsheet, environment or deployment actions.
+
+## Programme gates
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No work-package status promotion.
+
+---
+
+# LATEST IMPLEMENTATION CHECKPOINT — EXPLICIT DOMAIN INJECTION THROUGH PORT BOUNDARY — 2026-12-16
+
+## Full-suite result received from user
+- User ran `node --test` from the repository's `tests` directory.
+- **102 tests discovered; 98 passed; 4 failed; 0 cancelled/skipped/todo.**
+- All four failures were in `core_execution_service_port_integration.test.js`.
+- The common failure was an undeclared global `PMS_CORE_EXECUTION_ENTITY_CONTRACT` referenced by `CoreExecutionPortRepository.gs` and the coordinator boundary. The integration fixture also exposed the coordinator's missing explicit contract injection.
+- The previous in-memory repository/service dependency defects are no longer present in this run; the remaining 4 are one shared port-boundary composition defect.
+
+## Implemented on `modernization/control-baseline`
+- `CoreExecutionSheetsAdapter.gs` now requires `dependencies.entityContract` and uses it for entity validation, resource authorization and ID-field resolution. It no longer reads the entity contract from a global.
+- `CoreExecutionPortRepository.gs` now requires explicit `entityContract`, `canArchive` and `canRestore` dependencies, and uses those dependencies instead of global references.
+- `tests/core_execution_sheets_adapter.test.js` now injects the domain entity contract explicitly; the former test-only global assignment was removed.
+- `tests/core_execution_service_port_integration.test.js` now injects the contract and lifecycle rules into the coordinator/repository fixtures.
+- These changes preserve fail-closed dependency requirements; no global fallback or permissive default was added.
+
+## Current verification state
+- The four failures are addressed in source and test fixtures, but **the revised tests have not yet been executed**.
+- Do not claim a passing full suite until the user runs the current branch snapshot.
+- The prior user-run result remains 98/102 for the snapshot before this latest port-boundary fix.
+- No Apps Script runtime composition or endpoint wiring was added. These remain offline/reference modules.
+- No live storage, spreadsheet, environment, migration or deployment operation was performed.
+
+## Exact next action
+Download and extract the latest `modernization/control-baseline` ZIP. From the extracted repository's `tests` directory, run:
+```powershell
+node.exe --test
+```
+Paste the complete output. If any failures remain, fix only evidenced defects and rerun the affected tests and full suite.
+
+## Programme status and boundaries
+Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. Work-package statuses are unchanged. Continue zero-cost/offline only. No SpreadsheetApp/LockService runtime adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Preserve canonical hierarchy, historical IDs and no-silent-mapping rules.
+
+---
+
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 55/55 OFFLINE TESTS — 2026-12-16
+
+This override supersedes all older pending-test instructions below it.
+
+## Verified repository and test evidence
+- Authoritative branch: `modernization/control-baseline`.
+- Exact tested HEAD: `5c8ec9dfe7f91ebe748be35af61786388d77de2a`.
+- User downloaded/extracted that branch snapshot and ran all three offline Node.js suites in Windows PowerShell 5.1.
+- `tests/core_execution_physical_port_adapter.test.js`: **34/34 passed**.
+- `tests/core_execution_sheets_adapter.test.js`: **11/11 passed**.
+- `tests/core_execution_physical_contract.test.js`: **10/10 passed**.
+- Total: **55 passed; 0 failed; 0 cancelled; 0 skipped; 0 todo**.
+- The 34-test physical-port suite includes the four newly added recovery cases: exact update compensation, foreign change blocking compensation, unverified initial request event, and unverified initial operation event.
+
+This is user-executed deterministic offline testing with synthetic/injected ports. It validates these suites only; it does not establish Apps Script/Google Sheets integration, concurrency safety, TEST acceptance, migration readiness, Production readiness or gate closure.
+
+## Exact next action
+Run the complete repository Node test suite once from the extracted repository root:
+`node.exe --test`
+
+Return the complete summary and any failures. A previous full-suite run on an earlier snapshot discovered 96 tests, with 69 passing and 27 failing due to CommonJS module-boundary dependency injection (missing domain contract/authorization/hierarchy functions in repository/service tests). Treat that as a known prior diagnostic, not as the result for this tested HEAD. Reconfirm the current full-suite result before deciding whether those dependency-injection defects remain.
+
+After the full-suite result, address the next evidenced offline defect with explicit dependency injection and no permissive fallback; keep unrelated coordinator semantics unchanged. Do not repeat the three focused suites unless source changes affect them; if source changes, rerun affected tests and the complete suite.
+
+## Binding boundaries
+Continue zero-cost and offline only. No SpreadsheetApp/LockService runtime adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Do not invent Operation_Sequence/Attempt_Number retry semantics. Keep Gate 1 OPEN, Gates 2–6 NOT_STARTED, all 89 acceptance scenarios NOT_STARTED, all 64 dependency groups OPEN, and all work-package statuses unchanged absent separate acceptance evidence. Preserve historical data/IDs; no guessed mappings or silent corrections.
+
+---
+
+# LATEST CONTINUATION OVERRIDE — COORDINATOR RECOVERY GUARD ADDED; TESTS PENDING — 2026-12-16
+
+This override supersedes the prior next-action statements below it.
+
+The authoritative branch `modernization/control-baseline` was verified at HEAD `6b6535410369516f2ca7a99660fbd4c9850533e8` before the handoff/control update commits. The implementation increment consists of:
+- `7e676537a2ea80fac38adaed55e0d8e7de7a57d4`: coordinator recovery guard.
+- `6b6535410369516f2ca7a99660fbd4c9850533e8`: four new recovery tests.
+
+The coordinator now fails closed when its initial request IN_PROGRESS event or operation PREPARED event is not verified. It does not manufacture a later transition from an unverified initial state. In the request-event case, the request remains IN_PROGRESS and no operation is created. In the operation-event case, the operation remains PREPARED without a fabricated rollback event, while the request is marked INDETERMINATE because its IN_PROGRESS event was verified.
+
+Four tests were added for exact update compensation, foreign changes during update, unverified initial request events and unverified initial operation events. They are authored but NOT YET EXECUTED. The physical-port suite is expected to contain 34 tests; do not claim they pass.
+
+**Exact next action:** download a fresh ZIP of this branch and run from the repository root:
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+If it passes, run all three offline suites:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+Return complete outputs and fix failures before further coordinator work.
+
+Do not invent or change Operation_Sequence / Attempt_Number retry semantics. Continue offline only. No SpreadsheetApp/LockService adapter, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change. Keep all gate, acceptance and dependency statuses unchanged.
+
+---
+
+# LATEST VERIFIED CHECKPOINT — 2026-12-16 — 51/51 OFFLINE TESTS PASSED
+
+This checkpoint supersedes all conflicting earlier test-count and next-action statements below it.
+
+## User-verified fresh-ZIP validation
+
+The user downloaded and extracted the latest `modernization/control-baseline` branch ZIP and supplied complete PowerShell output for all three Node.js suites:
+
+- `tests/core_execution_physical_contract.test.js`: **10/10 passed**.
+- `tests/core_execution_sheets_adapter.test.js`: **11/11 passed**.
+- `tests/core_execution_physical_port_adapter.test.js`: **30/30 passed**.
+- **51 distinct test cases passed; 0 failed, skipped, cancelled or todo.**
+- The physical-port suite includes projection-write failure/no-op recovery, event-chain alignment, request reconciliation after completion, lock release, and append ambiguity coverage.
+
+The latest full regression adds 51 successful executions to the 106 previously recorded, for **157 cumulative successful test executions**. Repeated executions are not counted as distinct test cases.
+
+Tested test-file blob SHAs:
+- Physical contract: `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`
+- Sheets adapter prototype: `42599c67ad2fdde8076c14e29ca06e5c59d88068`
+- Physical-port adapter: `2e9bd9160ff47587f3c06a8a586ddee497933852`
+
+Authoritative branch: `modernization/control-baseline`; tested HEAD: `3e47cc41ab7cf7d0e2ecd8c75e7291fbed4c38aa`.
+
+## What this evidence establishes — and does not establish
+
+This is user-executed deterministic offline Node test evidence using synthetic/injected ports. It validates the tested contract and recovery behavior only. It does **not** establish a concrete Apps Script/Google Sheets persistence adapter, real spreadsheet behavior, concurrency safety, TEST acceptance, migration readiness, Production readiness or programme gate closure. The physical-port coordinator remains an injected-port offline implementation; `CoreExecutionSheetsAdapter.gs` remains a separate prototype.
+
+## Programme status remains unchanged
+
+- Gate 1: OPEN.
+- Gates 2–6: NOT_STARTED.
+- All 89 registered acceptance scenarios: NOT_STARTED.
+- All 64 cross-work-package dependency groups: OPEN.
+- No work-package completion, acceptance or gate status is promoted by these tests.
+
+## Next bounded technical action
+
+Continue offline only. Review the now-tested coordinator and port contract for remaining recovery gaps, prioritizing update compensation and interrupted request/operation transitions. Confirm sequence/attempt-number semantics against the approved contract before changing them; do not invent retry orchestration or attempt-history rules. Do not add global evidence enumeration or orphan-detection APIs unless the port contract explicitly supports safe enumeration.
+
+For the next increment, add only contract-supported deterministic failure-injection tests, run the affected suite and all three regression suites, inspect the complete diff, and update control records with actual evidence. Keep implementation progress focused on closing the offline coordinator contract rather than expanding documentation-only audits.
+
+## Non-actions and binding constraints
+
+No SpreadsheetApp/LockService runtime adapter, spreadsheet provisioning, storage initialization, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication, deployment or Production change was authorized or performed. Keep work zero-cost. Preserve historical data and IDs; never guess mappings or silently correct source data. TEST validation remains mandatory before Production, and Production changes require separate explicit authorization.
+
+---
+
+---
+
+# LATEST VERIFIED CHECKPOINT — 2026-12-16
+
+This checkpoint supersedes any conflicting older status or next-action statements below it.
+
+## User-verified offline test evidence
+The user downloaded the latest `modernization/control-baseline` ZIP and ran all three Node test suites in PowerShell:
+- `tests/core_execution_physical_contract.test.js`: 10/10 passed.
+- `tests/core_execution_sheets_adapter.test.js`: 11/11 passed.
+- `tests/core_execution_physical_port_adapter.test.js`: 20/20 passed, run twice.
+- 41 distinct tests passed; 61 total test executions across the three suite runs; zero failures, skips or cancellations.
+
+This validates only the local offline Node suites. It does not establish Apps Script/Google Sheets integration, concurrency, TEST acceptance, production readiness or gate closure.
+
+## Evidence-integrity tranche
+Completed and committed:
+- Coverage of both approved evidence owner types (`OPERATION`, `REQUEST`) and all six payload kinds.
+- Reordered chunks; missing/duplicate chunks; corrupt chunk and full-payload hashes; mixed ownership/metadata; non-contiguous indexes.
+- Exact `Evidence_ID` verification after ambiguous evidence append.
+- Coordinator fix: ambiguous evidence append read-back must match evidence ID, payload, owner type, owner ID and payload kind.
+
+Evidence-related source/test commits:
+- `ef214e492147df525d2fedc68b448987775e16a6` — evidence ID read-back verification.
+- `f375a214bc5db56e15f1ae70965e52af06886d71` — evidence integrity test correction.
+- `253319326ed1d871b18aedd5a4e604e9776b51d9` — evidence integrity test tranche.
+- User verified the resulting three-suite test set as 41/41 distinct passing tests (61 executions).
+
+## Next bounded action — ambiguous append recovery
+A new test tranche has now been committed to exercise ambiguous persisted appends for:
+1. API request row;
+2. operation journal row;
+3. request event;
+4. operation event.
+
+Latest test-only commit: `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af`.
+These four new tests are authored but **not yet user-executed**. Ask the user to download the latest branch ZIP and run:
+```powershell
+node --test tests/core_execution_physical_port_adapter.test.js
+```
+Then run all three regression suites if the focused suite passes. Inspect the output before claiming the new tests pass.
+
+Do not change gate, acceptance-scenario, dependency or work-package completion status based solely on offline synthetic tests. No Apps Script/Sheets adapter, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, deployment or Production change is authorized. Keep work zero-cost.
+
+---
+
+# LATEST CONTINUATION OVERRIDE — USER VERIFIED 34/34 OFFLINE TESTS — 2026-12-16
+
+The user has now run all three Node.js test suites from a fresh extracted repository ZIP and supplied complete terminal output confirming **34/34 passed, 0 failed**:
+- `tests/core_execution_physical_contract.test.js`: 10/10.
+- `tests/core_execution_sheets_adapter.test.js`: 11/11.
+- `tests/core_execution_physical_port_adapter.test.js`: 13/13.
+
+This includes both recovery tests added after the earlier 32/32 snapshot: exact before-image restoration after failed edit audit, and an ambiguous persisted write with a foreign after-image is never labelled `ROLLED_BACK`. Current source/test blobs verified on `modernization/control-baseline`: physical contract test `7d959d40d37672fc9fa6eaec250c3a9c10a6ad52`; Sheets adapter test `42599c67ad2fdde8076c14e29ca06e5c59d88068`; physical-port adapter test `1ae30a906a621610d945a3a47d4abd1177224357`; adapter implementation `ca49ac3e9dd719ee77852d3df0a2945fd3c46afd`; physical contract `409f3bd7e839159b66e8c660e93174467f26ac33`.
+
+The authoritative branch head was independently rechecked as `84344de39e5587c895715d679072670acccd15fc` before this documentation update. The 34/34 result validates these offline suites only. It does NOT establish Apps Script/Sheets integration, TEST acceptance, production readiness, or gate closure.
+
+**Next bounded offline action:** expand deterministic recovery coverage around evidence ownership/orphan detection, missing/duplicate/reordered/corrupt chunks for each owner and payload kind, request/operation/event/evidence append ambiguity, projection write/read-back failures, update compensation, interrupted state transitions, and operation/attempt sequencing. Inspect the port contract before adding orphan detection; do not invent a global evidence-listing capability if the port does not provide one. Keep all gate and acceptance statuses unchanged.
+
+Continue offline only. No SpreadsheetApp/LockService runtime integration, storage initialization, spreadsheet provisioning, live binding, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment. Preserve zero-cost, canonical hierarchy, historical data/ID preservation, no-silent-mapping and explicit Production authorization constraints.
+
+---
+
+# LATEST CONTINUATION OVERRIDE — 32/32 USER TESTS; TWO NEW RECOVERY TESTS PENDING — 2026-12-16
+
+The user ran all three test suites on snapshot `80904545e6d68e86cd56099876d22471d29fcfca`: 10 physical-contract tests, 11 existing Sheets-prototype tests, and 11 physical-port adapter tests all passed (32/32). These results apply to that snapshot only.
+
+Afterward, the offline physical-port coordinator was corrected for an ambiguous entity write whose read-back is neither the exact before-image nor exact attempted after-image. Such outcomes now fail closed and cannot be reported as rolled back without verified restoration. Two additional synthetic tests were added: exact before-image restoration after failed edit audit, and foreign after-image after ambiguous persisted write must not be labelled rolled back.
+
+Current physical-port suite has 13 tests authored. The current recovery fix and two new tests have NOT YET BEEN EXECUTED. Do not claim 34/34. Current authoritative branch HEAD at this checkpoint: `a54d3a67f1f9b3cfc696e75f4212ad2f930c9bc9` (includes this continuation-document update; adapter/test code is at the immediately preceding implementation commit `b9edc5b560c471eeffbcebda4c17a1ac813b2e78`).
+
+**Next exact action:** download a fresh ZIP of `modernization/control-baseline`, extract it, and run all three commands from repository root:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+Return full outputs. The physical-port suite should show 13 tests. Fix failures before proceeding.
+
+Continue offline only. No SpreadsheetApp/LockService runtime, spreadsheet initialization, live TEST/DEVELOP/Production changes, migration, trigger, email, publication or deployment. Keep programme gates and acceptance statuses unchanged. Preserve zero-cost, canonical hierarchy, data-preservation, no-silent-mapping and explicit Production authorization requirements.
+
+# LATEST CONTINUATION OVERRIDE — PHYSICAL PORT COORDINATOR DRAFT — 2026-12-16
+
+The current offline implementation draft is `CoreExecutionPhysicalPortAdapter.gs`, with synthetic tests in `tests/core_execution_physical_port_adapter.test.js`. It is a separate injected-port coordinator; the older `CoreExecutionSheetsAdapter.gs` remains a prototype and has not been replaced. The new adapter uses the DEC-018 physical DTO builders, plural physical entity keys at the port boundary, trusted actor resolution, validated Project scope, append-only request/operation events, OPERATION/REQUEST evidence chunks, unique Audit_Logs-by-Operation_ID handling, ambiguous-write read-back and guarded create compensation. It is not a SpreadsheetApp adapter.
+
+The new physical-port suite contains 11 authored tests and is NOT YET EXECUTED. The user separately ran the physical-contract suite 10/10 and legacy adapter suite 11/11; those do not validate the new coordinator. Do not claim new adapter conformance or readiness. Remaining offline coverage includes orphan evidence detection, ambiguous append/projection failure points, update compensation and attempt sequencing.
+
+**Exact next action:** obtain a fresh ZIP from `modernization/control-baseline` because the prior local ZIP is stale, then run:
+`node.exe --test tests/core_execution_physical_contract.test.js`
+`node.exe --test tests/core_execution_sheets_adapter.test.js`
+`node.exe --test tests/core_execution_physical_port_adapter.test.js`
+in the extracted repository root. Review complete outputs and fix any failures before extending the coordinator. Keep all programme gates and registered acceptance scenarios unchanged.
+
+No SpreadsheetApp/LockService runtime integration, storage initialization, spreadsheet provisioning, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment is authorized or performed. Continue zero-cost, synthetic/offline work only. TEST remains mandatory before Production, and Production changes require separate explicit approval.
+
+# LATEST CONTINUATION OVERRIDE — OFFLINE PHYSICAL CONTRACT MODULE ADDED — 2026-12-16
+
+The latest bounded implementation increment added `CoreExecutionPhysicalContract.gs` and `tests/core_execution_physical_contract.test.js`. The module contains canonical ordered header constants, DTO builders, operation transition validation, Unicode-safe evidence chunk creation/reconstruction with injected SHA-256, and unique audit append/read-back semantics. The tests are authored but unexecuted; do not describe them as passing. Node is installed in the working container, but the repository checkout is not mounted and outbound network access is unavailable, so run them in a local checkout with `node --test tests/core_execution_physical_contract.test.js`. The existing coordinator remains unaligned and is the next implementation target after executing these tests locally.
+
+# LATEST CONTINUATION OVERRIDE — PHYSICAL ADAPTER CONTRACT DEFINED — 2026-12-16
+
+Read and follow this override after verifying the live branch. DEC-019 authorization design is binding; the next work is not further permission review. The exact DTO/event/evidence/audit/compensation contract is in `docs/modernization/CORE_EXECUTION_PHYSICAL_ADAPTER_AND_RECOVERY_CONTRACT.md`.
+
+The new contract is a design artifact only. Existing injected-port prototype code remains unaligned. Next: implement the contract in offline code and synthetic tests, including Actor_User_ID/Actor_Identity_Snapshot, evidence references and generalized evidence chunks, append-only request/operation events, one Audit_Logs row per Operation_ID with ambiguity lookup, and exact-after-image guarded compensation. Execute deterministic local failure-injection tests. Do not build a SpreadsheetApp/LockService adapter or provision any spreadsheet until offline exit criteria pass and separate explicit authorization is obtained. No live storage, TEST/DEVELOP/Production, migration, trigger, email, publication or deployment is authorized.
+
+# LATEST REVIEW OVERRIDE — DEC-019 TARGET AUTHORIZATION DESIGN APPROVED — 2026-12-16
+
+DEC-019 records user approval of the complete 28-resource × 9-action applicability matrix (252 cells) and all 14 PMO endpoint dispositions as the binding target authorization design. The CSV rows now carry binding status. Derived PMO reads use exact source-module View grants and Project scope; digest copy/export requires the full exact nine-source Export union. No PMO resource key or `dispatch` action is added. Trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management remain deferred. Presentation bearer tokens/share URLs must never be returned by ordinary metadata.
+
+**Implementation boundary:** DEC-019 is design approval only. No permission grants, source permission rows, runtime code, spreadsheet, TEST/DEVELOP/Production resource, migration, trigger, email, publication or deployment is authorized. Do not promote acceptance or gate statuses. The next technical task is to resolve Core Execution prototype-to-physical DTO mismatches, implement append-only event/evidence port methods, redesign audit failure paths to guarantee one Audit_Logs row per Operation_ID, and define guarded rollback of an uncommitted create. Then prepare the bounded isolated implementation increment. A disposable Apps Script/Sheets test environment still requires separate explicit authorization; TEST validation before Production remains mandatory.
+
+
+
+DEC-018 and its register materialization are complete. The combined Core Project Execution planning baseline contains 14 tables. The parent physical proposal now states its actual DEC-017/018 approval status.
+
+PMO endpoint authorization has been source-reconciled in `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` (14 capability rows) and §10 of `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`. Derived PMO reads map to source-module View grants; unified digest copy/export requires the exact nine-source Export union. No PMO key is added. Manual digest dispatch is blocked because `dispatch` is outside DEC-014's nine actions. Escalations, PMO Snapshots, Client Presentation publication and bearer-token management are deferred. Trigger configuration, System Readiness/Cutover Checklist and Audit history remain trusted-Administrator-only. This remains a recommendation pending user approval. The 28×9 matrix remains 252 proposal cells and is not yet binding.
+
+`CORE_EXECUTION_APPS_SCRIPT_SHEETS_INTEGRATION_TEST_PLAN.md` is prepared. Integration is **not ready to execute**: the repository has an injected-port coordinator, not a concrete SpreadsheetApp/LockService adapter; prototype actor/evidence DTOs differ from DEC-016/018 physical fields; operation events/evidence chunks need implementation; and the current failure path can append more than one Audit_Logs row for one Operation_ID. Resolve these before integration. Provisioning a disposable Apps Script project/Spreadsheet requires separate explicit authorization.
+
+**Next exact action:** obtain user approval or amendments to the complete 28×9 resource/action applicability matrix and the 14-row PMO disposition proposal. Then resolve the integration blockers and prepare a bounded isolated implementation increment. No live storage access, schema initialization, TEST/DEVELOP/Production mutation, migration, trigger, email, publication or deployment is authorized.
+
+# LATEST REVIEW OVERRIDE — DEC-018 AUDIT/EVIDENCE PHYSICAL DESIGN APPROVED — 2026-12-16
+
+The user approved `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` as an extension of DEC-017. DEC-018 records the binding planning decision: the Core Project Execution physical design baseline is now 14 tables (the original 13-table proposal plus canonical `Audit_Logs`). The existing `Core_Execution_Evidence_Chunks` table uses generalized `Owner_Type + Owner_ID + Payload_Kind` ownership, and `API_Request_Ledger` includes `Response_Evidence_ID`.
+
+The existing closure registers have been extended without rebuilding prior records: +25 physical target fields in the schema closure matrix, +25 entries in the target field dictionary, +10 relationship/integrity entries, and +25 field-to-acceptance traceability links. The linked registered scenarios remain NOT_STARTED. Historical `Audit_ID` uniqueness/blank-key preflight remains mandatory; preserve valid historical IDs and do not guess actor/resource/entity/Project mappings.
+
+**Next exact action:** close the complete endpoint/resource/action applicability contract. Adjudicate every PMO candidate in `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` against DEC-014's fixed 28-resource namespace: explicitly map to existing canonical resource/actions with source evidence, or record a deferred/rejected disposition. Preserve source-module View/Export checks, trusted-Administrator-only trigger/system safeguards and Client Presentation token redaction. Do not silently create PMO resource keys or the proposed `dispatch` action. Then prepare the isolated Apps Script/Sheets integration, concurrency, injected-failure, quota, backup/restore and capacity test plan. Do not promote acceptance/gate statuses or initialize/connect/mutate any live storage or environment.
+
+No physical header, manifest, runtime source, live spreadsheet, TEST/DEVELOP/Production resource, migration or deployment is authorized by DEC-018. TEST validation before Production and explicit Production authorization remain binding.
+
+# LATEST USER-DIRECTED OVERRIDE — PHYSICAL DESIGN BASELINE APPROVED — 2026-12-16
+
+The user approved `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` as the 13-table physical design baseline for implementation planning. DEC-017 records this approval. It is not authorization to initialize headers, change the physical manifest, access or connect live storage, mutate TEST/DEVELOP/Production, migrate data, deploy or modify Production.
+
+A new `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` was prepared after read-only source review. It proposes the canonical target Audit_Logs ordered headers/key/actor/migration semantics and corrects the evidence-chunk ownership gap for oversized API responses. **The addendum is FOR REVIEW, not approved.** The 28×9 resource/action applicability matrix remains separately unapproved. Apps Script + Google Sheets remains a conditional platform candidate pending isolated integration/failure/concurrency/quota/backup/restore/capacity tests.
+
+**Next exact action:** review the audit/evidence addendum; close the resource/action applicability matrix as a separate authorization decision; then prepare the isolated Apps Script/Sheets integration test plan. Preserve all existing gate and acceptance statuses. Do not initialize headers, change the physical manifest, connect live storage, mutate TEST/DEVELOP/Production or deploy.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — AUDIT IDENTITY / PLATFORM REVIEW RECORDED — 2026-12-16
+
+The physical proposal now includes read-only evidence on source Audit_Logs identity and current Google platform constraints. Source Audit_ID is only POTENTIAL_PRIMARY_KEY: generation checks candidates under ScriptLock, but historical uniqueness and target Audit_Logs identity are not proven. Target canonical Audit_Logs headers and Audit_ID FK remain open. Apps Script currently documents six minutes per execution; Sheets documents 20 million cells / 100MB and warns on cells above 50,000 characters during Excel conversion; ScriptLock requires flush before release for pending spreadsheet writes. See the physical proposal's Section 10.
+
+**Next exact action:** prepare the final physical approval boundary by resolving target Audit_Logs schema/identity and reviewing the exact proposed headers, append-only event tables, evidence chunking, ID generation, request retention and applicability matrix. Do not initialize or connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — PHYSICAL SCHEMA PROPOSAL PREPARED — 2026-12-16
+
+The latest `SESSION_HANDOFF.md` records the canonical permission applicability/migration design and the new `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md`. The proposal defines ordered headers and storage/recovery rules for the first Core Project Execution vertical slice, but is NOT approved for initialization. DEP-125/126/127/128/129 remain OPEN; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN. No runtime, physical schema, spreadsheet or environment was changed.
+
+**Next exact action:** review the physical proposal against the actual Audit_Logs identity contract and Apps Script/Sheets limits, close only evidence-supported issues, and present the exact physical design decisions requiring user approval. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — PERMISSION DESIGN BASELINE RECORDED — 2026-12-16
+
+The latest handoff records a 28-resource × nine-action (252-cell) canonical applicability proposal and the Assignment_ID-scoped permission grant migration contract. These are design artifacts, not grants, not a permission seed and not a physical schema approval. The 189-row sample Role_Permissions table remains source evidence only; 22 exact-name resources have candidate classifications, five source-only resources (35 rows) remain unresolved, and exact non-Administrator Assignment_ID mapping is unavailable. No role fan-out, grants, migrations, runtime changes or environment mutations occurred. DEP-125/126/127/128 remain OPEN; TST-SEC-013 and all 89 acceptance scenarios remain NOT_STARTED.
+
+**Next exact action:** prepare the canonical physical schema specification for review, resolving Permission_Grants storage/uniqueness/version/history, API request replay/retention, operation-journal attempt/evidence model, actor/audit references, typed key types, timestamps/indexes/column order and migration staging/collision/reconciliation/rollback. Keep it a proposal until separately approved. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL REGISTERS CLOSED — 2026-12-16
+
+DEC-016 approval has been recorded. The 48 logical target fields and eight target relationships are now represented in `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`, `CANONICAL_TARGET_FIELD_DICTIONARY.csv`, `RELATIONSHIP_REGISTER.csv` and `WP03_ACCEPTANCE_TRACEABILITY.csv`. CSV row-width/unique-matrix-ID checks passed; all 89 registered acceptance scenarios remain NOT_STARTED. `FIELD_DICTIONARY_BASELINE.csv` remains the unchanged source-evidence dictionary. See the latest `SESSION_HANDOFF.md` and `WORK_PACKAGE_STATUS.md` for exact counts and evidence.
+
+**Next exact action:** close canonical permission/action applicability and legacy grant migration design against DEC-008/009/013/014 and the approved resource/action matrix; then prepare the canonical physical schema specification for review. Explicitly resolve grant applicability/seed mapping, assignment/actor exceptions, lifecycle parsing, Record_Version initialization, request/journal retention, immutable operation attempts, evidence storage, physical types/column order, migration staging/collision/reconciliation/rollback. Do not promote test/gate status, initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — DEC-016 LOGICAL CONTRACT APPROVED — 2026-12-16
+
+The user approved the seven logical target-contract decision groups in `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`; see binding DEC-016 in `DECISION_LOG.md`. The proposal is now an approved logical target contract, not a physical schema approval. Continue from the latest `SESSION_HANDOFF.md`: materialize the approved logical fields and relationships in the existing closure/traceability registers, reconcile register integrity, then prepare the physical schema specification and first bounded implementation package. Preserve all open physical and migration decisions; do not infer types, column order, retention, attempt-history or evidence-storage rules. Do not initialize headers, connect live storage, mutate TEST/DEVELOP/Production, deploy or modify Production.
+
+---
+
+# LATEST USER-DIRECTED OVERRIDE — TARGET-FIRST MODERNIZATION — 2026-12-16
+
+This section supersedes any earlier instruction that treats independent TEST/DEVELOP exports as the next prerequisite for target architecture or core application development.
+
+- The user confirms there is no TEST or DEVELOP data available.
+- Do not ask the user to create or provide TEST/DEVELOP exports merely to continue target-state design or application development.
+- Follow binding DEC-015 in DECISION_LOG.md and the target-state blueprint at docs/modernization/TARGET_STATE_PRODUCT_BLUEPRINT.md.
+- Design the application from approved business capabilities, the canonical Project → Module → Activity → Task → Sub-Task hierarchy, recognized project-management/project-controls practices and verified source-code/business-consumer contracts. The legacy workbook is migration evidence, not the target product specification.
+- Use clearly synthetic, isolated fixtures and deterministic offline tests for target behavior. Synthetic data is not actual TEST/DEVELOP/Production data and must never be seeded into Production.
+- Missing environment snapshots remain a blocker only for environment-specific row-level migration reconciliation and legacy Assignment-specific permission migration. They do not block domain design, authorization-model design, offline application development or tests.
+- TEST validation before Production and explicit authorization for every Production change remain binding.
+- Do not audit/recreate every legacy column by default. Include target fields because a workflow, control, report, integration, historical-evidence requirement or approved migration need justifies them.
+- First bounded development increment: Core Project Execution Vertical Slice. The repository contains the domain kernel, in-memory repository, Assignment_ID-scoped service facade, DEC-012 request/journal mapping, injected-port mutation coordinator and repository-interface wrapper. Five synthetic suites passed 17/17 domain, 10/10 in-memory repository, 13/13 service, 11/11 port coordinator and 5/5 service/port integration tests (56/56 total) in isolated V8 harnesses with test/assert shims; these are not native Node, Apps Script, Google Sheets or registered acceptance tests. The injected port remains fake/in-memory and no live integration exists. Read-only reconciliation confirmed the proposed immediate-parent hierarchy but identified open physical fields. CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md now recommends uniform Lifecycle_State, Record_Version, persisted Project_ID scope, Assignment_Status lifecycle, Assignment_ID-scoped Permission_Grants and Actor_User_ID/Actor_Identity_Snapshot, with a separate operation journal. These are recommendations, not approved decisions. Next obtain approval of that proposal; then update the existing closure/dictionary/relationship/acceptance registers with evidence and run register-integrity reconciliation before preparing the canonical physical schema. Do not create physical headers or connect a spreadsheet. Preserve DEC-008/009/012/013/014/015; no role-ceiling authorization, role-derived grants, dual-write or source-era target names. Do not change current endpoints/Security/UI, deploy or modify Production.
+- Latest verified handoff before this prompt refresh: `4aa64755b2791bce42b55f9482fcc6f43b01e540` on `modernization/control-baseline`; branch HEAD at that checkpoint was the same SHA. Re-verify live branch heads before continuing. WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN.
+- Do not claim Gates, tests, migrations or deployments complete without evidence. Existing gate statuses remain unchanged until assessed.
+
+---
+
+# PMS-VRY — Next ChatGPT Conversation Continuation Prompt
+
+Continue the **PMS-VRY Comprehensive Modernization Programme** in the GitHub repository:
+
+https://github.com/ruffledel20-blip/PMS-VRY
+
+## 0. Historical workbook/field evidence snapshot — 2026-12-16
+
+The following records the earlier source-workbook inventory only. Its old branch SHA, status and next action are historical and are superseded by the latest user-directed override at the top of this file and the latest SESSION_HANDOFF.md. Always verify live branch heads before acting.
+
+- Authoritative branch at the time of this earlier workbook inventory: `modernization/control-baseline`; historical HEAD then: `76799e254e51d50bdbd1465cb2ab3e7867509646`. This is not the current checkpoint.
+- Other branch heads at this checkpoint: `main` `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; `audit/repository-review` `280f04197e8967b16d51897aeeeeeab2e3944c8d`.
+- The uploaded `Sample Legacy Google Sheet Database.xlsx` has been read-only inventoried: 47/47 worksheets and ordered headers match `SCHEMA_INVENTORY.csv`; all 771 workbook header pairs match the 771 unique `FIELD_DICTIONARY_BASELINE.csv` pairs. It contains 195 data rows across six sheets; 41 sheets are header-only. The four hierarchy sheets are empty in this sample, so no execution hierarchy row/ID/FK migration can be validated from it.
+- `Role_Permissions` contains 189 rows (seven roles × 27 source resource names), with unique contiguous IDs PRM-0001–PRM-0189 and strict 0/1 action values. The workbook contains one active Administrator assignment only; it does not establish non-Administrator assignment grants or prove cell-for-cell identity with the earlier pasted Production data.
+- The 22 exact-name source resource rows were compared with the binding 28-resource × nine-action target applicability matrix: 324 S candidate cells, 147 N unsupported cells, six A trusted-Administrator-only cells and 12 C conditional cells. The five source-era resource rows have been inventoried; `WBS_Schedule` remains a multi-resource endpoint decomposition. No target grants are approved or seeded.
+- Current field dictionary: 771 rows — 699 VERIFIED_SOURCE_REVIEW, 67 PARTIAL_EVIDENCE, five UNCLASSIFIED. The canonical schema closure matrix already exists with 755 records and 20 columns; do not rebuild it. It is not an approved physical schema and field/FK contracts remain open.
+- Current status: WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN.
+- The earlier TEST/DEVELOP snapshot prerequisite and next action are superseded by binding DEC-015 and the top target-first override. Do not request TEST/DEVELOP data for offline development; the current next action is to complete the injected-port repository/service composition described in the latest SESSION_HANDOFF.md.
+- Do not ask the user to resupply the previously supplied Production data. Treat the uploaded workbook as sample legacy evidence unless exact environment identity is established.
+- At the time of this historical inventory, no application source/runtime/live resource had been changed. Subsequent commits added only pure isolated reference code and documentation; no live spreadsheet, runtime schema, Script Property, trigger, TEST, DEVELOP or Production resource has been accessed or changed.
+
+## 1. Mandatory first action: recover the live repository checkpoint
+
+Do not assume the branch or commit below is still current. Before doing any work:
+
+1. Inspect all repository branches and identify the current head of:
+   - `modernization/control-baseline`
+   - `audit/repository-review`
+   - `main`
+2. Use `modernization/control-baseline` as the authoritative programme branch unless newer repository evidence or a user instruction explicitly changes that authority.
+3. Verify the branch HEAD and inspect the latest commit(s). Check for changes since the checkpoint below. Do not merge branches or switch branches without a reason and explicit approval.
+4. Read these files from the authoritative branch:
+   - `docs/modernization/MASTER_CONTROL.md`
+   - `docs/modernization/DECISION_LOG.md`
+   - `docs/modernization/WORK_PACKAGE_STATUS.md`
+   - `docs/modernization/SESSION_HANDOFF.md`
+   - `docs/modernization/MASTER_AUDIT_REGISTER.csv`
+   - `docs/modernization/DEPENDENCY_REGISTER.csv`
+   - `docs/modernization/EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`
+   - `docs/modernization/REGISTER_INTEGRITY_RECONCILIATION_AUDIT.md)
+5. Read supporting audits only when needed for the exact next action. Do not repeat completed source audits.
+
+If the live repository differs from the recorded checkpoint, reconcile the difference first and report the actual state. Never rely on a prior chat summary instead of current repository evidence.
+
+## 2. Binding programme architecture and constraints
+
+The complete application must be modernized under the approved hierarchy:
+
+**Project → Module → Activity → Task → Sub-Task**
+
+The target storage entities/IDs are:
+- Projects / Project_ID
+- Modules / Module_ID
+- Activities / Activity_ID
+- Tasks / Task_ID
+- Sub_Tasks / Sub_Task_ID
+
+This is a whole-application modernization: database, tabs/headers/IDs/FKs, backend, validation, permissions, business workflows, migration, reporting, integrations, UI, documentation and testing.
+
+Mandatory constraints:
+- Do not retain legacy-oriented hierarchy names, labels, tabs, headers, IDs, code structures, UI strings or target conventions. Legacy identifiers may appear only to identify/map migration-source data.
+- Do not reopen binding architecture or permission decisions without contradictory evidence or a material new constraint.
+- Zero-cost policy: no paid services, subscriptions, licenses, paid APIs or additional operating costs.
+- Preserve historical data and IDs wherever possible.
+- Never silently correct, normalize, reparent, remap, infer defaults or discard ambiguous records.
+- TEST validation before Production.
+- No Production modifications, migrations, binding changes or deployment without explicit user authorization.
+- Distinguish audit evidence, approved design, implementation, test execution and deployment. Never claim one as another.
+
+## 3. Current reset checkpoint (must verify against live repository)
+
+Recorded pre-reset branch:
+`modernization/control-baseline`
+
+Recorded pre-reset HEAD:
+`6095eb822815b2acc6aa2fe09a5e0f1e595f5fe8`
+
+Execution Reset documentation commit:
+`7c1068530a8270311c24fbaec4a435f6578d06f3`
+
+Recorded control baseline:
+- 117 master audit findings.
+- 127 component dependencies.
+- 124 relationship records.
+- 64 cross-work-package dependencies; all 64 OPEN.
+- 89 acceptance scenarios; all 89 NOT_STARTED.
+- 47 schema table definitions.
+- Five entity-level hierarchy mapping rows; full field/FK mapping not closed.
+- 771 field dictionary rows: 677 VERIFIED_SOURCE_REVIEW, 89 PARTIAL_EVIDENCE, five UNCLASSIFIED.
+- Separate Task/Sub-Task dictionary subset: 64 rows, 17 VERIFIED_SOURCE_REVIEW and 47 PARTIAL_EVIDENCE.
+- WP-01, WP-02, WP-03, WP-05 and WP-06 AUDITING; WP-04 and WP-08 NOT_STARTED; WP-07 AUDITING.
+- Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- No canonical target schema JSON approved; no modernization runtime implementation, test execution or migration completed.
+
+Control-register exceptions recorded at reset:
+- 15 blank master finding statuses and one whitespace-prefixed AUDITING status.
+- Ten blank dependency types.
+- DEP-072 blank status.
+- DEP-100 and DEP-124 have prose in the status column despite correct CSV row widths.
+- Do not infer or silently repair these values. Reconcile only from original source evidence and preserve unresolved values.
+
+These are recorded facts from the reset checkpoint, not assumptions about the current live branch. Recount before relying on them.
+
+## 4. Execution Reset approach — do not return to endless audits
+
+The programme is in **EXECUTION RESET / DESIGN CLOSURE**, not yet implementation-ready.
+
+Gate 1 is an inventory-and-evidence-completeness gate, not a requirement to fix every defect before implementation planning. Findings may remain OPEN for scheduled implementation once their scope, evidence, dependencies and acceptance coverage are traceable. Gate 1 remains OPEN until inventory/evidence coverage is demonstrated.
+
+Do not keep expanding audits as an end in itself. Convert existing evidence into approved, implementable contracts and a bounded implementation package. Audit only a specific unresolved issue that blocks target schema, authorization, migration safety or acceptance behavior.
+
+## 5. Exact next action — current checkpoint (2026-12-17)
+
+The canonical schema closure matrix is complete for the current evidence baseline: 1,206 rows, covering all 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and 151 relationship-register rows. The five-row hierarchy entity map, 47-table inventory and 1,003-row acceptance crosswalk have been reconciled. The 14-table / 133-column Core Execution JSON V1 is approved for implementation planning only; it is not a full-application schema or runtime manifest.
+
+DEC-019's 28×9 applicability matrix and 14 PMO endpoint dispositions are binding target design. Four event-field gaps have been closed from offline builder/adapter evidence and recorded in the JSON and physical adapter contract. The Node-only offline validator and 11 deterministic tests are committed, but the user has not executed them.
+
+**Run these two commands from the extracted authoritative branch's `tests` directory:**
+
+```powershell
+node.exe --test core_execution_schema_spec.test.js
+node.exe --test
+```
+
+Expected results, pending actual execution: 11/11 focused and 120/120 full. Paste both complete outputs. Resolve only evidenced test failures.
+
+After the tests pass, continue with the remaining whole-application field/FK/consumer contract closure and Assignment_ID-specific permission migration mapping. Do not fan out grants by role, infer identities from email, or request TEST/DEVELOP exports for offline target design. Do not initialize schema, access live spreadsheets, provision environments, mutate TEST/DEVELOP/Production, migrate or deploy without the relevant separate authorization.
+## 6. Repository update requirements
+
+After every substantive work tranche:
+- Update `SESSION_HANDOFF.md` with exact completed work, evidence, unresolved issues and one exact next action.
+- Update `WORK_PACKAGE_STATUS.md` when work-package or gate status changes.
+- Update `MASTER_CONTROL.md` only when programme-level status, scope or gate interpretation changes.
+- Update `DECISION_LOG.md` only when an actual binding decision changes; do not create decisions for commentary.
+- Update relevant existing rows in `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` and `TEST_AND_ACCEPTANCE_REGISTER.csv` only when new evidence justifies it. Reuse IDs; avoid duplicates.
+- Update supporting audit documents only where they carry necessary evidence.
+- Preserve the historical audit trail, but keep the current checkpoint concise and authoritative.
+- Inspect all proposed changes, verify CSV structure/status domains/unique IDs/cross-register references, and read back every changed file.
+- Record the exact resulting commit SHA, files changed, test evidence, environments affected and what was not done.
+
+## 7. Safety and authorization
+
+Do not modify Production. Do not run migration/import/export, change Script Properties, alter spreadsheet bindings or mutate TEST without explicit authorization for that operation. Static source inspection and repository documentation updates do not authorize runtime or data changes. Keep all work zero-cost.
+
+## 8. Required response at the start of the new conversation
+
+First report:
+1. actual authoritative branch and current HEAD;
+2. any commits or branch differences since the recorded checkpoint;
+3. current WP and Gate status from the repository;
+4. exact next action from the latest handoff;
+5. whether the recorded reset plan remains valid.
+
+Then continue the exact next action. Do not ask the user to repeat information already present in the repository. Do not restart the programme or produce another broad audit summary unless new evidence makes that necessary.
+
+
+# HIERARCHY NAMING CLARIFICATION — 2026-12-17
+
+The binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Existing source function names are not target API names: source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Target APIs, resources, fields, labels and UI must use canonical names only. Source terms may appear only to identify the exact code/data being migrated. The crosswalk's existing `Canonical_Target_Resource_Action_Disposition` field records canonical target endpoint names separately from the source `Endpoint`; the detailed mapping is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
+
+This is a terminology/crosswalk correction only. It does not change replay-policy counts, authorization approval, audit/dependency statuses, gates, acceptance status or implementation authorization. No application/test source or live environment was changed.
+
+
 ## LATEST SESSION CHECKPOINT — Document Control source-contract refinement — 2026-12-17
 
 Read `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` sections 9–10. The latest read-only review covers Governance.gs, Security.gs, DatabaseSchemaManifest.gs, index.html, authorization crosswalk and related registers.
