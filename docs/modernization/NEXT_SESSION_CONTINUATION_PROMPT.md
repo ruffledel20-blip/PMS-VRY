@@ -1,9 +1,9 @@
 # LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM REPLAY POLICIES: 7 OF 9 IMPLEMENTED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Branch HEAD before this documentation update:** `64f4f6b6dfd81ce73e2e371ad87830144eabfba1`  
+**Branch HEAD before this documentation update:** `6896ae181c31ecc59d674cd1e9f3a121d11711d5`  
 **Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch inventory contains only `main` and `modernization/control-baseline`.  
-**Source/test checkpoint:** `8305b0bac064ceb9bda340d082e245482496751c`; GitHub Actions run [49953607029](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49953607029) passed **166/166** Node.js offline tests. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
+**Source/test checkpoint:** `6896ae181c31ecc59d674cd1e9f3a121d11711d5`; GitHub Actions run [49953963873](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49953963873) passed **167/167** Node.js offline tests. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
 
 ## Completed EVM replay tranche
 
@@ -18,12 +18,16 @@ Intentionally fail-closed: `apiApproveEvmPeriodControl` returns aggregate reconc
 - WBS archive/restore authorization mismatch remains tracked by **PMS-SEC-022 / DEC-013**; WBS deletion resource decomposition remains tracked by **PMS-SEC-023 / DEC-014**. Do not duplicate these findings.
 - Dynamic Project Controls deletion and WBS deletion replay remain fail-closed because the minimal success response lacks durable unique audit/request correlation for delete/recreate/delete lifecycles.
 - Existing EVM findings remain open: **PMS-SCH-024** (baseline/supersession, acceptance uniqueness and period-control evidence revalidation), **PMS-NUM-001** (finite cumulative EVM AC results), and **PMS-SCH-022** (snapshot source-ID provenance). No finding was closed or duplicated.
+- The replay crosswalk now has a deterministic 14-column CSV structure check; its prior comma-containing evidence field is quoted without changing its meaning.
 
 ## Programme boundary
 
 Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization constraints remain binding.
 
 **Next exact action:** complete a read-only recomputation contract for the two remaining EVM replay endpoints. Implement a policy only if its full current ledger/snapshot and response-disclosure checks can be reproduced and behaviorally tested; otherwise keep it fail-closed and continue through the remaining unresolved endpoints. Do not reopen approved target architecture or modify live environments.
+
+---
+
 
 ---
 
