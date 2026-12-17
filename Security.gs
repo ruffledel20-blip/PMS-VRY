@@ -1931,6 +1931,11 @@ const PMS_IDEMPOTENT_MUTATION_ENDPOINTS_ = Object.freeze([
   'apiCreateEvmActualCost', 'apiReviewEvmActualCost',
   'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl', 'apiCalculateEvmPeriod'
 ]);
+const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
+  // Intentionally empty: all 60 idempotent endpoints remain DRAFT_NOT_APPROVED
+  // in RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv. A policy must provide
+  // an endpoint-specific, read-only authorization and response-disclosure check.
+});
 const PMS_IDEMPOTENCY_RETENTION_DAYS_ = 90;
 const PMS_IDEMPOTENCY_MAX_RESPONSE_CHARS_ = 40000;
 const PMS_IDEMPOTENCY_CLEANUP_BATCH_SIZE_ = 20;
@@ -2063,6 +2068,38 @@ function invalidateCompletedIdempotencyReplays_(reason, updatedAt) {
   return invalidated;
 }
 
+function authorizeCompletedIdempotencyReplay_(endpoint, args, token, expectedActor) {
+  const policy = PMS_IDEMPOTENCY_REPLAY_POLICIES_[String(endpoint || '').trim()];
+  if (!policy || policy.status !== 'APPROVED' || typeof policy.authorize !== 'function') {
+    throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_REQUIRED: the cached response is withheld because this endpoint has no approved endpoint-specific current authorization and response-disclosure policy. Do not resubmit the mutation; reconcile its existing result.');
+  }
+  AUTH_CALL_TOKEN_ = String(token || '');
+  AUTH_CONTEXT_CACHE_ = null;
+  try {
+    if (typeof invalidateTableCache_ !== 'function' || !DB_CONFIG || !DB_CONFIG.TABS) {
+      throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_UNAVAILABLE: current authorization state cannot be refreshed.');
+    }
+    [DB_CONFIG.TABS.AUTH_SESSIONS, DB_CONFIG.TABS.USERS,
+      DB_CONFIG.TABS.ROLE_PERMISSIONS, DB_CONFIG.TABS.PROJECT_ASSIGNMENTS].forEach(function (tabName) {
+      if (!tabName) throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_UNAVAILABLE: an authorization table is not configured.');
+      invalidateTableCache_(tabName);
+    });
+    const ctx = getCurrentUserContext_();
+    if (!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error) || 'Authentication required.');
+    const currentActor = String((ctx.user && (ctx.user.userId || ctx.user.User_ID)) || ctx.email || '').trim().toLowerCase();
+    if (!currentActor || currentActor !== String(expectedActor || '').trim().toLowerCase()) {
+      throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_FAILED: the current authenticated actor does not match the original request.');
+    }
+    if (policy.authorize(args, ctx) !== true) {
+      throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_FAILED: current endpoint authorization or response-disclosure checks did not pass.');
+    }
+    return true;
+  } finally {
+    AUTH_CALL_TOKEN_ = '';
+    AUTH_CONTEXT_CACHE_ = null;
+  }
+}
+
 function dispatchIdempotentMutationV2_(endpoint, args, token, key) {
   const normalizedKey = String(key || '').trim();
   if (!/^[A-Za-z0-9._:-]{16,128}$/.test(normalizedKey)) throw new Error('Idempotency-Key must contain 16–128 safe characters.');
@@ -2119,6 +2156,7 @@ function dispatchIdempotentMutationV2_(endpoint, args, token, key) {
           throw new Error('IDEMPOTENCY_CONFLICT: this key was already used for a different request payload.');
         }
         if (status === 'COMPLETED') {
+          authorizeCompletedIdempotencyReplay_(endpoint, args, token, actor);
           try { return JSON.parse(String(old[ix.Response_JSON] || '')); }
           catch (_) { throw new Error('IDEMPOTENCY_REPLAY_UNAVAILABLE: stored response is invalid; do not resubmit this mutation.'); }
         }
