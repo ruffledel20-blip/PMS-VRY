@@ -168,3 +168,9 @@ A further read-only review of `Governance.gs`, `Security.gs`, `DatabaseSchemaMan
 - Current read API returns Project-scoped document rows only. Target read APIs must expose filtered revision events, assignments and receipts while never exposing verification secrets.
 
 No duplicate audit finding was created. PMS-GOV-005 / PMS-DOC-001 / PMS-DOC-003 and their dependencies remain OPEN; TST-DOC-002/003 remain NOT_STARTED. Recipient cardinality remains unresolved. No source code, schema, live data or environment was modified.
+
+## 15. Zero-cost external recipient verification feasibility — 2026-12-17
+
+Google's current Apps Script documentation confirms web-app access modes include ANYONE (logged-in users) and ANYONE_ANONYMOUS (including users not logged in), with execution as deploying user or accessing user. MailApp is built in but quota-limited: currently 100 recipients/day for consumer accounts and 1,500/day for Workspace, per user and subject to change. A no-additional-paid-provider candidate is a short-lived, single-use, assignment-bound email challenge delivered by MailApp and verified through a narrowly scoped anonymous web-app route.
+
+This is conditional only. The repository has no `appsscript.json` deployment manifest and no evidence of actual deployed `access` / `executeAs`, account type, domain policy or MailApp authorization/quota. If anonymous access is unavailable for external recipients or MailApp cannot be used within existing free quotas, external receipt remains fail-closed; no paid provider or caller-entered-email fallback is permitted. Challenge state must be persisted as a protected business ledger (not PropertiesService), bound to the exact assignment, single-use, expiring, attempt-limited and never exposed in logs/read APIs. See target proposal §12.
