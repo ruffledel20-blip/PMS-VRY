@@ -456,6 +456,28 @@ function createAppsScriptChangeSetAdapter_(projectId, actorEmail) {
   const actor = String(actorEmail).trim().toLowerCase();
   let lockedContext = null;
   return {
+    authorizeOperation: function (operation) {
+      const resources = {
+        scope: 'Modules',
+        schedule: 'Activities',
+        cost: 'Financial_Monitoring',
+        resources: 'Team_Workload',
+        risk: 'Risks',
+        documents: 'Document_Control',
+        quality: 'Quality_Management'
+      };
+      const resource = resources[String(operation && operation.domain || '')];
+      if (!resource) throw new Error('Change Set operation has no canonical authorization resource; no operation was applied.');
+      const action = String(operation.action || '') === 'delete' ? 'delete' : 'edit';
+      // These deletes remain conditional in the binding applicability matrix.
+      // Generic Change Sets cannot prove their domain-specific deletion preconditions.
+      if (action === 'delete' && (resource === 'Document_Control' || resource === 'Quality_Management')) {
+        throw new Error('Generic Change Set delete is not authorized for this conditionally applicable resource; use its approved domain workflow.');
+      }
+      const ctx = assertPermission_(resource, action, pid);
+      assertProjectAssignment_(ctx, pid);
+      return true;
+    },
     withLock: function (callback) {
       const lock = LockService.getScriptLock();
       lock.waitLock(15000);
@@ -869,6 +891,8 @@ function executeApprovedChangeSetAppsScript_(changeSet, actor, adapter) {
         targetBaselineIndex !== approvedBaselineHistory.length - 1) {
       throw new Error('Change set must apply the latest consecutive approved source and target baselines.');
     }
+    // Complete canonical authorization preflight for every operation before any Prepared journal or business write.
+    changeSet.operations.forEach(function (operation) { adapter.authorizeOperation(operation); });
     const prepared = changeSet.operations.map(function (operation) {
       const current = adapter.readRecord(operation.domain, operation.recordId, changeSet.projectId);
       if (operation.action === 'create') {
