@@ -1,27 +1,32 @@
-## CURRENT SESSION CHECKPOINT — PPCS request context and state-machine schema closure — 2026-12-17
+## CURRENT SESSION CHECKPOINT — PPCS request lifecycle, audited exports and RPC lock map — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Latest offline regression:** [GitHub Actions run 50042776586](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50042776586) — SUCCESS, **197 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. This run includes the canonical request state-machine and event-contract schema validator test.  
-**Source/test baseline comparison:** current branch is 71 commits ahead and 0 behind the prior application-source baseline `f29503d63657255e83e02c309dd5921cb6286f91`. The intervening changes are documentation/register and two offline schema-test files only; no application runtime source changed.  
+**Latest offline regression:** [GitHub Actions run 50044950322](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50044950322) — SUCCESS, **197 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. This run validates the canonical request state machine, event details and audited-export request types.  
+**Source/test baseline comparison:** current branch is 110 commits ahead and 0 behind the prior application-source baseline `f29503d63657255e83e02c309dd5921cb6286f91`. Intervening files are documentation/registers and two offline schema-test files only; no application runtime source changed.  
 **Product direction:** DEC-027 — Project Portfolio & Controls System (PPCS), continuing from PMS-VRY; no fresh repository or parallel rebuild.
 
 ### Completed this session
 - Read the required continuation prompt and complete tracking/control documents; re-verified the authoritative branch.
 - Closed the durable request-context and non-idempotent request semantics within existing DEC-018 physical fields; no new table, field, resource, action or decision ID.
-- Updated `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` §§3.5.1–3.5.2, `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`, `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` §6 and `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.5–9.8.
+- Updated `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` §§3.5.1–3.5.2, `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`, `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` §6 and `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.5–9.9.
 - Binding request-context interpretation:
-  - One durable Request_ID per mutation intent, reserved and exact-read-back verified before business writes; API_Request_Ledger is the sole Request_ID owner.
+  - One durable Request_ID per user-initiated audited RPC action, including mutations, cross-domain operations and aggregate exports; reserve and exact-read-back verify before the first business write or audit append.
   - Idempotent invocation with a permitted client key uses deterministic scope over exact Actor_User_ID + canonical endpoint + server-validated Project_ID + key; same exact scope/same payload may replay only after current authorization; same scope/different payload conflicts.
   - Non-idempotent invocation keeps Idempotency_Key blank, receives a new Request_ID per intent, and uses a request-specific Scope_Key including that Request_ID; it is never automatically replayed.
   - Same key under another actor/endpoint/Project is a different scope and cannot replay the other request. Scope_Key is never a foreign key.
   - Expiry controls replay eligibility only. Request rows are never pruned, deleted, overwritten or reused; an expired idempotent intent requires a new key and Request_ID.
   - Project_ID is resolved from exact server-side entity/parent ancestry before reservation; Project creation preallocates and validates its Project_ID; blank scope is reserved for approved global requests.
-- Clarified adapter evidence: `CoreExecutionPhysicalPortAdapter.gs` already demonstrates stable actor/snapshot, authorization-returned Project scope, target-format request/operation/audit rows, append/read-back request and operation events, evidence chunking and failure/reconciliation safeguards. It remains an isolated injected-port prototype, requires a key, creates one Request_ID and one operation per adapter call, and is not integrated with the RPC dispatcher. The older `CoreExecutionSheetsAdapter.gs` uses source-shaped Actor_ID and has no request-event writer; it must not remain a conflicting target path.
-- Identified source-to-target conflicts: legacy Security.gs validates a 13-column ledger rather than the approved 15-column target; it uses a separate keyed-only wrapper, argument/payload Project scope before full validation, actor lowercasing/email fallback and expired-row pruning/reuse. The physical builder and Core Execution adapters require a nonblank key. Trusted reconciliation/resume is not implemented in runtime.
-- Added the finite request state machine to `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`: IN_PROGRESS, COMPLETED, FAILED, INDETERMINATE, RECONCILIATION_REQUIRED and RESET_INVALIDATED; exact legal transitions; replay eligibility; terminal states; and bounded event contracts for reservation, completion, failure, post-commit response/final-flush failure, reset invalidation, reconciliation resolution and resume.
-- Updated `tests/core_execution_schema_spec_validator.js` and `tests/core_execution_schema_spec.test.js` to enforce the exact state set/transition matrix/event payload schemas and reject illegal terminal-state reopening. Run 50042776586 passed 197/197. This closes schema-level lifecycle design only; it does not prove runtime behavior.
-- Added the file-by-file implementation sequence in `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.7 and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md` §11.
-- Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` with request, scope, actor, Project, idempotency, expiry, event, operation and audit correlation requirements; existing acceptance IDs remain and runtime acceptance stays NOT_STARTED.
+- Added `REQUEST_COMPLETED` and `REQUEST_FAILED` to the canonical request event contract for audited non-mutating RPC actions such as CSV export. Export requests use a durable non-idempotent Request_ID, no Operation_ID, and per-resource Export audit events share that Request_ID. Portfolio export is global; scoped export uses validated Project_ID; oversized CSV response is evidence-backed.
+- Defined the canonical request state machine in `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`: IN_PROGRESS, COMPLETED, FAILED, INDETERMINATE, RECONCILIATION_REQUIRED and RESET_INVALIDATED; exact transitions, replay eligibility, terminal states and bounded event details including reservation, mutation/request completion/failure, post-commit failures, reset invalidation and trusted reconciliation/resume.
+- Updated `tests/core_execution_schema_spec_validator.js` and `tests/core_execution_schema_spec.test.js` to enforce exact status/transition/event contracts and reject illegal terminal-state reopening. Latest run 50044950322 passed 197/197. This is schema-level/offline validation only, not runtime acceptance.
+- Completed endpoint/lock census in `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.9 and implementation plan in `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md` §§11.2–11.5:
+  - `apiDispatchV2` creates only an ephemeral response ID; unkeyed calls do not acquire an outer lock, keyed wrapper owns ScriptLock.
+  - Code/Governance/EVM endpoints mostly own lock with `hasLock` patterns; common helpers require an already-held lock; Change Set and database transfer/reset paths have unconditional lock waits.
+  - A universal outer lock would risk nested-lock deadlocks and must not be added without refactoring.
+  - `apiExportScopedDatasetCsv` is read-only on business rows but audited, so it needs its own durable request context without holding a business mutation lock across the full export.
+  - Blocked/deferred Escalation, PMO Snapshot, digest dispatch and Document Control calls remain excluded even though legacy names appear in the idempotency allowlist.
+- Clarified adapter evidence: `CoreExecutionPhysicalPortAdapter.gs` already demonstrates stable actor/snapshot, authorization-returned Project scope, target-format request/operation/audit rows, append/read-back request and operation events, evidence chunking and failure/reconciliation safeguards. It remains an isolated injected-port prototype, requires a key, creates one Request_ID and one operation per adapter call, and is not integrated with the RPC dispatcher. The older `CoreExecutionSheetsAdapter.gs` uses source-shaped Actor_ID and has no request-event writer.
+- Updated `WP03_ACCEPTANCE_TRACEABILITY.csv` with request, export, scope, actor, Project, idempotency, expiry, event, operation, audit and lock-boundary requirements; existing acceptance IDs remain and runtime acceptance stays NOT_STARTED.
 - Updated `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` with target Status, Expires_At, actor, Project and request-event field semantics.
 - Updated existing `PMS-SCH-028` and `DEP-058`; both remain OPEN. No finding/dependency was closed and no new IDs were created.
 
@@ -31,7 +36,7 @@
 - DEPENDENCY_REGISTER: 128 data rows × 7 columns; no malformed rows.
 - WP03_ACCEPTANCE_TRACEABILITY: 1,199 data rows × 16 columns; no malformed rows.
 - CANONICAL_SCHEMA_CLOSURE_MATRIX: 1,402 data rows × 20 columns; no malformed rows.
-- Linked acceptance scenarios remain NOT_STARTED unless separately evidenced. Offline schema tests are not Apps Script/Sheets integration, isolated TEST acceptance, migration readiness or Production readiness.
+- Linked end-to-end acceptance scenarios remain NOT_STARTED. Offline schema tests are not Apps Script/Sheets integration, isolated TEST acceptance, migration readiness or Production readiness.
 
 ### Binding scope and safeguards
 - Preserve Project → Module → Activity → Task → Sub-Task.
@@ -43,7 +48,10 @@
 - No application runtime source, physical headers/schema, live Sheets, Apps Script, Drive, TEST, Production, migration or deployment changed or accessed. Only documentation and offline schema tests changed.
 
 ### Next exact action
-Complete the endpoint-by-endpoint request-context propagation and lock-boundary map for the active legacy RPC mutation writers in `Code.gs`, `Governance.gs`, `ChangeSet.gs`, `EVM.gs`, `Database.gs` and `Security.gs`. Identify where each endpoint authenticates, validates Project ancestry, acquires/releases locks, writes business rows and emits Audit_Logs; define how one immutable request context can be propagated without nested-lock deadlocks or bypassing endpoint-specific authorization/replay policies. Then reconcile the shared audit writer and the physical-port adapter integration plan. Keep this as design work until the execution/environment gates authorize runtime changes; do not initialize physical headers or deploy.
+Define the endpoint-owned request-context preflight/reservation interface against the census in audit semantics §9.9. For each active endpoint family, specify the exact point after authentication, under-lock authorization and server-side Project/entity validation but before the first business write or audit append; identify whether the existing endpoint, shared helper or top-level coordinator owns the lock; and pass one immutable request context without nested locks or duplicate reservations. Explicitly cover keyed replay, unkeyed mutation, multi-row User administration, Project creation ID preallocation, Change Set multi-operation apply/reconciliation, EVM, calendar operations, digest-trigger disable and audited CSV export. Keep blocked/deferred endpoints excluded. Do not modify runtime, physical headers, live storage or deploy until design/environment gates authorize implementation.
+
+---
+
 
 ---
 
