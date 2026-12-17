@@ -863,7 +863,8 @@
             "operationId"
           ],
           "allowed_fields": [
-            "operationId"
+            "operationId",
+            "operationIds"
           ]
         },
         "POST_COMMIT_RESPONSE_FAILURE": {
@@ -880,6 +881,43 @@
           ],
           "allowed_fields": [
             "failure"
+          ]
+        },
+        "POST_COMMIT_FINAL_FLUSH_FAILURE": {
+          "required_fields": [
+            "failure"
+          ],
+          "allowed_fields": [
+            "failure"
+          ]
+        },
+        "RESET_INVALIDATED": {
+          "required_fields": [
+            "reason"
+          ],
+          "allowed_fields": [
+            "reason"
+          ]
+        },
+        "RECONCILIATION_RESOLVED": {
+          "required_fields": [
+            "resolution",
+            "evidenceRefs"
+          ],
+          "allowed_fields": [
+            "resolution",
+            "evidenceRefs"
+          ]
+        },
+        "RECONCILIATION_RESUMED": {
+          "required_fields": [
+            "attemptNumber",
+            "operationId"
+          ],
+          "allowed_fields": [
+            "attemptNumber",
+            "operationId",
+            "operationIds"
           ]
         }
       }
@@ -965,5 +1003,124 @@
         "tests/core_execution_physical_port_adapter.test.js"
       ]
     }
-  ]
+  ],
+  "request_state_machine": {
+    "statuses": [
+      "IN_PROGRESS",
+      "COMPLETED",
+      "FAILED",
+      "INDETERMINATE",
+      "RECONCILIATION_REQUIRED",
+      "RESET_INVALIDATED"
+    ],
+    "initial_transition": {
+      "from": "",
+      "to": "IN_PROGRESS",
+      "event_type": "REQUEST_RESERVED",
+      "authority": "server_request_coordinator"
+    },
+    "replay_eligible_statuses": [
+      "COMPLETED"
+    ],
+    "replay_blocked_statuses": [
+      "IN_PROGRESS",
+      "FAILED",
+      "INDETERMINATE",
+      "RECONCILIATION_REQUIRED",
+      "RESET_INVALIDATED"
+    ],
+    "terminal_statuses": [
+      "FAILED",
+      "RESET_INVALIDATED"
+    ],
+    "transitions": [
+      {
+        "from": "IN_PROGRESS",
+        "to": "COMPLETED",
+        "event_type": "MUTATION_COMPLETED",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "IN_PROGRESS",
+        "to": "FAILED",
+        "event_type": "MUTATION_FAILED",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "IN_PROGRESS",
+        "to": "INDETERMINATE",
+        "event_type": "MUTATION_FAILED",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "IN_PROGRESS",
+        "to": "RECONCILIATION_REQUIRED",
+        "event_type": "MUTATION_FAILED",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "COMPLETED",
+        "to": "RECONCILIATION_REQUIRED",
+        "event_type": "POST_COMMIT_RESPONSE_FAILURE",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "COMPLETED",
+        "to": "RECONCILIATION_REQUIRED",
+        "event_type": "POST_COMMIT_FINAL_FLUSH_FAILURE",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "COMPLETED",
+        "to": "RESET_INVALIDATED",
+        "event_type": "RESET_INVALIDATED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "INDETERMINATE",
+        "to": "COMPLETED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "INDETERMINATE",
+        "to": "FAILED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "INDETERMINATE",
+        "to": "IN_PROGRESS",
+        "event_type": "RECONCILIATION_RESUMED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "RECONCILIATION_REQUIRED",
+        "to": "COMPLETED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "RECONCILIATION_REQUIRED",
+        "to": "FAILED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "RECONCILIATION_REQUIRED",
+        "to": "IN_PROGRESS",
+        "event_type": "RECONCILIATION_RESUMED",
+        "authority": "trusted_administrator"
+      }
+    ],
+    "invariants": [
+      "IN_PROGRESS reservation and REQUEST_RESERVED event are both read-back verified before any business write.",
+      "COMPLETED requires all business operations, audit references, response representation and terminal event to be verified.",
+      "FAILED requires proof of no business write or verified compensation to the exact before-image and no audit commit.",
+      "INDETERMINATE and RECONCILIATION_REQUIRED block automatic replay and require trusted-Administrator evidence-based resolution.",
+      "A resumed request keeps the same Request_ID and receives a new Operation_ID and incremented Attempt_Number.",
+      "RESET_INVALIDATED retains the request row and all history; it only disables replay of the prior response.",
+      "An ambiguous event append cannot be followed by another transition from a stale Prior_Status."
+    ]
+  }
 }
