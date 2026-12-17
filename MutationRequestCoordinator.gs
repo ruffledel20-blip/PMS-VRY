@@ -20,6 +20,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
   if (typeof dependencies.preflight !== 'function') throw new Error('PREFLIGHT_REQUIRED');
 
   var issuedCapabilities = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var consumedCapabilities = typeof WeakSet === 'function' ? new WeakSet() : null;
   var capabilityModes = ['CALLER_OWNS_LOCK','TOP_LEVEL_TRANSFER'];
 
   function clone(value) {
@@ -114,7 +115,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
 
   function createLockCapability(mode) {
     if (capabilityModes.indexOf(mode) === -1) throw new Error('INVALID_LOCK_OWNER_MODE');
-    if (!issuedCapabilities) throw new Error('LOCK_CAPABILITY_UNAVAILABLE');
+    if (!issuedCapabilities || !consumedCapabilities) throw new Error('LOCK_CAPABILITY_UNAVAILABLE');
     if (port.isLockHeld() !== true) throw new Error('CALLER_LOCK_NOT_HELD');
     var capability = Object.freeze({mode: mode});
     issuedCapabilities.add(capability);
@@ -141,8 +142,9 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       ownsLock = true;
     } else {
       if (capabilityModes.indexOf(mode) === -1 || !issuedCapabilities ||
-          !capability || !issuedCapabilities.has(capability) || capability.mode !== mode ||
-          port.isLockHeld() !== true) throw new Error('LOCK_OWNERSHIP_CAPABILITY_REQUIRED');
+          !capability || !issuedCapabilities.has(capability) || consumedCapabilities.has(capability) ||
+          capability.mode !== mode || port.isLockHeld() !== true) throw new Error('LOCK_OWNERSHIP_CAPABILITY_REQUIRED');
+      consumedCapabilities.add(capability);
     }
 
     var result;
@@ -158,7 +160,8 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
         lockOwnerMode: mode
       });
       if (!preflight || preflight.valid !== true) throw new Error('REQUEST_PREFLIGHT_DENIED');
-      var projectId = preflight.projectId == null ? '' : requiredText(preflight.projectId, 'Project_ID');
+      var projectId = preflight.projectId == null ? '' : String(preflight.projectId);
+      if (projectId !== projectId.trim()) throw new Error('INVALID_REQUEST_CONTEXT:Project_ID');
       if (input.projectId !== undefined && String(input.projectId || '') !== projectId) {
         throw new Error('UNVALIDATED_PROJECT_SCOPE_MISMATCH');
       }
