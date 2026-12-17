@@ -1,3 +1,74 @@
+## LATEST SESSION HANDOFF — Document Control target contract and audit scope blocker — 2026-12-17
+
+**Repository:** `ruffledel20-blip/PMS-VRY`  
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest retrieved branch commit before this handoff update:** `5a83c0c8e3d4cafee7cf7302f05ebd446c01a35f`  
+**Branch inventory:** `main` and `modernization/control-baseline`; main is non-authoritative. The GitHub connector confirms branch names and successful branch-file read-back but does not expose an independent live branch-ref SHA lookup. Do not claim a fresh main HEAD verification.
+
+### 1. Mandatory continuation and programme controls
+
+At next continuation, read this handoff's latest checkpoint first, then `NEXT_SESSION_CONTINUATION_PROMPT.md`, `MASTER_CONTROL.md`, `DECISION_LOG.md`, `WORK_PACKAGE_STATUS.md`, `MASTER_AUDIT_REGISTER.csv`, `DEPENDENCY_REGISTER.csv`, and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`. Recheck the live authoritative branch contents; do not assume this recorded commit remains latest.
+
+Binding hierarchy: **Project → Module → Activity → Task → Sub-Task**. Preserve all binding decisions and constraints: zero additional operating cost; preserve historical data/IDs; no guessed mappings or silent corrections; TEST before Production; no Production change without explicit authorization. DEC-020 rejected-revision recovery and DEC-021/022 multiple transmittal recipients with independent receipts remain binding. No new binding decision was recorded this session.
+
+### 2. Completed this session
+
+- Completed proposal §21 candidate field sets for Document_Revisions, review attempts/events, Document_Transmittals/events, External_Recipients, Transmittal_Recipient_Assignments/events, Transmittal_Receipts and Transmittal_Recipient_Verification_Attempts.
+- Added candidate logical types, requiredness, FK targets, same-Project rules, immutable history, actor/recipient snapshots, issue-time recipient freeze, at-most-one accepted receipt per assignment and digest-only external challenge rules.
+- Reconciled 146 proposed fields across the canonical target field dictionary, closure matrix and WP-03 target field traceability.
+- Reconciled 54 Document Control target relationships across the closure matrix, relationship register and WP-03 target relationship traceability.
+- Updated TST-DOC-002/003 expected results/evidence; both remain NOT_STARTED.
+- Updated DEP-123/132, XWP-065 and PMS-DOC-002/003 to record the cross-domain audit/operation scope blocker. No statuses were closed/promoted.
+- Added WP-03 audit §16, updated the implementation entry plan, Work Package Status and Master Control.
+- Extended the offline schema validator/test to check target dictionary uniqueness/counts, cross-register field/relationship coverage and prohibition of Document Control Operation_ID FKs to the hierarchy-only Core Execution journal.
+
+### 3. Current verified register counts
+
+| Artifact | Current rows | Status/meaning |
+|---|---:|---|
+| Canonical target field dictionary | 254 | 108 previously approved +146 proposed Document Control |
+| Canonical schema closure matrix | 1,406 | 82 canonical target relationships; 206 total source/target relationship records |
+| WP-03 acceptance traceability | 1,203 | 146 target fields; 54 target relationships |
+| Relationship register | 205 | 54 Document Control target relationships; two pre-existing duplicate Project_Assignments tuples preserved |
+| Test and acceptance register | 90 | All NOT_STARTED |
+| Master Audit Register | 118 | PMS-DOC-001/002/003 remain OPEN |
+| Dependency Register | 128 | DEP-063/123/132 remain OPEN |
+| Cross-Work-Package Dependency Register | 65 | All OPEN; XWP-065 remains OPEN |
+
+All changed CSVs were parsed and row widths/target references validated. The previous checkpoint counts of 89 acceptance scenarios and 64 XWP items are stale; the current registers contain 90 and 65 respectively.
+
+### 4. Material design blocker: shared audit/operation scope
+
+DEC-016/017/018's approved `Core_Execution_Operation_Journal.Entity_Key` and `Audit_Logs.Entity_Key` allowlists are restricted to Projects, Modules, Activities, Tasks and Sub_Tasks. Document Control entities are not in those allowlists. All proposed Document Control Operation_ID → Core_Execution_Operation_Journal FKs were removed. `Operation_ID` remains a proposed correlation field with unresolved target; `Request_ID` may reference `API_Request_Ledger.Request_ID`. No Document Control Audit_Logs entity FK is approved.
+
+Proposal §21.11 recommends, pending explicit user approval:
+1. Keep Core_Execution_Operation_Journal hierarchy-only.
+2. Correlate RPC-originated Document Control attempts/events/receipts through Request_ID → API_Request_Ledger.Request_ID.
+3. Extend Audit_Logs.Entity_Key through a DEC-018 addendum to approved Document Control aggregate/event entity keys.
+4. Leave Audit_Logs.Operation_ID blank for non-Core Execution operations.
+5. Remove provisional Document Control Operation_ID fields only after the audit addendum is approved and the candidate field contracts are revised.
+
+This avoids a second per-domain operation journal but requires a formal DEC-018 addendum. It is a recommendation, not a binding decision or physical schema approval. If not approved, design a coherent alternative general application operation/audit journal; do not create or extend one by assumption.
+
+### 5. Validation
+
+GitHub Actions [run 49982114662](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982114662) passed **175/175, 0 failed** on commit `ebae5d14574e886d43e7cf026cd6eeaacdaac6a7`, Node.js offline regression. Intermediate failures from stale count assertions and table-key normalization were inspected and corrected without removing/weakening assertions. Subsequent changes are documentation-only. This is not Apps Script/Sheets integration or TEST acceptance.
+
+### 6. Current programme status and next exact action
+
+- WP-03: AUDITING / bounded design closure.
+- Gate 1: OPEN. Gates 2–6: NOT_STARTED.
+- All 90 acceptance scenarios: NOT_STARTED.
+- All 65 XWP dependencies: OPEN.
+- PMS-DOC-001/002/003 and DEP-063/123/132: OPEN.
+- XWP-065: OPEN. TST-DOC-002/003: NOT_STARTED.
+
+**Next exact action:** obtain explicit user approval for the recommended minimal cross-domain audit resolution in proposal §21.11 before finalizing Document Control event/attempt/receipt correlation fields or freezing physical schema. If approved, prepare the DEC-018 addendum and update the target field dictionary, matrix, relationship register, WP-03 traceability and tests together; if not, prepare the alternative journal/audit contract. Keep Drive file existence/access, Project-folder ownership, migration exceptions and zero-cost external receipt verification feasibility open and fail-closed.
+
+No application runtime source, physical schema, runtime manifest, live data, Apps Script/Sheets resource, backup/import/reset/export, Drive object, migration, email, TEST or Production environment was changed or accessed.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control aggregate field-set proposal — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Current committed HEAD after this tranche: `f900d71b2340da6b9487f88ce2134edfcb1d1c06`. The branch was confirmed by successful sequential GitHub contents updates and commit read-back. Repository branch inventory still identifies `main` and `modernization/control-baseline`; the connector does not expose a separate branch-ref SHA lookup, so the previous pre-tranche HEAD `27d800abfcd2ac00abc5531fb992e2c99f7e9c30` remains the last independently recorded prior head. Do not treat the older checkpoint as current.
