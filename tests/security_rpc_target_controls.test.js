@@ -103,6 +103,14 @@ test('Unified PMO Digest UI requests a separate server-authorized export before 
   assert.match(html, /Manual PMO digest email dispatch is deferred under DEC-019/);
 });
 
+test('Scheduled PMO digest dispatch is inert and new enabling is denied under DEC-019', () => {
+  const handler = body(code, 'runScheduledPmoDigestTrigger_');
+  assert.match(handler, /return;/);
+  assert.ok(handler.indexOf('return;') < handler.indexOf('readPhase17Config_'));
+  const config = body(code, 'apiSaveDigestTriggerConfig');
+  assert.match(config, /if \(enabled\) throw new Error\('Scheduled PMO digest dispatch is deferred under DEC-019/);
+});
+
 test('DEC-019 deferred publication, email dispatch, snapshot and escalation endpoints are blocked before side effects', () => {
   const cases = [
     ['apiGenerateClientPresentation', 'Client Presentation generation and publication are deferred'],
