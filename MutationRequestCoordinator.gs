@@ -271,7 +271,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
         throw new Error('INVALID_PAYLOAD_FINGERPRINT');
       }
 
-      var auditIntents = validateAuditIntents(input.auditIntents, projectId);\n      var requestId = '';
+      var requestId = '';
       var scopeKey;
       if (idempotent) {
         scopeKey = port.makeScopeKey(actor.userId, endpoint, projectId, key);
