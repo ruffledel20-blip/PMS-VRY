@@ -158,3 +158,26 @@ This matches the existing Task/Sub-Task dictionary classifications for both logi
 The generic Audit_Logs event separately stores User_Email/User_Name actor snapshots, Action, Module_Name, Record_ID, before/after values and Reason_For_Change. It does not store a stable User_ID or Project_ID in the current ten-field contract. Interpret Record_ID together with Module_Name and Action; do not treat it as a universal FK. These semantics remain governed by PMS-SCH-028 and the existing Audit_Logs reader mapping finding PMS-REP-010.
 
 The Sub-Task assignee pair is different: Assigned_To_User_ID/Assigned_To_Email is a live governed assignment candidate, not historical actor attribution. Existing PMS-GOV-004 / PMS-SCH-027 govern validation, stable identity preservation and User deletion safety. The User deletion guard checks this assignee pair and Project_Assignment history; it correctly does not block deletion merely because a historical Created_By/Updated_By snapshot mentions that actor.
+
+
+## 9. Audit writer Module_Name to canonical Resource_Key reconciliation — 2026-12-17
+
+Static review of active writers in `Code.gs`, `Database.gs`, `Governance.gs`, `ChangeSet.gs`, `EVM.gs` and `Security.gs` confirms `Security.gs writeAuditLog_()` writes its `Module_Name` argument verbatim. The field is a source module/context label, not a foreign key and not a guaranteed canonical target resource.
+
+| Source writer label / context | Recommended canonical treatment | Evidence / qualification |
+|---|---|---|
+| `Projects`, `Users_Admin`, `Progress`, `Weekly_Reports`, `Team_Workload`, `Change_Management`, `Approvals`, `Action_Register`, `Document_Control`, `Quality_Management`, `Milestones`, `Deliverables`, `Permits`, `Risks`, `Issues`, `Repository` | Preserve the same canonical Resource_Key | Active writer/config keys already match the approved namespace. |
+| `Meetings` | `Meeting_Management` | `unifiedActionSourceModuleForRecord_()` returns Meetings for the Meetings table. |
+| `Project_Calendars` | `Project_Schedule` | Project calendar version and assignment events are schedule-wide capabilities. |
+| `EVM`, `Financials` | `Financial_Monitoring` | EVM wrapper and export path use source aliases; target resource is Financial_Monitoring. |
+| `Procurement` | `Procurement_Logistics` | Export path uses Procurement alias; save/delete tab resolves to Procurement_Logistics. |
+| `WBS_Structure`, `WBS_Schedule` | Writer/table/action-specific mapping; never a blanket alias | Main_WBS→Modules; Activities_Schedule→Activities; Sub_Activities→Tasks; Tasks→Sub_Tasks; Schedule_Dependencies→Schedule_Dependencies; baselines/calendars/roll-up/schedule export→Project_Schedule. Archive/delete of WBS records must inspect the exact record type. |
+| `Activities` | `Activities` | Gantt quick-update writes an Activity row; the canonical namespace audit requires Activities.edit. |
+| `Project_Schedule` | `Project_Schedule` | Already canonical for weighted progress roll-up. |
+| `Authentication` | Non-resource authentication event; no Resource_Key | LOGIN writes an Auth_Sessions row; Auth_Sessions is not in the approved Audit_Logs Entity_Key allowlist. Its target event/action token needs explicit approval. |
+| `Database` | By action: import/export/template export are candidates for `Excel_Import_Export`; DATABASE_START_FRESH remains a non-resource global event | These are trusted-Administrator global operations. The target action-token mapping and non-resource event representation remain open. |
+| `PMO_Snapshots` | Excluded from active writer map | `apiCapturePmoSnapshot` throws immediately under DEC-019; the later write code is unreachable. |
+
+The approved Audit_Logs design requires a canonical Resource_Key for resource events, typed Entity_Key/Entity_ID only where the exact entity is proven, and Project_ID only from validated scope. Non-resource authentication/global events must not be forced into a resource or given an invented `SYSTEM` resource key; their event/action representation remains a target decision. The source Action values are not silently treated as the nine permission actions.
+
+The source-to-target mapping must be keyed by exact writer, source table/ID column, action and canonical entity. A simple dictionary from `Module_Name` text to `Resource_Key` is insufficient because WBS_Schedule/WBS_Structure are reused for different entity types. Historical Audit_Logs rows were not inspected; preserve unresolved values as migration exceptions and do not infer Entity_ID or Project_ID from Record_ID alone. No code, physical schema, source row or runtime was changed.
