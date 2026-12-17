@@ -885,7 +885,7 @@ function apiUpdateUser(userId, payload) {
             const directMatch = isProjectAssignmentForUser_(original, userId);
             const assignmentActive = isProjectAssignmentActive_(original);
             const activeHelperMatch = directMatch && assignmentActive;
-            const shouldUpdateProfileFields = directMatch;
+            const shouldUpdateProfileFields = activeHelperMatch;
             if (shouldUpdateProfileFields) {
               const profilePairs = [
                 [row.User_ID, original.User_ID, userId],
