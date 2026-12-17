@@ -20,6 +20,8 @@ function setup(options={}){
   Before_Image_Evidence_ID:intent.beforeImageEvidenceId,After_Image_Evidence_ID:intent.afterImageEvidenceId,Reason:intent.reason};
  intent.descriptorFingerprint=sha256(canonical(descriptor));
  const port={
+  acquireLock(){if(state.locked)throw Error('LOCK_BUSY');state.locked=true;return 'LOCK';},
+  releaseLock(){state.locked=false;},
   isLockHeld(){return state.locked;},flush(){state.flushes++;if(options.flushFailure&&state.flushes===1)throw Error('FLUSH_LOST');},
   findRequestByScope(k){return clone(state.requests.find(x=>x.Scope_Key===k)||null);},
   findRequestById(k){return clone(state.requests.find(x=>x.Request_ID===k)||null);},
