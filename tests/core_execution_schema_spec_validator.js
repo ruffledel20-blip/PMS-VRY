@@ -455,7 +455,15 @@ function validateClosureRegisters(rootDir) {
   if (JSON.stringify(canonicalEntities) !== JSON.stringify(['Project', 'Module', 'Activity', 'Task', 'Sub-Task'])) add('ENTITY_MAPPING_HIERARCHY_MISMATCH', JSON.stringify(canonicalEntities));
   if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
   if (relationshipRegister.rows.length !== 168) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 168 relationship records, including four conditional Document Control actor relationships.');
-  if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 relationship traceability rows.');
+  if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 source relationship traceability rows.');
+  const proposedActorTraceFields = crosswalk.rows.filter(row => row.record_type === 'TARGET_FIELD');
+  const proposedActorTraceRelationships = crosswalk.rows.filter(row => row.record_type === 'TARGET_RELATIONSHIP');
+  if (proposedActorTraceFields.length !== 14) add('DOCUMENT_CONTROL_ACTOR_TRACE_FIELD_COUNT_MISMATCH', 'Expected 14 target actor-field traceability records.');
+  if (proposedActorTraceRelationships.length !== 4) add('DOCUMENT_CONTROL_ACTOR_TRACE_RELATIONSHIP_COUNT_MISMATCH', 'Expected four target conditional actor relationship traceability records.');
+  const proposedActorTraceFieldKeys = new Set(proposedActorTraceFields.map(row => row.target_table_or_entity + '|' + row.target_key));
+  for (const row of proposedActorDictionaryRows) if (!proposedActorTraceFieldKeys.has(row.table_key + '|' + row.field_name)) add('DOCUMENT_CONTROL_ACTOR_FIELD_TRACEABILITY_MISSING', row.table_key + '|' + row.field_name);
+  const proposedActorTraceRelationshipKeys = new Set(proposedActorTraceRelationships.map(row => row.source_table + '|' + row.source_field + '|' + row.target_table_or_entity + '|' + row.target_key));
+  for (const row of docActorRelationshipRows) if (!proposedActorTraceRelationshipKeys.has(row.source_table + '|' + row.source_field + '|' + row.target_table + '|' + row.target_key)) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_TRACEABILITY_MISSING', row.source_table + '|' + row.source_field);
   const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
   for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
@@ -482,6 +490,8 @@ function validateClosureRegisters(rootDir) {
       targetFieldsCovered: targetMatrixCount,
       proposedLogicalActorFields: proposedActorDictionaryRows.length,
       proposedDocumentControlActorRelationships: docActorRelationshipRows.length,
+      proposedDocumentControlActorTraceFields: proposedActorTraceFields.length,
+      proposedDocumentControlActorTraceRelationships: proposedActorTraceRelationships.length,
       partialAndUnclassifiedFields: dictStatusCounts.PARTIAL_EVIDENCE + dictStatusCounts.UNCLASSIFIED,
       sourceInventoryTables: schemaInventory.rows.length,
       hierarchyEntityMappings: entityMap.rows.length,
