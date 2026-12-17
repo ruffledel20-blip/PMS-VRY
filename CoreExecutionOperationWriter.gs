@@ -9,6 +9,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
   var physical = dependencies.physical;
   var auditWriter = dependencies.auditWriter;
   var contract = dependencies.contract || {};
+  if (typeof dependencies.isIssuedOperationContext !== 'function') throw new Error('OPERATION_CONTEXT_VERIFIER_REQUIRED');
   if (!port || !physical || !auditWriter ||
       typeof auditWriter.append !== 'function') throw new Error('OPERATION_WRITER_DEPENDENCIES_REQUIRED');
   [
@@ -114,7 +115,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
 
   function prepare(operationContext, input) {
     input = input || {};
-    if (!operationContext || typeof operationContext !== 'object') throw new Error('ISSUED_OPERATION_CONTEXT_REQUIRED');
+    if (!operationContext || typeof operationContext !== 'object' || dependencies.isIssuedOperationContext(operationContext) !== true) throw new Error('ISSUED_OPERATION_CONTEXT_REQUIRED');
     var requestId = requiredText(operationContext.Request_ID,'Request_ID',false);
     var actorUserId = requiredText(operationContext.Actor_User_ID,'Actor_User_ID',false);
     var actorSnapshot = requiredText(operationContext.Actor_Identity_Snapshot,'Actor_Identity_Snapshot',false);
