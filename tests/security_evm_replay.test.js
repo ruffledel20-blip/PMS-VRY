@@ -154,3 +154,73 @@ test('EVM evidence replay dynamically requires current baseline, exact source ro
       success: true, id: 'EV-1', status: 'Approved'
     })), false);
 });
+
+test('baseline approval replay dynamically enforces current approved revision and independent approver', () => {
+  const approved = { ...baseline, Approved_By: 'approver@example.test',
+    Created_By: 'creator@example.test', Definition_Hash: 'hash' };
+  const { sandbox } = loadEvmReplaySandbox(approved, approved,
+    { EVM_Cost_Baselines: [approved] });
+  assert.equal(sandbox.authorize('apiApproveEvmCostBaseline',
+    ['PRJ-1', 'CB-1'], {}, JSON.stringify({
+      success: true, id: 'CB-1', status: 'Approved'
+    })), true);
+  assert.equal(sandbox.lastAction, 'approve');
+  const selfApproved = { ...approved, Created_By: 'approver@example.test' };
+  const selfSandbox = loadEvmReplaySandbox(selfApproved, selfApproved,
+    { EVM_Cost_Baselines: [selfApproved] }).sandbox;
+  assert.equal(selfSandbox.authorize('apiApproveEvmCostBaseline',
+    ['PRJ-1', 'CB-1'], {}, JSON.stringify({
+      success: true, id: 'CB-1', status: 'Approved'
+    })), false);
+});
+
+test('Actual Cost create and review replay dynamically recheck linked source and independent approval', () => {
+  const actual = {
+    Actual_Cost_ID: 'AC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01', Cost_Date: '2026-01-15',
+    Cost_Category: 'Materials', Source_Financial_ID: 'FIN-1',
+    Evidence_Document_IDs_JSON: '["DOC-1"]', Approval_Status: 'Submitted',
+    Submitted_By: 'approver@example.test'
+  };
+  const finance = [{ Financial_ID: 'FIN-1', Project_ID: 'PRJ-1', Cost_Category: 'Materials' }];
+  const create = loadEvmReplaySandbox(actual, baseline, {
+    EVM_Actual_Costs: [actual], Financial_Monitoring: finance
+  });
+  assert.equal(create.sandbox.authorize('apiCreateEvmActualCost',
+    ['PRJ-1'], {}, JSON.stringify({ success: true, item: actual })), true);
+  const reviewed = { ...actual, Approval_Status: 'Approved',
+    Submitted_By: 'submitter@example.test', Approved_By: 'approver@example.test' };
+  const review = loadEvmReplaySandbox(reviewed, baseline, {
+    EVM_Actual_Costs: [reviewed], Financial_Monitoring: finance
+  });
+  assert.equal(review.sandbox.authorize('apiReviewEvmActualCost',
+    ['PRJ-1', 'AC-1', 'Approved'], {}, JSON.stringify({
+      success: true, id: 'AC-1', status: 'Approved'
+    })), true);
+  review.rows.Financial_Monitoring = [
+    { Financial_ID: 'FIN-1', Project_ID: 'PRJ-1', Cost_Category: 'Services' }
+  ];
+  assert.equal(review.sandbox.authorize('apiReviewEvmActualCost',
+    ['PRJ-1', 'AC-1', 'Approved'], {}, JSON.stringify({
+      success: true, id: 'AC-1', status: 'Approved'
+    })), false);
+});
+
+test('period-control submission replay dynamically rechecks current baseline dates and exact record', () => {
+  const control = {
+    EVM_Control_ID: 'PC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01',
+    Period_Start: '2026-01-01', Period_End: '2026-01-31',
+    As_Of_Date: '2026-01-31', Currency_Code: 'PHP',
+    Evidence_Document_IDs_JSON: '[]', Status: 'Submitted',
+    Submitted_By: 'approver@example.test'
+  };
+  const { sandbox } = loadEvmReplaySandbox(control, baseline,
+    { EVM_Period_Controls: [control] });
+  assert.equal(sandbox.authorize('apiSubmitEvmPeriodControl',
+    ['PRJ-1'], {}, JSON.stringify({ success: true, item: control })), true);
+  assert.equal(sandbox.authorize('apiSubmitEvmPeriodControl',
+    ['PRJ-1'], {}, JSON.stringify({
+      success: true, item: { ...control, Period_End: '2026-02-28' }
+    })), false);
+});
