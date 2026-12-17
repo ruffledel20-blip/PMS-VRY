@@ -38,6 +38,7 @@ function setup(options={}){
   readEntity(){return clone(state.entity);},
   findAuditById(id){return clone(state.audits.find(x=>x.Audit_ID===id)||null);},
   findAuditByOperationId(id){return clone(state.audits.find(x=>x.Operation_ID===id)||null);},
+  authorizeTrustedReconciliation(){return true;},
   listEvidenceChunks(id){return clone(state.evidence.filter(x=>x.Evidence_ID===id));},
   appendOperationEvent(row){if(options.eventBeforePersist)throw Error('EVENT_NOT_WRITTEN');state.operationEvents.push(clone(row));if(options.eventThenThrow)throw Error('EVENT_RESPONSE_LOST');},
   updateOperationProjection(id,beforeRow,afterRow){const i=state.operations.findIndex(x=>x.Operation_ID===id);if(i<0||!same(state.operations[i],beforeRow))throw Error('CAS');if(options.projectionBeforePersist)throw Error('PROJECTION_NOT_WRITTEN');state.operations[i]=clone(afterRow);if(options.projectionThenThrow)throw Error('PROJECTION_RESPONSE_LOST');}
