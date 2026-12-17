@@ -21,7 +21,7 @@ function setup(options={}){
  const same=(a,b)=>canonical(a)===canonical(b);
  const port={
  acquireLock(){if(state.locked)throw Error('LOCK_BUSY');state.locked=true;return 'LOCK';},releaseLock(){state.locked=false;},
- isLockHeld(){return state.locked;},flush(){},resolveActor(){return {userId:'USR-1',identitySnapshot:'{"email":"actor@example.invalid"}'};},
+ isLockHeld(){return state.locked;},flush(){if(options.flushFailure&&!state.flushFailed&&state.requestEvents.some(e=>e.Event_Type==='REQUEST_COMPLETED')){state.flushFailed=true;throw Error('FLUSH_LOST');}},resolveActor(){return {userId:'USR-1',identitySnapshot:'{"email":"actor@example.invalid"}'};},
  findRequestByScope(k){return clone(state.requests.find(x=>x.Scope_Key===k)||null);},
  findRequestById(k){return clone(state.requests.find(x=>x.Request_ID===k)||null);},
  appendRequestRow(r){state.requests.push(clone(r));},
@@ -34,10 +34,10 @@ function setup(options={}){
  appendAuditRow(r){state.audits.push(clone(r));},
  listEvidenceChunks(id){return clone(state.evidence.filter(x=>x.Evidence_ID===id));},
  appendEvidenceChunks(rows){state.evidence.push(...clone(rows));},
- newId(p){return p+'-'+(++state.seq);},now(){return '2026-12-17T00:00:00.000Z';},
+ newId(p){return p+'-'+(++state.seq);},now(){if(options.incrementingNow){state.clock=(state.clock||0)+1000;return new Date(Date.parse('2026-12-17T00:00:00.000Z')+state.clock).toISOString();}return '2026-12-17T00:00:00.000Z';},
  expiryAt(t){return new Date(Date.parse(t)+86400000).toISOString();},fingerprint(v){return sha256(canonical(v));},
  makeScopeKey(a,e,p,k,r){return sha256([a,e,p,k,r||''].join('|'));},sha256,canonicalJson:canonical,
- authorizeTrustedReconciliation(){return options.authorized===true;}
+ authorizeTrustedReconciliation(input){state.lastTrustedAuthorization=clone(input);return options.authorized===true;}
  };
  const coordinator=coordinatorModule.pmsCreateMutationRequestCoordinator({port,physical,
  preflight({payload}){return {valid:true,projectId:payload.projectId};},
@@ -45,7 +45,9 @@ function setup(options={}){
  const auditWriter=auditModule.pmsCreateCanonicalAuditWriter({port,contract:{
  resources:['Activities'],actions:['edit'],entityKeys:['Activities'],isApplicable(r,a){return r==='Activities'&&a==='edit';}}});
  const finalizer=finalizerModule.pmsCreateCoreExecutionRequestFinalizer({port,physical,auditWriter,
- isIssuedRequestContext:coordinator.isRequestContext,evidenceChunkSize:7});
+ isIssuedRequestContext:coordinator.isRequestContext,
+ resolveTrustedActor(){return options.trustedActor||{userId:'USR-ADMIN',identitySnapshot:'{"email":"admin@example.invalid"}',isAdministrator:true};},
+ evidenceChunkSize:7});
  const intents=[makeIntent(1),makeIntent(2)];state.locked=true;
  const capability=coordinator.createLockCapability('CALLER_OWNS_LOCK');
  const reservation=coordinator.reserve({endpoint:'apiUpdateActivity',idempotent:true,idempotencyKey:'request-key-0000001',
@@ -79,7 +81,7 @@ test('uncommitted operation blocks request completion',()=>{const x=setup();seed
 test('ambiguous terminal event append is recovered by exact read-back',()=>{const x=setup({eventThenThrow:true});seed(x);
  assert.equal(x.finalizer.complete(x.context,{responseJson:'{"ok":true}'}).request.Status,'COMPLETED');
  assert.equal(x.state.requestEvents.filter(e=>e.Event_Type==='REQUEST_COMPLETED').length,1);});
-test('projection ambiguity is recovered on retry without duplicate terminal event',()=>{const x=setup({projectionFailure:true});seed(x);
+test('projection ambiguity is recovered on retry without duplicate terminal event',()=>{const x=setup({projectionFailure:true,incrementingNow:true});seed(x);
  assert.throws(()=>x.finalizer.complete(x.context,{responseJson:'{"ok":true}'}),/REQUEST_FINAL_PROJECTION_INDETERMINATE/);
  assert.equal(x.state.requests[0].Status,'IN_PROGRESS');
  assert.equal(x.finalizer.complete(x.context,{responseJson:'{"ok":true}'}).request.Status,'COMPLETED');
@@ -109,7 +111,9 @@ test('trusted reconciliation confirms a committed outcome without creating anoth
  const before=x.state.audits.length;
  const result=x.finalizer.reconcile(x.context,'CONFIRM_COMMITTED',{responseJson:'{"ok":true}'});
  assert.equal(result.request.Status,'COMPLETED');assert.equal(x.state.audits.length,before);
- assert.equal(x.state.requestEvents.at(-1).Prior_Status,'INDETERMINATE');});
+ assert.equal(x.state.requestEvents.at(-1).Prior_Status,'INDETERMINATE');
+ assert.equal(x.state.requestEvents.at(-1).Actor_User_ID,'USR-ADMIN');
+ assert.equal(x.state.lastTrustedAuthorization.trustedActorUserId,'USR-ADMIN');});
 test('trusted reconciliation confirms no commit only when no business effects exist',()=>{const x=setup({authorized:true});
  x.finalizer.markIndeterminate(x.context,'write outcome uncertain');
  const result=x.finalizer.reconcile(x.context,'CONFIRM_NO_COMMIT',{failureMessage:'verified no write'});
@@ -120,3 +124,14 @@ test('hierarchy audit intent cannot complete without its committed operation jou
   actorIdentitySnapshot:x.context.Actor_Identity_Snapshot,requestId:x.context.Request_ID,auditIntent:intent}));
  assert.throws(()=>x.finalizer.complete(x.context,{responseJson:'{"ok":true}'}),/REQUEST_HIERARCHY_OPERATION_MISSING/);
  assert.equal(x.state.requests[0].Status,'IN_PROGRESS');});
+
+test('terminal flush ambiguity retries from the exact terminal event and projection',()=>{const x=setup({flushFailure:true,incrementingNow:true});seed(x);
+ assert.throws(()=>x.finalizer.complete(x.context,{responseJson:'{\"ok\":true}'}),/FLUSH_LOST/);
+ assert.equal(x.finalizer.complete(x.context,{responseJson:'{\"ok\":true}'}).request.Status,'COMPLETED');
+ assert.equal(x.state.requestEvents.filter(e=>e.Event_Type==='REQUEST_COMPLETED').length,1);});
+
+test('trusted reconciliation rejects the original requester as its own Administrator reviewer',()=>{const x=setup({authorized:true,
+ trustedActor:{userId:'USR-1',identitySnapshot:'{\"email\":\"actor@example.invalid\"}',isAdministrator:true}});
+ x.finalizer.markIndeterminate(x.context,'uncertain');
+ assert.throws(()=>x.finalizer.reconcile(x.context,'KEEP_BLOCKED'),/INDEPENDENT_TRUSTED_ADMINISTRATOR_REQUIRED/);
+});
