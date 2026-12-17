@@ -1,3 +1,15 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 19 REPLAY POLICIES
+
+Source/test commit \`3455467310df01d24add0f1f53805b8f9bd61d49\`; GitHub Actions [run 49949599196](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49949599196) passed **156/156** Node.js 24 offline tests.
+
+Three update-only replay policies now cover Financial Monitoring, Procurement & Logistics and Team Workload. Each rechecks the exact source edit permission, active Project, current Project assignment, exact stored response fields against the current record, and linked Module ownership. Create replay for these save endpoints remains fail-closed because the original payload has no existing record ID; no generated identity is inferred. Replay never reruns the mutation.
+
+Crosswalk coverage: **19 implemented / 41 fail-closed** of 60 idempotent endpoints. Target resource/action mappings remain draft. WP-03 remains AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was accessed or changed.
+
+**Next:** review deletion and dynamic-registry replay endpoints for audit-log ownership, fixed registry resolution, response disclosure and secondary-reference checks. Keep unresolved policies fail-closed.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17
 
 **Latest source/test commit:** `4dd39c0fc7ff9e0f83ba49daf838f897f9fe1870`  
