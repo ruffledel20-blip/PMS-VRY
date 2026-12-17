@@ -1,3 +1,21 @@
+# SOURCE REVIEW ADDENDUM — 2026-12-17 — REMAINING RPC REPLAY CONTRACTS
+
+**Review:** `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`  
+**Authoritative branch:** `modernization/control-baseline`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**Existing offline evidence:** GitHub Actions run [49957608488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957608488), 175/175 Node.js tests passed. This addendum records a source review; it is not a new test run.
+
+- Reviewed all 29 endpoints still marked `FAIL_CLOSED_NOT_IMPLEMENTED` against current endpoint bodies and the replay dispatcher.
+- Retained the existing coverage count: **31 implemented / 29 fail-closed** of 60 idempotent mutation endpoints. No additional replay policy was enabled.
+- Corrected five source/crosswalk descriptions: `apiQuickUpdateGanttActivity`, `apiRecalculateWeightedProgress`, `apiSaveDigestTriggerConfig`, `apiCapturePmoSnapshot`, and `apiUpsertEscalationItem`. In particular, the two DEC-019-deferred endpoints immediately throw before authorization/storage; their trailing code is unreachable.
+- Replay blockers remain: full hierarchy/dependency ownership and cycle state; derived progress and quality evidence recomputation; Quality Acceptance document/ancestry validation; cumulative EVM provenance/control reconstruction; Change Governance stage/actor/baseline state; Project/baseline/calendar secondary records; deletion-to-audit event identity; archive/restore reference and roll-up safety; and global trigger state.
+- No new audit finding was created; no existing audit/dependency finding was closed or promoted. The 89 acceptance scenarios remain NOT_STARTED and 64 cross-work-package dependency groups remain OPEN.
+- Programme gates are unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED. WP-03 remains AUDITING. No implementation, integration, TEST acceptance, migration or deployment status is promoted.
+
+No live Apps Script/Sheets, spreadsheet, permission grants, Script Properties, triggers, TEST/DEVELOP/Production resource or deployment was accessed or changed. Zero additional operating cost, historical-data/ID preservation, no silent correction, TEST-before-Production and explicit Production authorization remain binding.
+
+---
+
 # LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
