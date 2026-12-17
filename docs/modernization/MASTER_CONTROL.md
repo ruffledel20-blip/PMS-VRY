@@ -1,14 +1,36 @@
-## LATEST PROGRAMME CHECKPOINT — DEC-023/024 Project Drive folder design — 2026-12-17
+## LATEST PROGRAMME CHECKPOINT — DEC-025 and Document Control acceptance reconciliation — 2026-12-17
 
-Authoritative branch: `modernization/control-baseline`. Local base HEAD: `b9c0cd19fac818e86cc07b5560ec0b181ab98181`. Current edits are local and uncommitted.
+**Authoritative branch:** `modernization/control-baseline`. **Verified branch HEAD before this tracking update:** `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Other live branch: `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; main remains non-authoritative. The prior verified base was `0f688226cfec479787cb10fa38b487c8f8410903`; one commit closed the Document Control design tranche, followed by acceptance reconciliation and two test-only corrections.
 
-**Binding logical design:** DEC-023 requires every Project to have an exact designated Drive folder and every Document Control file to be verified as a member of that folder, with actor/application access checked independently. DEC-024 selects required, unique, immutable `Projects.Drive_Folder_ID` as the one-to-one mapping. DEC-025 defines membership as a verified, unambiguous, cycle-free parent-ID chain to that folder; nested descendants qualify, shortcuts and third-party shortcuts are rejected as content. Existing Projects lacking exact mapping evidence remain unresolved. This is logical design only; the approved physical schema remains unchanged and no runtime, migration, Drive access, TEST or Production change is authorized.
+### Binding design and completed reconciliation
 
-Actor Assignment_ID provenance is reconciled as a proposed Document Control rule. Drive existence/access, Project-folder membership, immutable content/version identity, recipient privacy/retention, migration exceptions and backup/import/export controls are documented. Zero-cost external receipt verification remains unverified and disabled; no paid fallback is allowed.
+- DEC-023/024/025 are binding logical design: each Project has one exact designated Drive folder via required, unique, immutable `Projects.Drive_Folder_ID`; real files qualify only through an exact, accessible, unambiguous, cycle-free parent-ID chain to that folder. Nested descendants qualify. Drive shortcuts and third-party shortcuts are rejected as content; shortcut targets are never followed to establish membership.
+- The candidate content-integrity gate uses SHA-256 over one fixed export representation, recomputed at review submission, approval and transmittal issue. It remains conditional on repeatable exports, supported formats/size, edit detection and backup/restore evidence in authorized isolated TEST.
+- The migration exception register and backup/restore manifest contracts are specified in proposal §§21.15–21.16. Source rows, IDs and evidence are preserved; ambiguous actors, assignments, Project/folder membership, event envelopes and recipients are quarantined, never guessed or normalized.
+- Privacy minimums are specified in §21.14. The organization has not identified an authorized privacy/records owner or approved a retention schedule. No retention duration is inferred; append-only event, receipt, audit and migration evidence must not be automatically pruned.
+- TST-DOC-002 now explicitly covers direct-child and nested-descendant ancestry checks plus rejection of shortcut MIME types. TST-DOC-003 retains recipient privacy, challenge-secret redaction and history-preservation coverage.
 
-**Current closure counts:** target dictionary 249 (109 approved logical fields +140 proposed Document Control fields); closure matrix 1,402; WP-03 traceability 1,199 (141 target fields, 55 target relationships); relationship register 206; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65. PMS-DOC-001 / DEP-063 remain OPEN; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Validator/test definitions were updated but not executed. No application runtime source or physical schema changed.
+### Current programme controls and counts
 
-**Next exact action:** close direct-child/nested-folder and shortcut membership semantics; define exact Drive content/version identity; specify the migration-exception register and backup/restore manifest; and obtain an approved privacy/records owner and retention schedule. Continue design-only, preserve zero additional cost, and do not modify Production.
+- WP-03: **AUDITING / bounded design closure**.
+- Gate 1: **OPEN**; Gates 2–6: **NOT_STARTED**.
+- Acceptance register: **90 scenarios, all NOT_STARTED**.
+- Master Audit Register: **118**; Dependency Register: **128**; Cross-WP register: **65, all OPEN**.
+- Target dictionary: **249** (109 approved logical +140 proposed Document Control); closure matrix: **1,402**; WP-03 traceability: **1,199** (141 target-field rows and 55 target-relationship rows); relationship register: **206**.
+- PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 remains OPEN; TST-DOC-002/003 remain NOT_STARTED. No finding, dependency, acceptance scenario or gate was closed/promoted.
+
+### Offline regression and correction evidence
+
+The live head's initial run 49996576525 failed **176/177** because one assertion expected 108 target fields while the verified closure returned 109. After correcting that stale expectation, run 49997198657 failed **176/177** because another assertion expected 206 closure relationship records while the matrix contains 207 (124 source relationships +83 canonical target relationships). Both assertions were corrected to the counts evidenced by the registers; no coverage or assertion was removed or weakened.
+
+GitHub Actions [run 49997302502](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997302502) passed **177/177, 0 failed** on code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Standard `ubuntu-latest` GitHub-hosted runners are free and unlimited for public repositories; no paid runner, service or add-on was used. This is offline Node.js regression only—not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
+
+### Safety and next exact action
+
+No application runtime, physical schema/header package, runtime manifest, live spreadsheet/data, Drive object, migration, email dispatch, TEST, Production or deployment was changed or accessed. The approved physical 14-table package remains unchanged. Preserve Project → Module → Activity → Task → Sub-Task, historical IDs/data, zero additional operating cost, no guessed mappings, TEST before Production and explicit Production authorization.
+
+**Next exact action:** obtain the organization's authorized privacy/records owner and an approved retention schedule. Until then, retain append-only evidence without automatic pruning. Keep the content digest conditional until its repeatability and restore behavior are proven in separately authorized isolated TEST. Continue design-only; do not initialize the proposed Document Control tables or alter Production.
+
 
 ---
 
