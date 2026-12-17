@@ -1,3 +1,26 @@
+## LATEST SESSION CHECKPOINT — WP-03 shared Document Control consumer census and CI defect repair — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. This session resumed from recorded checkpoint `bd403bd21ac5c4f051a8675c5dc8d1f5c595eda7`. The failed full offline regression was GitHub Actions run [49977462366](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49977462366) on that commit: **173 passed, 2 failed**. Both failures had the same validator defect: `ReferenceError: Cannot access 'docActorRelationshipRows' before initialization` at `tests/core_execution_schema_spec_validator.js:466`, caused by using the `const` before its declaration.
+
+Corrective change: commit `4dea118d2ff6f0b42c04447281d2a8b3b335f75d` moves the four-row actor-relationship selection before its first use. The assertion and expected count remain intact; no test was removed or weakened. A new CI run for the corrected commit was not yet returned by the available run lookup at the time of this checkpoint. **Do not claim the corrected commit passed until a new full workflow result is retrieved.**
+
+Completed read-only source-consumer census and documentation reconciliation:
+- `Code.gs` scoped CSV export (`apiExportScopedDatasetCsv`) has no Document Control dataset or export mapping. Current full backup (`apiCreateDatabaseBackupCopy`) is a full spreadsheet copy; header-only template uses configured runtime tables. `apiStartFreshDatabase` backs up then clears the current document table. No such operation was executed.
+- `apiImportDatabaseFromGoogleSheet` / `assertDatabaseImportCoverage_` check populated-tab coverage and exact ordered headers, take a pre-import workbook copy, then replace configured table rows. The inspected import path does not provide complete row-level canonical FK, same-Project ancestry, actor/event envelope, event sequence, append-only or unresolved-actor migration validation.
+- `assertDocumentRecordDeleteSafe_` checks nine current evidence/supersession reference groups but not proposed review attempts/events, transmittals, assignments or receipts. Target event history must be append-only and excluded from generic deletion, import overwrite and generic reset.
+- `ChangeSet.gs` permits only document metadata fields (`Title`, `Document_Type`, `Expiry_Date`) and excludes lifecycle/revision/supersession/receipt fields; generic Document Control delete is denied. Preserve this separation.
+- Active `index.html` exposes current-row document fields and basic lifecycle forms only; it has no attempt/event timeline, issue-time recipient assignment or per-recipient receipt history. Caller-entered email is not assignment proof.
+- Exhaustive dashboard/search/report and Drive file permission/folder lifecycle review remains open; this checkpoint does not claim complete whole-application consumer closure.
+- Detailed evidence recorded in `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` §19.1 and `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md` §13. Updated `MASTER_AUDIT_REGISTER.csv` (PMS-DOC-003), `DEPENDENCY_REGISTER.csv` (DEP-123/132) and `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` (XWP-065). Statuses remain OPEN; no finding, dependency, XWP or gate was closed/promoted.
+
+Validation and safety boundary:
+- The corrected validator source change is test-only; no application runtime source, physical schema, runtime manifest, live data, Apps Script/Sheets resource, backup/import/reset/export, Drive object, migration, email, TEST or Production environment was changed or accessed.
+- Proposed actor fields/entities remain logical proposals; TST-DOC-002/003 remain NOT_STARTED; PMS-DOC-002/003 and DEP-123/132 remain OPEN. External verification remains conditional on evidenced zero-cost deployment feasibility.
+- Binding hierarchy remains Project → Module → Activity → Task → Sub-Task. Preserve historical data/IDs, do not guess mappings, validate TEST before Production, and do not modify Production without explicit authorization.
+
+**Next exact action:** retrieve the workflow result for corrected validator commit `4dea118d2ff6f0b42c04447281d2a8b3b335f75d` (or latest branch head after tracking updates). If it fails, inspect logs and fix the defect without weakening assertions. Then complete the remaining dashboard/search/report and Drive lifecycle census, reconcile every relevant register and handoff, and only then close physical schema and migration details. No runtime implementation until the required design gates and authorization are satisfied.
+
+---
 ## LATEST SESSION CHECKPOINT — WP-03 actor traceability and source-consumer inventory — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Latest verified checkpoint before this tracking update: `8e6b0f9ef390f2211571f16af6eb4eafcfc1e54f`. A GitHub Actions run was queued for this commit (run 49977392581); its result must be checked before claiming validation. The previous 175/175 offline regression belongs to commit `8f388a05436578d4c1fd44854d9f71c936e26616`, before the current WP-03 changes, and is not evidence for this checkpoint.
