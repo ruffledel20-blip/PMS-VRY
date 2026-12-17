@@ -252,3 +252,25 @@ test('authorization crosswalk CSV retains its declared 14-column structure', () 
     assert.equal(rows[i].length, width, 'crosswalk row ' + (i + 1) + ' must have 14 columns');
   }
 });
+
+test('revised baseline approval replay rechecks the exact prior approved revision and change request', () => {
+  const previous = { ...baseline };
+  const revised = { ...baseline, Cost_Baseline_ID: 'CB-2', Baseline_Revision: 2,
+    Supersedes_Cost_Baseline_ID: 'CB-1', Source_Change_Request_ID: 'CR-1',
+    Approved_By: 'approver@example.test', Created_By: 'creator@example.test' };
+  const valid = loadEvmReplaySandbox(revised, revised, {
+    EVM_Cost_Baselines: [revised, previous]
+  }).sandbox;
+  assert.equal(valid.authorize('apiApproveEvmCostBaseline',
+    ['PRJ-1', 'CB-2'], {}, JSON.stringify({
+      success: true, id: 'CB-2', status: 'Approved'
+    })), true);
+  const invalid = { ...revised, Supersedes_Cost_Baseline_ID: 'CB-OLD' };
+  const invalidSandbox = loadEvmReplaySandbox(invalid, invalid, {
+    EVM_Cost_Baselines: [invalid, previous]
+  }).sandbox;
+  assert.equal(invalidSandbox.authorize('apiApproveEvmCostBaseline',
+    ['PRJ-1', 'CB-2'], {}, JSON.stringify({
+      success: true, id: 'CB-2', status: 'Approved'
+    })), false);
+});
