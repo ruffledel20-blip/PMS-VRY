@@ -80,6 +80,7 @@ function setup(options={}){
  const reconciler=reconcilerModule.pmsCreateCoreExecutionOperationReconciler({port,physical,
   isIssuedRequestContext:coordinator.isRequestContext,
   verifyRequestEventChain(){return true;},
+  revalidateRequest(){return options.authorizationValid!==false;},
   resolveTrustedActor(){return options.selfReview?{userId:'USR-1',identitySnapshot:'actor',isAdministrator:true}:
    {userId:'USR-ADMIN',identitySnapshot:'{"email":"admin@example.invalid"}',isAdministrator:true};}});
  return {state,port,coordinator,reconciler,context:reservation.context,intent,before,after};
