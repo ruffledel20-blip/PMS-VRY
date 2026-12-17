@@ -51,6 +51,7 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.metrics.closure.proposedDocumentControlActorRelationships, 4);
   assert.equal(report.metrics.closure.proposedDocumentControlTraceFields, 146);
   assert.equal(report.metrics.closure.proposedDocumentControlTraceRelationships, 54);
+  assert.equal(report.metrics.closure.proposedDocumentControlRelationships, 54);
   assert.equal(report.metrics.closure.acceptanceTraceabilityRecords, 1203);
 });
 
