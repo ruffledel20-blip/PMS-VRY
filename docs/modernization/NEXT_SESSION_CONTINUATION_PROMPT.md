@@ -1,3 +1,28 @@
+## LATEST SESSION CHECKPOINT — Document Control cross-feature evidence reconciliation — 2026-12-17
+
+Authoritative branch `modernization/control-baseline` was reverified at HEAD `e74b9873084ca8aaea3508a7e029521ae0ec914e`; default branch `main` remains non-authoritative. Branch inventory remains the two branches `main` and `modernization/control-baseline`.
+
+**Offline regression:** GitHub Actions run [49971870181](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49971870181) passed on this HEAD: **175 passed, 0 failed**, Node.js offline suite. This does not establish Apps Script/Sheets integration or TEST acceptance.
+
+Completed a focused consumer review across Governance.gs, Code.gs, ChangeSet.gs, DatabaseSchemaManifest.gs and active index.html:
+- Confirmed nine cross-feature source consumers: Change Requests, Unified Actions, Quality Inspections, Quality NCR, Quality Actions, Quality Acceptance, EVM Earned Value Evidence, EVM Actual Costs and EVM Period Controls.
+- Reconciled their canonical target identity to `Document_Revisions.Document_Revision_ID` in the relationship register and closure matrix. Candidate field names distinguish supporting, evidence and closure evidence revision-ID collections.
+- Kept normalized association rows versus typed collection storage explicitly unresolved for whole-application schema review; no JSON/storage shape was silently approved.
+- Preserved source-specific same-Project/Approved checks and timing: Change Request creation and transition; Quality result/closure/verification/acceptance; EVM evidence review and period-control approval. Optional and conditional requiredness remains distinct.
+- Confirmed the generic delete guard protects all evidence consumers and revision supersession references; target referential protection must cover the same complete consumer set.
+- Confirmed generic Change Set document updates are restricted to Title, Document_Type and Expiry_Date; workflow, revision, supersession, transmittal and receipt fields remain on dedicated lifecycle paths.
+- Confirmed the active Document Control UI has a seven-column list and Draft creation form, but lacks revision-attempt history, reopen/resubmit, recipient registration/assignment/reassignment and per-recipient receipt history. No dedicated Document Control CSV export was found in the reviewed active UI/API path.
+- Confirmed documents are Project-scoped; the source has no Module_ID. Do not infer a Module relationship.
+
+Updated proposal §17, the canonical schema closure matrix, relationship register and XWP-065. All source table/field names remain migration-source references only. No historical recipient was inferred and no receipt was promoted from an unassigned email snapshot.
+
+Still open: stable actor User_ID FK/identity-snapshot contract for revision, transmittal and assignment events; exact event-field requiredness and system-event exceptions; normalized evidence-link storage decision; complete field type/nullability/default/key/index/retention closure; external Drive file verification; and zero-cost external verification deployment feasibility. Findings/dependencies remain OPEN; TST-DOC-002/003 remain NOT_STARTED. No finding closed or gate promoted.
+
+No application runtime source, physical schema, runtime manifest, live data, TEST/DEVELOP/Production resource, migration, email or deployment changed. Programme documentation and closure-register/test count assertions were updated only. Gate 1 remains OPEN; Gates 2–6 NOT_STARTED; WP-03 remains AUDITING/design closure; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependencies remain OPEN; replay remains 31 implemented / 29 fail-closed.
+
+**Next exact action:** define the stable actor identity and event-field contract for Document_Revision_Review_Attempts, Document_Revision_Events, Document_Transmittal_Events and Transmittal_Recipient_Assignment_Events. Require stable User_ID for new internal events, preserve historical email snapshots without guessed links, and explicitly define system/external-event exceptions. Then finish field types, nullability, uniqueness and normalized evidence-link storage before any physical schema approval.
+
+
 ## LATEST SESSION CHECKPOINT — Document Control field and relationship closure — 2026-12-17
 
 Authoritative branch `modernization/control-baseline` was reverified at HEAD `2c100bb471980101c59ea9cbfef8a23e20fe8a15`. Default branch `main` remains non-authoritative. Branch inventory remains `main` and `modernization/control-baseline`.
