@@ -7,7 +7,7 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
-**Latest verification:** user-confirmed complete offline suite 124/124 passed (2026-12-17), including all 45 physical port adapter tests and the lock-release response-loss regression. The earlier schema-focused suite passed 11/11. These are offline fake-port tests, not live runtime or TEST acceptance evidence.
+**Latest verification:** source/test checkpoint `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run 49950449234 passed 158/158 Node.js 24 offline tests. Latest authoritative branch HEAD before this documentation update: `1cd832321c906893b834431781faa7897371243d`. These are offline tests, not Apps Script/Sheets integration or TEST acceptance. Current next action is bounded EVM replay-policy closure; WBS lifecycle, WBS deletion and dynamic-registry deletion review has been completed and recorded in the continuation/handoff.
 
 ## 1. Purpose and authority
 
