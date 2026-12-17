@@ -1,33 +1,30 @@
-# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 21 REPLAY POLICIES
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — WBS/REGISTRY REVIEW COMPLETE; EVM REPLAY CLOSURE NEXT
 
-**Authoritative branch:** \`modernization/control-baseline\`  
-**Source/test/crosswalk commit:** \`54e751b1068ef1f5852c2f3d690e67a2a0640e78\`  
-**Full offline regression:** [GitHub Actions run 49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) — **158 passed, 0 failed, 0 skipped** on Node.js 24.
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this documentation update:** `1cd832321c906893b834431781faa7897371243d`  
+**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch search found only `main` and `modernization/control-baseline`.  
+**Latest source/test checkpoint:** `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run [49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests. A later push workflow for the documentation-only branch HEAD completed successfully as run [49950562497](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950562497). Offline tests are not Apps Script/Sheets integration or TEST acceptance.
 
-## Additional Weekly Report update replay
+## Completed bounded source review
 
-Added read-only update-only reauthorization for \`apiSaveWeeklyReport\`:
-- Current \`Weekly_Reports.edit\`, Project assignment and active Project are rechecked.
-- The original payload must contain the existing \`Report_ID\`; create replay remains fail-closed.
-- The exact returned report fields must match the current Weekly_Reports row.
-- A linked Module is re-resolved and checked for current Project ownership and non-archived state.
+- **WBS lifecycle:** `apiSetWbsRecordArchived` and `apiArchiveExecutionRecord` still authorize both archive and restore through `assertPrivilegedWbsRole_(..., 'edit')`. This is already tracked by **PMS-SEC-022 / DEC-013**; do not create a duplicate. The source retains Project/record ownership, active-Project, ancestry, child/reference/dependency, audit, lock and rollback safeguards. Target actions remain separate entity-specific Archive and Restore grants.
+- **WBS deletion:** `apiDeleteWbsRecord` uses the source `WBS_Structure.delete` gate for both Module and Activity records, with Project ownership and cross-module dependency/reference preflight. Target decomposition is `Modules.delete` or `Activities.delete`; this is recorded under **PMS-SEC-023 / DEC-014**, not a new finding.
+- **Dynamic Project Controls deletion:** `apiDeleteProjectControlRecord` resolves the fixed registry configuration, checks `cfg.module.delete`, active Project, exact record Project ownership, and applicable Document/Quality/governance, Risk/Issue and Unified Action reference safeguards. `Approvals.delete` remains conditional and must not be treated as an unconditional grant. The generic delete helper writes an Audit_ID but returns only `{success:true}`; it does not persist a unique request-to-audit-event correlation.
+- **Deletion replay:** WBS and dynamic-registry deletion replay remain fail-closed. Record ID/action matching cannot distinguish repeated delete/recreate/delete lifecycles. Do not infer an audit-event identity or enable a replay policy without durable exact correlation.
+- The fixed registry is read by property lookup; downstream permission validation currently rejects unresolved/inherited keys, so no bypass was established. Add explicit own-key validation consistently as hardening when the bounded registry correction is authorized; do not describe this as an exploited vulnerability.
 
-The replay crosswalk now records **21 implemented source-rule policies** and **39 fail-closed/not implemented** idempotent endpoints.
+## EVM source review
 
-## Fixed-key Project Controls registry update replay
+- The nine idempotent EVM endpoints in the crosswalk have **no endpoint-specific replay policies** and correctly remain fail-closed.
+- `evmRequireProject_` applies Project assignment and active-Project checks through the current Financials permission alias; the target resource is `Financial_Monitoring`.
+- Source segregation-of-duties checks are present: baseline creator cannot approve the baseline; EV evidence submitter cannot approve that evidence; Actual Cost submitter cannot approve that transaction; period-control submitter cannot approve that reconciliation.
+- Approval paths recheck record ownership, current approved baseline/revision and relevant period/reference conditions. Existing design findings remain open: **PMS-SCH-024** covers baseline/supersession and acceptance uniqueness plus period-control evidence documents not being revalidated at approval; **PMS-NUM-001** covers finite-result protection for cumulative EVM AC; **PMS-SCH-022** covers snapshot source-ID provenance validation. Do not duplicate these findings or mark them closed.
 
-The preceding tranche added update-only \`apiSaveProjectControlRecord\` replay authorization using fixed own keys in \`CONTROLS_REGISTRY_CONFIG\`, configured module edit grants, current assignment and Project lifecycle, exact current-row matching (excluding volatile \`_rowIndex\`), and supplied Module-reference validation. Unknown keys and create replay remain fail-closed.
+## Programme boundary
 
-## Deletion replay remains fail-closed
+The replay crosswalk remains **21 implemented / 39 fail-closed** of 60 idempotent endpoints. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime, live Sheets, TEST/DEVELOP/Production resource, grants, historical records, migration or deployment was accessed or changed. Zero additional operating cost and all preservation/authorization constraints remain binding.
 
-Deletion endpoints return a minimal success response after removing the source record. The audit before-image does not currently have a unique durable correlation to the idempotency request. A record ID/action match cannot distinguish repeated delete/recreate/delete lifecycles. No deletion replay policy is enabled until exact audit-event identity and request correlation can be proven.
-
-## Verification and boundary
-
-The 158/158 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It is not Apps Script/Sheets integration or TEST acceptance. No live spreadsheet, grants, historical records, Script Properties, triggers, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
-
-**Next exact action:** continue WBS archive/delete and dynamic-registry delete review, with exact audit-event identity, ownership, lifecycle and reference-integrity evidence. Keep unresolved endpoints fail-closed; continue EVM and remaining workflow-specific policies afterward.
-
+**Next exact action:** close the bounded EVM replay design and implementation tranche. For each of the nine EVM endpoints, specify current source action, Project assignment, record ownership, exact response-to-current-record matching, same-actor and segregation-of-duties conditions, baseline/period lifecycle and evidence-reference checks. Start with read-only policies and deterministic tests; keep any endpoint fail-closed until its exact policy and regression pass. Do not weaken response disclosure checks or reopen approved architecture.
 ---
 
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
