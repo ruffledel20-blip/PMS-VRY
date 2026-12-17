@@ -1,3 +1,30 @@
+## CURRENT SESSION CHECKPOINT — multi-operation request audit intents and shared Canonical Audit Writer — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified code/test commit:** `82c4283024746ff99da312ced3ac9f8d025ff49a`.  
+**Exact-commit offline CI:** [run 50060716582](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50060716582) — SUCCESS, **233 passed / 0 failed / 0 skipped**.
+
+### Completed this tranche
+- Extended `MutationRequestCoordinator.gs` to accept optional ordered `REQUEST_RESERVED.auditIntents` (1–101) under the same durable Request_ID.
+- Added strict intent shape validation: unique pre-generated Audit_ID, contiguous sequence, allowlisted resource/action/entity types, paired typed Entity_Key/Entity_ID, exact validated Project_ID, canonical UTC timestamp, bounded reason, valid evidence IDs and lowercase SHA-256 descriptor fingerprint. Unknown fields and tampered descriptors fail before request reservation.
+- Bound the ordered audit-intent list into the request payload fingerprint so a keyed retry cannot change its predeclared audit rows while reusing the same idempotency key.
+- Persisted intents in REQUEST_RESERVED details. Large details use existing REQUEST-owned EVENT_DETAILS evidence chunks and are reconstructed and verified before returning the immutable context.
+- Added `forOperation(requestContext, sequence, operationId)`: each operation context carries the same Request_ID and exact actor/Project snapshot, its contiguous sequence, its predeclared Audit_ID and matching descriptor fingerprint. It also exposes the exact lowercase `auditId` / `descriptorFingerprint` pair for OPERATION_PREPARED details. This derives contexts only; it does not yet append Operation_Journal rows or events.
+- Added isolated `CanonicalAuditWriter.gs`: accepts the full injected DEC-019 resource/action/entity allowlists and applicability predicate, builds the exact 14-field Audit_Logs row, supports blank Operation_ID for non-Core events, flushes and exact-read-back verifies the predeclared Audit_ID, detects collisions, and resolves ambiguous append only by exact Audit_ID read-back. It never blind-retries or deletes audit rows.
+- Added deterministic tests for ordered multi-operation context propagation, one and 101 intents, cardinality rejection, duplicate IDs, sequence gaps, unknown fields, descriptor tampering, Project scope mismatch, large evidence reconstruction, idempotency fingerprint binding, exact audit row construction, optional Operation_ID, existing-row replay, ambiguous write recovery, collisions and fail-closed validation.
+- No physical headers/tables/columns or canonical schema JSON were changed. Existing event-detail JSON/validator contract already defines bounded auditIntents and OPERATION_PREPARED auditId/fingerprint.
+
+### Explicit limitations
+Both components remain injected-port/offline prototypes. No RPC endpoint or application writer is wired. `forOperation` does not persist operation rows/events; the shared Canonical Audit Writer is not yet connected to endpoint execution. Request terminal completion, trusted reconciliation/resume and full transaction orchestration remain outstanding. Passing Node tests do not prove Apps Script ScriptLock or Google Sheets consistency.
+
+### Programme controls
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. No finding, dependency, acceptance scenario or gate was closed/promoted. No live Apps Script, Sheets, Drive, TEST, Production, migration or deployment resource was accessed or changed. Preserve Project → Module → Activity → Task → Sub-Task, historical IDs/data, no guessed mappings, zero additional operating cost and TEST-before-Production.
+
+### Next exact action
+Implement the hierarchy-only Core Execution Operation Writer against the shared immutable request/operation contexts: persist ordered Operation_Journal rows and OPERATION_PREPARED events with the matching predeclared Audit_ID/fingerprint, plus operation evidence and exact read-back/ambiguity safeguards. Then define request terminal completion and trusted reconciliation contracts. Keep RPC wiring and TEST/Production access gated separately.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — isolated shared request coordinator prototype — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
