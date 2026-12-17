@@ -77,6 +77,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   const approved = [
     'apiUpdateProject', 'apiArchiveProject',
     'apiSaveFinancialItem', 'apiSaveProcurementItem', 'apiSaveTeamWorkloadAssignment',
+    'apiSaveProjectControlRecord',
     'apiCreateDocumentRevision', 'apiCreateQualityNcr',
     'apiCreateQualityAction', 'apiSaveQualityInspection',
     'apiRecordQualityInspectionResult', 'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
@@ -424,3 +425,57 @@ test('Project archive and restore replay verify the current archived state witho
   const wrongState = createProjectReplayHarness(archived, false);
   assert.equal(wrongState.authorize(['PRJ-1', false], {}, JSON.stringify({ success: true, project: archived }), { archiveArg: 1 }), false);
 });
+
+
+test('Project Controls registry update replay resolves only fixed registry keys and verifies the exact current record', () => {
+  const helper = functionBody('authorizeProjectControlRegistryUpdateReplay_');
+  assert.match(helper, /hasOwnProperty\.call\(CONTROLS_REGISTRY_CONFIG, registryKey\)/);
+  assert.match(helper, /assertPermission_\(config\.module, 'edit', projectId\)/);
+  assert.match(helper, /assertProjectAssignment_\(current, projectId\)/);
+  assert.match(helper, /assertExecutionProjectActive_\(projectId\)/);
+  assert.match(helper, /changeSetValidateProjectReferences_\(\'risk\', projectId, returned\)/);
+  const record = {
+    _rowIndex: 8, Risk_ID: 'RSK-1', Project_ID: 'PRJ-1',
+    Title: 'Supply delay', Probability: '3', Impact_Level: '4',
+    Risk_Rating: 'High', Main_WBS_ID: 'MOD-1', Related_Main_WBS_ID: ''
+  };
+  const calls = [];
+  const sandbox = {
+    CONTROLS_REGISTRY_CONFIG: {
+      Risks: { idCol: 'Risk_ID', module: 'Risks', tab: 'Risks' },
+      Issues: { idCol: 'Issue_ID', module: 'Issues', tab: 'Issues' }
+    },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push(['permission', moduleName, action, projectId]);
+      return { ok: true };
+    },
+    assertProjectAssignment_(ctx, projectId) { calls.push(['assignment', projectId]); },
+    assertExecutionProjectActive_(projectId) { calls.push(['active', projectId]); },
+    findRecordRowById_(tab, idField, id) {
+      calls.push(['lookup', tab, idField, id]);
+      return record;
+    },
+    assertRecordProjectOwnership_(row, projectId, label) {
+      calls.push(['ownership', projectId, label]);
+      if (!row || String(row.Project_ID || '') !== projectId) throw new Error('ownership denied');
+    },
+    changeSetValidateProjectReferences_(domain, projectId, row) {
+      calls.push(['references', domain, projectId, row.Main_WBS_ID]);
+    }
+  };
+  vm.runInNewContext(helper + '\nthis.authorize = authorizeProjectControlRegistryUpdateReplay_;', sandbox);
+  const response = JSON.stringify({ success: true, record });
+  assert.equal(sandbox.authorize(['PRJ-1', 'Risks', { Risk_ID: 'RSK-1' }], {}, response), true);
+  assert.deepEqual(calls.map(call => call[0]), [
+    'permission', 'assignment', 'active', 'lookup', 'ownership', 'references'
+  ]);
+  assert.equal(calls[0][1], 'Risks');
+  assert.equal(calls[5][1], 'risk');
+  assert.equal(sandbox.authorize(['PRJ-1', '__proto__', { Risk_ID: 'RSK-1' }], {}, response), false);
+  assert.equal(sandbox.authorize(['PRJ-1', 'Risks', {}], {}, response), false);
+  const stale = JSON.stringify({ success: true, record: { ...record, Title: 'Changed title' } });
+  assert.equal(sandbox.authorize(['PRJ-1', 'Risks', { Risk_ID: 'RSK-1' }], {}, stale), false);
+  const extra = JSON.stringify({ success: true, record, leaked: 'unexpected' });
+  assert.equal(sandbox.authorize(['PRJ-1', 'Risks', { Risk_ID: 'RSK-1' }], {}, extra), false);
+});
+
