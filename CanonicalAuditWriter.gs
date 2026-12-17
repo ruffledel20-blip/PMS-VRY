@@ -99,7 +99,8 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     }
     var actorUserId = text(input.actorUserId, 'Actor_User_ID', false);
     var actorSnapshot = text(input.actorIdentitySnapshot, 'Actor_Identity_Snapshot', false);
-    var requestId = text(input.requestId, 'Request_ID', false);\n    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(requestId)) throw new Error('CANONICAL_AUDIT_REQUEST_ID_INVALID');
+    var requestId = text(input.requestId, 'Request_ID', false);
+    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(requestId)) throw new Error('CANONICAL_AUDIT_REQUEST_ID_INVALID');
     var operationId = input.operationId == null ? '' : text(input.operationId, 'Operation_ID', true);
     if (operationId && !/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) {
       throw new Error('CANONICAL_AUDIT_OPERATION_ID_INVALID');
