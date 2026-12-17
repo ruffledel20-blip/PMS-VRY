@@ -154,3 +154,14 @@ The user approved offline implementation of this scope. The following correction
 - The 143-test suite includes offline source-contract tests and the Core Execution offline suite; it does not prove Apps Script runtime, live Sheets, TEST acceptance or Production readiness.
 
 No live Apps Script/Sheets, grants, permission rows, historical data, Script Properties, triggers, email, TEST/DEVELOP or Production resources were modified or accessed. No paid services were introduced. Existing register statuses and gates remain unchanged.
+
+
+## 8. Interim completed-replay mitigation — 2026-12-17
+
+The approved offline implementation now includes a fail-closed policy gate before any completed `Response_JSON` is parsed or returned. The endpoint policy registry is intentionally empty: all 60 idempotent endpoint rows in the current crosswalk remain `DRAFT_NOT_APPROVED`. A missing/unapproved policy therefore withholds the cached response and tells the caller to reconcile the original operation rather than resubmit it. The completed replay branch does not call `apiDispatch` and cannot rerun the original mutation.
+
+The policy hook is prepared to refresh cached authentication sessions, users, role permissions and Project assignments; reconstruct the current authenticated context from the supplied token; verify the actor matches the original ledger actor; and require a read-only endpoint policy callback to approve current authorization and response disclosure. No endpoint callback is approved or installed yet.
+
+Regression coverage was added in `tests/security_rpc_ingress_contract.test.js`. The full offline GitHub Actions run [49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) passed **144 tests, 0 failures, 0 skips** on Node.js 24.
+
+**Disposition:** the cached-response disclosure path is fail-closed, but endpoint-specific replay authorization is not complete. All completed idempotency retries are temporarily unavailable until the 60 endpoint policies are individually verified. Continue with endpoint body/response-shape review and behavioral tests for permission revocation, assignment removal, ownership change, archived records, actor mismatch, cache invalidation and no duplicate mutations/audits. This offline result is not Apps Script/Sheets integration or TEST acceptance.

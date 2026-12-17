@@ -7805,3 +7805,24 @@ These four tests have not yet been executed by the user. Ask for the focused phy
 - Do not promote work-package completion or programme gate status based on synthetic tests alone.
 
 **Exact next action:** validate commit `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af` with the focused `tests/core_execution_physical_port_adapter.test.js` suite, followed by all three offline suites if it passes.
+
+
+## RPC completed-replay security mitigation — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Source correction:** `f8c6be0a22599c98d1c75c29a9661b8d1a41de65`  
+**Test correction / pre-documentation HEAD:** `d870538df8b0f3a8526918f0921dedb6a98c8302`  
+**Validation:** [GitHub Actions run 49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) — 144 passed, 0 failed, 0 skipped on Node.js 24.
+
+### Completed
+- Added `PMS_IDEMPOTENCY_REPLAY_POLICIES_` as the explicit endpoint-policy registry; it remains empty because all 60 idempotent endpoint crosswalk rows are still `DRAFT_NOT_APPROVED`.
+- Added `authorizeCompletedIdempotencyReplay_` and placed it before cached `Response_JSON` parsing. Missing/unapproved policy denies replay disclosure.
+- For any future approved policy, the helper refreshes session, user, role-permission and Project-assignment caches, reconstructs the current authenticated context, verifies the original actor and requires the policy's read-only authorization/disclosure callback to return true.
+- Added regression coverage proving the replay policy check precedes cached response parsing and no mutation dispatcher is invoked in the completed replay branch.
+- The full offline regression passed 144/144.
+
+### Limitation and next action
+This is a fail-closed interim mitigation, not the completed endpoint-specific reauthorization design. Because no endpoint policy has yet been approved, all completed idempotency replays are currently denied; the original mutation is not re-executed. The client-facing error instructs reconciliation and explicitly says not to resubmit. Next: review all 60 endpoint bodies and response shapes, implement only evidence-backed endpoint policies with exact ownership/disclosure checks, and add behavioral tests for revocation, reassignment, ownership change, archived records, actor mismatch and no duplicate writes/audits.
+
+### Scope controls
+No permission grants, role rows, live Apps Script/Sheets data, Script Properties, triggers, emails, snapshots, TEST/DEVELOP resources, Production data, migration or deployment were touched. No new paid service was introduced. Programme gates, 89 acceptance scenarios and 64 cross-work-package dependencies retain their existing statuses.

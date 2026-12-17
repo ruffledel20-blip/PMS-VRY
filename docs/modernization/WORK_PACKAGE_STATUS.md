@@ -526,3 +526,12 @@ The evidence-integrity tranche now covers both supported evidence owner types an
 A further four-test tranche was committed in `2d10cbe925e2fddb1455c1b86cb5b7186c6af5af` for ambiguous persisted request-row, operation-row, request-event and operation-event appends. Those tests are authored but await user execution.
 
 **Next:** run the focused physical-port test file from the latest branch ZIP, then all three offline suites if it passes. Keep all gate, acceptance and dependency statuses unchanged. No live environment or storage was accessed or changed.
+
+
+## RPC completed-replay security mitigation — 2026-12-17
+
+The completed idempotency replay disclosure gap now has a fail-closed interim mitigation on `modernization/control-baseline`. `Security.gs` requires an approved endpoint-specific replay policy before cached response parsing. The policy registry remains empty because all 60 idempotent endpoints are still `DRAFT_NOT_APPROVED`; therefore completed replays are temporarily denied rather than returning cached data or re-running mutations. A future approved policy must refresh current identity/permission/assignment state and verify exact endpoint authorization and response disclosure.
+
+Regression [run 49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) passed **144/144** Node.js offline tests. This does not prove Apps Script/Sheets integration or TEST acceptance. No live resources, grants, permission rows, historical data, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. All programme gates, 89 acceptance scenarios and 64 cross-work-package dependencies remain unchanged.
+
+**Next:** complete endpoint-specific policy and ownership review for all 60 idempotent endpoints, then add behavioral revocation/reassignment/ownership and no-duplicate-mutation tests. Do not treat the interim deny as final replay functionality.

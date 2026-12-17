@@ -1,3 +1,33 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — COMPLETED REPLAY MITIGATION
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Latest verified branch HEAD before this documentation update:** `d870538df8b0f3a8526918f0921dedb6a98c8302`  
+**Source correction commit:** `f8c6be0a22599c98d1c75c29a9661b8d1a41de65`  
+**Regression-test correction commit:** `d870538df8b0f3a8526918f0921dedb6a98c8302`  
+**Latest full offline regression:** [GitHub Actions run 49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) — **144 passed, 0 failed, 0 skipped** on Node.js 24 / GitHub-hosted Ubuntu.
+
+## Completed interim security mitigation
+
+- `Security.gs` now requires an approved endpoint-specific replay policy before disclosing any stored `COMPLETED` idempotency response.
+- The replay policy registry is intentionally empty because all 60 idempotent endpoints in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` remain `DRAFT_NOT_APPROVED`.
+- Therefore, matching completed replays currently fail closed with a reconciliation instruction. They do not disclose cached response data and do not rerun the original mutation.
+- The policy hook is designed to refresh session, user, role-permission and Project-assignment caches; reconstruct the current authenticated context; confirm the original actor; and require an endpoint policy to approve current authorization and response disclosure before a cached response can be returned.
+- Regression coverage verifies that the policy gate runs before cached JSON parsing and that the completed replay branch does not dispatch the mutation.
+
+**Important limitation:** this is a protective interim mitigation, not completion of endpoint-specific replay authorization. Completed-request retries are intentionally unavailable for all 60 endpoints until their source authorization, exact Project/record ownership and response-disclosure rules are reviewed and approved. Clients must reconcile the original operation; they must not resubmit it with a new key merely to bypass this block.
+
+## Remaining security work
+
+1. Build and verify endpoint-specific policies from source evidence, including dynamic registry keys, hierarchy ownership, EVM segregation of duties, workflow state, conditional secondary writes, trusted Administrator operations and DEC-019 blocks.
+2. Add behavioral tests for grant revocation, Project-assignment removal, changed record ownership, archived records, actor mismatch, cache invalidation and no duplicate mutation/audit.
+3. Complete semantic request-schema review for all 107 endpoints and remaining crosswalk-driven source/target corrections.
+4. Run a consolidated full offline regression after the complete endpoint-policy tranche.
+5. Keep TEST integration and all Production actions behind their existing separate authorization gates.
+
+Offline tests do not establish Apps Script/Sheets integration, TEST acceptance or Production readiness. No grants, permission rows, historical records, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. No paid services were introduced. Programme gates, acceptance scenarios and dependency statuses remain unchanged.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17
 
 **Latest source/test commit:** `4dd39c0fc7ff9e0f83ba49daf838f897f9fe1870`  
