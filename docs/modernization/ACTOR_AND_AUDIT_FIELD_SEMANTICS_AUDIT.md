@@ -197,3 +197,27 @@ The non-resource event rule is now defined without adding a table, field, resour
 | Database template export | `Excel_Import_Export` | `export` | `DATABASE_TEMPLATE_EXPORT` | blank; global operation |
 
 All Action_Key values above are already among the nine approved action tokens. Resource_Key remains mandatory for resource events and is blank only for the explicitly classified non-resource events. Actor_User_ID is the exact authenticated User_ID where available, with an immutable identity snapshot. Reason is a bounded machine-readable event code. No source-era `Authentication` or `Database` Resource_Key is created; no `SYSTEM` key is introduced. The PMO_Snapshots capture path remains excluded because DEC-019 blocks it before any write.
+
+
+### 9.2. DEC-019-aligned writer/action refinements — 2026-12-17
+
+The following refinements use only the existing 28-resource namespace and nine Action_Key values:
+
+| Exact source event / source table | Canonical Resource_Key | Action_Key | Typed entity and Project treatment |
+|---|---|---|---|
+| `CREATE_BASELINE` / Project_Baselines.Baseline_ID | `Project_Schedule` | `approve` | Baseline is not in the approved Entity_Key allowlist; leave Entity_Key/Entity_ID blank and use the exact validated Project_ID from the baseline. The source endpoint already requires the schedule approval capability. |
+| `CREATE_EXECUTION_DEPENDENCY` / Schedule_Dependencies.Dependency_ID | `Schedule_Dependencies` | `create` | No unsupported entity type; Project_ID from the validated dependency row. |
+| `UPDATE_EXECUTION_DEPENDENCY` / Schedule_Dependencies.Dependency_ID | `Schedule_Dependencies` | `edit` | Same typed-scope rule. |
+| `ARCHIVE_EXECUTION_DEPENDENCY` / Schedule_Dependencies.Dependency_ID | `Schedule_Dependencies` | `delete` | DEC-019 defines logical removal from the active graph as conditional delete; Schedule_Dependencies.archive is not applicable. Preserve the historical edge row. |
+| `CREATE_PROGRESS_LOG`, `UPDATE_PROGRESS_LOG`, `REVIEW_PROGRESS_LOG` / Progress_Updates.Log_ID | `Progress` | `create`, `edit`, `approve` respectively | Log_ID is not an approved typed Entity_Key; use only validated Project_ID. When review applies progress to an Activity, the target must separately account for the linked Activity/schedule mutation under the exact Activity identity and Project_Schedule edit boundary; the current source emits only the Progress audit event for that combined path. |
+| `CREATE_PROJECT_CALENDAR_VERSION` / Project_Calendars.Calendar_Version_ID | `Project_Schedule` | `edit` | Global trusted-Administrator calendar catalog change; Project_ID and Entity fields blank. Project_Schedule.create is not an applicable target action. |
+| `ASSIGN_PROJECT_CALENDAR` / Project_Calendar_Assignments.Calendar_Assignment_ID | `Project_Schedule` | `edit` | Entity_Key=`Projects`, Entity_ID=Project_ID and Project_ID are populated only from the exact validated Project assignment. |
+| EVM cost-baseline/evidence/actual-cost/period-control submissions and period calculation | `Financial_Monitoring` | `create` | Financial/EVM source IDs are not in the approved Audit_Logs Entity_Key allowlist; use exact validated Project_ID. |
+| EVM baseline approval, earned-value evidence review, actual-cost review and period-control approval | `Financial_Monitoring` | `approve` | Same typed-scope rule. |
+| Digest trigger disable | blank | `edit` | Global trusted-Administrator-only non-resource event; Reason=`PMO_DIGEST_TRIGGER_DISABLED`; Entity and Project fields blank. The legacy Record_ID is contextual only. Current source provides no before-image; target must preserve verified before/after configuration evidence. |
+
+For composite Schedule CSV export, preflight the complete eight-resource Export union (Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables). On success, write one `export` audit event per included canonical resource, sharing the same Request_ID and validated Project_ID; Entity_Key/Entity_ID remain blank because the export is an aggregate, not a single entity mutation.
+
+DEC-019 exclusions remain binding: Escalations, PMO Snapshot capture, manual digest dispatch and Client Presentation generation/publication are blocked/deferred and do not receive target resource/action mappings. Client Presentation metadata reads use the exact underlying source View union and create no independent resource. Digest trigger configuration is trusted-Administrator-only; only disable is permitted.
+
+**Still open:** map the mixed-operation Change Set audit envelope to exact resource/action events without collapsing create/edit/delete operations into one guessed action; finish endpoint-level action mapping for any remaining active writer; prove secondary schedule mutations and before/after evidence. Keep PMS-SCH-028 and DEP-058 OPEN until these contracts and their acceptance coverage are complete. No runtime or historical Audit_Logs rows were changed or accessed.
