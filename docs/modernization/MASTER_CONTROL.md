@@ -1,3 +1,21 @@
+## LATEST SESSION CHECKPOINT — Document Control actor-field reconciliation and offline validation — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. The reconciled design/test commit is `8f388a05436578d4c1fd44854d9f71c936e26616`. GitHub Actions [run 49976776581](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49976776581) completed successfully: **175 passed, 0 failed**, Node.js offline regression. Two intermediate runs failed while the existing register validator still expected the pre-change counts; the failures were inspected, the validator was extended to distinguish approved physical/logical fields from proposed logical actor fields, and exact count/relationship assertions were updated. The final run passed; no assertion was removed or weakened.
+
+Completed:
+- Added 14 proposed logical actor fields to the closure matrix and canonical target field dictionary: two review-attempt submitter fields plus four actor-envelope fields on each of three event entities.
+- Added four conditional User relationships to the relationship register and closure matrix: one new-attempt submitter FK and three conditional USER event-actor FKs. SYSTEM requires an allowlisted System_Actor_Code and null User_ID; LEGACY_UNRESOLVED is migration-only, with typed actor refs null. All actor categories require immutable snapshots.
+- Extended TST-DOC-002/003 with positive/negative USER/SYSTEM actor scenarios, runtime rejection of LEGACY_UNRESOLVED, conditional-field validation, historical unresolved identity preservation and snapshot immutability.
+- Extended the offline schema validator and tests to verify 14 proposed actor fields, four conditional relationships, the expanded closure matrix and register counts while preserving the existing 108 approved target-field count and existing acceptance-crosswalk coverage.
+
+Current verified counts: closure matrix 1,237 data records; 14 proposed actor-field rows; 45 canonical target relationship rows; relationship register 168 rows; canonical target dictionary 122 rows (108 approved logical/physical fields plus 14 proposed actor fields). The existing 108 approved target-field coverage remains distinct from the 14 unapproved logical proposals.
+
+No runtime/source behavior, physical schema, manifest, live data, Apps Script/Sheets resource, TEST/DEVELOP/Production environment, migration, email or deployment changed. PMS-DOC-002/003 and DEP-123/132 remain OPEN; TST-DOC-002/003 remain NOT_STARTED; no XWP, audit finding or gate was closed/promoted. Offline 175/175 is not Apps Script/Sheets integration or isolated TEST acceptance.
+
+**Next exact action:** reconcile the new actor fields with WP-03 acceptance traceability and complete the whole-application source-consumer review for revision, transmittal and recipient-assignment actor provenance (API writers/readers, UI, reports, exports, imports and audit projections). Then close exact physical encoding/nullability, snapshot schema, system actor allowlist, event-specific requiredness, keys/indexes/retention and migration exception evidence. Do not promote these logical proposals to physical schema or implementation approval. Keep external receipt verification fail-closed until zero-cost deployment feasibility is evidenced; TEST precedes Production and Production remains explicitly unauthorized.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control actor-field register reconciliation — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Verified branch HEAD before this checkpoint update: `d9b9d541b81843040bb793bcad8e36c925a18342`. The four preceding sequential documentation commits added the proposed actor-field rows and conditional actor relationships described below. No source/runtime/test code, physical schema, manifest, live data, Apps Script/Sheets resource, TEST/DEVELOP/Production environment, migration, email or deployment was changed.
