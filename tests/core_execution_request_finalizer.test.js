@@ -54,7 +54,7 @@ function setup(options={}){
 }
 function seed(x,status='COMMITTED'){
  const i=x.intents[0],op={Operation_ID:'OP-1',Request_ID:x.context.Request_ID,Operation_Sequence:1,
- Status:status,Audit_ID:i.auditId,Actor_User_ID:x.context.Actor_User_ID,
+ Status:status,Audit_ID:i.auditId,Entity_Key:'Activities',Actor_User_ID:x.context.Actor_User_ID,
  Actor_Identity_Snapshot:x.context.Actor_Identity_Snapshot,Project_ID:x.context.Project_ID,
  Created_At:'2026-12-17T00:00:00.000Z',Updated_At:'2026-12-17T00:00:00.000Z'};
  x.state.operations.push(op);
