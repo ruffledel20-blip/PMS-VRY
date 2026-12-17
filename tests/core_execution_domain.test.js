@@ -133,12 +133,21 @@ test('does not let matching email override a mismatched authenticated User_ID', 
   assert.equal(result.reason, 'ACTIVE_ASSIGNMENT_REQUIRED');
 });
 
-test('supports email identity only when the authenticated context has no User_ID', () => {
+test('denies authorization when authenticated User_ID is missing even if email matches', () => {
   const result = domain.pmsCoreExecutionAuthorize(assignmentContext({
     actor: { email: 'member@example.invalid', isTrustedAdministrator: false },
     assignments: [{ assignmentId: 'ASN-SYN-001', projectId: 'PRJ-001', email: 'member@example.invalid', active: true }]
   }));
-  assert.equal(result.allowed, true);
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, 'AUTHENTICATED_USER_ID_REQUIRED');
+});
+
+test('denies an Assignment without an exact stable User_ID even when email matches', () => {
+  const result = domain.pmsCoreExecutionAuthorize(assignmentContext({
+    assignments: [{ assignmentId: 'ASN-SYN-001', projectId: 'PRJ-001', email: 'member@example.invalid', active: true }]
+  }));
+  assert.equal(result.allowed, false);
+  assert.equal(result.reason, 'ACTIVE_ASSIGNMENT_REQUIRED');
 });
 
 test('trusted Administrator authority is identity-derived and covers global administration', () => {
