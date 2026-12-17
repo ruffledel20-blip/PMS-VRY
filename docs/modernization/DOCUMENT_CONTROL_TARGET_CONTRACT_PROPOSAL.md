@@ -592,7 +592,12 @@ The field list intentionally excludes mutable reviewer/approver/receipt snapshot
 
 ### 21.2 Review attempts and revision events
 
-The ordered fields for `Document_Revision_Review_Attempts` and `Document_Revision_Events` remain exactly as specified in §20.2–20.4, with the additional required `Submitted_By_Assignment_ID` candidate on attempts and `Actor_Assignment_ID` candidate on USER events. These assignment-provenance fields remain proposed pending reconciliation with the approved Project Assignment and Core Execution operation contracts.
+Candidate ordered fields, including the additional actor-assignment provenance proposals:
+
+- `Document_Revision_Review_Attempts`: `Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitted_By_Assignment_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID, Operation_ID`.
+- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+
+These assignment-provenance fields remain proposed pending reconciliation with the approved Project Assignment and Core Execution operation contracts.
 
 The event actor tuple is conditional and mutually exclusive:
 - `USER`: required `Actor_User_ID`, required `Actor_Assignment_ID`, blank `System_Actor_Code`, nonblank immutable authenticated identity snapshot.
@@ -651,7 +656,9 @@ Candidate ordered fields:
 - After issue, the recipient set is immutable. Post-issue correction cancels/supersedes the transmittal and creates a replacement; no in-place assignment edit.
 - `Record_Version` supports pre-issue concurrency checks; event history remains authoritative.
 
-The ordered fields for `Transmittal_Recipient_Assignment_Events` remain as specified in §20.3, with `Actor_Assignment_ID` required for USER events.
+Candidate ordered fields for `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`. `Actor_Assignment_ID` is proposed as required for USER events and remains subject to the same reconciliation as the other actor-assignment fields.
+
+Candidate ordered fields for `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
 
 ### 21.6 Accepted receipts
 
