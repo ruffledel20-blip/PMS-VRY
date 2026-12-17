@@ -7,7 +7,7 @@
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Status:** DESIGN CLOSURE / FIRST PACKAGE OFFLINE VALIDATION — NO RUNTIME AUTHORIZATION
 
-**Latest verification:** EVM source/test checkpoint `6896ae181c31ecc59d674cd1e9f3a121d11711d5`; GitHub Actions run 49953963873 passed 167/167 Node.js offline tests. Authoritative branch HEAD before this documentation update: `6896ae181c31ecc59d674cd1e9f3a121d11711d5`. Replay coverage is 28 implemented / 32 fail-closed of 60 idempotent endpoints; seven of nine EVM mutation endpoints have endpoint-specific policies. EVM period-control approval and EVM snapshot calculation remain fail-closed pending full read-only recomputation. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
+**Latest verification:** source/test commit `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`; GitHub Actions run 49955596346 passed 170/170 Node.js offline tests. Authoritative branch HEAD before this documentation update: `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`. Replay coverage is 29 implemented / 31 fail-closed of 60 idempotent endpoints; eight of nine EVM mutation endpoints have endpoint-specific policies. `apiCalculateEvmPeriod` remains fail-closed pending deterministic read-only snapshot recomputation. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
 
 ## 1. Purpose and authority
 

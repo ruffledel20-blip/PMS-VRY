@@ -1,35 +1,40 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM REPLAY POLICIES: 7 OF 9 IMPLEMENTED
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM PERIOD APPROVAL REPLAY: 8 OF 9 IMPLEMENTED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Branch HEAD before this documentation update:** `6896ae181c31ecc59d674cd1e9f3a121d11711d5`  
-**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch inventory contains only `main` and `modernization/control-baseline`.  
-**Source/test checkpoint:** `6896ae181c31ecc59d674cd1e9f3a121d11711d5`; GitHub Actions run [49953963873](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49953963873) passed **167/167** Node.js offline tests. This is offline validation, not Apps Script/Sheets integration or TEST acceptance.
+**Source/test commit:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`  
+**Latest full offline regression:** [GitHub Actions run 49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346) — **170 passed, 0 failed, 0 cancelled, 0 skipped**.  
+**Branch HEAD before this documentation update:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`.  
+**Default branch:** `main`, HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; not authoritative. The remote branch inventory contains only `main` and `modernization/control-baseline`.
 
 ## Completed EVM replay tranche
 
-Seven of the nine idempotent EVM mutation endpoints now have source-specific, read-only completed-replay reauthorization policies. The crosswalk records **28 implemented / 32 fail-closed** of 60 idempotent endpoints. The seven policies recheck current `Financials` permission (the target resource is `Financial_Monitoring`), Project assignment and active state, original authenticated actor, exact response/current-record equality or identity/status, current approved baseline revision, period lifecycle, relevant evidence/document/source references, and segregation of duties as applicable.
+Eight of the nine idempotent EVM mutation endpoints now have source-specific, read-only completed-replay reauthorization policies. The crosswalk records **29 implemented / 31 fail-closed** of 60 idempotent endpoints.
 
-Implemented: `apiCreateEvmCostBaseline`, `apiApproveEvmCostBaseline`, `apiCreateEvmEarnedValueEvidence`, `apiReviewEvmEarnedValueEvidence`, `apiCreateEvmActualCost`, `apiReviewEvmActualCost`, and `apiSubmitEvmPeriodControl`.
+The newly implemented `apiApproveEvmPeriodControl` replay policy:
+- Rechecks current `Financials.approve` authorization, active Project/assignment, record ownership, original actor, and submitter/approver separation.
+- Requires the exact approved control record and exact seven-field response shape, including numeric aggregate fields.
+- Reconstructs EV and AC totals from current baseline-period ledgers; verifies declared counts/totals, unique ledger/control identities, period dates, currency and measurement method.
+- Revalidates current Financial source links/category, execution references, Quality Acceptance status/uniqueness, and approved evidence documents before disclosing the cached aggregate response.
 
-Intentionally fail-closed: `apiApproveEvmPeriodControl` returns aggregate reconciliation totals that require read-only recomputation against current EV/AC ledgers, source links and uniqueness checks; `apiCalculateEvmPeriod` returns a cumulative snapshot that requires full deterministic recomputation of baseline, periods, controls, EV/AC ledgers and provenance before its cached result can be disclosed. Do not weaken either policy to ID/status-only matching.
+The eight implemented endpoints are `apiCreateEvmCostBaseline`, `apiApproveEvmCostBaseline`, `apiCreateEvmEarnedValueEvidence`, `apiReviewEvmEarnedValueEvidence`, `apiCreateEvmActualCost`, `apiReviewEvmActualCost`, `apiSubmitEvmPeriodControl`, and `apiApproveEvmPeriodControl`.
 
-## Other completed source reviews
+Intentionally fail-closed: `apiCalculateEvmPeriod`. Its response is a cumulative snapshot; replay still requires deterministic recomputation of the current approved baseline, all cumulative periods, EV/AC ledgers, completeness controls, source provenance, formula outputs and exact snapshot before any cached result can be disclosed. Do not weaken this to ID/status-only matching.
 
-- WBS archive/restore authorization mismatch remains tracked by **PMS-SEC-022 / DEC-013**; WBS deletion resource decomposition remains tracked by **PMS-SEC-023 / DEC-014**. Do not duplicate these findings.
-- Dynamic Project Controls deletion and WBS deletion replay remain fail-closed because the minimal success response lacks durable unique audit/request correlation for delete/recreate/delete lifecycles.
-- Existing EVM findings remain open: **PMS-SCH-024** (baseline/supersession, acceptance uniqueness and period-control evidence revalidation), **PMS-NUM-001** (finite cumulative EVM AC results), and **PMS-SCH-022** (snapshot source-ID provenance). No finding was closed or duplicated.
-- The replay crosswalk now has a deterministic 14-column CSV structure check; its prior comma-containing evidence field is quoted without changing its meaning.
+## Existing findings and programme status
 
-## Programme boundary
+- **PMS-SCH-024 remains OPEN**. The replay helper now rechecks period-control evidence and acceptance uniqueness, but this does not remediate every corresponding source mutation/approval path.
+- **PMS-NUM-001** (finite cumulative EVM AC results) and **PMS-SCH-022** (snapshot source-ID provenance) remain OPEN.
+- WBS Archive/Restore and deletion authorization findings remain **PMS-SEC-022 / DEC-013** and **PMS-SEC-023 / DEC-014**. No duplicate findings were created or existing findings closed.
+- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. WP-03 remains AUDITING; no work-package or gate was promoted by replay-policy work.
 
-Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization constraints remain binding.
+## Verification and boundary
 
-**Next exact action:** complete a read-only recomputation contract for the two remaining EVM replay endpoints. Implement a policy only if its full current ledger/snapshot and response-disclosure checks can be reproduced and behaviorally tested; otherwise keep it fail-closed and continue through the remaining unresolved endpoints. Do not reopen approved target architecture or modify live environments.
+The 170/170 result is the repository's complete Node.js offline regression on the exact source/test commit above. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live spreadsheet, Apps Script runtime, permission grant, historical record, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost, historical-data preservation, no-silent-correction, TEST-before-Production and explicit Production authorization remain binding.
+
+**Next exact action:** define and test the deterministic read-only recomputation contract for `apiCalculateEvmPeriod`. Implement it only if the complete current baseline/period/ledger/control/provenance and snapshot response can be independently reproduced; otherwise retain fail-closed behavior and proceed to the next unresolved endpoint. Keep all tracking documents synchronized and do not reopen approved target architecture or modify live environments.
 
 ---
 
-
----
 
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
 

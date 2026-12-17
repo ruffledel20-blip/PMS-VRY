@@ -1,30 +1,25 @@
-# LATEST VERIFIED CHECKPOINT — 2026-12-17 — WBS/REGISTRY REVIEW COMPLETE; EVM REPLAY CLOSURE NEXT
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — EVM PERIOD APPROVAL REPLAY: 8 OF 9 IMPLEMENTED
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Verified branch HEAD before this documentation update:** `1cd832321c906893b834431781faa7897371243d`  
-**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch search found only `main` and `modernization/control-baseline`.  
-**Latest source/test checkpoint:** `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run [49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests. The pre-update branch HEAD `1cd832321c906893b834431781faa7897371243d` had a successful push workflow [49950562497](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950562497). No workflow result is claimed for the subsequent documentation-only checkpoint commits. Offline tests are not Apps Script/Sheets integration or TEST acceptance.
+**Source/test commit:** `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`  
+**GitHub Actions:** [run 49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346) passed **170/170** complete Node.js offline tests.  
+**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The only remote branches are `main` and `modernization/control-baseline`.
 
-## Completed bounded source review
+## Replay-policy progress
 
-- **WBS lifecycle:** `apiSetWbsRecordArchived` and `apiArchiveExecutionRecord` still authorize both archive and restore through `assertPrivilegedWbsRole_(..., 'edit')`. This is already tracked by **PMS-SEC-022 / DEC-013**; do not create a duplicate. The source retains Project/record ownership, active-Project, ancestry, child/reference/dependency, audit, lock and rollback safeguards. Target actions remain separate entity-specific Archive and Restore grants.
-- **WBS deletion:** `apiDeleteWbsRecord` uses the source `WBS_Structure.delete` gate for both Module and Activity records, with Project ownership and cross-module dependency/reference preflight. Target decomposition is `Modules.delete` or `Activities.delete`; this is recorded under **PMS-SEC-023 / DEC-014**, not a new finding.
-- **Dynamic Project Controls deletion:** `apiDeleteProjectControlRecord` resolves the fixed registry configuration, checks `cfg.module.delete`, active Project, exact record Project ownership, and applicable Document/Quality/governance, Risk/Issue and Unified Action reference safeguards. `Approvals.delete` remains conditional and must not be treated as an unconditional grant. The generic delete helper writes an Audit_ID but returns only `{success:true}`; it does not persist a unique request-to-audit-event correlation.
-- **Deletion replay:** WBS and dynamic-registry deletion replay remain fail-closed. Record ID/action matching cannot distinguish repeated delete/recreate/delete lifecycles. Do not infer an audit-event identity or enable a replay policy without durable exact correlation.
-- The fixed registry is read by property lookup; downstream permission validation currently rejects unresolved/inherited keys, so no bypass was established. Add explicit own-key validation consistently as hardening when the bounded registry correction is authorized; do not describe this as an exploited vulnerability.
+Eight of nine EVM idempotent mutation endpoints have endpoint-specific current-authorization and response-disclosure policies. The crosswalk records **29 implemented / 31 fail-closed** of 60 idempotent endpoints. `apiApproveEvmPeriodControl` now recomputes its aggregate response from current EV/AC ledgers, checks the approved baseline and period, unique control/ledger identities, financial source links, execution/acceptance references, evidence documents, numeric response shape and submitter/approver separation.
 
-## EVM source review
+`apiCalculateEvmPeriod` remains fail-closed until its full cumulative snapshot can be deterministically recomputed from the current baseline, period controls, EV/AC ledgers and source provenance. Do not permit ID/status-only replay.
 
-- The nine idempotent EVM endpoints in the crosswalk have **no endpoint-specific replay policies** and correctly remain fail-closed.
-- `evmRequireProject_` applies Project assignment and active-Project checks through the current Financials permission alias; the target resource is `Financial_Monitoring`.
-- Source segregation-of-duties checks are present: baseline creator cannot approve the baseline; EV evidence submitter cannot approve that evidence; Actual Cost submitter cannot approve that transaction; period-control submitter cannot approve that reconciliation.
-- Approval paths recheck record ownership, current approved baseline/revision and relevant period/reference conditions. Existing design findings remain open: **PMS-SCH-024** covers baseline/supersession and acceptance uniqueness plus period-control evidence documents not being revalidated at approval; **PMS-NUM-001** covers finite-result protection for cumulative EVM AC; **PMS-SCH-022** covers snapshot source-ID provenance validation. Do not duplicate these findings or mark them closed.
+PMS-SCH-024, PMS-NUM-001 and PMS-SCH-022 remain OPEN. Replay mitigation does not close the underlying source-workflow findings.
 
-## Programme boundary
+## Verification and boundary
 
-The replay crosswalk remains **21 implemented / 39 fail-closed** of 60 idempotent endpoints. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime, live Sheets, TEST/DEVELOP/Production resource, grants, historical records, migration or deployment was accessed or changed. Zero additional operating cost and all preservation/authorization constraints remain binding.
+The 170/170 result is offline Node.js regression only. It does not establish Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependency groups remain OPEN. WP-03 remains AUDITING. No live spreadsheet/runtime, permission grant, TEST/DEVELOP/Production resource, historical record, migration or deployment was accessed or changed. Zero-cost and all preservation/authorization constraints remain binding.
 
-**Next exact action:** close the bounded EVM replay design and implementation tranche. For each of the nine EVM endpoints, specify current source action, Project assignment, record ownership, exact response-to-current-record matching, same-actor and segregation-of-duties conditions, baseline/period lifecycle and evidence-reference checks. Start with read-only policies and deterministic tests; keep any endpoint fail-closed until its exact policy and regression pass. Do not weaken response disclosure checks or reopen approved architecture.
+**Next exact action:** complete the read-only recomputation contract for `apiCalculateEvmPeriod`; implement only if every current input and derived snapshot value can be independently reconstructed and tested. Otherwise keep it fail-closed and continue with the next unresolved endpoint. Do not modify live environments.
+
+
 ---
 
 # CURRENT CHECKPOINT — FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
@@ -281,19 +276,12 @@ Build the canonical schema closure matrix from existing artifacts, beginning wit
 
 ## 10. Current exact next action — 2026-12-17
 
-The ER-02 canonical schema closure tranche is complete for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records and covers 771 source fields, 108 target fields, all 72 partial/unclassified dictionary fields, 124 typed-reference records and the 151 relationship-register records. The bounded `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` defines the first Core Project Execution slice: 14 tables and 133 ordered columns. DEC-016/017/018/019 remain binding design approvals only; they do not authorize runtime initialization or environment mutation.
+The ER-02 canonical schema closure tranche remains complete for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records; `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` defines the bounded 14-table / 133-column first slice. DEC-016/017/018/019 remain binding design approvals only; they do not authorize runtime initialization or environment mutation.
 
-The user has executed and verified 11/11 schema-focused tests and 120/120 tests in the full offline Node.js suite on the prior downloaded source snapshot. These results do not include the subsequently added operation-projection recovery tests.
+The current security work has advanced the idempotent replay crosswalk to **29 implemented / 31 fail-closed** of 60 endpoints. Eight of nine EVM mutation endpoints now have source-specific replay policies, including read-only recomputation of EV/AC aggregates for period-control approval. `apiCalculateEvmPeriod` remains fail-closed pending complete deterministic snapshot recomputation.
 
-A post-audit-commit operation-projection recovery gap was identified, approved by the user, and corrected in the offline injected-port coordinator. Recovery is read-back-first and permits one guarded update only from the exact verified APPLIED projection to the expected COMMITTED projection. A changed/unreadable projection is preserved for trusted reconciliation; no post-audit compensation is permitted. The deterministic tests and physical recovery contract are committed on `modernization/control-baseline`.
+The complete offline Node.js suite passed **170/170** on source/test commit `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`, GitHub Actions run [49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346). This is not Apps Script/Sheets integration or TEST acceptance.
 
-**Next action:** download a fresh ZIP from the authoritative branch, extract it, and run these commands from its `tests` directory:
+**Next action:** finish the `apiCalculateEvmPeriod` read-only recomputation contract and implement only if full current baseline, cumulative period controls, EV/AC ledgers, source references, calculations and exact snapshot response can be independently verified. Otherwise preserve fail-closed behavior and move to the next unresolved endpoint.
 
-```powershell
-node.exe --test core_execution_physical_port_adapter.test.js
-node.exe --test
-```
-
-The physical-port suite currently contains 43 tests; the expected complete-suite count is 122. Both counts are pending actual execution and must not be reported as passing until the user supplies the complete outputs. Fix only evidenced failures.
-
-After offline verification, continue only with the next bounded package work and update control records with actual evidence. Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight and isolated TEST integration/acceptance remain open prerequisites. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime schema initialization, concrete Sheets adapter, spreadsheet access, environment provisioning, migration, deployment or Production action is authorized by this plan.
+Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight, concrete Sheets adapter, isolated TEST integration/acceptance and operational readiness remain open prerequisites. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime schema initialization, spreadsheet access, environment provisioning, migration, deployment or Production action is authorized by this plan.
