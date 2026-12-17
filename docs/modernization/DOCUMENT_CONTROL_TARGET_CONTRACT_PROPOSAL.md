@@ -14,7 +14,7 @@
 
 ## 2. Source-backed current-state contract
 
-The current `Document_Register` schema has 26 fields. It stores revision identity/status, transmittal number/issuer/issue time, receipt actor/time/comments, review/approval snapshots, Drive file reference and `Supersedes_Document_Record_ID`. It has no persisted intended-recipient assignment, external-recipient identity or revision-attempt event relation.
+The current source `Document_Register` schema has 26 fields. It stores revision identity/status, transmittal number/issuer/issue time, one receipt actor/time/comments snapshot, review/approval snapshots, Drive file reference and a source supersession reference. It has no persisted intended-recipient assignment, external-recipient identity or revision-attempt event relation. `Document_Register` and `Document_Record_ID` are source/migration references, not approved target entity or field names.
 
 Current revision behavior:
 - `apiCreateDocumentRevision` computes max revision + 1, selects the highest-numbered Approved revision, and blocks creation whenever the latest numbered revision is not Approved.
@@ -152,7 +152,7 @@ The central `assertPermission_` rejects writes to archived Projects before the a
 - **Transmittal lifecycle coupling:** current `apiSubmitDocumentRevisionForReview` issues the transmittal as part of submission. Target design must distinguish review submission from transmittal preparation/issue and recipient assignment so that an issued communication has a complete, immutable recipient set and provenance. Whether the final UI exposes one combined guided workflow or separate steps is a usability choice; persisted lifecycle events must remain distinct.
 - **Current UI:** Document Control shows a seven-column Document Register list and forms for Draft creation, submit/approve/reject, and receipt. The receipt form asks the caller to type “Your registered recipient email”; that field is not server-side assignment evidence. There is no UI for revision-attempt history, controlled reopen/resubmit, external recipient registration, explicit recipient assignment/reassignment or per-recipient receipts.
 - **Current read model:** `apiGetGovernanceData` returns Project-scoped document rows under Document_Control view access. Target read APIs must expose appropriately filtered revision-event history, recipient assignments and receipts without leaking external verification secrets or unauthorized Project data. The read model must preserve historical source snapshots separately from verified target identity links. A transmittal may have multiple recipients, and each assignment/receipt is independently visible only to authorized Project-scoped readers.
-- **Current transmittal semantics:** the current row stores one receipt snapshot. The target must support a separate receipt per recipient assignment if multiple recipients are approved; do not finalize recipient cardinality until the user decides it.
+- **Current source transmittal semantics:** the source revision row stores one historical receipt snapshot. It is migration evidence only. The target follows DEC-022: multiple assignments per transmittal, one recipient per assignment and at most one independent accepted receipt per assignment. A single-recipient transmittal is the one-assignment case.
 
 ### 9.3 Required target endpoint/use-case inventory (proposed)
 
@@ -242,3 +242,58 @@ DEC-022 makes multiple recipients with independent receipts binding policy. The 
 - A transmittal with one recipient remains valid; no special single-recipient schema or alternate workflow is required.
 
 The logical cardinalities are now decided; physical headers, keys, uniqueness constraints, indexes, event retention, API contracts and acceptance implementation remain subject to schema reconciliation. This decision does not authorize source/runtime changes, schema initialization, live data access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment.
+
+
+## 14. DEC-022 logical relationship contract — reconciled proposal
+
+The following entity names and keys are canonical target candidates for design review, not approved physical table names, ordered headers, types, indexes or schema initialization instructions. The source table name `Document_Register` and its identifiers remain migration evidence only.
+
+| Candidate target entity | Candidate identity | Purpose |
+|---|---|---|
+| `Document_Revisions` | `Document_Revision_ID` | One immutable revision identity; source IDs preserved only through explicit collision-safe mapping. |
+| `Document_Revision_Review_Attempts` | `Review_Attempt_ID` | Append-only submission/reopened resubmission attempt; unique monotonic sequence per revision and immutable submitter/time. |
+| `Document_Revision_Events` | `Revision_Event_ID` | Append-only create/submit/reject/approve/reopen/resubmit events, linked to exact attempt where applicable. |
+| `External_Recipients` | `External_Recipient_ID` | Project-scoped registered external identity and verified contact metadata. |
+| `Document_Transmittals` | `Transmittal_ID` | One Project and one document revision per transmittal; separate preparation/issue/cancel/supersede lifecycle. |
+| `Transmittal_Recipient_Assignments` | `Recipient_Assignment_ID` | One assignment to exactly one registered internal User or external recipient; multiple assignments per transmittal. |
+| `Transmittal_Recipient_Assignment_Events` | `Assignment_Event_ID` | Append-only assignment/reassignment/supersession evidence. |
+| `Transmittal_Receipts` | `Receipt_ID` | Zero or one accepted immutable receipt per assignment. |
+| `Transmittal_Recipient_Verification_Attempts` | `Verification_Attempt_ID` | Persisted external challenge/attempt ledger; protected verifier only, exact assignment binding and one-time consumption. |
+| `Document_Transmittal_Events` | `Transmittal_Event_ID` | Append-only issue/cancel/supersede lifecycle events and recipient-set freeze evidence. |
+
+### 14.1 Relationship and cardinality invariants
+
+1. Each revision belongs to exactly one Project. Revision identity/sequence is scoped to Project + document-number series; validate all predecessors, uniqueness, sequence, scope and cycles before extension.
+2. Each review attempt belongs to exactly one revision; a revision may have many attempts. Each attempt has one immutable submitter identity/time. Reopening creates a new attempt and never resets the rejected attempt.
+3. Each revision event belongs to exactly one revision. Review events reference exactly one attempt; revision creation may have no attempt. Event sequence is unique/monotonic within the revision. Decision actor differs from that attempt's submitter.
+4. Each transmittal belongs to exactly one Project and one revision; a revision may have multiple transmittals. Project on transmittal must equal Project of revision.
+5. External recipient registration is Project-scoped. Internal recipients resolve to an active `User_ID`; external recipients resolve to an active, verified `External_Recipient_ID`. Identity namespaces remain distinct.
+6. Each assignment belongs to one transmittal and resolves to exactly one recipient: exactly one of `User_ID` or `External_Recipient_ID` is populated, consistent with `Recipient_Type`. A transmittal has one or more assignments at issue; duplicate active recipient assignments are rejected.
+7. Each assignment has zero or one accepted receipt. A receipt references exactly one assignment and cannot satisfy another; duplicate receipt is denied without overwriting the first.
+8. External verification attempts are separate from accepted receipts. They bind to the exact assignment and persist protected verifier/hash, expiry, attempt count and consumed/revoked state. Failed/denied attempts are security events, not receipts.
+9. Assignment/transmittal lifecycle events are append-only. Pre-issue changes create new history; post-issue recipient correction requires cancellation/supersession and a newly issued transmittal.
+10. All revision, transmittal, assignment, recipient and receipt references resolve within the same Project. Missing, duplicate, ambiguous, inactive, unverified or cross-Project references fail closed.
+
+### 14.2 Transmittal lifecycle
+
+| Current state | Permitted transition | Required evidence |
+|---|---|---|
+| Draft / Prepared | Issue | At least one valid unique assignment; recipient set and issued content frozen; exact Project/revision; authorized issuer; append-only issue event. |
+| Draft / Prepared | Change recipient set | Authorized actor, reason and append-only assignment event; prior assignment remains historical and is superseded, not overwritten. |
+| Issued | Accept receipt | Exact assigned-recipient proof; one receipt for that assignment; immutable receipt and audit evidence. |
+| Issued | Cancel | Authorized actor, reason and immutable cancellation event; prior receipts remain preserved. |
+| Issued | Supersede | Authorized actor, reason, explicit replacement transmittal and immutable supersession event; replacement receives a new validated recipient set. |
+| Cancelled / Superseded | Assignment edit or new receipt | Deny; create a new transmittal for corrected distribution. |
+
+Acknowledgement progress is derived, not manually set: Pending (zero assignments receipted), Partially received (some but not all receipted), Fully received (every issued assignment has one accepted receipt). Cancellation/supersession remains the lifecycle state and never erases receipts.
+
+### 14.3 Revision attempt invariants
+
+- Every submission creates a new review attempt and append-only event; reopened resubmission increments attempt sequence.
+- Approve/reject decisions are bound to the exact attempt and enforce reviewer != that attempt's submitter.
+- A new sequential revision links to the latest Approved predecessor, never a rejected revision; validate the full chain before mutation.
+- The no-approved-predecessor rule and latest-rejected-revision reopen restriction remain recommendations pending explicit policy reconciliation; they are not silently promoted to binding decisions.
+
+### 14.4 Physical schema boundary
+
+The relationship register and canonical schema closure matrix carry these logical candidates, explicitly marked `PROPOSED_LOGICAL_CONTRACT_NOT_PHYSICAL_SCHEMA_APPROVAL`. Physical headers, keys, indexes, retention, runtime manifest, implementation, TEST, migration and deployment remain unapproved. External verification remains conditional on zero-cost platform/security evidence.
