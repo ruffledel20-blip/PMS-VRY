@@ -566,3 +566,154 @@ Prior/resulting state must be populated exactly for state transitions and blank 
 - External accepted receipts remain separate immutable `Transmittal_Receipts` bound to exactly one `Recipient_Assignment_ID`; internal/external recipient identity stays on the receipt/assignment model, not in the event actor discriminator. External verification attempts never become receipts unless the exact challenge is validly consumed.
 
 **Closure boundary:** this proposal provides recommended encodings and candidate ordered fields for the four attempt/event entities. It does not yet close the complete transmittal, recipient-assignment, receipt or verification-attempt physical field sets, nor does it authorize physical initialization or runtime code. Reconcile the new actor-assignment provenance recommendation, correlation FKs, exact field dictionary rows, acceptance coverage, quota/retention and full migration exception register before schema freeze.
+
+## 21. Complete Document Control aggregate field-set proposal — review draft — 2026-12-17
+
+**Status:** logical field-set proposal only. None of the following proposed ordered headers is approved as a physical sheet schema, runtime manifest, migration mapping or implementation authorization. IDs are opaque immutable text (UUIDv4 for new rows); references are typed text FKs; timestamps are strict UTC ISO-8601 text; controlled values are uppercase codes. Empty cells represent not-applicable conditional references. No sentinel IDs, inferred actors, recipient identities or historical timestamps are permitted.
+
+### 21.1 Document revisions
+
+Candidate entity: `Document_Revisions`. One row represents one immutable document revision identity plus its current workflow projection. Review attempts and state history remain separate append-only entities.
+
+Candidate ordered fields:
+
+`Document_Revision_ID, Project_ID, Document_Number, Revision_Number, Title, Document_Type, Description, Drive_File_ID, Revision_State, Supersedes_Document_Revision_ID, Created_By_User_ID, Created_By_Assignment_ID, Created_At, Updated_By_User_ID, Updated_By_Assignment_ID, Updated_At, Record_Version`
+
+- Primary identity: `Document_Revision_ID`; unique business key: `(Project_ID, Document_Number, Revision_Number)`.
+- `Project_ID` is required and immutable. All linked entities must resolve to the same Project.
+- `Revision_Number` is a positive integer and never reused. New revisions use max historical number + 1, including rejected revisions.
+- `Revision_State` is a controlled projection (candidate values: `DRAFT`, `UNDER_REVIEW`, `REJECTED`, `APPROVED`, `SUPERSEDED`). The event chain is authoritative for transition history.
+- `Supersedes_Document_Revision_ID` is nullable only for the first revision; otherwise it must identify the latest Approved predecessor for the same Project and Document_Number. A rejected revision is never selected as predecessor.
+- `Drive_File_ID` is a required nonblank reference candidate. Existence and access must be verified at controlled write boundaries. Project-folder ownership remains an explicit open policy decision; do not infer it.
+- Created/updated actor IDs and their exact Project Assignment provenance are server-derived. Updated fields are a current projection, not a replacement for append-only events.
+- `Record_Version` is the optimistic concurrency token; increment only on a verified aggregate mutation.
+
+The field list intentionally excludes mutable reviewer/approver/receipt snapshots and a mutable attempt status. Those facts belong to immutable attempts/events/receipts.
+
+### 21.2 Review attempts and revision events
+
+The ordered fields for `Document_Revision_Review_Attempts` and `Document_Revision_Events` remain exactly as specified in §20.2–20.4, with the additional required `Submitted_By_Assignment_ID` candidate on attempts and `Actor_Assignment_ID` candidate on USER events. These assignment-provenance fields remain proposed pending reconciliation with the approved Project Assignment and Core Execution operation contracts.
+
+The event actor tuple is conditional and mutually exclusive:
+- `USER`: required `Actor_User_ID`, required `Actor_Assignment_ID`, blank `System_Actor_Code`, nonblank immutable authenticated identity snapshot.
+- `SYSTEM`: blank user/assignment IDs, required allowlisted `System_Actor_Code`, nonblank component identity snapshot. Initial allowlist is empty.
+- `LEGACY_UNRESOLVED`: blank user/assignment/system-code fields, exact preserved source identity snapshot; migration only, never a new runtime actor.
+
+Approve/reject events must identify the exact active review attempt and must be authored by a user different from that attempt's submitter. Reopen references the rejected attempt; resubmit creates a new attempt. A revision-created event has no attempt reference. Event and attempt rows are append-only.
+
+### 21.3 Document transmittals
+
+Candidate entity: `Document_Transmittals`.
+
+Candidate ordered fields:
+
+`Transmittal_ID, Project_ID, Document_Revision_ID, Transmittal_Number, Transmittal_State, Prepared_By_User_ID, Prepared_By_Assignment_ID, Prepared_At, Issued_By_User_ID, Issued_By_Assignment_ID, Issued_At, Supersedes_Transmittal_ID, Cancellation_Reason, Content_Manifest_JSON, Content_Manifest_SHA256, Record_Version`
+
+- `Transmittal_ID` is the immutable primary key. `(Project_ID, Transmittal_Number)` is unique; number allocation is locked and never reused.
+- `Project_ID` and `Document_Revision_ID` are required; the revision must belong to the same Project.
+- `Transmittal_State` candidate values: `PREPARED`, `ISSUED`, `CANCELLED`, `SUPERSEDED`. State transitions are also recorded in `Document_Transmittal_Events`.
+- Prepared/issued actor and assignment IDs are server-derived. Issue requires an active Project Assignment and a validated, nonempty, frozen recipient-assignment set.
+- `Supersedes_Transmittal_ID` is blank unless this transmittal replaces a prior cancelled/superseded transmittal within the same Project and document context.
+- `Cancellation_Reason` is required when the state becomes cancelled; event reason remains the immutable transition evidence.
+- `Content_Manifest_JSON` is canonical allowlisted JSON describing exactly what was issued; `Content_Manifest_SHA256` is its integrity digest. No bearer verification secret is included.
+- `Record_Version` is a concurrency token. No recipient set mutation is permitted after issue; correction requires cancellation/supersession and a new transmittal.
+
+A transmittal is a distinct communication lifecycle and is not created implicitly by submitting a revision for review. Whether one revision may have multiple separately numbered transmittals remains a design cardinality to verify against source business evidence; no one-to-one assumption is made here.
+
+### 21.4 Registered external recipients
+
+Candidate entity: `External_Recipients`.
+
+Candidate ordered fields:
+
+`External_Recipient_ID, Display_Name, Organization_Name, Contact_Email, Contact_Verification_State, Contact_Verified_At, Recipient_State, Created_By_User_ID, Created_By_Assignment_ID, Created_At, Updated_By_User_ID, Updated_By_Assignment_ID, Updated_At, Record_Version`
+
+- `External_Recipient_ID` is a stable opaque identity; do not use email as the primary key.
+- `Display_Name` is required; `Organization_Name` and `Contact_Email` are optional unless a selected zero-cost verification channel requires email.
+- Candidate verification values: `UNVERIFIED`, `VERIFIED`, `REVOKED`. Candidate lifecycle values: `ACTIVE`, `INACTIVE`.
+- Email uniqueness, normalization and change/reverification policy require a separate privacy and identity review. Email alone never establishes assignment or identity.
+- All registration and maintenance actions require an authenticated internal USER actor and exact Project Assignment provenance; external recipients do not receive internal User IDs or application grants.
+- Do not migrate an external identity from a historical receipt email unless contemporaneous evidence establishes that identity. Preserve the source snapshot as unresolved migration evidence.
+
+### 21.5 Recipient assignments and assignment events
+
+Candidate entity: `Transmittal_Recipient_Assignments`.
+
+Candidate ordered fields:
+
+`Recipient_Assignment_ID, Transmittal_ID, Project_ID, Recipient_Type, User_ID, External_Recipient_ID, Assignment_State, Assignment_Sequence, Assigned_By_User_ID, Assigned_By_Assignment_ID, Assigned_At, Supersedes_Recipient_Assignment_ID, Assignment_Reason, Record_Version`
+
+- Exactly one of `User_ID` or `External_Recipient_ID` is populated and must match `Recipient_Type` (`INTERNAL_USER` or `EXTERNAL_RECIPIENT`).
+- The transmittal, assignment, recipient and document revision must share one Project scope. Internal recipients must be active users with the required Project relationship; external recipients must be active and verified before issue.
+- `Assignment_Sequence` is a positive integer unique within the transmittal. A recipient may have more than one assignment only where an explicitly authorized pre-issue reassignment creates a new assignment and supersedes the prior one.
+- Candidate states: `ASSIGNED`, `SUPERSEDED`, `CANCELLED`. Only `ASSIGNED` rows are included in the frozen issue set.
+- `Supersedes_Recipient_Assignment_ID` is populated only for an evidenced replacement within the same transmittal. Prior assignment rows are not edited to rewrite recipient identity.
+- After issue, the recipient set is immutable. Post-issue correction cancels/supersedes the transmittal and creates a replacement; no in-place assignment edit.
+- `Record_Version` supports pre-issue concurrency checks; event history remains authoritative.
+
+The ordered fields for `Transmittal_Recipient_Assignment_Events` remain as specified in §20.3, with `Actor_Assignment_ID` required for USER events.
+
+### 21.6 Accepted receipts
+
+Candidate entity: `Transmittal_Receipts`.
+
+Candidate ordered fields:
+
+`Transmittal_Receipt_ID, Transmittal_ID, Recipient_Assignment_ID, Project_ID, Recipient_Type, Recipient_User_ID, External_Recipient_ID, Recipient_Identity_Snapshot, Receipt_Channel, Verification_Attempt_ID, Received_At, Receipt_Comments, Request_ID, Operation_ID`
+
+- One immutable receipt can exist for each `Recipient_Assignment_ID`; enforce uniqueness under the Project lock and by read-back.
+- Exactly one recipient identity reference is populated according to `Recipient_Type`. The receipt is never transferable to another assignment.
+- `Transmittal_ID`, `Recipient_Assignment_ID` and `Project_ID` must agree with the exact issued transmittal and frozen assignment.
+- `Recipient_Identity_Snapshot` is an immutable server-derived or proof-verified snapshot, never a caller-supplied authorization key.
+- Internal receipts require the authenticated User to match the assigned active User and applicable Project access at receipt time.
+- External receipts require a valid, unexpired, single-use challenge bound to the exact assignment and transmittal. The successful `Verification_Attempt_ID` is required.
+- `Receipt_Channel` is a controlled code; exact values remain subject to the zero-cost verification feasibility decision.
+- Receipt comments are optional and bounded. No mutable receipt status, delete, replacement or reassignment is allowed. A duplicate acknowledgement returns the original receipt only when exact idempotent replay evidence matches; otherwise it is rejected.
+
+### 21.7 External receipt verification attempts
+
+Candidate entity: `External_Receipt_Verification_Attempts`.
+
+Candidate ordered fields:
+
+`Verification_Attempt_ID, Recipient_Assignment_ID, Transmittal_ID, External_Recipient_ID, Challenge_Digest, Attempt_Sequence, Attempt_Result, Failure_Code, Challenge_Expires_At, Attempted_At, Request_ID, Operation_ID`
+
+- Every row is an immutable issuance or verification attempt record; `Attempt_Sequence` is positive and unique within the assignment.
+- `Challenge_Digest` stores only a cryptographic digest of a high-entropy challenge, never the bearer secret. It is required for challenge issuance and the subsequent attempts tied to that challenge.
+- Candidate results: `CHALLENGE_ISSUED`, `ACCEPTED`, `INVALID`, `EXPIRED`, `REVOKED`, `RATE_LIMITED`. A failure code is required for non-accepted verification outcomes other than issuance.
+- Every row is bound to the same external recipient, assignment, transmittal and Project. Internal-user assignments cannot use this table.
+- Only one `ACCEPTED` attempt may exist for a challenge digest and only one receipt may exist for the assignment. A consumed challenge cannot be accepted again. Enforce with a locked read-before-write and exact read-back; fail closed on ambiguity.
+- Challenge expiry is UTC and checked at consumption time. Rate/attempt limits are bounded and do not reveal whether an email or recipient identity exists.
+- No plaintext challenge, token, password or secret is persisted in any field, event detail, audit log, ordinary API response, report or export.
+- This model is conditional on verifying the actual free Apps Script deployment/access, account policy, MailApp authorization and quotas. If any prerequisite fails, external receipt verification remains disabled and fails closed; do not substitute a paid service or email-only acknowledgement.
+
+### 21.8 Cross-entity relationship and lifecycle rules
+
+| Source entity.field | Target entity.key | Cardinality / invariant |
+|---|---|---|
+| Document_Revisions.Project_ID | Projects.Project_ID | Many revisions to one Project; required. |
+| Document_Revisions.Supersedes_Document_Revision_ID | Document_Revisions.Document_Revision_ID | Optional self-reference; same Project/document; latest Approved predecessor only. |
+| Document_Revision_Review_Attempts.Document_Revision_ID | Document_Revisions.Document_Revision_ID | One revision to zero or many immutable attempts. |
+| Document_Revision_Events.Document_Revision_ID | Document_Revisions.Document_Revision_ID | One revision to one or many ordered immutable events. |
+| Document_Revision_Events.Review_Attempt_ID | Document_Revision_Review_Attempts.Review_Attempt_ID | Optional only for revision creation; otherwise exact event-specific attempt. |
+| Document_Transmittals.Document_Revision_ID | Document_Revisions.Document_Revision_ID | One revision to zero or many transmittals; separate lifecycle. |
+| Transmittal_Recipient_Assignments.Transmittal_ID | Document_Transmittals.Transmittal_ID | One transmittal to one or many assignments; recipient set frozen at issue. |
+| Transmittal_Recipient_Assignments.User_ID | Users.User_ID | Conditional internal recipient FK. |
+| Transmittal_Recipient_Assignments.External_Recipient_ID | External_Recipients.External_Recipient_ID | Conditional external recipient FK. |
+| Transmittal_Recipient_Assignment_Events.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One assignment to ordered immutable events. |
+| Transmittal_Receipts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | Zero or one immutable accepted receipt per assignment. |
+| External_Receipt_Verification_Attempts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One external assignment to zero or many immutable attempts. |
+| USER actor assignment fields | Project_Assignments.Assignment_ID | Exact grant-bearing assignment; User_ID and Project_ID must match and assignment must have been active at event time. |
+
+### 21.9 Decisions intentionally not inferred
+
+The following remain open and must not be silently decided by schema implementation:
+1. Whether a document revision may have multiple independently issued transmittals, beyond the confirmed multiple-recipient cardinality within one transmittal.
+2. Whether `Transmittal_Number` is Project-wide, document-specific or generated from another approved numbering scope.
+3. Whether Project-folder ownership is required in addition to Drive file existence/access.
+4. External recipient email uniqueness, change/reverification, privacy and retention policy.
+5. Actual free Apps Script anonymous deployment feasibility, execute-as behavior, owner account/domain restrictions, MailApp quotas and rate-limit values.
+6. Whether the additional actor Project Assignment provenance fields are adopted as part of the logical contract after DEC-016/018 reconciliation.
+7. Exact JSON allowlists, maximum payload sizes, comment limits, sequence concurrency behavior, backup/restore verification and event retention/archival policy.
+
+No open item permits a guessed mapping or paid dependency. Each remains fail-closed until evidenced and approved. These proposals do not create new binding decisions, close findings/dependencies, mark tests passed, authorize physical headers, or authorize runtime/TEST/Production changes.
