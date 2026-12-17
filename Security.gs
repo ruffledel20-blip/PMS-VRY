@@ -2045,7 +2045,7 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
       if (Number(record.Baseline_Revision) !== expectedRevision ||
           String(record.Supersedes_Cost_Baseline_ID || '') !== String(previous && previous.Cost_Baseline_ID || '')) return false;
       if (record.Source_Change_Request_ID) {
-        evmAssertApprovedCostChangeRequest_(projectId, record.Source_Change_Request_ID, record.Cost_Baseline_ID);
+        evmAssertApprovedCostChangeRequest_(projectId, record.Source_Change_Request_ID, '');
       }
       return true;
     }
