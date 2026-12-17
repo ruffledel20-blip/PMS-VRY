@@ -12,7 +12,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
   if (!port || !physical || !auditWriter ||
       typeof auditWriter.append !== 'function') throw new Error('OPERATION_WRITER_DEPENDENCIES_REQUIRED');
   [
-    'newId','now','sha256','flush','appendEvidenceChunks','listEvidenceChunks',
+    'newId','now','sha256','flush','readEntity','appendEvidenceChunks','listEvidenceChunks',
     'appendOperationRow','findOperationById','appendOperationEvent',
     'findOperationEventById','updateOperationProjection'
   ].forEach(function (name) {
@@ -52,6 +52,11 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
   }
   function appendEvidence(evidenceId, operationId, kind, payload) {
     if (!evidenceId) throw new Error('OPERATION_EVIDENCE_ID_REQUIRED:' + kind);
+    var existingChunks = port.listEvidenceChunks(evidenceId);
+    if (existingChunks && existingChunks.length) {
+      reconstructEvidence(evidenceId,operationId,kind,payload);
+      return {id:evidenceId,hash:port.sha256(payload)};
+    }
     var chunks = physical.pmsCorePhysicalCreateEvidence({
       evidenceId:evidenceId, ownerType:'OPERATION', ownerId:operationId,
       payloadKind:kind, payload:payload,
@@ -68,13 +73,19 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     return {id:evidenceId,hash:port.sha256(payload)};
   }
   function appendEvent(operation, context, priorStatus, nextStatus, eventType, details) {
+    var eventId = 'OPEVT-' + port.sha256(operation.Operation_ID + '|' + eventType);
     var row = physical.pmsCorePhysicalBuildEventRow({
-      eventId:port.newId('OPEVT'), operationId:operation.Operation_ID,
+      eventId:eventId, operationId:operation.Operation_ID,
       priorStatus:priorStatus, newStatus:nextStatus, type:eventType,
       actorUserId:context.Actor_User_ID,
       actorIdentitySnapshot:context.Actor_Identity_Snapshot,
       details:details || {}, createdAt:port.now()
     },'OPERATION');
+    var existingEvent = port.findOperationEventById(eventId);
+    if (existingEvent) {
+      if (!same(existingEvent,row)) throw new Error('OPERATION_EVENT_ID_COLLISION');
+      return existingEvent;
+    }
     try { port.appendOperationEvent(row); }
     catch (writeError) {
       var recovered = port.findOperationEventById(row.Operation_Event_ID);
@@ -108,7 +119,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     var actorUserId = requiredText(operationContext.Actor_User_ID,'Actor_User_ID',false);
     var actorSnapshot = requiredText(operationContext.Actor_Identity_Snapshot,'Actor_Identity_Snapshot',false);
     var projectId = requiredText(operationContext.Project_ID,'Project_ID',true);
-    var operationId = requiredText(operationContext.Operation_ID,'Operation_ID',false);
+    var operationId = requiredText(operationContext.Operation_ID,'Operation_ID',false);\n    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) throw new Error('OPERATION_ID_INVALID');
     var sequence = operationContext.Operation_Sequence;
     var intent = operationContext.Audit_Intent;
     if (!Number.isInteger(sequence) || sequence < 1 || !intent ||
@@ -140,7 +151,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     if (!create && !intent.beforeImageEvidenceId) throw new Error('BEFORE_EVIDENCE_ID_REQUIRED');
     if (!intent.afterImageEvidenceId) throw new Error('AFTER_EVIDENCE_ID_REQUIRED');
 
-    var beforeJson = create ? '' : physical.pmsCorePhysicalCanonicalJson(input.beforeImage);
+    var attemptNumber = input.attemptNumber == null ? 1 : input.attemptNumber;\n    if (!Number.isInteger(attemptNumber) || attemptNumber < 1) throw new Error('OPERATION_ATTEMPT_INVALID');\n    var beforeJson = create ? '' : physical.pmsCorePhysicalCanonicalJson(input.beforeImage);
     var afterJson = physical.pmsCorePhysicalCanonicalJson(input.afterImage);
     var beforeEvidence = create ? null :
       appendEvidence(intent.beforeImageEvidenceId,operationId,'BEFORE_IMAGE',beforeJson);
@@ -148,7 +159,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     var stamp = port.now();
     var operation = physical.pmsCorePhysicalBuildOperationRow({
       operationId:operationId, requestId:requestId, operationSequence:sequence,
-      attemptNumber:input.attemptNumber || 1, entityKey:entityKey, entityId:entityId,
+      attemptNumber:attemptNumber, entityKey:entityKey, entityId:entityId,
       projectId:projectId, actionKey:actionKey, actorUserId:actorUserId,
       actorIdentitySnapshot:actorSnapshot, expectedRecordVersion:input.expectedRecordVersion,
       beforeEvidenceId:beforeEvidence && beforeEvidence.id,
@@ -157,12 +168,14 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
       afterImageHash:afterEvidence.hash, createdAt:stamp
     });
     var existing = port.findOperationById(operationId);
-    if (existing) throw new Error('OPERATION_ID_ALREADY_EXISTS');
-    try { port.appendOperationRow(operation); }
-    catch (writeError) {
-      var recovered = port.findOperationById(operationId);
-      if (!recovered || !same(recovered,operation)) {
-        throw new Error('OPERATION_APPEND_INDETERMINATE:' + String(writeError.message || writeError));
+    if (existing && !same(existing,operation)) throw new Error('OPERATION_ID_ALREADY_EXISTS');
+    if (!existing) {
+      try { port.appendOperationRow(operation); }
+      catch (writeError) {
+        var recovered = port.findOperationById(operationId);
+        if (!recovered || !same(recovered,operation)) {
+          throw new Error('OPERATION_APPEND_INDETERMINATE:' + String(writeError.message || writeError));
+        }
       }
     }
     var stored = port.findOperationById(operationId);
@@ -185,13 +198,17 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     return Object.freeze(value);
   }
 
-  function markEntityWriteVerified(handle, observedAfterImage) {
+  function markEntityWriteVerified(handle) {
     if (!preparedHandles || !handle || !preparedHandles.has(handle)) throw new Error('PREPARED_OPERATION_HANDLE_REQUIRED');
     var expected = JSON.parse(handle.afterImageJson);
-    if (!same(expected,observedAfterImage)) throw new Error('ENTITY_AFTER_IMAGE_READBACK_MISMATCH');
     var current = port.findOperationById(handle.operation.Operation_ID);
     if (!current) throw new Error('OPERATION_NOT_FOUND');
-    if (current.Status === 'APPLIED' || current.Status === 'COMMITTED') return current;
+    var observedAfterImage = port.readEntity(current.Entity_Key,current.Entity_ID);
+    if (!same(expected,observedAfterImage)) throw new Error('ENTITY_AFTER_IMAGE_READBACK_MISMATCH');
+    if (current.Status === 'APPLIED' || current.Status === 'COMMITTED') {
+      appendEvent(current,handle.operationContext,'PREPARED','APPLIED','ENTITY_WRITE_VERIFIED',{});
+      return current;
+    }
     if (current.Status !== 'PREPARED') throw new Error('OPERATION_NOT_PREPARED:' + current.Status);
     var next = clone(current);
     physical.pmsCorePhysicalAssertOperationTransition(current.Status,'APPLIED');
@@ -203,15 +220,14 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     return stored;
   }
 
-  function commit(handle, observedAfterImage) {
+  function commit(handle) {
     if (!preparedHandles || !handle || !preparedHandles.has(handle)) throw new Error('PREPARED_OPERATION_HANDLE_REQUIRED');
-    var applied = markEntityWriteVerified(handle,observedAfterImage);
-    if (applied.Status === 'COMMITTED') {
-      if (applied.Audit_ID !== handle.operationContext.Audit_ID) throw new Error('COMMITTED_AUDIT_ID_MISMATCH');
-      return {replayed:true,operation:applied};
-    }
+    var applied = markEntityWriteVerified(handle);
     var context = handle.operationContext;
     var intent = context.Audit_Intent;
+    if (applied.Status === 'COMMITTED' && applied.Audit_ID !== intent.auditId) {
+      throw new Error('COMMITTED_AUDIT_ID_MISMATCH');
+    }
     var auditResult = auditWriter.append({
       actorUserId:context.Actor_User_ID,
       actorIdentitySnapshot:context.Actor_Identity_Snapshot,
@@ -219,12 +235,15 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
       operationId:context.Operation_ID,
       auditIntent:intent
     });
-    var next = clone(applied);
-    physical.pmsCorePhysicalAssertOperationTransition(applied.Status,'COMMITTED');
-    next.Status = 'COMMITTED';
-    next.Audit_ID = intent.auditId;
-    next.Updated_At = port.now();
-    var stored = updateProjection(applied,next);
+    var stored = applied;
+    if (applied.Status !== 'COMMITTED') {
+      var next = clone(applied);
+      physical.pmsCorePhysicalAssertOperationTransition(applied.Status,'COMMITTED');
+      next.Status = 'COMMITTED';
+      next.Audit_ID = intent.auditId;
+      next.Updated_At = port.now();
+      stored = updateProjection(applied,next);
+    }
     appendEvent(stored,context,'APPLIED','COMMITTED','UNIQUE_AUDIT_VERIFIED',{auditId:intent.auditId});
     port.flush();
     return {replayed:auditResult.replayed === true,operation:stored,audit:auditResult.row};
