@@ -76,6 +76,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   const registry = security.slice(registryStart, registryEnd);
   const approved = [
     'apiUpdateProject', 'apiArchiveProject',
+    'apiSaveFinancialItem', 'apiSaveProcurementItem', 'apiSaveTeamWorkloadAssignment',
     'apiCreateDocumentRevision', 'apiCreateQualityNcr',
     'apiCreateQualityAction', 'apiSaveQualityInspection',
     'apiRecordQualityInspectionResult', 'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
@@ -88,6 +89,56 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
     assert.match(registry, new RegExp(endpoint + ": Object\\.freeze\\(\\{ status: 'APPROVED'"));
   }
   assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, approved.length);
+
+test('payload update replay policies verify current edit grants, Project ownership, linked Modules and exact returned fields', () => {
+  const helper = functionBody('authorizeProjectPayloadUpdateReplay_');
+  assert.match(helper, /assertPermission_\(config\.module, 'edit', projectId\)/);
+  assert.match(helper, /assertProjectAssignment_\(current, projectId\)/);
+  assert.match(helper, /assertExecutionProjectActive_\(projectId\)/);
+  assert.match(helper, /config\.parentField/);
+  const record = {
+    Financial_ID: 'FIN-1', Project_ID: 'PRJ-1', Main_WBS_ID: 'MOD-1',
+    Cost_Category: 'Materials', Budget_Amount: 100, Committed_Amount: 20,
+    Actual_Spend: 10, Financial_Status: 'On Track', Remarks: ''
+  };
+  const parent = { Main_WBS_ID: 'MOD-1', Project_ID: 'PRJ-1', Is_Archived: 'FALSE' };
+  const calls = [];
+  const sandbox = {
+    DB_CONFIG: { TABS: { MAIN_WBS: 'Modules' } },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push(['permission', moduleName, action, projectId]);
+      return { ok: true };
+    },
+    assertProjectAssignment_(ctx, projectId) { calls.push(['assignment', projectId]); },
+    assertExecutionProjectActive_(projectId) { calls.push(['active', projectId]); },
+    findRecordRowById_(tab, idField, id) {
+      calls.push(['lookup', tab, idField, id]);
+      return id === 'MOD-1' ? parent : record;
+    },
+    assertRecordProjectOwnership_(row, projectId, label) {
+      calls.push(['ownership', projectId, label]);
+      if (!row || String(row.Project_ID || '') !== projectId ||
+          String(row.Is_Archived || '').toUpperCase() === 'TRUE') throw new Error('ownership denied');
+    },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').toUpperCase() === 'TRUE'; },
+    resolvePhase10TabName_(kind) { return kind === 'financials' ? 'Financial_Monitoring' : 'Procurement_Logistics'; }
+  };
+  vm.runInNewContext(helper + '\nthis.authorize = authorizeProjectPayloadUpdateReplay_;', sandbox);
+  const response = JSON.stringify({ success: true, item: record });
+  const config = {
+    module: 'Financials', tabResolver: () => sandbox.resolvePhase10TabName_('financials'),
+    idField: 'Financial_ID', requestIdField: 'Financial_ID', responseRecordField: 'item',
+    projectField: 'Project_ID', parentField: 'Main_WBS_ID', label: 'Financial item'
+  };
+  assert.equal(sandbox.authorize(['PRJ-1', { Financial_ID: 'FIN-1' }], {}, response, config), true);
+  assert.deepEqual(calls.map(call => call[0]), [
+    'permission', 'assignment', 'active', 'lookup', 'ownership', 'lookup', 'ownership'
+  ]);
+  const stale = JSON.stringify({ success: true, item: { ...record, Budget_Amount: 999 } });
+  assert.equal(sandbox.authorize(['PRJ-1', { Financial_ID: 'FIN-1' }], {}, stale, config), false);
+  assert.equal(sandbox.authorize(['PRJ-1', {}], {}, response, config), false);
+});
+
   const recordPolicy = functionBody('authorizeProjectRecordReplay_');
   for (const required of [
     'assertPermission_(config.module, action, projectId)',
