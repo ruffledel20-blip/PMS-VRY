@@ -76,11 +76,12 @@ The following are conceptual target entities for review; they are not approved p
 
 - **External_Recipients:** stable `External_Recipient_ID`, registered identity/display information, verified contact-point metadata, lifecycle state and actor/time provenance. External identities are not inserted into the internal Users namespace and are not inferred from free-text names or email snapshots.
 - **Document_Transmittals:** stable transmittal identity, Project_ID, Document_Record_ID, transmittal number, issue state and immutable issuer/time evidence. This separates the communication/receipt lifecycle from the revision record.
-- **Transmittal_Recipient_Assignments:** explicit assignment from one transmittal to exactly one recipient identity per assignment. `Recipient_Type` distinguishes internal User from external recipient; exactly one of `User_ID` or `External_Recipient_ID` is populated. Assignment history is append-only; reassignment closes/supersedes the prior assignment and records the authorized actor, time and reason.
-- **Transmittal_Receipts:** append-only receipt evidence tied to the exact assignment and transmittal, with recipient identity, verification evidence reference, receipt timestamp, comments and request/audit correlation. A receipt cannot be reassigned or overwritten.
+- **Transmittal_Recipient_Assignments:** explicit assignment from one transmittal to exactly one recipient identity per assignment. One transmittal may have multiple assignments; `Recipient_Type` distinguishes internal User from external recipient; exactly one of `User_ID` or `External_Recipient_ID` is populated. Assignment history is append-only; reassignment before issue closes/supersedes the prior assignment and records the authorized actor, time and reason. The complete recipient set is frozen at issue; after issue, corrections require cancellation/supersession and a newly issued transmittal.
+- **Transmittal_Receipts:** append-only receipt evidence tied to the exact assignment and transmittal, with recipient identity, verification evidence reference, receipt timestamp, comments and request/audit correlation. Each assignment can have at most one accepted receipt; one recipient's receipt never acknowledges another recipient. A receipt cannot be reassigned or overwritten.
 
 Relationship invariants:
-- Every assignment resolves to exactly one registered recipient of the declared type.
+- Every assignment resolves to exactly one registered recipient of the declared type; one transmittal may have one or many assignments.
+- The complete recipient assignment set must be validated and frozen before transmittal issue. After issue, no recipient may be silently added, removed or replaced; correction requires an audited cancellation/supersession and a new transmittal.
 - The transmittal, document revision, recipient assignment and receipt share the same Project scope.
 - Internal recipients resolve to one active `User_ID` and must satisfy the applicable Project authorization at receipt time.
 - External recipients resolve to one active `External_Recipient_ID` and must pass a separate verified-recipient challenge before receipt is accepted.
@@ -120,7 +121,7 @@ No specific delivery channel or authentication mechanism is selected by this pro
 
 ## 7. Open design questions before schema freeze
 
-1. **Recipient cardinality:** Should one transmittal support exactly one assigned recipient, or multiple independently assigned recipients with separate receipt records? Recommendation: support multiple recipients through one assignment/receipt per recipient, while allowing a single recipient as the common case. This is not yet approved.
+1. **Recipient cardinality:** Resolved by DEC-022: one transmittal supports multiple independently assigned recipients, each with its own receipt; one recipient is the one-assignment case.
 2. **External verification channel:** Select only after a zero-cost Apps Script/platform feasibility and security review.
 3. **Physical schema:** Confirm ordered headers, keys, unique constraints, indexes, retention and append-only enforcement after logical relationships and acceptance cases are reconciled.
 
@@ -150,7 +151,7 @@ The central `assertPermission_` rejects writes to archived Projects before the a
 - **Drive file integrity (PMS-DOC-001 / DEP-063):** Draft creation requires a nonblank `Drive_File_ID`, but does not verify that the file exists or is accessible. The target must validate file identity/access at a controlled write boundary and during migration preflight; never replace or repair a file reference silently.
 - **Transmittal lifecycle coupling:** current `apiSubmitDocumentRevisionForReview` issues the transmittal as part of submission. Target design must distinguish review submission from transmittal preparation/issue and recipient assignment so that an issued communication has a complete, immutable recipient set and provenance. Whether the final UI exposes one combined guided workflow or separate steps is a usability choice; persisted lifecycle events must remain distinct.
 - **Current UI:** Document Control shows a seven-column Document Register list and forms for Draft creation, submit/approve/reject, and receipt. The receipt form asks the caller to type “Your registered recipient email”; that field is not server-side assignment evidence. There is no UI for revision-attempt history, controlled reopen/resubmit, external recipient registration, explicit recipient assignment/reassignment or per-recipient receipts.
-- **Current read model:** `apiGetGovernanceData` returns Project-scoped document rows under Document_Control view access. Target read APIs must expose appropriately filtered revision-event history, recipient assignments and receipts without leaking external verification secrets or unauthorized Project data. The read model must preserve historical source snapshots separately from verified target identity links.
+- **Current read model:** `apiGetGovernanceData` returns Project-scoped document rows under Document_Control view access. Target read APIs must expose appropriately filtered revision-event history, recipient assignments and receipts without leaking external verification secrets or unauthorized Project data. The read model must preserve historical source snapshots separately from verified target identity links. A transmittal may have multiple recipients, and each assignment/receipt is independently visible only to authorized Project-scoped readers.
 - **Current transmittal semantics:** the current row stores one receipt snapshot. The target must support a separate receipt per recipient assignment if multiple recipients are approved; do not finalize recipient cardinality until the user decides it.
 
 ### 9.3 Required target endpoint/use-case inventory (proposed)
@@ -163,7 +164,7 @@ For each use case specify: exact Project and record ownership; active Project st
 
 This continuation rechecked `Governance.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `index.html`, the endpoint authorization crosswalk, relationship register and affected audit/dependency/test rows. It confirms the already registered PMS-GOV-005 / DEP-064 reviewer-segregation gap and PMS-DOC-001 / DEP-063 Drive file verification gap; it does not create duplicate findings.
 
-Recipient cardinality remains explicitly unresolved. The prior recommendation for multiple recipients is not user approval. No physical schema, target action matrix, external verification channel or runtime implementation is approved by this proposal.
+Recipient cardinality is binding under DEC-022: multiple assignments per transmittal, one recipient per assignment and independent receipt per assignment. The logical/physical schema remains a proposal; external verification and runtime implementation remain unapproved.
 
 ## 11. Proposed endpoint-to-authorization mapping under DEC-019
 
@@ -226,3 +227,18 @@ This candidate must use an authenticated/authorized internal registration and as
 ### 12.4 Decision and evidence boundary
 
 No external verification channel is selected or approved by this section. It is a feasibility assessment only. The next required evidence is the actual Apps Script deployment access/executeAs setting, account type and administrator policy, plus MailApp authorization/quota confirmation in an authorized non-Production environment. Do not inspect or change live deployment settings without separate authorization.
+
+
+## 13. DEC-022 — transmittal recipient cardinality and issue boundary
+
+DEC-022 makes multiple recipients with independent receipts binding policy. The target relationship is:
+
+- One Document Transmittal belongs to one Project and one document revision.
+- One transmittal has one or more recipient assignments; each assignment belongs to exactly one transmittal and resolves to exactly one registered internal User or external recipient.
+- One assignment has zero or one accepted receipt; each accepted receipt references exactly one assignment and cannot satisfy another assignment.
+- The transmittal's complete recipient set is validated and frozen at issue. After issue, no recipient may be silently added, removed or replaced; correction requires an audited cancellation/supersession and a new transmittal with a newly validated recipient set.
+- Before issue, assignment corrections are authorized, versioned and audited. Reassignment never mutates a prior assignment or receipt.
+- Duplicate accepted receipts are denied. Denied/failed verification attempts belong in protected security/audit evidence, not as accepted receipt rows.
+- A transmittal with one recipient remains valid; no special single-recipient schema or alternate workflow is required.
+
+The logical cardinalities are now decided; physical headers, keys, uniqueness constraints, indexes, event retention, API contracts and acceptance implementation remain subject to schema reconciliation. This decision does not authorize source/runtime changes, schema initialization, live data access, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment.
