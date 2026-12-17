@@ -46,6 +46,18 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     if (!intent || typeof intent !== 'object' || Array.isArray(intent)) {
       throw new Error('CANONICAL_AUDIT_INTENT_REQUIRED');
     }
+    var intentFields = [
+      'auditId','sequence','descriptorFingerprint','resourceKey','actionKey',
+      'entityKey','entityId','projectId','occurredAt','reason',
+      'beforeImageEvidenceId','afterImageEvidenceId'
+    ];
+    Object.keys(intent).forEach(function (key) {
+      if (intentFields.indexOf(key) === -1) throw new Error('CANONICAL_AUDIT_INTENT_FIELD_NOT_ALLOWED:' + key);
+    });
+    intentFields.forEach(function (key) {
+      if (!Object.prototype.hasOwnProperty.call(intent,key)) throw new Error('CANONICAL_AUDIT_INTENT_FIELD_MISSING:' + key);
+    });
+    if (!Number.isInteger(intent.sequence) || intent.sequence < 1) throw new Error('CANONICAL_AUDIT_SEQUENCE_INVALID');
     var auditId = text(intent.auditId, 'Audit_ID', false);
     if (!/^[A-Za-z0-9._:-]{1,128}$/.test(auditId)) throw new Error('CANONICAL_AUDIT_ID_INVALID');
     var resourceKey = text(intent.resourceKey, 'Resource_Key', true);
@@ -78,13 +90,13 @@ function pmsCreateCanonicalAuditWriter(dependencies) {
     if (resourceKey !== '' && contract.isApplicable(resourceKey, actionKey) !== true) {
       throw new Error('CANONICAL_AUDIT_ACTION_NOT_APPLICABLE');
     }
-    var expectedFingerprint = port.sha256(port.canonicalJson(descriptor(intent)));
+    if (typeof intent.descriptorFingerprint !== 'string' || !/^[a-f0-9]{64}$/.test(intent.descriptorFingerprint)) {\n      throw new Error('CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_INVALID');\n    }\n    var expectedFingerprint = port.sha256(port.canonicalJson(descriptor(intent)));
     if (intent.descriptorFingerprint !== expectedFingerprint) {
       throw new Error('CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_MISMATCH');
     }
     var actorUserId = text(input.actorUserId, 'Actor_User_ID', false);
     var actorSnapshot = text(input.actorIdentitySnapshot, 'Actor_Identity_Snapshot', false);
-    var requestId = text(input.requestId, 'Request_ID', false);
+    var requestId = text(input.requestId, 'Request_ID', false);\n    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(requestId)) throw new Error('CANONICAL_AUDIT_REQUEST_ID_INVALID');
     var operationId = input.operationId == null ? '' : text(input.operationId, 'Operation_ID', true);
     if (operationId && !/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) {
       throw new Error('CANONICAL_AUDIT_OPERATION_ID_INVALID');
