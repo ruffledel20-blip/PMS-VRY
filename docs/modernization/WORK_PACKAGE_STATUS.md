@@ -1,3 +1,26 @@
+## LATEST LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Code/test checkpoint:** `63ff612f90a152ab27f84c66324454d20798e6c5` (latest test commit at checkpoint; subsequent documentation commits, if any, are tracked separately).
+
+### Implemented in existing source — no new feature scope
+- `Code.gs:isProjectAssignmentActive_` now grants only when `Assignment_Status` is explicitly `Active` and `Is_Active` is explicitly boolean/string `TRUE`. Blank, missing, unknown, `YES`, `1` and terminal lifecycle values fail closed.
+- `Code.gs:getUserAssignedProjectIds_` and `Security.gs:buildAuthenticatedUserContext_` now require exact stable `User_ID`. `User_Email` is checked only as a consistency snapshot when present; it never identifies or substitutes for a user. Missing/mismatched email snapshots do not create an authorization grant.
+- `Code.gs:syncUserProjectAssignments_` now matches existing assignments only by exact `User_ID`; it rejects an active row whose nonblank `User_Email` conflicts with that identity, and no longer rewrites an existing row's `User_ID` or `User_Email`. Email-only legacy rows remain untouched and unresolved for explicit migration review.
+- Added `tests/project_assignment_identity.test.js` covering explicit lifecycle state, exact identity lookup, missing-ID denial, non-mutation of email-only/mismatched rows, conflicting-email rejection and authenticated-context assignment scope.
+- Implementation commits: `8236ece77e9a714bbb9d9f9d35af151fe83af8cc`, `3e99185703062fcc09c0e744cec33a66c4c513e8`, `caa69ec4d62c8f2ad5ac97b193df235c3b5ba3e8`, `1a6df292a3da9afa1e6609cb2d985b1c61935f7f`, `0535da67922f424fc71de16c9a39b5c8bc208d27`; test commits `38822be19c2a4d2b668a6d18e8797698f45cc97d`, `63ff612f90a152ab27f84c66324454d20798e6c5`.
+
+### Verification state — pending, not passed
+- GitHub Actions run [50002995961](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50002995961) is associated with test commit `63ff612f90a152ab27f84c66324454d20798e6c5` and is currently **PENDING**. No test result is claimed yet.
+- A prior run on a superseded intermediate commit is still reported in progress; it is not evidence for the latest test commit.
+- `PMS-SEC-005` remains **OPEN** until exact-commit offline regression succeeds and remaining source evidence/assignment preflight conditions are reconciled. `TST-SEC-001` remains **NOT_STARTED**; no TEST acceptance scenario is promoted.
+- No live data, Apps Script, Sheets, Drive, TEST or Production was accessed or changed. No migration, deployment, paid service or cost was incurred.
+
+### Next bounded action
+Inspect the exact-commit GitHub Actions result and logs. Fix only evidenced test failures. Then continue the existing assignment preflight/Project-lifecycle and source-to-target consumer crosswalk; preserve ambiguous legacy rows as unresolved evidence. Do not authorize TEST or Production implicitly.
+
+---
+
 ## AUTONOMOUS OFFLINE REGRESSION VERIFIED — 2026-12-17
 
 - Verified live authoritative branch HEAD: `73391cf42ed9f1eee91f5f386b198062a0359933` (`modernization/control-baseline`).
