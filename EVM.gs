@@ -837,6 +837,12 @@ function evmRecomputePeriodControlApprovalReplay_(projectId, record) {
         String(row.Measurement_Method) !== String(record.Measurement_Method)) throw new Error('Earned Value evidence does not match the approved period control.');
     evmValidateEvidenceReferences_(pid, row.Activity_ID, row.WBS_ID, row.Sub_Activity_ID, row.Task_ID);
     if (row.Source_Acceptance_ID) {
+      const duplicateAcceptance = earnedValues.some(function (candidate) {
+        return String(candidate.EV_Evidence_ID || '') !== String(row.EV_Evidence_ID || '') &&
+          String(candidate.Source_Acceptance_ID || '') === String(row.Source_Acceptance_ID || '') &&
+          String(candidate.Approval_Status || '') !== 'Rejected';
+      });
+      if (duplicateAcceptance) throw new Error('Earned Value source acceptance is linked to more than one non-rejected evidence record.');
       evmValidateQualityAcceptance_(pid, row.Source_Acceptance_ID,
         row.Activity_ID, row.WBS_ID, row.Sub_Activity_ID, row.Task_ID);
     }

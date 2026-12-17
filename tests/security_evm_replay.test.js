@@ -330,7 +330,7 @@ test('period-control approval replay recomputes both ledgers and withholds stale
     EV_Evidence_ID: 'EV-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
     Baseline_Revision: 1, Control_Period: '2026-01', Evidence_Date: '2026-01-15',
     Currency_Code: 'PHP', Measurement_Method: 'Physical', Earned_Value_Amount: 40,
-    Approval_Status: 'Approved', Evidence_Document_IDs_JSON: '[]'
+    Approval_Status: 'Approved', Evidence_Document_IDs_JSON: '[]', Source_Acceptance_ID: 'QA-1'
   };
   const actual = {
     Actual_Cost_ID: 'AC-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
@@ -357,6 +357,12 @@ test('period-control approval replay recomputes both ledgers and withholds stale
   assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
     ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
   setup.rows.EVM_Actual_Costs = [actual];
+  setup.rows.EVM_Earned_Value_Evidence = [evidence, {
+    ...evidence, EV_Evidence_ID: 'EV-2'
+  }];
+  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
+  setup.rows.EVM_Earned_Value_Evidence = [evidence];
   setup.rows.EVM_Period_Controls = [control, { ...control, EVM_Control_ID: 'PC-2' }];
   assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
     ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);

@@ -2139,10 +2139,15 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
       'reconciledEarnedValueCount', 'reconciledEarnedValueTotal'])) return false;
     const aggregates = evmRecomputePeriodControlApprovalReplay_(projectId, record);
     if (!aggregates) return false;
-    return Number(response.reconciledCount) === aggregates.reconciledCount &&
-      Number(response.reconciledTotal) === aggregates.reconciledTotal &&
-      Number(response.reconciledEarnedValueCount) === aggregates.reconciledEarnedValueCount &&
-      Number(response.reconciledEarnedValueTotal) === aggregates.reconciledEarnedValueTotal;
+    const numericFields = ['reconciledCount', 'reconciledTotal',
+      'reconciledEarnedValueCount', 'reconciledEarnedValueTotal'];
+    if (numericFields.some(function (field) {
+      return typeof response[field] !== 'number' || !Number.isFinite(response[field]);
+    })) return false;
+    return response.reconciledCount === aggregates.reconciledCount &&
+      response.reconciledTotal === aggregates.reconciledTotal &&
+      response.reconciledEarnedValueCount === aggregates.reconciledEarnedValueCount &&
+      response.reconciledEarnedValueTotal === aggregates.reconciledEarnedValueTotal;
   }
 
   if (endpoint === 'apiApproveEvmCostBaseline') {
