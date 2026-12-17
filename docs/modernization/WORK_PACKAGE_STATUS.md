@@ -1,3 +1,12 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17
+
+**Latest source/test commit:** `4dd39c0fc7ff9e0f83ba49daf838f897f9fe1870`  
+**Latest automated regression:** [GitHub Actions run 49942958810](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49942958810) — **143 passed, 0 failed, 0 skipped**.  
+**Additional UI safeguard:** Digest Trigger UI now disables enabling when no schedule is active; an existing active schedule can still be unchecked/disabled. The server rejects enabling and the scheduled handler remains inert under DEC-019.  
+**Outstanding top priority:** completed idempotency replay still requires endpoint-specific current reauthorization and exact record-ownership checks. Do not treat the RPC security tranche as complete.
+
+---
+
 # LATEST CHECKPOINT — APPROVED OFFLINE RPC SECURITY IMPLEMENTATION IN PROGRESS — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
