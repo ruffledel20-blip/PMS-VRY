@@ -123,3 +123,15 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 - **Alternatives considered:** Option A, internal registered users only; Option B, internal plus formally registered external recipients; Option C, both with distinct authorization and verification.
 - **Approval:** User-selected Option C.
 - **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
+
+
+## DEC-022 — multiple independently receipted transmittal recipients
+
+- **Date:** 2026-12-17
+- **Decision:** A single transmittal may be assigned to multiple recipients. Each recipient has a distinct assignment and an independent receipt record. A transmittal with one recipient is the valid single-recipient case of this model.
+- **Rationale:** Supports controlled distribution to several internal and external parties without duplicating the transmittal, while ensuring that one party's acknowledgement never implies receipt by another.
+- **Scope:** Document Control transmittal lifecycle, recipient identity/registration, assignment history, issue controls, receipt evidence, read APIs/UI, migration exceptions and TST-DOC-003.
+- **Required controls:** Each assignment resolves to exactly one registered internal User or external recipient; the transmittal may have multiple assignments. The recipient set is finalized before issue and is immutable after issue. Corrections after issue require an explicit cancellation/supersession and a newly issued transmittal, not silent addition/removal. Each assignment may have at most one accepted receipt; receipt evidence is append-only and tied to that exact assignment. Reassignment before issue is audited; after issue, use cancellation/supersession and reissue. Failed/denied proof attempts are security/audit events, not accepted receipts. Internal and external identity/authorization paths remain distinct. Historical recipient assignments are never inferred.
+- **Alternatives considered:** Exactly one recipient per transmittal; multiple recipients sharing one receipt; multiple recipients with independent receipts. Selected: multiple recipients with independent receipts.
+- **Approval:** User instructed to proceed with the assistant's recommendation.
+- **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
