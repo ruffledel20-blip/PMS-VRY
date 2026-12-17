@@ -87,9 +87,12 @@ function same(a,b){return canonical(a)===canonical(b);}
 function prepared(x,overrides={}){
  const after={Activity_ID:'ACT-1',Project_ID:'PRJ-1',Activity_Name:'Mobilization'};
  const intent=makeIntent(overrides.intent||{});
+ x.state.locked=true;
+ const lockCapability=x.coordinator.createLockCapability('CALLER_OWNS_LOCK');
  const reservation=x.coordinator.reserve({
   endpoint:'apiSaveActivity',idempotent:true,idempotencyKey:'activity-create-key-001',
-  payload:{projectId:'PRJ-1',entityId:'ACT-1'},auditIntents:[intent]
+  payload:{projectId:'PRJ-1',entityId:'ACT-1'},auditIntents:[intent],
+  lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability
  });
  const context=x.coordinator.forOperation(reservation.context,1,'OP-1');
  const handle=x.writer.prepare(context,{
@@ -124,9 +127,12 @@ test('operation writer requires a coordinator-issued context and exact typed sco
  const x=setup();
  assert.throws(()=>x.writer.prepare({},{}),/ISSUED_OPERATION_CONTEXT_REQUIRED/);
  const intent=makeIntent();
+ x.state.locked=true;
+ const capability=x.coordinator.createLockCapability('CALLER_OWNS_LOCK');
  const r=x.coordinator.reserve({
   endpoint:'apiSaveActivity',idempotent:true,idempotencyKey:'activity-create-key-002',
-  payload:{projectId:'PRJ-1'},auditIntents:[intent]
+  payload:{projectId:'PRJ-1'},auditIntents:[intent],
+  lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability
  });
  const context=x.coordinator.forOperation(r.context,1,'OP-2');
  assert.throws(()=>x.writer.prepare(context,{
@@ -188,4 +194,13 @@ test('commit retry after an exact audit append reuses the predeclared Audit_ID a
  assert.equal(second.operation.Audit_ID,p.intent.auditId);
  assert.equal(x.state.operations.length,1);
  assert.equal(x.state.audits.length,1);
+});
+
+test('operation writer refuses to proceed after the shared caller lock is released',()=>{
+ const x=setup();
+ const p=prepared(x);
+ x.state.locked=false;
+ assert.throws(()=>x.writer.markEntityWriteVerified(p.handle),/SHARED_TRANSACTION_LOCK_NOT_HELD/);
+ assert.equal(x.state.operations[0].Status,'PREPARED');
+ assert.equal(x.state.audits.length,0);
 });
