@@ -188,3 +188,41 @@ The following is the proposed endpoint mapping for target design review. It uses
 The `approve` mapping for reopening is a proposal because the action governs a controlled workflow transition; it must be checked against the detailed role/grant model and target endpoint contract before the authorization matrix is frozen. The other mappings are also subject to endpoint-specific preflight, ownership, active-state, segregation, lock, audit, replay and read-back tests.
 
 **Explicit exclusions:** Do not use `Document_Control.delete` to reopen, replace or repair a rejected revision. DEC-019 makes Delete conditional only through the approved Change Set documents domain for eligible non-approved revisions; it is not a general recovery action. Do not add `dispatch`, a new recipient resource key, or Document_Control import/export/archive/restore actions. A verified external receipt proof is a narrowly scoped authentication challenge, not a general dispatch or token-management permission.
+
+## 12. Zero-additional-cost external recipient verification feasibility
+
+### 12.1 Platform facts verified from current Google documentation
+
+Google documents the Apps Script web-app access settings as `MYSELF`, `DOMAIN`, `ANYONE` (any logged-in user) and `ANYONE_ANONYMOUS` (any user, including users not logged in). A web app can execute as the deploying user or as the accessing user. These are deployment-level settings, not application code defaults. See:
+- [Apps Script web app deployment and permissions](https://developers.google.com/apps-script/guides/web)
+- [Web app manifest access and executeAs values](https://developers.google.com/apps-script/manifest/web-app-api-executable)
+
+Google documents MailApp as a built-in send-only service with `getRemainingDailyQuota()`. Published daily recipient quotas currently list 100 recipients/day for consumer accounts and 1,500/day for Workspace accounts; quota is per user, resets 24 hours after first request and can change without notice. The current documented maximum is 50 recipients per message. See:
+- [Apps Script service quotas](https://developers.google.com/apps-script/guides/services/quotas)
+- [MailApp reference](https://developers.google.com/apps-script/reference/mail/mail-app)
+
+Apps Script PropertiesService is a simple string key/value store shared by the script, with current documented total storage of 500 KB per property store and 9 KB per value. It is suitable for small configuration, not the authoritative append-only recipient/receipt ledger. See [Properties Service](https://developers.google.com/apps-script/guides/properties).
+
+### 12.2 Feasible candidate — conditional, not yet approved
+
+A candidate with no additional paid provider is:
+1. An internal authorized user registers an external recipient and verifies control of the contact email.
+2. An internal authorized user assigns that registered identity to a specific Project + document revision + transmittal.
+3. The application issues a short-lived, single-use challenge bound to that exact assignment and sends it using the built-in MailApp service.
+4. The external recipient opens a narrowly scoped web-app verification route and submits the challenge. The server validates the protected challenge verifier, expiry, attempt count, assignment state and one-time use under lock.
+5. The server records an immutable receipt against the exact assignment. The challenge secret is never returned by ordinary read APIs, written to audit logs or stored in plaintext as the authoritative verifier.
+
+This candidate must use an authenticated/authorized internal registration and assignment flow. The external challenge route must expose no general Project data or ordinary authenticated RPC surface. A successful challenge proves control of the registered email channel at that time; it does not establish legal identity or non-repudiation beyond that channel.
+
+### 12.3 Feasibility limits and unresolved deployment facts
+
+- If the deployed app permits only `DOMAIN` or `ANYONE`, recipients without an eligible Google login may not be able to use the challenge route. The no-login path requires `ANYONE_ANONYMOUS`, if allowed by the actual account/domain administrator and deployment policy.
+- If the app executes as the accessing user, external recipients may be required to authorize Google scopes and may not have the required app/data permissions. A deployment executing as the deploying user is the more plausible model for a narrowly scoped challenge route, but increases the need for strict server-side scoping, secret handling and abuse controls.
+- The repository does not contain an `appsscript.json` deployment manifest or evidence of the current deployed web-app `access` / `executeAs` settings. The actual owner account type, domain restrictions, MailApp authorization, quota availability and deployment policy have not been verified. Therefore the candidate is **conditionally feasible**, not confirmed.
+- MailApp quotas are finite and can change. Before sending, inspect remaining quota; if unavailable, do not bypass the limit or switch to a paid sender. Keep the assignment in a clear delivery-pending state and allow an authorized retry after quota availability. No delivery or receipt may be falsely marked complete.
+- Use a dedicated persisted challenge/attempt ledger with hashed verifier, exact assignment ID, expiry, attempt counter, consumed/revoked state and timestamps. Do not use PropertiesService as the business record or store reusable plaintext secrets. Enforce rate limits and lock-protected one-time consumption.
+- If anonymous deployment is disallowed, or MailApp cannot be authorized within the existing zero-cost account, the external receipt path is not yet feasible under current constraints. Keep external receipt fail-closed; do not silently fall back to caller-entered email or an unapproved paid service.
+
+### 12.4 Decision and evidence boundary
+
+No external verification channel is selected or approved by this section. It is a feasibility assessment only. The next required evidence is the actual Apps Script deployment access/executeAs setting, account type and administrator policy, plus MailApp authorization/quota confirmation in an authorized non-Production environment. Do not inspect or change live deployment settings without separate authorization.
