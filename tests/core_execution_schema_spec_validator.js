@@ -412,7 +412,8 @@ function validateClosureRegisters(rootDir) {
     RELATIONSHIP_REGISTER: 124,
     CANONICAL_TARGET_RELATIONSHIP: 41,
     APPROVED_TARGET_FIELD: 48,
-    APPROVED_PHYSICAL_TARGET_FIELD: 60
+    APPROVED_PHYSICAL_TARGET_FIELD: 60,
+    PROPOSED_LOGICAL_TARGET_FIELD: 14
   };
   for (const [type, count] of Object.entries(expectedTypes)) if (typeCounts[type] !== count) add('CLOSURE_MATRIX_RECORD_COUNT_MISMATCH', type + ': expected ' + count + ', found ' + (typeCounts[type] || 0));
 
@@ -428,9 +429,15 @@ function validateClosureRegisters(rootDir) {
 
   const targetMatrixRows = matrixRows.filter(row => row.source_record_type === 'APPROVED_TARGET_FIELD' || row.source_record_type === 'APPROVED_PHYSICAL_TARGET_FIELD');
   const targetMatrixCount = targetMatrixRows.length;
-  if (targetMatrixCount !== targetDictionary.rows.length || targetMatrixCount !== 108) add('TARGET_FIELD_TRACEABILITY_COUNT_MISMATCH', 'Target dictionary and matrix must both contain 108 approved logical/physical field records.');
+  const approvedTargetDictionaryRows = targetDictionary.rows.filter(row => row.metadata_status !== 'PROPOSED_LOGICAL_CONTRACT_PHYSICAL_SPEC_OPEN');
+  const proposedActorDictionaryRows = targetDictionary.rows.filter(row => row.metadata_status === 'PROPOSED_LOGICAL_CONTRACT_PHYSICAL_SPEC_OPEN');
+  if (targetMatrixCount !== approvedTargetDictionaryRows.length || targetMatrixCount !== 108) add('TARGET_FIELD_TRACEABILITY_COUNT_MISMATCH', 'Approved target dictionary and matrix must both contain 108 logical/physical field records.');
   const targetMatrixKeys = new Set(targetMatrixRows.map(row => String(row.source_table_key).toUpperCase() + '|' + row.source_field));
-  for (const row of targetDictionary.rows) if (!targetMatrixKeys.has(String(row.table_key).toUpperCase() + '|' + row.field_name)) add('TARGET_DICTIONARY_FIELD_MISSING_FROM_MATRIX', row.table_key + '|' + row.field_name);
+  for (const row of approvedTargetDictionaryRows) if (!targetMatrixKeys.has(String(row.table_key).toUpperCase() + '|' + row.field_name)) add('TARGET_DICTIONARY_FIELD_MISSING_FROM_MATRIX', row.table_key + '|' + row.field_name);
+  const proposedActorMatrixRows = matrixRows.filter(row => row.source_record_type === 'PROPOSED_LOGICAL_TARGET_FIELD');
+  if (proposedActorDictionaryRows.length !== 14 || proposedActorMatrixRows.length !== 14) add('PROPOSED_ACTOR_FIELD_COUNT_MISMATCH', 'Expected 14 proposed Document Control actor fields in both dictionary and matrix.');
+  const proposedActorMatrixKeys = new Set(proposedActorMatrixRows.map(row => String(row.source_table_key).toUpperCase() + '|' + row.source_field));
+  for (const row of proposedActorDictionaryRows) if (!proposedActorMatrixKeys.has(String(row.table_key).toUpperCase() + '|' + row.field_name)) add('PROPOSED_ACTOR_DICTIONARY_FIELD_MISSING_FROM_MATRIX', row.table_key + '|' + row.field_name);
   for (const row of targetFields) if (!targetMatrixKeys.has(String(row.source_table).toUpperCase() + '|' + row.source_field)) add('TARGET_CROSSWALK_FIELD_MISSING_FROM_MATRIX', row.source_table + '|' + row.source_field);
 
   const dictRows = fieldDictionary.rows;
@@ -447,13 +454,13 @@ function validateClosureRegisters(rootDir) {
   const canonicalEntities = entityMap.rows.map(row => row.canonical_entity);
   if (JSON.stringify(canonicalEntities) !== JSON.stringify(['Project', 'Module', 'Activity', 'Task', 'Sub-Task'])) add('ENTITY_MAPPING_HIERARCHY_MISMATCH', JSON.stringify(canonicalEntities));
   if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
-  if (relationshipRegister.rows.length !== 164) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 164 relationship records.');
+  if (relationshipRegister.rows.length !== 168) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 168 relationship records, including four conditional Document Control actor relationships.');
   if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 relationship traceability rows.');
   const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
   for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
   const matrixRelationshipCount = (typeCounts.RELATIONSHIP_REGISTER || 0) + (typeCounts.CANONICAL_TARGET_RELATIONSHIP || 0);
-  if (matrixRelationshipCount !== 165) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 165 source/target relationship records, including the 13 proposed Document Control logical relationship records.');
+  if (matrixRelationshipCount !== 169) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 169 source/target relationship records, including the 17 proposed Document Control logical relationship records.');
   const canonicalMatrixRows = matrixRows.filter(row => row.source_record_type === 'CANONICAL_TARGET_RELATIONSHIP');
   const canonicalKey = row => [row.source_table, row.source_field, row.target_table_or_entity, row.target_key].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
   const matrixKey = row => [row.source_table_label, row.source_field, row.relationship_target, row.candidate_canonical_field].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
@@ -462,6 +469,9 @@ function validateClosureRegisters(rootDir) {
   const targetRelationRows = relationshipRegister.rows.filter(row => targetTableNames.has(row.source_table) && /DEC-016|DEC-017|DEC-018/.test(row.source_evidence_or_open_question || ''));
   if (targetRelationRows.length !== 27) add('TARGET_RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 27 DEC-016/017/018 target relationship rows; found ' + targetRelationRows.length + '.');
   for (const row of targetRelationRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('TARGET_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
+  const docActorRelationshipRows = relationshipRegister.rows.filter(row => (row.source_table === 'Document_Revision_Review_Attempts' && row.source_field === 'Submitted_By_User_ID') || (['Document_Revision_Events', 'Document_Transmittal_Events', 'Transmittal_Recipient_Assignment_Events'].includes(row.source_table) && row.source_field === 'Actor_User_ID'));
+  if (docActorRelationshipRows.length !== 4) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_COUNT_MISMATCH', 'Expected four conditional Document Control actor relationships.');
+  for (const row of docActorRelationshipRows) if (!matrixRelationKeys.has(canonicalKey(row))) add('DOCUMENT_CONTROL_ACTOR_RELATIONSHIP_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
   return {
     valid: errors.length === 0,
@@ -470,6 +480,8 @@ function validateClosureRegisters(rootDir) {
       closureMatrixRows: matrixRows.length,
       sourceFieldsCovered: sourceKeys.size,
       targetFieldsCovered: targetMatrixCount,
+      proposedLogicalActorFields: proposedActorDictionaryRows.length,
+      proposedDocumentControlActorRelationships: docActorRelationshipRows.length,
       partialAndUnclassifiedFields: dictStatusCounts.PARTIAL_EVIDENCE + dictStatusCounts.UNCLASSIFIED,
       sourceInventoryTables: schemaInventory.rows.length,
       hierarchyEntityMappings: entityMap.rows.length,
