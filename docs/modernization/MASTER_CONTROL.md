@@ -786,3 +786,11 @@ node.exe --test
 ```
 
 Programme gates are unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. No runtime schema initialization, concrete Sheets adapter execution, live storage access, TEST/DEVELOP/Production mutation, migration or deployment is authorized by this checkpoint. DEC-016/017/018/019 remain binding design only. Zero additional operating cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
+
+## User-approved Document Control decisions — 2026-12-17
+
+DEC-020 and DEC-021 are binding design decisions:
+- Rejected revisions support both controlled same-revision reopen/resubmission with append-only review-attempt history and a new sequential revision linked to the latest Approved predecessor.
+- Transmittals support registered internal users and formally registered external recipients under distinct identity, authorization and verification rules.
+
+These decisions do not authorize application implementation, schema initialization, live storage access, data migration, TEST/DEVELOP mutation, email dispatch or deployment. External recipient verification must fit the zero-additional-cost policy. Historical rejection events, revision lineage, transmittal assignments and receipt evidence must be preserved; no guessed historical recipient or lineage mappings are permitted. PMS-DOC-002/003, DEP-123/132 and XWP-059/065 remain OPEN; TST-DOC-002/003 remain NOT_STARTED.
