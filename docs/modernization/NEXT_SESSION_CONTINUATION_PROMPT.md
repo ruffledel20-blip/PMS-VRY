@@ -8,7 +8,7 @@ This session extended exact User_ID assignment identity across the legacy author
 
 **Open status is unchanged:** `PMS-SEC-005` remains OPEN pending actual row-level assignment preflight and acceptance; `TST-SEC-001` and isolated TEST scenarios remain NOT_STARTED; WP-03 AUDITING, Gate 1 OPEN, Gates 2–6 NOT_STARTED. Offline regression is not TEST acceptance. No live data, Apps Script, Sheets, Drive, TEST, Production, migration or deployment was accessed or changed. Zero additional cost.
 
-**Next exact action:** continue the existing source-to-target identity consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`, then reconcile Project Completed versus Archived semantics from current source evidence. Preserve Project → Module → Activity → Task → Sub-Task and DEC-026's no-feature-expansion scope.
+**Next exact action:** define the minimal stable-identity and delegation contract for `DEP-113` Change Approvals and `DEP-061` Progress Logs; do not add schema fields or alter authoring behavior until the target contract is approved. Complete the existing UI identity crosswalk for `DEP-057`/`DEP-060`, then reconcile Project Completed versus Archived semantics from current source evidence. Preserve Project → Module → Activity → Task → Sub-Task and DEC-026's no-feature-expansion scope.
 
 ---
 
