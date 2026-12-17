@@ -346,3 +346,34 @@ test('Task update preserves existing Assigned_To_User_ID when the UI omits that 
   assert.match(task, /assertExecutionTaskAssignee_\(projectId, record\.Assigned_To_User_ID, record\.Assigned_To_Email\)/);
   assert.doesNotMatch(task, /Sequence: payload\.Sequence, Assigned_To_User_ID: payload\.Assigned_To_User_ID/);
 });
+
+
+test('Task internal assignee rejects an inactive or ambiguous Users identity', () => {
+  const rows = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  const inactive = assignmentSandbox(rows);
+  const originalGetter = inactive.sandbox.getTableRecords_;
+  inactive.sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [{ User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'FALSE' }];
+    return originalGetter(tab);
+  };
+  assert.throws(
+    () => inactive.sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'same@example.com'),
+    /exactly one active Users record/
+  );
+
+  const duplicate = assignmentSandbox(rows);
+  const duplicateGetter = duplicate.sandbox.getTableRecords_;
+  duplicate.sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Users') return [
+      { User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'TRUE' },
+      { User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'TRUE' }
+    ];
+    return duplicateGetter(tab);
+  };
+  assert.throws(
+    () => duplicate.sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'same@example.com'),
+    /exactly one active Users record/
+  );
+});
