@@ -339,3 +339,49 @@ Official references:
 - https://support.google.com/drive/answer/37603?hl=en
 
 These platform references do not authorize additional cost, paid services or a platform change.
+
+
+### 3.5.2 Recommended API_Request_Ledger state machine — design proposal, 2026-12-17
+
+The request `Status` field is a current-state projection; `API_Request_Events` is the immutable transition history. The following finite state model is recommended to reconcile the existing Security dispatcher and the stronger PhysicalPortAdapter prototype without adding a table or field.
+
+**Controlled states**
+- `IN_PROGRESS`: request row and initial `REQUEST_RESERVED` event were verified; mutation may be underway.
+- `COMPLETED`: every required business operation, audit reference, response representation and terminal event is verified.
+- `FAILED`: no business write occurred, or every attempted write was proven rolled back to the exact before-image and no audit commit exists. Terminal; never automatically replay.
+- `INDETERMINATE`: the business or event outcome cannot be established by exact read-back. Replay is blocked pending trusted-Administrator reconciliation.
+- `RECONCILIATION_REQUIRED`: a commit/compensation/journal inconsistency or post-commit finalization failure requires trusted-Administrator action. Replay is blocked.
+- `RESET_INVALIDATED`: a previously completed replay response was invalidated by an authorized database reset/import. The business history is not deleted or rolled back; this key cannot be reused.
+
+**Allowed transitions**
+
+| Prior state | Next state | Authority / required evidence |
+|---|---|---|
+| blank | IN_PROGRESS | Server request coordinator; exact ledger-row and `REQUEST_RESERVED` event read-back before business write |
+| IN_PROGRESS | COMPLETED | Transaction coordinator; all operations and Audit_Logs references verified; complete inline/chunked response verified; completion event read-back |
+| IN_PROGRESS | FAILED | Coordinator proves no business write or verifies exact compensation to before-image; no audit commit; failure event read-back |
+| IN_PROGRESS | INDETERMINATE | Coordinator cannot prove final business/event outcome; append/read-back uncertainty blocks all replay |
+| IN_PROGRESS | RECONCILIATION_REQUIRED | Compensation failed, journal/audit evidence conflicts, or a verified commit cannot be finalized safely |
+| COMPLETED | RECONCILIATION_REQUIRED | Post-commit response/projection/final flush failure; never compensate a verified audit commit |
+| COMPLETED | RESET_INVALIDATED | Trusted Administrator reset/import invalidates replay response; append event; retain request and all referenced history |
+| INDETERMINATE | COMPLETED / FAILED | Trusted Administrator proves committed or non-committed outcome from exact entity, operation, evidence and audit after-images |
+| RECONCILIATION_REQUIRED | COMPLETED / FAILED | Trusted Administrator resolves the inconsistency with verified evidence |
+| INDETERMINATE / RECONCILIATION_REQUIRED | IN_PROGRESS | Only an explicitly authorized reconciliation resume; same Request_ID, new Operation_ID and incremented Attempt_Number; append `RECONCILIATION_RESUMED` first |
+
+`FAILED` and `RESET_INVALIDATED` are terminal. `COMPLETED` is terminal except for reset invalidation or a post-commit reconciliation state. No state transition is inferred from a thrown storage response alone; exact read-back and append-only event verification govern. If an event append is ambiguous, do not append a later event from a stale Prior_Status; leave the last verified projection and require reconciliation.
+
+**Controlled request event types and details**
+- `REQUEST_RESERVED`: required `endpoint`.
+- `MUTATION_COMPLETED`: required `operationIds` (array; one or more, supporting multi-operation requests).
+- `MUTATION_FAILED`: required `failure` and `compensation`.
+- `POST_COMMIT_RESPONSE_FAILURE`: required `failure`.
+- `POST_COMMIT_FINAL_FLUSH_FAILURE`: required `failure`.
+- `RESET_INVALIDATED`: required bounded `reason`.
+- `RECONCILIATION_RESOLVED`: required `resolution` (`COMPLETED` or `FAILED`) and evidence references proving the outcome.
+- `RECONCILIATION_RESUMED`: required `attemptNumber` and the new `operationId`/operation IDs.
+
+Each request-state transition appends exactly one API_Request_Events row with the actor who performed that transition (stable Actor_User_ID plus immutable event-time snapshot). For reset/import, this is the authenticated trusted Administrator, not the original request actor. The request row's original Actor_User_ID/snapshot remains immutable. A multi-operation completion event records every committed Operation_ID in Event_Details; individual Operation_Events remain separately append-only.
+
+**Existing prototype mismatch to close:** the physical schema's `event_details_contracts.request.event_types` currently lists REQUEST_RESERVED, MUTATION_COMPLETED, POST_COMMIT_RESPONSE_FAILURE and MUTATION_FAILED, but `CoreExecutionPhysicalPortAdapter.gs` also emits `POST_COMMIT_FINAL_FLUSH_FAILURE`. The target must reconcile this exact event type and add the reset/reconciliation event contracts before the schema package is declared closed. The current adapter uses INDETERMINATE and RECONCILIATION_REQUIRED but does not yet expose the complete trusted-Administrator reconciliation/resume path. The legacy dispatcher uses RESET_INVALIDATED without appending a request event. These are documented design gaps; do not silently accept unregistered event types or omit history.
+
+This state machine is a technical recommendation for closure of the DEC-016/017 request lifecycle detail. It does not change physical headers, authorize runtime/schema initialization, live storage access, migration, TEST/Production mutation or deployment.
