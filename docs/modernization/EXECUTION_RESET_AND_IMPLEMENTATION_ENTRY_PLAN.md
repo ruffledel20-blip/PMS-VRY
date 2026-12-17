@@ -1,3 +1,36 @@
+## CURRENT SESSION CHECKPOINT — PPCS audit-intent schema and prototype verification — 2026-12-17
+
+**Verified authoritative branch:** `modernization/control-baseline`  
+**Current HEAD before this documentation refresh:** `b06058f7b6531d016199682aa2d0814bd9dfdd47`  
+**Branch comparison:** 22 commits ahead of the prior documentation checkpoint `e20455103a661a30c6cbe4e1d886a52837559a01`, 0 behind. Live branch listing contains `main` and `modernization/control-baseline`; `audit/repository-review` is not present. `main` is at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9` and is non-authoritative.  
+**Latest exact-HEAD offline CI:** [run 50047287612](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50047287612) — SUCCESS; the workflow ran every repository test file. This is offline Node.js regression only, not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
+
+### Work completed since the previous checkpoint
+- Reconciled the prior proposed Audit_ID intent design with the canonical JSON contract and validator.
+- Extended `REQUEST_RESERVED` details with an optional bounded `auditIntents` array (1–101 ordered entries), unique opaque Audit_IDs, contiguous sequence, canonical audit-row SHA-256 descriptor fingerprint, canonical resource/action constraints, typed Entity_Key/Entity_ID pairing, Project scope, timestamp, bounded reason and typed evidence-reference fields.
+- Extended `OPERATION_PREPARED` with the paired `auditId` + `descriptorFingerprint` intent fields. The validator rejects incomplete pairs and malformed IDs/fingerprints.
+- Added deterministic tests for valid resource and global intents, duplicate IDs, typed-entity mismatch, fingerprint format, cardinality overflow, maximum cardinality, absent optional intents, reason bounds and operation-intent pair validation.
+- Updated `CoreExecutionPhysicalPortAdapter.gs` to construct the canonical Audit_Logs row and fingerprint before the business entity write, then persist the exact Audit_ID/fingerprint in the immutable `OPERATION_PREPARED` event. The test asserts this intent exists before the entity write and matches the committed audit row.
+- Added Change Set request correlation details and acceptance coverage: original apply reservation carries Change_Set_ID/Change_Request_ID; reconciliation reservation identifies the original Request_ID; original request resolution/resume events carry reconciliation linkage and evidence references. No new physical column/table was introduced.
+- Existing audit/dependency/acceptance IDs were retained; no new finding, dependency, decision or gate closure is evidenced.
+
+### Current limits and unresolved integration
+- The audit-intent JSON/validator contract and injected-port prototype are offline design evidence only. The prototype still owns its lock and actor resolution, requires a nonblank idempotency key and creates one operation per request.
+- Non-Core RPC endpoints do not yet precompute and persist their `auditIntents` in `REQUEST_RESERVED`, nor consume them through one shared Canonical Audit Writer.
+- The shared Mutation Request Coordinator is not integrated into `apiDispatchV2` or endpoint lock boundaries. The legacy request-ledger/dispatcher conflicts recorded in the prior source census remain unresolved.
+- `CoreExecutionSheetsAdapter.gs` remains a legacy prototype and must not become a second target transaction path.
+- No live Sheets, Apps Script, Drive, TEST, Production, migration, deployment or runtime resource was accessed or changed.
+
+### Programme status and binding safeguards
+- WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**.
+- Preserve Project → Module → Activity → Task → Sub-Task; DEC-026 no-feature-expansion scope; historical data/IDs; no guessed mappings or silent corrections; zero additional operating cost; TEST before Production; Production untouched without explicit authorization.
+- The reset/design-closure plan remains valid. Offline CI does not promote any TEST, migration, implementation or gate status.
+
+### Next exact action
+Finalize the shared Mutation Request Coordinator, hierarchy-only Core Execution Operation Writer and shared Canonical Audit Writer contracts as one coordinated interface. Specify immutable request-context fields, lock ownership/transfer, stable actor and validated Project scope, keyed versus non-idempotent reservation/replay behavior, multi-operation sequencing, REQUEST-owned audit-intent persistence/chunking, and exact Audit_ID append/read-back/reconciliation. Add deterministic offline contract tests before wiring any endpoint. Do not integrate into live RPC, alter physical schema/runtime, initialize storage or access TEST/Production until the relevant design and implementation gates and separate authorizations are satisfied.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS request context, endpoint map and audit adapter integration — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
