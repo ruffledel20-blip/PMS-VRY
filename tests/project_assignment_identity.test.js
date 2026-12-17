@@ -55,6 +55,7 @@ function assignmentSandbox(rows) {
   vm.runInContext([
     extractFunction(code, 'isProjectAssignmentActive_'),
     extractFunction(code, 'isProjectAssignmentForUser_'),
+    extractFunction(code, 'isProjectArchived_'),
     extractFunction(code, 'getUserAssignedProjectIds_'),
     extractFunction(code, 'syncUserProjectAssignments_')
   ].join('\n'), sandbox);
@@ -138,6 +139,7 @@ test('authenticated context derives Project assignments only from exact stable U
   vm.runInContext([
     extractFunction(code, 'isProjectAssignmentActive_'),
     extractFunction(code, 'isProjectAssignmentForUser_'),
+    extractFunction(code, 'isProjectArchived_'),
     extractFunction(code, 'getUserAssignedProjectIds_'),
     extractFunction(security, 'buildAuthenticatedUserContext_')
   ].join('\n'), sandbox);
@@ -228,4 +230,22 @@ test('assignment synchronization refuses new grants to archived Projects', () =>
   );
   assert.equal(calls.updates.length, 0);
   assert.equal(calls.inserts.length, 0);
+});
+
+
+test('Project archive state is shared and ordinary Project metadata updates are blocked', () => {
+  const { sandbox } = assignmentSandbox([]);
+  assert.equal(sandbox.isProjectArchived_({ Is_Archived: 'TRUE', Project_Status: 'Active' }), true);
+  assert.equal(sandbox.isProjectArchived_({ Is_Archived: false, Project_Status: 'Archived' }), true);
+  assert.equal(sandbox.isProjectArchived_({ Is_Archived: 'FALSE', Project_Status: 'Completed' }), false);
+  const updateProject = extractFunction(code, 'apiUpdateProject');
+  assert.match(updateProject, /if \(isProjectArchived_\(existing\)\)/);
+  assert.match(updateProject, /Archived projects are read-only/);
+});
+
+test('new User creation preserves every pre-existing email-matched assignment row', () => {
+  const createUser = extractFunction(code, 'apiCreateUser');
+  assert.match(createUser, /Pre-existing assignment matched by email changed during user creation/);
+  assert.match(createUser, /preservedFields\.every\(function \(field\) \{ return sameValue\(row\[field\], original\[field\]\); \}\)/);
+  assert.doesNotMatch(createUser, /original\.User_ID, newUser\.User_ID/);
 });
