@@ -1,33 +1,49 @@
-# CURRENT CHECKPOINT — RPC SECURITY CROSSWALK DRAFTED; SOURCE DISCREPANCIES CONFIRMED — 2026-12-17
+# CURRENT CHECKPOINT — RPC CROSSWALK AND OFFLINE CORRECTION SCOPE READY FOR REVIEW — 2026-12-17
 
-**Authoritative branch:** `modernization/control-baseline`
-**Verified starting HEAD for this checkpoint:** `f4e9b0b675a9381091c440c5091017ac611956b9`
-**Crosswalk artifact:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`
-**Crosswalk latest commit:** `f4e9b0b675a9381091c440c5091017ac611956b9`
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified HEAD:** `edeae99420411b7080fde724fa538e92016a4fd6`  
+**Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` (107 endpoint rows; blob `d59259fc9e1b262a743af56d7baab1bcad448b9b`)  
+**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` (blob `aa8bf3d8b7e3fe0934a8a674fa1e7d8ce57b7ac9`)  
+**Source reviewed:** `Security.gs` (blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`).
 
-## Completed source inventory and draft crosswalk
+## Completed crosswalk review
+
 - Inventoried all **107** private RPC allowlist endpoints, including all **60** idempotent mutation endpoints.
-- Confirmed **107/107** allowlisted endpoints have an entry in `API_V2_REQUEST_SCHEMAS_`. This proves schema-entry presence only; it does not prove complete nested validation or enforcement on direct callable paths.
-- Added a **107-row draft crosswalk** with source file/signature, idempotency, schema entry, observed source authorization, proposed canonical target disposition, scope, workflow/record preconditions, response-data class and draft status.
-- The crosswalk is an evidence inventory, **not an approved grant matrix or implementation authorization**. Dynamic registry keys, hierarchy entity mappings, composite source unions, scope and response classification still require review.
+- Confirmed **107/107** allowlisted endpoints have request-schema entries. The schema registry contains **109** entries overall, including password login and logout.
+- Crosswalk structure validated: 12 columns, 107 unique endpoint rows, no duplicate endpoint names, all source function signatures found, all 107 schema entries present, no legacy-oriented names in the canonical target disposition column, and no target resource/action outside the binding 28-resource × 9-action applicability matrix. Conditional applicability remains explicitly conditional.
+- Corrected canonical hierarchy mappings: source `apiSaveSubActivity` maps to target **Tasks**; source `apiSaveTask` maps to target **Sub_Tasks**; execution archive/restore maps to Tasks or Sub_Tasks by source record type. Legacy source labels are confined to source evidence, not target resource names.
+- Reconciled dynamic registry/report keys, composite source View unions, export unions, Project scope and response sensitivity against the binding resource namespace, action matrix, hierarchy reference map and DEC-019 disposition.
+- Captured additional source/target discrepancies: Project/Module/Activity/Task/Sub-Task Archive/Restore currently use Edit checks; Project Register relies on page access without a Projects.view check; role/assignment admin response uses Projects.view as its outer gate; Meeting and Change Request save endpoints currently use create checks for updates; schedule CSV export uses one legacy schedule Export check for multiple target resources.
+- Corrected an earlier draft inference: portfolio CSV export does check the effective Projects.export Boolean after Projects.view. The source does not establish a missing-grant fail-open because effective permission maps populate explicit Boolean action values.
 
-## Confirmed source/target discrepancies to resolve
-1. `apiArchiveProject` and `apiSetWbsRecordArchived` use current `edit` authorization for lifecycle changes; DEC-013 requires distinct `archive` and `restore` actions.
-2. `apiGetSystemReadinessStatus` currently uses a privileged-management-role guard plus `Projects.view`, while DEC-019 requires trusted-Administrator-only access. The response includes spreadsheet name and ID.
-3. DEC-019 defers/blockades digest dispatch, snapshot capture/read, escalation read/write and Client Presentation generation/publication. Corresponding callable source functions still exist and currently rely on broad Project grants/privileged-role guards. They must remain blocked; do not treat their current implementation as approval.
-4. `apiGetPresentationScopeOptions` currently checks Project access but requires review against the exact source-module View union and metadata redaction contract.
-5. PMO digest, alert, schedule-risk and cross-module reporting require exact source-union reconciliation. Some source readers apply conditional per-module View filtering; do not assume that establishes the full DEC-019 contract.
-6. The direct callable wrappers do not invoke the common request-schema validator. The V2 dispatch path does. All 107 schema entries exist, but the direct-call compatibility and validation contract remains to be reconciled.
-7. Completed idempotency replay returns cached response before re-running endpoint-specific authorization/workflow preconditions. Replay must revalidate current access without repeating the mutation.
+## Confirmed Security.gs entry-path and replay findings
 
-## Exact next action
-Complete the draft crosswalk review for dynamic registry/report keys, canonical hierarchy entity mapping, composite source View unions, Project/record ownership and response sensitivity. Then present one consolidated offline correction scope for direct-call validation and read-only replay reauthorization for review before changing legacy RPC code, grants or tests.
+1. Direct callable wrappers for the private allowlist (apart from the dedicated Google identity-bootstrap exception) enforce authentication but do not call the common request-schema validator.
+2. The legacy `apiDispatch` compatibility route enforces allowlisting and authentication but also omits common request-schema validation. `apiDispatchV2` does validate before dispatch.
+3. `validateApiV2Request_` returns true when a schema is missing; nested object validation is partial and does not generally reject unknown fields or prove every nested constraint. Schema-entry presence is not complete validation.
+4. A matching `COMPLETED` idempotency replay returns the stored response before re-running endpoint-specific authorization, Project/record scope or workflow guards.
+5. DEC-019 requires trusted-Administrator-only System Readiness and trigger status; System Readiness and Digest Trigger Status currently expose information through broader management-role paths. Digest Trigger configuration writes do have an Administrator check under lock; the target should remove the unnecessary Project-grant dependency.
+6. DEC-019-deferred digest dispatch, snapshot, escalation and Client Presentation publication capabilities remain blocked in the target contract.
 
-## Evidence and programme boundaries
-- The 124/124 full offline Node.js result remains user-reported synthetic/fake-port evidence only; it does not establish Apps Script/Sheets integration or TEST acceptance.
-- No RPC source code, grants, tests, live spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed in this crosswalk tranche.
-- WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN.
-- Preserve zero additional operating cost, historical IDs/data, no silent corrections, TEST-before-Production and separate explicit Production authorization.
+## Proposed offline correction scope
+
+`RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` defines one coordinated batch:
+- consistent schema enforcement across direct wrappers, compatibility dispatch and V2 dispatch, with dedicated login/logout treatment and fail-closed private schema handling;
+- endpoint-policy-based, read-only current authorization revalidation before disclosing completed cached idempotency responses;
+- functional/static regression coverage for all entry paths and all 60 idempotent endpoint policies.
+
+The correction scope is a design proposal for review. **No Security.gs implementation, grants, permission rows or tests have been changed in this tranche.** Do not start the source correction batch until the crosswalk and correction scope have been reviewed and accepted.
+
+## Programme controls and evidence boundary
+
+The 124/124 full offline Node.js result remains user-reported synthetic/fake-port evidence only. It does not establish Apps Script/Sheets integration or TEST acceptance. WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN.
+
+No live Apps Script/Sheets integration, TEST/DEVELOP/Production access, spreadsheet, Script Property, trigger, email, migration, deployment or Production change occurred. Zero-cost, historical preservation, no silent mapping, TEST-before-Production and separate explicit Production authorization remain binding.
+
+**Exact next action:** review the 107-row endpoint crosswalk and the offline correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch and request one fresh-ZIP full regression, not repeated micro-tests.
+
+---
+
 
 ---
 
