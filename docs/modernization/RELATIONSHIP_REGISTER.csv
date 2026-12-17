@@ -192,7 +192,6 @@ Transmittal_Receipts,Project_ID,Projects,Project_ID,N:1,REQUIRED,Must match tran
 Transmittal_Receipts,Recipient_User_ID,Users,User_ID,N:1,CONDITIONAL_REQUIRED_WHEN_INTERNAL,Exactly one recipient identity FK according to Recipient_Type.,Proposal §21.6; DEC-021/022.
 Transmittal_Receipts,External_Recipient_ID,External_Recipients,External_Recipient_ID,N:1,CONDITIONAL_REQUIRED_WHEN_EXTERNAL,External proof must bind exact registered recipient and assignment.,Proposal §21.6; DEC-021/022.
 Transmittal_Receipts,Verification_Attempt_ID,Transmittal_Recipient_Verification_Attempts,Verification_Attempt_ID,N:1,REQUIRED_FOR_EXTERNAL,Internal receipt has no external verification attempt; external receipt requires accepted exact attempt.,Proposal §21.6; TST-DOC-003.
-Transmittal_Recipient_Verification_Attempts,Recipient_Assignment_ID,Transmittal_Recipient_Assignments,Recipient_Assignment_ID,N:1,REQUIRED,External assignment only; all attempts bound to exact assignment.,Proposal §21.7; TST-DOC-003.
 Transmittal_Recipient_Verification_Attempts,Transmittal_ID,Document_Transmittals,Transmittal_ID,N:1,REQUIRED,Must match the assignment's transmittal.,Proposal §21.7; TST-DOC-003.
 Transmittal_Recipient_Verification_Attempts,External_Recipient_ID,External_Recipients,External_Recipient_ID,N:1,REQUIRED,Must match the assignment's external recipient.,Proposal §21.7; TST-DOC-003.
 Document_Revisions,Created_By_User_ID,Users,User_ID,N:1,REQUIRED_FOR_USER_CREATION,Server-resolved creator identity; immutable attribution.,Proposal §21.1; DEC-016.
