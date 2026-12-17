@@ -1935,6 +1935,12 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   // These policies preserve the exact current source permission checks and add
   // current Project assignment, exact record ownership and response/current-state
   // matching. They disclose only the minimal success/identity/status response.
+  apiUpdateProject: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectObjectReplay_(args, ctx, responseJson, {});
+  }}),
+  apiArchiveProject: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectObjectReplay_(args, ctx, responseJson, { archiveArg: 1 });
+  }}),
   apiCreateDocumentRevision: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
       module: 'Document_Control', action: 'create', tab: 'DOCUMENT_REGISTER',
@@ -2192,6 +2198,28 @@ function invalidateCompletedIdempotencyReplays_(reason, updatedAt) {
  * parsing/disclosure inside the approved endpoint policy; the dispatcher only
  * parses the response for return after this gate succeeds.
  */
+function authorizeProjectObjectReplay_(args, ctx, responseJson, config) {
+  const projectId = String(args[0] || '').trim();
+  const response = JSON.parse(String(responseJson || ''));
+  if (!projectId || !response || response.success !== true || !response.project) return false;
+  const current = assertPermission_('Projects', 'edit', projectId);
+  assertProjectAssignment_(current, projectId);
+  const project = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', projectId);
+  if (!project || String(project.Project_ID || '').trim() !== projectId ||
+      String(response.project.Project_ID || '').trim() !== projectId) return false;
+  // Project archive/restore is a Projects-module lifecycle operation. Do not
+  // use assertRecordProjectOwnership_ here because it intentionally rejects
+  // archived records and would make an authorized restore replay impossible.
+  if (canonicalIdempotencyJson_(response.project) !== canonicalIdempotencyJson_(project)) return false;
+  if (config.archiveArg !== undefined) {
+    const expectedArchived = args[config.archiveArg] === true;
+    const actualArchived = isTruthySheetFlag_(project.Is_Archived) ||
+      String(project.Project_Status || '').trim().toLowerCase() === 'archived';
+    if (actualArchived !== expectedArchived) return false;
+  }
+  return true;
+}
+
 function authorizeProjectRecordReplay_(args, ctx, responseJson, config) {
   const projectId = String(args[config.projectArg] || '').trim();
   const response = JSON.parse(String(responseJson || ''));
