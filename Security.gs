@@ -1646,8 +1646,9 @@ const API_V2_OBJECT_SCHEMAS_ = Object.freeze({
 });
 
 function validateApiV2Request_(endpoint, args) {
-  const schema = API_V2_REQUEST_SCHEMAS_[String(endpoint || '').trim()];
-  if (!schema) return true;
+  const endpointName = String(endpoint || '').trim();
+  const schema = API_V2_REQUEST_SCHEMAS_[endpointName];
+  if (!schema) throw new Error('API request schema is unavailable for ' + (endpointName || 'unknown endpoint') + '; request denied.');
   const specs = schema.args || [];
   const minimum = specs.filter(function (spec) { return spec.optional !== true; }).length;
   if (args.length < minimum || args.length > specs.length) {
@@ -1984,6 +1985,7 @@ function idempotencyProjectScope_(endpoint, args) {
   (args || []).forEach(function (arg) { if (!found) visit(arg, 0); });
   if (found) return found;
   const positionalProjectIndex = {
+    apiArchiveExecutionRecord: 2,
     apiSetWbsRecordArchived: 2, apiDeleteWbsRecord: 2,
     apiSaveDigestTriggerConfig: 1, apiUpsertEscalationItem: 1, apiCapturePmoSnapshot: 1
   }[endpoint];
@@ -2347,6 +2349,7 @@ function apiDispatch(functionName, args, token) {
       const ctx = getCurrentUserContext_();
       if (!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error) || 'Authentication required.');
     }
+    validateApiV2Request_(name, Array.isArray(args) ? args : []);
     const fn = globalThis[name];
     if (typeof fn !== 'function') throw new Error('API method not found.');
     return fn.apply(null, Array.isArray(args) ? args : []);
@@ -2361,7 +2364,7 @@ function installApiAuthenticationGuards_() {
     if (name === 'apiLoginWithGoogleCredential') return;
     const original = globalThis[name];
     if (typeof original !== 'function' || original.__pmoAuthWrapped) return;
-    const wrapped = function(){ const ctx=getCurrentUserContext_(); if(!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error)||'Authentication required.'); return original.apply(this, arguments); };
+    const wrapped = function(){ const ctx=getCurrentUserContext_(); if(!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error)||'Authentication required.'); validateApiV2Request_(name, Array.prototype.slice.call(arguments)); return original.apply(this, arguments); };
     wrapped.__pmoAuthWrapped = true; globalThis[name] = wrapped;
   });
 }
