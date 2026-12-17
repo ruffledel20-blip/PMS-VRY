@@ -8164,3 +8164,18 @@ Reviewed current Google Apps Script documentation. A built-in MailApp + assignme
 The repository contains no appsscript.json deployment manifest or proof of actual deployed access/executeAs, account type, domain administrator policy or MailApp authorization/quota. Therefore the candidate is conditional, not confirmed. If no-login access or MailApp authorization/quota is unavailable, external receipt remains fail-closed and delivery-pending; no paid provider, alternate sender or caller-email fallback. Proposal §12 records the exact caveats and controls. DEP-132/XWP-065/TST-DOC-003 refined; all remain OPEN / NOT_STARTED as appropriate.
 
 No deployed settings were inspected or changed; no email was sent; no application code, schema or live data changed.
+
+
+## Session checkpoint — DEC-022 multi-recipient transmittal policy — 2026-12-17
+
+**User direction:** Proceed with the recommendation. Recorded DEC-022 as binding design policy: one transmittal supports multiple assigned recipients; each assignment resolves to exactly one registered internal User or external recipient and has its own independent accepted receipt. One receipt cannot acknowledge another recipient. The complete recipient set is frozen at issue. Pre-issue changes are authorized/audited; post-issue corrections require cancellation/supersession and a new transmittal. Each assignment has at most one accepted receipt; denied/failed proof attempts are not accepted receipts. One recipient is the one-assignment case.
+
+**Documentation updated:** DECISION_LOG.md (DEC-022), DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md (§§4, 7, 8, 10, 13), MASTER_AUDIT_REGISTER.csv (PMS-DOC-003), DEPENDENCY_REGISTER.csv (DEP-132), TEST_AND_ACCEPTANCE_REGISTER.csv (TST-DOC-003), CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv (XWP-065), MASTER_CONTROL.md and WORK_PACKAGE_STATUS.md. All affected findings/dependencies remain OPEN; TST-DOC-003 remains NOT_STARTED. No duplicate IDs introduced.
+
+**CI evidence:** GitHub Actions run 49968606256 for pre-decision documentation commit 6a844184649e3c7b9640a82356d1a80aee467faf completed successfully. Job “Complete Node.js offline regression” passed. This run predates the DEC-022 documentation commits and is not evidence that the new head has passed CI or that TEST acceptance is complete.
+
+**Unresolved design work:** Reconcile physical/logical relationship details and recipient-set freeze/cancel/reissue transitions with the canonical schema, field dictionary, relationship register, endpoint contract, UI/readback and migration exception model. Complete role/grant-level review of controlled reopen mapped to Document_Control.approve. External verification remains conditional on deployment access/executeAs, owner account type, domain policy and MailApp authorization/quota evidence; do not inspect or change live deployment settings without authorization.
+
+**Exact next action:** verify the live branch head and CI for the latest documentation commit; then reconcile the multi-recipient relationship cardinalities and transmittal issue/cancel/reissue lifecycle against canonical schema and relationship registers, updating the affected tracking records without changing source code or environments.
+
+No application source/test code, physical schema, live data, TEST/DEVELOP/Production resource, deployment, email or migration was changed.
