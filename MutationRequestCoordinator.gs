@@ -23,6 +23,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
   var consumedCapabilities = typeof WeakSet === 'function' ? new WeakSet() : null;
   var capabilityModes = ['CALLER_OWNS_LOCK','TOP_LEVEL_TRANSFER'];
   var issuedRequestContexts = typeof WeakSet === 'function' ? new WeakSet() : null;
+  var issuedOperationContexts = typeof WeakSet === 'function' ? new WeakSet() : null;
 
   function clone(value) {
     if (Array.isArray(value)) return value.map(clone);
@@ -362,7 +363,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       throw new Error('OPERATION_ID_INVALID');
     }
     var intent = requestContext.Audit_Intents[sequence - 1];
-    return freezeDeep({
+    var operationContext = freezeDeep({
       Request_ID: requestContext.Request_ID,
       Actor_User_ID: requestContext.Actor_User_ID,
       Actor_Identity_Snapshot: requestContext.Actor_Identity_Snapshot,
@@ -375,12 +376,19 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       descriptorFingerprint: intent.descriptorFingerprint,
       Audit_Intent: intent
     });
+    if (issuedOperationContexts) issuedOperationContexts.add(operationContext);
+    return operationContext;
+  }
+
+  function isOperationContext(context) {
+    return !!(issuedOperationContexts && context && issuedOperationContexts.has(context));
   }
 
   return Object.freeze({
     createLockCapability: createLockCapability,
     reserve: reserve,
-    forOperation: forOperation
+    forOperation: forOperation,
+    isOperationContext: isOperationContext
   });
 }
 
