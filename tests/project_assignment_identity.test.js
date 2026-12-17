@@ -84,8 +84,7 @@ test('assignment synchronization leaves email-only and mismatched-identity rows 
   const rows = [
     { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' },
     { Assignment_ID: 'A-2', User_ID: 'U-2', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
-    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
-    { Assignment_ID: 'A-4', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
   ];
   const { sandbox, calls } = assignmentSandbox(rows);
   sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com', Role_Name: 'Project Manager' }, [], null, 'NOW');
@@ -113,10 +112,12 @@ test('authenticated context derives Project assignments only from exact stable U
   const rows = [
     { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' },
     { Assignment_ID: 'A-2', User_ID: 'U-2', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
-    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
+    { Assignment_ID: 'A-4', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
   ];
   const sandbox = {
     DB_CONFIG: { TABS: { ROLE_PERMISSIONS: 'Role_Permissions', PROJECT_ASSIGNMENTS: 'Project_Assignments' } },
+    normalizeRoleName_(role) { return role || 'Project Manager'; },
     getEffectiveRolePermissions_() { return {}; },
     getCachedTableRecords_() { return []; },
     getTableRecords_() { return rows; },
