@@ -1,3 +1,32 @@
+## CURRENT SESSION CHECKPOINT — Audit_Logs resource attribution source crosswalk — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking update:** `80d5ac1b73177435e18c53f9c359da4554b36993`  
+**Latest exact-HEAD offline CI:** [run 50033746759](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50033746759) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+
+### Work completed
+- Reviewed active audit writers in Code.gs, Database.gs, Governance.gs, ChangeSet.gs, EVM.gs and Security.gs, the canonical 28-resource namespace, DEC-018 Audit_Logs contract and existing PMS-SCH-028 / DEP-058 crosswalk.
+- Confirmed `writeAuditLog_()` stores Module_Name verbatim. It is a source module/context label, not a foreign key and not a reliable target Resource_Key.
+- Established writer-specific mappings: Meetings→Meeting_Management; Project_Calendars→Project_Schedule; EVM/Financials→Financial_Monitoring; Procurement→Procurement_Logistics. WBS_Structure/WBS_Schedule must map by exact writer, source table, ID field, action and canonical entity: Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies or Project_Schedule.
+- Identified non-resource/global events: Authentication LOGIN and DATABASE_START_FRESH. Database import/export/template-export are candidates for Excel_Import_Export. PMO_Snapshots capture is blocked by DEC-019 and is not an active writer.
+- Updated existing Module_Name dictionary/closure/traceability rows and existing PMS-SCH-028 / DEP-058 records. Added the mapping evidence to the existing actor/audit semantics audit. No new finding or dependency was created.
+
+### Remaining target decision
+- Resource events must use one of the binding 28 canonical Resource_Key values; no WBS or other source alias is a target resource.
+- Entity_Key/Entity_ID are populated only from exact typed source entity/key evidence; Project_ID only from validated scope. Record_ID alone is never enough.
+- Authentication and global database operations need an explicitly approved non-resource event/action representation. Do not invent a SYSTEM resource key or force LOGIN/START_FRESH into the nine permission actions. Final target event/action mapping remains OPEN.
+- Historical Audit_Logs values have not been inspected. Preserve ambiguous values as migration exceptions; no email/ID inference or historical rewrite.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- PMS-SCH-028 and DEP-058 remain OPEN; Module_Name target decision remains OPEN. No audit, dependency, acceptance scenario or gate was closed.
+- No source code, physical schema, live Audit_Logs rows, Sheets, Apps Script, Drive, TEST, Production, migration or deployment was accessed or changed. Zero additional operating cost.
+
+### Next exact action
+Complete the explicit non-resource event/action disposition for Authentication and global Database operations against the approved Audit_Logs field contract, then finalize the writer-specific Module_Name→Resource_Key crosswalk. Do not add a resource key or expand the nine permission actions without explicit design approval.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — System_Settings metadata baseline and validator parity — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
