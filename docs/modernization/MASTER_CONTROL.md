@@ -806,3 +806,7 @@ The current source action map and UI/read limitations are recorded in `DOCUMENT_
 ## DEC-019 authorization reconciliation — Document Control — 2026-12-17
 
 The Document Control target proposal now maps the DEC-020/021 use cases to the binding DEC-019 applicability matrix without adding resource keys or actions. Document_Control supports view/create/edit/approve; Delete remains conditional only through the approved Change Set documents domain; import/export/archive/restore remain not applicable. Proposed use-case mapping and the one provisional reopen-to-approve mapping are recorded in proposal section 11. No new authorization decision or grant is made; the proposed endpoint mapping remains subject to endpoint-level review and tests.
+
+## External recipient zero-cost feasibility checkpoint — 2026-12-17
+
+A conditional candidate is now documented: built-in Apps Script MailApp plus an assignment-bound, short-lived, single-use challenge through a narrowly scoped anonymous web-app route. Google documents anonymous access as an available setting, but actual deployment/domain policy may prohibit it. MailApp is quota-limited (currently 100 recipients/day for consumer accounts, 1,500/day for Workspace; quotas can change). Actual deployment access/executeAs, account type, admin policy and MailApp authorization are not present in the repository and remain unverified. External receipt must remain fail-closed if these prerequisites are unavailable; no paid service or caller-email fallback.
