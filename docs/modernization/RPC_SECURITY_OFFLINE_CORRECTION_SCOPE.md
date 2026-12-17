@@ -160,8 +160,21 @@ No live Apps Script/Sheets, grants, permission rows, historical data, Script Pro
 
 The approved offline implementation now includes a fail-closed policy gate before any completed `Response_JSON` is parsed or returned. The endpoint policy registry is intentionally empty: all 60 idempotent endpoint rows in the current crosswalk remain `DRAFT_NOT_APPROVED`. A missing/unapproved policy therefore withholds the cached response and tells the caller to reconcile the original operation rather than resubmit it. The completed replay branch does not call `apiDispatch` and cannot rerun the original mutation.
 
-The policy hook is prepared to refresh cached authentication sessions, users, role permissions and Project assignments; reconstruct the current authenticated context from the supplied token; verify the actor matches the original ledger actor; and require a read-only endpoint policy callback to approve current authorization and response disclosure. No endpoint callback is approved or installed yet.
+The policy hook invalidates the Role_Permissions cache and reconstructs current authentication context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets on the current context path; only Role_Permissions and System_Settings are CacheService-backed. Nine endpoint-specific read-only policies are now installed; the other 51 idempotent endpoints remain fail-closed until verified.
 
 Regression coverage was added in `tests/security_rpc_ingress_contract.test.js`. The full offline GitHub Actions run [49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) passed **144 tests, 0 failures, 0 skips** on Node.js 24.
 
 **Disposition:** the cached-response disclosure path is fail-closed, but endpoint-specific replay authorization is not complete. All completed idempotency retries are temporarily unavailable until the 60 endpoint policies are individually verified. Continue with endpoint body/response-shape review and behavioral tests for permission revocation, assignment removal, ownership change, archived records, actor mismatch, cache invalidation and no duplicate mutations/audits. This offline result is not Apps Script/Sheets integration or TEST acceptance.
+
+
+## 9. Endpoint-specific replay policy tranche — 2026-12-17
+
+Nine idempotent endpoints now have explicit read-only reauthorization callbacks in `PMS_IDEMPOTENCY_REPLAY_POLICIES_`: document approve/reject/submit-for-review/transmittal acknowledgement; Quality Action verify/transition; Quality NCR transition; Unified Action transition; Meeting transition. Each checks the endpoint's current source permission, current Project assignment, exact current record ownership and the stored response's identity and status/details against the current record. The generic helper rejects archived records and stale statuses. Close transitions require current approve permission.
+
+The policy receives the raw stored response JSON only after the current authenticated context is rebuilt. The dispatcher parses and returns the cached response only after the policy returns true. All other idempotent endpoints remain fail-closed.
+
+The crosswalk adds `Replay_Policy_Status` and `Replay_Policy_Evidence`, separate from the still-draft target authorization `Crosswalk_Status`: nine policies implemented, 51 fail-closed/not implemented. Behavioral tests cover current-record success, revoked assignment, changed Project ownership, archived records and stale response status. Full offline regression [run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954) passed **148/148**.
+
+Cache design verified: `Role_Permissions` and `System_Settings` are CacheService-backed; Auth_Sessions, Users and Project_Assignments are direct sheet reads in the current authentication path. The replay gate invalidates Role_Permissions before context reconstruction.
+
+Remaining 51 endpoints require endpoint-specific work for delete/dynamic registries, WBS hierarchy archive/restore, secondary writes, EVM segregation-of-duties, trusted global admin and DEC-019 blocks. No live app, TEST or Production resources were changed. This offline validation is not TEST acceptance.

@@ -7826,3 +7826,16 @@ This is a fail-closed interim mitigation, not the completed endpoint-specific re
 
 ### Scope controls
 No permission grants, role rows, live Apps Script/Sheets data, Script Properties, triggers, emails, snapshots, TEST/DEVELOP resources, Production data, migration or deployment were touched. No new paid service was introduced. Programme gates, 89 acceptance scenarios and 64 cross-work-package dependencies retain their existing statuses.
+
+
+## RPC replay policy tranche — 2026-12-17
+
+- Added nine read-only endpoint-specific policies for document review/transmittal and selected Quality, Unified Action and Meeting transitions. They recheck current permission, Project assignment, exact record ownership and response/current-record status or transmittal equality.
+- The policy callback receives raw stored response JSON after current authentication is reconstructed. The dispatcher only parses/returns the cached response after policy success.
+- The generic record policy rejects missing, archived, cross-Project or stale-status records. NCR and Meeting close replays require current approve permission.
+- Added behavioral offline harness tests for current record success, assignment revocation, changed Project ownership, archived records and stale response status.
+- Full Node.js 24 offline regression: [run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954), **148 passed, 0 failed, 0 skipped**.
+- Crosswalk now records replay readiness separately from draft target authorization status: 9 `IMPLEMENTED_SOURCE_RULE_REAUTHORIZATION`, 51 `FAIL_CLOSED_NOT_IMPLEMENTED`.
+- Remaining endpoints include deletion/dynamic registries, hierarchy archive/restore, complex writes/secondary effects, EVM segregation, trusted global admin and DEC-019 blocks. Keep them fail-closed pending endpoint-specific policy and tests.
+- Cache note: only Role_Permissions and System_Settings are CacheService-backed; session, user and assignment reads are direct. Replay invalidates Role_Permissions before context rebuild.
+- No live app, TEST or Production resources changed; no deployment or paid service.

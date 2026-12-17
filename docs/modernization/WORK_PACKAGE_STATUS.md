@@ -535,3 +535,12 @@ The completed idempotency replay disclosure gap now has a fail-closed interim mi
 Regression [run 49945697692](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49945697692) passed **144/144** Node.js offline tests. This does not prove Apps Script/Sheets integration or TEST acceptance. No live resources, grants, permission rows, historical data, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. All programme gates, 89 acceptance scenarios and 64 cross-work-package dependencies remain unchanged.
 
 **Next:** complete endpoint-specific policy and ownership review for all 60 idempotent endpoints, then add behavioral revocation/reassignment/ownership and no-duplicate-mutation tests. Do not treat the interim deny as final replay functionality.
+
+
+## RPC replay policy tranche — 2026-12-17
+
+Nine idempotent endpoints now have endpoint-specific read-only replay reauthorization policies. The policies recheck current permission, Project assignment, exact record ownership and response/current-record status or transmittal details. The raw stored response is available to the policy only after current authentication is rebuilt. Missing, archived, foreign or stale records fail closed.
+
+The crosswalk now records replay readiness separately from target authorization disposition: 9 implemented source-rule reauthorization policies, 51 idempotent endpoints remain fail-closed/not implemented. The 51 include deletion, dynamic registries, WBS hierarchy archive/restore, secondary effects, EVM segregation-of-duties, trusted global administration and DEC-019-blocked endpoints.
+
+Full offline regression [run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954): **148 passed, 0 failed, 0 skipped**. This is not live Apps Script/Sheets integration or TEST acceptance. No live data, grants, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed.

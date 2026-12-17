@@ -1,3 +1,45 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — ENDPOINT-SPECIFIC REPLAY POLICIES
+
+**Authoritative branch before this documentation commit:** `70f3deb367a82ded4632cf8aa9e1bee870c128ce`  
+**Policy implementation:** `202738545fdc305fc10734be41e41cb5381f76c8`  
+**Behavioral regression tests:** `70f3deb367a82ded4632cf8aa9e1bee870c128ce`  
+**Latest full offline regression:** [GitHub Actions run 49946813954](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49946813954) — **148 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Nine implemented replay policies
+
+The explicit registry now has source-evidence-backed, read-only reauthorization policies for:
+- `apiApproveDocumentRevision`
+- `apiRejectDocumentRevision`
+- `apiSubmitDocumentRevisionForReview`
+- `apiAcknowledgeDocumentTransmittal`
+- `apiVerifyQualityAction`
+- `apiTransitionQualityAction`
+- `apiTransitionQualityNcr`
+- `apiTransitionUnifiedAction`
+- `apiTransitionMeetingRecord`
+
+These policies recheck the exact current source permission, current Project assignment, exact record-to-Project ownership, and the stored response identity/status against the current record. The transmittal acknowledgement policy also checks that the authenticated caller remains the recipient and that the stored transmittal/receipt details match the current Document Register row. For Quality NCR and Meeting transitions, a close operation requires the current approve action.
+
+The policy helper rejects archived records. A stale stored status, missing record, cross-Project record, archived record or revoked assignment withholds the cached response. Policies parse the raw stored JSON only after the current authenticated context has been reconstructed.
+
+## Remaining 51 idempotent endpoints
+
+The crosswalk now includes separate `Replay_Policy_Status` and `Replay_Policy_Evidence` columns. This does not change the draft target authorization decisions in `Crosswalk_Status`. Nine policies are marked `IMPLEMENTED_SOURCE_RULE_REAUTHORIZATION`; the remaining 51 are `FAIL_CLOSED_NOT_IMPLEMENTED`. Non-idempotent endpoints are `NOT_APPLICABLE`.
+
+The remaining endpoints include complex create/update payloads, deletion, dynamic registries, WBS hierarchy ownership and archive/restore, secondary writes, EVM segregation of duties, trusted global administration, and DEC-019-blocked capabilities. They remain blocked until their precise response disclosure and ownership rules are implemented and tested.
+
+## Cache behavior verified against Database.gs
+
+Only `Role_Permissions` and `System_Settings` are CacheService-backed. The replay check invalidates `Role_Permissions` before rebuilding the context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets by the authentication/context functions; their invalidation calls are harmless no-ops unless those tables are later made cacheable. Do not describe all four as cached tables.
+
+## Validation and limitations
+
+The offline regression now includes behavioral harness checks for successful current-record replay authorization, revoked Project assignment, changed Project ownership, archived records and stale response status. The complete suite passed 148/148. This does not prove Apps Script/Sheets integration or TEST acceptance. No live data, permission grants, Script Properties, triggers, TEST/DEVELOP or Production resources were modified or accessed. No paid service was introduced.
+
+**Next:** continue the endpoint-by-endpoint review for the remaining 51 idempotent endpoints. Do not enable a policy without source evidence, exact response-record resolution and a passing behavioral regression. Keep Production behind explicit separate authorization.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — COMPLETED REPLAY MITIGATION
 
 **Authoritative branch:** `modernization/control-baseline`  
@@ -11,7 +53,7 @@
 - `Security.gs` now requires an approved endpoint-specific replay policy before disclosing any stored `COMPLETED` idempotency response.
 - The replay policy registry is intentionally empty because all 60 idempotent endpoints in `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` remain `DRAFT_NOT_APPROVED`.
 - Therefore, matching completed replays currently fail closed with a reconciliation instruction. They do not disclose cached response data and do not rerun the original mutation.
-- The policy hook is designed to refresh session, user, role-permission and Project-assignment caches; reconstruct the current authenticated context; confirm the original actor; and require an endpoint policy to approve current authorization and response disclosure before a cached response can be returned.
+- The policy hook invalidates the Role_Permissions cache and reconstructs current authentication context. Auth_Sessions, Users and Project_Assignments are read directly from Sheets on the current context path (they are not CacheService-backed in Database.gs). It confirms the original actor and requires an endpoint policy to approve current authorization and response disclosure before a cached response can be returned.
 - Regression coverage verifies that the policy gate runs before cached JSON parsing and that the completed replay branch does not dispatch the mutation.
 
 **Important limitation:** this is a protective interim mitigation, not completion of endpoint-specific replay authorization. Completed-request retries are intentionally unavailable for all 60 endpoints until their source authorization, exact Project/record ownership and response-disclosure rules are reviewed and approved. Clients must reconcile the original operation; they must not resubmit it with a new key merely to bypass this block.
