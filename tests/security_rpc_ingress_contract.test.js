@@ -83,12 +83,13 @@ test('completed idempotency replay requires an approved endpoint-specific policy
     'DB_CONFIG.TABS.ROLE_PERMISSIONS',
     'DB_CONFIG.TABS.PROJECT_ASSIGNMENTS',
     'currentActor !== String(expectedActor',
-    'policy.authorize(args, ctx) !== true',
+    'policy.authorize(args, ctx, String(storedResponseJson || \'\')) !== true',
     'Do not resubmit the mutation'
   ]) assert.ok(policyCheck.includes(required), 'missing replay policy guard: ' + required);
   const dispatcher = functionBody('dispatchIdempotentMutationV2_');
   const completed = dispatcher.slice(dispatcher.indexOf("if (status === 'COMPLETED')"), dispatcher.indexOf("if (status === 'RESET_INVALIDATED')"));
   assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') >= 0);
   assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') < completed.indexOf('JSON.parse'));
+  assert.ok(completed.includes('authorizeCompletedIdempotencyReplay_(endpoint, args, token, actor, old[ix.Response_JSON])'));
   assert.equal(completed.includes('apiDispatch('), false);
 });
