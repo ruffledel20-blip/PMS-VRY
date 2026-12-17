@@ -855,7 +855,10 @@
             "endpoint"
           ],
           "allowed_fields": [
-            "endpoint"
+            "endpoint",
+            "changeSetId",
+            "changeRequestId",
+            "reconciliationOfRequestId"
           ]
         },
         "MUTATION_COMPLETED": {
@@ -906,7 +909,9 @@
           ],
           "allowed_fields": [
             "resolution",
-            "evidenceRefs"
+            "evidenceRefs",
+            "reconciliationRequestId",
+            "changeSetId"
           ]
         },
         "RECONCILIATION_RESUMED": {
@@ -917,7 +922,9 @@
           "allowed_fields": [
             "attemptNumber",
             "operationId",
-            "operationIds"
+            "operationIds",
+            "reconciliationRequestId",
+            "changeSetId"
           ]
         },
         "REQUEST_COMPLETED": {
@@ -928,7 +935,10 @@
             "endpoint",
             "rowCount",
             "resourceKeys",
-            "responseEvidenceId"
+            "responseEvidenceId",
+            "changeSetId",
+            "appliedOperationCount",
+            "changeSetStatus"
           ]
         },
         "REQUEST_FAILED": {
@@ -938,7 +948,9 @@
           ],
           "allowed_fields": [
             "endpoint",
-            "failure"
+            "failure",
+            "changeSetId",
+            "changeRequestId"
           ]
         }
       }
