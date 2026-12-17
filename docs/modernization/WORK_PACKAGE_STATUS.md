@@ -1,3 +1,17 @@
+## FINAL VALIDATION ADDENDUM — 2026-12-17
+
+GitHub Actions [run 49982647246](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982647246) passed **175/175, 0 failed** on commit `911837ed95d873c6e8acebfa2a6802742631a1a9`, after the final canonical verification-entity name correction. Subsequent updates are documentation-only; this is offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.
+
+Current verified counts: target dictionary 254 (108 approved +146 proposed), closure matrix 1,406, WP-03 traceability 1,203 (146 target fields/54 target relationships), relationship register 205 (54 Document Control relationships; two pre-existing Project_Assignments duplicate tuples preserved), test register 90 (all NOT_STARTED), Master Audit 118, Dependencies 128, Cross-WP 65 (all OPEN).
+
+WP-03 remains AUDITING / bounded design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED. PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 OPEN; TST-DOC-002/003 NOT_STARTED. No finding, dependency, XWP, test or gate was closed/promoted.
+
+The cross-domain Audit_Logs/operation-journal scope blocker remains open. The approved DEC-016/017/018 typed entity allowlists are hierarchy-only; no Document Control Operation_ID FK to Core_Execution_Operation_Journal remains. Proposal §21.11's minimal DEC-018 Audit_Logs entity-key extension is pending explicit approval.
+
+**Next exact action:** obtain approval for the recommended cross-domain Audit_Logs extension or prepare a coherent alternative journal/audit contract before finalizing Document Control correlation fields or physical schema.
+
+---
+
 ## LATEST WP-03 / PROGRAMME STATUS CHECKPOINT — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`. Current branch inventory identifies `main` and this authoritative branch. Latest commit retrieved before this status update: `5f2f428effe2de987377b972c0166e12cdb974d1`. Branch-file read-back succeeded; the GitHub connector does not provide a separate live branch-ref SHA lookup.
