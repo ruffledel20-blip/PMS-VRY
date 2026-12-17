@@ -134,6 +134,11 @@ function isProjectAssignmentForUser_(assignment, userId) {
   return Boolean(uid && assignment && String(assignment.User_ID || '').trim() === uid);
 }
 
+function isProjectArchived_(project) {
+  return Boolean(project && (isTruthySheetFlag_(project.Is_Archived) ||
+    String(project.Project_Status || '').trim().toLowerCase() === 'archived'));
+}
+
 function getUserAssignedProjectIds_(userId, email) {
   const uid = String(userId || '').trim();
   const suppliedEmail = String(email || '').trim().toLowerCase();
@@ -244,8 +249,7 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   });
   desired.forEach(function (pid) {
     const project = projects.filter(function (row) { return String(row.Project_ID || '').trim() === pid; })[0];
-    const archived = project && (isTruthySheetFlag_(project.Is_Archived) ||
-      String(project.Project_Status || '').trim().toLowerCase() === 'archived');
+    const archived = project && isProjectArchived_(project);
     if (archived && !activeByProject[pid]) {
       throw new Error('Cannot create a new Project_Assignments grant for an archived Project_ID: ' + pid);
     }
@@ -411,31 +415,12 @@ function apiCreateUser(userPayload) {
         if (originalKeys.length !== currentKeys.length || !originalKeys.every(function (key, index) {
           return key === currentKeys[index] && sameValue(row[key], original[key]);
         })) throw new Error('An unrelated assignment field changed during user creation; after-image is unsafe: ' + id);
-        const assignmentActive = isProjectAssignmentActive_(original);
-        if (assignmentActive) {
-          const desired = Array.isArray(userPayload.assignedProjectIds) ? userPayload.assignedProjectIds : [];
-          const isDesired = desired.map(function (value) { return String(value || '').trim(); })
-            .indexOf(String(original.Project_ID || '').trim()) !== -1;
-          const profilePairs = [
-            [row.User_ID, original.User_ID, newUser.User_ID],
-            [row.User_Email, original.User_Email, email],
-            [row.Assigned_Role, original.Assigned_Role, canonicalRole],
-            [row.Project_Role, original.Project_Role, canonicalRole],
-            [row.Last_Updated, original.Last_Updated, assignmentUpdateTimestamp]
-          ];
-          const originalActivation = sameValue(row.Assignment_Status, original.Assignment_Status) &&
-            sameValue(row.Is_Active, original.Is_Active);
-          const expectedActivation = sameValue(row.Assignment_Status, isDesired ? 'Active' : 'Inactive') &&
-            sameValue(row.Is_Active, isDesired ? 'TRUE' : 'FALSE');
-          if (!profilePairs.every(function (pair) { return sameValue(pair[0], pair[1]) || sameValue(pair[0], pair[2]); }) ||
-              (!originalActivation && !expectedActivation)) {
-            throw new Error('Existing assignment differs from both before-image and intended new-user sync: ' + id);
-          }
-        } else if (!sameValue(row.User_ID, original.User_ID) || !sameValue(row.User_Email, original.User_Email) ||
-                   !sameValue(row.Assigned_Role, original.Assigned_Role) || !sameValue(row.Project_Role, original.Project_Role) ||
-                   !sameValue(row.Assignment_Status, original.Assignment_Status) ||
-                   !sameValue(row.Is_Active, original.Is_Active) || !sameValue(row.Last_Updated, original.Last_Updated)) {
-          throw new Error('Inactive assignment changed during user creation; after-image is unsafe: ' + id);
+        const preservedFields = [
+          'User_ID', 'User_Email', 'Assigned_Role', 'Project_Role',
+          'Assignment_Status', 'Is_Active', 'Last_Updated'
+        ];
+        if (!preservedFields.every(function (field) { return sameValue(row[field], original[field]); })) {
+          throw new Error('Pre-existing assignment matched by email changed during user creation; identity mapping is not authorized: ' + id);
         }
       } else {
         const desired = Array.isArray(userPayload.assignedProjectIds) ? userPayload.assignedProjectIds : [];
@@ -2805,6 +2790,9 @@ function apiUpdateProject(projectId, updates, reason) {
 
   const existing = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', projectId);
   if (!existing) throw new Error('Project not found.');
+  if (isProjectArchived_(existing)) {
+    throw new Error('Archived projects are read-only. Restore the project before editing its metadata.');
+  }
   saveRecordAndAuditUnderLock_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', cleanUpdates, true, existing,
     '', 0, ctx, '', 'UPDATE_PROJECT', 'Projects', '', reason || 'Updated project details');
   const updatedProject = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', projectId);
