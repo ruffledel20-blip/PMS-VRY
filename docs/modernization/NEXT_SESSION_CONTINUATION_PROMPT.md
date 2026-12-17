@@ -1,3 +1,31 @@
+## CURRENT SESSION CHECKPOINT — Change Approval and Progress Log identity contracts — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking update:** `db3d608ed09b0222c9bb8b6aa8df35640ba56431`  
+**Branch comparison:** 11 commits ahead of implementation/test checkpoint `7961c8015dccae16faab9e7cefc6754ab1e28ffa`; comparison shows only programme tracking-document changes.  
+**Latest exact-HEAD offline CI:** [run 50007106735](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50007106735) — SUCCESS, **196 passed, 0 failed, 0 skipped** on `db3d608ed09b0222c9bb8b6aa8df35640ba56431`.
+
+### Work completed
+- Inspected the live `Code.gs` Progress Log writer, `Governance.gs` Change Approval writer, `apiUpdateUser` email-change path, and the existing dictionary, relationship and audit/dependency records.
+- Confirmed DEP-113: pending `Change_Approvals.Assigned_To` is email-only. `apiUpdateUser` changes `Users.Email` and active assignment snapshots but does not rebind pending approval rows; decision checks still compare caller email to the old assignee email. Stable `Assigned_To_User_ID` is absent.
+- Confirmed DEP-061 / PMS-SEC-007: Team Member path stamps email/display attribution, but non-Team-Member Progress Log saves accept caller-supplied `Submitted_By` / `Submitted_By_Email`; the same writer can accept caller-supplied `Approved_By` outside the Approved transition. Team Member edit ownership uses email and a display-string fallback.
+- Recorded the recommended logical contracts in existing DEP-113/DEP-061 and PMS-GOV-011/PMS-SEC-007 rows. These are design recommendations only, not a new binding decision or physical schema approval.
+
+### Contract recommendation and limits
+- Change Approvals: stable `Assigned_To_User_ID`; email remains a display snapshot. Pending rows remain actionable after email change through exact User_ID resolution and audited pending-snapshot refresh; legacy rows without proven identity require explicit reassignment, never email auto-mapping. Reassignment is limited to the current assignee or trusted Administrator and rechecks active same-Project assignment plus Required_Role. Completed history is immutable.
+- Progress Logs: stable `Submitted_By_User_ID` stamped from authenticated context; display fields are server-generated immutable snapshots. No delegated authoring in the baseline. `Approved_By` is server-stamped only on authorized approval. No caller-supplied identity and no email-to-ID inference.
+- No application source, schema JSON/manifest, field dictionary, relationship register, physical headers, or runtime behavior was changed. The proposed fields remain pending target-contract approval.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- DEP-113 and DEP-061 remain OPEN; PMS-GOV-011 remains OPEN; PMS-SEC-007 remains DESIGN_REQUIRED. No finding, dependency, test or gate is closed.
+- Offline CI is not TEST acceptance. No live Sheets, Apps Script, Drive, TEST, Production, migration, import/export or deployment was accessed or changed. Zero additional operating cost.
+
+### Next exact action
+Complete the existing DEP-057/DEP-060 UI contract for internal User_ID versus external email-only contact snapshots while preserving the backend safeguards; then reconcile Project Completed versus Is_Archived semantics from existing lifecycle source evidence. Keep DEC-026 scope and all TEST/Production boundaries unchanged.
+
+---
+
 ## LATEST CONTINUATION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
