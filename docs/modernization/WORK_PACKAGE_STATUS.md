@@ -1,3 +1,12 @@
+# LATEST VERIFIED SOURCE/TEST CHECKPOINT — 2026-12-17
+
+**Authoritative branch at test time:** `modernization/control-baseline`, commit `e9c7af11322c72700dc8d0d404bb4724375db6cf`.  
+**GitHub Actions:** [run 49959110646](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49959110646), workflow run 138 — **175 passed, 0 failed**, Node.js 24. The workflow executed every repository test file; the final lock-release flush recovery case passed.  
+**Source/test scope:** the 10 commits after `bbc2764cffe933bd4bdf3676cc813dc02044bc30` are documentation-only; no application or test source changed. The replay review remains **31 implemented / 29 fail-closed**. No new replay policy was enabled.  
+**Limit:** offline regression only; not Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No live environment or deployment was accessed or changed. The documentation-only commit(s) following this test do not change the tested source.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — BRANCH HEAD OFFLINE REGRESSION
 
 **Authoritative branch HEAD:** `30d1d63ced9b7e37aa28e078fecc93cb031e4210`  
