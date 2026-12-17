@@ -2068,7 +2068,13 @@ function invalidateCompletedIdempotencyReplays_(reason, updatedAt) {
   return invalidated;
 }
 
-function authorizeCompletedIdempotencyReplay_(endpoint, args, token, expectedActor) {
+/**
+ * The endpoint policy callback must be read-only. It may inspect the raw stored
+ * response JSON only after the current caller context has been rebuilt. Keep
+ * parsing/disclosure inside the approved endpoint policy; the dispatcher only
+ * parses the response for return after this gate succeeds.
+ */
+function authorizeCompletedIdempotencyReplay_(endpoint, args, token, expectedActor, storedResponseJson) {
   const policy = PMS_IDEMPOTENCY_REPLAY_POLICIES_[String(endpoint || '').trim()];
   if (!policy || policy.status !== 'APPROVED' || typeof policy.authorize !== 'function') {
     throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_REQUIRED: the cached response is withheld because this endpoint has no approved endpoint-specific current authorization and response-disclosure policy. Do not resubmit the mutation; reconcile its existing result.');
@@ -2090,7 +2096,7 @@ function authorizeCompletedIdempotencyReplay_(endpoint, args, token, expectedAct
     if (!currentActor || currentActor !== String(expectedActor || '').trim().toLowerCase()) {
       throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_FAILED: the current authenticated actor does not match the original request.');
     }
-    if (policy.authorize(args, ctx) !== true) {
+    if (policy.authorize(args, ctx, String(storedResponseJson || '')) !== true) {
       throw new Error('IDEMPOTENCY_REPLAY_REAUTHORIZATION_FAILED: current endpoint authorization or response-disclosure checks did not pass.');
     }
     return true;
@@ -2156,7 +2162,7 @@ function dispatchIdempotentMutationV2_(endpoint, args, token, key) {
           throw new Error('IDEMPOTENCY_CONFLICT: this key was already used for a different request payload.');
         }
         if (status === 'COMPLETED') {
-          authorizeCompletedIdempotencyReplay_(endpoint, args, token, actor);
+          authorizeCompletedIdempotencyReplay_(endpoint, args, token, actor, old[ix.Response_JSON]);
           try { return JSON.parse(String(old[ix.Response_JSON] || '')); }
           catch (_) { throw new Error('IDEMPOTENCY_REPLAY_UNAVAILABLE: stored response is invalid; do not resubmit this mutation.'); }
         }
