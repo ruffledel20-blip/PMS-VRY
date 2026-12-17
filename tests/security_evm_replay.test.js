@@ -9,6 +9,11 @@ const security = fs.readFileSync(path.join(__dirname, '..', 'Security.gs'), 'utf
 const start = security.indexOf('const PMS_IDEMPOTENCY_REPLAY_POLICIES_ =');
 const end = security.indexOf('\n});', start);
 const registry = security.slice(start, end);
+const baseline = {
+  Cost_Baseline_ID: 'CB-1', Project_ID: 'PRJ-1', Baseline_Revision: 1,
+  Status: 'Approved', Currency_Code: 'PHP', Time_Phased_Periods_JSON:
+    JSON.stringify([{ controlPeriod: '2026-01', startDate: '2026-01-01', endDate: '2026-01-31', plannedValue: 100 }])
+};
 
 test('seven EVM mutation endpoints have source-specific replay policies', () => {
   const endpoints = [
