@@ -1529,3 +1529,8 @@ DEC-022 is design policy only, not physical schema approval or implementation au
 CI run 49968606256 completed successfully for pre-DEC-022 commit 6a844184649e3c7b9640a82356d1a80aee467faf. It does not validate the later documentation commits and is not TEST acceptance. Re-run/verify CI for the latest head before claiming current-head validation.
 
 **Next exact action:** verify live branch head and latest CI; then reconcile multi-recipient relationship cardinalities and transmittal recipient-set freeze/cancel/reissue transitions against canonical target schema, field dictionary and relationship register. Continue with controlled-reopen role/grant review and zero-cost external verification prerequisites. Keep all work documentation/design-only until separate implementation authorization; preserve Project → Module → Activity → Task → Sub-Task, zero additional cost, TEST-before-Production and explicit Production authorization.
+
+
+## Post-decision offline CI evidence — 2026-12-17
+
+GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc3297da00 and completed with conclusion SUCCESS. The “Complete Node.js offline regression” job completed successfully. This is offline repository regression only; it is not isolated TEST acceptance, migration validation or Production approval.
