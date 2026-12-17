@@ -32,6 +32,7 @@ function setup(options = {}) {
   const port = {
     canonicalJson:canonical,
     sha256,
+    flush() {},
     findAuditById(id) { return structuredClone(state.rows.find(row=>row.Audit_ID===id) || null); },
     appendAuditRow(row) {
       state.appendCalls++;
@@ -119,8 +120,8 @@ test('global audit rows require blank resource, entity and Project scope', () =>
   const intent=makeIntent({
     resourceKey:'',actionKey:'export',entityKey:'',entityId:'',projectId:''
   });
-  assert.throws(()=>x.writer.append({...actor,auditIntent:{...intent,projectId:'PRJ-001'}}),
-    /CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_MISMATCH|CANONICAL_AUDIT_GLOBAL_SCOPE_INVALID/);
+  const invalidGlobal=makeIntent({resourceKey:'',actionKey:'export',entityKey:'',entityId:'',projectId:'PRJ-001'});
+  assert.throws(()=>x.writer.append({...actor,auditIntent:invalidGlobal}),/CANONICAL_AUDIT_GLOBAL_SCOPE_INVALID/);
   const global=makeIntent({
     resourceKey:'',actionKey:'export',entityKey:'',entityId:'',projectId:''
   });
