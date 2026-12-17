@@ -34,6 +34,16 @@ test('request row uses canonical actor snapshot and response evidence columns on
   }), /EXACTLY_ONE_RESPONSE_REPRESENTATION/);
 });
 
+test('request row permits an empty idempotency key for non-idempotent intents', () => {
+  const row = physical.pmsCorePhysicalBuildRequestRow({
+    requestId:'REQ-NON-IDEMPOTENT',scopeKey:'scope-unique',endpoint:'apiExportScopedDatasetCsv',
+    idempotencyKey:'',payloadFingerprint:'f'.repeat(64),status:'IN_PROGRESS',
+    createdAt:'2026-12-17T00:00:00.000Z',actorUserId:'USR-1',
+    actorIdentitySnapshot:'User One',projectId:'PRJ-1'
+  });
+  assert.equal(row.Idempotency_Key,'');
+});
+
 test('operation row uses evidence references and canonical actor fields', () => {
   const row = physical.pmsCorePhysicalBuildOperationRow({
     operationId:'OP-1',requestId:'REQ-1',operationSequence:1,attemptNumber:1,
