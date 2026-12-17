@@ -1,3 +1,44 @@
+## LATEST WP-03 / PROGRAMME STATUS CHECKPOINT — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`. Current branch inventory identifies `main` and this authoritative branch. Latest commit retrieved before this status update: `5f2f428effe2de987377b972c0166e12cdb974d1`. Branch-file read-back succeeded; the GitHub connector does not provide a separate live branch-ref SHA lookup.
+
+### Work package and gate status
+
+- WP-03: **AUDITING / bounded design closure**. Do not restart completed source audits.
+- Gate 1: **OPEN**. Gates 2–6: **NOT_STARTED**.
+- Acceptance register: **90 scenarios, all NOT_STARTED**. This corrects the stale 89-scenario count in older checkpoints.
+- Cross-work-package dependency register: **65 items, all OPEN**. This corrects the stale 64-item count in older checkpoints.
+- Master Audit Register: 118 rows. Dependency Register: 128 rows.
+- PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 remains OPEN; TST-DOC-002/003 remain NOT_STARTED.
+- No finding, dependency, XWP, test or gate was closed/promoted.
+
+### WP-03 Document Control deliverable
+
+The candidate field sets for revisions, review attempts/events, transmittals/events, external recipients, recipient assignments/events, receipts and external verification attempts are now reconciled across:
+- `CANONICAL_TARGET_FIELD_DICTIONARY.csv`: 254 rows (108 previously approved +146 proposed).
+- `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: 1,406 rows; 82 target relationships; 206 total source/target relationship records.
+- `WP03_ACCEPTANCE_TRACEABILITY.csv`: 1,203 rows; 146 target fields and 54 target relationships.
+- `RELATIONSHIP_REGISTER.csv`: 205 rows; 54 Document Control target relationships. Two pre-existing duplicate Project_Assignments relationship tuples are preserved; do not silently remove them.
+- `TEST_AND_ACCEPTANCE_REGISTER.csv`: 90 scenarios, all NOT_STARTED.
+
+Proposal §21 and `WP03_ACCEPTANCE_TRACEABILITY_AUDIT.md` §16 record the candidate field/type/requiredness/FK contracts, append-only lifecycle invariants, multiple independently receipted recipients and validation evidence. These are logical proposals, not physical header/runtime approvals.
+
+### Open cross-domain audit decision
+
+DEC-016/017/018 currently restrict Core_Execution_Operation_Journal and Audit_Logs typed Entity_Key values to Projects, Modules, Activities, Tasks and Sub_Tasks. Document Control entities are not in those allowlists. Proposed Document Control Operation_ID → Core_Execution_Operation_Journal FKs have been removed. Request_ID may reference API_Request_Ledger.Request_ID. The shared Audit_Logs entity relationship for Document Control remains unresolved.
+
+Proposal §21.11 recommends, pending explicit approval: keep the Core Execution journal hierarchy-only; use Request_ID for Document Control request correlation; extend Audit_Logs.Entity_Key through a DEC-018 addendum to approved Document Control aggregate/event entities; leave Audit_Logs.Operation_ID blank for non-Core Execution operations. Do not implement or freeze physical schema until this decision is approved. DEP-123/132 and XWP-065 retain this blocker.
+
+### Validation and next action
+
+GitHub Actions [run 49982114662](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982114662) passed **175/175, 0 failed** on `ebae5d14574e886d43e7cf026cd6eeaacdaac6a7`. Intermediate failures from stale counts/table-key normalization were inspected and corrected without weakening assertions. Subsequent changes are documentation-only. This is offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.
+
+**Next exact action:** obtain explicit approval for the minimal cross-domain audit resolution in proposal §21.11 before finalizing Document Control correlation fields or physical schema. If approved, prepare the DEC-018 addendum and update all dependent registers/tests together; otherwise design a coherent alternative journal/audit contract. Keep Drive file existence/access, Project-folder ownership, migration exceptions and zero-cost external receipt verification feasibility open and fail-closed.
+
+No application runtime source, physical schema, runtime manifest, live data, Apps Script/Sheets resource, migration, TEST or Production environment was changed. Binding hierarchy, zero-cost, historical preservation, no guessed mappings, TEST before Production and explicit Production authorization remain unchanged.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control aggregate field-set proposal — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Current committed HEAD after this tranche: `f900d71b2340da6b9487f88ce2134edfcb1d1c06`. The branch was confirmed by successful sequential GitHub contents updates and commit read-back. Repository branch inventory still identifies `main` and `modernization/control-baseline`; the connector does not expose a separate branch-ref SHA lookup, so the previous pre-tranche HEAD `27d800abfcd2ac00abc5531fb992e2c99f7e9c30` remains the last independently recorded prior head. Do not treat the older checkpoint as current.
