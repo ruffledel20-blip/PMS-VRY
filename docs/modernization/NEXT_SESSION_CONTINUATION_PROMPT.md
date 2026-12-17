@@ -1,3 +1,40 @@
+## USER-DIRECTED DELIVERY RESET — reuse existing source and proceed to execution — 2026-12-17
+
+**Authoritative branch at checkpoint:** `modernization/control-baseline`
+**Verified HEAD before this tracking update:** `b8b53e353b45e56511e19b15f3bfdeca600a050b`
+**User direction:** The existing source code already contains the basic parameters and structure. Finalize the design and proceed with execution; do not add more complicated or optional features.
+
+### Binding delivery interpretation
+
+- Reuse the existing application source, approved logical/physical contracts, parameters, modules and working structures. Do not redesign or replace them merely to create a cleaner architecture.
+- Resolve only genuine defects, missing essential contracts, security/data-integrity blockers, and gaps required for the agreed project-management and client-presentation purpose.
+- Do not introduce new tables, modules, workflows, roles, integrations or advanced controls unless a demonstrated essential requirement or safety issue requires them. Any such exception must be explained and reviewed before implementation.
+- Keep the operator experience straightforward: manage projects, the agreed five-level work hierarchy, progress, schedules, milestones, deliverables, issues/risks and clear client-facing status/reporting.
+- Retain professional project-management calculations and relationships already present or essential to reliable operation; reuse and validate them rather than inventing additional feature layers.
+- Preserve all binding decisions, historical data/IDs, trusted-Administrator and Project-scope safeguards, audit evidence, fail-closed behavior and the no-silent-mapping rule.
+- Maintain zero additional operating cost. Use existing/free repository tooling only.
+- Continue offline implementation and tests on the authoritative branch. Do not access or mutate live spreadsheets, Apps Script environments, TEST, Production, Drive content, or perform migration/deployment without the applicable explicit authorization. TEST acceptance remains required before Production; Production requires explicit authorization.
+
+### Scope disposition
+
+**Critical path:** existing Core Project Execution implementation and its approved 14-table physical contract; complete the minimum code/schema/manifest/consumer consistency checks, repair evidenced defects, run deterministic offline regression, and prepare the smallest coherent isolated TEST validation package.
+
+**Core user outcomes:** project setup and hierarchy; ownership/assignment; practical schedule and progress tracking; milestones/deliverables; essential risk/issue visibility; consistent project status and client-ready reporting using the same authoritative source calculations.
+
+**Deferred, not deleted:** advanced Document Control proposal entities and nonessential features such as external recipient challenge verification, cryptographic content-integrity gates, elaborate recipient/event machinery and additional governance/retention workflows. Existing approved decisions and evidence remain recorded; proposed Document Control schemas remain proposal-only and must not block the Core Project Execution baseline.
+
+### Current verification evidence
+
+- Live GitHub Actions run [49999064834](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49999064834) completed successfully on this exact HEAD. The workflow ran the repository's complete Node.js offline regression command. This is offline regression only, not Apps Script/Sheets integration or TEST acceptance.
+- User-reported local verification from a fresh authoritative-branch ZIP: full offline suite **122/122 passed** and focused schema suite **11/11 passed**. These are offline tests only.
+- No acceptance scenario, finding, dependency or programme gate is promoted or closed by these results alone.
+
+### Next exact action
+
+Review the existing Core Execution source and schema package for the smallest remaining essential design/implementation blockers. Record each as (a) required before offline implementation, (b) required before isolated TEST, or (c) deferred. Then continue implementation of the existing Core Project Execution baseline without adding optional feature scope. Update this checkpoint and the tracking registers after each work session.
+
+---
+
 ## LATEST PROGRAMME CHECKPOINT — DEC-025 and Document Control acceptance reconciliation — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`. **Verified branch HEAD before this final checkpoint refresh:** `90ed164691fec52b8c13f39507ba55a91c507b70`. This was the tracking checkpoint commit; it follows validated code/test commit `6f7f197b20d5b4a2c6a61d9b782e3c0a73019929`. Other live branch: `main` at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; main remains non-authoritative. The immediately preceding verified base was `0f688226cfec479787cb10fa38b487c8f8410903`.
