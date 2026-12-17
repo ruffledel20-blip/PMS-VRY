@@ -72,7 +72,8 @@ test('assignment project reader uses exact User_ID and never falls back to email
     { Assignment_ID: 'A-2', User_ID: 'U-2', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
     { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
     { Assignment_ID: 'A-4', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: '', Is_Active: 'TRUE' },
-    { Assignment_ID: 'A-5', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: '' }
+    { Assignment_ID: 'A-5', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: '' },
+    { Assignment_ID: 'A-6', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
   ];
   const { sandbox } = assignmentSandbox(rows);
   assert.deepEqual(Array.from(sandbox.getUserAssignedProjectIds_('U-1', 'same@example.com')), ['P-1']);
@@ -83,7 +84,8 @@ test('assignment synchronization leaves email-only and mismatched-identity rows 
   const rows = [
     { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' },
     { Assignment_ID: 'A-2', User_ID: 'U-2', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
-    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+    { Assignment_ID: 'A-3', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' },
+    { Assignment_ID: 'A-4', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-2', Assignment_Status: 'Active', Is_Active: 'TRUE' }
   ];
   const { sandbox, calls } = assignmentSandbox(rows);
   sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com', Role_Name: 'Project Manager' }, [], null, 'NOW');
@@ -92,6 +94,19 @@ test('assignment synchronization leaves email-only and mismatched-identity rows 
   assert.equal(calls.updates[0].updates[0].updates.Assignment_Status, 'Inactive');
   assert.equal(calls.inserts.length, 0);
   assert.throws(() => sandbox.syncUserProjectAssignments_({ User_ID: '', Email: 'same@example.com' }, [], null), /stable User_ID is required/);
+});
+
+test('assignment synchronization refuses to rewrite a conflicting email snapshot', () => {
+  const rows = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'other@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  const { sandbox, calls } = assignmentSandbox(rows);
+  assert.throws(
+    () => sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com' }, ['P-1'], null),
+    /User_Email that conflicts/
+  );
+  assert.equal(calls.updates.length, 0);
+  assert.equal(calls.inserts.length, 0);
 });
 
 test('authenticated context derives Project assignments only from exact stable User_ID', () => {
