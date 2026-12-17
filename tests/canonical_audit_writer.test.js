@@ -129,3 +129,13 @@ test('global audit rows require blank resource, entity and Project scope', () =>
   assert.equal(result.row.Resource_Key,'');
   assert.equal(result.row.Project_ID,'');
 });
+
+test('canonical writer rejects unknown intent fields and invalid descriptor fingerprints', () => {
+  const x=setup();
+  const withExtra={...makeIntent(),extra:'not-approved'};
+  assert.throws(()=>x.writer.append({...actor,auditIntent:withExtra}),/CANONICAL_AUDIT_INTENT_FIELD_NOT_ALLOWED/);
+  const invalidHash=makeIntent();
+  invalidHash.descriptorFingerprint='not-a-hash';
+  assert.throws(()=>x.writer.append({...actor,auditIntent:invalidHash}),/CANONICAL_AUDIT_DESCRIPTOR_FINGERPRINT_INVALID/);
+  assert.equal(x.state.appendCalls,0);
+});
