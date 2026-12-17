@@ -1,3 +1,33 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
+
+**Authoritative branch:** \`modernization/control-baseline\`  
+**Source/test commit:** \`402e317d28f126b781174636e05ecdacf3437c4e\`  
+**Full offline regression:** [GitHub Actions run 49950217245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950217245) — **157 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Fixed-key Project Controls registry update replay
+
+Added read-only update replay reauthorization for \`apiSaveProjectControlRecord\`:
+- The caller-supplied registry key must be an own key of the fixed server-side \`CONTROLS_REGISTRY_CONFIG\`; arbitrary/prototype keys are rejected.
+- The original payload must contain the configured record ID. Create replay remains fail-closed.
+- Current permission is resolved from the fixed registry entry's \`cfg.module\` and requires \`edit\`; current Project assignment and active Project are rechecked.
+- The record is resolved only through the configured table and ID column, and current Project ownership is enforced.
+- The stored response must have the exact \`{success, record}\` shape and its record fields must exactly match the current row. Volatile \`_rowIndex\` is excluded from comparison.
+- Any supplied Module references are revalidated using the same source reference validator.
+
+This policy does not change target resource/action mapping approval. The replay crosswalk now records **20 implemented source-rule policies** and **40 fail-closed/not implemented** idempotent endpoints.
+
+## Deletion replay remains fail-closed
+
+Deletion endpoints return a minimal success response after removing the source record. The current audit record stores a before-image, but the replay policy interface does not carry a unique audit-event identity or durable request-to-audit link. A record ID/action match alone cannot distinguish repeated delete/recreate/delete lifecycles. Therefore no deletion replay policy was enabled. Deletion endpoints remain fail-closed until the audit/request evidence can uniquely identify the original mutation without guessing.
+
+## Verification and boundary
+
+The 157/157 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It is not Apps Script/Sheets integration or TEST acceptance. No live spreadsheet, permission grant, historical record, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
+
+**Next exact action:** continue reviewing WBS archive/delete and dynamic-registry delete replay. Keep them fail-closed until their original audit event, ownership, lifecycle and reference-integrity evidence can be uniquely reconstructed. Then proceed through EVM and remaining source-specific workflow policies.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 19 REPLAY POLICIES
 
 **Authoritative branch:** \`modernization/control-baseline\`  
