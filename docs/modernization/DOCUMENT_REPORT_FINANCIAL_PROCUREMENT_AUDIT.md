@@ -155,3 +155,16 @@ The user selected Option C, recorded as binding design decision DEC-021. A trans
 No application source, live document rows, Drive files, TEST/DEVELOP/Production resources or deployment were changed by recording these decisions.
 
 A detailed target-contract proposal is now available at `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. It translates DEC-020/021 into proposed revision-event, supersession, recipient-registration, transmittal-assignment and receipt-evidence models. It is not a physical schema approval or implementation authorization. It identifies three remaining design items: recipient cardinality (one vs multiple), zero-cost external verification channel, and final physical schema/constraints.
+
+## 14. Document Control source-contract review — 2026-12-17
+
+A further read-only review of `Governance.gs`, `Security.gs`, `DatabaseSchemaManifest.gs`, `index.html`, the authorization crosswalk and affected registers refined the existing target contract without creating duplicate findings.
+
+- Current action map: create revision = Document_Control.create; submit review = Document_Control.edit; approve/reject = Document_Control.approve; acknowledge receipt = Document_Control.edit. Each operation rechecks permission and Project assignment under the script lock. Central `assertPermission_` rejects writes to archived Projects before the administrator shortcut.
+- Existing PMS-GOV-005 / DEP-064 is confirmed: approval/rejection do not compare the authenticated reviewer with `Submitted_By`; a user with both Edit and Approve can decide their own submission. The target and TST-DOC-002 must enforce independence on initial and reopened attempts.
+- Existing PMS-DOC-001 / DEP-063 remains: a nonblank Drive_File_ID is required but existence/access is not verified.
+- Transmittal issue is currently coupled to `apiSubmitDocumentRevisionForReview`; it records number, issuer and time at the same transition as Draft → UnderReview. The target must persist a distinct issue/recipient-assignment lifecycle.
+- The current UI exposes a seven-column Document Register, Draft creation, submit/approve/reject and a receipt form that accepts a caller-entered email. It has no revision-event history, reopen/resubmit, external recipient registration, explicit assignment/reassignment or receipt-history view.
+- Current read API returns Project-scoped document rows only. Target read APIs must expose filtered revision events, assignments and receipts while never exposing verification secrets.
+
+No duplicate audit finding was created. PMS-GOV-005 / PMS-DOC-001 / PMS-DOC-003 and their dependencies remain OPEN; TST-DOC-002/003 remain NOT_STARTED. Recipient cardinality remains unresolved. No source code, schema, live data or environment was modified.
