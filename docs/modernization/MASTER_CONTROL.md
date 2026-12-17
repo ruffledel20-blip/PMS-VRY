@@ -1,3 +1,17 @@
+## LATEST SOURCE-CONTRACT REVIEW — 2026-12-17
+
+Read-only Change Set and Document Control review completed.
+
+- Change Set: current source already preauthorizes every operation's exact canonical resource Edit/Delete action and Project assignment under the execution lock, before Prepared journal/business writes. The old missing-preflight wording in PMS-SEC-024 / DEP-126 was stale and is corrected. Both remain OPEN pending TST-SEC-014 behavioral and isolated TEST acceptance.
+- Change Set provenance remains blocked for Document_Register and Quality_Inspections (PMS-API-009 / DEP-114). DEP-070 append-only attempt history and DEP-069 reconciliation evidence retention remain open.
+- Document Control: existing findings PMS-DOC-001, PMS-DOC-002, PMS-GOV-005, PMS-SCH-024 and dependencies DEP-063/064/123/055 remain open.
+- New finding PMS-DOC-003 / DEP-132: transmittal receipt is not bound to a persisted intended recipient; caller-supplied authenticated email is accepted without matching an assigned recipient. TST-DOC-003 added, NOT_STARTED. Historical recipients must not be guessed.
+- No application/test source or live environment changed. Replay remains 31 implemented / 29 fail-closed. No gate, acceptance, dependency or finding was closed; no implementation or Production authorization was granted.
+
+**Next:** consolidate the remaining source findings into bounded canonical target contracts and acceptance coverage; retain fail-closed behavior wherever provenance or authorization cannot be proven. Preserve the canonical hierarchy Project → Module → Activity → Task → Sub-Task and all zero-cost/TEST-before-Production/no-Production-change constraints.
+
+---
+
 # LATEST VERIFIED SOURCE/TEST CHECKPOINT — 2026-12-17
 
 **Authoritative branch at test time:** `modernization/control-baseline`, commit `e9c7af11322c72700dc8d0d404bb4724375db6cf`.  
