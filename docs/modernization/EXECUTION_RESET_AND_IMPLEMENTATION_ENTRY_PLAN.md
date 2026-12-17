@@ -8,7 +8,7 @@
 - `PMS-SEC-005` remains OPEN; `TST-SEC-001` and all TEST acceptance remain NOT_STARTED; WP-03 AUDITING, Gate 1 OPEN, Gates 2–6 NOT_STARTED.
 - No live data, TEST, Production, Drive, migration, deployment or paid service was accessed or changed.
 
-**Next exact action:** continue the existing consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`; then reconcile Project Completed versus Archived semantics from source evidence. Do not widen feature scope or cross the TEST/Production authorization boundary.
+**Next exact action:** define the minimal stable-identity and delegation contract for `DEP-113` Change Approvals and `DEP-061` Progress Logs. Do not add schema fields or alter authoring behavior until the target contract is approved. Finish the existing UI identity crosswalk for `DEP-057`/`DEP-060`, then reconcile Project Completed versus Archived semantics from source evidence. Do not widen feature scope or cross the TEST/Production authorization boundary.
 
 ---
 
