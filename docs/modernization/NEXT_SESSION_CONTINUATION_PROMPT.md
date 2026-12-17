@@ -1506,3 +1506,7 @@ Do not assume multiple recipients: cardinality remains unapproved. External veri
 Latest offline CI for the prior documentation head: run 49966260259, **175 passed / 0 failed / 0 skipped**. This is not TEST acceptance.
 
 **Next:** continue non-dependent target design: map the proposed endpoint/use-case inventory to the approved resource/action matrix, assess a zero-cost external verification design against the actual platform constraints, and reconcile logical relationships with canonical schema candidates. Then continue whole-application design closure. Preserve Project → Module → Activity → Task → Sub-Task, zero additional cost, TEST-before-Production and explicit Production authorization.
+
+## DEC-019 Document Control authorization mapping — 2026-12-17
+
+See section 11 of `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. Use only the binding Document_Control actions: view/create/edit/approve. Proposed use-case map: create revision/register external recipient = create; submit/resubmit/update/assign/reassign/issue/internal receipt = edit; approve/reject and proposed controlled reopen = approve; read history = view; external receipt uses a narrowly scoped single-use recipient proof, not a new permission action. Do not use Delete for recovery; import/export/archive/restore remain not applicable. Controlled reopen → approve is provisional and must be reconciled with role/grant details before design freeze. No implementation or grant changes are authorized.
