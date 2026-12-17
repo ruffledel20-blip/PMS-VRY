@@ -8152,3 +8152,7 @@ Created `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` after source reinspection
 **Latest verified offline CI:** run 49966260259 on commit 911be9b36e7205d43d3c95eca345fec9e747be06 — 175 passed, 0 failed, 0 skipped. This is repository offline regression only, not isolated TEST or production acceptance.
 
 **Next:** continue non-dependent Document Control design: complete the authorization/action matrix for the proposed use cases, resolve zero-cost external verification feasibility, and reconcile the logical relationship model with the canonical target schema. Then continue remaining whole-application design closure. Keep recipient cardinality explicitly open until user decides.
+
+## DEC-019 mapping checkpoint — 2026-12-17
+
+Reconciled the Document Control target use-case inventory against DEC-019's binding applicability matrix. The proposal uses only Document_Control.view/create/edit/approve; it explicitly excludes Delete as a recovery mechanism and keeps import/export/archive/restore unsupported. The proposed controlled-reopen mapping to approve remains provisional pending endpoint-level role/grant review. No grants or runtime changes were made.
