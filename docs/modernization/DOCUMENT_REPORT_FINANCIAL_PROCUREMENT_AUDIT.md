@@ -130,3 +130,26 @@ Already-reviewed fields retain their source-backed contracts: Document_Record_ID
 Reconciled all 26 Document_Register field crosswalks against the existing Document Register source audit and field dictionary. The 15 formerly parity-only fields now have explicit target semantics: Document_Number is the Project-scoped revision-group key; Title and Document_Type are required nonblank text (Document_Type is not a fixed enum); Transmittal_Number is generated on submission and unique within Project; issue/receipt actor and timestamp fields are event snapshots; receipt is acknowledged only by an active same-Project recipient; comments are optional text; Expiry_Date is strict optional date-only; Created/Updated fields are system event timestamps. Transmittal_Received_By requires a target stable User_ID plus email snapshot, not an email-only identity.
 
 The other 11 Document_Register fields retain explicit target mappings: Document_Record_ID, Project_ID, Revision, Status, Submitted_By/At, Reviewed_By/At, Approved_By/At, Drive_File_ID and Supersedes_Document_Record_ID. Drive_File_ID remains an external file reference; source does not verify file existence/access. PMS-DOC-001 remains open for file existence/access, PMS-GOV-005 remains open for submitter/approver separation, and PMS-SCH-024 remains open for full historical revision-chain validation. Existing TST-DOC-001, TST-DOC-002, TST-GOV-002, TST-REF-002 and TST-REF-014 remain NOT_STARTED; no dedicated transmittal lifecycle scenario exists, and no test ID was invented.
+
+## 12. User-approved rejected-revision recovery policy — 2026-12-17
+
+The user selected Option C, recorded as binding design decision DEC-020. The target supports both controlled reopening/resubmission of the same rejected revision and creation of a new sequential revision from the latest Approved predecessor.
+
+- Reopening/resubmission creates a new append-only review attempt; the prior Rejected event, reason/comments, actor and timestamp remain preserved and visible.
+- A new revision receives the next valid sequence and links through `Supersedes_Document_Record_ID` to the latest Approved predecessor, never to a rejected revision.
+- The design must define the first-revision/no-approved-predecessor case, sequence/chain validation and authorization for each transition.
+- No rejected/approved record is deleted, overwritten or silently rewritten. Historical lineage is not guessed.
+- PMS-DOC-002 / DEP-123 / XWP-059 remain OPEN pending source/target contract completion, implementation and acceptance. TST-DOC-002 remains NOT_STARTED.
+
+## 13. User-approved internal and external transmittal recipient policy — 2026-12-17
+
+The user selected Option C, recorded as binding design decision DEC-021. A transmittal may be assigned to a registered internal PMS-VRY user or a formally registered external recipient, with distinct identity, authorization and verification paths.
+
+- Every transmittal must persist an explicit recipient assignment bound to its Project, document revision and transmittal identity.
+- Internal recipients resolve to a stable active User identity and must satisfy the applicable Project authorization.
+- External recipients require a durable registered external identity and a separately designed verification/authorization path compatible with the zero-additional-cost policy. Do not assume an external identity provider or paid service.
+- Receipt is accepted only from the exact assigned recipient after the appropriate identity proof. Preserve immutable recipient/actor, time and comments; reassignment, if supported, is explicit and audited.
+- Historical transmittals without reliable recipient evidence remain unassigned/unverified; do not infer or backfill recipients.
+- PMS-DOC-003 / DEP-132 / XWP-065 remain OPEN pending target identity/schema/API design and acceptance. TST-DOC-003 remains NOT_STARTED.
+
+No application source, live document rows, Drive files, TEST/DEVELOP/Production resources or deployment were changed by recording these decisions.
