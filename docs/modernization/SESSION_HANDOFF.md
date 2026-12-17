@@ -1,39 +1,44 @@
-## CURRENT SESSION CHECKPOINT — PPCS direction, audit attribution and provenance — 2026-12-17
+## CURRENT SESSION CHECKPOINT — PPCS durable request-context contract closed — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Latest offline regression:** [GitHub Actions run 50038175403](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50038175403) — SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. Tested commit: `f29503d63657255e83e02c309dd5921cb6286f91`. All work in this session was documentation/register-only; no application source or tests changed.  
-**Product direction:** DEC-027 makes **Project Portfolio & Controls System (PPCS)** the final product identity and retains PMS-VRY as the implementation foundation. No fresh repository or parallel rebuild. DEC-026 remains binding: no unnecessary scope expansion.
+**Verified source/test baseline:** commit `f29503d63657255e83e02c309dd5921cb6286f91`; [GitHub Actions run 50038175403](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50038175403) — SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**.  
+**Branch comparison:** current branch is 21 commits ahead of that tested baseline, 0 behind; comparison confirms all intervening changes are documentation/register files only. No application source or test files changed. The documentation-only commits did not trigger another offline regression workflow.  
+**Product direction:** DEC-027 — Project Portfolio & Controls System (PPCS), continuing from PMS-VRY; no fresh repository or parallel rebuild.
 
 ### Completed this session
-- Read the required continuation and programme control documents before work.
-- Recorded DEC-027 in `DECISION_LOG.md`; refreshed the direction/checkpoint in `MASTER_CONTROL.md`, `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `NEXT_SESSION_CONTINUATION_PROMPT.md` and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`.
-- Reconciled Authentication LOGIN and Database non-resource events to the existing DEC-018 contract; no duplicate decision was created.
-- Updated `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` with DEC-019-aligned rules for global digest-trigger disable, eight-resource Schedule CSV export and deferred/blocked PMO/Client Presentation/Escalation/Snapshot writers.
-- Extended `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.2–9.5 with writer-specific Resource_Key/Action_Key and typed-entity mapping for hierarchy/schedule, progress, calendar, EVM, meetings, Change Requests/Approvals, Unified Actions, Quality and Change Sets, plus stable actor/request provenance.
-- Resolved Change Request transition attribution: Approved/Rejected uses `Approvals.approve`; non-decision transitions use `Change_Management.edit`. Change_Request_ID is not a permitted Entity_Key; use validated Project_ID only.
-- Resolved Progress-review secondary mutation attribution: the Progress approval and linked Activity/schedule write require separate correlated audit events; the secondary write uses `Project_Schedule.edit` with exact `Activities` Entity_Key/Activity_ID and its own before/after evidence.
-- Updated existing `PMS-SCH-028` and `DEP-058`; both remain OPEN. No new finding/dependency IDs were created.
-- Verified CSV structure: MASTER_AUDIT_REGISTER has 118 data rows with 11 columns each; DEPENDENCY_REGISTER has 128 data rows with 7 columns each; no malformed rows. DEC-027 appears exactly once in DECISION_LOG.
-
-### Newly confirmed source-to-target gaps
-- Authenticated `ctx.user.userId` is the stable `Users.User_ID`; target `Actor_User_ID` must use it, with email/name retained only as immutable snapshots.
-- Legacy `writeAuditLog_()` writes only email/name snapshots and lacks stable actor ID, canonical resource/entity/action, Project_ID, Request_ID and Operation_ID.
-- `API_Request_Ledger.Actor_ID` normally uses stable User_ID but has an email fallback; target must require stable User_ID. `Scope_Key` is a SHA-256 scope digest, not a foreign key.
-- `dispatchIdempotentMutationV2_()` creates a durable Request_ID but does not propagate it to endpoint/audit writers. `apiDispatchV2` separately creates an ephemeral response Request_ID that is not persisted and must not be used as the Audit_Logs FK.
-- `Change_Set_Journal.Actor_ID` currently stores email; target must carry stable User_ID plus an immutable snapshot. Change Set uses durable Request_ID and leaves Operation_ID blank; Core Execution Operation_ID comes only from its exact committed operation-journal record.
-- Digest trigger source passes no before-image; target must capture verified before/after configuration evidence.
+- Read the required continuation prompt and the complete current tracking/control set before work; re-verified the authoritative branch.
+- Closed the durable request-context and non-idempotent request semantics within the already approved DEC-018 physical fields; no new table or field and no new decision ID.
+- Updated `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` §3.5.1:
+  - One durable Request_ID per mutation intent, reserved/read-back verified before business-data writes.
+  - Idempotent requests use a nonblank client key and a deterministic Actor_User_ID/endpoint/validated Project_ID/key Scope_Key.
+  - Non-idempotent requests use blank Idempotency_Key, a new Request_ID per intent and a request-specific Scope_Key including that Request_ID; no automatic replay.
+  - Expiry controls replay eligibility only; request rows are never automatically pruned, deleted or reused.
+  - Project creation allocates/validates Project_ID before request reservation; global requests alone leave Project_ID blank.
+  - API_Request_Events append one immutable event per state transition; Core Execution Operation_ID remains distinct from Request_ID.
+- Updated `CORE_EXECUTION_TARGET_FIELD_CONTRACT_PROPOSAL.md`, `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` §6 and `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.5–9.6 with the same correlation rules and acceptance scenarios.
+- Clarified idempotency scope: the same key under a different actor/endpoint/Project is a different scope and cannot replay the other request; a changed payload at the exact same scope is a conflict. Non-idempotent Scope_Key includes Request_ID so repeated identical intents remain distinct.
+- Identified additional source-to-target gaps:
+  - `Security.gs getIdempotencyLedgerSheet_` still validates the legacy 13-column request-ledger header; approved target is 15 columns.
+  - `CoreExecutionSheetsAdapter` still creates Request_ID internally and writes source-shaped Actor_ID fields; the service/repository carries only actorId/requestKey/reason.
+  - `pmsCorePhysicalBuildRequestRow` and adapter currently require a nonblank Idempotency_Key, contrary to the approved non-idempotent blank-key rule.
+  - No current Security.gs or Core Execution adapter writer appends the approved API_Request_Events transition history.
+  - Current idempotent wrapper does not propagate its durable Request_ID to endpoint/audit writers; apiDispatchV2's separate response ID remains ephemeral and must never be used as an FK.
+- Updated existing `PMS-SCH-028` and `DEP-058`; both remain OPEN. No finding or dependency was closed and no new IDs were created.
+- Validated register integrity: MASTER_AUDIT_REGISTER has 118 data rows × 11 columns; DEPENDENCY_REGISTER has 128 data rows × 7 columns; no malformed rows. PMS-SCH-028 and DEP-058 remain OPEN.
 
 ### Binding scope and safeguards
 - Preserve Project → Module → Activity → Task → Sub-Task.
-- Reuse existing agreed capabilities; no feature/module expansion absent an essential evidenced requirement or safety blocker.
-- Preserve historical data/IDs; no guessed mappings or silent corrections.
+- Preserve historical data and IDs; no inferred actor, Project, entity or request references.
+- No automatic deletion/pruning/reuse of request, operation, request-event, audit or evidence records. Capacity constraints trigger a zero-cost platform suitability assessment, not silent history deletion.
 - Zero additional operating cost; no paid services or subscriptions.
 - TEST before Production; Production remains untouched without explicit authorization.
 - WP-03 remains AUDITING / bounded design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED.
-- No live Sheets, Apps Script, Drive data, historical Audit_Logs rows, TEST or Production resources were accessed or changed. No migration or deployment occurred.
+- No runtime, tests, physical schema/headers, live Sheets, Apps Script, Drive, TEST, Production, migration or deployment changed or accessed.
 
 ### Next exact action
-Close the target request-context contract: define how the durable API_Request_Ledger.Request_ID, stable Actor_User_ID, immutable actor snapshot and validated Project_ID are established once and propagated to operation journal, evidence and Audit_Logs. Define the permitted Request_ID behavior for non-idempotent endpoints without using ephemeral wrapper IDs. Then update PMS-SCH-028, DEP-058 and acceptance traceability. Keep runtime and historical data untouched until design closure and explicit implementation authorization.
+Prepare the coordinated file-by-file implementation and acceptance sequence for the request/audit pipeline, covering the target 15-column manifest/header validator, unified keyed/unkeyed request reservation, stable actor/snapshot propagation, API_Request_Events append/read-back, immutable context pass-through, Core Execution Operation_ID correlation and non-Core audit Request_ID correlation. Map every affected source file and existing test file, preserve failure/reconciliation behavior, and verify no existing source workflow is bypassed. Keep this as a design/implementation plan until the applicable design and environment gates authorize code/runtime work; do not initialize or mutate storage or deploy.
+
+---
 
 
 ---
