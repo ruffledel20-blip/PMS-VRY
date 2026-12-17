@@ -3143,8 +3143,7 @@ function assertPermission_(moduleName, action, projectId) {
   if (pid && moduleKey !== 'Projects' && actionKey !== 'view') {
     const project = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid);
     if (!project) throw new Error('Project not found.');
-    if ((typeof isTruthySheetFlag_ === 'function' && isTruthySheetFlag_(project.Is_Archived)) ||
-        String(project.Project_Status || '').trim().toLowerCase() === 'archived') {
+    if (typeof isProjectArchived_ === 'function' && isProjectArchived_(project)) {
       throw new Error('Archived projects are read-only. Restore the project before creating, editing, approving or deleting project records.');
     }
   }
