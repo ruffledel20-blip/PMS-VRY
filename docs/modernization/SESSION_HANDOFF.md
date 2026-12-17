@@ -1,7 +1,7 @@
 # CURRENT CHECKPOINT — RPC CROSSWALK AND OFFLINE CORRECTION SCOPE READY FOR REVIEW — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Verified HEAD:** `edeae99420411b7080fde724fa538e92016a4fd6`  
+**Source-review baseline HEAD (before checkpoint documentation commits):** `edeae99420411b7080fde724fa538e92016a4fd6`  
 **Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` (107 endpoint rows; blob `d59259fc9e1b262a743af56d7baab1bcad448b9b`)  
 **Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` (blob `aa8bf3d8b7e3fe0934a8a674fa1e7d8ce57b7ac9`)  
 **Source reviewed:** `Security.gs` (blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`).
