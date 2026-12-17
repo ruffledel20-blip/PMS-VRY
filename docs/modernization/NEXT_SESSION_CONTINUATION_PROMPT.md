@@ -1,3 +1,13 @@
+## CURRENT DESIGN CHECKPOINT — Document Control — 2026-12-17
+
+Read `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` after DEC-020/021. The proposal is source-backed but not yet a physical schema approval. It covers append-only revision events, both rejected-revision recovery paths, safe revision sequence/supersession, registered internal/external recipient identities, explicit transmittal assignments and immutable receipts. External verification channel is unresolved and must be zero-additional-cost compatible.
+
+**One user clarification remains:** Should one transmittal support multiple independently assigned recipients with separate receipts, or exactly one assigned recipient? The proposal recommends multiple; do not treat this as approved until confirmed.
+
+Keep PMS-DOC-002/003, DEP-123/132, XWP-059/065 OPEN and TST-DOC-002/003 NOT_STARTED. Do not change application source, physical schema, live data, TEST/DEVELOP/Production, migrate, send email or deploy without separate authorization. Preserve Project → Module → Activity → Task → Sub-Task, zero-cost, TEST-before-Production and no-Production-change constraints.
+
+---
+
 ## USER-APPROVED DOCUMENT CONTROL DECISIONS — 2026-12-17
 
 Read DEC-020 and DEC-021 in full. Both are binding design decisions, not implementation authorization.
