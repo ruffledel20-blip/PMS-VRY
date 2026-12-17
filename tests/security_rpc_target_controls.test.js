@@ -1,0 +1,87 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const code = read('Code.gs');
+const changeSet = read('ChangeSet.gs');
+
+function body(source, name) {
+  const start = source.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'function ' + name + ' must exist');
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false, line = false, block = false;
+  for (let i = open; i < source.length; i++) {
+    const c = source[i], n = source[i + 1];
+    if (line) { if (c === '\n') line = false; continue; }
+    if (block) { if (c === '*' && n === '/') { block = false; i++; } continue; }
+    if (quote) { if (escaped) { escaped = false; continue; } if (c === '\\\\') { escaped = true; continue; } if (c === quote) quote = ''; continue; }
+    if (c === '/' && n === '/') { line = true; i++; continue; }
+    if (c === '/' && n === '*') { block = true; i++; continue; }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('Unterminated function ' + name);
+}
+
+test('Change Set adapter maps all seven operation domains to canonical target resources', () => {
+  const adapter = body(changeSet, 'createAppsScriptChangeSetAdapter_');
+  for (const [domain, resource] of Object.entries({
+    scope: 'Modules', schedule: 'Activities', cost: 'Financial_Monitoring',
+    resources: 'Team_Workload', risk: 'Risks', documents: 'Document_Control',
+    quality: 'Quality_Management'
+  })) {
+    assert.match(adapter, new RegExp(domain + ':\\s*' + resource));
+  }
+});
+
+test('Change Set preflights every operation before preparing the journal or writing business records', () => {
+  const execute = body(changeSet, 'executeApprovedChangeSetAppsScript_');
+  const preflight = execute.indexOf('changeSet.operations.forEach(function (operation) { adapter.authorizeOperation(operation); })');
+  const prepared = execute.indexOf('const prepared = changeSet.operations.map');
+  assert.ok(preflight >= 0 && prepared > preflight);
+});
+
+test('Change Set conditionally applicable Document Control and Quality deletes fail closed', () => {
+  const adapter = body(changeSet, 'createAppsScriptChangeSetAdapter_');
+  assert.match(adapter, /resource === 'Document_Control' \|\| resource === 'Quality_Management'/);
+  assert.match(adapter, /Generic Change Set delete is not authorized/);
+});
+
+test('System Readiness and Digest Trigger Status require trusted Administrator identity', () => {
+  assert.match(body(code, 'apiGetSystemReadinessStatus'), /assertAdministrator_\(\)/);
+  assert.match(body(code, 'apiGetDigestTriggerStatus'), /assertAdministrator_\(\)/);
+});
+
+test('Digest trigger configuration does not rely on a Project view grant', () => {
+  const config = body(code, 'apiSaveDigestTriggerConfig');
+  assert.match(config, /var ctx = assertAdministrator_\(\)/);
+  assert.doesNotMatch(config, /assertPermission_\('Projects', 'view'/);
+});
+
+test('Client Presentation metadata requires every canonical source View grant and omits bearer values', () => {
+  const options = body(code, 'apiGetPresentationScopeOptions');
+  for (const resource of ['Projects', 'Modules', 'Permits', 'Milestones', 'Deliverables', 'Risks']) {
+    assert.match(options, new RegExp("assertPermission_\\('" + resource + "', 'view'"));
+  }
+  assert.doesNotMatch(options, /shareToken:|shareUrl:/);
+});
+
+test('DEC-019 deferred publication, email dispatch, snapshot and escalation endpoints are blocked before side effects', () => {
+  const cases = [
+    ['apiGenerateClientPresentation', 'Client Presentation generation and publication are deferred'],
+    ['apiDispatchPmoDigestEmail', 'Manual PMO digest dispatch is blocked'],
+    ['apiCapturePmoSnapshot', 'PMO snapshot capture is deferred'],
+    ['apiUpsertEscalationItem', 'PMO escalation write is deferred'],
+    ['apiGetSnapshotsAndTemplatesData', 'PMO snapshot reads are deferred'],
+    ['apiGetEscalationsData', 'PMO escalation reads are deferred']
+  ];
+  for (const [name, message] of cases) {
+    const fn = body(code, name);
+    assert.ok(fn.indexOf("throw new Error('" + message) < fn.indexOf('\n'), name + ' must block immediately');
+  }
+});
