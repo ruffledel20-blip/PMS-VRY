@@ -1,3 +1,15 @@
+## LATEST CHANGE GOVERNANCE SOURCE REVIEW — 2026-12-17
+
+Reviewed Change Request approval stages, Change Request transitions, and Unified Action create/update/transition contracts. Confirmed the existing PMS-SEC-026 / DEP-128 action-separation issue: the source chooses Approvals.edit or Approvals.approve from the requested status, not stage existence, so new stages can be created without Approvals.create or directly in a decision state. A further stage-level segregation gap is now recorded in the same finding: the assigned approver is checked against the authenticated actor, but not against the parent Change Request.Requested_By; final-transition actor independence does not prevent the requester from deciding their own stage. The target must reject requester self-decision at the stage boundary.
+
+Also confirmed DEP-113: approval assignees/delegators are persisted as email snapshots without Assigned_To_User_ID; DEP-121: ordinary Unified Action update can change Source_Module/Source_Record_ID; DEP-096: source record ownership is checked but no separate source-feature View grant is checked in the current source writer. `apiTransitionUnifiedAction` already has source-rule replay reauthorization; it was not newly enabled. Full source analysis is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 14 and the crosswalk. Existing findings/dependencies remain OPEN; no duplicate finding or replay policy was added.
+
+No application/test source or live environment was changed. Programme gates and acceptance status remain unchanged. Replay remains **31 implemented / 29 fail-closed**.
+
+**Next:** continue the remaining Change Set execution and Document Control revision source-contract/replay reviews; preserve immutable approval history, exact source provenance and fail-closed behavior.
+
+---
+
 ## LATEST EVM CALCULATION / SNAPSHOT SOURCE REVIEW — 2026-12-17
 
 Reviewed `apiCalculateEvmPeriod`. The current source gate is `Financials.create` through the legacy alias resolver; target is `Financial_Monitoring.create`. The writer requires the latest approved time-phased baseline, matching period-end dates, cumulative Approved EV/AC rows and one independently Approved completeness control per period. It stores immutable cumulative EV and AC source ID arrays and calculated metrics. However, the calculation path does not itself revalidate every EV execution-node ancestry, Quality Acceptance source and current evidence-document approval; cumulative AC/EV and derived metrics need finite-result guards; and the snapshot reader does not reconcile both source ID arrays (existing PMS-SCH-022, PMS-SCH-024, PMS-NUM-001 / DEP-052, DEP-055, DEP-095). Replay remains fail-closed pending deterministic full source/control/provenance/formula reconstruction. Evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 13 and the crosswalk.
