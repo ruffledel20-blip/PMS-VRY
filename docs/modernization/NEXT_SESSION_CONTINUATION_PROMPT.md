@@ -1,3 +1,15 @@
+## AUTONOMOUS OFFLINE REGRESSION VERIFIED — 2026-12-17
+
+- Verified live authoritative branch HEAD: `73391cf42ed9f1eee91f5f386b198062a0359933` (`modernization/control-baseline`).
+- GitHub Actions run [50001731146](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50001731146) completed successfully on that exact HEAD. Job: **Complete Node.js offline regression**. It checked out the exact SHA and ran `node --test tests/*.test.js` using Node.js v24.22.3 on GitHub's standard Ubuntu runner.
+- Result from the job log: **178 tests, 178 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**. This includes the updated stable-`User_ID` authorization cases and the previously failing Core Execution Sheets adapter cases.
+- This is complete deterministic offline regression evidence only. It is not a live Apps Script/Google Sheets integration test, TEST-environment acceptance, migration rehearsal or Production readiness.
+- `PMS-SEC-005` remains **OPEN**: the narrow `CoreExecutionDomain.gs` email-fallback correction is verified, but legacy `Code.gs` assignment lookup/synchronization and lifecycle behavior remain unresolved. `TST-SEC-001` and all isolated TEST acceptance scenarios remain **NOT_STARTED**.
+- No user-run local testing is required for this offline suite while the GitHub Actions workflow is active. Continue to use GitHub Actions automatically on pushes to this branch and inspect its exact commit/run/log before recording test status.
+- No TEST/Production/live data, Apps Script, Sheets or Drive was accessed or changed. No paid service, deployment or migration was used.
+
+---
+
 ## LATEST CONTINUATION INSTRUCTION — record all decisions and close existing design — 2026-12-17
 
 The user directs that all substantive discussion, decisions, scope clarifications, findings, implementation/test evidence and handoffs be recorded in the appropriate monitoring/tracking documents. Keep status distinctions exact: discussed/proposed/approved/implemented/tested/accepted. Do not mark design, tests, findings, dependencies or gates closed without evidence.
