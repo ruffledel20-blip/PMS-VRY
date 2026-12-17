@@ -8026,6 +8026,7 @@ function apiSaveDigestTriggerConfig(payload, activeProjectId) {
   var pid = activeProjectId ? String(activeProjectId).trim() : '';
   var p = payload || {};
   var enabled = Boolean(p.enabled);
+  if (enabled) throw new Error('Scheduled PMO digest dispatch is deferred under DEC-019; only disabling existing triggers is allowed.');
   var frequency = p.frequency === 'DAILY' ? 'DAILY' : 'WEEKLY';
   var hourOfDay = Math.max(0, Math.min(23, Number(p.hourOfDay) || 8));
   var recipients = String(p.recipients || '').trim();
@@ -8133,6 +8134,8 @@ function runScheduledPmoDigestTrigger(e) {
 }
 
 function runScheduledPmoDigestTrigger_() {
+  // DEC-019 defers PMO digest dispatch; installed triggers must be inert until separately authorized.
+  return;
   var cfg = readPhase17Config_();
   if (!cfg.enabled || !cfg.recipients) return;
 
