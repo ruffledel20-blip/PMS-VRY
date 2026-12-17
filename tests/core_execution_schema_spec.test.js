@@ -175,7 +175,7 @@ test('closure matrix covers every source field, target field and unresolved dict
   const report = validator.validateClosureRegisters(rootDir);
   assert.equal(report.valid, true, JSON.stringify(report.errors, null, 2));
   assert.equal(report.metrics.sourceFieldsCovered, 771);
-  assert.equal(report.metrics.targetFieldsCovered, 108);
+  assert.equal(report.metrics.targetFieldsCovered, 109);
   assert.equal(report.metrics.partialAndUnclassifiedFields, 72);
   assert.equal(report.metrics.matrixRelationshipRecords, 206);
 });
