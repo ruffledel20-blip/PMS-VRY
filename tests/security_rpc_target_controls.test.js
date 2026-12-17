@@ -103,6 +103,27 @@ test('Unified PMO Digest UI requests a separate server-authorized export before 
   assert.match(html, /Manual PMO digest email dispatch is deferred under DEC-019/);
 });
 
+test('Derived progress and Gantt updates use the adopted canonical authorization resources', () => {
+  const recalc = body(code, 'apiRecalculateWeightedProgress');
+  assert.match(recalc, /assertPermission_\('Project_Schedule', 'edit'/);
+  assert.match(recalc, /requestedProgressMethod !== String\(project\.Progress_Method/);
+  assert.match(recalc, /assertPermission_\('Projects', 'edit'/);
+  assert.match(recalc, /effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment'/);
+  assert.doesNotMatch(recalc, /assertPermission_\('WBS_Schedule'/);
+  const gantt = body(code, 'apiQuickUpdateGanttActivity');
+  assert.match(gantt, /assertPermission_\('Activities', 'edit'/);
+  assert.doesNotMatch(gantt, /assertPermission_\('WBS_Schedule'/);
+});
+
+test('Progress Log linked Activity synchronization requires Project Schedule edit before the Activity write', () => {
+  for (const name of ['apiSaveProgressLog', 'apiReviewProgressLog']) {
+    const fn = body(code, name);
+    const grant = fn.indexOf("assertPermission_('Project_Schedule', 'edit'");
+    const write = fn.indexOf("updateRecordById_(DB_CONFIG.TABS.ACTIVITIES");
+    assert.ok(grant >= 0 && write > grant, name + ' must authorize before linked Activity synchronization');
+  }
+});
+
 test('Scheduled PMO digest dispatch is inert and new enabling is denied under DEC-019', () => {
   const handler = body(code, 'runScheduledPmoDigestTrigger_');
   assert.match(handler, /return;/);
