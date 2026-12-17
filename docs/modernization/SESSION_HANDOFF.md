@@ -27,8 +27,6 @@ Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios
 
 ---
 
----
-
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
 
 **Authoritative branch:** \`modernization/control-baseline\`  
