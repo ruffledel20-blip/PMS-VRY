@@ -1,10 +1,10 @@
 ## CURRENT SESSION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
 
 - **WP-03:** AUDITING / bounded design closure. **Gate 1:** OPEN. **Gates 2–6:** NOT_STARTED.
-- Assignment identity/source controls were extended across Code.gs, Security.gs and Governance.gs; user-profile and user-status consumers now use exact User_ID; archived Projects reject new assignment grants and all ordinary project-scoped writes; only the dedicated archive/restore endpoint bypasses the central guard.
-- Exact offline CI run [50005628010](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005628010) passed **192/192** on implementation/test commit `c5de22e348714913d56915ab0a3267cb272bdc27`.
+- Assignment identity/source controls were extended across Code.gs, Security.gs and Governance.gs; inactive Users receive no effective grants; user-profile and user-status consumers use exact User_ID; Sub-Task saves preserve omitted stable assignee IDs and validate supplied IDs against the same-Project assignment resolver. Archived Projects reject new assignment grants and all ordinary project-scoped writes; only the dedicated archive/restore endpoint bypasses the central guard.
+- Exact offline CI run [50006764365](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50006764365) passed **196/196** on implementation/test commit `7961c8015dccae16faab9e7cefc6754ab1e28ffa`.
 - `PMS-SEC-005` remains **OPEN** pending actual row-level preflight evidence and acceptance. `TST-SEC-001` and isolated TEST scenarios remain **NOT_STARTED**. No finding, dependency, scenario or gate was closed by offline regression.
-- `DEP-113`, `DEP-061`, `DEP-057`, `DEP-060`, `PMS-GOV-004`, `PMS-SCH-027` and `DEP-125` remain open; they are the next source-to-target identity/lifecycle crosswalk targets.
+- `DEP-113` and `DEP-061` remain the next identity-contract crosswalk targets. `DEP-057`/`DEP-060` now have backend preservation and conditional validation safeguards but remain open for UI internal-versus-external identity parity and TEST acceptance. `PMS-GOV-004`, `PMS-SCH-027` and `DEP-125` remain open.
 - No live sheets, Apps Script, Drive, TEST, Production, migration or deployment was accessed or changed; zero additional cost.
 
 **Next:** continue the existing identity consumer crosswalk for the open dependencies above, then reconcile Project Completed versus Archived semantics from current source evidence. Preserve the five-level hierarchy and DEC-026 scope; do not add features.
