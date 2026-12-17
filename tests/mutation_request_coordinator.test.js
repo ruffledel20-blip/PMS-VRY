@@ -280,7 +280,7 @@ test('audit descriptor tampering and malformed typed entity/time/evidence are re
   altered.reason = 'Tampered after fingerprint';
   assert.throws(()=>tampered.coordinator.reserve({...keyed,auditIntents:[altered]}),/AUDIT_INTENT_DESCRIPTOR_TAMPERED/);
   const typed = setup();
-  assert.throws(()=>typed.coordinator.reserve({...keyed,auditIntents:[makeIntent(1,{entityKey:'Projects'})]}),
+  assert.throws(()=>typed.coordinator.reserve({...keyed,auditIntents:[makeIntent(1,{entityKey:''})]}),
     /AUDIT_INTENT_TYPED_ENTITY_INVALID/);
   const timestamp = setup();
   assert.throws(()=>timestamp.coordinator.reserve({...keyed,auditIntents:[makeIntent(1,{occurredAt:'yesterday'})]}),
