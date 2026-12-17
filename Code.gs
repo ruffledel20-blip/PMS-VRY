@@ -7866,6 +7866,7 @@ function apiBuildUnifiedPmoDigest(activeProjectId, options) {
  * and logs a governance audit event.
  */
 function apiDispatchPmoDigestEmail(recipientEmail, subjectLine, digestBody, activeProjectId) {
+  throw new Error('Manual PMO digest dispatch is blocked under DEC-019.');
   const pid = activeProjectId ? String(activeProjectId).trim() : '';
   assertPrivilegedManagementRole_(pid || null);
   const ctx = assertPermission_('Projects', 'view', pid || null);
@@ -7954,10 +7955,9 @@ function getPhase17History_(ctx, visibleIdSet) {
  * digest dispatch history.
  */
 function apiGetDigestTriggerStatus(activeProjectId) {
-  var pid = activeProjectId ? String(activeProjectId).trim() : '';
-  assertPrivilegedManagementRole_(pid || null);
-  var ctx = assertPermission_('Projects', 'view', pid || null);
-  var isAdmin = isPhase17Admin_(ctx);
+  // Trigger configuration and history are system metadata; require trusted Administrator identity.
+  var ctx = assertAdministrator_();
+  var isAdmin = true;
 
   var allProjs = (typeof safePhase11Records_ === 'function')
     ? safePhase11Records_(resolvePhase11TabName_('projects'))
@@ -8009,8 +8009,7 @@ function apiSaveDigestTriggerConfig(payload, activeProjectId) {
   var ownsConfigLock = !configLock.hasLock();
   if (ownsConfigLock) configLock.waitLock(10000);
   try {
-    var ctx = assertPermission_('Projects', 'view', pid || null);
-    if (!isPhase17Admin_(ctx)) throw new Error('Permission Denied: Only Administrators can configure scheduled digest triggers.');
+    var ctx = assertAdministrator_();
     var properties = PropertiesService.getScriptProperties();
     var oldRaw = properties.getProperty(PHASE17_PROP_KEY_);
     var oldConfig = null;
@@ -8194,6 +8193,7 @@ function readPhase18RowsSafe_() {
  * exceptions from threshold alerts and overdue items.
  */
 function apiGetEscalationsData(activeProjectId) {
+  throw new Error('PMO escalation reads are deferred under DEC-019.');
   var pid = activeProjectId ? String(activeProjectId).trim() : '';
   assertPrivilegedManagementRole_(pid || null);
   var ctx = assertPermission_('Projects', 'view', pid || null);
@@ -8272,6 +8272,7 @@ function apiGetEscalationsData(activeProjectId) {
  * Creates or updates an exception escalation row.
  */
 function apiUpsertEscalationItem(payload, activeProjectId) {
+  throw new Error('PMO escalation write is deferred under DEC-019.');
   var p = payload || {};
   var targetPid = String(p.Project_ID || activeProjectId || '').trim();
   var title = String(p.Title || '').trim();
@@ -8498,6 +8499,7 @@ function computePhase19CurrentMetrics_(pid) {
  * baseline metrics for comparison.
  */
 function apiGetSnapshotsAndTemplatesData(activeProjectId) {
+  throw new Error('PMO snapshot reads are deferred under DEC-019.');
   var pid = activeProjectId ? String(activeProjectId).trim() : '';
   assertPrivilegedManagementRole_(pid || null);
   var ctx = assertPermission_('Projects', 'view', pid || null);
@@ -8533,6 +8535,7 @@ function apiGetSnapshotsAndTemplatesData(activeProjectId) {
  * Captures and persists a point-in-time PMO snapshot in the spreadsheet.
  */
 function apiCapturePmoSnapshot(payload, activeProjectId) {
+  throw new Error('PMO snapshot capture is deferred under DEC-019.');
   var p = payload || {};
   var targetPid = String(p.Project_ID || activeProjectId || '').trim();
   var snapshotLock = LockService.getScriptLock();
@@ -8798,9 +8801,8 @@ function apiGetCrossModuleWorkData(activeProjectId, options) {
  * and current user governance context for production cutover verification.
  */
 function apiGetSystemReadinessStatus(activeProjectId) {
-  var pid = activeProjectId ? String(activeProjectId).trim() : '';
-  assertPrivilegedManagementRole_(pid || null);
-  var ctx = assertPermission_('Projects', 'view', pid || null);
+  // System metadata is a trusted-Administrator capability, not a Project view.
+  var ctx = assertAdministrator_();
 
   var ss = getMasterSpreadsheet_();
   var spreadsheetName = '';
@@ -9141,6 +9143,11 @@ function apiGetPresentationScopeOptions(projectId) {
   const pid = String(projectId).trim();
   assertPrivilegedManagementRole_(pid || null);
   assertPermission_('Projects', 'view', pid);
+  assertPermission_('Modules', 'view', pid);
+  assertPermission_('Permits', 'view', pid);
+  assertPermission_('Milestones', 'view', pid);
+  assertPermission_('Deliverables', 'view', pid);
+  assertPermission_('Risks', 'view', pid);
   ensureClientPresentationsSheet_();
   const mainWbs = readSheetObjectsSafe_('Main_WBS').filter(r => String(r.Project_ID) === pid);
   const permits = readSheetObjectsSafe_('Permits').filter(r => String(r.Project_ID) === pid);
@@ -9156,8 +9163,6 @@ function apiGetPresentationScopeOptions(projectId) {
       deckTitle: d.Deck_Title,
       focusScope: d.Focus_Scope,
       audienceTone: d.Audience_Tone,
-      shareToken: d.Share_Token,
-      shareUrl: buildClientDeckUrl_(d.Share_Token),
       createdAt: d.Created_At,
       createdBy: d.Created_By
     }));
@@ -9184,6 +9189,7 @@ function apiGetPresentationScopeOptions(projectId) {
  * Gathers scoped project data, calls Gemini to structure slides, and stores a token snapshot.
  */
 function apiGenerateClientPresentation(config) {
+  throw new Error('Client Presentation generation and publication are deferred under DEC-019.');
   const cfg = config || {};
   const pid = String(cfg.projectId || '').trim();
   if (!pid) throw new Error('Please select a project workspace first.');
