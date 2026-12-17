@@ -925,7 +925,7 @@ Only after the offline contract passes may the separately authorized isolated TE
 
 ### 11.4 Request status/event state-machine closure remains open
 
-The request state machine and complete bounded event details are now registered in `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`; the offline validator and tests enforce the exact status set, transitions, replay eligibility and event type schemas. GitHub Actions run 50042776586 passed 197/197. This closes schema-level lifecycle design only. Runtime reconciliation/resume, Security dispatcher event integration, expired-row no-prune/no-reuse behavior and the legacy adapter disposition remain open. Do not infer runtime acceptance from the schema test.
+The request state machine and complete bounded event details are now registered in `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`; the offline validator and tests enforce the exact status set, transitions, replay eligibility and event type schemas, including REQUEST_COMPLETED/REQUEST_FAILED for audited non-mutating exports. Latest GitHub Actions run 50044950322 passed 197/197. This closes schema-level lifecycle design only. Runtime reconciliation/resume, Security dispatcher event integration, expired-row no-prune/no-reuse behavior and the legacy adapter disposition remain open. Do not infer runtime acceptance from the schema test.
 
 
 ### 11.5 RPC lock-boundary and audited-export integration
