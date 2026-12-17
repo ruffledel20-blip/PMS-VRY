@@ -315,3 +315,44 @@ The reopen endpoint must, under the Project-scoped lock:
 - provide exact read-back, idempotency and rollback/reconciliation evidence; fail closed on duplicate or ambiguous attempt/event history.
 
 No particular role name is granted this action by design. An Administrator-managed grant must be explicit for the exact Assignment_ID + Document_Control.approve cell; trusted Administrator global identity remains a separate system safeguard. The recommendation does not authorize grant creation, runtime changes or migration.
+
+
+## 16. Source-field to logical target disposition — 26-field reconciliation
+
+The source field dictionary contains 26 fields for the current source Document_Register. The closure matrix retains those source field rows but now records the proposed canonical target field/entity disposition. This is a logical contract proposal only; it does not approve physical headers, field types, defaults, indexes or migration execution.
+
+| Source field (migration reference only) | Proposed target disposition | Required migration treatment |
+|---|---|---|
+| Document_Record_ID | Document_Revisions.Document_Revision_ID | Preserve the value where unique and collision-safe; otherwise quarantine for explicit ID mapping. |
+| Project_ID | Document_Revisions.Project_ID | Required typed FK to Projects; all related records must share the Project. |
+| Document_Number | Document_Revisions.Document_Number | Preserve exact document series key within Project. |
+| Title | Document_Revisions.Title | Preserve historical text; new writes require nonblank value. |
+| Document_Type | Document_Revisions.Document_Type | Preserve source value; do not invent an enum. |
+| Revision | Document_Revisions.Revision_Number | Preserve integer; validate uniqueness, gaps, ordering and full predecessor chain. |
+| Status | Document_Revisions.Revision_Status | Current-state projection from append-only revision events; only known states accepted, no normalization. |
+| Transmittal_Number | Document_Transmittals.Transmittal_Number | Move to separate transmittal entity; preserve exact number and Project uniqueness. |
+| Transmittal_Issued_By / Transmittal_Issued_At | Document_Transmittal_Events actor snapshot / Event_At | Create issue event only where the source transmittal identity is unambiguous; email is not a User FK. |
+| Transmittal_Received_By / Transmittal_Received_At / Transmittal_Receipt_Comments | Migration evidence only | Preserve as unverified historical receipt snapshots. Do not create a recipient assignment or accepted receipt without contemporaneous exact assignment/identity evidence. |
+| Reviewer_Comments | Document_Revision_Events.Review_Comments | Attach to the exact decision event only when status, actor and timestamp agree; otherwise retain as exception evidence. |
+| Submitted_By / Submitted_At | Document_Revision_Review_Attempts submitter snapshot / Submitted_At | Preserve only the attempt supported by the source snapshot. Do not fabricate earlier attempts hidden by the current-row model. |
+| Reviewed_By / Reviewed_At | Document_Revision_Events actor snapshot / Event_At | Preserve exact actor/time snapshot; link User_ID only when uniquely proven. |
+| Approved_By / Approved_At | Document_Revision_Events actor snapshot / Event_At for Approved event | Preserve independently from Reviewed_By/At; conflicting snapshots become exceptions, not a chosen value. |
+| Expiry_Date | Document_Revisions.Expiry_Date | Optional date; preserve exact date semantics. |
+| Drive_File_ID | Document_Revisions.Drive_File_ID | Preserve exact external file ID; verify existence/access in authorized preflight; never substitute silently. |
+| Supersedes_Document_Record_ID | Document_Revisions.Supersedes_Document_Revision_ID | Typed self-reference through explicit ID map; same Project/document series, latest Approved predecessor, sequence and cycle checks. |
+| Created_By / Created_At | Document_Revision_Events actor snapshot / Event_At for Created event | Preserve source snapshots; stable User_ID only on exact identity evidence. |
+| Updated_At | Source_Last_Updated_At_Snapshot in migration evidence | Preserve exact source timestamp. Source has no Updated_By; do not invent actor or event type. |
+
+### 16.1 Historical attempt and receipt limits
+
+The source revision row contains only its current submitter/reviewer/approval snapshots. It does not prove a complete historical series of review attempts. Migration may create only the attempt/event records supported by exact source evidence; earlier attempts not present in source records remain an evidence gap, not synthetic history.
+
+The source receipt fields are a single historical snapshot without a persisted intended-recipient assignment. Preserve the recipient email, timestamp and comments as unverified migration evidence. Do not create `Transmittal_Recipient_Assignments` or `Transmittal_Receipts`, and do not mark a historical transmittal fully or partially received, unless contemporaneous independent evidence proves each exact assignment and receipt. Caller-supplied email and matching current User email are not sufficient.
+
+### 16.2 Identity and revision-chain controls
+
+Email actor fields remain immutable identity snapshots, not User foreign keys. A target `User_ID` link may be populated only where the historical actor maps uniquely and with evidence; otherwise preserve the snapshot and leave the stable identity link unresolved. New target events use stable authenticated `User_ID` plus the required identity snapshot.
+
+The source self-reference `Supersedes_Document_Record_ID` maps to `Document_Revisions.Supersedes_Document_Revision_ID`. Before migration or new revision creation, validate exact-one predecessor, Project/document-number equality, sequence, uniqueness, gaps, cycles and Approved predecessor status. Ambiguous chains remain quarantined.
+
+No physical schema or migration status is promoted by this reconciliation. All 26 source fields remain subject to complete type/nullability/default/consumer/acceptance closure and explicit schema approval.
