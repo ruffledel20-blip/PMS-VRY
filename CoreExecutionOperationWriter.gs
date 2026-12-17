@@ -126,7 +126,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     var requestId = requiredText(operationContext.Request_ID,'Request_ID',false);
     var actorUserId = requiredText(operationContext.Actor_User_ID,'Actor_User_ID',false);
     var actorSnapshot = requiredText(operationContext.Actor_Identity_Snapshot,'Actor_Identity_Snapshot',false);
-    var projectId = requiredText(operationContext.Project_ID,'Project_ID',true);
+    var projectId = requiredText(operationContext.Project_ID,'Project_ID',false);
     var operationId = requiredText(operationContext.Operation_ID,'Operation_ID',false);
     if (!/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) throw new Error('OPERATION_ID_INVALID');
     var sequence = operationContext.Operation_Sequence;
@@ -141,7 +141,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     var entityKey = requiredText(input.entityKey,'Entity_Key',false);
     var entityId = requiredText(input.entityId,'Entity_ID',false);
     var actionKey = requiredText(input.actionKey,'Action_Key',false);
-    var operationProjectId = requiredText(input.projectId,'Project_ID',true);
+    var operationProjectId = requiredText(input.projectId,'Project_ID',false);
     var reason = requiredText(input.reason,'Reason',false);
     if (contract.entityKeys.indexOf(entityKey) === -1 ||
         contract.actionKeys.indexOf(actionKey) === -1) throw new Error('OPERATION_ENTITY_ACTION_NOT_ALLOWED');
@@ -155,13 +155,17 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     if (!create && (input.beforeImage == null || typeof input.beforeImage !== 'object')) {
       throw new Error('BEFORE_IMAGE_REQUIRED');
     }
-    if (!input.afterImage || typeof input.afterImage !== 'object') throw new Error('AFTER_IMAGE_REQUIRED');
+    if (!input.afterImage || typeof input.afterImage !== 'object' || Array.isArray(input.afterImage)) throw new Error('AFTER_IMAGE_REQUIRED');
+    if (!create && Array.isArray(input.beforeImage)) throw new Error('BEFORE_IMAGE_INVALID');
     if (create && intent.beforeImageEvidenceId !== '') throw new Error('CREATE_BEFORE_EVIDENCE_MUST_BE_BLANK');
     if (!create && !intent.beforeImageEvidenceId) throw new Error('BEFORE_EVIDENCE_ID_REQUIRED');
     if (!intent.afterImageEvidenceId) throw new Error('AFTER_EVIDENCE_ID_REQUIRED');
 
     var attemptNumber = input.attemptNumber == null ? 1 : input.attemptNumber;
     if (!Number.isInteger(attemptNumber) || attemptNumber < 1) throw new Error('OPERATION_ATTEMPT_INVALID');
+    var currentEntity = port.readEntity(entityKey,entityId);
+    if (create && currentEntity !== null) throw new Error('CREATE_ENTITY_ALREADY_EXISTS');
+    if (!create && !same(currentEntity,input.beforeImage)) throw new Error('STALE_BEFORE_IMAGE');
     var beforeJson = create ? '' : physical.pmsCorePhysicalCanonicalJson(input.beforeImage);
     var afterJson = physical.pmsCorePhysicalCanonicalJson(input.afterImage);
     var beforeEvidence = create ? null :
