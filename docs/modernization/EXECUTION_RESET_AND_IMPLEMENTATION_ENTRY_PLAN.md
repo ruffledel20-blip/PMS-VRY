@@ -1,6 +1,6 @@
 ## LATEST OFFLINE IDENTITY-CONFORMANCE IMPLEMENTATION — 2026-12-17
 
-**Authoritative branch HEAD:** `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998` (verified after the implementation commits).  
+**Code/test checkpoint:** `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998`; subsequent commits in this branch update the monitoring and handoff documents only.  
 **Preceding live HEAD:** `1154a7eac977207aed16a4fb5c0f0b4097bcf1c9`.  
 **Non-authoritative main:** `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`.
 
@@ -30,10 +30,10 @@ Run the focused `tests/core_execution_domain.test.js` test and the complete repo
 - User direction is now binding as DEC-026: reuse existing PMS-VRY source capabilities and parameters; no feature expansion or parallel modules/tables without an evidenced essential need.
 - Source capability census confirms the application already contains project setup, hierarchy, schedule/calendar/dependency/Gantt/baseline, progress/EVM, milestones/deliverables, risk/issue, workload, procurement/financial and reporting/client-presentation paths.
 - The approved 14-table Core Execution schema is a first vertical slice only; it does not replace or complete the 47-table source inventory. The runtime manifest still uses source-era hierarchy storage mappings and is not authoritative; full target generator/consumer parity remains OPEN (PMS-SCH-037 / DEP-129).
-- New conformance finding under existing PMS-SEC-005: `CoreExecutionDomain.gs` allows email-only Assignment matching when actor User_ID is missing, and a test explicitly expects it. DEC-016 requires exact stable User_ID; email is not an authorization key. This is not a new feature; remove the fallback and change the test during offline implementation. PMS-SEC-005 and TST-SEC-001 remain OPEN/NOT_STARTED.
+- The exact email-only fallback defect in `CoreExecutionDomain.gs` was corrected in offline source commit `6b04a5f0e6f181bc132df8fbe47fc808d909de1c`; its contradictory test was replaced and a second missing-Assignment-User_ID case added in `5ed1a07b642d46ceebeb8f21e0eb53e38e28d998`. Focused and full offline regression are pending execution. The wider `PMS-SEC-005` finding remains OPEN because legacy assignment identity/synchronization behavior elsewhere in the source also requires reconciliation. PMS-SEC-005 and TST-SEC-001 remain OPEN/NOT_STARTED.
 - Latest complete offline CI: [run 50000771921](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50000771921), **177/177 passed** on documentation commit `ebbdca1c017b0850a703226a4f1b5906ba209756`. The pass includes the contradictory email-fallback test and therefore is not security-conformance closure.
 - Scope/status: WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; 90 acceptance scenarios NOT_STARTED. No finding/dependency/gate is closed.
-- Next: finish the evidence-backed source-to-target field/relationship/consumer crosswalk for existing feature domains, correct the exact User_ID defect in offline implementation, then align schema generator/diagnostics/consumers and prepare separately authorized TEST validation. No new features; no live/TEST/Production mutation or costs.
+- Next: verify the exact User_ID correction with focused and complete offline regression; then finish the evidence-backed source-to-target field/relationship/consumer crosswalk for existing feature domains and align schema generator/diagnostics/consumers. Prepare separately authorized TEST validation only after design and offline prerequisites. No new features; no live/TEST/Production mutation or costs.
 
 ---
 
