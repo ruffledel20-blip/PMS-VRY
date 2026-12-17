@@ -128,7 +128,7 @@ Ordered headers:
 - `Scope_Key` + nonblank `Idempotency_Key` unique for the lifetime of the ledger; expired rows are not reused or deleted.
 - Same key + same fingerprint returns the recorded terminal response; same key + different fingerprint rejects as conflict.
 - IN_PROGRESS/INDETERMINATE is never blindly retried; require trusted-Administrator reconciliation with verified business after-state and audit evidence.
-- `Status` uses the approved request state machine; exact transitions must be covered by acceptance tests before implementation.
+- `Status` uses the exact request state machine registered in `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`; the offline schema validator checks the status set and allowed transitions. Runtime transition behavior, event append/read-back and trusted reconciliation still require integration acceptance before implementation.
 - `Project_ID` is nullable only for genuinely global endpoints; never infer Project scope from the client.
 - `Actor_User_ID` FK and `Actor_Identity_Snapshot` are separate; snapshot is immutable.
 - `Expires_At` controls replay eligibility only; it is not a deletion instruction. No automatic pruning in the first implementation.
