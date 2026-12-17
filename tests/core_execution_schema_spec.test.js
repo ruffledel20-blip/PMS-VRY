@@ -210,7 +210,9 @@ test('schema specification records all event-specific detail payload contracts',
   assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.allowed_fields, ['operationId', 'operationIds']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.required_fields, ['endpoint']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_FAILED.required_fields, ['endpoint', 'failure']);
-  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields, ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields, ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId', 'changeSetId', 'appliedOperationCount', 'changeSetStatus']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.allowed_fields, ['endpoint', 'changeSetId', 'changeRequestId', 'reconciliationOfRequestId']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.RECONCILIATION_RESOLVED.allowed_fields, ['resolution', 'evidenceRefs', 'reconciliationRequestId', 'changeSetId']);
   for (const type of ['REQUEST_COMPLETED', 'REQUEST_FAILED', 'POST_COMMIT_FINAL_FLUSH_FAILURE', 'RESET_INVALIDATED', 'RECONCILIATION_RESOLVED', 'RECONCILIATION_RESUMED']) {
     assert.ok(spec.event_details_contracts.request.event_types[type], 'missing request event type ' + type);
   }
@@ -226,7 +228,7 @@ test('request state machine rejects unapproved transitions and terminal-state re
   const base = readSpec();
   assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'COMPLETED' && t.event_type === 'REQUEST_COMPLETED'));
   assert.ok(base.request_state_machine.transitions.some(t => t.from === 'IN_PROGRESS' && t.to === 'FAILED' && t.event_type === 'REQUEST_FAILED'));
-  assert.deepEqual(base.event_details_contracts.request.event_types.REQUEST_FAILED.allowed_fields, ['endpoint', 'failure']);
+  assert.deepEqual(base.event_details_contracts.request.event_types.REQUEST_FAILED.allowed_fields, ['endpoint', 'failure', 'changeSetId', 'changeRequestId']);
   assert.equal(base.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields.includes('operationId'), false);
   const invalid = readSpec();
   invalid.request_state_machine.transitions.push({
