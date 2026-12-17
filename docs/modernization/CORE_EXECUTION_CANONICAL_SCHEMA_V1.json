@@ -1082,25 +1082,25 @@
       {
         "from": "IN_PROGRESS",
         "to": "INDETERMINATE",
-        "event_type": "REQUEST_FAILED",
-        "authority": "transaction_coordinator"
-      },
-      {
-        "from": "IN_PROGRESS",
-        "to": "RECONCILIATION_REQUIRED",
-        "event_type": "REQUEST_FAILED",
+        "event_type": "MUTATION_FAILED",
         "authority": "transaction_coordinator"
       },
       {
         "from": "IN_PROGRESS",
         "to": "INDETERMINATE",
-        "event_type": "MUTATION_FAILED",
+        "event_type": "REQUEST_FAILED",
         "authority": "transaction_coordinator"
       },
       {
         "from": "IN_PROGRESS",
         "to": "RECONCILIATION_REQUIRED",
         "event_type": "MUTATION_FAILED",
+        "authority": "transaction_coordinator"
+      },
+      {
+        "from": "IN_PROGRESS",
+        "to": "RECONCILIATION_REQUIRED",
+        "event_type": "REQUEST_FAILED",
         "authority": "transaction_coordinator"
       },
       {
@@ -1128,7 +1128,19 @@
         "authority": "trusted_administrator"
       },
       {
+        "from": "RECONCILIATION_REQUIRED",
+        "to": "COMPLETED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
         "from": "INDETERMINATE",
+        "to": "FAILED",
+        "event_type": "RECONCILIATION_RESOLVED",
+        "authority": "trusted_administrator"
+      },
+      {
+        "from": "RECONCILIATION_REQUIRED",
         "to": "FAILED",
         "event_type": "RECONCILIATION_RESOLVED",
         "authority": "trusted_administrator"
@@ -1137,18 +1149,6 @@
         "from": "INDETERMINATE",
         "to": "IN_PROGRESS",
         "event_type": "RECONCILIATION_RESUMED",
-        "authority": "trusted_administrator"
-      },
-      {
-        "from": "RECONCILIATION_REQUIRED",
-        "to": "COMPLETED",
-        "event_type": "RECONCILIATION_RESOLVED",
-        "authority": "trusted_administrator"
-      },
-      {
-        "from": "RECONCILIATION_REQUIRED",
-        "to": "FAILED",
-        "event_type": "RECONCILIATION_RESOLVED",
         "authority": "trusted_administrator"
       },
       {
