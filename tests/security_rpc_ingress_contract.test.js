@@ -143,7 +143,7 @@ function createReplayRecordPolicyHarness(record, options) {
   };
   vm.runInNewContext(
     functionBody('authorizeProjectRecordReplay_') +
-      '\\nthis.authorizeProjectRecordReplay_ = authorizeProjectRecordReplay_;',
+      '\nthis.authorizeProjectRecordReplay_ = authorizeProjectRecordReplay_;',
     sandbox
   );
   return { authorize: sandbox.authorizeProjectRecordReplay_, calls };
