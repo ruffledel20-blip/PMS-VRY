@@ -242,7 +242,6 @@ test('quality inspection result replay requires the current approved permission 
   );
   assert.equal(result, true);
 });
-\n
 function createCompletedReplayHarness(currentContext, policyResult) {
   const calls = [];
   const sandbox = {
