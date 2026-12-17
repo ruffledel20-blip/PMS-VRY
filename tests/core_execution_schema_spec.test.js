@@ -280,3 +280,34 @@ test('request state machine rejects unapproved transitions and terminal-state re
   const eventReport = validator.validateSchemaSpec(missingEvent);
   assert.ok(eventReport.errors.some(error => error.code === 'EVENT_TYPE_SET_MISMATCH'));
 });
+
+
+test('schema contract defines evidence-based same-request no-commit reconciliation without physical columns', () => {
+  const report = validator.validateCoreExecutionPackage(rootDir);
+  assert.equal(report.valid,true,JSON.stringify(report.errors,null,2));
+  const spec = readSpec();
+  const contract = spec.operation_reconciliation_contract.no_commit_resolution;
+  assert.equal(contract.authority,'independent_trusted_administrator');
+  assert.equal(contract.resolved_status,'ROLLED_BACK');
+  assert.equal(contract.physical_schema_change,false);
+  assert.ok(contract.required_checks.includes('no_Audit_Logs_row_for_intended_Audit_ID'));
+  assert.ok(contract.required_checks.includes('current_entity_equals_exact_before_image_or_create_absence'));
+  const operation = spec.tables.find(table=>table.name==='Core_Execution_Operation_Journal');
+  assert.deepEqual(operation.headers,validator.EXPECTED_TABLE_HEADERS.Core_Execution_Operation_Journal);
+  assert.equal(operation.headers.includes('Reconciliation_ID'),false);
+});
+
+test('schema validator rejects weakened no-commit reconciliation evidence requirements', () => {
+  const spec = readSpec();
+  spec.operation_reconciliation_contract.no_commit_resolution.required_checks =
+    spec.operation_reconciliation_contract.no_commit_resolution.required_checks.filter(x=>x!=='no_Audit_Logs_row_for_intended_Audit_ID');
+  assert.ok(validator.validateSchemaSpec(spec).errors.some(error=>error.code==='OPERATION_RECONCILIATION_CONTRACT_MISMATCH'));
+
+  const changedEvent = readSpec();
+  changedEvent.event_details_contracts.operation.event_types.RECONCILIATION_RESOLVED.allowed_fields.pop();
+  assert.ok(validator.validateSchemaSpec(changedEvent).errors.some(error=>error.code==='EVENT_DETAILS_PAYLOAD_SCHEMA_MISMATCH'));
+
+  const changedConstraint = readSpec();
+  changedConstraint.event_details_contracts.operation.event_types.RECONCILIATION_RESOLVED.payload_constraints.resolution='TRUSTED_OVERRIDE';
+  assert.ok(validator.validateSchemaSpec(changedConstraint).errors.some(error=>error.code==='EVENT_DETAILS_PAYLOAD_CONSTRAINT_MISMATCH'));
+});
