@@ -312,3 +312,64 @@ test('completed replay rejects a policy denial after rebuilding current identity
   );
   assert.equal(harness.calls.some(x => x.type === 'policy'), true);
 });
+\n
+function createProjectReplayHarness(project, assignmentDenied) {
+  const calls = [];
+  const sandbox = {
+    DB_CONFIG: { TABS: { PROJECTS: 'Projects' } },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push({ type: 'permission', moduleName, action, projectId });
+      return { authenticated: true };
+    },
+    assertProjectAssignment_(ctx, projectId) {
+      calls.push({ type: 'assignment', projectId });
+      if (assignmentDenied) throw new Error('assignment revoked');
+      return ctx;
+    },
+    findRecordRowById_(tabName, idField, id) {
+      calls.push({ type: 'lookup', tabName, idField, id });
+      return project;
+    },
+    canonicalIdempotencyJson_(value) {
+      if (value === null || typeof value !== 'object') return JSON.stringify(value);
+      if (Array.isArray(value)) return '[' + value.map(sandbox.canonicalIdempotencyJson_).join(',') + ']';
+      return '{' + Object.keys(value).sort().map(key =>
+        JSON.stringify(key) + ':' + sandbox.canonicalIdempotencyJson_(value[key])
+      ).join(',') + '}';
+    },
+    isTruthySheetFlag_(value) {
+      return value === true || String(value || '').trim().toUpperCase() === 'TRUE';
+    }
+  };
+  vm.runInNewContext(
+    functionBody('authorizeProjectObjectReplay_') +
+      '\\nthis.authorizeProjectObjectReplay_ = authorizeProjectObjectReplay_;',
+    sandbox
+  );
+  return { authorize: sandbox.authorizeProjectObjectReplay_, calls };
+}
+
+test('Project update replay discloses only the exact current Project response to an assigned editor', () => {
+  const project = { Project_ID: 'PRJ-1', Project_Name: 'Current name', Updated_At: '2026-12-17 01:00:00', Is_Archived: 'FALSE' };
+  const harness = createProjectReplayHarness(project, false);
+  assert.equal(harness.authorize(
+    ['PRJ-1'], {},
+    JSON.stringify({ success: true, project }),
+    {}
+  ), true);
+  assert.deepEqual(harness.calls.map(x => x.type), ['permission', 'assignment', 'lookup']);
+  const stale = createProjectReplayHarness(project, false);
+  assert.equal(stale.authorize(
+    ['PRJ-1'], {},
+    JSON.stringify({ success: true, project: { ...project, Project_Name: 'Old name' } }),
+    {}
+  ), false);
+});
+
+test('Project archive and restore replay verify the current archived state without rejecting an archived Project', () => {
+  const archived = { Project_ID: 'PRJ-1', Project_Status: 'Archived', Is_Archived: 'TRUE' };
+  const harness = createProjectReplayHarness(archived, false);
+  assert.equal(harness.authorize(['PRJ-1', true], {}, JSON.stringify({ success: true, project: archived }), { archiveArg: 1 }), true);
+  const wrongState = createProjectReplayHarness(archived, false);
+  assert.equal(wrongState.authorize(['PRJ-1', false], {}, JSON.stringify({ success: true, project: archived }), { archiveArg: 1 }), false);
+});
