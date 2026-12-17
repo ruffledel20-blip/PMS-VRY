@@ -22,6 +22,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
   var issuedCapabilities = typeof WeakSet === 'function' ? new WeakSet() : null;
   var consumedCapabilities = typeof WeakSet === 'function' ? new WeakSet() : null;
   var capabilityModes = ['CALLER_OWNS_LOCK','TOP_LEVEL_TRANSFER'];
+  var issuedRequestContexts = typeof WeakSet === 'function' ? new WeakSet() : null;
 
   function clone(value) {
     if (Array.isArray(value)) return value.map(clone);
@@ -75,6 +76,102 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
         observed.payload !== serialized) throw new Error('REQUEST_EVENT_EVIDENCE_READBACK_MISMATCH');
     return {detailsEvidenceId: evidenceId};
   }
+  function auditIntentDescriptor(intent) {
+    return {
+      Audit_ID: intent.auditId,
+      Occurred_At: intent.occurredAt,
+      Resource_Key: intent.resourceKey,
+      Entity_Key: intent.entityKey,
+      Entity_ID: intent.entityId,
+      Project_ID: intent.projectId,
+      Action_Key: intent.actionKey,
+      Before_Image_Evidence_ID: intent.beforeImageEvidenceId,
+      After_Image_Evidence_ID: intent.afterImageEvidenceId,
+      Reason: intent.reason
+    };
+  }
+  function validateAuditIntents(intents, projectId) {
+    if (intents === undefined) return [];
+    if (!Array.isArray(intents) || intents.length < 1 || intents.length > 101) {
+      throw new Error('AUDIT_INTENT_CARDINALITY_INVALID');
+    }
+    var contract = dependencies.auditIntentContract || {};
+    var resources = contract.resources || [];
+    var actions = contract.actions || [];
+    var entityKeys = contract.entityKeys || [];
+    if (!resources.length || !actions.length || !entityKeys.length) {
+      throw new Error('AUDIT_INTENT_CONTRACT_REQUIRED');
+    }
+    var seen = Object.create(null);
+    var allowed = [
+      'auditId','sequence','descriptorFingerprint','resourceKey','actionKey',
+      'entityKey','entityId','projectId','occurredAt','reason',
+      'beforeImageEvidenceId','afterImageEvidenceId'
+    ];
+    return intents.map(function (source, index) {
+      if (!source || typeof source !== 'object' || Array.isArray(source)) {
+        throw new Error('AUDIT_INTENT_OBJECT_REQUIRED:' + index);
+      }
+      Object.keys(source).forEach(function (key) {
+        if (allowed.indexOf(key) === -1) throw new Error('AUDIT_INTENT_FIELD_NOT_ALLOWED:' + key);
+      });
+      allowed.forEach(function (key) {
+        if (!Object.prototype.hasOwnProperty.call(source, key)) {
+          throw new Error('AUDIT_INTENT_FIELD_MISSING:' + key);
+        }
+      });
+      var item = clone(source);
+      if (typeof item.auditId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(item.auditId) || seen[item.auditId]) {
+        throw new Error('AUDIT_INTENT_ID_INVALID_OR_DUPLICATE');
+      }
+      seen[item.auditId] = true;
+      if (!Number.isInteger(item.sequence) || item.sequence !== index + 1) {
+        throw new Error('AUDIT_INTENT_SEQUENCE_INVALID');
+      }
+      if (typeof item.resourceKey !== 'string' ||
+          (item.resourceKey !== '' && resources.indexOf(item.resourceKey) === -1)) {
+        throw new Error('AUDIT_INTENT_RESOURCE_INVALID');
+      }
+      if (typeof item.actionKey !== 'string' || actions.indexOf(item.actionKey) === -1) {
+        throw new Error('AUDIT_INTENT_ACTION_INVALID');
+      }
+      if (typeof item.entityKey !== 'string' || typeof item.entityId !== 'string' ||
+          ((item.entityKey === '') !== (item.entityId === '')) ||
+          (item.entityKey !== '' && entityKeys.indexOf(item.entityKey) === -1)) {
+        throw new Error('AUDIT_INTENT_TYPED_ENTITY_INVALID');
+      }
+      if (typeof item.projectId !== 'string' || item.projectId !== item.projectId.trim() ||
+          (item.projectId !== projectId && item.resourceKey !== 'Portfolio')) {
+        throw new Error('AUDIT_INTENT_PROJECT_SCOPE_INVALID');
+      }
+      if (item.resourceKey === '' && (item.entityKey !== '' || item.entityId !== '' || item.projectId !== '')) {
+        throw new Error('AUDIT_INTENT_GLOBAL_SCOPE_INVALID');
+      }
+      if (typeof item.occurredAt !== 'string' || !Number.isFinite(Date.parse(item.occurredAt)) ||
+          new Date(item.occurredAt).toISOString() !== item.occurredAt) {
+        throw new Error('AUDIT_INTENT_TIMESTAMP_INVALID');
+      }
+      if (typeof item.reason !== 'string' || !item.reason.trim() || item.reason.length > 500) {
+        throw new Error('AUDIT_INTENT_REASON_INVALID');
+      }
+      ['beforeImageEvidenceId','afterImageEvidenceId'].forEach(function (field) {
+        if (typeof item[field] !== 'string' ||
+            (item[field] !== '' && !/^[A-Za-z0-9._:-]{1,128}$/.test(item[field]))) {
+          throw new Error('AUDIT_INTENT_EVIDENCE_ID_INVALID:' + field);
+        }
+      });
+      if (typeof item.descriptorFingerprint !== 'string' ||
+          !/^[a-f0-9]{64}$/.test(item.descriptorFingerprint)) {
+        throw new Error('AUDIT_INTENT_FINGERPRINT_INVALID');
+      }
+      var expectedFingerprint = port.sha256(physical.pmsCorePhysicalCanonicalJson(auditIntentDescriptor(item)));
+      if (item.descriptorFingerprint !== expectedFingerprint) {
+        throw new Error('AUDIT_INTENT_DESCRIPTOR_TAMPERED');
+      }
+      return freezeDeep(item);
+    });
+  }
+
   function appendReservedEvent(request, actor, endpoint, extraDetails) {
     var details = Object.assign({endpoint: endpoint}, extraDetails || {});
     var detailRef = makeEventDetailsEvidence(request.Request_ID, details);
@@ -172,7 +269,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
         throw new Error('INVALID_PAYLOAD_FINGERPRINT');
       }
 
-      var requestId = '';
+      var auditIntents = validateAuditIntents(input.auditIntents, projectId);\n      var requestId = '';
       var scopeKey;
       if (idempotent) {
         scopeKey = port.makeScopeKey(actor.userId, endpoint, projectId, key);
@@ -223,17 +320,16 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
       if (!observedRequest || !same(observedRequest, request)) {
         throw new Error('REQUEST_APPEND_READBACK_MISMATCH');
       }
-      appendReservedEvent(observedRequest, actor, endpoint, preflight.eventDetails || {});
-      result = {
-        replayed: false, response: null, requestId: requestId,
-        context: freezeDeep({
-          Request_ID: requestId, Actor_User_ID: actor.userId,
-          Actor_Identity_Snapshot: actor.identitySnapshot, Endpoint: endpoint,
-          Project_ID: projectId, Idempotency_Key: key, Scope_Key: scopeKey,
-          Payload_Fingerprint: fingerprint, Lock_Owner_Mode: mode,
-          Audit_Intents: []
-        })
-      };
+      var reservationDetails = clone(preflight.eventDetails || {});\n      if (auditIntents.length) reservationDetails.auditIntents = auditIntents.map(clone);\n      appendReservedEvent(observedRequest, actor, endpoint, reservationDetails);
+      var requestContext = freezeDeep({
+        Request_ID: requestId, Actor_User_ID: actor.userId,
+        Actor_Identity_Snapshot: actor.identitySnapshot, Endpoint: endpoint,
+        Project_ID: projectId, Idempotency_Key: key, Scope_Key: scopeKey,
+        Payload_Fingerprint: fingerprint, Lock_Owner_Mode: mode,
+        Audit_Intents: auditIntents
+      });
+      if (issuedRequestContexts) issuedRequestContexts.add(requestContext);
+      result = {replayed: false, response: null, requestId: requestId, context: requestContext};
       return result;
     } catch (error) {
       operationError = error;
@@ -251,9 +347,34 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
     }
   }
 
+  function forOperation(requestContext, sequence, operationId) {
+    if (!issuedRequestContexts || !requestContext || !issuedRequestContexts.has(requestContext)) {
+      throw new Error('REQUEST_CONTEXT_NOT_ISSUED_BY_COORDINATOR');
+    }
+    if (!Number.isInteger(sequence) || sequence < 1 || sequence > requestContext.Audit_Intents.length) {
+      throw new Error('OPERATION_SEQUENCE_OUT_OF_AUDIT_INTENT_RANGE');
+    }
+    if (typeof operationId !== 'string' || !/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) {
+      throw new Error('OPERATION_ID_INVALID');
+    }
+    var intent = requestContext.Audit_Intents[sequence - 1];
+    return freezeDeep({
+      Request_ID: requestContext.Request_ID,
+      Actor_User_ID: requestContext.Actor_User_ID,
+      Actor_Identity_Snapshot: requestContext.Actor_Identity_Snapshot,
+      Project_ID: requestContext.Project_ID,
+      Operation_ID: operationId,
+      Operation_Sequence: sequence,
+      Audit_ID: intent.auditId,
+      Audit_Descriptor_Fingerprint: intent.descriptorFingerprint,
+      Audit_Intent: intent
+    });
+  }
+
   return Object.freeze({
     createLockCapability: createLockCapability,
-    reserve: reserve
+    reserve: reserve,
+    forOperation: forOperation
   });
 }
 
