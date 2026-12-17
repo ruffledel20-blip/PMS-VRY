@@ -8,6 +8,7 @@ const vm = require('node:vm');
 
 const code = fs.readFileSync(path.join(__dirname, '..', 'Code.gs'), 'utf8');
 const security = fs.readFileSync(path.join(__dirname, '..', 'Security.gs'), 'utf8');
+const governance = fs.readFileSync(path.join(__dirname, '..', 'Governance.gs'), 'utf8');
 
 function extractFunction(source, name) {
   const start = source.indexOf('function ' + name + '(');
@@ -248,4 +249,50 @@ test('new User creation preserves every pre-existing email-matched assignment ro
   assert.match(createUser, /Pre-existing assignment matched by email changed during user creation/);
   assert.match(createUser, /preservedFields\.every\(function \(field\) \{ return sameValue\(row\[field\], original\[field\]\); \}\)/);
   assert.doesNotMatch(createUser, /original\.User_ID, newUser\.User_ID/);
+});
+
+
+function governanceSandbox(assignments, users, projects) {
+  const sandbox = {
+    DB_CONFIG: { TABS: { USERS: 'Users', PROJECTS: 'Projects', PROJECT_ASSIGNMENTS: 'Project_Assignments' } },
+    getTableRecords_(tab) {
+      if (tab === 'Users') return users;
+      if (tab === 'Projects') return projects;
+      return assignments;
+    },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').trim().toUpperCase() === 'TRUE'; }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext([
+    extractFunction(code, 'isProjectAssignmentActive_'),
+    extractFunction(code, 'isProjectAssignmentForUser_'),
+    extractFunction(code, 'getUserAssignedProjectIds_'),
+    extractFunction(governance, 'assertGovernanceProjectUser_')
+  ].join('\\n'), sandbox);
+  return sandbox;
+}
+
+test('Governance user validation requires exact stable User_ID assignment identity', () => {
+  const user = { User_ID: 'U-1', Email: 'same@example.com', Is_Active: 'TRUE' };
+  const project = { Project_ID: 'P-1', Is_Archived: 'FALSE' };
+  const valid = governanceSandbox([
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ], [user], [project]);
+  assert.equal(valid.assertGovernanceProjectUser_('P-1', 'same@example.com', 'Approver'), user);
+
+  const emailOnly = governanceSandbox([
+    { Assignment_ID: 'A-1', User_ID: '', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ], [user], [project]);
+  assert.throws(
+    () => emailOnly.assertGovernanceProjectUser_('P-1', 'same@example.com', 'Approver'),
+    /exact, explicitly active User_ID Project Assignment/
+  );
+
+  const nonCanonicalLifecycle = governanceSandbox([
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'active', Is_Active: 'TRUE' }
+  ], [user], [project]);
+  assert.throws(
+    () => nonCanonicalLifecycle.assertGovernanceProjectUser_('P-1', 'same@example.com', 'Approver'),
+    /exact, explicitly active User_ID Project Assignment/
+  );
 });
