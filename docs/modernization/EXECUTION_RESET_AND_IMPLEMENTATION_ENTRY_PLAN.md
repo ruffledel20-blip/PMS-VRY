@@ -1,3 +1,9 @@
+# Latest verification addendum — 2026-12-17 — authoritative branch regression
+
+Authoritative branch HEAD: `30d1d63ced9b7e37aa28e078fecc93cb031e4210`. GitHub Actions [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935) executed every repository test file and passed **175/175**, 0 failures, on Node.js 24. The source/test baseline remains `bbc2764cffe933bd4bdf3676cc813dc02044bc30`; commits since that source baseline are documentation-only. The final lock-release flush recovery case passed. This remains offline regression evidence only, not Apps Script/Sheets integration, TEST acceptance, migration readiness or Production readiness. No implementation/environment gate is promoted.
+
+---
+
 # LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
