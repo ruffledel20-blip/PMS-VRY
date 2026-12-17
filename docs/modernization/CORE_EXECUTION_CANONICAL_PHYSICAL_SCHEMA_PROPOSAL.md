@@ -372,8 +372,8 @@ The request `Status` field is a current-state projection; `API_Request_Events` i
 
 **Controlled request event types and details**
 - `REQUEST_RESERVED`: required `endpoint`.
-- `MUTATION_COMPLETED`: required `operationIds` (array; one or more, supporting multi-operation requests).
-- `MUTATION_FAILED`: required `failure` and `compensation`.
+- `MUTATION_COMPLETED`: required `operationId` (the first/only operation for backward compatibility); optional `operationIds` array lists every operation in a multi-operation request.
+- `MUTATION_FAILED`: required `failure`; optional `operationId`/`operationIds` correlate the failed attempt. Compensation outcome is recorded in the corresponding Operation_Events; the request event does not duplicate it.
 - `POST_COMMIT_RESPONSE_FAILURE`: required `failure`.
 - `POST_COMMIT_FINAL_FLUSH_FAILURE`: required `failure`.
 - `RESET_INVALIDATED`: required bounded `reason`.
