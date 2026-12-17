@@ -129,17 +129,48 @@ function isProjectAssignmentActive_(assignment) {
   return status === 'Active' && explicitlyActive;
 }
 
+function isProjectAssignmentForUser_(assignment, userId) {
+  const uid = String(userId || '').trim();
+  return Boolean(uid && assignment && String(assignment.User_ID || '').trim() === uid);
+}
+
 function getUserAssignedProjectIds_(userId, email) {
   const uid = String(userId || '').trim();
-  const mail = String(email || '').trim().toLowerCase();
+  const suppliedEmail = String(email || '').trim().toLowerCase();
   if (!uid) return [];
-  return (getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || []).filter(function (a) {
-    const rowEmail = String(a.User_Email || '').trim().toLowerCase();
-    const emailConsistent = !rowEmail || !mail || rowEmail === mail;
-    return String(a.User_ID || '').trim() === uid && emailConsistent &&
-      isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
-  }).map(function (a) { return String(a.Project_ID).trim(); })
-    .filter(function (id, index, all) { return id && all.indexOf(id) === index; });
+  const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
+  const userMatches = users.filter(function (user) { return String(user.User_ID || '').trim() === uid; });
+  if (userMatches.length !== 1) return [];
+  const canonicalEmail = String(userMatches[0].Email || '').trim().toLowerCase();
+  if (suppliedEmail && canonicalEmail && suppliedEmail !== canonicalEmail) return [];
+
+  const assignments = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
+  const projects = getTableRecords_(DB_CONFIG.TABS.PROJECTS) || [];
+  const assignmentIdCounts = Object.create(null);
+  const activeProjectCounts = Object.create(null);
+  assignments.forEach(function (row) {
+    const id = String(row.Assignment_ID || '').trim();
+    if (id) assignmentIdCounts[id] = (assignmentIdCounts[id] || 0) + 1;
+    if (isProjectAssignmentForUser_(row, uid) && isProjectAssignmentActive_(row)) {
+      const pid = String(row.Project_ID || '').trim();
+      if (pid) activeProjectCounts[pid] = (activeProjectCounts[pid] || 0) + 1;
+    }
+  });
+  const result = [];
+  assignments.forEach(function (row) {
+    if (!isProjectAssignmentForUser_(row, uid) || !isProjectAssignmentActive_(row)) return;
+    const assignmentId = String(row.Assignment_ID || '').trim();
+    const projectId = String(row.Project_ID || '').trim();
+    const rowEmail = String(row.User_Email || '').trim().toLowerCase();
+    if (!assignmentId || assignmentIdCounts[assignmentId] !== 1 || !projectId ||
+        activeProjectCounts[projectId] !== 1 || (rowEmail && rowEmail !== canonicalEmail)) return;
+    const projectMatches = projects.filter(function (project) {
+      return String(project.Project_ID || '').trim() === projectId;
+    });
+    if (projectMatches.length !== 1) return;
+    if (result.indexOf(projectId) === -1) result.push(projectId);
+  });
+  return result;
 }
 
 function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, transactionTimestamp) {
@@ -150,13 +181,31 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   const desired = Array.isArray(requestedProjectIds)
     ? requestedProjectIds.map(function (id) { return String(id || '').trim(); }).filter(function (id, i, all) { return id && all.indexOf(id) === i; })
     : [];
+  if (!userId) throw new Error('A stable User_ID is required to synchronize Project assignments.');
+  const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
+  const userMatches = users.filter(function (u) { return String(u.User_ID || '').trim() === userId; });
+  if (userMatches.length !== 1) throw new Error('The exact User_ID must resolve to one Users record before assignment synchronization.');
+
   const projects = getTableRecords_(DB_CONFIG.TABS.PROJECTS) || [];
-  const known = {};
-  projects.forEach(function (p) { if (p.Project_ID) known[String(p.Project_ID).trim()] = true; });
-  desired.forEach(function (pid) { if (!known[pid]) throw new Error('Cannot assign user to unknown Project_ID: ' + pid); });
+  const projectCounts = Object.create(null);
+  projects.forEach(function (p) {
+    const pid = String(p.Project_ID || '').trim();
+    if (pid) projectCounts[pid] = (projectCounts[pid] || 0) + 1;
+  });
+  desired.forEach(function (pid) {
+    if (projectCounts[pid] !== 1) throw new Error('Project_ID must resolve to exactly one Projects record: ' + pid);
+  });
 
   const sheetRows = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
-  if (!userId) throw new Error('A stable User_ID is required to synchronize Project assignments.');
+  const globalAssignmentIds = Object.create(null);
+  sheetRows.forEach(function (row) {
+    const id = String(row.Assignment_ID || '').trim();
+    if (!id) return;
+    globalAssignmentIds[id] = (globalAssignmentIds[id] || 0) + 1;
+  });
+  Object.keys(globalAssignmentIds).forEach(function (id) {
+    if (globalAssignmentIds[id] !== 1) throw new Error('Duplicate Assignment_ID exists globally; resolve the identity collision before synchronization: ' + id);
+  });
   const activeRows = sheetRows.filter(function (a) {
     return String(a.User_ID || '').trim() === userId && isProjectAssignmentActive_(a);
   });
@@ -169,7 +218,6 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   }
   const activeByProject = {};
   const activeAssignmentCounts = Object.create(null);
-  const activeAssignmentIds = Object.create(null);
   activeRows.forEach(function (a) {
     const pid = String(a.Project_ID || '').trim();
     const assignmentId = String(a.Assignment_ID || '').trim();
@@ -180,10 +228,6 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
     if (activeAssignmentCounts[pid] > 1) {
       throw new Error('Multiple active Project_Assignments rows exist for this user and project (' + pid + '); resolve the duplicate active assignment before synchronizing user access.');
     }
-    if (activeAssignmentIds[assignmentId]) {
-      throw new Error('Duplicate active Assignment_ID exists for this user; repair Project_Assignments before synchronizing access: ' + assignmentId);
-    }
-    activeAssignmentIds[assignmentId] = true;
     activeByProject[pid] = a;
   });
   const now = transactionTimestamp || getNowTimestamp_();
@@ -199,6 +243,12 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
     if (match) maxAssignmentNumber = Math.max(maxAssignmentNumber, Number(match[1]));
   });
   desired.forEach(function (pid) {
+    const project = projects.filter(function (row) { return String(row.Project_ID || '').trim() === pid; })[0];
+    const archived = project && (isTruthySheetFlag_(project.Is_Archived) ||
+      String(project.Project_Status || '').trim().toLowerCase() === 'archived');
+    if (archived && !activeByProject[pid]) {
+      throw new Error('Cannot create a new Project_Assignments grant for an archived Project_ID: ' + pid);
+    }
     if (activeByProject[pid]) {
       assignmentUpdates.push({ id:activeByProject[pid].Assignment_ID, updates:{
         Assigned_Role:role, Project_Role:role,
@@ -711,10 +761,15 @@ function apiUpdateUser(userId, payload) {
     // first write. The same ScriptLock remains held through mutation and rollback.
     invalidateTableCache_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS);
     const oldAssignments = (getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || []).filter(function (a) {
-      const assignmentUserId = String(a.User_ID || '').trim();
-      const assignmentEmail = String(a.User_Email || '').trim().toLowerCase();
-      return assignmentUserId === String(userId) || assignmentEmail === oldEmail || (email && assignmentEmail === email);
+      return isProjectAssignmentForUser_(a, userId);
     }).map(function (a) { return Object.assign({}, a); });
+    const conflictingActiveAssignments = oldAssignments.filter(function (a) {
+      const rowEmail = String(a.User_Email || '').trim().toLowerCase();
+      return isProjectAssignmentActive_(a) && rowEmail && rowEmail !== oldEmail;
+    });
+    if (conflictingActiveAssignments.length) {
+      throw new Error('An active Project_Assignments row has a User_Email that conflicts with its exact User_ID; resolve the identity mismatch before updating the user.');
+    }
     invalidateTableCache_(DB_CONFIG.TABS.AUTH_SESSIONS);
     const oldSessions = (getTableRecords_(DB_CONFIG.TABS.AUTH_SESSIONS) || []).filter(function (r) {
       return String(r.User_ID || '') === String(userId);
@@ -763,17 +818,21 @@ function apiUpdateUser(userId, payload) {
       const assignmentUpdateTimestamp = getNowTimestamp_();
       try {
         (getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || []).forEach(function (a) {
-          const belongsToUser = (a.User_ID && String(a.User_ID).trim() === String(userId)) ||
-            String(a.User_Email || '').trim().toLowerCase() === oldEmail;
+          const belongsToUser = isProjectAssignmentForUser_(a, userId);
           // Assignment rows are lifecycle records. Profile changes synchronize
           // only currently operational assignments; completed/revoked/removed
           // and unknown lifecycle states remain immutable historical records.
           // Historical assignment snapshots are not rewritten by user-profile edits.
           if (belongsToUser && isProjectAssignmentActive_(a)) {
-            updateRecordById_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS, 'Assignment_ID', a.Assignment_ID, {
-              User_ID: userId, User_Email: email, Assigned_Role: roleName,
-              Project_Role: roleName, Last_Updated: assignmentUpdateTimestamp
-            });
+            const assignmentPatch = {
+              Assigned_Role: roleName,
+              Project_Role: roleName,
+              Last_Updated: assignmentUpdateTimestamp
+            };
+            // Update a present email snapshot only when it matched the user's
+            // before-image; never populate a blank or repair a conflicting snapshot.
+            if (String(a.User_Email || '').trim()) assignmentPatch.User_Email = email;
+            updateRecordById_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS, 'Assignment_ID', a.Assignment_ID, assignmentPatch);
           }
         });
         desiredAssignmentIds = payload.assignedProjectIds !== undefined ? payload.assignedProjectIds : getUserAssignedProjectIds_(userId, email);
@@ -784,9 +843,7 @@ function apiUpdateUser(userId, payload) {
         invalidateTableCache_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS);
         const allAssignmentRows = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
         const relatedAfterRows = allAssignmentRows.filter(function (row) {
-          const rowUserId = String(row.User_ID || '').trim();
-          const rowEmail = String(row.User_Email || '').trim().toLowerCase();
-          return rowUserId === String(userId) || rowEmail === oldEmail || (email && rowEmail === email);
+          return isProjectAssignmentForUser_(row, userId);
         });
         assertUniqueVisibleRowIds_(relatedAfterRows, 'Assignment_ID', 'User project assignment after-image');
         assignmentAfterImages = Object.create(null);
@@ -825,11 +882,10 @@ function apiUpdateUser(userId, payload) {
             }
             const originalUserId = String(original.User_ID || '').trim();
             const originalEmail = String(original.User_Email || '').trim().toLowerCase();
-            const directMatch = originalUserId === String(userId) || originalEmail === oldEmail;
+            const directMatch = isProjectAssignmentForUser_(original, userId);
             const assignmentActive = isProjectAssignmentActive_(original);
-            const helperMatch = directMatch || originalEmail === email;
-            const activeHelperMatch = helperMatch && assignmentActive;
-            const shouldUpdateProfileFields = directMatch || activeHelperMatch;
+            const activeHelperMatch = directMatch && assignmentActive;
+            const shouldUpdateProfileFields = directMatch;
             if (shouldUpdateProfileFields) {
               const profilePairs = [
                 [row.User_ID, original.User_ID, userId],
@@ -1035,9 +1091,7 @@ function apiUpdateUser(userId, payload) {
             }
           });
           const currentRelated = currentRows.filter(function (row) {
-            const rowId = String(row.User_ID || '').trim();
-            const rowEmail = String(row.User_Email || '').trim().toLowerCase();
-            return rowId === String(userId) || rowEmail === oldEmail || (email && rowEmail === email);
+            return isProjectAssignmentForUser_(row, userId);
           });
           const createdRows = currentRelated.filter(function (row) {
             return !originalById[String(row.Assignment_ID || '').trim()];
@@ -1661,19 +1715,12 @@ function apiToggleUserStatus(userId, setActive, reason) {
       ['Assignment_ID', 'User_ID', 'User_Email', 'Assignment_Status', 'Is_Active', 'Last_Updated']);
     const allAssignmentRows = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
     assertUniqueVisibleRowIds_(allAssignmentRows, 'Assignment_ID', 'User status assignment preflight');
-    const targetEmail = String(targetUser.Email || '').trim().toLowerCase();
     const relatedAssignments = allAssignmentRows.filter(function (row) {
-      return String(row.User_ID || '').trim() === id ||
-        (targetEmail && String(row.User_Email || '').trim().toLowerCase() === targetEmail);
+      return isProjectAssignmentForUser_(row, id);
     }).map(function (row) { return Object.assign({}, row); });
-    const assignmentBeforeImages = !setActive ? relatedAssignments.filter(function (row) {
-      const status = String(row.Assignment_Status == null ? '' : row.Assignment_Status).trim().toLowerCase();
-      const flagActive = row.Is_Active === undefined || row.Is_Active === ''
-        ? true : isTruthySheetFlag_(row.Is_Active);
-      // Repair active/inconsistent access flags without rewriting terminal or
-      // unknown lifecycle states. Blank status remains legacy-active until normalized.
-      return flagActive || !status || status === 'active';
-    }) : [];
+    const assignmentBeforeImages = !setActive
+      ? relatedAssignments.filter(isProjectAssignmentActive_)
+      : [];
     assignmentBeforeImages.forEach(function (row) {
       if (!String(row.Assignment_ID || '').trim()) {
         throw new Error('Cannot deactivate user: a related Project_Assignments row has no Assignment_ID.');
@@ -1716,11 +1763,7 @@ function apiToggleUserStatus(userId, setActive, reason) {
         assignmentTimestamp = getNowTimestamp_();
         assignmentMutationAttempted = true;
         const assignmentAfterImages = assignmentBeforeImages.map(function (row) {
-          const status = String(row.Assignment_Status == null ? '' : row.Assignment_Status).trim().toLowerCase();
-          const updates = { Is_Active: false, Last_Updated: assignmentTimestamp };
-          // Only an Active or legacy-blank lifecycle state transitions to Inactive.
-          // Completed, Revoked, Removed, and unknown states remain historically intact.
-          if (!status || status === 'active') updates.Assignment_Status = 'Inactive';
+          const updates = { Assignment_Status: 'Inactive', Is_Active: false, Last_Updated: assignmentTimestamp };
           return { id: row.Assignment_ID, updates: updates };
         });
         batchUpdateRecordsById_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS, 'Assignment_ID', assignmentAfterImages);
@@ -1758,8 +1801,7 @@ function apiToggleUserStatus(userId, setActive, reason) {
           if (beforeKeys.length !== currentKeys.length || !beforeKeys.every(function (key, index) {
             return key === currentKeys[index] && same(before[key], current[key]);
           })) throw new Error('Unrelated assignment fields changed during deactivation: ' + assignmentId);
-          const beforeStatus = String(before.Assignment_Status == null ? '' : before.Assignment_Status).trim().toLowerCase();
-          const expectedStatus = (!beforeStatus || beforeStatus === 'active') ? 'Inactive' : before.Assignment_Status;
+          const expectedStatus = 'Inactive';
           // Checkbox cells may be returned by Sheets as Boolean false rather
           // than the text "FALSE". Compare flags semantically, not by type.
           if (!same(current.Assignment_Status, expectedStatus) || !isExplicitFalseSheetFlag_(current.Is_Active) ||
@@ -1810,8 +1852,7 @@ function apiToggleUserStatus(userId, setActive, reason) {
             return key === currentKeys[index] && same(before[key], current[key]);
           })) throw new Error('Assignment differs from its before-image; restoration is unsafe: ' + assignmentId);
           const restore = {};
-          const beforeStatus = String(before.Assignment_Status == null ? '' : before.Assignment_Status).trim().toLowerCase();
-          const expectedStatus = (!beforeStatus || beforeStatus === 'active') ? 'Inactive' : before.Assignment_Status;
+          const expectedStatus = 'Inactive';
           [['Assignment_Status', expectedStatus], ['Is_Active', false], ['Last_Updated', assignmentTimestamp]].forEach(function (pair) {
             const key = pair[0], expected = pair[1];
             const original = before[key] == null ? '' : before[key];
