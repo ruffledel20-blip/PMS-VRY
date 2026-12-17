@@ -6756,7 +6756,6 @@ button, input, select, textarea { min-height: 2.25rem; }
       if (!body) return;
       const c = res.counts || {};
       const pid = APP_STATE.selectedProjectId || '';
-      const defaultSubj = 'PMO Health & Escalation Digest' + (pid ? ' — ' + pid : '');
 
       body.innerHTML = `
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -6819,34 +6818,6 @@ button, input, select, textarea { min-height: 2.25rem; }
         .apiExportUnifiedPmoDigest(APP_STATE.selectedProjectId || '', APP_STATE.pmoDigestOptions || {});
     }
 
-    function sendUnifiedDigestEmail_() {
-      const toVal = document.getElementById('digest-recipient-email')?.value || '';
-      const subjVal = document.getElementById('digest-subject-line')?.value || '';
-      const bodyVal = document.getElementById('unified-digest-textarea')?.value || '';
-      const btn = document.getElementById('btn-send-pmo-digest');
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = 'Sending...';
-      }
-
-      PMS_SERVER_RUN
-        .withSuccessHandler(() => {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = '✉ Send Digest Email';
-          }
-          alert('PMO digest email sent and recorded in Audit Logs.');
-        })
-        .withFailureHandler(err => {
-          if (btn) {
-            btn.disabled = false;
-            btn.textContent = '✉ Send Digest Email';
-          }
-          alert('Dispatch failed: ' + (err && err.message ? err.message : err));
-        })
-        .apiDispatchPmoDigestEmail(toVal, subjVal, bodyVal, APP_STATE.selectedProjectId || '');
-    }
 
     // ========================================================================
     // PHASE 17: AUTOMATED DIGEST TRIGGER & RUN HISTORY UI
