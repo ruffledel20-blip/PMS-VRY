@@ -1,3 +1,27 @@
+## CURRENT SESSION CHECKPOINT — PPCS audit-intent schema and prototype verification — 2026-12-17
+
+**Verified branch:** `modernization/control-baseline`; pre-refresh HEAD `b06058f7b6531d016199682aa2d0814bd9dfdd47`. The branch was 22 commits ahead and 0 behind prior documentation checkpoint `e20455103a661a30c6cbe4e1d886a52837559a01`. Live branches: `main` and `modernization/control-baseline`; `audit/repository-review` is absent.  
+**Latest exact-HEAD offline CI:** [run 50047287612](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50047287612) — SUCCESS; all repository test files ran. Offline only; not Apps Script/Sheets integration, TEST acceptance, migration or Production readiness.
+
+### Completed
+- Added and validated bounded `REQUEST_RESERVED.auditIntents` schema: optional 1–101 ordered entries, unique Audit_ID, contiguous sequence, SHA-256 canonical audit-row descriptor, resource/action and typed-entity constraints, Project scope, UTC timestamp, bounded reason and evidence references.
+- Added paired `auditId` / `descriptorFingerprint` fields to `OPERATION_PREPARED` and validator checks.
+- Added deterministic payload-boundary tests, including max cardinality and invalid reason/duplicate/mismatched intent cases.
+- Updated the injected-port physical adapter to construct the audit row/fingerprint before entity write and persist the intent in the immutable OPERATION_PREPARED event; test asserts it matches the final audit row.
+- Added Change Set apply/reconciliation Request_ID linkage details and acceptance tests without adding physical columns/tables.
+- Latest offline CI on the exact pre-documentation HEAD passed. No findings, dependencies, decisions or gates were closed.
+
+### Remaining gap
+The shared Mutation Request Coordinator and shared Canonical Audit Writer are not integrated into legacy RPC endpoints. The prototype still owns its lock/actor resolution, requires a nonblank key and supports one operation per request. Non-Core requests do not yet persist/consume auditIntents. The legacy Sheets adapter remains non-target. No live runtime or environment was accessed or changed.
+
+### Programme controls
+WP-03 **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**. DEC-026 scope discipline and all zero-cost, hierarchy, data-preservation, TEST-before-Production and explicit Production authorization safeguards remain binding. The reset plan remains valid.
+
+### Next exact action
+Finalize the shared Mutation Request Coordinator, hierarchy-only Core Execution Operation Writer and shared Canonical Audit Writer contracts as one interface. Specify immutable request context, lock ownership, stable actor and validated Project scope, keyed/non-idempotent reservation and replay, multi-operation sequencing, request-owned audit-intent persistence/chunking, and exact Audit_ID append/read-back/reconciliation. Add deterministic offline tests before endpoint integration. No live RPC, physical schema, TEST or Production changes are authorized.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS request context, endpoint map and audit adapter integration — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
