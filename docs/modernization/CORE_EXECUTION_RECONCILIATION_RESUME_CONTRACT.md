@@ -4,6 +4,8 @@
 **Date:** 2026-12-17.  
 **Authority:** existing DEC-016/017/018/019 contracts and the approved request/operation lifecycle; this document clarifies their safe reconciliation behavior. It does not authorize RPC integration, physical schema initialization, Apps Script/Sheets access, TEST execution, migration or deployment.
 
+**Offline prototype evidence:** `CoreExecutionOperationReconciler.gs` implements the single-attempt `resolveNoCommit` boundary. Exact-commit GitHub Actions run [50095738505](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50095738505) passed 272/272. The request-level `RECONCILIATION_RESUMED` transition, process-restart context rehydration and next-attempt allocation are not yet implemented.
+
 ## 1. Non-negotiable identity and history
 
 A resumed intent retains the original `API_Request_Ledger.Request_ID`, original actor ID/snapshot, canonical endpoint, validated Project_ID, payload fingerprint, idempotency scope and original reservation. The original `REQUEST_RESERVED` event and its ordered audit intents remain authoritative.
