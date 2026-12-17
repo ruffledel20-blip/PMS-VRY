@@ -185,7 +185,7 @@ test('matching completed request replays without another mutation or audit', () 
 
 test('blank idempotency key is rejected before lock acquisition or reservation', () => {
   const x = setup();
-  assert.throws(() => x.adapter.executeMutation(input({requestKey:''})), /INVALID_IDEMPOTENCY_KEY/);
+  assert.throws(() => x.adapter.executeMutation(input({requestKey:''})), /REQUIRED:requestKey/);
   assert.equal(x.fake.state.locked, false);
   assert.equal(x.fake.state.requests.length, 0);
   assert.equal(x.fake.state.requestEvents.length, 0);
