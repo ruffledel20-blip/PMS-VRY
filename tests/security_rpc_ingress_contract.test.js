@@ -312,7 +312,6 @@ test('completed replay rejects a policy denial after rebuilding current identity
   );
   assert.equal(harness.calls.some(x => x.type === 'policy'), true);
 });
-\n
 function createProjectReplayHarness(project, assignmentDenied) {
   const calls = [];
   const sandbox = {
