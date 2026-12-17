@@ -1,0 +1,29 @@
+name: Core Execution Offline Regression
+
+on:
+  push:
+    branches:
+      - modernization/control-baseline
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-execution-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-regression:
+    name: Complete Node.js offline regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
+
+      - name: Report Node.js runtime
+        run: node --version
+
+      - name: Run every repository test file
+        run: node --test tests/*.test.js
