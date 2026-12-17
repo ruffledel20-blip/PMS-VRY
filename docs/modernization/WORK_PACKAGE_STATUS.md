@@ -794,3 +794,10 @@ Mapped the proposed Document Control use cases against the binding DEC-019 matri
 ## External recipient verification feasibility — 2026-12-17
 
 Added a conditional zero-cost candidate to the Document Control proposal: built-in Apps Script MailApp plus a single-use, expiring challenge bound to the exact registered recipient assignment and transmittal. Actual no-login external access depends on deployed web-app `ANYONE_ANONYMOUS` access and account/domain policy; MailApp quotas are finite (currently 100 consumer / 1,500 Workspace recipients per day). Repository deployment settings and owner account type are not evidenced. External receipt remains fail-closed if prerequisites cannot be confirmed; no paid provider or email-snapshot fallback. DEP-132 / XWP-065 and TST-DOC-003 updated; status remains OPEN / NOT_STARTED.
+
+
+## DEC-022 — multiple independently receipted transmittal recipients — 2026-12-17
+
+The user directed adoption of the technical recommendation. A transmittal may contain multiple recipient assignments; each assignment resolves to exactly one registered internal User or external recipient and has its own independent accepted receipt. One receipt never acknowledges another recipient. The complete recipient set is validated and frozen at issue. Pre-issue corrections are authorized and audited; post-issue recipient changes require cancellation/supersession and a new transmittal, not in-place mutation. Each assignment has at most one accepted receipt; failed proof attempts remain security/audit events. A single-recipient transmittal is the one-assignment case.
+
+DEC-022 is binding design policy only. It does not approve physical headers, runtime implementation, schema initialization, live data, TEST/DEVELOP/Production changes, migration, email dispatch or deployment. External verification remains conditional on actual zero-cost platform feasibility. PMS-DOC-003 / DEP-132 / TST-DOC-003 / XWP-065 were aligned; findings/dependencies remain OPEN and tests NOT_STARTED.
