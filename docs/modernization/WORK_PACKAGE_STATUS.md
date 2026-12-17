@@ -1,3 +1,39 @@
+## CURRENT SESSION CHECKPOINT — Sub-Task assignee UI contract and Project lifecycle semantics — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Verified branch HEAD before this tracking update:** `a3a7ab37b515a9e6362054de29d93d0f79542187`  
+**Latest exact-HEAD offline CI:** [run 50032586322](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50032586322) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo** on that exact HEAD.  
+**Non-authoritative `main`:** `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; branch comparison shows the authoritative branch is substantially ahead and four commits behind. No merge or synchronization is indicated.
+
+### Work completed
+- Reviewed `index.html` execution-child form, edit/save handlers and the current `apiGetProjectWbsAndSchedule` response.
+- Confirmed one free-text “Responsible Person / Assignee Email” input is shared by logical Task and Sub-Task. For Sub-Task, UI reads/writes only `Assigned_To_Email`; it does not read or submit `Assigned_To_User_ID`.
+- Confirmed `apiGetProjectEmployeeDirectory` returns Team_Workload employee records, not Users. `Employee_ID` must not be treated as `User_ID`.
+- Updated existing DEP-057/DEP-060 and PMS-SCH-027 records with the minimal UI contract recommendation. No new finding or dependency was created.
+
+### Recommended minimal Sub-Task UI contract
+- Internal PMS User: explicit selection from exact active Users with an active Project_Assignments row for this Project; submit stable `Assigned_To_User_ID`, and have the server verify/stamp the email snapshot.
+- External contact: explicit email-only value, no User_ID and no authorization.
+- Unassigned: clear both fields atomically.
+- Email-only historical rows are ambiguous: display as unresolved and preserve unless explicitly classified; never infer a User_ID from email.
+- Logical Task `Responsible_Person` remains descriptive and is not the Sub-Task assignee identity. Reuse existing fields; no new table, role or `Assignee_Type` field is proposed.
+
+### Project Completed versus Archived — source reconciliation
+- `normalizeProjectStatus_` permits Planning, Active, On Hold, Delayed and Completed. `apiUpdateProject` accepts Completed as an ordinary workflow status and does not set `Is_Archived`.
+- The dedicated archive action separately sets `Is_Archived=TRUE` and `Project_Status=Archived`; restore recovers the pre-archive workflow status from the archive audit snapshot, falling back to Active only for older records without usable evidence.
+- `assertExecutionProjectActive_` and assignment synchronization reject Archived Projects, not Completed Projects. No source evidence makes Completed equivalent to Archived or imposes an automatic read-only/assignment-revocation rule for Completed.
+- Recommended target interpretation: preserve Completed as a workflow/closeout status distinct from archival. Do not auto-archive, revoke assignments or block all writes merely because status is Completed without a separately approved lifecycle rule. Keep Archived as the explicit reversible archival state.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- DEP-057/060 and PMS-SCH-027 remain OPEN/DESIGN_REQUIRED as recorded; no status or acceptance scenario is promoted. No new decision ID is required: this applies existing hierarchy, identity and lifecycle controls.
+- Offline regression is not TEST acceptance. No source code, schema, live Sheets, Apps Script, Drive, TEST, Production, migration, import/export or deployment was changed or accessed. Zero additional operating cost.
+
+### Next exact action
+Continue bounded design closure by reconciling the remaining existing feature-domain field/FK/consumer contracts against the canonical five-level hierarchy, beginning with the already-identified runtime schema/diagnostics/consumer parity blocker PMS-SCH-037 / DEP-129. Reuse existing audits and registers; do not restart completed audits or expand features. Keep all TEST and Production boundaries unchanged.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — Change Approval and Progress Log identity contracts — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
