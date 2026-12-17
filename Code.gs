@@ -4980,14 +4980,19 @@ function apiRecalculateWeightedProgress(projectId, newProgressMethod) {
   const ownsMutationLock = !mutationLock.hasLock();
   if (ownsMutationLock) mutationLock.waitLock(15000);
   try {
-    const ctx = assertPermission_('WBS_Schedule', 'edit', projectId);
+    const ctx = assertPermission_('Project_Schedule', 'edit', projectId);
     if (!projectId) throw new Error('Project_ID is required.');
     const pid = String(projectId).trim();
-    if (String(newProgressMethod || '').trim() === 'Accepted Quantity-Based Accomplishment') {
-      assertPermission_('Quality_Management', 'view', pid);
-    }
     const project = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid);
     if (!project) throw new Error('Project not found.');
+    const requestedProgressMethod = String(newProgressMethod || '').trim();
+    const effectiveProgressMethod = requestedProgressMethod || String(project.Progress_Method || '').trim();
+    if (requestedProgressMethod && requestedProgressMethod !== String(project.Progress_Method || '').trim()) {
+      assertPermission_('Projects', 'edit', pid);
+    }
+    if (effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment') {
+      assertPermission_('Quality_Management', 'view', pid);
+    }
     const mainWbs = (getTableRecords_(DB_CONFIG.TABS.MAIN_WBS) || []).filter(function(row) { return String(row.Project_ID || '').trim() === pid; });
     const snapshotExecutionRows = function (tabName, optional) {
       const rows = optional && typeof getOptionalTableRecords_ === 'function'
@@ -5012,11 +5017,11 @@ function apiRecalculateWeightedProgress(projectId, newProgressMethod) {
     }).map(function(row) { return String(row.Audit_ID || '').trim(); });
     let summary = null;
     try {
-      if (newProgressMethod) updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, {
-        Progress_Method: String(newProgressMethod).trim(), Updated_At: getNowTimestamp_()
+      if (requestedProgressMethod && requestedProgressMethod !== String(project.Progress_Method || '').trim()) updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, {
+        Progress_Method: requestedProgressMethod, Updated_At: getNowTimestamp_()
       });
       summary = recalculateProjectProgressEngine_(pid);
-      writeAuditLog_(ctx, 'RECALCULATE_PROGRESS', 'WBS_Schedule', pid, null, summary, 'Weighted progress roll-up executed');
+      writeAuditLog_(ctx, 'RECALCULATE_PROGRESS', 'Project_Schedule', pid, null, summary, 'Weighted progress roll-up executed');
       return { success: true, summary: summary };
     } catch (error) {
       const rollbackErrors = [];
@@ -5066,7 +5071,7 @@ function apiQuickUpdateGanttActivity(activityId, updates) {
   try {
     updates = updates || {};
     const pid = String(updates.Project_ID || '').trim();
-    const ctx = assertPermission_('WBS_Schedule', 'edit', pid);
+    const ctx = assertPermission_('Activities', 'edit', pid);
     const existing = findRecordRowById_(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', activityId);
     if (!existing) throw new Error('Activity not found: ' + activityId);
     if (String(existing.Project_ID || '').trim() !== pid) throw new Error('Activity does not belong to the active project.');
@@ -5119,7 +5124,7 @@ function apiQuickUpdateGanttActivity(activityId, updates) {
     try {
       res = updateRecordById_(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', activityId, patch);
       rollSummary = recalculateProjectProgressEngine_(existing.Project_ID);
-      writeAuditLog_(ctx, 'GANTT_UPDATE_ACTIVITY', 'WBS_Schedule', activityId, res.previous, res.updated, 'Updated via Interactive Gantt Chart');
+      writeAuditLog_(ctx, 'GANTT_UPDATE_ACTIVITY', 'Activities', activityId, res.previous, res.updated, 'Updated via Interactive Gantt Chart');
       return { success: true, activity: res.updated, rollSummary: rollSummary };
     } catch (error) {
       const rollbackErrors = [];
@@ -5800,7 +5805,10 @@ function apiSaveProgressLog(projectId, payload, applyToSchedule) {
 
   // Snapshot the progress log and optional linked activity before any write.
   const mayApplyToSchedule = shouldApplyProgressLogToSchedule_(isPrivilegedProjectRole_(ctx.role), statusVal, applyToSchedule);
-  if (mayApplyToSchedule && progressActivity) assertProgressLogActivityLeaf_(pid, progressActivity.Activity_ID);
+  if (mayApplyToSchedule && progressActivity) {
+    assertPermission_('Project_Schedule', 'edit', pid);
+    assertProgressLogActivityLeaf_(pid, progressActivity.Activity_ID);
+  }
   const activitySnapshot = mayApplyToSchedule && progressActivity
     ? Object.assign({}, progressActivity) : null;
   const auditAction = isUpdate ? 'UPDATE_PROGRESS_LOG' : 'CREATE_PROGRESS_LOG';
@@ -5975,7 +5983,10 @@ function apiReviewProgressLog(projectId, logId, decision, applyToSchedule) {
       if (isTruthySheetFlag_(mainWbs.Is_Archived)) throw new Error('Archived Module records cannot receive new or updated Progress Logs.');
     }
     const reviewActivity = normalized === 'Approved' && applyToSchedule ? linkedActivity : null;
-    if (reviewActivity) assertProgressLogActivityLeaf_(pid, existing.Activity_ID);
+    if (reviewActivity) {
+      assertPermission_('Project_Schedule', 'edit', pid);
+      assertProgressLogActivityLeaf_(pid, existing.Activity_ID);
+    }
     const activitySnapshot = reviewActivity ? Object.assign({}, reviewActivity) : null;
     const priorAuditIds = (getTableRecords_(DB_CONFIG.TABS.AUDIT_LOGS) || []).filter(function (row) {
       return String(row.Action || '') === 'REVIEW_PROGRESS_LOG' &&
