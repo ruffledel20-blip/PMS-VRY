@@ -1,3 +1,17 @@
+## CURRENT EXECUTION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
+
+- Latest implementation/test commit: `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`.
+- Exact offline CI run [50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) passed **191/191** (0 failures, 0 skipped).
+- Assignment source controls now validate exact User_ID identity, globally unique Assignment_ID, unique active User/Project pair, exact Users/Projects references, explicit Active/TRUE lifecycle and non-authorizing email snapshots. Session-token user resolution rejects duplicate IDs; Governance project-user validation reuses the central resolver; user update/status operations no longer mutate email-only assignment rows.
+- Archived Project eligibility is consistent for new grants and ordinary metadata updates. Existing archived assignments retain read-only access per DEC-013. Project Completed is not equated with Archived absent an approved lifecycle rule.
+- This is source/offline evidence only. No row-level live data preflight, Apps Script/Sheets integration, isolated TEST acceptance, migration rehearsal or Production readiness is established.
+- `PMS-SEC-005` remains OPEN; `TST-SEC-001` and all TEST acceptance remain NOT_STARTED; WP-03 AUDITING, Gate 1 OPEN, Gates 2–6 NOT_STARTED.
+- No live data, TEST, Production, Drive, migration, deployment or paid service was accessed or changed.
+
+**Next exact action:** continue the existing consumer crosswalk for `DEP-113`, `DEP-061`, `DEP-057` and `DEP-060`; then reconcile Project Completed versus Archived semantics from source evidence. Do not widen feature scope or cross the TEST/Production authorization boundary.
+
+---
+
 ## VERIFIED LEGACY ASSIGNMENT IDENTITY HARDENING — 2026-12-17
 
 **Authoritative branch code/test checkpoint:** `8751b9aaea279622b8a019195ba4c02c45cfe496`  
