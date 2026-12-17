@@ -1,18 +1,20 @@
-# LATEST WHOLE-REPOSITORY / RPC SECURITY CHECKPOINT — 2026-12-17
+# LATEST WHOLE-REPOSITORY / RPC SECURITY DESIGN CHECKPOINT — 2026-12-17
 
-**Authoritative branch:** `modernization/control-baseline`
-**Crosswalk artifact:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`
-**Crosswalk draft commit:** `f4e9b0b675a9381091c440c5091017ac611956b9`
+**Authoritative branch:** `modernization/control-baseline`  
+**Crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` — 107 unique endpoint rows; 60 idempotent endpoints; 107/107 schema entries present.  
+**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` — proposed design for review.
 
-The 107 private RPC endpoints have been inventoried, including 60 idempotent mutation endpoints. All 107 have request-schema entries; entry presence does not establish complete validation or direct-call enforcement. A 107-row draft crosswalk now records source signatures, schema entries, source authorization evidence, target disposition, scope, workflow preconditions and response-data class. It remains a draft and is not an approved grant matrix.
+The crosswalk has been reconciled against the binding 28-resource × 9-action matrix, canonical hierarchy field-reference map and DEC-019 PMO endpoint disposition. Structural validation confirms 107 unique endpoint rows, complete source-function/signature coverage, schema-entry presence for every allowlisted endpoint, no legacy-oriented target resource names, and no unsupported target resource/action references. The crosswalk remains a draft, not an approved grant matrix.
 
-Source review confirms unresolved target discrepancies: Project and hierarchy Archive/Restore still use Edit checks; System Readiness is not restricted to trusted Administrators as DEC-019 requires; deferred digest dispatch, snapshots, escalations and Client Presentation publication still have callable source paths; and PMO/composite source-View unions require exact reconciliation. Direct callable wrappers bypass the common request-schema validator, and completed idempotency replay bypasses current endpoint-specific authorization/workflow checks.
+Source review confirms direct callable wrappers and legacy `apiDispatch` omit common request-schema validation; `apiDispatchV2` validates. The common validator is permissive when a schema is missing and nested validation is partial. Completed idempotency replay returns cached response before endpoint-specific current authorization is re-run.
 
-**Next action:** complete the crosswalk review for dynamic registry/report keys, canonical hierarchy mapping, composite source View unions, record ownership/scope and response sensitivity. Then prepare one consolidated offline correction scope for direct-call validation and read-only replay reauthorization. Do not change legacy RPC code, grants or tests until that scope is reviewed.
+The proposed correction scope covers consistent validation across all supported entry paths and read-only reauthorization before cached replay disclosure, with one consolidated offline regression tranche. It also records canonical hierarchy mappings, Archive/Restore/Edit mismatches, composite View unions, dynamic export/resource mappings, trusted-Administrator boundaries and DEC-019 blocked capabilities.
 
-The 124/124 full offline test result remains user-reported synthetic/fake-port evidence only. No RPC source, grant, test, live spreadsheet, Script Property, trigger, TEST/DEVELOP/Production resource, migration or deployment was changed or accessed in this tranche.
+**No Security.gs implementation, grants, permission rows or tests were changed.** Do not start source implementation until the crosswalk and correction scope are reviewed and accepted. The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence only.
 
-WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
+WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was touched. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
+
+**Next:** review the crosswalk and correction scope together; then one coordinated offline Security RPC correction batch and one fresh-ZIP full regression after acceptance.
 
 ---
 
