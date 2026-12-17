@@ -166,7 +166,7 @@ Fourteen idempotent endpoints now have explicit read-only reauthorization callba
 
 The policy receives the raw stored response JSON only after the current authenticated context is rebuilt. The dispatcher parses and returns the cached response only after the policy returns true. All other idempotent endpoints remain fail-closed.
 
-The crosswalk adds `Replay_Policy_Status` and `Replay_Policy_Evidence`, separate from the still-draft target authorization `Crosswalk_Status`: 14 policies implemented, 46 fail-closed/not implemented. Behavioral tests cover current-record success, revoked assignment, changed Project ownership, archived records and stale response status. Full offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150/150**.
+The crosswalk adds `Replay_Policy_Status` and `Replay_Policy_Evidence`, separate from the still-draft target authorization `Crosswalk_Status`: 14 policies implemented, 46 fail-closed/not implemented. Behavioral tests cover current-record success, revoked assignment, changed Project ownership, archived records and stale response status. Full offline regression [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) passed **153/153**.
 
 Cache design verified: `Role_Permissions` and `System_Settings` are CacheService-backed; Auth_Sessions, Users and Project_Assignments are direct sheet reads in the current authentication path. The replay gate invalidates Role_Permissions before context reconstruction.
 
@@ -175,4 +175,9 @@ Remaining 51 endpoints require endpoint-specific work for delete/dynamic registr
 
 ## 10. Additional Quality Inspection replay policy — 2026-12-17
 
-Added `apiRecordQualityInspectionResult` to the approved read-only replay registry. The policy requires current `Quality_Management.approve`, current Project assignment, exact `Quality_Inspections.Inspection_ID` ownership, and equality between the stored response's inspection ID, Completed status and result value and the current record. The offline behavioral regression covers this path. Full suite [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150 tests, 0 failures, 0 skips**. The replay registry now covers 14 endpoints; the other 46 idempotent endpoints remain fail-closed.
+Added `apiRecordQualityInspectionResult` to the approved read-only replay registry. The policy requires current `Quality_Management.approve`, current Project assignment, exact `Quality_Inspections.Inspection_ID` ownership, and equality between the stored response's inspection ID, Completed status and result value and the current record. The offline behavioral regression covers this path. Full suite [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) passed **153 tests, 0 failures, 0 skips**. The replay registry now covers 14 endpoints; the other 46 idempotent endpoints remain fail-closed.
+
+
+## 11. Completed replay actor/cache behavioral regression — 2026-12-17
+
+Added behavioral tests for current-token context reconstruction after authorization-state invalidation, original ledger actor verification before endpoint policy invocation, stored response JSON handoff to the endpoint policy, and fail-closed behavior on actor mismatch or policy denial. The full Node.js 24 offline suite [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) passed **153 tests, 0 failures, 0 skips**. The endpoint replay registry remains at 14 implemented policies and 46 fail-closed endpoints. No live application, TEST or Production resource was touched.

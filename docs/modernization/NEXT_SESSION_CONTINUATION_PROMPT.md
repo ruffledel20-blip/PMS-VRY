@@ -1,3 +1,14 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — REPLAY AUTHENTICATION REGRESSION
+
+**Branch before documentation update:** `3c83acde6fc88c55c40c74a76d1a0992fc5c43dd`  
+**Latest full offline regression:** [GitHub Actions run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) — **153 passed, 0 failed, 0 skipped** on Node.js 24.
+
+The 14 endpoint-specific policies remain unchanged. Added behavioral tests for the completed-replay dispatcher verifying that it invalidates the relevant table cache paths, rebuilds context using the current token, verifies the authenticated actor against the original ledger actor before calling the endpoint policy, passes raw stored response JSON to the policy, and rejects actor changes or policy denials. The crosswalk still records 14 implemented source-rule replay policies and 46 fail-closed/not implemented; target authorization decisions remain draft.
+
+No live Apps Script/Sheets, TEST or Production resources were modified or accessed. This is offline validation only, not TEST acceptance.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 14 REPLAY POLICIES
 
 **Branch before documentation update:** `2a5f9bd67a83e7d67a3a91b728fdb1fc6a823147`  

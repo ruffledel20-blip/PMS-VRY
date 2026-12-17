@@ -549,3 +549,8 @@ Full offline regression [run 49946813954](https://github.com/ruffledel20-blip/PM
 ## RPC replay policy expansion — 2026-12-17
 
 The endpoint-specific replay registry now covers 14 of 60 idempotent endpoints; 46 remain fail-closed/not implemented. Added Quality Inspection result replay with current Quality_Management.approve, Project assignment, exact Inspection_ID ownership, Completed status and result-value matching. Create policies resolve new record IDs from the cached response and verify current Project ownership/state. Full offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786) passed **150/150**. Offline tests do not establish live integration or TEST acceptance.
+
+
+## RPC replay authentication regression — 2026-12-17
+
+Added behavioral coverage for current-token context reconstruction, original actor matching, policy invocation order, stored-response handoff, and denial on actor mismatch or policy denial. Full offline regression [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847): **153 passed, 0 failed, 0 skipped**. Replay policies: 14 implemented, 46 fail-closed. No live integration or TEST acceptance is implied.

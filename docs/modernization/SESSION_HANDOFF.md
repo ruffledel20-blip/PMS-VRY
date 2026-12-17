@@ -7847,3 +7847,8 @@ No permission grants, role rows, live Apps Script/Sheets data, Script Properties
 - The registry now has 14 implemented source-rule policies; 46 of the 60 idempotent endpoints remain fail-closed/not implemented. Create replay policies resolve record IDs from the stored response and verify current Project ownership/state.
 - Full Node.js 24 offline regression [run 49947242786](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947242786): **150 passed, 0 failed, 0 skipped**.
 - No live app, TEST or Production resources were changed; no deployment or paid service.
+
+
+## Completed replay actor/cache behavioral regression — 2026-12-17
+
+Added behavioral tests for the completed replay authorization dispatcher: current token context is rebuilt after invalidation calls, the original ledger actor is verified before endpoint policy invocation, raw stored response JSON is passed to the policy, and actor mismatch/policy denial fail closed. The full Node.js 24 offline regression [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) passed **153 tests, 0 failures, 0 skips**. Endpoint policy coverage remains 14 implemented / 46 fail-closed. No live app, TEST or Production resources changed.
