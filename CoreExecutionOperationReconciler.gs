@@ -26,12 +26,18 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
       throw new Error('RECONCILIATION_EVIDENCE_MISMATCH:'+kind);
     return value.payload;
   }
-  function verifyOperationChain(op,events,intent){
+  function verifyOperationChain(op,events,intent,trusted){
     if(!Array.isArray(events)||!events.length)throw new Error('RECONCILIATION_OPERATION_EVENT_CHAIN_MISSING');
     var status='',seen={};
     events.forEach(function(e,index){
       if(!e||!e.Operation_Event_ID||seen[e.Operation_Event_ID])throw new Error('RECONCILIATION_OPERATION_EVENT_DUPLICATE');
       seen[e.Operation_Event_ID]=true;
+      if(e.Event_Type==='RECONCILIATION_RESOLVED'){
+        if(e.Actor_User_ID!==String(trusted.userId)||e.Actor_Identity_Snapshot!==String(trusted.identitySnapshot))
+          throw new Error('RECONCILIATION_TRUSTED_EVENT_ACTOR_MISMATCH');
+      }else if(e.Actor_User_ID!==op.Actor_User_ID||e.Actor_Identity_Snapshot!==op.Actor_Identity_Snapshot){
+        throw new Error('RECONCILIATION_OPERATION_EVENT_ACTOR_MISMATCH');
+      }
       if(index===0){
         if(e.Event_Type!=='OPERATION_PREPARED'||e.Prior_Status!==''||e.New_Status!=='PREPARED')
           throw new Error('RECONCILIATION_OPERATION_PREPARED_EVENT_INVALID');
@@ -60,6 +66,7 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
        request.Actor_User_ID!==requestContext.Actor_User_ID||request.Actor_Identity_Snapshot!==requestContext.Actor_Identity_Snapshot||
        request.Endpoint!==requestContext.Endpoint||request.Project_ID!==requestContext.Project_ID||
        request.Scope_Key!==requestContext.Scope_Key||request.Payload_Fingerprint!==requestContext.Payload_Fingerprint||
+       request.Idempotency_Key!==requestContext.Idempotency_Key||
        ['INDETERMINATE','RECONCILIATION_REQUIRED'].indexOf(request.Status)===-1)
       throw new Error('REQUEST_NOT_AWAITING_RECONCILIATION');
     if(dependencies.verifyRequestEventChain(request,requestContext)!==true)
@@ -74,7 +81,7 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
     var intent=requestContext.Audit_Intents[sequence-1];
     if(!intent||intent.sequence!==sequence||intent.auditId!==opAuditId(op,requestContext,intent)||
        op.Actor_User_ID!==requestContext.Actor_User_ID||op.Actor_Identity_Snapshot!==requestContext.Actor_Identity_Snapshot||
-       op.Project_ID!==requestContext.Project_ID||op.Entity_Key!==intent.entityKey||op.Entity_ID!==intent.entityId||
+       op.Project_ID!==requestContext.Project_ID||op.Project_ID!==intent.projectId||op.Entity_Key!==intent.entityKey||op.Entity_ID!==intent.entityId||
        op.Action_Key!==intent.actionKey||op.Before_Image_Evidence!==intent.beforeImageEvidenceId||
        op.After_Image_Evidence!==intent.afterImageEvidenceId||!Number.isInteger(op.Attempt_Number)||op.Attempt_Number<1)
       throw new Error('RECONCILIATION_AUDIT_INTENT_NOT_MATCHED');
@@ -87,7 +94,7 @@ function pmsCreateCoreExecutionOperationReconciler(dependencies) {
       decision:'NO_COMMIT_VERIFIED'})!==true)throw new Error('TRUSTED_RECONCILIATION_AUTHORIZATION_REQUIRED');
 
     var events=port.listOperationEventsByOperationId(op.Operation_ID);
-    verifyOperationChain(op,events,intent);
+    verifyOperationChain(op,events,intent,trusted);
     var prepared=JSON.parse(events[0].Event_Details||'{}');
     if(prepared.auditId!==intent.auditId||prepared.descriptorFingerprint!==intent.descriptorFingerprint)
       throw new Error('RECONCILIATION_PREPARED_INTENT_CONFLICT');
