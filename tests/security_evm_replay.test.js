@@ -224,3 +224,31 @@ test('period-control submission replay dynamically rechecks current baseline dat
       success: true, item: { ...control, Period_End: '2026-02-28' }
     })), false);
 });
+
+test('authorization crosswalk CSV retains its declared 14-column structure', () => {
+  const crosswalk = fs.readFileSync(path.join(__dirname, '..', 'docs', 'modernization',
+    'RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv'), 'utf8');
+  const parseLine = line => {
+    const fields = [];
+    let value = '', quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (quoted) {
+        if (ch === '"' && line[i + 1] === '"') { value += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else value += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { fields.push(value); value = ''; }
+      else value += ch;
+    }
+    fields.push(value);
+    assert.equal(quoted, false, 'CSV quoted field must be closed');
+    return fields;
+  };
+  const rows = crosswalk.trimEnd().split('\n').map(parseLine);
+  const width = rows[0].length;
+  assert.equal(width, 14);
+  for (let i = 1; i < rows.length; i++) {
+    assert.equal(rows[i].length, width, 'crosswalk row ' + (i + 1) + ' must have 14 columns');
+  }
+});
