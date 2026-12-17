@@ -373,16 +373,16 @@ The request `Status` field is a current-state projection; `API_Request_Events` i
 `FAILED` and `RESET_INVALIDATED` are terminal. `COMPLETED` is terminal except for reset invalidation or a post-commit reconciliation state. No state transition is inferred from a thrown storage response alone; exact read-back and append-only event verification govern. If an event append is ambiguous, do not append a later event from a stale Prior_Status; leave the last verified projection and require reconciliation.
 
 **Controlled request event types and details**
-- `REQUEST_RESERVED`: required `endpoint`.
-- `REQUEST_COMPLETED`: required `endpoint`; optional `rowCount`, canonical `resourceKeys` and `responseEvidenceId`. Used for audited non-mutating RPC actions such as export; Operation_ID remains blank.
-- `REQUEST_FAILED`: required `endpoint` and `failure`. Used for failed audited non-mutating RPC actions.
+- `REQUEST_RESERVED`: required `endpoint`; optional `changeSetId`, `changeRequestId` and `reconciliationOfRequestId` correlate Change Set apply/reconciliation without adding a Change_Set_Journal column.
+- `REQUEST_COMPLETED`: required `endpoint`; optional `rowCount`, canonical `resourceKeys`, `responseEvidenceId`, `changeSetId`, `appliedOperationCount` and `changeSetStatus`. Used for audited non-Core Execution requests such as export and Change Set apply; Operation_ID remains blank.
+- `REQUEST_FAILED`: required `endpoint` and `failure`; optional `changeSetId` and `changeRequestId`. Used for failed audited non-Core Execution requests.
 - `MUTATION_COMPLETED`: required `operationId` (the first/only operation for backward compatibility); optional `operationIds` array lists every operation in a multi-operation request.
 - `MUTATION_FAILED`: required `failure`; optional `operationId`/`operationIds` correlate the failed attempt. Compensation outcome is recorded in the corresponding Operation_Events; the request event does not duplicate it.
 - `POST_COMMIT_RESPONSE_FAILURE`: required `failure`.
 - `POST_COMMIT_FINAL_FLUSH_FAILURE`: required `failure`.
 - `RESET_INVALIDATED`: required bounded `reason`.
-- `RECONCILIATION_RESOLVED`: required `resolution` (`COMPLETED` or `FAILED`) and evidence references proving the outcome.
-- `RECONCILIATION_RESUMED`: required `attemptNumber` and the new `operationId`/operation IDs.
+- `RECONCILIATION_RESOLVED`: required `resolution` (`COMPLETED` or `FAILED`) and evidence references proving the outcome; optional `reconciliationRequestId` and `changeSetId` link the trusted reconciliation RPC to the original request.
+- `RECONCILIATION_RESUMED`: required `attemptNumber` and the new `operationId`; optional `operationIds`, `reconciliationRequestId` and `changeSetId` link the new attempt to the original request.
 
 Each request-state transition appends exactly one API_Request_Events row with the actor who performed that transition (stable Actor_User_ID plus immutable event-time snapshot). For reset/import, this is the authenticated trusted Administrator, not the original request actor. The request row's original Actor_User_ID/snapshot remains immutable. A multi-operation completion event records every committed Operation_ID in Event_Details; individual Operation_Events remain separately append-only.
 
