@@ -1,3 +1,27 @@
+## CURRENT SESSION CHECKPOINT — PPCS shared mutation request interface design — 2026-12-17
+
+**Current authoritative branch:** `modernization/control-baseline`.  
+**Code/test HEAD verified:** `b06058f7b6531d016199682aa2d0814bd9dfdd47`; exact-HEAD offline CI [run 50047287612](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50047287612) succeeded.  
+**Documentation refresh commits:** `7862f009`, `7430f4db`, `022335fd`, `de60cb8d`, `93d64f6e`, `cd003e62`, `f16f9c60`, `22c68501`, `cc46493a`, `2280521f`, `16f7dbf6` (all on the authoritative branch). No application source or test code changed in these documentation commits.
+
+### Completed this tranche
+- Recovered the live branch state and reconciled the 22 commits since the earlier `e2045510` checkpoint. The only live branches are `main` and `modernization/control-baseline`; `audit/repository-review` is absent.
+- Read the full continuation instructions, current control/tracking documents and register-integrity audit. Confirmed the reset plan remains valid.
+- Recorded the validated audit-intent JSON/validator/test changes, PhysicalPortAdapter's pre-write OPERATION_PREPARED Audit_ID/fingerprint evidence, and Change Set request/reconciliation linkage in the current continuation and handoff.
+- Updated existing PMS-SCH-028, DEP-058 and the API_Request_Ledger Request_ID acceptance traceability row with the new evidence. All remain OPEN / NOT_STARTED as applicable; no new IDs or status promotions.
+- Added §9.12 to the actor/audit semantics audit and aligned the physical addendum and execution plan. §9.12 specifies one lock owner, immutable request context, authorization/Project-scope-before-reservation order, keyed versus non-idempotent behavior, multi-operation sequencing, shared audit-writer responsibilities, predeclared Audit_ID recovery, compensation and reconciliation, and the offline acceptance boundary.
+
+### Remaining implementation gap
+The coordinator and shared Canonical Audit Writer are still design contracts, not integrated runtime components. Non-Core RPC endpoints do not yet persist/consume auditIntents; the existing physical adapter remains an injected-port one-operation prototype. No live runtime, physical storage, Sheets, Drive, TEST or Production resource was changed or accessed.
+
+### Programme status
+WP-03 **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**. No acceptance test, finding, dependency or gate was closed. Zero additional operating cost; all binding hierarchy, preservation and authorization controls remain unchanged.
+
+### Next exact action
+Translate §9.12 into a small deterministic offline contract-test tranche against the existing injected-port boundary: immutable context, lock ownership/no nested lock, keyed versus blank-key reservation, same Request_ID across multiple ordered operations, REQUEST_RESERVED audit-intent persistence/chunk reconstruction, and exact Audit_ID append/read-back/reconciliation. Reuse existing test files and IDs; add no feature, physical table or column. Run the complete offline suite and update this handoff with exact evidence. Do not wire legacy RPC endpoints or touch runtime/TEST/Production until design and implementation gates plus separate authorization are satisfied.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS audit-intent schema and prototype verification — 2026-12-17
 
 **Verified authoritative branch:** `modernization/control-baseline`  
