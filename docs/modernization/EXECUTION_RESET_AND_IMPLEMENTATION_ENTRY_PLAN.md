@@ -1,3 +1,15 @@
+## FINAL VALIDATION ADDENDUM — 2026-12-17
+
+Latest full offline regression: GitHub Actions [run 49982647246](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982647246), **175 passed / 0 failed**, on commit `911837ed95d873c6e8acebfa2a6802742631a1a9`. This run followed the final canonical verification-entity name correction in the schema closure matrix. Subsequent changes are tracking-document-only. No application runtime source changed; this remains offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.
+
+Latest retrieved documentation commit before this addendum: `6c4aae0ab21be9f5e576f2d7ff1ad0edcfef71cc`. Current register counts remain: target dictionary 254 (108 approved +146 proposed), closure matrix 1,406, WP-03 traceability 1,203, relationship register 205 (54 Document Control relationships; two pre-existing Project_Assignments duplicate tuples preserved), test register 90 (all NOT_STARTED), Master Audit 118, Dependencies 128, Cross-WP 65 (all OPEN).
+
+The cross-domain audit blocker remains unresolved: DEC-016/017/018's operation journal and Audit_Logs entity-key allowlists are hierarchy-only. No Document Control Operation_ID FK to Core_Execution_Operation_Journal is present. Request_ID may reference API_Request_Ledger.Request_ID. Proposal §21.11's minimal Audit_Logs entity-key extension is pending explicit user approval. Gate 1 OPEN; Gates 2–6 NOT_STARTED; WP-03 AUDITING; no findings/dependencies/tests/gates were closed/promoted.
+
+**Next exact action:** obtain approval for the recommended DEC-018 cross-domain Audit_Logs extension or design an alternative general journal/audit contract. Do not freeze Document Control physical schema or implement the proposed event/attempt/receipt correlation until that is resolved.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control target-contract traceability and cross-domain audit decision — 2026-12-17
 
 Authoritative programme branch: `modernization/control-baseline`. Branch inventory returned `main` and `modernization/control-baseline`; `main` remains non-authoritative. The latest commit retrieved in this tranche is `5e356fce3f87c0a7274cb2e35100f61bb76df171` (WP-03 audit update). The GitHub connector confirms branch names and branch-file read-back but does not expose an independent live branch-ref SHA lookup; do not claim the unobservable `main` head was independently verified. Every changed branch file was fetched/read back.
