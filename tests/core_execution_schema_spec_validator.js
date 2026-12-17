@@ -447,13 +447,13 @@ function validateClosureRegisters(rootDir) {
   const canonicalEntities = entityMap.rows.map(row => row.canonical_entity);
   if (JSON.stringify(canonicalEntities) !== JSON.stringify(['Project', 'Module', 'Activity', 'Task', 'Sub-Task'])) add('ENTITY_MAPPING_HIERARCHY_MISMATCH', JSON.stringify(canonicalEntities));
   if (typedReferences.rows.length !== 124) add('TYPED_REFERENCE_REGISTER_COUNT_MISMATCH', 'Expected 124 typed source-reference records.');
-  if (relationshipRegister.rows.length !== 151) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 151 relationship records.');
+  if (relationshipRegister.rows.length !== 164) add('RELATIONSHIP_REGISTER_COUNT_MISMATCH', 'Expected 164 relationship records.');
   if (crosswalk.rows.filter(row => row.record_type === 'RELATIONSHIP').length !== 124) add('RELATIONSHIP_CROSSWALK_COUNT_MISMATCH', 'Expected 124 relationship traceability rows.');
   const matrixSourceRelationshipKeys = new Set(matrixRows.filter(row => row.source_record_type === 'RELATIONSHIP_REGISTER').map(row => String(row.source_table_key).toLowerCase() + '|' + String(row.source_field).toLowerCase()));
   for (const row of typedReferences.rows) if (!matrixSourceRelationshipKeys.has(String(row.source_table).toLowerCase() + '|' + String(row.source_field).toLowerCase())) add('TYPED_REFERENCE_MISSING_FROM_MATRIX', row.source_table + '.' + row.source_field);
 
   const matrixRelationshipCount = (typeCounts.RELATIONSHIP_REGISTER || 0) + (typeCounts.CANONICAL_TARGET_RELATIONSHIP || 0);
-  if (matrixRelationshipCount !== 152) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 152 source/target relationship records, including one separately reviewed Quality Acceptance typed relation.');
+  if (matrixRelationshipCount !== 165) add('RELATIONSHIP_MATRIX_COUNT_MISMATCH', 'Expected 165 source/target relationship records, including the 13 proposed Document Control logical relationship records.');
   const canonicalMatrixRows = matrixRows.filter(row => row.source_record_type === 'CANONICAL_TARGET_RELATIONSHIP');
   const canonicalKey = row => [row.source_table, row.source_field, row.target_table_or_entity, row.target_key].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
   const matrixKey = row => [row.source_table_label, row.source_field, row.relationship_target, row.candidate_canonical_field].map(v => String(v || '').replace(/\s+/g, ' ').trim().toLowerCase()).join('|');
