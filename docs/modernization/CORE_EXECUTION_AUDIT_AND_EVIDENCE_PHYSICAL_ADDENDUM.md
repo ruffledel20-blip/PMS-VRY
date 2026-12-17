@@ -78,6 +78,7 @@ The approved Audit_Logs fields support explicitly classified non-resource/global
 | Database import | `Excel_Import_Export` | `import` | `DATABASE_IMPORT` |
 | Database backup export | `Excel_Import_Export` | `export` | `DATABASE_EXPORT` |
 | Database template export | `Excel_Import_Export` | `export` | `DATABASE_TEMPLATE_EXPORT` |
+| Digest trigger disable (trusted Administrator only; enabling remains blocked by DEC-019) | blank | `edit` | `PMO_DIGEST_TRIGGER_DISABLED` |
 
 For authentication events, Auth_Sessions remains the session record; Session_ID is not forced into Audit_Logs.Entity_Key/Entity_ID because Auth_Sessions is outside the approved entity allowlist. Database import/export operations are trusted-Administrator operations and align with the existing Administrator-only Excel_Import_Export import/export applicability. Database Start Fresh is a global non-resource delete event. Actor_User_ID is the exact authenticated User_ID when available, with immutable Actor_Identity_Snapshot. No Authentication, Database or SYSTEM Resource_Key is created, and no new Action_Key is introduced. This is a logical application of the approved fields only; historical migration remains evidence-gated.
 
@@ -130,3 +131,12 @@ The remaining prerequisites are:
 5. Execute linked acceptance scenarios in the authorized isolated test environment. Synthetic Node tests remain supplemental and do not close registered acceptance scenarios or platform suitability.
 
 No schema initialization, runtime manifest change, live storage access, environment mutation, migration or deployment is authorized by this design approval.
+
+
+### DEC-019-aligned audit attribution clarifications — 2026-12-17
+
+- **Digest trigger configuration:** DEC-019 makes this a trusted-Administrator-only system safeguard, not a Project Assignment resource. The current source rejects enabling and permits only disabling. The target audit event is therefore a global non-resource event: blank `Resource_Key`, `Entity_Key`, `Entity_ID` and `Project_ID`; `Action_Key=edit`; `Reason=PMO_DIGEST_TRIGGER_DISABLED`; exact authenticated Administrator `Actor_User_ID` plus immutable identity snapshot. The legacy `Record_ID` value (Project_ID or `PORTFOLIO`) is contextual only and must not be promoted to entity or Project scope. The target writer must retain a verified before/after configuration image; the current source passes no before-image, so that is an implementation gap to close.
+- **Composite Schedule CSV export:** the existing schedule export contains Modules, Activities, Tasks, Sub-Tasks, Schedule_Dependencies, Project_Schedule (baseline/calendar), Milestones and Deliverables. Under DEC-014/019, preflight the exact Export grant for every included canonical resource atomically. Attribute the completed export to each included canonical resource with one `Action_Key=export` audit event per resource, all correlated to the same `Request_ID` and validated `Project_ID`; leave `Entity_Key`/`Entity_ID` blank because this is a Project-scoped aggregate export, not one entity mutation. No `WBS_Schedule` resource alias is retained.
+- **Deferred/blocked writers:** Escalations, PMO Snapshot capture, manual PMO digest dispatch and Client Presentation generation/publication remain excluded from target audit writes while their DEC-019 dispositions block/defer those operations. Client Presentation metadata reads use the approved underlying source View grants and do not create a separate resource. Do not map Escalations to `Action_Register`, create PMO/Client Presentation resource keys, or add a `dispatch` action.
+
+These clarifications apply existing DEC-014, DEC-018 and DEC-019 contracts; they add no resource key or action and do not authorize runtime changes, live data access, TEST/Production mutation or deployment.
