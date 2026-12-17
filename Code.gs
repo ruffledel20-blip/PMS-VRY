@@ -2831,7 +2831,7 @@ function apiArchiveProject(projectId, archiveFlag, reason) {
   const ownsMutationLock = !mutationLock.hasLock();
   if (ownsMutationLock) mutationLock.waitLock(15000);
   try {
-  const ctx = assertPermission_('Projects', 'edit', projectId);
+  const ctx = assertPermission_('Projects', 'edit', projectId, true);
   if (!projectId) throw new Error('Project_ID is required.');
 
   const existing = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', projectId);
