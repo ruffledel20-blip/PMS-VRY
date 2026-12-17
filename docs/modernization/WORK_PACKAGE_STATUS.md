@@ -1,3 +1,13 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — BRANCH HEAD OFFLINE REGRESSION
+
+**Authoritative branch HEAD:** `30d1d63ced9b7e37aa28e078fecc93cb031e4210`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`; intervening commits are documentation-only.  
+**GitHub Actions:** [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935), “Complete Node.js offline regression” — **175 passed, 0 failed**, Node.js 24. The final lock-release flush recovery test is included and passed.
+
+This confirms offline regression only. Replay coverage remains 31/60 implemented and 29/60 fail-closed. No replay policy, audit finding, dependency, acceptance scenario, work-package gate, implementation readiness, integration, TEST acceptance, migration or deployment status changed. No live environment was accessed or modified.
+
+---
+
 # SOURCE REVIEW ADDENDUM — 2026-12-17 — REMAINING RPC REPLAY CONTRACTS
 
 **Review:** `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`  
