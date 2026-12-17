@@ -79,7 +79,7 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
       priorStatus:priorStatus, newStatus:nextStatus, type:eventType,
       actorUserId:context.Actor_User_ID,
       actorIdentitySnapshot:context.Actor_Identity_Snapshot,
-      details:details || {}, createdAt:port.now()
+      details:details || {}, createdAt:eventType === 'OPERATION_PREPARED' ? operation.Created_At : operation.Updated_At
     },'OPERATION');
     var existingEvent = port.findOperationEventById(eventId);
     if (existingEvent) {
@@ -171,7 +171,11 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
       afterImageHash:afterEvidence.hash, createdAt:stamp
     });
     var existing = port.findOperationById(operationId);
-    if (existing && !same(existing,operation)) throw new Error('OPERATION_ID_ALREADY_EXISTS');
+    if (existing) {
+      operation.Created_At = existing.Created_At;
+      operation.Updated_At = existing.Updated_At;
+      if (!same(existing,operation)) throw new Error('OPERATION_ID_ALREADY_EXISTS');
+    }
     if (!existing) {
       try { port.appendOperationRow(operation); }
       catch (writeError) {
@@ -208,7 +212,8 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     if (!current) throw new Error('OPERATION_NOT_FOUND');
     var observedAfterImage = port.readEntity(current.Entity_Key,current.Entity_ID);
     if (!same(expected,observedAfterImage)) throw new Error('ENTITY_AFTER_IMAGE_READBACK_MISMATCH');
-    if (current.Status === 'APPLIED' || current.Status === 'COMMITTED') {
+    if (current.Status === 'COMMITTED') return current;
+    if (current.Status === 'APPLIED') {
       appendEvent(current,handle.operationContext,'PREPARED','APPLIED','ENTITY_WRITE_VERIFIED',{});
       return current;
     }
