@@ -6883,13 +6883,6 @@ function safePhase11Records_(sheetName) {
  */
 function apiGetExecutiveDashboardData(activeProjectId) {
   const pid = activeProjectId ? String(activeProjectId).trim() : '';
-  const digestViewSources = [
-    'Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics',
-    'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits'
-  ];
-  digestViewSources.forEach(function (resource) {
-    assertPermission_(resource, 'view', pid || null);
-  });
   const ctx = assertPermission_('Projects', 'view', pid || null);
 
   const projectsAll = safePhase11Records_(resolvePhase11TabName_('projects'));
@@ -7799,6 +7792,13 @@ function buildUnifiedPmoDigestContent_(activeProjectId, options) {
   const budgetWarnPct = Math.max(1, Number(opts.budgetWarnPct) || 85);
   const lookaheadDays = Math.max(1, Math.min(90, Number(opts.lookaheadDays) || 7));
 
+  const digestViewSources = [
+    'Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics',
+    'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits'
+  ];
+  digestViewSources.forEach(function (resource) {
+    assertPermission_(resource, 'view', pid || null);
+  });
   const ctx = assertPermission_('Projects', 'view', pid || null);
 
   const execData = (typeof apiGetExecutiveDashboardData === 'function')
