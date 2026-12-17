@@ -58,6 +58,7 @@ function assignmentSandbox(rows) {
     extractFunction(code, 'isProjectAssignmentForUser_'),
     extractFunction(code, 'isProjectArchived_'),
     extractFunction(code, 'getUserAssignedProjectIds_'),
+    extractFunction(code, 'assertExecutionTaskAssignee_'),
     extractFunction(code, 'syncUserProjectAssignments_')
   ].join('\n'), sandbox);
   return { sandbox, calls };
@@ -307,4 +308,42 @@ test('only the dedicated archive/restore endpoint can bypass archived Project wr
   assert.match(archiveProject, /assertPermission_\('Projects', 'edit', projectId, true\)/);
   assert.match(updateProject, /assertPermission_\('Projects', 'edit', projectId\)/);
   assert.doesNotMatch(updateProject, /assertPermission_\('Projects', 'edit', projectId, true\)/);
+});
+
+
+test('Task assignee validation requires exact active internal User_ID and Project Assignment', () => {
+  const activeAssignment = [
+    { Assignment_ID: 'A-1', User_ID: 'U-1', User_Email: 'same@example.com', Project_ID: 'P-1', Assignment_Status: 'Active', Is_Active: 'TRUE' }
+  ];
+  const { sandbox } = assignmentSandbox(activeAssignment);
+  assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'same@example.com'), true);
+  assert.throws(
+    () => sandbox.assertExecutionTaskAssignee_('P-1', '', 'same@example.com'),
+    /explicit stable User_ID/
+  );
+  assert.equal(sandbox.assertExecutionTaskAssignee_('P-1', '', 'external@example.com'), true);
+  assert.throws(
+    () => sandbox.assertExecutionTaskAssignee_('P-1', 'U-1', 'other@example.com'),
+    /exact active Project Assignment/
+  );
+  assert.throws(
+    () => sandbox.assertExecutionTaskAssignee_('P-2', 'U-1', 'same@example.com'),
+    /exact active Project Assignment/
+  );
+});
+
+test('Task update preserves existing Assigned_To_User_ID when the UI omits that field', () => {
+  const sandbox = {};
+  vm.createContext(sandbox);
+  vm.runInContext(extractFunction(code, 'preserveExecutionFields_'), sandbox);
+  const record = { Assigned_To_User_ID: '' };
+  sandbox.preserveExecutionFields_(record, {}, { Assigned_To_User_ID: 'U-1' }, [
+    ['Assigned_To_User_ID', 'Assigned_To_User_ID']
+  ]);
+  assert.equal(record.Assigned_To_User_ID, 'U-1');
+
+  const task = extractFunction(code, 'apiSaveTask');
+  assert.match(task, /hasOwnProperty\.call\(payload, 'Assigned_To_User_ID'\) && payload\.Assigned_To_User_ID !== undefined/);
+  assert.match(task, /assertExecutionTaskAssignee_\(projectId, record\.Assigned_To_User_ID, record\.Assigned_To_Email\)/);
+  assert.doesNotMatch(task, /Sequence: payload\.Sequence, Assigned_To_User_ID: payload\.Assigned_To_User_ID/);
 });
