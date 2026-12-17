@@ -248,6 +248,13 @@ test('audit intent event details are bounded, typed and replay-verifiable', () =
   const tooMany = Array.from({length:102},(_,i)=>Object.assign({},intent,{auditId:'AUD-'+(i+1),sequence:i+1}));
   const overflow = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiChangeSetApply',auditIntents:tooMany});
   assert.ok(overflow.errors.some(e=>e.code==='AUDIT_INTENT_CARDINALITY_INVALID'));
+  const maxAllowed = Array.from({length:101},(_,i)=>Object.assign({},intent,{auditId:'AUD-MAX-'+(i+1),sequence:i+1}));
+  const maxReport = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiChangeSetApply',auditIntents:maxAllowed});
+  assert.equal(maxReport.valid,true,JSON.stringify(maxReport.errors));
+  const noAuditIntent = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule'});
+  assert.equal(noAuditIntent.valid,true,JSON.stringify(noAuditIntent.errors));
+  const longReason = validator.validateEventDetailPayload(spec,'request','REQUEST_RESERVED',{endpoint:'apiCreateModule',auditIntents:[Object.assign({},intent,{reason:'R'.repeat(501)})]});
+  assert.ok(longReason.errors.some(e=>e.code==='AUDIT_INTENT_REASON_INVALID'));
   const prepared = validator.validateEventDetailPayload(spec,'operation','OPERATION_PREPARED',{entityKey:'Modules',auditId:'AUD-3',descriptorFingerprint:'b'.repeat(64)});
   assert.equal(prepared.valid,true,JSON.stringify(prepared.errors));
   const mismatched = validator.validateEventDetailPayload(spec,'operation','OPERATION_PREPARED',{entityKey:'Modules',auditId:'AUD-3'});
