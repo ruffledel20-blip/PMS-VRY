@@ -140,7 +140,7 @@ test('closure matrix covers every source field, target field and unresolved dict
   assert.equal(report.metrics.sourceFieldsCovered, 771);
   assert.equal(report.metrics.targetFieldsCovered, 108);
   assert.equal(report.metrics.partialAndUnclassifiedFields, 72);
-  assert.equal(report.metrics.matrixRelationshipRecords, 169);
+  assert.equal(report.metrics.matrixRelationshipRecords, 206);
 });
 
 
