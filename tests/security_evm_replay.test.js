@@ -360,8 +360,8 @@ test('period-control approval replay recomputes both ledgers and withholds stale
   setup.rows.EVM_Earned_Value_Evidence = [evidence, {
     ...evidence, EV_Evidence_ID: 'EV-2'
   }];
-  assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
-    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), false);
+  assert.throws(() => setup.sandbox.authorize('apiApproveEvmPeriodControl',
+    ['PRJ-1', 'PC-1'], {}, JSON.stringify(response)), /source acceptance is linked to more than one/);
   setup.rows.EVM_Earned_Value_Evidence = [evidence];
   setup.rows.EVM_Period_Controls = [control, { ...control, EVM_Control_ID: 'PC-2' }];
   assert.equal(setup.sandbox.authorize('apiApproveEvmPeriodControl',
