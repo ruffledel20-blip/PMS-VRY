@@ -129,11 +129,14 @@ function isProjectAssignmentActive_(assignment) {
   return status === 'Active' && explicitlyActive;
 }
 
-function getUserAssignedProjectIds_(userId) {
+function getUserAssignedProjectIds_(userId, email) {
   const uid = String(userId || '').trim();
+  const mail = String(email || '').trim().toLowerCase();
   if (!uid) return [];
   return (getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || []).filter(function (a) {
-    return String(a.User_ID || '').trim() === uid &&
+    const rowEmail = String(a.User_Email || '').trim().toLowerCase();
+    const emailConsistent = !rowEmail || !mail || rowEmail === mail;
+    return String(a.User_ID || '').trim() === uid && emailConsistent &&
       isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
   }).map(function (a) { return String(a.Project_ID).trim(); })
     .filter(function (id, index, all) { return id && all.indexOf(id) === index; });
@@ -157,6 +160,13 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   const activeRows = sheetRows.filter(function (a) {
     return String(a.User_ID || '').trim() === userId && isProjectAssignmentActive_(a);
   });
+  const mismatchedIdentityRows = activeRows.filter(function (a) {
+    const rowEmail = String(a.User_Email || '').trim().toLowerCase();
+    return rowEmail && email && rowEmail !== email;
+  });
+  if (mismatchedIdentityRows.length) {
+    throw new Error('An active Project_Assignments row has a User_Email that conflicts with its exact User_ID; resolve the identity mismatch before synchronization.');
+  }
   const activeByProject = {};
   const activeAssignmentCounts = Object.create(null);
   const activeAssignmentIds = Object.create(null);
@@ -191,7 +201,7 @@ function syncUserProjectAssignments_(userRecord, requestedProjectIds, actorCtx, 
   desired.forEach(function (pid) {
     if (activeByProject[pid]) {
       assignmentUpdates.push({ id:activeByProject[pid].Assignment_ID, updates:{
-        User_ID:userId, User_Email:email, Assigned_Role:role, Project_Role:role,
+        Assigned_Role:role, Project_Role:role,
         Assignment_Status:'Active', Is_Active:'TRUE', Last_Updated:now
       }});
     } else {
