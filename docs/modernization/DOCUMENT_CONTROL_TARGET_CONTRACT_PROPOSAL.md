@@ -388,3 +388,58 @@ The source review confirms that document revision IDs are consumed outside Docum
 Preserve every source document ID and every reference value in its source record. Resolve references through the explicit revision ID map; validate uniqueness, exact-one resolution, same Project, Approved state at the consuming event, and current revision status where required. If a source ID is missing, duplicated, ambiguous, or maps to a revision whose approval/ownership cannot be proven, quarantine the reference and block the dependent transition. Never silently drop, rewrite, approve, reparent or replace evidence links.
 
 The nine evidence consumers above are cross-work-package dependencies, not permission to add new Document Control resource/action keys. Their source-module authorization, approval-time checks, audit and read/export scopes remain independently enforced.
+
+
+## 18. Stable actor identity and event-field contract — bounded design recommendation — 2026-12-17
+
+This section closes the logical actor-identity semantics for the four event/attempt entities identified in the latest programme checkpoint. It is a target-contract recommendation aligned with binding DEC-016's `Actor_User_ID` plus immutable `Actor_Identity_Snapshot` pattern. It does not approve physical headers, data types, indexes, retention, runtime implementation, schema initialization, migration or environment changes.
+
+### 18.1 Actor identity rules by entity
+
+| Entity | Required actor identity for new records | Conditional/system exception |
+|---|---|---|
+| `Document_Revision_Review_Attempts` | `Submitted_By_User_ID` must reference the authenticated active internal `Users.User_ID`; `Submitter_Identity_Snapshot` and `Submitted_At` are required and immutable. | No SYSTEM or external-recipient submitter. A service/API executing the write records the initiating authenticated User, not the service. |
+| `Document_Revision_Events` | User-originated create, submit, reject, approve, reopen and resubmit events require `Actor_Type=USER`, `Actor_User_ID` and `Actor_Identity_Snapshot`. | `Actor_Type=SYSTEM` is permitted only for a specifically defined autonomous system event, with a controlled `System_Actor_Code` and immutable system identity snapshot. It is never a fallback for missing authentication. |
+| `Document_Transmittal_Events` | User-originated prepare/issue/cancel/supersede actions require `Actor_Type=USER`, `Actor_User_ID` and `Actor_Identity_Snapshot`. | SYSTEM only for a separately specified autonomous lifecycle event; no system actor is inferred merely because the application performed the write. |
+| `Transmittal_Recipient_Assignment_Events` | User-originated assign/reassign/supersede actions require `Actor_Type=USER`, `Actor_User_ID` and `Actor_Identity_Snapshot`. | SYSTEM only for an explicitly specified autonomous event with a controlled system identity. |
+
+The three event entities use the same mutually exclusive actor discriminator:
+
+- `USER`: `Actor_User_ID` is required; `System_Actor_Code` is null; the immutable identity snapshot is required.
+- `SYSTEM`: `Actor_User_ID` is null; `System_Actor_Code` is required from a controlled allowlist; the immutable system identity snapshot is required.
+- `LEGACY_UNRESOLVED`: migration-only exception; both typed actor references are null, the original source identity snapshot and source-row lineage are preserved, and the record is explicitly marked unresolved. This value is prohibited for all new runtime writes.
+
+No `EXTERNAL_RECIPIENT` actor is introduced into these four entities. External receipt proof remains tied to the exact `Recipient_Assignment_ID` and the assignment's `External_Recipient_ID`; an unverified challenge attempt is not proof that the human actor has been authenticated. Internal receipts must resolve to the exact assigned `User_ID`. The internal and external identity namespaces remain distinct.
+
+### 18.2 Event-field contract and requiredness
+
+For each append-only event entity, the logical event envelope comprises:
+
+- its entity-specific immutable event ID;
+- the required typed parent ID (`Document_Revision_ID`, `Transmittal_ID` or `Recipient_Assignment_ID`);
+- a positive, monotonically increasing `Event_Sequence`, unique within that parent;
+- a controlled `Event_Type`;
+- `Actor_Type` and exactly the conditional actor reference described above;
+- immutable `Actor_Identity_Snapshot`;
+- required `Event_At`;
+- prior/resulting state where the event represents a state transition;
+- a bounded reason where the transition policy requires one (reopen, reassignment, cancellation or supersession);
+- request/operation and audit correlation for request-originated writes, with explicit system-event handling where no user request exists.
+
+For `Document_Revision_Review_Attempts`, the immutable attempt envelope comprises `Review_Attempt_ID`, required `Document_Revision_ID`, unique per-revision `Attempt_Sequence`, required `Submitted_By_User_ID`, required `Submitter_Identity_Snapshot`, and required `Submitted_At`. Attempt outcome is derived from the linked revision events; prior attempts are never overwritten.
+
+Event-to-attempt linkage is event-specific: revision creation has no `Review_Attempt_ID`; submit/reject/approve events reference the exact attempt; reopen references the rejected attempt being reopened; resubmit references the newly created attempt. The decision actor is recorded on the event and must remain distinct from the attempt submitter for approve/reject decisions.
+
+Sequence allocation and append must occur under the same Project-scoped lock/transaction boundary as the corresponding state transition. A duplicate sequence, missing actor, invalid actor-type/reference combination, absent required snapshot, missing parent, or incomplete audit correlation fails closed. State projection and event append must be atomic or leave a detectable reconciliation-required outcome; never silently repair the event chain.
+
+### 18.3 Historical migration and identity preservation
+
+Historical email/name values remain immutable source identity snapshots, not User foreign keys. Populate a historical `Actor_User_ID` only when contemporaneous evidence uniquely proves the exact stable User identity. A matching current email alone, a guessed name match, or an inferred role is insufficient. Otherwise preserve the source snapshot and lineage as `LEGACY_UNRESOLVED`; do not fabricate an actor, event, attempt or missing timestamp.
+
+A source row that cannot support a complete event envelope remains migration exception evidence rather than a fabricated canonical event. Existing source fields for Created/Submitted/Reviewed/Approved/Transmittal-Issued actors must be reconciled independently; conflicting snapshots are not collapsed into one chosen actor. The source receipt snapshot remains unassigned unless contemporaneous exact assignment and identity proof exists.
+
+### 18.4 Closure boundary and next reconciliation
+
+This actor contract is a logical design recommendation, not a physical-schema approval or new binding decision. Before physical schema approval, reconcile these conditional actor relationships and event fields into the canonical schema closure matrix, relationship register, field dictionary, API/read-model contracts, audit contract, migration exception register and TST-DOC-002/003. Exact snapshot structure, field types, nullability, defaults, indexes, retention, system-event allowlist and event-specific reason/correlation requiredness remain to be closed against whole-application standards.
+
+External verification remains conditional on actual zero-cost deployment/access/executeAs/account/quota feasibility. No external challenge route, email dispatch or deployment is authorized by this section.
