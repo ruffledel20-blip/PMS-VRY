@@ -1,3 +1,41 @@
+## CURRENT SESSION CHECKPOINT — PPCS product direction and audit-writer crosswalk reconciliation — 2026-12-17
+
+**Authoritative programme branch:** `modernization/control-baseline`  
+**Latest code/test checkpoint carried forward from the prior verified continuation record:** `80d5ac1b73177435e18c53f9c359da4554b36993`.  
+**Latest recorded exact-code-HEAD offline CI:** [run 50033746759](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50033746759) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**. Current commits in this session are documentation/register-only; no application source or tests changed.
+
+### Product direction recorded — DEC-027
+- The finished product identity is **Project Portfolio & Controls System (PPCS)**.
+- Continue using the existing PMS-VRY repository and authoritative branch. Do not create a fresh repository or parallel rebuild.
+- Preserve and complete the capabilities already present in the source baseline. Keep the system straightforward to operate while retaining the agreed project-management and project-controls methods.
+- DEC-026 remains binding: reuse existing source capabilities, parameters and structures; no feature/module/table/role/workflow/integration expansion absent an essential evidenced requirement or safety blocker.
+- The five-level hierarchy, historical data/ID preservation, no guessed mappings/silent corrections, zero additional operating cost, TEST-before-Production and explicit Production authorization remain unchanged.
+
+### Work completed this session
+- Read the required continuation and programme control documents before continuing.
+- Recorded DEC-027 in `DECISION_LOG.md`; updated `MASTER_CONTROL.md`, `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `NEXT_SESSION_CONTINUATION_PROMPT.md` and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`.
+- Reconciled the next-action note against DEC-018. The non-resource event contract was already explicitly defined; do not reopen or duplicate it. Approved examples remain: password/Google login use blank Resource_Key with Action_Key=create and bounded AUTHENTICATION reason; Database Start Fresh uses blank Resource_Key with delete; database import/export/template export use Excel_Import_Export with the matching import/export action and bounded reason.
+- Performed a read-only source-writer census across Code.gs, Security.gs, ChangeSet.gs, EVM.gs, Governance.gs and Database.gs. Found 28 direct Code.gs audit call sites, two ChangeSet.gs calls, one EVM.gs helper call and two authentication flows through the shared session/audit helper.
+- Confirmed source table/key mappings: Main_WBS/Main_WBS_ID→Modules/Module_ID; Activities/Activity_ID→Activities/Activity_ID; Sub_Activities/Sub_Activity_ID→Tasks/Task_ID; Tasks/Task_ID→Sub_Tasks/Sub_Task_ID; Dependencies/Dependency_ID→Schedule_Dependencies/Dependency_ID; Baselines/Baseline_ID→Project_Schedule with validated Project_ID scope and no unsupported Entity_Key; WBS_Structure archive/restore maps by exact Main_WBS versus Activities table/key; Gantt activity writes map to Activities/Activity_ID.
+- Updated existing `PMS-SCH-028` and `DEP-058` with source evidence and the remaining crosswalk boundaries. Both remain OPEN. No new finding or dependency was created.
+
+### Remaining bounded design work
+- Complete the active writer-to-canonical Resource_Key and Action_Key crosswalk against DEC-014/DEC-019's fixed namespace and approved nine actions.
+- Resolve or explicitly exclude the composite WBS_Schedule CSV export, Escalations, PMO_Digest_Trigger and Client_Presentations source labels using the existing endpoint/resource disposition evidence. Do not infer a new resource or map by label alone.
+- SEND_PMO_DIGEST remains blocked by DEC-019; PMO_Snapshots capture remains deferred/blocked. Do not treat either as an active target writer.
+- Historical Audit_Logs rows remain uninspected. Preserve ambiguous values as migration exceptions; do not infer Actor_User_ID, Entity_Key/Entity_ID or Project_ID from email, Record_ID or Module_Name.
+
+### Programme status and safety
+- WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+- PMS-SCH-028 and DEP-058 remain OPEN. No finding, dependency, acceptance scenario or gate was closed.
+- Offline CI is not Apps Script/Sheets integration, isolated TEST acceptance, migration rehearsal or Production readiness.
+- No application source, tests, physical schema, live Sheets, Apps Script, Drive, TEST, Production, migration or deployment was changed or accessed. Zero additional operating cost.
+
+### Next exact action
+Finish the writer-specific Resource_Key/Action_Key crosswalk for the remaining active and composite audit writers, using exact source table/key/action and DEC-019 endpoint dispositions. Keep blocked/deferred endpoints excluded, preserve the fixed resource/action namespaces, update the existing PMS-SCH-028/DEP-058 records and affected tracking documents, and run existing offline validation for documentation/register integrity. Do not modify application runtime or historical audit data in this step.
+
+---
+
 ## CURRENT PROGRAMME DIRECTION — Project Portfolio & Controls System (PPCS) — 2026-12-17
 
 **Product direction (DEC-027):** Continue the existing PMS-VRY repository and its authoritative `modernization/control-baseline` branch as the implementation foundation; the finished product is to be presented as the **Project Portfolio & Controls System (PPCS)**. Do not create a fresh repository or parallel rebuild. Preserve and complete the capabilities already present in the source baseline.
