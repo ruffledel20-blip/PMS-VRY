@@ -1,3 +1,19 @@
+## LATEST SESSION CHECKPOINT — Document Control aggregate field-set proposal — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Current committed HEAD after this tranche: `f900d71b2340da6b9487f88ce2134edfcb1d1c06`. The branch was confirmed by successful sequential GitHub contents updates and commit read-back. Repository branch inventory still identifies `main` and `modernization/control-baseline`; the connector does not expose a separate branch-ref SHA lookup, so the previous pre-tranche HEAD `27d800abfcd2ac00abc5531fb992e2c99f7e9c30` remains the last independently recorded prior head. Do not treat the older checkpoint as current.
+
+**Completed this tranche:** added proposal §21 to `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` with candidate ordered field sets and invariants for `Document_Revisions`, review attempts/events, `Document_Transmittals` and transmittal events, `External_Recipients`, `Transmittal_Recipient_Assignments` and assignment events, `Transmittal_Receipts`, and `External_Receipt_Verification_Attempts`. Explicit actor-assignment field order was corrected in commit `f900d71`. The proposal also records typed relationships, state/lifecycle rules, idempotent receipt constraints, append-only history, digest-only challenge handling, and open decisions that must not be inferred.
+
+**Design boundaries:** §21 remains a logical proposal only. DEC-020/021/022 remain binding policy; no new binding decision was created. Multiple independently receipted recipients per transmittal remain binding. Actor-assignment provenance, revision-to-transmittal cardinality, transmittal numbering scope, Drive Project-folder ownership, external-recipient privacy/email policy and actual zero-cost anonymous verification feasibility remain open. No physical schema, runtime manifest, application code, migration, live data, Apps Script/Sheets resource, email, TEST or Production environment was changed.
+
+**Validation:** proposal §21 was read back from GitHub and commit `7bbd004` / correction commit `f900d71` were retrieved. The last recorded full offline CI evidence remains 175/175 on `df9b7aa53e26564f41628fc77a72cbf9bfb76cfd`; the intervening changes in this tranche are documentation-only. This is not a new CI run, Apps Script/Sheets integration or TEST acceptance.
+
+**Control status unchanged:** WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependency groups OPEN. PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 remains OPEN; TST-DOC-002/003 remain NOT_STARTED. No finding, dependency, test or gate was closed/promoted.
+
+**Next exact action:** reconcile the §21 candidate fields into the canonical target field dictionary, canonical schema closure matrix, relationship register, WP-03 acceptance traceability and existing TST-DOC-002/003 coverage. Add only evidence-backed rows/links, preserve existing IDs, validate every CSV row width, unique key and cross-reference, then read back all changed files. Keep the actor-assignment fields visibly proposed until reconciled with DEC-016/018. Do not authorize physical headers or runtime work by implication.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control physical-mapping proposal — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Latest verified branch HEAD before this checkpoint update: `27d800abfcd2ac00abc5531fb992e2c99f7e9c30`. Branch inventory is complete: `main` and `modernization/control-baseline`; no additional branches were returned after pagination.
