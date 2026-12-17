@@ -8123,3 +8123,14 @@ Added behavioral tests for the completed replay authorization dispatcher: curren
 The binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Existing source function names are not target API names: source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Target APIs, resources, fields, labels and UI must use canonical names only. Source terms may appear only to identify the exact code/data being migrated. The crosswalk's existing `Canonical_Target_Resource_Action_Disposition` field records canonical target endpoint names separately from the source `Endpoint`; the detailed mapping is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
 
 This is a terminology/crosswalk correction only. It does not change replay-policy counts, authorization approval, audit/dependency statuses, gates, acceptance status or implementation authorization. No application/test source or live environment was changed.
+
+## User-approved Document Control decisions — 2026-12-17
+
+**Decision records:** DEC-020 and DEC-021 are BINDING DESIGN DECISIONS — NOT IMPLEMENTATION AUTHORIZATION.
+
+1. Rejected document revisions — Option C: both (a) controlled reopen/resubmit of the same revision through a new append-only review attempt and (b) creation of a new sequential revision linked to the latest Approved predecessor. Rejection events/comments/actor/time are preserved; no rejected record is deleted or overwritten.
+2. Transmittal recipients — Option C: registered internal PMS-VRY users and formally registered external recipients, each with distinct identity/authorization/verification paths. Persist explicit assignment to Project + document revision + transmittal; require exact assigned recipient for receipt; use zero-additional-cost-compatible external verification; never infer historical recipients.
+
+**Register updates:** PMS-DOC-002 / DEP-123 / XWP-059 revised; PMS-DOC-003 / DEP-132 / XWP-065 aligned; TST-DOC-002 and TST-DOC-003 updated. All remain OPEN / NOT_STARTED as appropriate; no acceptance, gate or implementation status is promoted.
+
+**Next exact action:** complete the target contracts for document revision attempt/event history and sequence/supersession lineage, then design the registered internal/external recipient identity, transmittal assignment and receipt proof model. Trace each through schema, APIs, exact action authorization, UI/readback, audit, migration exception handling and deterministic offline acceptance. Continue whole-application design closure after this bounded tranche. No source code, schema initialization, live storage, TEST/DEVELOP/Production mutation, migration, email dispatch or deployment is authorized by these decisions.
