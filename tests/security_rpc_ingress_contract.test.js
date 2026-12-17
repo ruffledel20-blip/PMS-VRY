@@ -90,7 +90,7 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
     'assertProjectAssignment_(current, projectId)',
     'findRecordRowById_(DB_CONFIG.TABS[config.tab], config.idField, recordId)',
     'assertRecordProjectOwnership_(record, projectId',
-    'String(record.Status || '') !== expectedStatus',
+    "String(record.Status || '') !== expectedStatus",
     'config.responseExtraField'
   ]) assert.ok(recordPolicy.includes(required), 'missing endpoint record-disclosure check: ' + required);
   const policyCheck = functionBody('authorizeCompletedIdempotencyReplay_');
