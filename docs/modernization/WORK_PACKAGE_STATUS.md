@@ -1,8 +1,8 @@
 ## CURRENT SESSION CHECKPOINT — assignment identity and Project lifecycle — 2026-12-17
 
 - **WP-03:** AUDITING / bounded design closure. **Gate 1:** OPEN. **Gates 2–6:** NOT_STARTED.
-- Assignment identity/source controls were extended across Code.gs, Security.gs and Governance.gs; user-profile and user-status consumers now use exact User_ID; archived Project updates/new assignment grants are blocked.
-- Exact offline CI run [50005249962](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005249962) passed **191/191** on implementation/test commit `1a7aee6a34644037d5efa30c9bd113679cbf7ab9`.
+- Assignment identity/source controls were extended across Code.gs, Security.gs and Governance.gs; user-profile and user-status consumers now use exact User_ID; archived Projects reject new assignment grants and all ordinary project-scoped writes; only the dedicated archive/restore endpoint bypasses the central guard.
+- Exact offline CI run [50005628010](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50005628010) passed **192/192** on implementation/test commit `c5de22e348714913d56915ab0a3267cb272bdc27`.
 - `PMS-SEC-005` remains **OPEN** pending actual row-level preflight evidence and acceptance. `TST-SEC-001` and isolated TEST scenarios remain **NOT_STARTED**. No finding, dependency, scenario or gate was closed by offline regression.
 - `DEP-113`, `DEP-061`, `DEP-057`, `DEP-060`, `PMS-GOV-004`, `PMS-SCH-027` and `DEP-125` remain open; they are the next source-to-target identity/lifecycle crosswalk targets.
 - No live sheets, Apps Script, Drive, TEST, Production, migration or deployment was accessed or changed; zero additional cost.
