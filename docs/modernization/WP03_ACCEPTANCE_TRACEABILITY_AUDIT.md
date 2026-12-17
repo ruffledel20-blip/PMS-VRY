@@ -442,3 +442,52 @@ Proposal §20 records the first physical-mapping recommendation for the four app
 The recommendation adds `Submitted_By_Assignment_ID` / `Actor_Assignment_ID` to bind each USER event to the exact grant-bearing Project Assignment active at event time. This is a new proposed relationship, not yet in the canonical field dictionary or relationship register and not a binding decision. The initial SYSTEM actor allowlist is recommended to remain empty; no current autonomous Document Control event is required. `LEGACY_UNRESOLVED` remains migration-only and cannot repair missing event envelopes.
 
 These recommendations do not close the full physical schema. The complete transmittal, assignment, receipt and external-verification field sets, exact actor snapshot encoding, correlation FK availability, retention, backup/restore, event-specific acceptance and migration exception register remain open. No physical schema or runtime change was made.
+
+## 16. Complete Document Control field/relationship traceability and cross-domain audit blocker — 2026-12-17
+
+This tranche completes the **candidate logical field-set traceability** for the Document Control aggregate. It does not approve physical headers, publish a canonical runtime schema, promote acceptance status or authorize implementation.
+
+### 16.1 Field and relationship reconciliation
+
+Added/reconciled the complete candidate field sets for:
+- `Document_Revisions`;
+- `Document_Revision_Review_Attempts` and `Document_Revision_Events`;
+- `Document_Transmittals` and `Document_Transmittal_Events`;
+- `External_Recipients`;
+- `Transmittal_Recipient_Assignments` and `Transmittal_Recipient_Assignment_Events`;
+- `Transmittal_Receipts`;
+- `Transmittal_Recipient_Verification_Attempts`.
+
+The canonical target field dictionary now has 254 records: 108 previously approved target fields plus 146 proposed Document Control logical fields. The closure matrix and WP-03 acceptance traceability each contain the same 146 proposed Document Control target fields. Candidate logical types, requiredness, FK targets and unresolved type/format limits are carried consistently; all 146 remain `PROPOSED_LOGICAL_CONTRACT_PHYSICAL_SPEC_OPEN` and are not physical-schema approval.
+
+The closure matrix contains 1,406 records (20 columns), including 82 canonical target relationships. Fifty-four Document Control typed relationships are reconciled across the closure matrix, relationship register and WP-03 target relationship traceability. The relationship register contains 205 rows (8 columns). Two duplicate Project_Assignments relationship tuples already present before this tranche remain untouched; no historical evidence row was silently removed. WP-03 traceability contains 1,203 rows (16 columns). CSV widths and target-field/relationship cross-references were validated.
+
+The field-set proposal records stable opaque IDs, typed text references, positive parent-local sequences and concurrency versions, UTC timestamp text, controlled codes, canonical JSON evidence, digest-only verification challenges, immutable actor/recipient snapshots, same-Project constraints, event/attempt immutability, recipient-set freeze at issue, and at-most-one accepted receipt per recipient assignment. External recipients are explicitly Project-scoped, consistent with the existing canonical relationship. The canonical verification-attempt entity name is `Transmittal_Recipient_Verification_Attempts`; no duplicate alternate target entity is introduced.
+
+### 16.2 Request and operation/audit correlation reconciliation
+
+A direct comparison with DEC-016/017/018 and `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` found that the approved `Core_Execution_Operation_Journal.Entity_Key` and `Audit_Logs.Entity_Key` typed-entity allowlists contain only `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`. The approved `Audit_Logs.Operation_ID` FK is tied to the hierarchy-only Core Execution operation journal. Document Control entities are not in those allowlists.
+
+Accordingly, this tranche **removed all proposed Document Control Operation_ID → Core_Execution_Operation_Journal FKs** from the matrix, WP-03 target relationships and relationship register. The `Operation_ID` candidate fields remain marked with an unresolved target; no guessed journal relationship is recorded. `Request_ID` may reference the approved `API_Request_Ledger.Request_ID` primary key. The shared Audit_Logs entity relationship for Document Control remains unresolved.
+
+The recommended minimal resolution, recorded in proposal §21.11 but **pending explicit approval**, is to retain the Core Execution journal as hierarchy-only, correlate RPC-originated Document Control events through Request_ID, extend the shared Audit_Logs.Entity_Key allowlist through a DEC-018 addendum to approved Document Control aggregate/event keys, and leave Audit_Logs.Operation_ID blank for non-Core Execution operations. A general application operation journal is an alternative only if designed and approved as a coherent contract. Neither path is binding today. DEP-123/132, XWP-065 and PMS-DOC-002/003 remain OPEN; no decision or gate was silently changed.
+
+### 16.3 Acceptance and offline validator update
+
+Existing `TST-DOC-002` and `TST-DOC-003` were extended to cover all proposed field/relationship links, immutable event/attempt/receipt rules, recipient identity binding, challenge replay/expiry, Request_ID correlation and the unresolved cross-domain operation/audit scope. Both scenarios remain `NOT_STARTED`; no acceptance scenario was executed.
+
+The offline schema validator/test now checks:
+- 254 canonical target dictionary rows, including 146 proposed Document Control fields;
+- 1,406 closure matrix rows and 206 source/target relationship records;
+- 205 relationship-register rows;
+- 1,203 WP-03 traceability rows;
+- 146 target fields and 54 target relationships across the appropriate registers;
+- no Document Control Operation_ID FK to the hierarchy-only Core Execution journal.
+
+Two intermediate GitHub Actions attempts exposed stale count/table-key assertions. The exact failures were inspected and corrected; no assertion was removed or weakened. GitHub Actions run [49982114662](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982114662) then passed **175/175, 0 failed** on commit `ebae5d14574e886d43e7cf026cd6eeaacdaac6a7` (Node.js offline regression). Subsequent changes in this tranche are documentation-only. This is not Apps Script/Sheets integration or TEST acceptance.
+
+### 16.4 Remaining closure and safety boundary
+
+Still open: explicit approval of the cross-domain Audit_Logs entity-key extension or an alternative operation/audit design; exact physical encoding/nullability/default/index/retention; event/attempt/receipt append/read-back/atomicity and reconciliation; exact actor snapshot shape; system actor allowlist (currently empty); Drive file existence/access and any Project-folder ownership policy; zero-cost external verification feasibility; whole-application migration staging and unresolved historical actor/recipient exceptions; backup/restore/import/reset/export and reader/UI/report parity for the future event model.
+
+No application runtime source, physical schema, runtime manifest, live data, Apps Script/Sheets resource, TEST/DEVELOP/Production environment, migration, backup/import/reset/export, Drive object, email or deployment was changed or accessed. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; WP-03 remains AUDITING/design closure; all 90 registered acceptance scenarios remain NOT_STARTED; all 65 XWP dependencies remain OPEN. No finding, dependency, XWP, test or gate was closed/promoted.
