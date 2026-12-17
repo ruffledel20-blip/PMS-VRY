@@ -2194,6 +2194,37 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
   return true;
 }
 
+
+/**
+ * Reauthorizes a completed meeting-create replay without disclosing mutable
+ * meeting details. The original actor, current Project grant, unique record,
+ * current ownership/state and any current chair assignment must still match.
+ */
+function authorizeMeetingCreateReplay_(args, ctx, responseJson) {
+  const projectId = String(args && args[0] || '').trim();
+  if (!projectId || !ctx || !String(ctx.email || '').trim()) return false;
+  const current = assertPermission_('Meeting_Management', 'create', projectId);
+  assertProjectAssignment_(current, projectId);
+  assertExecutionProjectActive_(projectId);
+  const response = JSON.parse(String(responseJson || ''));
+  if (!response || response.success !== true ||
+      Object.keys(response).sort().join('|') !== ['meetingId', 'status', 'success'].join('|') ||
+      String(response.status || '') !== 'Scheduled') return false;
+  const meetingId = String(response.meetingId || '').trim();
+  if (!meetingId) return false;
+  const matches = (getTableRecords_(DB_CONFIG.TABS.MEETINGS) || []).filter(function (row) {
+    return String(row.Meeting_ID || '').trim() === meetingId;
+  });
+  if (matches.length !== 1) return false;
+  const record = matches[0];
+  if (String(record.Project_ID || '').trim() !== projectId ||
+      String(record.Status || '') !== 'Scheduled' ||
+      String(record.Created_By || '').trim().toLowerCase() !== String(ctx.email || '').trim().toLowerCase()) return false;
+  const chair = String(record.Chair_Email || '').trim().toLowerCase();
+  if (chair) assertGovernanceProjectUser_(projectId, chair, 'Meeting chair');
+  return true;
+}
+
 const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   // These policies preserve the exact current source permission checks and add
   // current Project assignment, exact record ownership and response/current-state
@@ -2332,7 +2363,7 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       responseIdField: 'actionId', statusArg: 2, label: 'Unified Action'
     });
   }}),
-  apiTransitionMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+  apiSaveMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {\n    return authorizeMeetingCreateReplay_(args, ctx, responseJson);\n  }}),\n  apiTransitionMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
       module: 'Meeting_Management',
       action: function (values) { return String(values[2] || '').trim() === 'Closed' ? 'approve' : 'edit'; },
