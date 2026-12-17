@@ -228,3 +228,24 @@ Deletion endpoints remain fail-closed. Their helper writes a before-image to Aud
 No live Apps Script/Sheets, TEST/DEVELOP/Production, historical data, grants, Script Properties, triggers, migration or deployment was accessed or changed. No additional operating cost introduced.
 
 **Next:** WBS archive/delete and fixed-registry delete review with exact audit identity, lifecycle and reference integrity; then continue EVM/other endpoint-specific source-rule review.
+
+
+## Weekly Report update replay — 2026-12-17
+
+Added update-only \`apiSaveWeeklyReport\` replay policy using the shared read-only payload-update helper:
+- Current \`Weekly_Reports.edit\`, Project assignment and active Project.
+- Existing \`Report_ID\` must be present in the original request.
+- Returned report identity and Project must match the request.
+- Every returned report business field must match the current Weekly_Reports row.
+- A supplied \`Main_WBS_ID\` is re-resolved and checked for same-Project ownership and non-archived state.
+
+Create replay remains fail-closed. The policy never reruns the write and does not disclose stale report content.
+
+The replay crosswalk now records **21 implemented / 39 fail-closed** of 60 idempotent endpoints. Full Node.js 24 offline regression [run 49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234): **158 passed, 0 failed, 0 skipped** on source/test/crosswalk commit \`54e751b1068ef1f5852c2f3d690e67a2a0640e78\`.
+
+Deletion endpoints remain fail-closed because the audit before-image has no unique durable correlation to the idempotency request. Record-ID/action matching is not sufficient to disambiguate repeated deletion lifecycles.
+
+No live Apps Script/Sheets, TEST/DEVELOP/Production, historical data, grants, Script Properties, triggers, migration or deployment was accessed or changed. No additional operating cost introduced.
+
+**Next:** continue WBS archive/delete and fixed-registry delete review with exact audit-event identity, lifecycle and reference integrity, then EVM segregation.
+
