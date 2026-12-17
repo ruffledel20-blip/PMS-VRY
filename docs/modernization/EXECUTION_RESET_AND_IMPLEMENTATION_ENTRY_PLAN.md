@@ -911,3 +911,10 @@ The logical Request_ID/Actor_User_ID/Project_ID contract is now defined in `ACTO
 Offline Node tests must prove keyed replay/conflict, blank-key distinct intents, request-specific Scope_Key, no expired-row pruning/reuse, exact actor casing/no email fallback, server-validated Project scope, request-event append/read-back, shared Request_ID across multiple operations, distinct Operation_ID attempts, 15-column header parity and preservation of all endpoint-specific replay policies. Existing test IDs remain; no duplicate test IDs are created.
 
 Only after the offline contract passes may the separately authorized isolated TEST environment prove real Apps Script/Sheets locking, concurrency, quotas, physical headers, partial-failure recovery, backup/restore and data-capacity suitability. No live Sheets, TEST/Production mutation, schema initialization, migration or deployment is authorized by this plan. Zero additional operating cost remains binding.
+
+
+### 11.4 Request status/event state-machine closure remains open
+
+A recommended finite request state machine is now documented in `CORE_EXECUTION_CANONICAL_PHYSICAL_SCHEMA_PROPOSAL.md` §3.5.2 and `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §9.8. It distinguishes `FAILED` (proven no-write/verified rollback), `INDETERMINATE` (outcome cannot be established), `RECONCILIATION_REQUIRED` (commit/compensation/journal inconsistency), and `RESET_INVALIDATED` (completed response invalidated by reset/import). All uncertain states block replay; only trusted-Administrator evidence may resolve or resume a request.
+
+This state machine remains a recommendation until the canonical schema JSON and its existing tests register the complete bounded request event type/details contract. Specifically, `CoreExecutionPhysicalPortAdapter.gs` emits `POST_COMMIT_FINAL_FLUSH_FAILURE`, which is absent from the current four-type request event contract; reset invalidation and reconciliation-resolved/resumed event types are also not registered. Do not mark request lifecycle design closed or change runtime until this schema/test mismatch is reconciled.
