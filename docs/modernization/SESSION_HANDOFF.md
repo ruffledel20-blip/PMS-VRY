@@ -1,3 +1,13 @@
+## LATEST EVM CALCULATION / SNAPSHOT SOURCE REVIEW — 2026-12-17
+
+Reviewed `apiCalculateEvmPeriod`. The current source gate is `Financials.create` through the legacy alias resolver; target is `Financial_Monitoring.create`. The writer requires the latest approved time-phased baseline, matching period-end dates, cumulative Approved EV/AC rows and one independently Approved completeness control per period. It stores immutable cumulative EV and AC source ID arrays and calculated metrics. However, the calculation path does not itself revalidate every EV execution-node ancestry, Quality Acceptance source and current evidence-document approval; cumulative AC/EV and derived metrics need finite-result guards; and the snapshot reader does not reconcile both source ID arrays (existing PMS-SCH-022, PMS-SCH-024, PMS-NUM-001 / DEP-052, DEP-055, DEP-095). Replay remains fail-closed pending deterministic full source/control/provenance/formula reconstruction. Evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 13 and the crosswalk.
+
+Replay remains **31 implemented / 29 fail-closed**. No replay policy, audit/dependency status, gate, acceptance status or implementation authorization changed. No application/test source or live environment was changed. The latest documentation-head workflow remains pending/queued until a completed conclusion is returned; no new test pass is claimed.
+
+**Next:** continue the remaining EVM/Change Governance source-contract review; keep unresolved endpoints fail-closed.
+
+---
+
 ## LATEST PROGRESS LOG / REVIEW SOURCE REVIEW — 2026-12-17
 
 Reviewed `apiSaveProgressLog` and `apiReviewProgressLog`. Target authorization must distinguish `Progress.create|edit|approve` from conditional `Project_Schedule.edit`: the latter is required only when an approved privileged workflow synchronizes a linked leaf Activity. These paths may update Activity progress/quantity/status/dates, recalculate hierarchy/Project roll-ups and write audit; rollback/read-back spans the secondary effects. A Progress approval must never imply schedule Edit. Completed replay remains fail-closed because current log status cannot prove whether the original request applied the Activity changes or reproduce the exact roll-up/audit response. Detailed source contract is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 12.
