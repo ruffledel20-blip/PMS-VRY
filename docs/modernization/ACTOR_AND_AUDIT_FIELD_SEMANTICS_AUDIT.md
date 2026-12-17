@@ -1,3 +1,31 @@
+## CURRENT SESSION CHECKPOINT — isolated shared request coordinator prototype — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Verified code/test HEAD:** `ec958843ab8b3eace25c0837378d1c9b30829f5a`.  
+**Exact-commit offline CI:** [run 50056253327](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50056253327) — SUCCESS, **217 passed / 0 failed / 0 skipped**.
+
+### Implemented
+- Added `MutationRequestCoordinator.gs` as a pure/injected-port module. It has no Apps Script service, spreadsheet, network, RPC or live-storage dependency.
+- Added `tests/mutation_request_coordinator.test.js` covering request reservation, immutable context, keyed completed replay, changed-payload conflict, IN_PROGRESS replay block, blank-key unique Request_ID/Scope_Key, all three lock-owner modes, single-use caller capabilities, exact row/event read-back, append ambiguity recovery, REQUEST-owned event-detail evidence chunking, global blank Project scope, and preflight denial.
+- The coordinator establishes one of three lock modes: `COORDINATOR_OWNS_LOCK`, `CALLER_OWNS_LOCK`, `TOP_LEVEL_TRANSFER`. Caller/top-level modes require an in-process capability issued only while the injected port confirms a held lock; the capability is single-use. The coordinator never releases caller-owned locks.
+- Actor_User_ID and Actor_Identity_Snapshot are server-resolved; endpoint preflight runs inside the lock and supplies the validated Project_ID. Conflicting caller-supplied Project_ID is rejected.
+- Keyed requests use exact actor/endpoint/Project/key scope, compare canonical payload fingerprints, and replay only a COMPLETED response after preflight/reauthorization. In-progress/other states block replay. No pruning or row reuse is implemented.
+- Blank-key requests generate a fresh Request_ID and a request-specific Scope_Key on every invocation; they do not perform lookup/replay.
+- The request ledger row and REQUEST_RESERVED event must be exact-read-back verified before a frozen context is returned. Large event details are written as REQUEST-owned EVENT_DETAILS evidence and reconstructed/verified.
+- Updated `pmsCorePhysicalBuildRequestRow` to permit a truly blank Idempotency_Key while still rejecting whitespace-padded keys. This is required by the approved non-idempotent request contract and does not change physical headers or add columns.
+- Initial CI runs identified the physical DTO's old nonblank-key restriction; it was corrected and the final exact-HEAD CI passed all 217 tests.
+
+### Explicit limitations
+This is an isolated reservation/context prototype only. It does not yet integrate endpoint RPCs, authorize individual resource mutations beyond the injected preflight contract, create multiple operations under one Request_ID, persist/consume auditIntents, provide the shared Canonical Audit Writer, complete requests after business writes, or implement trusted reconciliation. No application endpoint was rewired. Passing Node tests do not prove Apps Script ScriptLock behavior or Sheets consistency.
+
+### Programme controls
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. No findings/dependencies/gates were closed or promoted. No live Apps Script, Sheets, Drive, TEST, Production, migration or deployment resource was accessed or changed. Preserve Project → Module → Activity → Task → Sub-Task, historical data/IDs, no guessed mappings, zero additional operating cost and TEST-before-Production.
+
+### Next exact action
+Extend the isolated coordinator boundary to support a single immutable Request_ID across multiple ordered Core Execution operations and persist the bounded ordered REQUEST_RESERVED.auditIntents descriptors (including pre-generated Audit_ID, ordinal and canonical descriptor fingerprint), with REQUEST-owned evidence chunk reconstruction. Add deterministic tests for ordering, 1–101 cardinality, duplicate IDs, descriptor tampering, exact context propagation and no second Request_ID. Then implement the shared Canonical Audit Writer for approved resource/action/entity shapes and exact Audit_ID read-back. Do not integrate RPC endpoints or touch TEST/Production until offline contracts and separate gates/authorization are satisfied.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS offline request/audit contract regression — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
