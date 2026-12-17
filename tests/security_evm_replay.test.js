@@ -26,7 +26,7 @@ test('eight EVM mutation endpoints have source-specific replay policies', () => 
   for (const endpoint of endpoints) {
     assert.match(registry, new RegExp(endpoint + ': Object\\.freeze'));
   }
-  assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, 30);
+  assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, 31);
 });
 
 test('EVM snapshot calculation remains fail-closed pending deterministic snapshot recomputation', () => {

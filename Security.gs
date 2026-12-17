@@ -2225,6 +2225,49 @@ function authorizeMeetingCreateReplay_(args, ctx, responseJson) {
   return true;
 }
 
+
+/**
+ * Reauthorizes a completed Change Request create replay using current source
+ * permission, Project/record ownership, requester identity, evidence documents
+ * and any captured baseline reference. Only the minimal success is disclosed.
+ */
+function authorizeChangeRequestCreateReplay_(args, ctx, responseJson) {
+  const projectId = String(args && args[0] || '').trim();
+  const actor = String(ctx && ctx.email || '').trim().toLowerCase();
+  if (!projectId || !actor) return false;
+  const current = assertPermission_('Change_Management', 'create', projectId);
+  assertProjectAssignment_(current, projectId);
+  assertExecutionProjectActive_(projectId);
+  const response = JSON.parse(String(responseJson || ''));
+  if (!response || response.success !== true ||
+      Object.keys(response).sort().join('|') !== ['changeRequestId', 'status', 'success'].join('|') ||
+      String(response.status || '') !== 'Draft') return false;
+  const id = String(response.changeRequestId || '').trim();
+  if (!id) return false;
+  const records = (getTableRecords_(DB_CONFIG.TABS.CHANGE_REQUESTS) || []).filter(function (row) {
+    return String(row.Change_Request_ID || '').trim() === id;
+  });
+  if (records.length !== 1) return false;
+  const record = records[0];
+  if (String(record.Project_ID || '').trim() !== projectId ||
+      String(record.Status || '') !== 'Draft' ||
+      String(record.Requested_By || '').trim().toLowerCase() !== actor) return false;
+  const documentIds = JSON.parse(String(record.Supporting_Document_IDs_JSON || '[]'));
+  if (!Array.isArray(documentIds)) return false;
+  const verifiedDocuments = assertGovernanceDocumentEvidence_(
+    projectId, documentIds, 'Change Request supporting evidence', false);
+  if (JSON.stringify(verifiedDocuments) !== JSON.stringify(documentIds)) return false;
+  const baselineId = String(record.Source_Baseline_ID || '').trim();
+  const baselineRevision = String(record.Source_Baseline_Revision == null ? '' : record.Source_Baseline_Revision).trim();
+  if (!baselineId) return baselineRevision === '';
+  const baselines = (getTableRecords_(DB_CONFIG.TABS.BASELINES) || []).filter(function (row) {
+    return String(row.Baseline_ID || '').trim() === baselineId;
+  });
+  return baselines.length === 1 &&
+    String(baselines[0].Project_ID || '').trim() === projectId &&
+    String(Number(baselines[0].Revision_Number)) === String(Number(baselineRevision));
+}
+
 const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   // These policies preserve the exact current source permission checks and add
   // current Project assignment, exact record ownership and response/current-state
@@ -2363,7 +2406,7 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       responseIdField: 'actionId', statusArg: 2, label: 'Unified Action'
     });
   }}),
-  apiSaveMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {\n    return authorizeMeetingCreateReplay_(args, ctx, responseJson);\n  }}),\n  apiTransitionMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+  apiSaveChangeRequest: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {\n    return authorizeChangeRequestCreateReplay_(args, ctx, responseJson);\n  }}),\n  apiSaveMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {\n    return authorizeMeetingCreateReplay_(args, ctx, responseJson);\n  }}),\n  apiTransitionMeetingRecord: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
       module: 'Meeting_Management',
       action: function (values) { return String(values[2] || '').trim() === 'Closed' ? 'approve' : 'edit'; },

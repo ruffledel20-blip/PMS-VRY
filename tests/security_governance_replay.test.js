@@ -55,3 +55,63 @@ test('meeting-create replay rejects malformed or expanded response payloads',()=
   assert.equal(sandbox.authorize(['PRJ-1',{}],{email:'creator@example.test'},JSON.stringify({...response,meeting})),false);
   assert.equal(sandbox.authorize(['PRJ-1',{}],{email:'creator@example.test'},JSON.stringify({success:true,meetingId:'MTG-OTHER',status:'Scheduled'})),false);
 });
+
+function setupChangeRequest(rows, baselines, verifiedDocuments) {
+  const calls = [];
+  const sandbox = {
+    DB_CONFIG: { TABS: {
+      CHANGE_REQUESTS: 'Change_Requests', BASELINES: 'Project_Baselines'
+    } },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push(['permission', moduleName, action, projectId]);
+      return { email: 'creator@example.test' };
+    },
+    assertProjectAssignment_(ctx, projectId) { calls.push(['assignment', projectId]); return ctx; },
+    assertExecutionProjectActive_(projectId) { calls.push(['active', projectId]); return true; },
+    assertGovernanceDocumentEvidence_(projectId, ids, label, required) {
+      calls.push(['documents', projectId, ids, label, required]);
+      return verifiedDocuments;
+    },
+    getTableRecords_(tab) {
+      if (tab === 'Change_Requests') return rows;
+      if (tab === 'Project_Baselines') return baselines;
+      throw new Error('unexpected table ' + tab);
+    },
+    calls
+  };
+  vm.runInNewContext(extractFunction(security, 'authorizeChangeRequestCreateReplay_') +
+    '\nthis.authorize = authorizeChangeRequestCreateReplay_;', sandbox);
+  return sandbox;
+}
+
+const changeRequest = {
+  Change_Request_ID: 'CR-1', Project_ID: 'PRJ-1', Status: 'Draft',
+  Requested_By: 'creator@example.test', Supporting_Document_IDs_JSON: '["DOC-1"]',
+  Source_Baseline_ID: 'BL-1', Source_Baseline_Revision: 2
+};
+const changeResponse = { success: true, changeRequestId: 'CR-1', status: 'Draft' };
+const sourceBaseline = { Baseline_ID: 'BL-1', Project_ID: 'PRJ-1', Revision_Number: 2 };
+
+test('Change Request create replay rechecks permission, assignment, requester, evidence and baseline provenance', () => {
+  const sandbox = setupChangeRequest([changeRequest], [sourceBaseline], ['DOC-1']);
+  assert.equal(sandbox.authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), true);
+  assert.deepEqual(sandbox.calls.slice(0, 3), [
+    ['permission', 'Change_Management', 'create', 'PRJ-1'],
+    ['assignment', 'PRJ-1'],
+    ['active', 'PRJ-1']
+  ]);
+  assert.equal(sandbox.authorize(['PRJ-1', {}], { email: 'other@example.test' }, JSON.stringify(changeResponse)), false);
+});
+
+test('Change Request create replay rejects changed ownership/state, duplicate ID, invalid evidence and baseline provenance', () => {
+  assert.equal(setupChangeRequest([{ ...changeRequest, Project_ID: 'PRJ-2' }], [sourceBaseline], ['DOC-1'])
+    .authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), false);
+  assert.equal(setupChangeRequest([{ ...changeRequest, Status: 'Approved' }], [sourceBaseline], ['DOC-1'])
+    .authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), false);
+  assert.equal(setupChangeRequest([changeRequest, { ...changeRequest }], [sourceBaseline], ['DOC-1'])
+    .authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), false);
+  assert.equal(setupChangeRequest([changeRequest], [sourceBaseline], [])
+    .authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), false);
+  assert.equal(setupChangeRequest([changeRequest], [{ ...sourceBaseline, Revision_Number: 3 }], ['DOC-1'])
+    .authorize(['PRJ-1', {}], { email: 'creator@example.test' }, JSON.stringify(changeResponse)), false);
+});
