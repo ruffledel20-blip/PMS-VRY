@@ -1,40 +1,40 @@
-## CURRENT SESSION CHECKPOINT — PPCS product direction and audit-writer action crosswalk — 2026-12-17
+## CURRENT SESSION CHECKPOINT — PPCS direction, audit attribution and provenance — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Latest recorded offline regression run:** [GitHub Actions run 50037453266](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50037453266) — SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. It tested the source/test checkpoint at commit `f7d04fff8791c3ecd06007255a9a7f213636a25f`. All commits after the prior code checkpoint are documentation/register-only; no application source or tests changed.  
-**Programme direction:** DEC-027 establishes PPCS as the final product identity and PMS-VRY as the retained implementation foundation. Do not create a fresh repository or parallel rebuild. DEC-026's scope discipline remains binding.
+**Latest offline regression:** [GitHub Actions run 50038175403](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50038175403) — SUCCESS, **196 passed / 0 failed / 0 cancelled / 0 skipped / 0 todo**. Tested commit: `f29503d63657255e83e02c309dd5921cb6286f91`. All work in this session was documentation/register-only; no application source or tests changed.  
+**Product direction:** DEC-027 makes **Project Portfolio & Controls System (PPCS)** the final product identity and retains PMS-VRY as the implementation foundation. No fresh repository or parallel rebuild. DEC-026 remains binding: no unnecessary scope expansion.
 
-### This session's completed work
-- Read the required continuation and programme tracking documents before work.
-- Recorded DEC-027 in `DECISION_LOG.md` and refreshed the direction/checkpoint in `MASTER_CONTROL.md`, `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `NEXT_SESSION_CONTINUATION_PROMPT.md` and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`.
-- Reconciled the earlier next-action note: Authentication LOGIN and Database non-resource event dispositions were already defined by DEC-018; they were not reopened.
-- Updated `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` with DEC-019-aligned audit rules:
-  - Digest trigger disable is a global non-resource `edit` event with `PMO_DIGEST_TRIGGER_DISABLED`; no Project/entity scope is inferred from legacy Record_ID. Current source lacks a before-image; target must preserve verified before/after configuration evidence.
-  - Composite Schedule CSV export requires the eight-resource Export union and one correlated per-resource audit event per included resource.
-  - Escalations, PMO Snapshot capture, manual digest dispatch and Client Presentation generation/publication remain blocked/deferred; no new resource/action is introduced.
-- Extended `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.2–9.4 with source-evidenced Action_Key mapping for hierarchy, schedule, progress, EVM, calendar, meetings, approvals, actions, quality and Change Set operations.
+### Completed this session
+- Read the required continuation and programme control documents before work.
+- Recorded DEC-027 in `DECISION_LOG.md`; refreshed the direction/checkpoint in `MASTER_CONTROL.md`, `WORK_PACKAGE_STATUS.md`, `SESSION_HANDOFF.md`, `NEXT_SESSION_CONTINUATION_PROMPT.md` and `EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md`.
+- Reconciled Authentication LOGIN and Database non-resource events to the existing DEC-018 contract; no duplicate decision was created.
+- Updated `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` with DEC-019-aligned rules for global digest-trigger disable, eight-resource Schedule CSV export and deferred/blocked PMO/Client Presentation/Escalation/Snapshot writers.
+- Extended `ACTOR_AND_AUDIT_FIELD_SEMANTICS_AUDIT.md` §§9.2–9.5 with writer-specific Resource_Key/Action_Key and typed-entity mapping for hierarchy/schedule, progress, calendar, EVM, meetings, Change Requests/Approvals, Unified Actions, Quality and Change Sets, plus stable actor/request provenance.
+- Resolved Change Request transition attribution: Approved/Rejected uses `Approvals.approve`; non-decision transitions use `Change_Management.edit`. Change_Request_ID is not a permitted Entity_Key; use validated Project_ID only.
+- Resolved Progress-review secondary mutation attribution: the Progress approval and linked Activity/schedule write require separate correlated audit events; the secondary write uses `Project_Schedule.edit` with exact `Activities` Entity_Key/Activity_ID and its own before/after evidence.
 - Updated existing `PMS-SCH-028` and `DEP-058`; both remain OPEN. No new finding/dependency IDs were created.
-- Corrected the physical source table name: `Activities_Schedule/Activity_ID` maps to canonical `Activities/Activity_ID`.
-- Verified CSV integrity: MASTER_AUDIT_REGISTER has 118 data rows with 11 columns each; DEPENDENCY_REGISTER has 128 data rows with 7 columns each; no malformed rows. DEC-027 appears exactly once in DECISION_LOG.
+- Verified CSV structure: MASTER_AUDIT_REGISTER has 118 data rows with 11 columns each; DEPENDENCY_REGISTER has 128 data rows with 7 columns each; no malformed rows. DEC-027 appears exactly once in DECISION_LOG.
+
+### Newly confirmed source-to-target gaps
+- Authenticated `ctx.user.userId` is the stable `Users.User_ID`; target `Actor_User_ID` must use it, with email/name retained only as immutable snapshots.
+- Legacy `writeAuditLog_()` writes only email/name snapshots and lacks stable actor ID, canonical resource/entity/action, Project_ID, Request_ID and Operation_ID.
+- `API_Request_Ledger.Actor_ID` normally uses stable User_ID but has an email fallback; target must require stable User_ID. `Scope_Key` is a SHA-256 scope digest, not a foreign key.
+- `dispatchIdempotentMutationV2_()` creates a durable Request_ID but does not propagate it to endpoint/audit writers. `apiDispatchV2` separately creates an ephemeral response Request_ID that is not persisted and must not be used as the Audit_Logs FK.
+- `Change_Set_Journal.Actor_ID` currently stores email; target must carry stable User_ID plus an immutable snapshot. Change Set uses durable Request_ID and leaves Operation_ID blank; Core Execution Operation_ID comes only from its exact committed operation-journal record.
+- Digest trigger source passes no before-image; target must capture verified before/after configuration evidence.
 
 ### Binding scope and safeguards
 - Preserve Project → Module → Activity → Task → Sub-Task.
-- Reuse existing agreed source capabilities; no scope expansion or unnecessary feature additions.
-- Preserve historical data and IDs; no guessed mappings or silent corrections.
+- Reuse existing agreed capabilities; no feature/module expansion absent an essential evidenced requirement or safety blocker.
+- Preserve historical data/IDs; no guessed mappings or silent corrections.
 - Zero additional operating cost; no paid services or subscriptions.
 - TEST before Production; Production remains untouched without explicit authorization.
 - WP-03 remains AUDITING / bounded design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED.
 - No live Sheets, Apps Script, Drive data, historical Audit_Logs rows, TEST or Production resources were accessed or changed. No migration or deployment occurred.
 
-### Current unresolved audit-contract items
-1. Change Request Approved/Rejected transitions use `Approvals.approve` authorization while the legacy audit writer labels the event `Change_Management`; finalize the canonical Resource_Key from the actual entity/security boundary without guessing.
-2. Change Set must retain per-operation Resource_Key/Action_Key events (scope→Modules, schedule→Activities, cost→Financial_Monitoring, resources→Team_Workload, risk→Risks, quality→Quality_Management; documents remain deferred) plus a separate `Change_Management.edit` transaction envelope. Current generic create is rejected; generic delete for Quality/Document Control is blocked.
-3. Progress review can mutate a linked Activity after `Progress.approve` and `Project_Schedule.edit`; target audit must separately attribute the secondary Activity/schedule mutation. Current source emits only the Progress audit event for that combined path.
-4. Digest trigger source currently supplies no before-image; target writer must capture it.
-5. Historical Audit_Logs rows remain uninspected and must be preserved as ambiguous migration exceptions; never infer Actor_User_ID, Entity_Key/ID or Project_ID from email, Record_ID or Module_Name.
-
 ### Next exact action
-Resolve the Change Request approval Resource_Key boundary and complete the remaining active-writer audit mapping, including the secondary Activity mutation from Progress review. Then update PMS-SCH-028, DEP-058 and affected tracking documents; add acceptance scenarios for per-operation Change Set audit, trigger before/after evidence and correlated composite export. Keep Document Control proposal-only/deferred, keep blocked endpoints excluded, and do not modify runtime or historical data until the design contract is closed and implementation is authorized.
+Close the target request-context contract: define how the durable API_Request_Ledger.Request_ID, stable Actor_User_ID, immutable actor snapshot and validated Project_ID are established once and propagated to operation journal, evidence and Audit_Logs. Define the permitted Request_ID behavior for non-idempotent endpoints without using ephemeral wrapper IDs. Then update PMS-SCH-028, DEP-058 and acceptance traceability. Keep runtime and historical data untouched until design closure and explicit implementation authorization.
+
 
 ---
 
