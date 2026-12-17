@@ -1,3 +1,45 @@
+# LATEST SESSION HANDOFF — 2026-12-17 — 29 REMAINING RPC REPLAY ENDPOINTS REVIEWED
+
+**Authoritative branch:** `modernization/control-baseline`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**Default branch:** `main` (not authoritative). Remote branch inventory: `main`, `modernization/control-baseline`.  
+**Existing GitHub Actions evidence:** [run 49957608488](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49957608488) — 175 passed, 0 failed, 0 cancelled, 0 skipped. This is the existing offline regression on the source/test baseline, not a new run for this documentation-only review.
+
+## Completed in this continuation
+
+- Re-read the current continuation prompt and the programme control/handoff checkpoint.
+- Rechecked live repository metadata and the two remote branch names. The default `main` branch remains non-authoritative.
+- Reviewed all 29 endpoints marked `FAIL_CLOSED_NOT_IMPLEMENTED` against `Code.gs`, `Governance.gs`, `EVM.gs` and the `Security.gs` replay policy/dispatcher.
+- Created `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` with the 29-endpoint disposition, grouped blockers, source corrections and safety boundary.
+- Corrected the crosswalk source evidence for `apiQuickUpdateGanttActivity`, `apiRecalculateWeightedProgress`, `apiSaveDigestTriggerConfig`, `apiCapturePmoSnapshot` and `apiUpsertEscalationItem`.
+- Updated `WORK_PACKAGE_STATUS.md` to record the review and preserve the existing gate/package/test statuses.
+
+## Replay-policy position
+
+Coverage remains **31 implemented / 29 fail-closed** among 60 idempotent mutation endpoints. No additional policy was enabled. The review confirms that remaining endpoints require complete source-specific current-state and response-disclosure checks, including secondary writes, derived progress, hierarchy ancestry, quality evidence, cumulative EVM controls/provenance, Change Governance stages/baselines, calendar history, global trigger state, and durable deletion-to-audit identity.
+
+Important source corrections:
+- `apiQuickUpdateGanttActivity` currently checks `Activities.edit`, not `WBS_Schedule.edit`; its response includes an Activity and derived roll-up.
+- `apiRecalculateWeightedProgress` currently checks `Project_Schedule.edit`, with conditional `Projects.edit` and `Quality_Management.view`; it writes derived hierarchy progress.
+- `apiSaveDigestTriggerConfig` uses `assertAdministrator_()`; enabling is immediately rejected under DEC-019 and only disabling is permitted.
+- `apiCapturePmoSnapshot` and `apiUpsertEscalationItem` immediately throw under DEC-019. Their trailing authorization/write code is unreachable and must not be treated as a live grant contract.
+
+## Programme status — unchanged
+
+- Gate 1: OPEN. Gates 2–6: NOT_STARTED.
+- WP-03: AUDITING.
+- 89 acceptance scenarios: NOT_STARTED.
+- 64 cross-work-package dependency groups: OPEN.
+- No audit finding or dependency was closed/promoted by this review.
+- No Apps Script/Sheets runtime, live spreadsheet, grants, Script Properties, triggers, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed.
+- Zero additional operating cost; preserve historical data/IDs; no silent correction; TEST before Production; explicit Production authorization remain binding.
+
+## Exact next action
+
+Continue only with replay candidates whose entire source-specific current authorization, actor/assignment, record ownership, secondary effects, evidence provenance and exact response can be reconstructed read-only and behaviorally tested. Prioritize the create/update candidates in Project, Unified Action and Change Governance workflows; keep all others fail-closed where any contract element remains uncertain. Do not change target resource/action approval status, live environments, TEST, or Production.
+
+---
+
 # LATEST VERIFIED CHECKPOINT — 2026-12-17 — 31 SOURCE-RULE REPLAY POLICIES VERIFIED
 
 **Authoritative branch:** `modernization/control-baseline`  
