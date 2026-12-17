@@ -67,3 +67,20 @@ These corrections describe the current branch source. They do not change DEC-019
 ## 6. Next action
 
 Continue the endpoint-policy design only where a complete read-only current-state and response-disclosure contract can be proven. Prioritize the remaining create/update candidates only after verifying exact response shape, generated-ID resolution, actor/assignment ownership, immutable evidence and all secondary effects. Otherwise preserve fail-closed behavior. Keep the audit, dependency, acceptance, work-package and handoff registers synchronized; do not modify live environments.
+
+
+## 7. Focused follow-up source review — Project creation and baseline creation
+
+### `apiCreateProject` — remain fail-closed
+
+Verified current authorization is `assertPermission_('Projects', 'create', null)`; Project create is project-optional in `assertPermission_`. The endpoint creates a Project row (generated or caller-supplied Project_ID), a creator `Project_Assignments` row, and a `CREATE_PROJECT` audit event. It attempts compensating rollback of the records/audit on failure and returns exactly `{success: true, project: record}`.
+
+A safe replay would need to reauthorize the current Projects.create grant and prove the exact Project row, current creator assignment, and original audit event. The idempotency ledger does not carry a durable unique identity linking the original request to those three writes. Generated-ID/response equality and current row matching alone do not rule out a delete/recreate lifecycle using a reused ID. **No replay policy is enabled.** Keep this endpoint fail-closed until a durable request-to-entity/audit correlation is designed and behaviorally tested without guessing.
+
+### `apiCreateProjectBaseline` — remain fail-closed
+
+Verified current source authorization is `assertPermission_('WBS_Schedule', 'approve', projectId)`, followed by an active-Project check and, when available, rejection of an unapplied approved Change Request. Under the Script Lock it computes the next Project revision, captures a full snapshot in `Snapshot_JSON`, inserts a generated `Baseline_ID`, verifies the inserted row, writes a `CREATE_BASELINE` audit event, and returns a response that deliberately omits `Snapshot_JSON`. The audit Updated_Value records only Baseline_ID, Project_ID and Revision_Number.
+
+The cached response and current audit summary cannot prove that the original immutable snapshot remains intact. Current approval/assignment, revision and Change Request preconditions also require revalidation. There is no durable idempotency-request-to-baseline/audit identity. **No replay policy is enabled.** Keep fail-closed; ID/revision-only matching is insufficient.
+
+These are source-contract clarifications, not new audit findings or target authorization approvals. The existing 31 implemented / 29 fail-closed policy count is unchanged.
