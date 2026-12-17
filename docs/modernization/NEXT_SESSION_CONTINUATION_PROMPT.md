@@ -1,46 +1,55 @@
-# CURRENT CHECKPOINT — RPC CROSSWALK AND OFFLINE CORRECTION SCOPE READY FOR REVIEW — 2026-12-17
+# CURRENT CHECKPOINT — RPC SECURITY CROSSWALK RECONCILED; OFFLINE CORRECTION SCOPE READY FOR REVIEW — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Source-review baseline HEAD (before checkpoint documentation commits):** `edeae99420411b7080fde724fa538e92016a4fd6`  
-**Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` (107 endpoint rows; blob `d59259fc9e1b262a743af56d7baab1bcad448b9b`)  
-**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` (blob `aa8bf3d8b7e3fe0934a8a674fa1e7d8ce57b7ac9`)  
-**Source reviewed:** `Security.gs` (blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`).
+**Source code review base:** `edeae99420411b7080fde724fa538e92016a4fd6` (reviewed executable source files unchanged in this tranche)  
+**Crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` (107 endpoint rows; blob `f28d914eba97a6e092932b6cb4b937b2db8c87de`)  
+**Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` (blob `a2ac706f25a0400bd68329b1e1722195e36dcfd3`)  
+**Authorization audit:** `docs/modernization/ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` Section 70 (blob `d07b6b16d87f8d132b8716d0253e26cffa0f0687`)  
+**Reviewed source:** `Security.gs` blob `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`.
 
-## Completed crosswalk review
+## Verified crosswalk coverage and structure
 
-- Inventoried all **107** private RPC allowlist endpoints, including all **60** idempotent mutation endpoints.
-- Confirmed **107/107** allowlisted endpoints have request-schema entries. The schema registry contains **109** entries overall, including password login and logout.
-- Crosswalk structure validated: 12 columns, 107 unique endpoint rows, no duplicate endpoint names, all source function signatures found, all 107 schema entries present, no legacy-oriented names in the canonical target disposition column, and no target resource/action outside the binding 28-resource × 9-action applicability matrix. Conditional applicability remains explicitly conditional.
-- Corrected canonical hierarchy mappings: source `apiSaveSubActivity` maps to target **Tasks**; source `apiSaveTask` maps to target **Sub_Tasks**; execution archive/restore maps to Tasks or Sub_Tasks by source record type. Legacy source labels are confined to source evidence, not target resource names.
-- Reconciled dynamic registry/report keys, composite source View unions, export unions, Project scope and response sensitivity against the binding resource namespace, action matrix, hierarchy reference map and DEC-019 disposition.
-- Captured additional source/target discrepancies: Project/Module/Activity/Task/Sub-Task Archive/Restore currently use Edit checks; Project Register relies on page access without a Projects.view check; role/assignment admin response uses Projects.view as its outer gate; Meeting and Change Request save endpoints currently use create checks for updates; schedule CSV export uses one legacy schedule Export check for multiple target resources.
-- Corrected an earlier draft inference: portfolio CSV export does check the effective Projects.export Boolean after Projects.view. The source does not establish a missing-grant fail-open because effective permission maps populate explicit Boolean action values.
+- 107 private RPC allowlist endpoints; 60 idempotent mutation endpoints.
+- 109 request-schema entries overall: all 107 allowlisted endpoints plus password login and logout. 30 nested-object schema definitions.
+- 73 endpoint bodies contain a direct `assertPermission_` call; 34 do not. The 34 are not assumed unprotected: they include helper-based authorization, trusted-Administrator checks, composite per-resource flags, authenticated context routes and the public Google credential login route.
+- Crosswalk structure validated: 107 unique endpoint rows; all source function definitions/signatures located; 107/107 schema entries present; no legacy-oriented target resource names; no unsupported target resource/action references against the binding matrix. Conditional actions remain conditional.
 
-## Confirmed Security.gs entry-path and replay findings
+## Confirmed entry-path and replay findings
 
-1. Direct callable wrappers for the private allowlist (apart from the dedicated Google identity-bootstrap exception) enforce authentication but do not call the common request-schema validator.
-2. The legacy `apiDispatch` compatibility route enforces allowlisting and authentication but also omits common request-schema validation. `apiDispatchV2` does validate before dispatch.
-3. `validateApiV2Request_` returns true when a schema is missing; nested object validation is partial and does not generally reject unknown fields or prove every nested constraint. Schema-entry presence is not complete validation.
-4. A matching `COMPLETED` idempotency replay returns the stored response before re-running endpoint-specific authorization, Project/record scope or workflow guards.
-5. DEC-019 requires trusted-Administrator-only System Readiness and trigger status; System Readiness and Digest Trigger Status currently expose information through broader management-role paths. Digest Trigger configuration writes do have an Administrator check under lock; the target should remove the unnecessary Project-grant dependency.
-6. DEC-019-deferred digest dispatch, snapshot, escalation and Client Presentation publication capabilities remain blocked in the target contract.
+1. Direct callable wrappers enforce authentication but do not invoke the common request-schema validator.
+2. Legacy `apiDispatch` enforces allowlisting/authentication but also omits common request-schema validation. `apiDispatchV2` validates before dispatch.
+3. The common validator returns true if a schema is missing; nested validation is partial and does not generally reject unknown keys or establish every field bound, enum, array-item or cross-field constraint.
+4. A matching COMPLETED idempotency replay returns cached response before endpoint-specific authorization/record/workflow checks are re-run.
+5. `apiArchiveExecutionRecord` has Project_ID as its third primitive argument, but `idempotencyProjectScope_` omits that positional mapping. Its payload fingerprint still includes the Project_ID, so this is a Project-key namespace collision/availability defect, not evidence of cross-Project cached disclosure.
+6. `apiApplyApprovedChangeSet` checks Approvals.approve but lacks atomic per-operation resource/action preflight before its Prepared journal/business writes. Existing PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062 applies.
+7. Unified Digest read requires the nine-source View union; Copy Digest must separately require the exact nine-source Export union before returning exportable digestText.
+8. `apiGetPresentationScopeOptions` currently returns `shareToken` and `shareUrl` through ordinary metadata and reads source datasets without independent source View checks.
+9. `apiSaveProjectWbsDepth` is a fixed-depth compatibility endpoint, not a target hierarchy mutation. Retire or make it read-only/no-op; do not invent a write grant.
+10. Adopted section 36 policy governs derived progress: Project_Schedule.edit for explicit recalculation; Projects.edit only when Progress_Method changes; Quality_Management.view for accepted-quantity mode; derived hierarchy writes remain constrained internal effects. Gantt quick-update requires Activities.edit; linked Progress Activity synchronization additionally requires Progress.approve and Project_Schedule.edit.
+11. System Readiness and Digest Trigger Status are not fully aligned with the trusted-Administrator-only boundary. Digest Trigger configuration writes do perform an Administrator check under lock; preserve that check and remove unnecessary Project-grant dependency in the target.
 
-## Proposed offline correction scope
+## Canonical and DEC-019 reconciliation
 
-`RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` defines one coordinated batch:
-- consistent schema enforcement across direct wrappers, compatibility dispatch and V2 dispatch, with dedicated login/logout treatment and fail-closed private schema handling;
-- endpoint-policy-based, read-only current authorization revalidation before disclosing completed cached idempotency responses;
-- functional/static regression coverage for all entry paths and all 60 idempotent endpoint policies.
+The crosswalk also records the canonical five-level hierarchy mapping (source Sub-Activity save → Tasks; source Task save → Sub_Tasks), separate Archive/Restore actions, Projects.view for Project Register, Users_Admin boundaries for identity administration, exact composite source View unions, dynamic registry/report keys, schedule CSV Export union, conditional action applicability, and create-only checks currently used on Meeting/Change Request update paths.
 
-The correction scope is a design proposal for review. **No Security.gs implementation, grants, permission rows or tests have been changed in this tranche.** Do not start the source correction batch until the crosswalk and correction scope have been reviewed and accepted.
+The binding 14-row DEC-019 disposition remains unchanged: digest dispatch, snapshot capture/read, escalation read/write and Client Presentation generation/publication remain blocked/deferred; System Readiness and trigger status/configuration are trusted-Administrator-only; presentation metadata must redact bearer values.
 
-## Programme controls and evidence boundary
+## Diverged offline branch reconciliation
 
-The 124/124 full offline Node.js result remains user-reported synthetic/fake-port evidence only. It does not establish Apps Script/Sheets integration or TEST acceptance. WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN.
+The existing `offline/core-execution-lock-release-recovery` branch is at `4551db1320708fa2ab36255834af6ceb96d5d4ed`, **4 commits ahead and 32 behind** the authoritative branch. Its four ahead commits are documentation-only: Section 70 in `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` and three checkpoint updates. Section 70's source findings have been reconciled into the authoritative crosswalk, correction scope and audit Section 70. **No merge was performed.** No new branch was created; main and audit branches were not modified.
 
-No live Apps Script/Sheets integration, TEST/DEVELOP/Production access, spreadsheet, Script Property, trigger, email, migration, deployment or Production change occurred. Zero-cost, historical preservation, no silent mapping, TEST-before-Production and separate explicit Production authorization remain binding.
+## Proposed offline correction scope and boundary
 
-**Exact next action:** review the 107-row endpoint crosswalk and the offline correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch and request one fresh-ZIP full regression, not repeated micro-tests.
+`RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` defines one coordinated batch for consistent schema enforcement across direct wrappers, compatibility dispatch and V2 dispatch, plus read-only current authorization revalidation before cached idempotency replay disclosure. It includes archive scope extraction, Change Set operation preflight, digest Export, bearer redaction and a consolidated regression plan.
+
+This scope is a proposal for review, not implementation authorization. **No Security.gs/Code.gs/Governance.gs/EVM.gs/ChangeSet.gs source code, grants, permission rows or tests have been changed.** The 124/124 Core Execution result remains user-reported synthetic/fake-port evidence only. No live Apps Script/Sheets, TEST/DEVELOP/Production, spreadsheet, Script Property, trigger, email, migration or deployment was accessed or changed.
+
+WP-03 remains AUDITING / design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. Zero-cost, historical preservation, no silent mapping, TEST-before-Production and separate explicit Production authorization remain binding.
+
+**Exact next action:** review the 107-row crosswalk and correction scope together. After acceptance, implement one coordinated offline Security RPC correction batch and request one fresh-ZIP full regression, not repeated micro-tests.
+
+---
+
 
 ---
 
