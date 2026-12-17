@@ -8,6 +8,7 @@ const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const code = read('Code.gs');
 const changeSet = read('ChangeSet.gs');
+const security = read('Security.gs');
 
 function body(source, name) {
   const start = source.indexOf('function ' + name + '(');
@@ -88,6 +89,11 @@ test('Unified PMO Digest export preflights all nine Export grants before returni
   }
   assert.ok(exportApi.indexOf("assertPermission_(resource, 'export'") < exportApi.indexOf('buildUnifiedPmoDigestContent_'));
   assert.match(exportApi, /digestText: result\.digestText/);
+});
+
+test('Unified PMO Digest export endpoint is allowlisted and has an exact request schema', () => {
+  assert.match(security, /"apiExportUnifiedPmoDigest"/);
+  assert.match(security, /apiExportUnifiedPmoDigest: \{ args: \[\{ type: 'string', allowEmpty: true \}, \{ type: 'object' \}\] \}/);
 });
 
 test('Unified PMO Digest UI requests a separate server-authorized export before copying', () => {
