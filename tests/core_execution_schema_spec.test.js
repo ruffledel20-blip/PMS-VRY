@@ -49,6 +49,9 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.metrics.closure.relationshipRegisterRows, 168);
   assert.equal(report.metrics.closure.proposedLogicalActorFields, 14);
   assert.equal(report.metrics.closure.proposedDocumentControlActorRelationships, 4);
+  assert.equal(report.metrics.closure.proposedDocumentControlActorTraceFields, 14);
+  assert.equal(report.metrics.closure.proposedDocumentControlActorTraceRelationships, 4);
+  assert.equal(report.metrics.closure.acceptanceTraceabilityRecords, 1022);
 });
 
 test('schema specification has the exact 14 table names and ordered headers', () => {
