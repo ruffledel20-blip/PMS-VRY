@@ -208,7 +208,10 @@ test('schema specification records all event-specific detail payload contracts',
   assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_RESERVED.required_fields, ['endpoint']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.required_fields, ['operationId']);
   assert.deepEqual(spec.event_details_contracts.request.event_types.MUTATION_COMPLETED.allowed_fields, ['operationId', 'operationIds']);
-  for (const type of ['POST_COMMIT_FINAL_FLUSH_FAILURE', 'RESET_INVALIDATED', 'RECONCILIATION_RESOLVED', 'RECONCILIATION_RESUMED']) {
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.required_fields, ['endpoint']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_FAILED.required_fields, ['endpoint', 'failure']);
+  assert.deepEqual(spec.event_details_contracts.request.event_types.REQUEST_COMPLETED.allowed_fields, ['endpoint', 'rowCount', 'resourceKeys', 'responseEvidenceId']);
+  for (const type of ['REQUEST_COMPLETED', 'REQUEST_FAILED', 'POST_COMMIT_FINAL_FLUSH_FAILURE', 'RESET_INVALIDATED', 'RECONCILIATION_RESOLVED', 'RECONCILIATION_RESUMED']) {
     assert.ok(spec.event_details_contracts.request.event_types[type], 'missing request event type ' + type);
   }
   assert.deepEqual(spec.request_state_machine.replay_eligible_statuses, ['COMPLETED']);
