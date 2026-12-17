@@ -340,7 +340,9 @@ function validateSchemaSpec(spec) {
         OPERATION_PREPARED: {required: ['entityKey'], allowed: ['entityKey', 'auditId', 'descriptorFingerprint']},
         ENTITY_WRITE_VERIFIED: {required: [], allowed: []},
         UNIQUE_AUDIT_VERIFIED: {required: ['auditId'], allowed: ['auditId']},
-        MUTATION_FAILED: {required: ['failure', 'compensation'], allowed: ['failure', 'compensation']}
+        MUTATION_FAILED: {required: ['failure', 'compensation'], allowed: ['failure', 'compensation']},
+        RECONCILIATION_RESOLVED: {required: ['resolution','evidenceRefs','auditId','descriptorFingerprint','observedEntityHash'],
+          allowed: ['resolution','evidenceRefs','auditId','descriptorFingerprint','observedEntityHash']}
       }
     }
   };
@@ -360,11 +362,20 @@ function validateSchemaSpec(spec) {
       reason: 'NONBLANK_MAX_500_CHARACTERS',
       evidence_ids: 'BLANK_OR_EXISTING_TYPED_EVIDENCE_ID'
     }}},
-    operation: { OPERATION_PREPARED: {
-      audit_intent_pair: 'AUDIT_ID_AND_DESCRIPTOR_FINGERPRINT_MUST_BE_BOTH_PRESENT_OR_BOTH_ABSENT',
-      audit_id: 'OPAQUE_UNIQUE_AUDIT_ID',
-      descriptor_fingerprint: 'SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64; REQUIRED_FOR_NEW_TARGET_OPERATION_WRITES'
-    }}
+    operation: {
+      OPERATION_PREPARED: {
+        audit_intent_pair: 'AUDIT_ID_AND_DESCRIPTOR_FINGERPRINT_MUST_BE_BOTH_PRESENT_OR_BOTH_ABSENT',
+        audit_id: 'OPAQUE_UNIQUE_AUDIT_ID',
+        descriptor_fingerprint: 'SHA256_OF_CANONICAL_AUDIT_LOGS_ROW_LOWERCASE_HEX_64; REQUIRED_FOR_NEW_TARGET_OPERATION_WRITES'
+      },
+      RECONCILIATION_RESOLVED: {
+        resolution: 'NO_COMMIT_VERIFIED',
+        evidence_refs: 'EXACT_OWNER_TYPED_BEFORE_IMAGE_WHEN_PRESENT_AND_AFTER_IMAGE',
+        audit_id: 'EXACT_OP_PREPARED_AUDIT_ID_AND_ABSENT_FROM_AUDIT_LOGS',
+        descriptor_fingerprint: 'EXACT_OP_PREPARED_SHA256_FINGERPRINT',
+        observed_entity_hash: 'BEFORE_IMAGE_SHA256_OR_ABSENT_FOR_CREATE'
+      }
+    }
   };
   for (const kind of ['request','operation']) {
     const actualTypes = (eventContracts[kind] || {}).event_types || {};
@@ -542,6 +553,51 @@ function validateSchemaSpec(spec) {
 };
   if (JSON.stringify(requestMachine) !== JSON.stringify(expectedRequestMachine)) {
     add('REQUEST_STATE_MACHINE_MISMATCH', 'Request states, allowed transitions, replay rules and invariants must match the approved request lifecycle contract.');
+  }
+  const expectedOperationReconciliation = {
+    no_commit_resolution: {
+      authority: 'independent_trusted_administrator',
+      prior_statuses: ['PREPARED','APPLIED','ROLLBACK_FAILED','RECONCILIATION_REQUIRED'],
+      resolved_status: 'ROLLED_BACK',
+      event_type: 'RECONCILIATION_RESOLVED',
+      required_checks: [
+        'exact_request_event_chain_and_original_request_identity',
+        'exact_operation_event_chain_and_OP_PREPARED_audit_intent',
+        'reconstructed_owner_typed_before_and_after_image_evidence',
+        'current_entity_equals_exact_before_image_or_create_absence',
+        'no_Audit_Logs_row_for_intended_Audit_ID',
+        'no_Audit_Logs_row_for_prior_Operation_ID',
+        'no_UNIQUE_AUDIT_VERIFIED_event',
+        'shared_transaction_lock_held_through_readback_and_flush'
+      ],
+      event_details: {
+        resolution: 'NO_COMMIT_VERIFIED',
+        evidenceRefs: 'exact_before_image_when_present_and_after_image',
+        auditId: 'exact_predeclared_Audit_ID',
+        descriptorFingerprint: 'exact_OP_PREPARED_descriptor_fingerprint',
+        observedEntityHash: 'before_image_SHA256_or_ABSENT_for_create'
+      },
+      retry_identity: {
+        Request_ID: 'unchanged',
+        Operation_Sequence: 'unchanged',
+        Operation_ID: 'new_unique_ID',
+        Attempt_Number: 'max_prior_attempt_for_same_Request_ID_and_Operation_Sequence_plus_one'
+      },
+      blocked_conditions: [
+        'any_audit_row_exists_or_audit_lookup_is_ambiguous',
+        'entity_matches_neither_exact_before_image_nor_create_absence',
+        'entity_matches_after_image_but_no_audit_commit_is_verified',
+        'operation_event_or_projection_chain_is_missing_conflicting_or_unreadable',
+        'evidence_owner_kind_hash_or_payload_mismatch',
+        'request_or_operation_event_append_projection_or_flush_is_unverified'
+      ],
+      committed_attempt_rule: 'A COMMITTED attempt with exact Audit_ID row and UNIQUE_AUDIT_VERIFIED event is immutable and is never repeated.',
+      no_commit_attempt_rule: 'Only an attempt resolved to ROLLED_BACK by exact read-back may be superseded by a new attempt. Existing attempt rows, events and evidence are never overwritten or deleted.',
+      physical_schema_change: false
+    }
+  };
+  if (JSON.stringify(spec.operation_reconciliation_contract) !== JSON.stringify(expectedOperationReconciliation)) {
+    add('OPERATION_RECONCILIATION_CONTRACT_MISMATCH', 'No-commit resolution must require trusted evidence, exact read-back and a new immutable attempt identity without physical schema changes.');
   }
 
   if (eventContracts.inline_representation !== 'Canonical compact JSON object; empty detail payload is the literal {}.' ||
