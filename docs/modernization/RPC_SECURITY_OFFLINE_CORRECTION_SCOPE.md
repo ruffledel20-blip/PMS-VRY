@@ -205,3 +205,26 @@ Full offline Node.js 24 regression [run 49949599196](https://github.com/rufflede
 No live Apps Script/Sheets, TEST/DEVELOP/Production, grants, historical data, Script Properties, triggers, migration or deployment were accessed or changed. No additional operating cost was introduced.
 
 **Next:** continue with deletion and dynamic-registry endpoints, requiring exact audit-log identity/ownership and fixed registry key resolution before any policy is approved.
+
+
+## Fixed-key Project Controls registry update replay — 2026-12-17
+
+Implemented \`apiSaveProjectControlRecord\` update-only replay reauthorization in \`Security.gs\`:
+
+- Registry key is resolved against an own property of the fixed server-side \`CONTROLS_REGISTRY_CONFIG\`; unknown and prototype keys are rejected.
+- Only updates with an existing ID in the original payload are eligible; create replay remains fail-closed.
+- The current module-specific \`edit\` permission, Project assignment, active Project and exact record-to-Project ownership are rechecked.
+- Stored \`{success, record}\` must match the current record's full business-field set and values. The volatile \`_rowIndex\` is excluded.
+- Supplied Module references are revalidated using the source reference validator.
+
+Behavioral regression added for fixed-key resolution, permission context, assignment, active Project, current-row equality, linked Module validation, unknown/prototype keys, create replay and stale/extra response data.
+
+Replay crosswalk: **20 implemented source-rule policies / 40 fail-closed** of 60 idempotent endpoints. Full Node.js 24 offline regression [run 49950217245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950217245): **157 passed, 0 failed, 0 skipped** on source/test commit \`402e317d28f126b781174636e05ecdacf3437c4e\`.
+
+### Deletion replay decision
+
+Deletion endpoints remain fail-closed. Their helper writes a before-image to Audit_Logs, but the replay policy interface has no unique audit event ID or request-to-audit correlation key. Matching only the record ID, action and module cannot safely distinguish repeated deletion lifecycles. Do not implement deletion replay until a unique, durable correlation exists and tests prove actor, Project ownership, exact before-image and current absence without ambiguity.
+
+No live Apps Script/Sheets, TEST/DEVELOP/Production, historical data, grants, Script Properties, triggers, migration or deployment was accessed or changed. No additional operating cost introduced.
+
+**Next:** WBS archive/delete and fixed-registry delete review with exact audit identity, lifecycle and reference integrity; then continue EVM/other endpoint-specific source-rule review.
