@@ -221,3 +221,30 @@ For composite Schedule CSV export, preflight the complete eight-resource Export 
 DEC-019 exclusions remain binding: Escalations, PMO Snapshot capture, manual digest dispatch and Client Presentation generation/publication are blocked/deferred and do not receive target resource/action mappings. Client Presentation metadata reads use the exact underlying source View union and create no independent resource. Digest trigger configuration is trusted-Administrator-only; only disable is permitted.
 
 **Still open:** map the mixed-operation Change Set audit envelope to exact resource/action events without collapsing create/edit/delete operations into one guessed action; finish endpoint-level action mapping for any remaining active writer; prove secondary schedule mutations and before/after evidence. Keep PMS-SCH-028 and DEP-058 OPEN until these contracts and their acceptance coverage are complete. No runtime or historical Audit_Logs rows were changed or accessed.
+
+
+### 9.3. Governance and quality writer action crosswalk — 2026-12-17
+
+Static review of `Governance.gs` establishes the following action mappings from the actual permission checks and source writer behavior:
+
+| Source writer | Canonical Resource_Key | Action_Key mapping | Scope / limitation |
+|---|---|---|---|
+| Meeting create | `Meeting_Management` | `create` | Project-scoped; Meeting_ID is not an approved Audit_Logs Entity_Key. |
+| Meeting transition | `Meeting_Management` | `edit` for Held/Cancelled; `approve` for Closed | Project-scoped; exact transition status determines the action. |
+| Change Request create | `Change_Management` | `create` | Project-scoped; Change_Request_ID is not an approved Entity_Key. |
+| Change Request transition | **OPEN RESOURCE ATTRIBUTION** | `edit` for non-decision transitions; `approve` for Approved/Rejected | Source permission checks use Approvals.approve for decisions but the audit writer labels the row Change_Management. Do not choose between `Approvals` and `Change_Management` as target Resource_Key until the endpoint/resource boundary is reconciled. |
+| Change Approval stage | `Approvals` | `edit` for Pending assignment/delegation; `approve` for Approved/Rejected/Skipped decisions; `create` only for initial stage creation without a decision | Project-scoped; Change_Approval_ID is not an approved Entity_Key. Preserve immutable completed decisions. |
+| Unified Action create/update | `Action_Register` | `create` / `edit` | Project-scoped; Action_ID is not an approved Entity_Key. |
+| Unified Action transition | `Action_Register` | `edit` | Status transition is an edit under the current source permission contract. |
+| Quality Inspection create | `Quality_Management` | `create` | Project-scoped; Inspection_ID is not an approved Entity_Key. |
+| Quality Inspection result | `Quality_Management` | `approve` | Source endpoint requires Quality_Management.approve. |
+| Quality NCR / Quality Action create | `Quality_Management` | `create` | Project-scoped. |
+| Quality Action transition | `Quality_Management` | `edit` | Source endpoint requires Quality_Management.edit. |
+| Quality Action verification / Quality Acceptance | `Quality_Management` | `approve` | Source endpoints require Quality_Management.approve. |
+| Quality NCR transition | `Quality_Management` | `edit` except Closed, which requires `approve` | Exact target status determines the action. |
+
+The source audit module labels for these writers already match canonical resource names, except where the action boundary above remains explicitly open. The target Entity_Key allowlist does not include Meetings, Change_Requests, Change_Approvals, Unified_Actions or Quality records; do not invent typed entity names. Use only validated Project_ID and the appropriate canonical Resource_Key/Action_Key.
+
+Document Control source writers also exist in Governance.gs, but their advanced target physical schema and runtime remain proposal-only/deferred under DEC-026 and the Document Control gate controls. Their source actions (create, edit/submit/receipt, approve/reject) are not authorization to implement them in the core baseline; do not let this deferred scope block PPCS core completion.
+
+The remaining audit-design blocker is the mixed Change Set envelope in ChangeSet.gs. It can contain multiple target operations with different canonical resources and create/edit/delete actions. Target attribution must preserve each exact operation's resource/action and entity identity, while separately correlating the Change_Management approval/apply/reconciliation event; do not collapse the entire Change Set into one guessed Action_Key. Also reconcile the Change Request approval resource ambiguity above. No runtime, physical schema or historical audit data was changed or accessed.
