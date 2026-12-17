@@ -1,3 +1,20 @@
+## LATEST SESSION CHECKPOINT — Document Control actor-field register reconciliation — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Verified branch HEAD before this checkpoint update: `d9b9d541b81843040bb793bcad8e36c925a18342`. The four preceding sequential documentation commits added the proposed actor-field rows and conditional actor relationships described below. No source/runtime/test code, physical schema, manifest, live data, Apps Script/Sheets resource, TEST/DEVELOP/Production environment, migration, email or deployment was changed.
+
+Completed this bounded documentation reconciliation:
+- Added 14 proposed logical actor-field records to `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv`: submitter User reference and immutable submitter snapshot for review attempts; and Actor_Type, conditional Actor_User_ID, conditional System_Actor_Code and immutable Actor_Identity_Snapshot for each of the three event entities.
+- Added four conditional User relationships to `RELATIONSHIP_REGISTER.csv`: one required-for-new-attempt submitter relationship and one conditional USER-actor relationship for each event entity.
+- Added the same 14 proposed logical fields to `CANONICAL_TARGET_FIELD_DICTIONARY.csv`.
+- Extended `TST-DOC-002` and `TST-DOC-003` expected results/evidence with positive and negative USER/SYSTEM actor cases, migration-only LEGACY_UNRESOLVED handling, immutable snapshots and fail-closed conditional-field validation.
+- Existing DEC-020/021/022 and the Project → Module → Activity → Task → Sub-Task hierarchy remain unchanged. DEP-123/132 and PMS-DOC-002/003 remain OPEN; TST-DOC-002/003 remain NOT_STARTED. No finding, dependency, XWP or gate was closed/promoted.
+
+Important limitation: these are proposed logical records only. Physical field encodings/nullability, exact snapshot schema, system-actor allowlist, event-specific requiredness, keys/indexes/retention, complete source/UI/read/report/export/import consumers and register-integrity/test validation remain open. The actor fields do not constitute physical schema approval or implementation authorization. `LEGACY_UNRESOLVED` is migration-only and must never be emitted by runtime writes; no actor is inferred from email, name or role.
+
+**Next exact action:** reconcile these new logical field rows with WP-03 acceptance traceability and the complete Document Control source-consumer inventory; then close the remaining physical specification questions and validate all register integrity/count checks without weakening assertions. Keep external receipt verification fail-closed pending evidence of zero-cost deployment feasibility. No TEST or Production changes without separate authorization.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control actor identity and event contract — 2026-12-17
 
 Live repository recheck at session start: default branch `main`; authoritative branch `modernization/control-baseline`; only those two branches were returned by the complete paged branch search. The branch-ref lookup resolved to pre-session HEAD `926b88d47048efd4098c670bb97590745733e0ce`; the preceding checkpoint's recorded HEAD `e74b9873084ca8aaea3508a7e029521ae0ec914e` was therefore stale. Commit `926b88d` changed only this continuation prompt. GitHub Actions push run [49971971344](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49971971344) completed successfully for that commit. The preceding full offline suite was 175/175 on `e74b987`; no application/test source changed in the prompt-only commit. Offline CI is not Apps Script/Sheets integration or TEST acceptance.
