@@ -1988,6 +1988,15 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       label: 'Document revision'
     });
   }}),
+  apiRecordQualityInspectionResult: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectRecordReplay_(args, ctx, responseJson, {
+      module: 'Quality_Management', action: 'approve', tab: 'QUALITY_INSPECTIONS',
+      idField: 'Inspection_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'inspectionId', status: 'Completed',
+      responseExtraField: 'result', recordExtraField: 'Result',
+      label: 'Quality Inspection'
+    });
+  }}),
   apiVerifyQualityAction: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
       module: 'Quality_Management', action: 'approve', tab: 'QUALITY_ACTIONS',
