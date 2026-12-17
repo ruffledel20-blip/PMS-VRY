@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const security = fs.readFileSync(path.join(__dirname, '..', 'Security.gs'), 'utf8');
 
@@ -111,4 +112,102 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   assert.ok(completed.indexOf('authorizeCompletedIdempotencyReplay_') < completed.indexOf('JSON.parse'));
   assert.ok(completed.includes('old[ix.Response_JSON]'));
   assert.equal(completed.includes('apiDispatch('), false);
+});
+
+
+function createReplayRecordPolicyHarness(record, options) {
+  const calls = [];
+  const settings = options || {};
+  const sandbox = {
+    DB_CONFIG: { TABS: { QUALITY_ACTIONS: 'Quality_Actions' } },
+    assertPermission_(moduleName, action, projectId) {
+      calls.push({ type: 'permission', moduleName, action, projectId });
+      if (settings.permissionDenied) throw new Error('permission denied');
+      return { authenticated: true, moduleName, action, projectId };
+    },
+    assertProjectAssignment_(ctx, projectId) {
+      calls.push({ type: 'assignment', projectId });
+      if (settings.assignmentDenied) throw new Error('assignment revoked');
+      return ctx;
+    },
+    findRecordRowById_(tabName, idField, recordId) {
+      calls.push({ type: 'lookup', tabName, idField, recordId });
+      return record;
+    },
+    assertRecordProjectOwnership_(row, projectId, label) {
+      calls.push({ type: 'ownership', projectId, label });
+      if (!row) throw new Error('record missing');
+      if (String(row.Project_ID || '') !== String(projectId || '')) throw new Error('record ownership mismatch');
+      if (row.Is_Archived === true || String(row.Is_Archived || '').toUpperCase() === 'TRUE') throw new Error('record archived');
+    }
+  };
+  vm.runInNewContext(
+    functionBody('authorizeProjectRecordReplay_') +
+      '\\nthis.authorizeProjectRecordReplay_ = authorizeProjectRecordReplay_;',
+    sandbox
+  );
+  return { authorize: sandbox.authorizeProjectRecordReplay_, calls };
+}
+
+test('replay record policy permits only a current assigned Project record with matching stored status', () => {
+  const record = { Project_ID: 'PRJ-1', Quality_Action_ID: 'QA-1', Status: 'ReadyForVerification' };
+  const harness = createReplayRecordPolicyHarness(record);
+  const config = {
+    module: 'Quality_Management', action: 'edit', tab: 'QUALITY_ACTIONS',
+    idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+    responseIdField: 'qualityActionId', statusArg: 2, label: 'Quality Action'
+  };
+  const result = harness.authorize(
+    ['PRJ-1', 'QA-1', 'ReadyForVerification'], {}, 
+    JSON.stringify({ success: true, qualityActionId: 'QA-1', status: 'ReadyForVerification' }),
+    config
+  );
+  assert.equal(result, true);
+  assert.deepEqual(harness.calls.map(call => call.type), ['permission', 'assignment', 'lookup', 'ownership']);
+});
+
+test('replay record policy denies after Project assignment revocation', () => {
+  const harness = createReplayRecordPolicyHarness(
+    { Project_ID: 'PRJ-1', Quality_Action_ID: 'QA-1', Status: 'ReadyForVerification' },
+    { assignmentDenied: true }
+  );
+  assert.throws(() => harness.authorize(
+    ['PRJ-1', 'QA-1', 'ReadyForVerification'], {},
+    JSON.stringify({ success: true, qualityActionId: 'QA-1', status: 'ReadyForVerification' }),
+    { module: 'Quality_Management', action: 'edit', tab: 'QUALITY_ACTIONS',
+      idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'qualityActionId', statusArg: 2 }
+  ), /assignment revoked/);
+  assert.equal(harness.calls.some(call => call.type === 'lookup'), false);
+});
+
+test('replay record policy denies changed Project ownership and archived records', () => {
+  const config = {
+    module: 'Quality_Management', action: 'edit', tab: 'QUALITY_ACTIONS',
+    idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+    responseIdField: 'qualityActionId', statusArg: 2
+  };
+  const response = JSON.stringify({ success: true, qualityActionId: 'QA-1', status: 'ReadyForVerification' });
+  const foreign = createReplayRecordPolicyHarness({
+    Project_ID: 'PRJ-2', Quality_Action_ID: 'QA-1', Status: 'ReadyForVerification'
+  });
+  assert.throws(() => foreign.authorize(['PRJ-1', 'QA-1', 'ReadyForVerification'], {}, response, config), /ownership mismatch/);
+  const archived = createReplayRecordPolicyHarness({
+    Project_ID: 'PRJ-1', Quality_Action_ID: 'QA-1', Status: 'ReadyForVerification', Is_Archived: true
+  });
+  assert.throws(() => archived.authorize(['PRJ-1', 'QA-1', 'ReadyForVerification'], {}, response, config), /record archived/);
+});
+
+test('replay record policy withholds a stale response after the record status changes', () => {
+  const harness = createReplayRecordPolicyHarness({
+    Project_ID: 'PRJ-1', Quality_Action_ID: 'QA-1', Status: 'Verified'
+  });
+  const result = harness.authorize(
+    ['PRJ-1', 'QA-1', 'ReadyForVerification'], {},
+    JSON.stringify({ success: true, qualityActionId: 'QA-1', status: 'ReadyForVerification' }),
+    { module: 'Quality_Management', action: 'edit', tab: 'QUALITY_ACTIONS',
+      idField: 'Quality_Action_ID', projectArg: 0, recordArg: 1,
+      responseIdField: 'qualityActionId', statusArg: 2 }
+  );
+  assert.equal(result, false);
 });
