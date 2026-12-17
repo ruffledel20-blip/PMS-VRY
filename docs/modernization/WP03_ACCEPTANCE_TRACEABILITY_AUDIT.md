@@ -435,3 +435,10 @@ The read-only source review now closes the following specific shared-consumer ch
 - **Audit:** current lifecycle mutations use shared save-and-audit logic, but no separate Document Control event writer, event sequence, attempt linkage or immutable User_ID/system actor snapshot exists. Shared Audit_Logs are not a substitute for domain event history.
 
 All these findings are source review only. No Drive file was opened, copied, modified or deleted; no dashboard/report was run against live data; no runtime, schema, TEST or Production operation occurred.
+## 15. Proposed physical encoding and actor-assignment provenance — 2026-12-17
+
+Proposal §20 records the first physical-mapping recommendation for the four append-only attempt/event entities: immutable UUIDv4 text IDs; text FK IDs; positive integer parent-local sequences; UTC ISO-8601 timestamp text; controlled uppercase enums; immutable actor snapshot text aligned to DEC-016/018; canonical JSON event details; explicit prior/resulting state, reason and Request_ID/Operation_ID correlation. Google Sheets has no declarative secondary indexes, so the proposal uses bounded batch reads, request-scoped maps, ScriptLock sequence allocation and exact read-back rather than a paid database.
+
+The recommendation adds `Submitted_By_Assignment_ID` / `Actor_Assignment_ID` to bind each USER event to the exact grant-bearing Project Assignment active at event time. This is a new proposed relationship, not yet in the canonical field dictionary or relationship register and not a binding decision. The initial SYSTEM actor allowlist is recommended to remain empty; no current autonomous Document Control event is required. `LEGACY_UNRESOLVED` remains migration-only and cannot repair missing event envelopes.
+
+These recommendations do not close the full physical schema. The complete transmittal, assignment, receipt and external-verification field sets, exact actor snapshot encoding, correlation FK availability, retention, backup/restore, event-specific acceptance and migration exception register remain open. No physical schema or runtime change was made.
