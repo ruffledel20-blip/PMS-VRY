@@ -668,3 +668,10 @@ Added behavioral coverage for current-token context reconstruction, original act
 ## Project-level RPC replay policies — 2026-12-17
 
 Added replay policies for Project update and archive/restore. They require current Projects.edit, Project assignment and canonical equality between the stored Project response and current Project row; archive/restore additionally checks the current archive state. Coverage is now 16 implemented / 44 fail-closed idempotent endpoints. Full offline regression [run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644): **155/155**. No live integration or TEST acceptance is implied.
+
+
+# HIERARCHY NAMING CLARIFICATION — 2026-12-17
+
+The binding target hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Existing source function names are not target API names: source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Target APIs, resources, fields, labels and UI must use canonical names only. Source terms may appear only to identify the exact code/data being migrated. The crosswalk now has a separate `Target_Endpoint_Name` column, and the detailed mapping is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8.
+
+This is a terminology/crosswalk correction only. It does not change replay-policy counts, authorization approval, audit/dependency statuses, gates, acceptance status or implementation authorization. No application/test source or live environment was changed.
