@@ -39,14 +39,16 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.metrics.applicability.actionCount, 9);
   assert.equal(report.metrics.applicability.cellCount, 252);
   assert.equal(report.metrics.pmo.dispositionCount, 14);
-  assert.equal(report.metrics.closure.closureMatrixRows, 1219);
+  assert.equal(report.metrics.closure.closureMatrixRows, 1237);
   assert.equal(report.metrics.closure.sourceFieldsCovered, 771);
   assert.equal(report.metrics.closure.targetFieldsCovered, 108);
   assert.equal(report.metrics.closure.partialAndUnclassifiedFields, 72);
   assert.equal(report.metrics.closure.sourceInventoryTables, 47);
   assert.equal(report.metrics.closure.hierarchyEntityMappings, 5);
   assert.equal(report.metrics.closure.typedReferenceRecords, 124);
-  assert.equal(report.metrics.closure.relationshipRegisterRows, 164);
+  assert.equal(report.metrics.closure.relationshipRegisterRows, 168);
+  assert.equal(report.metrics.closure.proposedLogicalActorFields, 14);
+  assert.equal(report.metrics.closure.proposedDocumentControlActorRelationships, 4);
 });
 
 test('schema specification has the exact 14 table names and ordered headers', () => {
@@ -133,7 +135,7 @@ test('closure matrix covers every source field, target field and unresolved dict
   assert.equal(report.metrics.sourceFieldsCovered, 771);
   assert.equal(report.metrics.targetFieldsCovered, 108);
   assert.equal(report.metrics.partialAndUnclassifiedFields, 72);
-  assert.equal(report.metrics.matrixRelationshipRecords, 165);
+  assert.equal(report.metrics.matrixRelationshipRecords, 169);
 });
 
 
