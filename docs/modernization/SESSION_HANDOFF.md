@@ -1,3 +1,15 @@
+## LATEST REGRESSION VERIFICATION — 2026-12-17
+
+The offline regression initially found one documentation-induced failure: the authorization crosswalk had 15 columns while the repository test requires exactly 14 (174/175 passed). The crosswalk was corrected without changing the test: the canonical target endpoint names are now recorded inside the existing `Canonical_Target_Resource_Action_Disposition` field, and the original 14-column schema is restored. No test was weakened or modified.
+
+GitHub Actions run **49962498812** on commit `073c1f0a0068e98c69d252dfd37e21f5ad9ad918` completed successfully: **175 passed, 0 failed**, Node.js 24. The full offline regression job ran every repository test file. The latest source/test baseline remains unchanged; all work in this continuation is documentation-only. Do not describe the earlier 174/175 run as the final result.
+
+The current crosswalk is 14 columns on every row and retains canonical endpoint mappings in the existing target-disposition field. Canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. All source legacy identifiers are migration references only. Replay coverage remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed.
+
+**Next:** continue Change Set execution and Document Control revision source-contract/replay reviews. Preserve the zero-cost, TEST-before-Production and no-Production-change constraints.
+
+---
+
 ## LATEST CHANGE GOVERNANCE SOURCE REVIEW — 2026-12-17
 
 Reviewed Change Request approval stages, Change Request transitions, and Unified Action create/update/transition contracts. Confirmed the existing PMS-SEC-026 / DEP-128 action-separation issue: the source chooses Approvals.edit or Approvals.approve from the requested status, not stage existence, so new stages can be created without Approvals.create or directly in a decision state. A further stage-level segregation gap is now recorded in the same finding: the assigned approver is checked against the authenticated actor, but not against the parent Change Request.Requested_By; final-transition actor independence does not prevent the requester from deciding their own stage. The target must reject requester self-decision at the stage boundary.
