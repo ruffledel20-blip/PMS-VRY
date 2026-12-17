@@ -2,8 +2,9 @@
 
 **Authoritative branch:** `modernization/control-baseline`  
 **Verified branch HEAD before this documentation update:** `1cd832321c906893b834431781faa7897371243d`  
+**Documentation checkpoint HEAD after the control-record updates:** `dfc07a713a549f463dc4660f9825a3450e926a0d`  
 **Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch search found only `main` and `modernization/control-baseline`.  
-**Latest source/test checkpoint:** `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run [49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests. A later push workflow for the documentation-only branch HEAD completed successfully as run [49950562497](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950562497). Offline tests are not Apps Script/Sheets integration or TEST acceptance.
+**Latest source/test checkpoint:** `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run [49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests. The pre-update branch HEAD `1cd832321c906893b834431781faa7897371243d` had a successful push workflow [49950562497](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950562497). No workflow result is claimed for the subsequent documentation-only checkpoint commits. Offline tests are not Apps Script/Sheets integration or TEST acceptance.
 
 ## Completed bounded source review
 
