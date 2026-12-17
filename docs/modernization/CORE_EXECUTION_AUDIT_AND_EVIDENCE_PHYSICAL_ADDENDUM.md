@@ -1,27 +1,26 @@
-## CURRENT SESSION CHECKPOINT — multi-operation request audit intents and shared Canonical Audit Writer — 2026-12-17
+## CURRENT SESSION CHECKPOINT — hierarchy Operation Writer prototype — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
-**Verified code/test commit:** `82c4283024746ff99da312ced3ac9f8d025ff49a`.  
-**Exact-commit offline CI:** [run 50060716582](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50060716582) — SUCCESS, **233 passed / 0 failed / 0 skipped**.
+**Verified code/test commit:** `b7f3bde93d92f6ba660a669911b41bbd3d92f884`.  
+**Exact-commit offline CI:** [run 50062297065](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50062297065) — SUCCESS, **243 passed / 0 failed / 0 skipped**.
 
 ### Completed this tranche
-- Extended `MutationRequestCoordinator.gs` to accept optional ordered `REQUEST_RESERVED.auditIntents` (1–101) under the same durable Request_ID.
-- Added strict intent shape validation: unique pre-generated Audit_ID, contiguous sequence, allowlisted resource/action/entity types, paired typed Entity_Key/Entity_ID, exact validated Project_ID, canonical UTC timestamp, bounded reason, valid evidence IDs and lowercase SHA-256 descriptor fingerprint. Unknown fields and tampered descriptors fail before request reservation.
-- Bound the ordered audit-intent list into the request payload fingerprint so a keyed retry cannot change its predeclared audit rows while reusing the same idempotency key.
-- Persisted intents in REQUEST_RESERVED details. Large details use existing REQUEST-owned EVENT_DETAILS evidence chunks and are reconstructed and verified before returning the immutable context.
-- Added `forOperation(requestContext, sequence, operationId)`: each operation context carries the same Request_ID and exact actor/Project snapshot, its contiguous sequence, its predeclared Audit_ID and matching descriptor fingerprint. It also exposes the exact lowercase `auditId` / `descriptorFingerprint` pair for OPERATION_PREPARED details. This derives contexts only; it does not yet append Operation_Journal rows or events.
-- Added isolated `CanonicalAuditWriter.gs`: accepts the full injected DEC-019 resource/action/entity allowlists and applicability predicate, builds the exact 14-field Audit_Logs row, supports blank Operation_ID for non-Core events, flushes and exact-read-back verifies the predeclared Audit_ID, detects collisions, and resolves ambiguous append only by exact Audit_ID read-back. It never blind-retries or deletes audit rows.
-- Added deterministic tests for ordered multi-operation context propagation, one and 101 intents, cardinality rejection, duplicate IDs, sequence gaps, unknown fields, descriptor tampering, Project scope mismatch, large evidence reconstruction, idempotency fingerprint binding, exact audit row construction, optional Operation_ID, existing-row replay, ambiguous write recovery, collisions and fail-closed validation.
-- No physical headers/tables/columns or canonical schema JSON were changed. Existing event-detail JSON/validator contract already defines bounded auditIntents and OPERATION_PREPARED auditId/fingerprint.
+- Added `CoreExecutionOperationWriter.gs`, a hierarchy-only injected-port writer that consumes a coordinator-issued operation context. It verifies the context through the coordinator's issued-context check and requires the caller-held shared transaction lock; it never acquires/releases a lock, resolves another actor, or creates a Request_ID.
+- It requires the same Request_ID, stable actor snapshot, validated Project_ID, ordered Operation_Sequence, predeclared Audit_ID and descriptor fingerprint carried by the operation context.
+- Before preparing an operation, it checks the exact current entity image (absence for create; exact before-image for edit/archive/restore), persists predeclared OPERATION-owned BEFORE_IMAGE/AFTER_IMAGE evidence chunks, reconstructs and verifies them, builds one hierarchy Operation_Journal row and exact-read-back verifies it.
+- It appends an OPERATION_PREPARED event with the matching `auditId` and `descriptorFingerprint`. Deterministic event IDs plus exact read-back make prepared/event append ambiguity recoverable without duplicate IDs.
+- After the caller performs the entity write, `markEntityWriteVerified` reads the entity from the injected port and marks the operation APPLIED only when the exact expected after-image is observed. `commit` then uses the shared Canonical Audit Writer with the same Request_ID, Operation_ID and predeclared Audit_ID, updates the operation to COMMITTED and appends the matching UNIQUE_AUDIT_VERIFIED event. An uncertain audit outcome leaves the operation APPLIED for reconciliation; there is no blind retry or destructive audit compensation.
+- Tests cover issued-context/lock enforcement, one Request_ID, ordered operation identity, evidence ownership/reconstruction, stale before-image rejection, exact after-image verification, OPERATION_PREPARED Audit_ID/fingerprint, ambiguous row/event append recovery, shared audit commit, and APPLIED hold on uncertain audit append.
+- Exact-HEAD GitHub Actions run 50062297065 passed **243/243**. No physical header/table/column or canonical schema change.
 
 ### Explicit limitations
-Both components remain injected-port/offline prototypes. No RPC endpoint or application writer is wired. `forOperation` does not persist operation rows/events; the shared Canonical Audit Writer is not yet connected to endpoint execution. Request terminal completion, trusted reconciliation/resume and full transaction orchestration remain outstanding. Passing Node tests do not prove Apps Script ScriptLock or Google Sheets consistency.
+This is still an isolated injected-port prototype. It is not wired to CoreExecutionService, the RPC endpoints, the existing physical adapter, or live Sheets. The caller must perform the entity write under the same held lock before invoking exact after-image verification. Request terminal completion, trusted reconciliation/resume, full operation retry/compensation policy and real Apps Script ScriptLock/Sheets acceptance remain outstanding.
 
 ### Programme controls
-WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. No finding, dependency, acceptance scenario or gate was closed/promoted. No live Apps Script, Sheets, Drive, TEST, Production, migration or deployment resource was accessed or changed. Preserve Project → Module → Activity → Task → Sub-Task, historical IDs/data, no guessed mappings, zero additional operating cost and TEST-before-Production.
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. No finding, dependency, acceptance scenario or gate was closed/promoted. No live Apps Script, Sheets, Drive, TEST, Production, migration or deployment resource was accessed or changed. Preserve Project → Module → Activity → Task → Sub-Task, historical data/IDs, no guessed mappings, zero additional operating cost and TEST-before-Production.
 
 ### Next exact action
-Implement the hierarchy-only Core Execution Operation Writer against the shared immutable request/operation contexts: persist ordered Operation_Journal rows and OPERATION_PREPARED events with the matching predeclared Audit_ID/fingerprint, plus operation evidence and exact read-back/ambiguity safeguards. Then define request terminal completion and trusted reconciliation contracts. Keep RPC wiring and TEST/Production access gated separately.
+Define and implement the shared Request Finalizer and trusted reconciliation/resume boundary. It must append exact REQUEST_COMPLETED/FAILED/INDETERMINATE/RECONCILIATION_REQUIRED events and projections only after all operation/audit outcomes are verified; ambiguous outcomes must preserve original Request_ID/attempt history and block replay until a trusted reconciliation decision. Add deterministic offline composition tests before any RPC integration.
 
 ---
 
