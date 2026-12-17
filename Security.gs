@@ -547,13 +547,22 @@ function getCurrentUserContext_() {
   AUTH_CONTEXT_CACHE_ = { key: cacheKey, value: resolved };
   return resolved;
 }
+function findUniqueUserById_(users, userId) {
+  const uid = String(userId || '').trim();
+  if (!uid || !Array.isArray(users)) return null;
+  const matches = users.filter(function (user) { return String(user.User_ID || '').trim() === uid; });
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function getCurrentUserContextUncached_() {
   const token = String(AUTH_CALL_TOKEN_ || '').trim();
   if (token) {
     const session = findValidAuthSession_(token);
     if (!session) return { authenticated: false, email: '', fullName: '', role: '', error: 'Your session has expired. Please sign in again.' };
-    const user = (getTableRecords_(DB_CONFIG.TABS.USERS) || []).find(u => String(u.User_ID) === String(session.User_ID));
-    if (!user || !isTruthySheetFlag_(user.Is_Active)) return { authenticated: false, email: '', fullName: '', role: '', error: 'Account inactive or unavailable. Contact an Administrator.' };
+    const users = getTableRecords_(DB_CONFIG.TABS.USERS) || [];
+    const user = findUniqueUserById_(users, session.User_ID);
+    if (!user) return { authenticated: false, email: '', fullName: '', role: '', error: 'Account identity is missing or ambiguous. Contact an Administrator.' };
+    if (!isTruthySheetFlag_(user.Is_Active)) return { authenticated: false, email: '', fullName: '', role: '', error: 'Account inactive or unavailable. Contact an Administrator.' };
     const role = normalizeRoleName_(user.Role_Name || user.Role_ID);
     const authMethod = String(session.Auth_Method || '').toUpperCase();
     if (authMethod === 'GOOGLE_OAUTH') {
@@ -604,17 +613,9 @@ function buildAuthenticatedUserContext_(user, identity, isAdmin) {
   const rolePerms = getEffectiveRolePermissions_(roleName, getCachedTableRecords_(DB_CONFIG.TABS.ROLE_PERMISSIONS) || []);
   let assignedProjectIds = [];
   try {
-    const assignments = getTableRecords_(DB_CONFIG.TABS.PROJECT_ASSIGNMENTS) || [];
     const authenticatedUserId = String(user.User_ID || '').trim();
     const authenticatedEmail = String(user.Email || '').trim().toLowerCase();
-    assignedProjectIds = authenticatedUserId
-      ? assignments.filter(function (a) {
-          const assignmentEmail = String(a.User_Email || '').trim().toLowerCase();
-          const emailConsistent = !assignmentEmail || !authenticatedEmail || assignmentEmail === authenticatedEmail;
-          return String(a.User_ID || '').trim() === authenticatedUserId && emailConsistent &&
-            isProjectAssignmentActive_(a) && String(a.Project_ID || '').trim();
-        }).map(a => String(a.Project_ID).trim()).filter((id, index, all) => id && all.indexOf(id) === index)
-      : [];
+    assignedProjectIds = getUserAssignedProjectIds_(authenticatedUserId, authenticatedEmail);
   } catch (e) { Logger.log('Unable to read project assignments: ' + e.message); }
   const profile = { userId: user.User_ID || '', email: String(identity || user.Email || ''), fullName: user.Full_Name || identity || '', position: user.Position || '', department: user.Department || user.Department_Or_Team || '', roleName: roleName };
   return { authenticated: true, email: profile.email, fullName: profile.fullName, role: roleName, user: profile, isAdmin: Boolean(isAdmin), isGlobalViewer: Boolean(isAdmin), assignedProjectIds: assignedProjectIds, permissions: rolePerms, pageAccess: getRolePageAccess_(roleName) };
