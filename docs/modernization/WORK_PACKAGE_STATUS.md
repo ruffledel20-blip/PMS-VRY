@@ -2,7 +2,7 @@
 
 **Authoritative branch:** `modernization/control-baseline`  
 **Verified branch HEAD before this tracking update:** `8bb40a7e95d15ee2b1ac6b1a76bbf54e2834b82f`  
-**Latest exact-HEAD offline CI:** [run 50035060322](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50035060322) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
+**Latest exact-HEAD offline CI:** [run 50035659348](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50035659348) — SUCCESS, **196 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**.
 
 ### Work completed
 - Finalized the writer-specific Module_Name→Resource_Key map using the existing canonical 28-resource namespace and actual audit writer evidence.
