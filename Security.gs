@@ -1940,6 +1940,30 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   }}),
   apiArchiveProject: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectObjectReplay_(args, ctx, responseJson, { archiveArg: 1 });
+  }}),,
+  apiSaveFinancialItem: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, {
+      module: 'Financials', tabResolver: function () { return resolvePhase10TabName_('financials'); },
+      idField: 'Financial_ID', requestIdField: 'Financial_ID', responseRecordField: 'item',
+      projectField: 'Project_ID', parentField: 'Main_WBS_ID',
+      label: 'Financial item', parentLabel: 'Financial item Module'
+    });
+  }}),
+  apiSaveProcurementItem: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, {
+      module: 'Procurement', tabResolver: function () { return resolvePhase10TabName_('procurement'); },
+      idField: 'Procurement_ID', requestIdField: 'Procurement_ID', responseRecordField: 'item',
+      projectField: 'Project_ID', parentField: 'Main_WBS_ID',
+      label: 'Procurement item', parentLabel: 'Procurement item Module'
+    });
+  }}),
+  apiSaveTeamWorkloadAssignment: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, {
+      module: 'Team_Workload', tab: 'TEAM_WORKLOAD',
+      idField: 'Assignment_ID', requestIdField: 'Assignment_ID', responseRecordField: 'assignment',
+      projectField: 'Assigned_Project_ID', parentField: 'Main_WBS_ID',
+      label: 'Team workload assignment', parentLabel: 'Workload assignment Module'
+    });
   }}),
   apiCreateDocumentRevision: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectRecordReplay_(args, ctx, responseJson, {
@@ -2245,6 +2269,59 @@ function authorizeProjectRecordReplay_(args, ctx, responseJson, config) {
   if (config.recordStatus && String(record.Status || '') !== String(config.recordStatus)) return false;
   if (config.responseExtraField &&
       String(response[config.responseExtraField] || '') !== String(record[config.recordExtraField] || '')) return false;
+  return true;
+}
+
+function authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, config) {
+  const projectId = String(args[0] || '').trim();
+  const payload = args[1];
+  const recordId = String(payload && payload[config.requestIdField] || '').trim();
+  const response = JSON.parse(String(responseJson || ''));
+  if (!projectId || !recordId || !response || response.success !== true ||
+      !response[config.responseRecordField] ||
+      typeof response[config.responseRecordField] !== 'object' ||
+      Array.isArray(response[config.responseRecordField])) return false;
+  if (Object.keys(response).length !== 2 ||
+      !Object.prototype.hasOwnProperty.call(response, 'success') ||
+      !Object.prototype.hasOwnProperty.call(response, config.responseRecordField)) return false;
+  const returned = response[config.responseRecordField];
+  if (String(returned[config.idField] || '').trim() !== recordId ||
+      String(returned[config.projectField] || '').trim() !== projectId) return false;
+
+  const current = assertPermission_(config.module, 'edit', projectId);
+  assertProjectAssignment_(current, projectId);
+  assertExecutionProjectActive_(projectId);
+  const tabName = typeof config.tabResolver === 'function'
+    ? config.tabResolver() : DB_CONFIG.TABS[config.tab];
+  if (!tabName) return false;
+  const record = findRecordRowById_(tabName, config.idField, recordId);
+  if (config.projectField === 'Project_ID') {
+    assertRecordProjectOwnership_(record, projectId, config.label || 'Record');
+  } else {
+    if (!record || String(record[config.projectField] || '').trim() !== projectId) {
+      throw new Error((config.label || 'Record') + ' does not belong to the active Project.');
+    }
+    if (isTruthySheetFlag_(record.Is_Archived)) {
+      throw new Error((config.label || 'Record') + ' is archived.');
+    }
+  }
+
+  const returnedFields = Object.keys(returned);
+  if (!returnedFields.length || returnedFields.indexOf('_rowIndex') !== -1) return false;
+  for (let i = 0; i < returnedFields.length; i++) {
+    const field = returnedFields[i];
+    if (!Object.prototype.hasOwnProperty.call(record, field) ||
+        String(returned[field] == null ? '' : returned[field]) !==
+        String(record[field] == null ? '' : record[field])) return false;
+  }
+
+  if (config.parentField) {
+    const parentId = String(returned[config.parentField] || '').trim();
+    if (parentId) {
+      const parent = findRecordRowById_(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID', parentId);
+      assertRecordProjectOwnership_(parent, projectId, config.parentLabel || 'Linked Module');
+    }
+  }
   return true;
 }
 
