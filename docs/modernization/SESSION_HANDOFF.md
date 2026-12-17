@@ -1,3 +1,35 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 21 REPLAY POLICIES
+
+**Authoritative branch:** \`modernization/control-baseline\`  
+**Source/test/crosswalk commit:** \`54e751b1068ef1f5852c2f3d690e67a2a0640e78\`  
+**Full offline regression:** [GitHub Actions run 49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) — **158 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Additional Weekly Report update replay
+
+Added read-only update-only reauthorization for \`apiSaveWeeklyReport\`:
+- Current \`Weekly_Reports.edit\`, Project assignment and active Project are rechecked.
+- The original payload must contain the existing \`Report_ID\`; create replay remains fail-closed.
+- The exact returned report fields must match the current Weekly_Reports row.
+- A linked Module is re-resolved and checked for current Project ownership and non-archived state.
+
+The replay crosswalk now records **21 implemented source-rule policies** and **39 fail-closed/not implemented** idempotent endpoints.
+
+## Fixed-key Project Controls registry update replay
+
+The preceding tranche added update-only \`apiSaveProjectControlRecord\` replay authorization using fixed own keys in \`CONTROLS_REGISTRY_CONFIG\`, configured module edit grants, current assignment and Project lifecycle, exact current-row matching (excluding volatile \`_rowIndex\`), and supplied Module-reference validation. Unknown keys and create replay remain fail-closed.
+
+## Deletion replay remains fail-closed
+
+Deletion endpoints return a minimal success response after removing the source record. The audit before-image does not currently have a unique durable correlation to the idempotency request. A record ID/action match cannot distinguish repeated delete/recreate/delete lifecycles. No deletion replay policy is enabled until exact audit-event identity and request correlation can be proven.
+
+## Verification and boundary
+
+The 158/158 result is GitHub Actions offline Node.js regression on the exact source/test commit above. It is not Apps Script/Sheets integration or TEST acceptance. No live spreadsheet, grants, historical records, Script Properties, triggers, TEST/DEVELOP/Production resource, migration or deployment was accessed or changed. Zero additional operating cost remains in force.
+
+**Next exact action:** continue WBS archive/delete and dynamic-registry delete review, with exact audit-event identity, ownership, lifecycle and reference-integrity evidence. Keep unresolved endpoints fail-closed; continue EVM and remaining workflow-specific policies afterward.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — 20 REPLAY POLICIES
 
 **Authoritative branch:** \`modernization/control-baseline\`  
