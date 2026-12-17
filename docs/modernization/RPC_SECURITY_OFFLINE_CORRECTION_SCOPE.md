@@ -24,6 +24,8 @@ This is a second schema-validation bypass when the compatibility dispatcher is c
 ### 1.3 Schema inventory is not proof of complete validation
 
 - `API_V2_REQUEST_SCHEMAS_` contains **109** entries: the 107 allowlisted endpoints plus the dedicated password-login and logout routes.
+- `API_V2_OBJECT_SCHEMAS_` contains **30** nested-object definitions.
+- Static body census found direct `assertPermission_` calls in 73 endpoint bodies and no direct call in 34. The 34 are **not** a count of unprotected endpoints; they include shared authorization helpers, trusted-Administrator checks, composite per-resource flags, authenticated context routes and the public Google credential login route.
 - Every one of the 107 allowlisted endpoints has a schema entry.
 - `validateApiV2Request_` returns true when no schema is found. Private allowlisted endpoints should fail closed if their schema is absent.
 - Nested object validation is defined only where an `API_V2_OBJECT_SCHEMAS_` entry exists. The current validator checks declared required fields and basic types but does not generally reject unknown nested keys or prove all field lengths, enums, numeric ranges, array item shapes and cross-field invariants.
@@ -71,6 +73,12 @@ The 107-row crosswalk is a draft. Material items already captured include:
 - Schedule CSV export spans several canonical resources but currently uses a single source schedule Export check; the target contract requires the exact canonical Export union.
 - Portfolio CSV export does check the effective Projects.export Boolean after Projects.view. Security.gs constructs permission action values as explicit Booleans, so a missing-grant fail-open is **not** established by this source path.
 - `apiSaveMeetingRecord` and `apiSaveChangeRequest` currently use a create permission check for both new and existing records; update authorization requires explicit reconciliation.
+- `apiArchiveExecutionRecord` has a separate idempotency scope defect: its Project_ID is the third primitive argument but `idempotencyProjectScope_` does not map that positional index. The payload fingerprint still includes the Project_ID, so this is a Project-key namespace collision/availability defect, not evidence of cross-Project cached-response disclosure. Add the third-argument mapping and regression.
+- `apiApplyApprovedChangeSet` currently validates the approved Change Set and `Approvals.approve`, but does not preauthorize every operation's target resource/action before the Prepared journal or business write. Existing PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062 requires atomic per-operation Edit/Delete preflight for Modules, Activities, Financial_Monitoring, Team_Workload, Risks, Document_Control and Quality_Management.
+- `apiBuildUnifiedPmoDigest` has two distinct DEC-019 contracts: read requires the nine-source View union; the client Copy Digest action must require the exact same nine-source Export union before exportable `digestText` is returned. Current source returns text after View-oriented checks.
+- `apiGetPresentationScopeOptions` currently returns `shareToken` and `shareUrl` in ordinary metadata and reads Modules, Permits, Milestones, Deliverables and Risks without independent source View checks. Target metadata must redact both bearer values and enforce the exact DEC-019 source View union.
+- `apiSaveProjectWbsDepth` is a fixed-depth compatibility endpoint that returns fixed metadata; it is not a target hierarchy mutation. Retire it or make it a separately scoped read-only/no-op contract; do not invent a write grant.
+- Apply the adopted section 36 derived-progress policy: explicit recalculation requires Project_Schedule.edit; Projects.edit only when Progress_Method changes; Quality_Management.view for accepted-quantity evidence. Derived hierarchy progress writes are constrained internal system effects, not user Edit grants on every parent entity. Gantt quick-update requires Activities.edit. Progress-log/review Activity synchronization additionally requires Progress.approve and Project_Schedule.edit before the secondary Activity write.
 - Conditional action applicability (for example Approvals.delete) must remain conditional, not become an ordinary assignment grant.
 
 The target namespace and applicability must remain exactly those in DEC-001/002/013/014 and the binding 28-resource × 9-action matrix. No legacy-oriented key may be introduced as a target resource/action.
@@ -92,6 +100,11 @@ Add one consolidated Security RPC test tranche using mocked/injected Apps Script
 ### Completed replay reauthorization
 - An authorized first request executes exactly once and stores its completed response.
 - An authorized matching replay returns the same stored response without another mutation or audit.
+- `apiArchiveExecutionRecord` uses its third positional Project_ID in the idempotency scope; same-key calls for different Projects must remain separately namespaced.
+- Approved Change Set application is rejected before any write if any operation's canonical resource/action preflight fails.
+- Digest read and copy/export are separately tested: View union alone cannot authorize copying exportable digest text.
+- Client Presentation metadata never returns Share_Token/shareToken/shareUrl and requires every DEC-019 source View grant.
+- Derived progress writes are limited to the section 36 internal field allowlist; linked Activity synchronization checks Project_Schedule.edit.
 - Replay is denied after role/resource grant revocation, Project assignment revocation, record ownership change or loss of trusted-Administrator status.
 - Composite-source replay is denied when a required source View entitlement is no longer present.
 - Dynamic registry/report keys and record types are allowlisted; unknown values deny.
