@@ -1,37 +1,30 @@
-# VERIFIED FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
+# LATEST VERIFIED CHECKPOINT — 2026-12-17 — WBS/REGISTRY REVIEW COMPLETE; EVM REPLAY CLOSURE NEXT
 
 **Authoritative branch:** `modernization/control-baseline`  
-**Package:** `WP03-PKG-001` — Core Project Execution Schema Contract  
-**Phase:** offline implementation and deterministic verification only.
+**Verified branch HEAD before this documentation update:** `1cd832321c906893b834431781faa7897371243d`  
+**Default branch:** `main` — HEAD `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`; it is not the programme authority. The complete remote branch search found only `main` and `modernization/control-baseline`.  
+**Latest source/test checkpoint:** `54e751b1068ef1f5852c2f3d690e67a2a0640e78`; GitHub Actions run [49950449234](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950449234) passed **158/158** Node.js 24 offline tests. A later push workflow for the documentation-only branch HEAD completed successfully as run [49950562497](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49950562497). Offline tests are not Apps Script/Sheets integration or TEST acceptance.
 
-## User-executed full regression result
+## Completed bounded source review
 
-The user ran `node.exe --test` from the extracted repository's `tests` directory. The complete output reports:
+- **WBS lifecycle:** `apiSetWbsRecordArchived` and `apiArchiveExecutionRecord` still authorize both archive and restore through `assertPrivilegedWbsRole_(..., 'edit')`. This is already tracked by **PMS-SEC-022 / DEC-013**; do not create a duplicate. The source retains Project/record ownership, active-Project, ancestry, child/reference/dependency, audit, lock and rollback safeguards. Target actions remain separate entity-specific Archive and Restore grants.
+- **WBS deletion:** `apiDeleteWbsRecord` uses the source `WBS_Structure.delete` gate for both Module and Activity records, with Project ownership and cross-module dependency/reference preflight. Target decomposition is `Modules.delete` or `Activities.delete`; this is recorded under **PMS-SEC-023 / DEC-014**, not a new finding.
+- **Dynamic Project Controls deletion:** `apiDeleteProjectControlRecord` resolves the fixed registry configuration, checks `cfg.module.delete`, active Project, exact record Project ownership, and applicable Document/Quality/governance, Risk/Issue and Unified Action reference safeguards. `Approvals.delete` remains conditional and must not be treated as an unconditional grant. The generic delete helper writes an Audit_ID but returns only `{success:true}`; it does not persist a unique request-to-audit-event correlation.
+- **Deletion replay:** WBS and dynamic-registry deletion replay remain fail-closed. Record ID/action matching cannot distinguish repeated delete/recreate/delete lifecycles. Do not infer an audit-event identity or enable a replay policy without durable exact correlation.
+- The fixed registry is read by property lookup; downstream permission validation currently rejects unresolved/inherited keys, so no bypass was established. Add explicit own-key validation consistently as hardening when the bounded registry correction is authorized; do not describe this as an exploited vulnerability.
 
-- **123 tests; 123 passed**
-- **0 failed; 0 cancelled; 0 skipped; 0 todo**
-- Duration: **304.2523 ms**
-- The run includes the new test **`final lock-release flush failure after commit requires request reconciliation`**, which now passes.
-- All 44 physical port adapter tests are included in the 123-test full-suite result.
+## EVM source review
 
-This confirms the narrow finalizer correction committed as `5a9904e31a8f6a05791397b1b98844b1b5a3919d` satisfies the reported offline regression scenario. The user's console output does not print the downloaded ZIP's exact commit SHA; do not attribute the run to a cryptographically pinned commit. The focused adapter-only command was not separately reported in this turn.
+- The nine idempotent EVM endpoints in the crosswalk have **no endpoint-specific replay policies** and correctly remain fail-closed.
+- `evmRequireProject_` applies Project assignment and active-Project checks through the current Financials permission alias; the target resource is `Financial_Monitoring`.
+- Source segregation-of-duties checks are present: baseline creator cannot approve the baseline; EV evidence submitter cannot approve that evidence; Actual Cost submitter cannot approve that transaction; period-control submitter cannot approve that reconciliation.
+- Approval paths recheck record ownership, current approved baseline/revision and relevant period/reference conditions. Existing design findings remain open: **PMS-SCH-024** covers baseline/supersession and acceptance uniqueness plus period-control evidence documents not being revalidated at approval; **PMS-NUM-001** covers finite-result protection for cumulative EVM AC; **PMS-SCH-022** covers snapshot source-ID provenance validation. Do not duplicate these findings or mark them closed.
 
-## Evidence boundary and programme state
+## Programme boundary
 
-These are deterministic offline Node.js tests using injected/fake ports. They do **not** establish Apps Script runtime compatibility, a live Google Sheets adapter, actual storage behavior, TEST acceptance, migration readiness or Production readiness.
+The replay crosswalk remains **21 implemented / 39 fail-closed** of 60 idempotent endpoints. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime, live Sheets, TEST/DEVELOP/Production resource, grants, historical records, migration or deployment was accessed or changed. Zero additional operating cost and all preservation/authorization constraints remain binding.
 
-- Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED.
-- All 89 acceptance scenarios remain NOT_STARTED.
-- All 64 cross-work-package dependency groups remain OPEN.
-- The 14-table / 133-column Core Project Execution schema remains a bounded first slice, not the complete application schema.
-- Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight, concrete platform integration and TEST acceptance remain open.
-- Zero additional operating cost, historical preservation, no silent corrections, TEST before Production and separate explicit Production authorization remain binding.
-- No runtime integration, live storage, environment mutation, migration or deployment was performed or authorized.
-
-## Exact next action
-
-Continue offline review of the physical coordinator's remaining interrupted request/operation transition paths against the approved recovery contract. Select the next uncovered contract-supported failure point, add a deterministic regression test, inspect the current implementation, and make only a narrowly justified correction. Do not start a concrete Apps Script/Sheets adapter or mutate any environment without separate explicit authorization.
-
+**Next exact action:** close the bounded EVM replay design and implementation tranche. For each of the nine EVM endpoints, specify current source action, Project assignment, record ownership, exact response-to-current-record matching, same-actor and segregation-of-duties conditions, baseline/period lifecycle and evidence-reference checks. Start with read-only policies and deterministic tests; keep any endpoint fail-closed until its exact policy and regression pass. Do not weaken response disclosure checks or reopen approved architecture.
 ---
 
 # CURRENT CHECKPOINT — FINAL LOCK-RELEASE FLUSH RECOVERY — 2026-12-17
