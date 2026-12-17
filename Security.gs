@@ -1931,6 +1931,233 @@ const PMS_IDEMPOTENT_MUTATION_ENDPOINTS_ = Object.freeze([
   'apiCreateEvmActualCost', 'apiReviewEvmActualCost',
   'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl', 'apiCalculateEvmPeriod'
 ]);
+
+/**
+ * EVM completed-replay authorization. These checks are read-only and mirror
+ * the current Financials permission, Project scope, actor, baseline, period,
+ * evidence and segregation-of-duties rules before disclosing a cached result.
+ * Period-control approval and EVM calculation intentionally remain fail-closed:
+ * their cached aggregates require a dedicated full ledger/snapshot recomputation.
+ */
+function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
+  const projectId = String(args && args[0] || '').trim();
+  if (!projectId) return false;
+  const createSpecs = {
+    apiCreateEvmCostBaseline: {
+      tab: DB_CONFIG.TABS.EVM_COST_BASELINES, idField: 'Cost_Baseline_ID',
+      actorField: 'Created_By', stateField: 'Status', state: 'Draft'
+    },
+    apiCreateEvmEarnedValueEvidence: {
+      tab: DB_CONFIG.TABS.EVM_EARNED_VALUE_EVIDENCE, idField: 'EV_Evidence_ID',
+      actorField: 'Submitted_By', stateField: 'Approval_Status', state: 'Submitted'
+    },
+    apiCreateEvmActualCost: {
+      tab: DB_CONFIG.TABS.EVM_ACTUAL_COSTS, idField: 'Actual_Cost_ID',
+      actorField: 'Submitted_By', stateField: 'Approval_Status', state: 'Submitted'
+    },
+    apiSubmitEvmPeriodControl: {
+      tab: DB_CONFIG.TABS.EVM_PERIOD_CONTROLS, idField: 'EVM_Control_ID',
+      actorField: 'Submitted_By', stateField: 'Status', state: 'Submitted'
+    }
+  };
+  const reviewSpecs = {
+    apiApproveEvmCostBaseline: {
+      tab: DB_CONFIG.TABS.EVM_COST_BASELINES, idField: 'Cost_Baseline_ID',
+      actorField: 'Approved_By', stateField: 'Status', action: 'approve',
+      submittedByField: 'Created_By', status: 'Approved'
+    },
+    apiReviewEvmEarnedValueEvidence: {
+      tab: DB_CONFIG.TABS.EVM_EARNED_VALUE_EVIDENCE, idField: 'EV_Evidence_ID',
+      actorField: 'Approved_By', stateField: 'Approval_Status', action: 'approve',
+      submittedByField: 'Submitted_By'
+    },
+    apiReviewEvmActualCost: {
+      tab: DB_CONFIG.TABS.EVM_ACTUAL_COSTS, idField: 'Actual_Cost_ID',
+      actorField: 'Approved_By', stateField: 'Approval_Status', action: 'approve',
+      submittedByField: 'Submitted_By'
+    }
+  };
+  const createSpec = createSpecs[endpoint];
+  const reviewSpec = reviewSpecs[endpoint];
+  if (!createSpec && !reviewSpec) return false;
+  const auth = evmRequireProject_(projectId, createSpec ? 'create' : reviewSpec.action);
+  const actor = evmRequireActor_(auth.context);
+  const response = JSON.parse(String(responseJson || ''));
+  if (!response || response.success !== true) return false;
+
+  function exactKeys(value, keys) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+    const actual = Object.keys(value).sort();
+    const expected = keys.slice().sort();
+    return actual.length === expected.length && actual.every(function (key, index) { return key === expected[index]; });
+  }
+  function sameRecord(returned, current) {
+    if (!returned || typeof returned !== 'object' || Array.isArray(returned) || !current) return false;
+    const clean = {};
+    Object.keys(current).forEach(function (key) { if (key !== '_rowIndex') clean[key] = current[key]; });
+    return evmCanonicalJson_(returned) === evmCanonicalJson_(clean);
+  }
+  function currentBaseline() {
+    const baseline = evmGetLatestApprovedBaseline_(projectId);
+    if (!baseline) throw new Error('Current approved EVM baseline is unavailable.');
+    return baseline;
+  }
+  function assertCurrentBaseline(record) {
+    const baseline = currentBaseline();
+    if (String(record.Cost_Baseline_ID || '') !== String(baseline.Cost_Baseline_ID || '') ||
+        Number(record.Baseline_Revision) !== Number(baseline.Baseline_Revision)) {
+      throw new Error('EVM record no longer belongs to the current approved baseline revision.');
+    }
+    return baseline;
+  }
+  function assertDocuments(record, label) {
+    const ids = JSON.parse(String(record.Evidence_Document_IDs_JSON || '[]'));
+    const verified = evmApprovedDocuments_(projectId, ids, label !== 'EVM period reconciliation evidence', label);
+    if (evmCanonicalJson_(verified) !== evmCanonicalJson_(ids)) {
+      throw new Error('EVM evidence document references changed.');
+    }
+  }
+  function assertBaselinePeriod(baseline, record, dateField) {
+    const periods = JSON.parse(String(baseline.Time_Phased_Periods_JSON || '[]'));
+    const period = periods.find(function (item) { return String(item.controlPeriod) === String(record.Control_Period || ''); });
+    if (!period) throw new Error('EVM record control period is not in the current approved baseline.');
+    const date = evmDate_(record[dateField], dateField);
+    if (date < String(period.startDate) || date > String(period.endDate)) {
+      throw new Error('EVM record date is outside its current approved baseline period.');
+    }
+    return period;
+  }
+
+  if (createSpec) {
+    if (!exactKeys(response, ['success', 'item']) || !response.item ||
+        String(response.item.Project_ID || '').trim() !== projectId) return false;
+    const recordId = String(response.item[createSpec.idField] || '').trim();
+    if (!recordId) return false;
+    const record = evmFindOwnedRecord_(createSpec.tab, createSpec.idField, recordId, projectId, 'EVM replay record');
+    if (!sameRecord(response.item, record) ||
+        String(record[createSpec.actorField] || '').trim().toLowerCase() !== actor ||
+        String(record[createSpec.stateField] || '') !== createSpec.state) return false;
+
+    if (endpoint === 'apiCreateEvmCostBaseline') {
+      evmAssertBaselineIntegrity_(record);
+      const previous = evmGetLatestApprovedBaseline_(projectId);
+      const expectedRevision = previous ? Number(previous.Baseline_Revision) + 1 : 1;
+      if (Number(record.Baseline_Revision) !== expectedRevision ||
+          String(record.Supersedes_Cost_Baseline_ID || '') !== String(previous && previous.Cost_Baseline_ID || '')) return false;
+      if (record.Source_Change_Request_ID) {
+        evmAssertApprovedCostChangeRequest_(projectId, record.Source_Change_Request_ID, record.Cost_Baseline_ID);
+      }
+      return true;
+    }
+
+    const baseline = assertCurrentBaseline(record);
+    if (endpoint === 'apiCreateEvmEarnedValueEvidence') {
+      assertBaselinePeriod(baseline, record, 'Evidence_Date');
+      evmAssertPeriodOpenForReview_(projectId, baseline, record.Control_Period, 'Earned Value evidence');
+      evmValidateEvidenceReferences_(projectId, record.Activity_ID, record.WBS_ID, record.Sub_Activity_ID, record.Task_ID);
+      if (record.Source_Acceptance_ID) {
+        evmValidateQualityAcceptance_(projectId, record.Source_Acceptance_ID,
+          record.Activity_ID, record.WBS_ID, record.Sub_Activity_ID, record.Task_ID);
+        const duplicate = (getTableRecords_(DB_CONFIG.TABS.EVM_EARNED_VALUE_EVIDENCE) || []).some(function (row) {
+          return String(row.EV_Evidence_ID || '') !== recordId &&
+            String(row.Project_ID || '') === projectId &&
+            String(row.Cost_Baseline_ID || '') === String(baseline.Cost_Baseline_ID) &&
+            Number(row.Baseline_Revision) === Number(baseline.Baseline_Revision) &&
+            String(row.Source_Acceptance_ID || '') === String(record.Source_Acceptance_ID) &&
+            String(row.Approval_Status || '') !== 'Rejected';
+        });
+        if (duplicate) return false;
+      }
+      assertDocuments(record, 'Earned Value evidence');
+      return true;
+    }
+
+    if (endpoint === 'apiCreateEvmActualCost') {
+      assertBaselinePeriod(baseline, record, 'Cost_Date');
+      evmAssertPeriodOpenForReview_(projectId, baseline, record.Control_Period, 'Actual Cost transaction');
+      assertDocuments(record, 'Actual Cost evidence');
+      if (record.Source_Financial_ID) {
+        const financial = evmFindOwnedRecord_(resolvePhase11TabName_('financials'), 'Financial_ID',
+          record.Source_Financial_ID, projectId, 'Financial Monitoring item');
+        if (String(financial.Cost_Category || '').trim() !== String(record.Cost_Category || '').trim()) return false;
+        const duplicate = (getTableRecords_(DB_CONFIG.TABS.EVM_ACTUAL_COSTS) || []).some(function (row) {
+          return String(row.Actual_Cost_ID || '') !== recordId &&
+            String(row.Project_ID || '') === projectId &&
+            String(row.Cost_Baseline_ID || '') === String(baseline.Cost_Baseline_ID) &&
+            Number(row.Baseline_Revision) === Number(baseline.Baseline_Revision) &&
+            String(row.Source_Financial_ID || '') === String(record.Source_Financial_ID) &&
+            String(row.Approval_Status || '') !== 'Rejected';
+        });
+        if (duplicate) return false;
+      }
+      return true;
+    }
+
+    if (endpoint === 'apiSubmitEvmPeriodControl') {
+      const periods = JSON.parse(String(baseline.Time_Phased_Periods_JSON || '[]'));
+      const period = periods.find(function (item) { return String(item.controlPeriod) === String(record.Control_Period || ''); });
+      if (!period || String(period.startDate) !== String(record.Period_Start) ||
+          String(period.endDate) !== String(record.Period_End) ||
+          String(record.As_Of_Date) !== String(record.Period_End) ||
+          String(record.Currency_Code || '').toUpperCase() !== String(baseline.Currency_Code || '').toUpperCase()) return false;
+      assertDocuments(record, 'EVM period reconciliation evidence');
+      const duplicate = (getTableRecords_(DB_CONFIG.TABS.EVM_PERIOD_CONTROLS) || []).some(function (row) {
+        return String(row.EVM_Control_ID || '') !== recordId &&
+          String(row.Project_ID || '') === projectId &&
+          String(row.Cost_Baseline_ID || '') === String(baseline.Cost_Baseline_ID) &&
+          String(row.Control_Period || '') === String(record.Control_Period) &&
+          String(row.As_Of_Date || '') === String(record.As_Of_Date) &&
+          String(row.Status || '') !== 'Rejected';
+      });
+      return !duplicate;
+    }
+    return false;
+  }
+
+  if (!exactKeys(response, ['success', 'id', 'status'])) return false;
+  const recordId = String(args[1] || '').trim();
+  const decision = endpoint === 'apiApproveEvmCostBaseline' ? 'Approved' : String(args[2] || '').trim();
+  if (!recordId || String(response.id || '') !== recordId || !decision ||
+      String(response.status || '') !== decision) return false;
+  if (decision !== 'Approved' && decision !== 'Rejected') return false;
+  const record = evmFindOwnedRecord_(reviewSpec.tab, reviewSpec.idField, recordId, projectId, 'EVM replay record');
+  if (String(record[reviewSpec.stateField] || '') !== decision ||
+      String(record[reviewSpec.actorField] || '').trim().toLowerCase() !== actor ||
+      String(record[reviewSpec.submittedByField] || '').trim().toLowerCase() === actor) return false;
+
+  if (endpoint === 'apiApproveEvmCostBaseline') {
+    evmAssertBaselineIntegrity_(record);
+    const latest = evmGetLatestApprovedBaseline_(projectId);
+    if (!latest || String(latest.Cost_Baseline_ID || '') !== recordId) return false;
+    if (record.Source_Change_Request_ID) {
+      evmAssertApprovedCostChangeRequest_(projectId, record.Source_Change_Request_ID, recordId);
+    }
+    return true;
+  }
+
+  const baseline = assertCurrentBaseline(record);
+  evmAssertPeriodOpenForReview_(projectId, baseline, record.Control_Period,
+    endpoint === 'apiReviewEvmActualCost' ? 'Actual Cost transaction' : 'Earned Value evidence');
+  if (endpoint === 'apiReviewEvmEarnedValueEvidence') {
+    assertBaselinePeriod(baseline, record, 'Evidence_Date');
+    evmValidateEvidenceReferences_(projectId, record.Activity_ID, record.WBS_ID, record.Sub_Activity_ID, record.Task_ID);
+    if (record.Source_Acceptance_ID) {
+      evmValidateQualityAcceptance_(projectId, record.Source_Acceptance_ID,
+        record.Activity_ID, record.WBS_ID, record.Sub_Activity_ID, record.Task_ID);
+    }
+    assertDocuments(record, 'Earned Value evidence');
+    return true;
+  }
+  assertBaselinePeriod(baseline, record, 'Cost_Date');
+  if (record.Source_Financial_ID) {
+    const financial = evmFindOwnedRecord_(resolvePhase11TabName_('financials'), 'Financial_ID',
+      record.Source_Financial_ID, projectId, 'Financial Monitoring item');
+    if (String(financial.Cost_Category || '').trim() !== String(record.Cost_Category || '').trim()) return false;
+  }
+  assertDocuments(record, 'Actual Cost evidence');
+  return true;
+}
+
 const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   // These policies preserve the exact current source permission checks and add
   // current Project assignment, exact record ownership and response/current-state
@@ -2093,7 +2320,29 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
       String(response.transmittalNumber || '') === String(row.Transmittal_Number || '') &&
       String(response.receivedAt || '') === String(row.Transmittal_Received_At || '') &&
       String(row.Transmittal_Received_By || '').trim().toLowerCase() === recipient;
-  }})
+  }}),
+
+  apiCreateEvmCostBaseline: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiCreateEvmCostBaseline', args, ctx, responseJson);
+  }}),
+  apiApproveEvmCostBaseline: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiApproveEvmCostBaseline', args, ctx, responseJson);
+  }}),
+  apiCreateEvmEarnedValueEvidence: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiCreateEvmEarnedValueEvidence', args, ctx, responseJson);
+  }}),
+  apiReviewEvmEarnedValueEvidence: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiReviewEvmEarnedValueEvidence', args, ctx, responseJson);
+  }}),
+  apiCreateEvmActualCost: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiCreateEvmActualCost', args, ctx, responseJson);
+  }}),
+  apiReviewEvmActualCost: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiReviewEvmActualCost', args, ctx, responseJson);
+  }}),
+  apiSubmitEvmPeriodControl: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiSubmitEvmPeriodControl', args, ctx, responseJson);
+  }}),
 });
 const PMS_IDEMPOTENCY_RETENTION_DAYS_ = 90;
 const PMS_IDEMPOTENCY_MAX_RESPONSE_CHARS_ = 40000;
