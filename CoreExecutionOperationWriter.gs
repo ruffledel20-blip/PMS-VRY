@@ -119,7 +119,8 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     var actorUserId = requiredText(operationContext.Actor_User_ID,'Actor_User_ID',false);
     var actorSnapshot = requiredText(operationContext.Actor_Identity_Snapshot,'Actor_Identity_Snapshot',false);
     var projectId = requiredText(operationContext.Project_ID,'Project_ID',true);
-    var operationId = requiredText(operationContext.Operation_ID,'Operation_ID',false);\n    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) throw new Error('OPERATION_ID_INVALID');
+    var operationId = requiredText(operationContext.Operation_ID,'Operation_ID',false);
+    if (!/^[A-Za-z0-9._:-]{1,128}$/.test(operationId)) throw new Error('OPERATION_ID_INVALID');
     var sequence = operationContext.Operation_Sequence;
     var intent = operationContext.Audit_Intent;
     if (!Number.isInteger(sequence) || sequence < 1 || !intent ||
@@ -151,7 +152,9 @@ function pmsCreateCoreExecutionOperationWriter(dependencies) {
     if (!create && !intent.beforeImageEvidenceId) throw new Error('BEFORE_EVIDENCE_ID_REQUIRED');
     if (!intent.afterImageEvidenceId) throw new Error('AFTER_EVIDENCE_ID_REQUIRED');
 
-    var attemptNumber = input.attemptNumber == null ? 1 : input.attemptNumber;\n    if (!Number.isInteger(attemptNumber) || attemptNumber < 1) throw new Error('OPERATION_ATTEMPT_INVALID');\n    var beforeJson = create ? '' : physical.pmsCorePhysicalCanonicalJson(input.beforeImage);
+    var attemptNumber = input.attemptNumber == null ? 1 : input.attemptNumber;
+    if (!Number.isInteger(attemptNumber) || attemptNumber < 1) throw new Error('OPERATION_ATTEMPT_INVALID');
+    var beforeJson = create ? '' : physical.pmsCorePhysicalCanonicalJson(input.beforeImage);
     var afterJson = physical.pmsCorePhysicalCanonicalJson(input.afterImage);
     var beforeEvidence = create ? null :
       appendEvidence(intent.beforeImageEvidenceId,operationId,'BEFORE_IMAGE',beforeJson);
