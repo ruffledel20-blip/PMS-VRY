@@ -75,6 +75,8 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
   assert.ok(registryStart >= 0 && registryEnd > registryStart);
   const registry = security.slice(registryStart, registryEnd);
   const approved = [
+    'apiCreateDocumentRevision', 'apiCreateQualityNcr',
+    'apiCreateQualityAction', 'apiSaveQualityInspection',
     'apiApproveDocumentRevision', 'apiRejectDocumentRevision',
     'apiSubmitDocumentRevisionForReview', 'apiVerifyQualityAction',
     'apiTransitionQualityAction', 'apiTransitionQualityNcr',
@@ -210,4 +212,18 @@ test('replay record policy withholds a stale response after the record status ch
       responseIdField: 'qualityActionId', statusArg: 2 }
   );
   assert.equal(result, false);
+});
+
+test('create replay policy resolves the new record ID from the stored response and verifies its Project and state', () => {
+  const record = { Project_ID: 'PRJ-1', NCR_ID: 'NCR-9', Status: 'Open' };
+  const harness = createReplayRecordPolicyHarness(record);
+  const result = harness.authorize(
+    ['PRJ-1', { Description: 'test' }], {},
+    JSON.stringify({ success: true, ncrId: 'NCR-9', status: 'Open' }),
+    { module: 'Quality_Management', action: 'create', tab: 'QUALITY_NCR',
+      idField: 'NCR_ID', projectArg: 0, responseIdField: 'ncrId',
+      status: 'Open', label: 'Quality NCR' }
+  );
+  assert.equal(result, true);
+  assert.deepEqual(harness.calls.map(call => call.type), ['permission', 'assignment', 'lookup', 'ownership']);
 });
