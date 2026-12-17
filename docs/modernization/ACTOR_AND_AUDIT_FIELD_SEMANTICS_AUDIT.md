@@ -441,3 +441,28 @@ The following map distinguishes the endpoint's own lock from a helper-owned lock
 #### D. Closure status
 
 This census closes the source discovery portion of the request-context/lock map, not implementation readiness. The target coordinator must still be designed against the endpoint preflight boundaries above, and the current legacy writer integration remains unresolved. No runtime code, physical header, live data, TEST/Production environment or deployment was changed. Keep `PMS-SCH-028` and `DEP-058` OPEN until the shared coordinator, lock composition, request propagation and failure/replay acceptance are implemented and verified.
+
+
+### 9.10. Core Execution prototype and shared audit-writer integration — 2026-12-17
+
+The offline Core Execution files are prototypes, not an integrated PPCS request coordinator or global Audit_Logs writer.
+
+| Component | Current source boundary | Required target alignment |
+|---|---|---|
+| CoreExecutionService | Resolves actor and authorizes independently before repository invocation; actor shape lacks immutable identity snapshot and Request_ID. | Consume one coordinator-established immutable request context; no second actor resolver. |
+| CoreExecutionPortRepository | Requires actorId and nonblank requestKey; emits synthetic CoreExecution.* endpoint names. | Pass the exact context and actual canonical endpoint policy; allow blank keys only for non-idempotent intents. |
+| CoreExecutionSheetsAdapter | Uses legacy 13-field request row/Actor_ID; no request/operation events or evidence chunks. | Retain as earlier offline prototype only; never wire as target adapter. |
+| CoreExecutionPhysicalPortAdapter | Owns lock, resolves actor, authorizes, creates Request_ID, requires nonblank key, and writes exactly one operation (sequence 1/attempt 1) with evidence/events/audit/read-back/flush. | Consume the shared request context and existing lock; support multiple ordered operations and non-idempotent requests; do not create a second request or resolve actor again. |
+| CoreExecutionPhysicalContract | Physical builders are restricted to five hierarchy Entity_Key values and four lifecycle Action_Key values. Audit builder requires Resource_Key=Entity_Key, typed Entity_ID, Reason, Request_ID and Operation_ID; append uniqueness is by Operation_ID. | Keep these limits for the hierarchy operation journal only; do not reuse this builder as the shared audit writer. |
+
+**Shared target composition (no additional table or field approved):**
+
+1. **Mutation Request Coordinator:** owns one ScriptLock; resolves stable User_ID and immutable snapshot once; performs endpoint-specific permission/assignment/ownership/workflow/ancestry preflight; derives validated Project_ID; reserves and verifies API_Request_Ledger plus REQUEST_RESERVED event; then passes one immutable context to every writer and finalizer.
+2. **Core Execution Operation Writer:** hierarchy-only; consumes that context and lock; writes one operation row per actual hierarchy mutation with ordered Operation_Sequence/Attempt_Number, before/after evidence, operation events and exact read-back. It never creates a second Request_ID.
+3. **Canonical Audit Writer:** shared across all 28 resources/nine actions; accepts optional typed Entity fields and optional Operation_ID; supports approved global/aggregate events and Resource_Key/Entity_Key differences. Every audited user RPC event references the exact durable Request_ID. Core Execution uses the exact committed Operation_ID; other event families leave it blank.
+
+The current physical audit builder cannot represent blank global/aggregate scopes, non-hierarchy typed entities, optional Operation_ID or Project_Schedule attribution against Activities. The current unique-append helper relies on Operation_ID, so non-Core events need a tested append-recovery intent using existing request/operation event details and a pre-generated Audit_ID. Do not add unapproved columns/tables, blind-retry an ambiguous append, or delete audit history.
+
+Legacy `writeAuditLog_()` writes source fields only and lacks stable actor, canonical resource/entity/action, Project_ID, Request_ID, Operation_ID and evidence references. Existing save/delete/EVM rollback helpers that remove audit rows cannot be carried forward unchanged. Preserve historical Audit_Logs rows exactly; use the canonical writer only after controlled schema cutover. Project creation must store its preallocated Project_ID in request context while separately enforcing global Projects.create authorization.
+
+**Acceptance remains NOT_STARTED:** one actor/context/lock owner; keyed and blank-key request behavior; Project creation scope; multi-operation request sequencing; all resource/action/entity shapes; optional Operation_ID; exact Audit_ID recovery; append-only history; no nested lock; concrete Apps Script/Sheets port and isolated TEST acceptance. The 197/197 offline suite proves the current schema/prototype contracts only, not live storage integration.
