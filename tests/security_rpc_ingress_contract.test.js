@@ -88,7 +88,8 @@ test('completed idempotency replay uses explicit endpoint-specific policies and 
     'apiAcknowledgeDocumentTransmittal',
     'apiCreateEvmCostBaseline', 'apiApproveEvmCostBaseline',
     'apiCreateEvmEarnedValueEvidence', 'apiReviewEvmEarnedValueEvidence',
-    'apiCreateEvmActualCost', 'apiReviewEvmActualCost', 'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl'
+    'apiCreateEvmActualCost', 'apiReviewEvmActualCost', 'apiSubmitEvmPeriodControl', 'apiApproveEvmPeriodControl',
+    'apiSaveMeetingRecord'
   ];
   for (const endpoint of approved) {
     assert.match(registry, new RegExp(endpoint + ": Object\\.freeze\\(\\{ status: 'APPROVED'"));
