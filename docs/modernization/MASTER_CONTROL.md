@@ -798,3 +798,7 @@ These decisions do not authorize application implementation, schema initializati
 ## Document Control target-contract proposal — 2026-12-17
 
 `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md` now translates DEC-020 and DEC-021 into a source-backed target proposal. It covers append-only revision review attempts, safe supersession, distinct internal/external recipient identities, explicit transmittal assignments and immutable receipts. The proposal remains non-binding pending logical/physical schema review; no implementation is authorized. The remaining user-level cardinality question is whether each transmittal may have multiple assigned recipients with independent receipts or exactly one recipient.
+
+## Document Control source-contract refinement — 2026-12-17
+
+The current source action map and UI/read limitations are recorded in `DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md`. A fresh review reconfirmed PMS-GOV-005 / DEP-064 reviewer self-decision, PMS-DOC-001 / DEP-063 Drive file existence/access verification, and PMS-DOC-003 / DEP-132 recipient assignment. Transmittal issue is coupled to review submission in current source; target must separate the persisted issue/assignment lifecycle. Current UI/read model lacks review-attempt and recipient/receipt history. These are design requirements only; no duplicate findings or authorization changes were made. All affected findings/dependencies remain OPEN and tests NOT_STARTED.
