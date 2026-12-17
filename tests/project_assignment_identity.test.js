@@ -46,6 +46,7 @@ function assignmentSandbox(rows) {
       return rows;
     },
     normalizeRoleName_(role) { return role || 'Project Manager'; },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').trim().toUpperCase() === 'TRUE'; },
     getNowTimestamp_() { return 'NOW'; },
     batchUpdateRecordsById_(tab, key, updates) { calls.updates.push({ tab, key, updates }); },
     insertRecords_(tab, records) { calls.inserts.push({ tab, records }); }
@@ -211,4 +212,20 @@ test('user profile and status lifecycle consumers do not resolve or mutate assig
   assert.match(updateUser, /if \(String\(a\.User_Email \|\| ''\)\.trim\(\)\) assignmentPatch\.User_Email = email/);
   assert.match(code, /const assignmentBeforeImages = !setActive\s*\? relatedAssignments\.filter\(isProjectAssignmentActive_\)/);
   assert.match(code, /return isProjectAssignmentForUser_\(row, id\);/);
+});
+
+
+test('assignment synchronization refuses new grants to archived Projects', () => {
+  const { sandbox, calls } = assignmentSandbox([]);
+  const original = sandbox.getTableRecords_;
+  sandbox.getTableRecords_ = function (tab) {
+    if (tab === 'Projects') return [{ Project_ID: 'P-1', Is_Archived: 'TRUE', Project_Status: 'Archived' }];
+    return original(tab);
+  };
+  assert.throws(
+    () => sandbox.syncUserProjectAssignments_({ User_ID: 'U-1', Email: 'same@example.com' }, ['P-1'], null, 'NOW'),
+    /archived Project_ID/
+  );
+  assert.equal(calls.updates.length, 0);
+  assert.equal(calls.inserts.length, 0);
 });
