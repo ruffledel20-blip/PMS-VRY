@@ -1,3 +1,17 @@
+# LATEST SESSION HANDOFF ADDENDUM — 2026-12-17 — REGRESSION RUN 133 PASSED
+
+**Authoritative branch HEAD:** `30d1d63ced9b7e37aa28e078fecc93cb031e4210`  
+**Source/test baseline:** `bbc2764cffe933bd4bdf3676cc813dc02044bc30`  
+**GitHub Actions:** [run 49958701935](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49958701935) — “Complete Node.js offline regression”, **175 passed, 0 failed**, Node.js 24. The workflow executed every repository test file. The final lock-release flush failure recovery case passed.
+
+The five commits after the source/test baseline are documentation-only; no application or test source changed. Replay coverage remains 31 implemented / 29 fail-closed. The 29-endpoint source review and five crosswalk corrections remain as documented in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md`. No replay policy was enabled.
+
+Programme controls remain unchanged: Gate 1 OPEN; Gates 2–6 NOT_STARTED; WP-03 AUDITING; 89 acceptance scenarios NOT_STARTED; 64 cross-work-package dependency groups OPEN. No audit/dependency status was changed. This run is not Apps Script/Sheets integration or TEST acceptance. No live environment, permissions, Script Properties, triggers, migration or deployment was touched.
+
+**Next action:** continue source-contract analysis of the 29 fail-closed endpoints. Prioritize create/update candidates only where current authorization, actor, Project assignment/ownership, generated IDs, audit evidence, secondary effects and exact response disclosure can all be proven and behaviorally tested. Keep uncertain candidates fail-closed.
+
+---
+
 # LATEST SESSION HANDOFF — 2026-12-17 — 29 REMAINING RPC REPLAY ENDPOINTS REVIEWED
 
 **Authoritative branch:** `modernization/control-baseline`  
