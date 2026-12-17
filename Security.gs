@@ -2371,6 +2371,9 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   apiSubmitEvmPeriodControl: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeEvmReplay_('apiSubmitEvmPeriodControl', args, ctx, responseJson);
   }}),
+  apiApproveEvmPeriodControl: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
+    return authorizeEvmReplay_('apiApproveEvmPeriodControl', args, ctx, responseJson);
+  }}),
 });
 const PMS_IDEMPOTENCY_RETENTION_DAYS_ = 90;
 const PMS_IDEMPOTENCY_MAX_RESPONSE_CHARS_ = 40000;

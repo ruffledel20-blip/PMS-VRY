@@ -26,12 +26,12 @@ test('eight EVM mutation endpoints have source-specific replay policies', () => 
   for (const endpoint of endpoints) {
     assert.match(registry, new RegExp(endpoint + ': Object\\.freeze'));
   }
-  assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, 28);
+  assert.equal((registry.match(/status: 'APPROVED'/g) || []).length, 29);
 });
 
 test('EVM snapshot calculation remains fail-closed pending deterministic snapshot recomputation', () => {
-  assert.match(registry, /apiApproveEvmPeriodControl: Object\\.freeze/);
-  assert.doesNotMatch(registry, /apiCalculateEvmPeriod: Object\\.freeze/);
+  assert.match(registry, /apiApproveEvmPeriodControl: Object\.freeze/);
+  assert.doesNotMatch(registry, /apiCalculateEvmPeriod: Object\.freeze/);
 });
 
 test('EVM replay helper requires exact response records, current Project permission and same actor', () => {
