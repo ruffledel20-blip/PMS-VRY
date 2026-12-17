@@ -44,3 +44,108 @@ test('EVM replay helper requires exact response records, current Project permiss
     "record[reviewSpec.actorField]"
   ]) assert.ok(body.includes(required), 'missing EVM replay control: ' + required);
 });
+
+const vm = require('node:vm');
+
+function loadEvmReplaySandbox(record, latestBaseline, tabRows) {
+  const tabs = {
+    EVM_COST_BASELINES: 'EVM_Cost_Baselines',
+    EVM_EARNED_VALUE_EVIDENCE: 'EVM_Earned_Value_Evidence',
+    EVM_ACTUAL_COSTS: 'EVM_Actual_Costs',
+    EVM_PERIOD_CONTROLS: 'EVM_Period_Controls'
+  };
+  const rows = Object.assign({
+    EVM_Cost_Baselines: [latestBaseline],
+    EVM_Earned_Value_Evidence: [],
+    EVM_Actual_Costs: [],
+    EVM_Period_Controls: [],
+    Financial_Monitoring: []
+  }, tabRows || {});
+  const sandbox = {
+    DB_CONFIG: { TABS: tabs },
+    evmRequireProject_(projectId, action) {
+      assert.equal(projectId, 'PRJ-1');
+      sandbox.lastAction = action;
+      return { projectId, context: { email: 'approver@example.test' } };
+    },
+    evmRequireActor_(ctx) { return String(ctx.email).toLowerCase(); },
+    evmFindOwnedRecord_(tab, idField, id) {
+      const found = (rows[tab] || []).find(row => String(row[idField]) === String(id));
+      if (!found) throw new Error('missing EVM record');
+      return found;
+    },
+    evmGetLatestApprovedBaseline_() { return latestBaseline; },
+    evmAssertBaselineIntegrity_() { return true; },
+    evmAssertApprovedCostChangeRequest_() { return true; },
+    evmAssertPeriodOpenForReview_() { return true; },
+    evmValidateEvidenceReferences_() { return true; },
+    evmValidateQualityAcceptance_() { return { Status: 'Accepted' }; },
+    evmApprovedDocuments_(projectId, ids) { return ids; },
+    evmDate_(value) { return String(value); },
+    evmCanonicalJson_(value) {
+      if (value === null || typeof value !== 'object') return JSON.stringify(value);
+      if (Array.isArray(value)) return '[' + value.map(sandbox.evmCanonicalJson_).join(',') + ']';
+      return '{' + Object.keys(value).filter(key => typeof value[key] !== 'undefined').sort()
+        .map(key => JSON.stringify(key) + ':' + sandbox.evmCanonicalJson_(value[key])).join(',') + '}';
+    },
+    getTableRecords_(tab) { return rows[tab] || []; },
+    resolvePhase11TabName_() { return 'Financial_Monitoring'; },
+    lastAction: ''
+  };
+  const helperStart = security.indexOf('function authorizeEvmReplay_(');
+  const helperEnd = security.indexOf('\nconst PMS_IDEMPOTENCY_REPLAY_POLICIES_', helperStart);
+  vm.runInNewContext(security.slice(helperStart, helperEnd) +
+    '\nthis.authorize = authorizeEvmReplay_;', sandbox);
+  return { sandbox, rows };
+}
+
+test('EVM baseline create replay dynamically rejects stale responses and creator mismatch', () => {
+  const prior = {
+    Cost_Baseline_ID: 'CB-1', Project_ID: 'PRJ-1', Baseline_Revision: 1,
+    Status: 'Approved', Currency_Code: 'PHP'
+  };
+  const draft = {
+    Cost_Baseline_ID: 'CB-2', Project_ID: 'PRJ-1', Baseline_Revision: 2,
+    Supersedes_Cost_Baseline_ID: 'CB-1', Source_Change_Request_ID: '',
+    Status: 'Draft', Created_By: 'approver@example.test', Definition_Hash: 'hash'
+  };
+  const { sandbox } = loadEvmReplaySandbox(draft, prior, { EVM_Cost_Baselines: [draft, prior] });
+  assert.equal(sandbox.authorize('apiCreateEvmCostBaseline', ['PRJ-1'], {}, JSON.stringify({
+    success: true, item: draft
+  })), true);
+  assert.equal(sandbox.lastAction, 'create');
+  assert.equal(sandbox.authorize('apiCreateEvmCostBaseline', ['PRJ-1'], {}, JSON.stringify({
+    success: true, item: { ...draft, Budget_At_Completion: 999 }
+  })), false);
+  assert.equal(sandbox.authorize('apiCreateEvmCostBaseline', ['PRJ-1'], {}, JSON.stringify({
+    success: true, item: { ...draft, Created_By: 'another@example.test' }
+  })), false);
+});
+
+test('EVM evidence replay dynamically requires current baseline, exact source row and independent reviewer', () => {
+  const evidence = {
+    EV_Evidence_ID: 'EV-1', Project_ID: 'PRJ-1', Cost_Baseline_ID: 'CB-1',
+    Baseline_Revision: 1, Control_Period: '2026-01', Evidence_Date: '2026-01-15',
+    Measurement_Method: 'Physical', Evidence_Document_IDs_JSON: '["DOC-1"]',
+    Approval_Status: 'Submitted', Submitted_By: 'approver@example.test',
+    Activity_ID: 'ACT-1', Source_Acceptance_ID: ''
+  };
+  const { sandbox, rows } = loadEvmReplaySandbox(evidence, baseline,
+    { EVM_Earned_Value_Evidence: [evidence] });
+  assert.equal(sandbox.authorize('apiCreateEvmEarnedValueEvidence', ['PRJ-1'], {}, JSON.stringify({
+    success: true, item: evidence
+  })), true);
+  assert.equal(sandbox.lastAction, 'create');
+  const reviewed = { ...evidence, Approval_Status: 'Approved',
+    Submitted_By: 'submitter@example.test', Approved_By: 'approver@example.test' };
+  rows.EVM_Earned_Value_Evidence = [reviewed];
+  assert.equal(sandbox.authorize('apiReviewEvmEarnedValueEvidence',
+    ['PRJ-1', 'EV-1', 'Approved'], {}, JSON.stringify({
+      success: true, id: 'EV-1', status: 'Approved'
+    })), true);
+  rows.EVM_Earned_Value_Evidence = [{ ...reviewed, Submitted_By: 'approver@example.test' }];
+  assert.equal(sandbox.authorize('apiReviewEvmEarnedValueEvidence',
+    ['PRJ-1', 'EV-1', 'Approved'], {}, JSON.stringify({
+      success: true, id: 'EV-1', status: 'Approved'
+    })), false);
+});
