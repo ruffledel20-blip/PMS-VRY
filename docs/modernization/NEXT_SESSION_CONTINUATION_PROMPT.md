@@ -1,3 +1,18 @@
+# LATEST VERIFICATION ADDENDUM — 2026-12-17 — 16 REPLAY POLICIES
+
+**Branch before documentation update:** `3a4ecdcca2850df48993ab21fbc64c587e820be9`  
+**Latest full offline regression:** [GitHub Actions run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644) — **155 passed, 0 failed, 0 skipped** on Node.js 24.
+
+## Additional Project-level replay policies
+
+Added source-rule policies for `apiUpdateProject` and `apiArchiveProject`. Both require current `Projects.edit`, current Project assignment and exact Project identity. The stored full Project response must canonically match the current Project row, so later changes withhold stale responses. The archive/restore policy also verifies the current archived state against the original `archiveFlag`; it uses a Project-specific resolver so a valid restore replay is not rejected merely because the Project is archived.
+
+The registry and crosswalk now record **16 implemented source-rule replay policies** and **44 fail-closed/not implemented** idempotent endpoints. The target authorization crosswalk remains draft; these policies preserve current source checks and do not approve target resource/action mappings.
+
+Behavioral tests cover exact Project response matching, stale response denial, and archive-state matching. Full offline regression passed 155/155. No live app, TEST or Production resources were changed.
+
+---
+
 # LATEST VERIFICATION ADDENDUM — 2026-12-17 — REPLAY AUTHENTICATION REGRESSION
 
 **Branch before documentation update:** `3c83acde6fc88c55c40c74a76d1a0992fc5c43dd`  

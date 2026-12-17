@@ -554,3 +554,8 @@ The endpoint-specific replay registry now covers 14 of 60 idempotent endpoints; 
 ## RPC replay authentication regression — 2026-12-17
 
 Added behavioral coverage for current-token context reconstruction, original actor matching, policy invocation order, stored-response handoff, and denial on actor mismatch or policy denial. Full offline regression [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847): **153 passed, 0 failed, 0 skipped**. Replay policies: 14 implemented, 46 fail-closed. No live integration or TEST acceptance is implied.
+
+
+## Project-level RPC replay policies — 2026-12-17
+
+Added replay policies for Project update and archive/restore. They require current Projects.edit, Project assignment and canonical equality between the stored Project response and current Project row; archive/restore additionally checks the current archive state. Coverage is now 16 implemented / 44 fail-closed idempotent endpoints. Full offline regression [run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644): **155/155**. No live integration or TEST acceptance is implied.

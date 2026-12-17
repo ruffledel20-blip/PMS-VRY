@@ -7852,3 +7852,11 @@ No permission grants, role rows, live Apps Script/Sheets data, Script Properties
 ## Completed replay actor/cache behavioral regression — 2026-12-17
 
 Added behavioral tests for the completed replay authorization dispatcher: current token context is rebuilt after invalidation calls, the original ledger actor is verified before endpoint policy invocation, raw stored response JSON is passed to the policy, and actor mismatch/policy denial fail closed. The full Node.js 24 offline regression [run 49947637847](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49947637847) passed **153 tests, 0 failures, 0 skips**. Endpoint policy coverage remains 14 implemented / 46 fail-closed. No live app, TEST or Production resources changed.
+
+
+## Project-level replay policies — 2026-12-17
+
+- Added `apiUpdateProject` and `apiArchiveProject` replay policies. Both recheck current `Projects.edit` and Project assignment, then require the stored full Project object to exactly match the current Project row. Archive/restore also verifies the current archived state matches the original flag and permits an authorized restore of an archived Project.
+- The crosswalk now records 16 implemented source-rule replay policies and 44 fail-closed/not implemented. Target authorization decisions remain draft.
+- Behavioral tests cover exact Project response match, stale Project response denial and archive-state match. Full offline Node.js 24 regression [run 49948035644](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49948035644): **155 passed, 0 failed, 0 skipped**.
+- No live app, TEST or Production resources changed.
