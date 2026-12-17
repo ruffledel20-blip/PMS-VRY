@@ -1940,7 +1940,7 @@ const PMS_IDEMPOTENCY_REPLAY_POLICIES_ = Object.freeze({
   }}),
   apiArchiveProject: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectObjectReplay_(args, ctx, responseJson, { archiveArg: 1 });
-  }}),,
+  }}),
   apiSaveFinancialItem: Object.freeze({ status: 'APPROVED', authorize: function (args, ctx, responseJson) {
     return authorizeProjectPayloadUpdateReplay_(args, ctx, responseJson, {
       module: 'Financials', tabResolver: function () { return resolvePhase10TabName_('financials'); },
