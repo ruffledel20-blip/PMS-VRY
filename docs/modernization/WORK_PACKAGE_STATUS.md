@@ -3,17 +3,19 @@
 **Authoritative branch:** `modernization/control-baseline`  
 **Endpoint crosswalk:** `docs/modernization/RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` — 107 unique endpoint rows; 60 idempotent endpoints; all 107 schema entries present.  
 **Correction scope:** `docs/modernization/RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` — proposed offline correction design for review.  
-**Authorization audit:** Section 70 of `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` now records the current RPC findings.
+**Authorization audit:** Section 70 of `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` records the reconciled RPC findings.
 
-The crosswalk has been reconciled against the binding 28-resource × 9-action matrix, canonical hierarchy map and DEC-019 PMO dispositions. Validation confirms all source functions/signatures and schema entries are present, no legacy-oriented target resource names remain in target dispositions, and no unsupported target resource/action references were introduced. The draft also records Project scope, response sensitivity, dynamic registry/export mappings and workflow checks.
+The crosswalk has been reconciled against the binding 28-resource × 9-action matrix, canonical hierarchy map and DEC-019 PMO dispositions. Validation confirms all source functions/signatures and schema entries are present, no legacy-oriented target resource names remain, and no unsupported target resource/action references were introduced. The draft records Project scope, response sensitivity, dynamic registry/export mappings and workflow checks.
 
-Source findings include direct-wrapper and legacy `apiDispatch` schema-validation bypasses; completed idempotency replay without endpoint-specific current reauthorization; missing third-argument Project scope extraction for `apiArchiveExecutionRecord`; missing per-operation authorization preflight for approved Change Sets; digest copy/export missing its exact source Export union; and bearer-token fields returned by Client Presentation metadata. Section 36 derived-progress policy, Archive/Restore actions and trusted-Administrator boundaries are preserved.
+Source findings include direct-wrapper and legacy `apiDispatch` schema-validation bypasses; completed idempotency replay without endpoint-specific current reauthorization; missing third-argument Project scope extraction for `apiArchiveExecutionRecord` (existing DEP-105 / TST-SEC-008); missing per-operation authorization preflight for approved Change Sets (PMS-SEC-024 / DEP-126 / TST-SEC-014 / XWP-062); digest copy/export missing its exact source Export union; and bearer-token fields returned by Client Presentation metadata. Section 36 derived-progress policy, Archive/Restore actions and trusted-Administrator boundaries are preserved.
 
-The existing offline recovery branch is diverged (4 commits ahead, 32 behind); its four ahead commits are documentation-only. The useful Section 70 findings were reconciled into the authoritative branch. No branch merge was performed.
+The existing offline recovery branch has four documentation-only commits ahead and is divergent. Its useful Section 70 findings were reconciled into the authoritative branch. No branch merge was performed.
+
+TST-API-002 and TST-SEC-008 were refined; XWP-013 was updated to reference DEP-105. All 89 acceptance scenarios remain NOT_STARTED and all 64 cross-work-package dependencies remain OPEN. Master and dependency register exceptions remain unresolved; no values were guessed or silently repaired.
 
 **No executable RPC source, grants, permission rows or tests were changed.** The 124/124 Core Execution test result remains user-reported synthetic/fake-port evidence only. The correction scope is not implementation authorization.
 
-WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED; all 89 acceptance scenarios NOT_STARTED; all 64 cross-work-package dependencies OPEN. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was touched. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
+WP-03 remains AUDITING / design closure. Gate 1 OPEN; Gates 2–6 NOT_STARTED. No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was touched. Zero-cost, historical preservation, no silent corrections, TEST-before-Production and separate explicit Production authorization remain binding.
 
 **Next:** review the crosswalk and correction scope together; after acceptance, one coordinated offline Security RPC correction batch and one fresh-ZIP full regression.
 
