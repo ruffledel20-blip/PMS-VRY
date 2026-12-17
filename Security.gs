@@ -2121,7 +2121,8 @@ function authorizeEvmReplay_(endpoint, args, ctx, responseJson) {
 
   if (!exactKeys(response, ['success', 'id', 'status'])) return false;
   const recordId = String(args[1] || '').trim();
-  const decision = endpoint === 'apiApproveEvmCostBaseline' ? 'Approved' : String(args[2] || '').trim();
+  const decision = endpoint === 'apiApproveEvmCostBaseline' || endpoint === 'apiApproveEvmPeriodControl'
+    ? 'Approved' : String(args[2] || '').trim();
   if (!recordId || String(response.id || '') !== recordId || !decision ||
       String(response.status || '') !== decision) return false;
   if (decision !== 'Approved' && decision !== 'Rejected') return false;

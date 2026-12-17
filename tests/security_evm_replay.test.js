@@ -84,7 +84,8 @@ function loadEvmReplaySandbox(record, latestBaseline, tabRows) {
       if (!found) throw new Error('missing EVM record');
       return found;
     },
-    evmGetLatestApprovedBaseline_() { return latestBaseline; },
+    latestBaseline,
+    evmGetLatestApprovedBaseline_() { return sandbox.latestBaseline; },
     evmAssertBaselineIntegrity_() { return true; },
     evmAssertApprovedCostChangeRequest_() { return true; },
     evmAssertPeriodOpenForReview_() { return true; },
