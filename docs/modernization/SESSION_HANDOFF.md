@@ -1,3 +1,37 @@
+## LATEST PROGRAMME CHECKPOINT — DEC-023/024 Project Drive folder design — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Local base HEAD: `b9c0cd19fac818e86cc07b5560ec0b181ab98181`. Current edits are local and uncommitted.
+
+**Binding logical design:** DEC-023 requires every Project to have an exact designated Drive folder and every Document Control file to be verified as a member of that folder, with actor/application access checked independently. DEC-024 selects required, unique, immutable `Projects.Drive_Folder_ID` as the one-to-one mapping. DEC-025 defines membership as a verified, unambiguous, cycle-free parent-ID chain to that folder; nested descendants qualify, shortcuts and third-party shortcuts are rejected as content. Existing Projects lacking exact mapping evidence remain unresolved. This is logical design only; the approved physical schema remains unchanged and no runtime, migration, Drive access, TEST or Production change is authorized.
+
+Actor Assignment_ID provenance is reconciled as a proposed Document Control rule. Drive existence/access, Project-folder membership, immutable content/version identity, recipient privacy/retention, migration exceptions and backup/import/export controls are documented. Zero-cost external receipt verification remains unverified and disabled; no paid fallback is allowed.
+
+**Current closure counts:** target dictionary 249 (109 approved logical fields +140 proposed Document Control fields); closure matrix 1,402; WP-03 traceability 1,199 (141 target fields, 55 target relationships); relationship register 206; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65. PMS-DOC-001 / DEP-063 remain OPEN; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Validator/test definitions were updated but not executed. No application runtime source or physical schema changed.
+
+**Next exact action:** close direct-child/nested-folder and shortcut membership semantics; define exact Drive content/version identity; specify the migration-exception register and backup/restore manifest; and obtain an approved privacy/records owner and retention schedule. Continue design-only, preserve zero additional cost, and do not modify Production.
+
+---
+
+
+## APPROVED DESIGN CHECKPOINT — DEC-018 Document Control audit extension — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`
+**Starting HEAD:** `b9c0cd19fac818e86cc07b5560ec0b181ab98181` (local checkout matched the live branch; working tree was clean before this tranche).
+**Approval:** User explicitly approved option 1: the minimal DEC-018 addendum. This is binding design approval only, not physical-schema, runtime, migration, TEST or Production authorization.
+
+Completed this bounded design reconciliation:
+- Recorded the DEC-018 addendum and its exact ten Document Control Audit_Logs entity-key/ID pairs in `DECISION_LOG.md`, `CORE_EXECUTION_AUDIT_AND_EVIDENCE_PHYSICAL_ADDENDUM.md` and proposal §21.10.
+- Kept `Core_Execution_Operation_Journal.Entity_Key` restricted to Projects, Modules, Activities, Tasks and Sub_Tasks. Document Control correlation uses `Request_ID` → `API_Request_Ledger.Request_ID`; Document Control field contracts no longer contain `Operation_ID`; `Audit_Logs.Operation_ID` remains blank for these non-Core Execution operations.
+- Updated the canonical schema JSON and typed relationship register so Audit_Logs accepts the five hierarchy types plus the ten proposed Document Control entity types. The Document Control entities remain external logical references, not physical tables approved for initialization.
+- Removed six proposed Document Control `Operation_ID` fields from the target field dictionary, closure matrix and WP-03 target traceability. Current totals: target dictionary 248 (108 approved +140 proposed); closure matrix 1,400; WP-03 traceability 1,197 (140 target fields / 54 target relationships); relationship register 205; acceptance scenarios 90; master findings 118; dependencies 128; Cross-WP items 65.
+- Updated TST-AUD-001, TST-DOC-002/003 and existing offline schema-validator assertions. No test command was run; the last recorded 175/175 result is on `911837ed` and predates these validator/test-definition edits.
+
+No application runtime source, Apps Script/Sheets resource, live data, migration, email, TEST, Production or deployment was changed or accessed. Finding/dependency/XWP statuses remain OPEN; all acceptance scenarios remain NOT_STARTED; WP-03 remains AUDITING/design closure; Gate 1 remains OPEN and Gates 2–6 remain NOT_STARTED.
+
+**Next exact action:** continue the remaining Document Control logical/physical contract closure, starting with the still-proposed actor Assignment_ID provenance and the open Drive ownership/existence, external verification feasibility, privacy/retention, migration-exception and backup/import/export requirements. Keep all Document Control schemas proposed until their own review and authorization; no runtime or environment work is authorized.
+
+---
+
 ## FINAL VALIDATION ADDENDUM — 2026-12-17
 
 GitHub Actions [run 49982647246](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982647246) passed **175/175, 0 failed** on commit `911837ed95d873c6e8acebfa2a6802742631a1a9`, after the final canonical verification-entity name correction. Subsequent updates are documentation-only; this is offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.
@@ -8514,3 +8548,14 @@ No application source/test code, physical schema, live data, TEST/DEVELOP/Produc
 ## Post-decision offline CI evidence — 2026-12-17
 
 GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc3297da00 and completed with conclusion SUCCESS. The “Complete Node.js offline regression” job completed successfully. This is offline repository regression only; it is not isolated TEST acceptance, migration validation or Production approval.
+## LATEST DESIGN CLOSURE CHECKPOINT — actor Assignment_ID provenance — 2026-12-17
+
+Reconciled the candidate Document Control actor/author `Assignment_ID` fields with DEC-016's assignment-scoped authorization: persist the exact active Project Assignment matching the authenticated User_ID and entity Project_ID at write time. Later deactivation does not alter stored provenance. Migration requires evidence for the exact assignment and its active status at event time; otherwise preserve actor evidence as an unresolved exception without mapping. This remains a recommendation; no binding logical amendment, physical schema, migration or runtime authorization was created.
+
+Updated candidate semantics in the target dictionary, schema closure matrix, relationship register and WP-03 traceability; strengthened existing TST-DOC-002/003 evidence. Counts are unchanged; tests remain NOT_STARTED and were not run.
+
+DEC-023 records the user's design decision that every Project must have an exact designated Drive folder and every Document Control file reference must be verified as a member of that folder, with actor/application access validated independently. Missing/ambiguous mappings and access failures are fail-closed. The folder mapping store, nested-folder/shortcut semantics and implementation proof remain open. No live Drive object was accessed.
+
+**Next:** design the exact Project_ID-to-folder mapping source and nested-folder/shortcut membership rule; close Drive content/version identity; specify a durable migration-exception register and backup/restore manifest. Bring forward privacy/retention approval as an open decision. External verification remains unverified and disabled pending authorized TEST evidence; no account setting or email was accessed.
+
+---

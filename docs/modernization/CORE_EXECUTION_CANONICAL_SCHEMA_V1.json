@@ -669,14 +669,34 @@
           "Modules",
           "Activities",
           "Tasks",
-          "Sub_Tasks"
+          "Sub_Tasks",
+          "Document_Revisions",
+          "Document_Revision_Review_Attempts",
+          "Document_Revision_Events",
+          "Document_Transmittals",
+          "Document_Transmittal_Events",
+          "External_Recipients",
+          "Transmittal_Recipient_Assignments",
+          "Transmittal_Recipient_Assignment_Events",
+          "Transmittal_Receipts",
+          "Transmittal_Recipient_Verification_Attempts"
         ],
         "id_fields": {
           "Projects": "Project_ID",
           "Modules": "Module_ID",
           "Activities": "Activity_ID",
           "Tasks": "Task_ID",
-          "Sub_Tasks": "Sub_Task_ID"
+          "Sub_Tasks": "Sub_Task_ID",
+          "Document_Revisions": "Document_Revision_ID",
+          "Document_Revision_Review_Attempts": "Review_Attempt_ID",
+          "Document_Revision_Events": "Revision_Event_ID",
+          "Document_Transmittals": "Transmittal_ID",
+          "Document_Transmittal_Events": "Transmittal_Event_ID",
+          "External_Recipients": "External_Recipient_ID",
+          "Transmittal_Recipient_Assignments": "Recipient_Assignment_ID",
+          "Transmittal_Recipient_Assignment_Events": "Assignment_Event_ID",
+          "Transmittal_Receipts": "Transmittal_Receipt_ID",
+          "Transmittal_Recipient_Verification_Attempts": "Verification_Attempt_ID"
         }
       },
       "typed_references": [
@@ -749,9 +769,79 @@
         "User_ID"
       ],
       "scope": "Existing stable identity table outside this bounded 14-table Core Project Execution package; its target schema and lifecycle are governed separately."
+    },
+    {
+      "name": "Document_Revisions",
+      "primary_key": [
+        "Document_Revision_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Document_Revision_Review_Attempts",
+      "primary_key": [
+        "Review_Attempt_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Document_Revision_Events",
+      "primary_key": [
+        "Revision_Event_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Document_Transmittals",
+      "primary_key": [
+        "Transmittal_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Document_Transmittal_Events",
+      "primary_key": [
+        "Transmittal_Event_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "External_Recipients",
+      "primary_key": [
+        "External_Recipient_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Transmittal_Recipient_Assignments",
+      "primary_key": [
+        "Recipient_Assignment_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Transmittal_Recipient_Assignment_Events",
+      "primary_key": [
+        "Assignment_Event_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Transmittal_Receipts",
+      "primary_key": [
+        "Transmittal_Receipt_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
+    },
+    {
+      "name": "Transmittal_Recipient_Verification_Attempts",
+      "primary_key": [
+        "Verification_Attempt_ID"
+      ],
+      "scope": "Proposed logical Document Control entity declared only as an Audit_Logs.Entity_Key typed target by the 2026-12-17 DEC-018 addendum; this declaration does not approve the entity physical schema, runtime, migration or initialization."
     }
   ],
-  "external_reference_policy": "External references are permitted only when explicitly declared here. The validator must verify every external FK against the declared table and key; no other external table is implicitly accepted.",
+  "external_reference_policy": "External references are permitted only when explicitly declared here. The validator must verify every external FK or typed Audit_Logs entity reference against the declared table and key. The ten proposed Document Control entities are declared only for Audit_Logs.Entity_Key interpretation under DEC-018 and are not approved physical tables.",
   "event_details_contracts": {
     "inline_representation": "Canonical compact JSON object; empty detail payload is the literal {}.",
     "oversize_representation": "The Event_Details cell contains the Evidence_ID; payload is stored as immutable evidence chunks with Payload_Kind EVENT_DETAILS and matching typed owner.",

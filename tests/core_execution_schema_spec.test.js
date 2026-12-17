@@ -39,21 +39,32 @@ test('first-slice schema package and closure registers validate without storage 
   assert.equal(report.metrics.applicability.actionCount, 9);
   assert.equal(report.metrics.applicability.cellCount, 252);
   assert.equal(report.metrics.pmo.dispositionCount, 14);
-  assert.equal(report.metrics.closure.closureMatrixRows, 1406);
+  assert.equal(report.metrics.closure.closureMatrixRows, 1402);
   assert.equal(report.metrics.closure.sourceFieldsCovered, 771);
-  assert.equal(report.metrics.closure.targetFieldsCovered, 108);
+  assert.equal(report.metrics.closure.targetFieldsCovered, 109);
   assert.equal(report.metrics.closure.partialAndUnclassifiedFields, 72);
   assert.equal(report.metrics.closure.sourceInventoryTables, 47);
   assert.equal(report.metrics.closure.hierarchyEntityMappings, 5);
   assert.equal(report.metrics.closure.typedReferenceRecords, 124);
-  assert.equal(report.metrics.closure.relationshipRegisterRows, 205);
-  assert.equal(report.metrics.closure.targetDictionaryRows, 254);
-  assert.equal(report.metrics.closure.proposedLogicalDocumentControlFields, 146);
+  assert.equal(report.metrics.closure.relationshipRegisterRows, 206);
+  assert.equal(report.metrics.closure.targetDictionaryRows, 249);
+  assert.equal(report.metrics.closure.proposedLogicalDocumentControlFields, 140);
   assert.equal(report.metrics.closure.proposedDocumentControlActorRelationships, 4);
-  assert.equal(report.metrics.closure.proposedDocumentControlTraceFields, 146);
+  assert.equal(report.metrics.closure.proposedDocumentControlTraceFields, 140);
   assert.equal(report.metrics.closure.proposedDocumentControlTraceRelationships, 54);
   assert.equal(report.metrics.closure.proposedDocumentControlRelationships, 54);
-  assert.equal(report.metrics.closure.acceptanceTraceabilityRecords, 1203);
+  assert.equal(report.metrics.closure.acceptanceTraceabilityRecords, 1199);
+});
+
+test('DEC-024 Project Drive folder field is logical only until physical schema review', () => {
+  const spec = readSpec();
+  const dictionary = validator.parseCsv(fs.readFileSync(path.join(rootDir, 'docs', 'modernization', 'CANONICAL_TARGET_FIELD_DICTIONARY.csv'), 'utf8'));
+  const row = dictionary.rows.find(item => item.table_key === 'Projects' && item.field_name === 'Drive_Folder_ID');
+  assert.ok(row);
+  assert.equal(row.metadata_status, 'APPROVED_LOGICAL_CONTRACT');
+  const projects = spec.tables.find(table => table.name === 'Projects');
+  assert.ok(projects);
+  assert.equal(projects.headers.includes('Drive_Folder_ID'), false);
 });
 
 test('schema specification has the exact 14 table names and ordered headers', () => {
@@ -62,6 +73,32 @@ test('schema specification has the exact 14 table names and ordered headers', ()
   for (const table of spec.tables) {
     assert.deepEqual(table.headers, validator.EXPECTED_TABLE_HEADERS[table.name], table.name);
     assert.equal(new Set(table.headers).size, table.headers.length, table.name);
+  }
+});
+
+test('DEC-018 types Audit_Logs to Document Control targets without broadening the Core Execution journal', () => {
+  const spec = readSpec();
+  const documentControlTargets = {
+    Document_Revisions: 'Document_Revision_ID',
+    Document_Revision_Review_Attempts: 'Review_Attempt_ID',
+    Document_Revision_Events: 'Revision_Event_ID',
+    Document_Transmittals: 'Transmittal_ID',
+    Document_Transmittal_Events: 'Transmittal_Event_ID',
+    External_Recipients: 'External_Recipient_ID',
+    Transmittal_Recipient_Assignments: 'Recipient_Assignment_ID',
+    Transmittal_Recipient_Assignment_Events: 'Assignment_Event_ID',
+    Transmittal_Receipts: 'Transmittal_Receipt_ID',
+    Transmittal_Recipient_Verification_Attempts: 'Verification_Attempt_ID'
+  };
+  const hierarchyTypes = ['Projects', 'Modules', 'Activities', 'Tasks', 'Sub_Tasks'];
+  const audit = spec.tables.find(table => table.name === 'Audit_Logs');
+  const operation = spec.tables.find(table => table.name === 'Core_Execution_Operation_Journal');
+  assert.deepEqual(operation.typed_reference.allowed_types, hierarchyTypes);
+  assert.deepEqual(audit.typed_reference.allowed_types, [...hierarchyTypes, ...Object.keys(documentControlTargets)]);
+  for (const [entity, idField] of Object.entries(documentControlTargets)) {
+    const external = spec.external_reference_tables.find(row => row.name === entity);
+    assert.deepEqual(external.primary_key, [idField], entity);
+    assert.match(external.scope, /Audit_Logs\.Entity_Key/);
   }
 });
 

@@ -1,3 +1,28 @@
+## LATEST PROGRAMME CHECKPOINT — DEC-023/024 Project Drive folder design — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Local base HEAD: `b9c0cd19fac818e86cc07b5560ec0b181ab98181`. Current edits are local and uncommitted.
+
+**Binding logical design:** DEC-023 requires every Project to have an exact designated Drive folder and every Document Control file to be verified as a member of that folder, with actor/application access checked independently. DEC-024 selects required, unique, immutable `Projects.Drive_Folder_ID` as the one-to-one mapping. DEC-025 defines membership as a verified, unambiguous, cycle-free parent-ID chain to that folder; nested descendants qualify, shortcuts and third-party shortcuts are rejected as content. Existing Projects lacking exact mapping evidence remain unresolved. This is logical design only; the approved physical schema remains unchanged and no runtime, migration, Drive access, TEST or Production change is authorized.
+
+Actor Assignment_ID provenance is reconciled as a proposed Document Control rule. Drive existence/access, Project-folder membership, immutable content/version identity, recipient privacy/retention, migration exceptions and backup/import/export controls are documented. Zero-cost external receipt verification remains unverified and disabled; no paid fallback is allowed.
+
+**Current closure counts:** target dictionary 249 (109 approved logical fields +140 proposed Document Control fields); closure matrix 1,402; WP-03 traceability 1,199 (141 target fields, 55 target relationships); relationship register 206; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65. PMS-DOC-001 / DEP-063 remain OPEN; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Validator/test definitions were updated but not executed. No application runtime source or physical schema changed.
+
+**Next exact action:** close direct-child/nested-folder and shortcut membership semantics; define exact Drive content/version identity; specify the migration-exception register and backup/restore manifest; and obtain an approved privacy/records owner and retention schedule. Continue design-only, preserve zero additional cost, and do not modify Production.
+
+---
+
+
+## APPROVED DESIGN CHECKPOINT — DEC-018 Document Control audit extension — 2026-12-17
+
+The user approved a design-only DEC-018 extension: the shared `Audit_Logs.Entity_Key` typed discriminator supports the five Core Execution hierarchy entities and ten proposed Document Control entities, each paired with its exact immutable `Entity_ID`. The `Core_Execution_Operation_Journal.Entity_Key` remains hierarchy-only. RPC-originated Document Control records correlate through `Request_ID` → `API_Request_Ledger.Request_ID`; Document Control contracts omit `Operation_ID`, and `Audit_Logs.Operation_ID` remains blank for those operations. The ten Document Control entity schemas remain proposed logical contracts. This change authorizes no physical headers, runtime/manifest changes, migration, TEST, Production or deployment.
+
+Programme controls are unchanged: zero additional operating cost; Project → Module → Activity → Task → Sub-Task; preserve historical data/IDs; no guessed mapping or silent correction; TEST before Production; no Production changes without explicit authorization. WP-03 remains AUDITING/design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED.
+
+Current traceability totals after this design reconciliation: target dictionary 248 (108 approved +140 proposed); closure matrix 1,400; WP-03 traceability 1,197 (140 target fields /54 target relationships); relationship register 205; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65 (all OPEN). The existing validator/test definitions were updated but not executed; the previous 175/175 run predates those edits.
+
+---
+
 ## FINAL VALIDATION ADDENDUM — 2026-12-17
 
 GitHub Actions [run 49982647246](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982647246) passed **175/175, 0 failed** on commit `911837ed95d873c6e8acebfa2a6802742631a1a9`, after the final canonical verification-entity name correction. Subsequent updates are documentation-only; this is offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.

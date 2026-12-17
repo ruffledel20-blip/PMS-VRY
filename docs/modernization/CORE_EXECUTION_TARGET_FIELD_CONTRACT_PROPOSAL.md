@@ -6,6 +6,8 @@
 
 User approval recorded as DEC-016 on 2026-12-16. The logical target decisions below are binding for schema closure and implementation design. This approval does not approve physical storage types, sheet/table headers, column order, manifest initialization, live integration, migration execution or deployment. No source headers, application runtime or live data are changed by this approval.
 
+DEC-024 (2026-12-17) amends the logical Project field set with required `Drive_Folder_ID` for the DEC-023 designated Project folder policy. This later logical amendment does not modify the approved physical schema package or authorize implementation.
+
 ## 1. Recommended decisions
 
 | Topic | Recommendation | Why | Required follow-through |
@@ -27,7 +29,7 @@ User approval recorded as DEC-016 on 2026-12-16. The logical target decisions be
 
 | Entity | Required identity | Required scope/parent | Additional system fields |
 |---|---|---|---|
-| Project | Project_ID | Root | Lifecycle_State, Record_Version |
+| Project | Project_ID | Root | Lifecycle_State, Record_Version, Drive_Folder_ID (DEC-024 logical amendment) |
 | Module | Module_ID | Project_ID → Project | Lifecycle_State, Record_Version |
 | Activity | Activity_ID | Project_ID → Project; Module_ID → Module | Lifecycle_State, Record_Version |
 | Task | Task_ID | Project_ID → Project; Activity_ID → Activity | Lifecycle_State, Record_Version |
@@ -39,6 +41,8 @@ The higher ancestry is derived:
 - Sub_Task.Activity_ID and Sub_Task.Module_ID are derived through Sub_Task.Task_ID → Task.Activity_ID → Activity.Module_ID; do not persist duplicate ancestor FKs.
 
 The Project_ID stored on a descendant must equal the Project reached through the immediate-parent chain. The server must not accept a caller-supplied Project_ID that conflicts with the parent.
+
+`Projects.Drive_Folder_ID` is required, unique across Projects and immutable after assignment under DEC-023/024. It stores the exact designated Google Drive folder ID; it is not a name/path and is not inferred from Project metadata. Verify the folder resource and actor/application access at controlled boundaries. Physical type, header placement, Drive lookup implementation and membership behavior remain subject to separate physical-schema review and TEST evidence.
 
 ### 2.2 Project Assignments
 

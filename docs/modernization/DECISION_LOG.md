@@ -88,7 +88,22 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 
 **Status:** BINDING DESIGN BASELINE — NOT IMPLEMENTATION AUTHORIZATION.
 
+### DEC-018 addendum — Document Control audit entity scope — 2026-12-17
+
+**Approval:** User approved the minimal cross-domain audit resolution on 2026-12-17 as a design-only extension of DEC-018.
+
+**Binding design extension:** `Audit_Logs.Entity_Key` may identify the following canonical Document Control entities, with `Entity_ID` interpreted as the corresponding immutable entity/event key: `Document_Revisions.Document_Revision_ID`; `Document_Revision_Review_Attempts.Review_Attempt_ID`; `Document_Revision_Events.Revision_Event_ID`; `Document_Transmittals.Transmittal_ID`; `Document_Transmittal_Events.Transmittal_Event_ID`; `External_Recipients.External_Recipient_ID`; `Transmittal_Recipient_Assignments.Recipient_Assignment_ID`; `Transmittal_Recipient_Assignment_Events.Assignment_Event_ID`; `Transmittal_Receipts.Transmittal_Receipt_ID`; and `Transmittal_Recipient_Verification_Attempts.Verification_Attempt_ID`.
+
+`Core_Execution_Operation_Journal.Entity_Key` remains restricted to `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`. RPC-originated Document Control attempts/events/receipts correlate through `Request_ID` to `API_Request_Ledger.Request_ID`. Document Control contracts do not carry `Operation_ID`; `Audit_Logs.Operation_ID` remains blank for these non-Core Execution operations and retains its existing typed Core Execution FK and conditional uniqueness rule. The shared audit row references the exact Document Control entity/event through the typed `Entity_Key` + `Entity_ID` pair; domain event rows remain distinct and append-only.
+
+**Scope limitation:** This addendum approves only the Audit_Logs typed-entity design extension and Document Control correlation contract. It does not approve Document Control physical headers or schemas, runtime/manifest changes, live storage, TEST/DEVELOP/Production mutation, migration, deployment or Production modification. The listed Document Control entity names remain proposed logical target entities until their own contracts pass the applicable review and gates. No historical actor, Project, recipient or entity reference may be guessed.
+
+**Status:** BINDING DESIGN EXTENSION — NOT IMPLEMENTATION AUTHORIZATION.
+
 | DEC-019 | Approve the complete 28-resource × 9-action applicability matrix and 14-row PMO endpoint disposition as the binding target authorization design | Establishes the complete canonical resource/action applicability contract and explicit disposition of derived PMO endpoints without creating extra resource keys or actions. Preserves Project scope, source-module View checks, exact source Export unions, trusted-Administrator-only controls, and token redaction. Does not authorize grants, runtime changes, integration, migration or deployment. | BINDING — DESIGN ONLY |
+| DEC-023 | Every Project must have a designated Drive folder; a Document Control Drive file reference is valid only when the exact file is accessible in the authorized execution context and membership in that Project folder is verified. | Prevents cross-Project file references and inferred folder ownership. Requires exact Project-to-folder mapping and fail-closed file/folder verification. Does not authorize moving/sharing files, live Drive access, physical schema or runtime changes. | BINDING DESIGN — NOT IMPLEMENTATION AUTHORIZATION |
+| DEC-024 | Add `Projects.Drive_Folder_ID` to the logical Project contract as the required, unique, immutable mapping to the Project's designated Drive folder. | Stores the one-to-one Project-to-folder mapping on its owning Project, avoids a new registry table, and preserves exact-ID lookup. This is a logical contract amendment only; physical schema, runtime, Drive access, folder provisioning and migration remain unauthorized. | BINDING DESIGN — NOT PHYSICAL/IMPLEMENTATION AUTHORIZATION |
+| DEC-025 | A real file belongs to the designated Project folder when its verified parent-ID ancestry reaches that folder; nested descendants qualify and shortcuts/third-party shortcuts are rejected as content. | Permits nested Project organization while preventing a shortcut's location from being treated as ownership of its target content. This logical membership rule does not authorize Drive API configuration/access or runtime changes; ancestry/access behavior must be proven in authorized TEST. | BINDING DESIGN — NOT IMPLEMENTATION AUTHORIZATION |
 
 ## DEC-019 — binding target authorization design approval
 
@@ -134,4 +149,37 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 - **Required controls:** Each assignment resolves to exactly one registered internal User or external recipient; the transmittal may have multiple assignments. The recipient set is finalized before issue and is immutable after issue. Corrections after issue require an explicit cancellation/supersession and a newly issued transmittal, not silent addition/removal. Each assignment may have at most one accepted receipt; receipt evidence is append-only and tied to that exact assignment. Reassignment before issue is audited; after issue, use cancellation/supersession and reissue. Failed/denied proof attempts are security/audit events, not accepted receipts. Internal and external identity/authorization paths remain distinct. Historical recipient assignments are never inferred.
 - **Alternatives considered:** Exactly one recipient per transmittal; multiple recipients sharing one receipt; multiple recipients with independent receipts. Selected: multiple recipients with independent receipts.
 - **Approval:** User instructed to proceed with the assistant's recommendation.
+- **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
+
+
+## DEC-023 — designated Project Drive folder membership
+
+- **Date:** 2026-12-17
+- **Decision:** Every Project must have one exact designated Drive folder. A Document Control `Drive_File_ID` is valid only when the file exists, is accessible in the authorized application/actor contexts, and membership in the folder designated for that exact `Project_ID` is verified. Missing or ambiguous folder mapping, inaccessible file/folder, unavailable Drive service or failed membership check must fail closed.
+- **Rationale:** A Project-scoped document reference must not resolve to a file from another Project or rely on caller-supplied names/paths. Exact folder membership supplies a Project boundary in addition to actor and application access checks.
+- **Scope:** Document Control Drive file validation, Project-to-folder mapping, revision creation/review/approval/issue gates, migration exceptions and TST-DOC-002/003.
+- **Required controls:** Resolve by exact `Project_ID` → designated folder ID and exact `Drive_File_ID`; never infer a folder by its name, create/move/copy a file, or change sharing as a side effect. Verify actor and effective application access independently; owner-context lookup alone is insufficient proof of actor access. Preserve historical references without a provable Project-folder mapping as unresolved exceptions. DEC-024 records the logical mapping field; DEC-025 closes nested-folder and shortcut semantics. Supported API/access checks remain to be proven before implementation.
+- **Approval:** User selected “Require a designated Project folder and verify membership” on 2026-12-17.
+- **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.
+
+
+## DEC-024 — store the designated Drive folder ID on Projects
+
+- **Date:** 2026-12-17
+- **Decision:** Add logical field `Projects.Drive_Folder_ID`, required for every Project, unique across Projects and immutable after assignment. The exact value identifies the designated Drive folder from DEC-023. Resolve only by exact `Project_ID`; never infer a folder from a name or path.
+- **Rationale:** A Project has one designated folder, so storing the external reference on its owning Project is the smallest target model and avoids an additional mapping table/relationship. It also avoids broadening the DEC-018 audit discriminator with a new registry entity.
+- **Scope:** Logical Project contract, Project creation/provisioning, Document Control Drive membership checks, migration exceptions, and TST-DOC-002/003.
+- **Required controls:** Each Project's folder ID is verified as an existing Drive folder and distinct from every other Project's folder. New Projects cannot become active without an exact designated folder ID. Existing Projects without evidence-backed mappings remain unresolved and Document Control is blocked for them; no folder is guessed or automatically created. Once assigned, the mapping cannot be changed after any Document Revision exists except through a separately approved migration/rebinding plan; no document is moved/copied and no sharing is changed as a side effect. Membership semantics are defined by DEC-025. This logical amendment does not change the approved physical 14-table JSON/header package or authorize its initialization.
+- **Approval basis:** The user delegated the folder-mapping storage choice to the Project Manager/technical lead on 2026-12-17; selected the single `Projects.Drive_Folder_ID` logical field as the minimal one-to-one model.
+- **Status:** BINDING LOGICAL DESIGN — PHYSICAL SCHEMA AND IMPLEMENTATION NOT AUTHORIZED.
+
+
+## DEC-025 — exact Project-folder descendant and shortcut semantics
+
+- **Date:** 2026-12-17
+- **Decision:** A real Drive file is a member of a Project folder when its exact, unambiguous, cycle-free parent-ID chain reaches that Project's `Drive_Folder_ID`; nested descendants qualify. Drive shortcuts and third-party shortcuts do not qualify as document content, regardless of the location of either the shortcut or its target.
+- **Rationale:** Parent-ID ancestry gives nested Project folder structures a checkable boundary while preventing a link located inside one Project folder from asserting ownership of content stored elsewhere. Google describes Drive shortcuts as metadata-only links with a target ID and inherited parent ACL; they are not the target content.
+- **Scope:** DEC-023 membership validation, Document Control revision lifecycle, migration exception classification, and TST-DOC-002/003.
+- **Required controls:** Verify every ancestor lookup; fail closed on inaccessible, missing, ambiguous or cyclic ancestry. Reject shortcut MIME types including `application/vnd.google-apps.shortcut` and `application/vnd.google-apps.drive-sdk`. Do not follow shortcuts as a substitute for membership and do not move/copy files or change sharing.
+- **Approval basis:** The user delegated programme and technical decisions to the assistant on 2026-12-17; selected as the bounded fail-closed design.
 - **Status:** BINDING DESIGN DECISION — NOT IMPLEMENTATION AUTHORIZATION.

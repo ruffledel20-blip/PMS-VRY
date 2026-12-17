@@ -31,7 +31,7 @@ Exact ordered headers:
 ### Actor and event attribution
 - `Actor_User_ID` is the authenticated stable user identity for user-initiated Core Execution mutations. `Actor_Identity_Snapshot` is the immutable event-time display/identity snapshot. Neither is inferred from email.
 - For a genuinely system-generated event with no authenticated user, `Actor_User_ID` may be blank only when the snapshot explicitly identifies the trusted system component and the event type is system-generated. This exception must not be used for user requests.
-- `Resource_Key` is a canonical resource key only; `Entity_Key` is one of `Projects`, `Modules`, `Activities`, `Tasks`, `Sub_Tasks`; `Entity_ID` is interpreted only with its entity type.
+- `Resource_Key` is a canonical resource key only; `Entity_Key` is one of the canonical entity types in the approved DEC-018 allowlist below; `Entity_ID` is interpreted only with its entity type.
 - `Action_Key` is the canonical action token. No source-era resource label is permitted as a target resource key.
 - `Project_ID` is populated only when known from validated request/entity scope. It remains blank for genuinely global events or historical events whose Project scope cannot be proven; never infer it from an untyped Record_ID.
 - `Reason` is mandatory and nonblank for user-initiated mutations. System events require a bounded machine-readable reason.
@@ -44,6 +44,27 @@ Exact ordered headers:
 - Source resource labels and contextual record identifiers are not blindly copied into canonical `Resource_Key`, `Entity_Key` or `Entity_ID`. Map only with a reviewed, unambiguous rule; preserve unresolved raw values in migration evidence and exceptions, not as target naming conventions.
 - Preserve historical `Audit_ID` values if unique and valid. A full historical uniqueness scan and target-key collision preflight are mandatory before any migration.
 - Historical rows without trustworthy Project, user or entity references remain historical evidence with nullable target references and explicit migration classification. No silent enrichment.
+
+  ### 2.1 DEC-018 addendum — Document Control entity-key scope — approved 2026-12-17
+
+  `Audit_Logs.Entity_Key` may additionally identify these proposed canonical Document Control logical entities, with `Entity_ID` mapped to the exact immutable key shown:
+
+  | Entity_Key | Entity_ID field |
+  |---|---|
+  | `Document_Revisions` | `Document_Revision_ID` |
+  | `Document_Revision_Review_Attempts` | `Review_Attempt_ID` |
+  | `Document_Revision_Events` | `Revision_Event_ID` |
+  | `Document_Transmittals` | `Transmittal_ID` |
+  | `Document_Transmittal_Events` | `Transmittal_Event_ID` |
+  | `External_Recipients` | `External_Recipient_ID` |
+  | `Transmittal_Recipient_Assignments` | `Recipient_Assignment_ID` |
+  | `Transmittal_Recipient_Assignment_Events` | `Assignment_Event_ID` |
+  | `Transmittal_Receipts` | `Transmittal_Receipt_ID` |
+  | `Transmittal_Recipient_Verification_Attempts` | `Verification_Attempt_ID` |
+
+  These ten values extend only the shared Audit_Logs typed-entity discriminator. `Core_Execution_Operation_Journal.Entity_Key` remains restricted to `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`. Document Control records correlate to RPC requests through `Request_ID` → `API_Request_Ledger.Request_ID`; their domain schemas contain no `Operation_ID`. `Audit_Logs.Operation_ID` remains blank for these non-Core Execution events, while its existing Core Execution FK and conditional uniqueness rule remain unchanged. `Audit_Logs.Entity_Key` + `Entity_ID` identifies the exact Document Control aggregate/event row; shared audit and domain-event records remain distinct.
+
+  This is a design-only addendum. The ten Document Control entities remain proposed logical target entities; this approval does not approve their physical sheet headers, runtime manifest, data migration or source implementation. No Document Control audit row may be written until its entity contract and corresponding implementation gates are approved.
 
 ## 3. Evidence chunk ownership amendment
 

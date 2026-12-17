@@ -1,3 +1,32 @@
+## LATEST PROGRAMME CHECKPOINT — DEC-023/024 Project Drive folder design — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Local base HEAD: `b9c0cd19fac818e86cc07b5560ec0b181ab98181`. Current edits are local and uncommitted.
+
+**Binding logical design:** DEC-023 requires every Project to have an exact designated Drive folder and every Document Control file to be verified as a member of that folder, with actor/application access checked independently. DEC-024 selects required, unique, immutable `Projects.Drive_Folder_ID` as the one-to-one mapping. DEC-025 defines membership as a verified, unambiguous, cycle-free parent-ID chain to that folder; nested descendants qualify, shortcuts and third-party shortcuts are rejected as content. Existing Projects lacking exact mapping evidence remain unresolved; no folders/files are guessed, auto-created, moved, copied or shared. This is logical design only. The approved physical 14-table JSON/header package remains unchanged; no runtime, migration, Drive access, TEST or Production change is authorized.
+
+Actor Assignment_ID provenance is reconciled as a proposed Document Control rule. Drive existence/access and folder membership are specified; content identity has a candidate SHA-256 fixed-export contract that remains conditional on repeatability, size and restore evidence in authorized TEST. Migration exception register fields and a backup/restore manifest contract are specified. Recipient privacy minimums are recorded, while the retention schedule still requires an approved privacy/records owner. Zero-cost external receipt verification remains unverified and disabled; no paid fallback is allowed.
+
+**Current closure counts:** target dictionary 249 (109 approved logical fields +140 proposed Document Control fields); closure matrix 1,402; WP-03 traceability 1,199 (141 target fields, 55 target relationships); relationship register 206; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65. PMS-DOC-001 / DEP-063 remain OPEN; WP-03 AUDITING; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Validator/test definitions were updated but not executed. No application runtime source or physical schema changed.
+
+**Next exact action:** reconcile DEC-025 and the content-integrity gate into acceptance scenarios and remaining cross-register references; then continue bounded design closure for the authorized privacy/records owner and retention schedule. The content digest remains a candidate until repeatability and restore behavior pass authorized isolated TEST. Continue design-only, preserve zero additional cost, and do not modify Production.
+
+---
+
+
+## LATEST APPROVED CHECKPOINT — DEC-018 Document Control audit extension — 2026-12-17
+
+Authoritative branch: `modernization/control-baseline`. Starting HEAD before this design tranche: `b9c0cd19fac818e86cc07b5560ec0b181ab98181`; the working tree was clean. The user explicitly approved the minimal DEC-018 addendum (option 1).
+
+Binding design update: `Audit_Logs.Entity_Key` accepts the five Core Execution hierarchy entity keys plus ten proposed Document Control aggregate/event keys, each mapped to its exact immutable `Entity_ID` field. `Core_Execution_Operation_Journal.Entity_Key` remains limited to the hierarchy. RPC-originated Document Control events correlate through `Request_ID` → `API_Request_Ledger.Request_ID`; Document Control contracts omit `Operation_ID`, and `Audit_Logs.Operation_ID` remains blank for those operations. This approves only the audit discriminator/correlation design; the ten Document Control schemas remain proposed, with no physical initialization, runtime, migration, TEST or Production authorization.
+
+Six proposed Document Control `Operation_ID` fields were removed from the target dictionary, closure matrix and WP-03 traceability. Updated totals: target dictionary 248 (108 approved +140 proposed); closure matrix 1,400; WP-03 traceability 1,197 (140 target fields /54 target relationships); relationship register 205; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65 (all OPEN). DEC-018, addendum, proposal §21.10, typed schema references, relation register, TST-AUD-001, TST-DOC-002/003 and schema validator expectations were reconciled. The offline schema validator/test definitions were edited but not executed; the last 175/175 result predates these edits.
+
+Programme state is unchanged: WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; all findings/dependencies/XWPs remain OPEN; all 90 acceptance scenarios remain NOT_STARTED. No application runtime source, live Apps Script/Sheets resource, data, migration, TEST, Production or deployment was changed or accessed.
+
+**Next exact action:** continue the remaining Document Control contract closure, beginning with the proposed actor Assignment_ID provenance and the open Drive existence/access and Project-folder ownership, zero-cost external verification, privacy/retention, migration exception and backup/import/export requirements. Keep proposed logical fields distinct from physical approval; do not implement runtime or environment changes.
+
+---
+
 ## LATEST SESSION CHECKPOINT — Document Control physical-mapping proposal — 2026-12-17
 
 Authoritative branch: `modernization/control-baseline`. Latest verified branch HEAD before this checkpoint update: `27d800abfcd2ac00abc5531fb992e2c99f7e9c30`. Branch inventory is complete: `main` and `modernization/control-baseline`; no additional branches were returned after pagination.

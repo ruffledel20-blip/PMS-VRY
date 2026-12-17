@@ -1,3 +1,17 @@
+## APPROVED DESIGN CHECKPOINT — DEC-018 Document Control audit extension — 2026-12-17
+
+User approved the minimal cross-domain audit resolution as a design-only DEC-018 addendum. `Audit_Logs.Entity_Key` now includes the five Core Execution hierarchy entities plus ten proposed Document Control aggregate/event entities and their exact ID fields. `Core_Execution_Operation_Journal.Entity_Key` remains hierarchy-only. Current RPC-originated Document Control records use `Request_ID` → `API_Request_Ledger.Request_ID`; Document Control target contracts omit `Operation_ID`, and `Audit_Logs.Operation_ID` remains blank for these operations. The Document Control entity definitions remain proposed logical schemas, not physical/runtime authorization.
+
+Current totals: target dictionary 248 (108 approved +140 proposed); closure matrix 1,400; WP-03 traceability 1,197 (140 target fields /54 target relationships); relationship register 205; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65 (all OPEN). The offline schema-validator/test-definition changes have not been executed; prior 175/175 evidence predates them.
+
+Six provisional Document Control `Operation_ID` fields were removed from the canonical target dictionary, schema closure matrix and WP-03 target traceability. Updated counts: target dictionary 248 (108 approved +140 proposed); closure matrix 1,400; WP-03 traceability 1,197 (140 target fields /54 target relationships); relationship register 205; acceptance register 90 (all NOT_STARTED); Master Audit 118; Dependencies 128; Cross-WP 65 (all OPEN). TST-AUD-001 and TST-DOC-002/003 plus existing schema validator expectations were aligned. No tests were run; the recorded 175/175 result predates these edits.
+
+Programme state remains WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. No finding, dependency, XWP, acceptance scenario or gate was closed/promoted. No runtime source, live data, Apps Script/Sheets resource, migration, TEST, Production or deployment was changed or accessed.
+
+**Next exact action:** continue closure of the remaining Document Control logical/physical contract questions: exact actor Assignment_ID provenance; Drive file existence/access and Project-folder ownership; external verification feasibility under zero-cost constraints; privacy/retention; migration exceptions; and backup/import/export/read parity. Keep the proposed entities out of runtime/physical initialization until their own design review and authorization.
+
+---
+
 ## FINAL VALIDATION ADDENDUM — 2026-12-17
 
 Latest full offline regression: GitHub Actions [run 49982647246](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49982647246), **175 passed / 0 failed**, on commit `911837ed95d873c6e8acebfa2a6802742631a1a9`. This run followed the final canonical verification-entity name correction in the schema closure matrix. Subsequent changes are tracking-document-only. No application runtime source changed; this remains offline Node.js regression, not Apps Script/Sheets integration or TEST acceptance.

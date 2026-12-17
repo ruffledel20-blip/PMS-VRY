@@ -511,7 +511,7 @@ These encodings align with the existing Core Execution physical planning pattern
 
 Recommended candidate ordered fields for `Document_Revision_Review_Attempts`:
 
-`Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID, Operation_ID`
+`Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID`
 
 - `Review_Attempt_ID`: immutable UUIDv4 text primary key.
 - `Document_Revision_ID`: required text FK to exactly one revision; same Project.
@@ -519,19 +519,19 @@ Recommended candidate ordered fields for `Document_Revision_Review_Attempts`:
 - `Submitted_By_User_ID`: required stable authenticated User FK for every new attempt.
 - `Submitter_Identity_Snapshot`: required immutable event-time identity text; not an authorization key.
 - `Submitted_At`: required UTC timestamp.
-- `Request_ID` and `Operation_ID`: required correlation to the originating RPC request and committed operation. No attempt row is created without a verifiable operation outcome.
+- `Request_ID`: required typed correlation to the originating RPC request. No attempt row is created without a verified request outcome and append-only audit evidence.
 
 Attempt outcome is derived from the immutable revision-event chain. Do not add a second mutable attempt status. The attempt row is never updated or deleted.
 
 ### 20.3 Candidate ordered fields — revision, transmittal and assignment events
 
-Recommended common event envelope fields are the entity-specific event ID, typed parent ID, parent-local sequence, controlled event type, actor discriminator, conditional actor references, immutable actor snapshot, prior/resulting state, reason, event details, event time, request correlation and operation correlation.
+Recommended common event envelope fields are the entity-specific event ID, typed parent ID, parent-local sequence, controlled event type, actor discriminator, conditional actor references, immutable actor snapshot, prior/resulting state, reason, event details, event time and request correlation.
 
-- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
-- `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
-- `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`.
+- `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`.
+- `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`.
 
-`Review_Attempt_ID` is nullable only for the revision-created event; every submit/reject/approve/reopen/resubmit event references the exact attempt required by §18. All other parent IDs are required. Event IDs are immutable UUIDv4 text; `(Parent_ID, Event_Sequence)` is unique. `Operation_ID` is required for every committed event. `Request_ID` is required for RPC-originated user events and may be null only for a separately approved autonomous system event. The current system-actor allowlist should start EMPTY because no autonomous Document Control event is presently required; add a code only after an exact event, owner, trigger and failure policy are separately approved. SYSTEM must never be used to bypass missing authentication.
+`Review_Attempt_ID` is nullable only for the revision-created event; every submit/reject/approve/reopen/resubmit event references the exact attempt required by §18. All other parent IDs are required. Event IDs are immutable UUIDv4 text; `(Parent_ID, Event_Sequence)` is unique. `Request_ID` is required for current RPC-originated user events and may be null only for a separately approved autonomous system event. The current system-actor allowlist should start EMPTY because no autonomous Document Control event is presently required; add a code only after an exact event, owner, trigger and failure policy are separately approved. SYSTEM must never be used to bypass missing authentication.
 
 ### 20.4 Actor assignment provenance — additional recommended closure
 
@@ -560,7 +560,7 @@ Prior/resulting state must be populated exactly for state transitions and blank 
 
 - Every event/attempt append and its parent-state projection occur under the same Project-scoped ScriptLock and operation boundary. Read back by immutable event ID and `(Parent_ID, Sequence)` before reporting success.
 - The event/attempt append, state projection, request/operation journal and audit outcome must either commit consistently or leave a detectable `RECONCILIATION_REQUIRED` state. Never compensate or append a guessed inverse event after an ambiguous write; resolve by exact read-back and trusted reconciliation.
-- `Request_ID` is a candidate typed FK to `API_Request_Ledger.Request_ID`, whose primary key is approved under DEC-018. `Operation_ID` is a required correlation candidate, but its target journal/FK is unresolved for Document Control: the approved `Core_Execution_Operation_Journal` restricts `Entity_Key` to Projects, Modules, Activities, Tasks and Sub_Tasks. Do not link Document Control operations to that journal or broaden its allowlist without an explicit cross-domain design decision. The approved `Audit_Logs.Entity_Key` allowlist is also restricted to the five hierarchy entities, and its `Operation_ID` FK is tied to the Core Execution journal; neither relationship currently admits Document Control entities. Document Control audit correlation must be reconciled with the same cross-domain scope decision. The shared audit row remains distinct from the domain event; do not duplicate or mutate an event to add an Audit_ID after append.
+- `Request_ID` is a required typed FK to `API_Request_Ledger.Request_ID` for current RPC-originated attempts, events and receipts. The approved DEC-018 addendum extends `Audit_Logs.Entity_Key` to the ten proposed Document Control entities listed in §21.10; each shared audit row identifies the exact aggregate/event ID through `Entity_Key` + `Entity_ID` and retains the originating `Request_ID`. The Core Execution operation journal remains restricted to the five hierarchy entities, and Document Control field contracts do not contain `Operation_ID`. `Audit_Logs.Operation_ID` remains blank for these non-Core Execution events. The shared audit row remains distinct from the domain event; do not duplicate or mutate an event to add an Audit_ID after append.
 - No event/attempt/accepted receipt is physically deleted, overwritten, reordered or automatically pruned. Retention/archival requires a separate approved policy and verified backup/restore parity. Generic import, Change Set and start-fresh paths must exclude immutable event history from replacement/clearing.
 - Migration creates an event only when parent, event type, event time, actor snapshot and required lineage are evidenced. If a required envelope element is missing, preserve the source row as a migration exception instead of fabricating a canonical event. `LEGACY_UNRESOLVED` is permitted only for otherwise complete historical events with unresolved actor identity; it is not a general missing-data bucket.
 - External accepted receipts remain separate immutable `Transmittal_Receipts` bound to exactly one `Recipient_Assignment_ID`; internal/external recipient identity stays on the receipt/assignment model, not in the event actor discriminator. External verification attempts never become receipts unless the exact challenge is validly consumed.
@@ -594,10 +594,10 @@ The field list intentionally excludes mutable reviewer/approver/receipt snapshot
 
 Candidate ordered fields, including the additional actor-assignment provenance proposals:
 
-- `Document_Revision_Review_Attempts`: `Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitted_By_Assignment_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID, Operation_ID`.
-- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+- `Document_Revision_Review_Attempts`: `Review_Attempt_ID, Document_Revision_ID, Attempt_Sequence, Submitted_By_User_ID, Submitted_By_Assignment_ID, Submitter_Identity_Snapshot, Submitted_At, Request_ID`.
+- `Document_Revision_Events`: `Revision_Event_ID, Document_Revision_ID, Review_Attempt_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`.
 
-These assignment-provenance fields remain proposed pending reconciliation with the approved Project Assignment and Core Execution operation contracts.
+These remain proposed logical fields. Their recommended provenance rule is reconciled with DEC-016's Assignment_ID-scoped Project authorization: a USER write records the exact Project_Assignments.Assignment_ID that authorized the corresponding User_ID in the same Project, and the assignment must be ACTIVE at the event time. This is design closure for the candidate relationship only; it does not approve these Document Control fields physically or authorize runtime changes.
 
 The event actor tuple is conditional and mutually exclusive:
 - `USER`: required `Actor_User_ID`, required `Actor_Assignment_ID`, blank `System_Actor_Code`, nonblank immutable authenticated identity snapshot.
@@ -657,9 +657,9 @@ Candidate ordered fields:
 - After issue, the recipient set is immutable. Post-issue correction cancels/supersedes the transmittal and creates a replacement; no in-place assignment edit.
 - `Record_Version` supports pre-issue concurrency checks; event history remains authoritative.
 
-Candidate ordered fields for `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`. `Actor_Assignment_ID` is proposed as required for USER events and remains subject to the same reconciliation as the other actor-assignment fields.
+Candidate ordered fields for `Transmittal_Recipient_Assignment_Events`: `Assignment_Event_ID, Recipient_Assignment_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`. `Actor_Assignment_ID` remains a proposed logical field required for USER events under the same provenance rule.
 
-Candidate ordered fields for `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID, Operation_ID`.
+Candidate ordered fields for `Document_Transmittal_Events`: `Transmittal_Event_ID, Transmittal_ID, Event_Sequence, Event_Type, Actor_Type, Actor_User_ID, Actor_Assignment_ID, System_Actor_Code, Actor_Identity_Snapshot, Prior_State, Resulting_State, Reason, Event_Details, Event_At, Request_ID`.
 
 ### 21.6 Accepted receipts
 
@@ -667,7 +667,7 @@ Candidate entity: `Transmittal_Receipts`.
 
 Candidate ordered fields:
 
-`Transmittal_Receipt_ID, Transmittal_ID, Recipient_Assignment_ID, Project_ID, Recipient_Type, Recipient_User_ID, External_Recipient_ID, Recipient_Identity_Snapshot, Receipt_Channel, Verification_Attempt_ID, Received_At, Receipt_Comments, Request_ID, Operation_ID`
+`Transmittal_Receipt_ID, Transmittal_ID, Recipient_Assignment_ID, Project_ID, Recipient_Type, Recipient_User_ID, External_Recipient_ID, Recipient_Identity_Snapshot, Receipt_Channel, Verification_Attempt_ID, Received_At, Receipt_Comments, Request_ID`
 
 - One immutable receipt can exist for each `Recipient_Assignment_ID`; enforce uniqueness under the Project lock and by read-back.
 - Exactly one recipient identity reference is populated according to `Recipient_Type`. The receipt is never transferable to another assignment.
@@ -684,7 +684,7 @@ Candidate entity: `Transmittal_Recipient_Verification_Attempts`.
 
 Candidate ordered fields:
 
-`Verification_Attempt_ID, Recipient_Assignment_ID, Transmittal_ID, External_Recipient_ID, Challenge_Digest, Attempt_Sequence, Attempt_Result, Failure_Code, Challenge_Expires_At, Attempted_At, Request_ID, Operation_ID`
+`Verification_Attempt_ID, Recipient_Assignment_ID, Transmittal_ID, External_Recipient_ID, Challenge_Digest, Attempt_Sequence, Attempt_Result, Failure_Code, Challenge_Expires_At, Attempted_At, Request_ID`
 
 - Every row is an immutable issuance or verification attempt record; `Attempt_Sequence` is positive and unique within the assignment.
 - `Challenge_Digest` stores only a cryptographic digest of a high-entropy challenge, never the bearer secret. It is required for challenge issuance and the subsequent attempts tied to that challenge.
@@ -711,7 +711,7 @@ Candidate ordered fields:
 | Transmittal_Recipient_Assignment_Events.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One assignment to ordered immutable events. |
 | Transmittal_Receipts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | Zero or one immutable accepted receipt per assignment. |
 | Transmittal_Recipient_Verification_Attempts.Recipient_Assignment_ID | Transmittal_Recipient_Assignments.Recipient_Assignment_ID | One external assignment to zero or many immutable attempts. |
-| USER actor assignment fields | Project_Assignments.Assignment_ID | Exact grant-bearing assignment; User_ID and Project_ID must match and assignment must have been active at event time. |
+| USER actor and author assignment fields | Project_Assignments.Assignment_ID | Exact grant-bearing assignment; its User_ID and Project_ID must match the recorded actor and entity scope, and it must have been ACTIVE at write time. Later deactivation does not change historical provenance. |
 
 ### 21.9 Decisions intentionally not inferred
 
@@ -721,34 +721,94 @@ The following remain open and must not be silently decided by schema implementat
 3. Whether Project-folder ownership is required in addition to Drive file existence/access.
 4. External recipient email uniqueness, change/reverification, privacy and retention policy.
 5. Actual free Apps Script anonymous deployment feasibility, execute-as behavior, owner account/domain restrictions, MailApp quotas and rate-limit values.
-6. Whether the additional actor Project Assignment provenance fields are adopted as part of the logical contract after DEC-016/018 reconciliation.
+6. Whether the reconciled actor Project Assignment provenance fields are adopted as part of the binding logical contract. They remain proposed until separately approved; no DEC-018 approval is inferred.
 7. Exact JSON allowlists, maximum payload sizes, comment limits, sequence concurrency behavior, backup/restore verification and event retention/archival policy.
 
 No open item permits a guessed mapping or paid dependency. Each remains fail-closed until evidenced and approved. These proposals do not create new binding decisions, close findings/dependencies, mark tests passed, authorize physical headers, or authorize runtime/TEST/Production changes.
 
+### 21.10 Approved cross-domain audit and correlation contract — DEC-018 addendum
 
-### 21.10 Cross-domain operation-journal scope blocker
+The user approved the minimal cross-domain audit resolution on 2026-12-17 as a design-only DEC-018 extension. `Core_Execution_Operation_Journal.Entity_Key` remains restricted to `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`. The shared `Audit_Logs.Entity_Key` allowlist additionally covers these proposed Document Control entities, with `Entity_ID` mapped to the exact immutable key:
 
-A reconciliation against the approved DEC-016/017/018 Core Execution schema found a material scope boundary. `Core_Execution_Operation_Journal.Entity_Key` permits exactly `Projects`, `Modules`, `Activities`, `Tasks` and `Sub_Tasks`. Its `Operation_ID` is the journal primary key, and the approved `Audit_Logs.Operation_ID` relationship is typed to that journal. Document Control entities are not in either allowlist. The current approved Audit_Logs physical contract therefore does not yet define how Document_Revisions, Document_Transmittals, recipient assignments, receipts or their events are represented as typed audited entities.
+| `Audit_Logs.Entity_Key` | `Audit_Logs.Entity_ID` |
+|---|---|
+| `Document_Revisions` | `Document_Revision_ID` |
+| `Document_Revision_Review_Attempts` | `Review_Attempt_ID` |
+| `Document_Revision_Events` | `Revision_Event_ID` |
+| `Document_Transmittals` | `Transmittal_ID` |
+| `Document_Transmittal_Events` | `Transmittal_Event_ID` |
+| `External_Recipients` | `External_Recipient_ID` |
+| `Transmittal_Recipient_Assignments` | `Recipient_Assignment_ID` |
+| `Transmittal_Recipient_Assignment_Events` | `Assignment_Event_ID` |
+| `Transmittal_Receipts` | `Transmittal_Receipt_ID` |
+| `Transmittal_Recipient_Verification_Attempts` | `Verification_Attempt_ID` |
 
-Therefore:
-- Keep `Request_ID` as a candidate FK to `API_Request_Ledger.Request_ID`; the request ledger's stable primary key and actor snapshot contract are compatible with request-originated Document Control events.
-- Keep `Operation_ID` in the candidate Document Control event/attempt/receipt envelopes as a correlation requirement, but mark its journal target and FK unresolved. Do not add a Document Control → `Core_Execution_Operation_Journal` relationship under the current approved allowlist.
-- Before physical schema freeze, choose and approve a cross-domain operation/audit contract: either a formally scoped general application operation journal plus a shared Audit_Logs entity-key contract that covers all approved target domains, or an explicitly approved extension of the Core Execution journal and Audit_Logs typed-entity contracts. Do not create a second journal or extend either allowlist by assumption.
-- Until that decision is made, Document Control event/attempt/receipt writes cannot claim complete shared operation-journal/audit correlation. Request_ID can still identify the originating API request, but it does not replace the missing domain operation/audit contract. Preserve fail-closed behavior for any implementation that requires shared audit correlation; do not fabricate an Operation_ID, Audit_ID or misleading FK.
-- This is a design blocker, not a new binding decision. DEC-016/017/018 remain unchanged; no existing approval is silently expanded.
+Current RPC-originated Document Control attempts, events and receipts use a required typed `Request_ID` FK to `API_Request_Ledger.Request_ID`. Their candidate field contracts omit `Operation_ID`. The shared `Audit_Logs` row uses the exact Document Control `Entity_Key` + `Entity_ID` and the originating `Request_ID`; `Audit_Logs.Operation_ID` remains blank for non-Core Execution operations. Its existing typed Core Execution FK and conditional uniqueness rule remain unchanged. Shared audit rows and domain events are distinct append-only records.
 
-The canonical field dictionary/closure matrix retain `Operation_ID` as a proposed correlation field with an unresolved target. The relationship register intentionally contains no Document Control `Operation_ID` FK or Audit_Logs entity FK until the cross-domain journal/audit contract is approved. Existing Core Execution operation and audit relationships remain unchanged.
+The ten names are approved for Audit_Logs discriminator interpretation only. The associated Document Control entity schemas remain proposed logical contracts; no physical headers, runtime manifest, implementation, migration or environment access is authorized by this addendum. Any non-RPC autonomous Document Control event remains disallowed until its actor, request-correlation exception and event policy are separately approved. Historical identities and links remain unresolved unless exact evidence supports them.
 
+### 21.11 Actor Project Assignment provenance — reconciled proposal
 
-### 21.11 Recommended minimal cross-domain audit resolution — pending approval
+The candidate fields that identify a creator, submitter, preparer, issuer, recipient-assignment author, updater or USER event actor now share one rule: persist the exact `Project_Assignments.Assignment_ID` used for the authorized write. At write time, that assignment must resolve to the same `User_ID` as the authenticated actor, the same `Project_ID` as the Document Control entity, and `Assignment_Status = ACTIVE`. The caller cannot choose or override the assignment ID. Persisted provenance is immutable; making the assignment inactive later does not invalidate historical events.
 
-For review, the least disruptive zero-cost candidate is:
+For migration, populate an actor assignment field only when source evidence identifies the exact assignment and proves it was active at the source event time. A current active assignment with matching User and Project is insufficient proof of historical authority. If that evidence is missing or ambiguous, preserve the source actor snapshot and lineage as an unresolved migration exception; do not infer an Assignment_ID.
 
-1. Keep `Core_Execution_Operation_Journal` and its `Operation_ID` contract scoped to the five hierarchy entities already approved by DEC-016/017/018. Do not rename it or broaden its `Entity_Key` allowlist as part of Document Control.
-2. Use `Request_ID` → `API_Request_Ledger.Request_ID` for RPC-originated Document Control attempts/events/receipts. The domain event/attempt/receipt IDs remain the immutable identity of each domain record.
-3. Extend the shared `Audit_Logs.Entity_Key` typed-entity allowlist through an explicit DEC-018 addendum to include the approved Document Control aggregate/event entity keys. A shared audit row can then reference the exact canonical domain entity/event ID and the originating `Request_ID`.
-4. Leave `Audit_Logs.Operation_ID` blank for non-Core Execution Document Control operations; preserve its existing typed FK and uniqueness semantics for Core Execution operations only.
-5. After approval, remove `Operation_ID` from Document Control event/attempt/receipt envelopes unless a distinct, evidenced operation identity is still required. Do not make that removal now; it is a proposed cross-domain contract change.
+This recommendation aligns with DEC-016's Assignment_ID-scoped authorization and is reflected in the candidate field dictionary, relationship register, schema closure matrix, WP-03 traceability and TST-DOC-002/003 acceptance evidence. These fields remain proposed logical additions; no binding logical-contract amendment, physical schema, migration or runtime authorization is created by this reconciliation.
 
-This candidate reuses the existing request ledger and shared audit surface, avoids a second per-domain operation journal and avoids expanding the Core Execution journal beyond its approved purpose. It does require an explicit audit-schema extension and corresponding tests, so it is not binding and is not authorization to change DEC-018, physical headers or runtime code. If the user prefers a single generalized application operation journal, that alternative must be designed as a coherent replacement/extension rather than an implicit alias.
+### 21.12 Drive file reference validation — reconciled proposal
+
+`Drive_File_ID` remains an exact opaque reference. The target write path should resolve it server-side at revision creation and revalidate it before review submission, approval and transmittal issue. A validation failure, ambiguous access result, trashed file or unavailable Drive service must reject the transition without rewriting the ID, copying/deleting the file, or treating a caller-supplied URL/name as proof. Preserve the exact source ID and evidence for migration exceptions.
+
+Apps Script `DriveApp.getFileById` throws when the file does not exist or the executing identity cannot access it. Therefore successful lookup proves only existence/access for that executing identity. Web apps can execute as the deployer or as the accessing user; the effective identity changes what that check proves. A deployer-owned execution cannot treat its own Drive access as proof that the authenticated Project actor can access the file. The implementation must document and test the effective identity and fail closed if it cannot establish the intended actor's required access without a paid service or broader-than-approved sharing. Current Google Apps Script service quotas and account policies can change; platform feasibility remains conditional on zero-additional-cost evidence.
+
+Existence/access validation does not prove that file content is immutable. A Drive file can remain accessible while its content changes. Before physical schema closure, determine how a Document_Revision binds to the exact reviewed/issued content using supported metadata/version evidence or another approved zero-cost control; if exact content identity cannot be proven, do not represent the Drive reference alone as an immutable revision. No file-copy or locking behavior is inferred.
+
+Google's current Drive revision API is not by itself a sufficient identity contract for native Docs/Sheets/Slides: Google documents that Workspace revisions may be merged and `revisions.list` can omit older revisions. Google Workspace document export can provide a fixed-format rendition, but the documented `files.export` response is limited to 10 MB. A candidate content digest or immutable rendition must therefore be proven repeatable, size-bounded, zero-cost and recoverable in authorized TEST. A revision ID, Last_Updated timestamp or successful Drive lookup alone is insufficient. If no such control passes, keep affected review/approval/issue transitions blocked rather than claim immutable content identity.
+
+**Approved Project-folder rule — DEC-023/024:** every Project must resolve through required, unique, immutable `Projects.Drive_Folder_ID` to its designated Drive folder. Every referenced Document Control file must exist, be accessible to the authorized actor/application contexts, and have verified membership in that exact Project folder. Missing mappings, access or membership failures fail closed. Never infer a folder from its name or the Project name, and never move/copy files or change sharing as a side effect. A file qualifies when its exact parent-ID chain reaches the designated folder, including nested descendants; every ancestor lookup must succeed, be unambiguous and cycle-free. Drive shortcuts and third-party shortcuts are rejected as document content because they identify links rather than the underlying content. A shortcut target does not inherit membership from the shortcut's location. Preserve historical references without provable mapping as unresolved exceptions.
+
+### 21.13 Zero-cost external receipt verification — feasibility remains unverified
+
+The only candidate channel remains the existing Google Apps Script web application plus `MailApp`, with no paid email provider or third-party identity service. This is a candidate only; no deployment setting, OAuth consent, MailApp permission or live send has been inspected or exercised. External verification stays disabled until the actual account/domain permits unauthenticated web-app access, the deployment identity and recipient-binding controls pass isolated TEST, and current no-additional-cost quota capacity is evidenced.
+
+Google documents `ANYONE_ANONYMOUS` as a possible web-app access setting, and separately allows the app to execute as the deployer or the accessing user. Those settings do not establish that this repository's account or Workspace policy permits anonymous use. `MailApp` sends email but cannot read the sender's inbox; sending a challenge is not evidence of delivery, opening or receipt. Only successful one-time challenge consumption bound to the exact external recipient assignment/transmittal may create a receipt.
+
+Google's quota page, checked 2026-12-17, lists MailApp recipients/day as 100 for consumer accounts and 1,500 for Workspace accounts; quota is per user and may change. The design must check remaining quota, handle service exceptions without reporting a challenge as delivered or a receipt as accepted, and avoid paid fallback. Account type, domain restrictions, anonymous deployment availability, quotas at the deploying identity, email deliverability, rate limits and cost impact remain unverified; they require authorized TEST evidence before the channel can be enabled. These current documentation values are planning references only, not guaranteed capacity.
+
+### 21.14 External-recipient privacy and retention — minimum controls; schedule open
+
+- Keep external recipient identity Project-scoped. Do not globally deduplicate recipients by email, use email as the primary key, or disclose whether an email is registered through anonymous endpoints.
+- Collect only fields needed for the approved transmission/verification use. Limit contact email and identity snapshots to authorized internal Project users with the applicable Document_Control access; honor the existing trusted-Administrator-only controls for audit/security administration.
+- Never return challenge secrets, challenge digests, verification tokens or internal verification diagnostics in APIs, logs, ordinary audit details, reports, UI, CSV export or backup manifests. Public challenge responses must not reveal registration, assignment, delivery or receipt state.
+- Do not place recipient email or challenge material in general-purpose request/operation logs. Store only the minimum immutable evidence needed to prove the event and reference the exact assignment; redact or exclude contact details from general exports unless separately authorized.
+- No retention period, deletion schedule, anonymization process, legal-hold rule or external-recipient data-subject workflow is inferred here. Those require the organization’s privacy/records owner to approve. Until then, do not auto-prune append-only audit, receipt, event or migration evidence, and do not retain verification secrets.
+
+### 21.15 Migration exception and quarantine contract
+
+Migration is staged and read-only until an explicitly approved migration run. For each source row, retain a stable source locator, exact source ID/value evidence and a content-integrity reference. Preflight classifies rows by explicit exception codes, including duplicate/blank identity, missing or ambiguous parent, cross-Project link, unresolved actor/Assignment_ID, unprovable Drive file/folder membership, incomplete event envelope, invalid timestamp/state and ambiguous recipient/receipt. Do not trim, normalize, deduplicate, regenerate IDs, infer users/assignments/recipients/folders, or fabricate missing events.
+
+Rows with unresolved identity, Project scope, Drive membership or required event lineage do not enter the canonical operational set. Preserve them in a restricted migration exception register linked to the exact source row and evidence. Each register entry contains: Migration_Batch_ID; Exception_ID; Source_System; Source_Table; stable Source_Row_Locator; Source_Record_ID (exact original value, nullable only when absent in source); Exception_Code; exact Source_Value_Evidence reference and SHA-256 integrity digest; Proposed_Target_Entity/ID (nullable); evidence reference; disposition (`UNRESOLVED`, `MAPPED_WITH_EVIDENCE`, `EXCLUDED_WITH_AUTHORIZATION`); reviewer User_ID and immutable identity snapshot; reviewed timestamp; authorization/reference; and resolution note. Do not put recipient challenge secrets in this register. `LEGACY_UNRESOLVED` remains limited to otherwise complete historical events whose actor alone cannot be resolved. An unresolved entry causes no canonical mutation. The register is restricted migration evidence and follows the eventual approved retention schedule; until approved, do not auto-delete it.
+
+### 21.16 Backup, restore, import and export parity
+
+- A full workbook copy backs up the spreadsheet data but does not establish a backup of externally referenced Drive document contents or sharing. Record that boundary; do not copy, move or change Drive files as a backup side effect.
+- Before an authorized canonical migration/import/restore, create a recoverable backup and a manifest containing Backup_ID, captured-at UTC timestamp, source environment and workbook/file ID, source commit/schema version, table names and ordered-header digests, per-table row counts, key uniqueness and typed-reference/same-Project check results, content integrity digests, excluded external Drive-content/sharing boundary, and backup object ID/access/readability evidence. Verify backup readability and restored row/header/hash parity in isolated TEST. A successful copy call alone is not restore evidence. Keep manifest output free of challenge secrets and minimize personal data.
+- Generic spreadsheet import and start-fresh must not overwrite or clear immutable attempt/event/audit/receipt history, migration exception evidence or Project-folder mappings. Canonical migration/import requires staging, full typed-reference/same-Project/sequence/actor/folder/receipt preflight, stable-ID preservation, conflict report, explicit go/no-go and read-back reconciliation before any target write. Partial failure or ambiguous write fails closed and preserves the backup and source evidence.
+- Project-scoped exports require the approved Export authorization and all-or-nothing source preflight. Exclude challenge secrets/digests and verification diagnostics. Contact email, actor snapshots and historical comments are restricted data and require an explicit export purpose/scope; do not include them in broad/general exports by default.
+- Retention/archival duration and whether immutable history can ever be removed remain open. Do not solve storage growth by silent pruning or by deleting parents with dependent history.
+
+### 21.17 Project-to-Drive-folder mapping storage — DEC-024
+
+The user delegated the storage direction to the Project Manager/technical lead. The selected logical design is `Projects.Drive_Folder_ID`, required for every Project, unique across Projects and immutable after assignment. This is a binding logical amendment under DEC-024; physical header/type/init remain unapproved.
+
+Resolve the field only by exact `Project_ID`; never by Project/folder name. New Projects cannot become active without an exact designated folder ID assigned and verified. Historical Projects without evidence-backed mappings remain unresolved and unavailable for Document Control until reviewed; no folder is guessed or created automatically. Once assigned, the mapping is immutable; after any Document Revision exists, replacement requires a separately approved, auditable migration/rebinding plan. Do not move files or silently point existing revisions elsewhere. Use the existing Projects entity in audit correlation; no separate mapping-entity ID or Audit_Logs discriminator is introduced.
+
+Alternative considered and rejected for this bounded design: a separate one-to-one `Project_Drive_Folder_Registry` logical entity. It preserves the Project field set but adds a table, relationship and independent lifecycle for a value with a single Project owner. Reopen only if future evidence requires independent folder assignment lifecycle/history.
+
+DEC-024 adds the field to the logical Project contract and the target dictionary/closure/traceability registers. The approved physical 14-table package remains unchanged until separate physical-schema review. DEC-025 closes membership semantics: nested descendants qualify only by a verified parent-ID chain to the exact designated folder; Drive shortcuts and third-party shortcuts never qualify as content. This rule is logical design only and does not authorize Drive API configuration or access.
+
+### 21.18 Exact content identity gate — candidate contract
+
+Drive file ID, revision ID, modified timestamp and successful lookup are not sufficient proof that the reviewed content is unchanged. Candidate zero-cost contract: at each review submission, approval decision and transmittal issue, produce a SHA-256 digest over the exact bytes of one fixed, explicitly selected export representation; persist the digest with the revision/event evidence and recompute it before each later transition. The representation and MIME type must be fixed per supported source format, and a mismatch, unsupported format, unavailable export, export over the documented 10 MB Workspace export limit, or digest failure blocks the transition. Do not copy or lock source files as a side effect.
+
+This is a candidate logical control, not a schema or implementation approval. Authorized isolated TEST must demonstrate repeatable export bytes for unchanged content, detection of content edits, digest preservation through backup/restore, and zero additional operating cost. If exports are not repeatable or recoverable, an approved immutable rendition or other zero-cost evidence is required; absent that proof, affected review/approval/issue transitions remain blocked. Do not claim Drive revision IDs alone provide immutable content identity.
