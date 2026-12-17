@@ -322,19 +322,23 @@ function validateSchemaSpec(spec) {
     request: {
       event_table: 'API_Request_Events', owner_type: 'REQUEST', owner_id_field: 'Request_ID',
       event_types: {
-        REQUEST_RESERVED: ['endpoint'],
-        MUTATION_COMPLETED: ['operationId'],
-        POST_COMMIT_RESPONSE_FAILURE: ['failure'],
-        MUTATION_FAILED: ['failure']
+        REQUEST_RESERVED: {required: ['endpoint'], allowed: ['endpoint']},
+        MUTATION_COMPLETED: {required: ['operationId'], allowed: ['operationId', 'operationIds']},
+        POST_COMMIT_RESPONSE_FAILURE: {required: ['failure'], allowed: ['failure']},
+        POST_COMMIT_FINAL_FLUSH_FAILURE: {required: ['failure'], allowed: ['failure']},
+        MUTATION_FAILED: {required: ['failure'], allowed: ['failure']},
+        RESET_INVALIDATED: {required: ['reason'], allowed: ['reason']},
+        RECONCILIATION_RESOLVED: {required: ['resolution', 'evidenceRefs'], allowed: ['resolution', 'evidenceRefs']},
+        RECONCILIATION_RESUMED: {required: ['attemptNumber', 'operationId'], allowed: ['attemptNumber', 'operationId', 'operationIds']}
       }
     },
     operation: {
       event_table: 'Core_Execution_Operation_Events', owner_type: 'OPERATION', owner_id_field: 'Operation_ID',
       event_types: {
-        OPERATION_PREPARED: ['entityKey'],
-        ENTITY_WRITE_VERIFIED: [],
-        UNIQUE_AUDIT_VERIFIED: ['auditId'],
-        MUTATION_FAILED: ['failure', 'compensation']
+        OPERATION_PREPARED: {required: ['entityKey'], allowed: ['entityKey']},
+        ENTITY_WRITE_VERIFIED: {required: [], allowed: []},
+        UNIQUE_AUDIT_VERIFIED: {required: ['auditId'], allowed: ['auditId']},
+        MUTATION_FAILED: {required: ['failure', 'compensation'], allowed: ['failure', 'compensation']}
       }
     }
   };
@@ -344,9 +348,12 @@ function validateSchemaSpec(spec) {
     if (actual.event_table !== expected.event_table || actual.owner_type !== expected.owner_type || actual.owner_id_field !== expected.owner_id_field) add('EVENT_OWNER_CONTRACT_MISMATCH', kind);
     const actualTypes = actual.event_types || {};
     if (JSON.stringify(Object.keys(actualTypes).sort()) !== JSON.stringify(Object.keys(expected.event_types).sort())) add('EVENT_TYPE_SET_MISMATCH', kind);
-    for (const [eventType, fields] of Object.entries(expected.event_types)) {
+    for (const [eventType, definitionExpected] of Object.entries(expected.event_types)) {
       const definition = actualTypes[eventType] || {};
-      if (JSON.stringify(definition.required_fields) !== JSON.stringify(fields) || JSON.stringify(definition.allowed_fields) !== JSON.stringify(fields)) add('EVENT_DETAILS_PAYLOAD_SCHEMA_MISMATCH', kind + '.' + eventType);
+      if (JSON.stringify(definition.required_fields) !== JSON.stringify(definitionExpected.required) ||
+          JSON.stringify(definition.allowed_fields) !== JSON.stringify(definitionExpected.allowed)) {
+        add('EVENT_DETAILS_PAYLOAD_SCHEMA_MISMATCH', kind + '.' + eventType);
+      }
     }
     const eventTable = tableMap.get(expected.event_table);
     const prior = eventTable && eventTable.column_contracts && eventTable.column_contracts.Prior_Status;
@@ -354,6 +361,131 @@ function validateSchemaSpec(spec) {
     if (!prior || prior.physical_type !== 'TEXT' || prior.nullability !== 'NOT_NULL' || prior.initial_event_value !== '') add('EVENT_PRIOR_STATUS_CONTRACT_MISMATCH', expected.event_table);
     if (!details || details.physical_type !== 'TEXT' || details.nullability !== 'NOT_NULL' || details.inline_representation !== 'CANONICAL_COMPACT_JSON_OBJECT' || details.empty_details_representation !== '{}' || details.oversize_representation !== 'Evidence_ID_REFERENCE_IN_SAME_FIELD' || details.oversize_payload_kind !== 'EVENT_DETAILS' || details.owner_type !== expected.owner_type || details.owner_id_field !== expected.owner_id_field) add('EVENT_DETAILS_COLUMN_CONTRACT_MISMATCH', expected.event_table);
   }
+
+  const requestMachine = spec.request_state_machine || {};
+  const expectedRequestMachine = {
+  "statuses": [
+    "IN_PROGRESS",
+    "COMPLETED",
+    "FAILED",
+    "INDETERMINATE",
+    "RECONCILIATION_REQUIRED",
+    "RESET_INVALIDATED"
+  ],
+  "initial_transition": {
+    "from": "",
+    "to": "IN_PROGRESS",
+    "event_type": "REQUEST_RESERVED",
+    "authority": "server_request_coordinator"
+  },
+  "replay_eligible_statuses": [
+    "COMPLETED"
+  ],
+  "replay_blocked_statuses": [
+    "IN_PROGRESS",
+    "FAILED",
+    "INDETERMINATE",
+    "RECONCILIATION_REQUIRED",
+    "RESET_INVALIDATED"
+  ],
+  "terminal_statuses": [
+    "FAILED",
+    "RESET_INVALIDATED"
+  ],
+  "transitions": [
+    {
+      "from": "IN_PROGRESS",
+      "to": "COMPLETED",
+      "event_type": "MUTATION_COMPLETED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
+      "to": "FAILED",
+      "event_type": "MUTATION_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
+      "to": "INDETERMINATE",
+      "event_type": "MUTATION_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "IN_PROGRESS",
+      "to": "RECONCILIATION_REQUIRED",
+      "event_type": "MUTATION_FAILED",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "COMPLETED",
+      "to": "RECONCILIATION_REQUIRED",
+      "event_type": "POST_COMMIT_RESPONSE_FAILURE",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "COMPLETED",
+      "to": "RECONCILIATION_REQUIRED",
+      "event_type": "POST_COMMIT_FINAL_FLUSH_FAILURE",
+      "authority": "transaction_coordinator"
+    },
+    {
+      "from": "COMPLETED",
+      "to": "RESET_INVALIDATED",
+      "event_type": "RESET_INVALIDATED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "INDETERMINATE",
+      "to": "COMPLETED",
+      "event_type": "RECONCILIATION_RESOLVED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "INDETERMINATE",
+      "to": "FAILED",
+      "event_type": "RECONCILIATION_RESOLVED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "INDETERMINATE",
+      "to": "IN_PROGRESS",
+      "event_type": "RECONCILIATION_RESUMED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "RECONCILIATION_REQUIRED",
+      "to": "COMPLETED",
+      "event_type": "RECONCILIATION_RESOLVED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "RECONCILIATION_REQUIRED",
+      "to": "FAILED",
+      "event_type": "RECONCILIATION_RESOLVED",
+      "authority": "trusted_administrator"
+    },
+    {
+      "from": "RECONCILIATION_REQUIRED",
+      "to": "IN_PROGRESS",
+      "event_type": "RECONCILIATION_RESUMED",
+      "authority": "trusted_administrator"
+    }
+  ],
+  "invariants": [
+    "IN_PROGRESS reservation and REQUEST_RESERVED event are both read-back verified before any business write.",
+    "COMPLETED requires all business operations, audit references, response representation and terminal event to be verified.",
+    "FAILED requires proof of no business write or verified compensation to the exact before-image and no audit commit.",
+    "INDETERMINATE and RECONCILIATION_REQUIRED block automatic replay and require trusted-Administrator evidence-based resolution.",
+    "A resumed request keeps the same Request_ID and receives a new Operation_ID and incremented Attempt_Number.",
+    "RESET_INVALIDATED retains the request row and all history; it only disables replay of the prior response.",
+    "An ambiguous event append cannot be followed by another transition from a stale Prior_Status."
+  ]
+};
+  if (JSON.stringify(requestMachine) !== JSON.stringify(expectedRequestMachine)) {
+    add('REQUEST_STATE_MACHINE_MISMATCH', 'Request states, allowed transitions, replay rules and invariants must match the approved request lifecycle contract.');
+  }
+
   if (eventContracts.inline_representation !== 'Canonical compact JSON object; empty detail payload is the literal {}.' ||
       eventContracts.oversize_representation !== 'The Event_Details cell contains the Evidence_ID; payload is stored as immutable evidence chunks with Payload_Kind EVENT_DETAILS and matching typed owner.') {
     add('EVENT_DETAILS_REPRESENTATION_MISMATCH', 'Inline and oversize event detail representations must be explicit.');
