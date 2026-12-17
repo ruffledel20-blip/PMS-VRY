@@ -83,3 +83,10 @@ Offline tests must cover:
 - no code path deletes/rewrites an Audit_Logs row, prior operation attempt, event or evidence chunk.
 
 All these are offline tests only until the existing isolated Apps Script/Sheets TEST gate is separately authorized. TST-AUD-001 remains NOT_STARTED.
+
+
+## 7. Process-restart rehydration precondition (added 2026-12-18)
+
+The physical `API_Request_Ledger` deliberately stores a payload fingerprint, not the original request payload. A fingerprint is not reversible and must never be treated as a substitute for the original payload. A restart-safe context rehydration API must therefore require the original payload to be supplied again by the trusted resume workflow and independently recompute the canonical request fingerprint using the original endpoint, validated Project_ID and reconstructed ordered audit intents. The recomputed fingerprint must exactly equal the immutable `Payload_Fingerprint`; otherwise rehydration is denied. Do not add a payload column or persist a second copy of potentially sensitive request data merely to simplify rehydration.
+
+Reconstruct audit intents only from the exact original `REQUEST_RESERVED` event and, when chunked, its REQUEST-owned `EVENT_DETAILS` evidence. Verify event identity, actor snapshot, request identity, ordering, descriptor fingerprints, evidence ownership and hashes, and the complete request event chain. A mutable request projection or caller-supplied audit intents are not authoritative. Revalidate the original request actor and exact endpoint/Project/entity authorization through a dedicated injected authorization port; the trusted Administrator is a separate reviewer and must never replace the original actor identity snapshot in the rehydrated context or in the new business-operation record. If the original payload, event chain, evidence, actor/scope authorization or exact fingerprint cannot be proved, keep the request blocked. This is an offline design requirement, not live authentication or TEST acceptance.
