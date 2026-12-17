@@ -505,12 +505,40 @@ Build the canonical schema closure matrix from existing artifacts, beginning wit
 
 ## 10. Current exact next action — 2026-12-17
 
-The ER-02 canonical schema closure tranche remains complete for the current evidence baseline. `CANONICAL_SCHEMA_CLOSURE_MATRIX.csv` contains 1,206 records; `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json` defines the bounded 14-table / 133-column first slice. DEC-016/017/018/019 remain binding design approvals only; they do not authorize runtime initialization or environment mutation.
+**Verified authoritative branch:** `modernization/control-baseline`. Branch HEAD before this plan reconciliation: `10f6769eea8d78e85dc6b7ec572f08344cbc990e`. `main` remains non-authoritative at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`.
 
-The current security work has advanced the idempotent replay crosswalk to **29 implemented / 31 fail-closed** of 60 endpoints. Eight of nine EVM mutation endpoints now have source-specific replay policies, including read-only recomputation of EV/AC aggregates for period-control approval. `apiCalculateEvmPeriod` remains fail-closed pending complete deterministic snapshot recomputation.
+### 10.1 Current programme state
 
-The complete offline Node.js suite passed **170/170** on source/test commit `fb9d0ff3eba5bf04c2e983904cc5aebcf893b495`, GitHub Actions run [49955596346](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49955596346). This is not Apps Script/Sheets integration or TEST acceptance.
+The Execution Reset plan remains valid. Continue bounded design closure; do not restart completed source audits or treat Gate 1 as a requirement to eliminate every unrelated implementation finding.
 
-**Next action:** finish the `apiCalculateEvmPeriod` read-only recomputation contract and implement only if full current baseline, cumulative period controls, EV/AC ledgers, source references, calculations and exact snapshot response can be independently verified. Otherwise preserve fail-closed behavior and move to the next unresolved endpoint.
+- WP-03: **AUDITING / bounded design closure**.
+- Gate 1: **OPEN**; Gates 2–6: **NOT_STARTED**.
+- Acceptance register: 90 scenarios, all **NOT_STARTED**.
+- Cross-work-package dependencies: 65, all **OPEN**.
+- Master Audit: 118; Dependencies: 128.
+- Target field dictionary: 249 rows (109 approved logical +140 proposed Document Control); schema closure matrix: 1,402; WP-03 traceability: 1,199 (141 target-field rows /55 target-relationship rows); relationship register: 206.
+- PMS-DOC-001/002/003 and DEP-063/123/132 remain OPEN; XWP-065 remains OPEN; TST-DOC-002/003 remain NOT_STARTED.
 
-Full-application field/FK/consumer closure, Assignment_ID-specific permission migration mapping, historical Audit_ID preflight, concrete Sheets adapter, isolated TEST integration/acceptance and operational readiness remain open prerequisites. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; all 89 acceptance scenarios remain NOT_STARTED; all 64 cross-work-package dependency groups remain OPEN. No runtime schema initialization, spreadsheet access, environment provisioning, migration, deployment or Production action is authorized by this plan.
+### 10.2 Latest Document Control design closure
+
+DEC-023/024/025 are binding logical decisions only:
+- Every Project has one exact designated Drive folder through required, unique, immutable `Projects.Drive_Folder_ID`.
+- A real file qualifies only when its exact, accessible, unambiguous and cycle-free parent-ID chain reaches that folder; nested descendants qualify.
+- Drive shortcut and third-party shortcut MIME types are rejected as content; shortcut targets are never followed to satisfy membership.
+- Missing/ambiguous folder mapping, inaccessible ancestry, cross-Project membership and unresolved historical mapping fail closed.
+
+The candidate content-integrity gate is SHA-256 over a fixed export representation, recomputed at submission, approval and issue. Repeatability, edit detection, supported formats/size and backup/restore parity remain unproven and require separately authorized isolated TEST. Proposal §§21.15–21.16 specify migration-exception and backup/restore manifest controls. Privacy minimums are recorded in §21.14, but the organization has not identified an authorized privacy/records owner or approved a retention schedule. No retention period is inferred; no automatic pruning is allowed.
+
+TST-DOC-002 now explicitly includes direct-child/nested-descendant ancestry and shortcut MIME rejection. TST-DOC-003 retains recipient privacy, challenge-secret redaction and immutable-history preservation. These remain acceptance requirements, not executed TEST evidence.
+
+### 10.3 Offline regression evidence
+
+The stale field-count and relationship-count assertions were corrected to match the authoritative registers (109 approved logical target fields and 207 closure-matrix relationship records). No assertion or coverage was removed or weakened.
+
+GitHub Actions [run 49997780775](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49997780775) passed **177/177, 0 failed** on `10f6769eea8d78e85dc6b7ec572f08344cbc990e`. It used the standard `ubuntu-latest` runner on this public repository, which GitHub documents as free for public repositories. This is offline Node.js regression only; it is not Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
+
+### 10.4 Next exact action and safety boundary
+
+**Next exact action:** obtain the organization's authorized privacy/records owner and approved retention schedule. Until then, preserve append-only event, receipt, audit and migration-exception evidence without automatic pruning. Keep the content digest conditional until repeatability and restore behavior are proven in separately authorized isolated TEST.
+
+The reset plan remains design-first and zero-cost. The approved physical 14-table Core Execution package remains unchanged; the 140 proposed Document Control fields remain proposal-only. No runtime source, physical schema/header package, manifest, live spreadsheet/data, Drive object, migration, email dispatch, TEST, Production or deployment was changed or accessed. Preserve Project → Module → Activity → Task → Sub-Task, historical IDs/data, no guessed mappings, TEST before Production and explicit Production authorization.
