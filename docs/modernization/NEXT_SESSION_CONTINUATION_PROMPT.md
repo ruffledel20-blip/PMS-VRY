@@ -1,3 +1,27 @@
+## LATEST SESSION CHECKPOINT — Document Control field and relationship closure — 2026-12-17
+
+Authoritative branch `modernization/control-baseline` was reverified at HEAD `2c100bb471980101c59ea9cbfef8a23e20fe8a15`. Default branch `main` remains non-authoritative. Branch inventory remains `main` and `modernization/control-baseline`.
+
+**Offline regression:** GitHub Actions run [49971361120](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49971361120) completed successfully on commit `2c100bb471980101c59ea9cbfef8a23e20fe8a15`: **175 passed, 0 failed**, Node.js offline suite. The closure-register count assertions and validator were updated to reflect the 13 additional logical relationship records; assertions were not removed or weakened. No TEST environment acceptance is inferred.
+
+Completed bounded Document Control design work:
+- Reconciled DEC-022 recipient cardinality and added 13 logical relationship candidates across revision attempts/events, external recipients, transmittals, assignments, receipts, verification attempts and lifecycle events.
+- Added explicit Pending / Partially received / Fully received derivation from all issued recipient assignments; recipient set freezes at issue; post-issue correction requires cancel/supersede/reissue.
+- Mapped all 26 source revision fields to proposed canonical target dispositions in DOCUMENT_CONTROL_TARGET_CONTRACT_PROPOSAL.md §16 and the closure matrix.
+- Repointed the source supersession crosswalk to canonical `Document_Revisions.Document_Revision_ID`; source `Document_Register` names/fields/IDs remain migration references only.
+- Classified source receipt email/time/comments as unverified migration evidence, not recipient assignment or accepted receipt. Source actor emails remain snapshots; stable User_ID mapping requires exact evidence. No earlier review attempts are fabricated from current-row snapshots.
+- Completed controlled-reopen authorization review: recommend `Document_Control.approve` under the exact active Project Assignment grant; resubmission uses `Document_Control.edit`. No role-name grant, role ceiling, new resource/action or permission migration is inferred.
+- Updated DEP-123/132 and XWP-059/065. Findings/dependencies/XWPs remain OPEN; TST-DOC-002/003 remain NOT_STARTED. No finding was closed or gate promoted.
+
+Current closure register totals: RELATIONSHIP_REGISTER 164 rows; CANONICAL_SCHEMA_CLOSURE_MATRIX 1,219 rows; 41 canonical target relationship rows and 165 combined relationship records. Existing source-field coverage totals remain unchanged. The matrix diff preserves the original row formatting and changes only the 27 Document Control source-field disposition rows plus 13 appended logical relationship rows.
+
+Still open: exact target actor User_ID relationships and event-field requiredness; complete reader/UI/report/export/import consumer reconciliation for all 26 fields; final type/nullability/default/key/index/retention design; Drive file verification; full revision-chain migration exception handling; actual zero-cost external verification feasibility (deployment access/executeAs, account/domain restrictions, MailApp authorization/quota); and TEST acceptance.
+
+No application runtime source, physical schema, runtime manifest, live data, TEST/DEVELOP/Production resource, migration, email or deployment changed. Test count assertions/helper and programme documentation were updated only. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED; WP-03 remains AUDITING/design closure; 89 acceptance scenarios remain NOT_STARTED; 64 cross-work-package dependencies remain OPEN; replay remains 31 implemented / 29 fail-closed.
+
+**Next exact action:** finish the Document Control actor identity and event-field contract, then verify the source reader/UI/report/export/import consumers against the 26-field disposition. Close the physical schema proposal only after exact types, nullability, keys, uniqueness and retention are evidenced. Keep historical receipt snapshots unassigned and external verification fail-closed until platform feasibility is proven. Continue whole-application design closure; no runtime or environment mutation without separate authorization.
+
+
 ## LATEST SESSION CHECKPOINT — DEC-022 relationship and lifecycle reconciliation — 2026-12-17
 
 The live authoritative branch was verified at the pre-work head `b77ee71b77b0a1698810d119b7429226cd76542d`; the only commit after its parent changed the continuation prompt to record CI run 49969215072. Branch inventory: `main` (default, non-authoritative) and `modernization/control-baseline` (authoritative). Latest recorded offline CI succeeded on `f3d19bb54ab4bc110c73b1205790b2fc3297da00`; this is not TEST acceptance.
