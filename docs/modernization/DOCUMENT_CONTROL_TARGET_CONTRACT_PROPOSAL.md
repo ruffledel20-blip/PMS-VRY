@@ -356,3 +356,35 @@ Email actor fields remain immutable identity snapshots, not User foreign keys. A
 The source self-reference `Supersedes_Document_Record_ID` maps to `Document_Revisions.Supersedes_Document_Revision_ID`. Before migration or new revision creation, validate exact-one predecessor, Project/document-number equality, sequence, uniqueness, gaps, cycles and Approved predecessor status. Ambiguous chains remain quarantined.
 
 No physical schema or migration status is promoted by this reconciliation. All 26 source fields remain subject to complete type/nullability/default/consumer/acceptance closure and explicit schema approval.
+
+
+## 17. Cross-feature document-evidence consumers and read/write boundaries
+
+The source review confirms that document revision IDs are consumed outside Document Control. The target identity is `Document_Revisions.Document_Revision_ID`; every consumer must use the explicit source-to-target ID map and same-Project ownership. The physical representation of each evidence collection (normalized association rows versus a validated typed-ID collection) remains open for whole-application schema review; do not preserve a polymorphic or unvalidated source JSON structure merely for compatibility.
+
+| Source consumer | Current source evidence rule | Target contract to reconcile |
+|---|---|---|
+| Change Requests — Supporting_Document_IDs_JSON | Optional unique IDs; each must resolve exactly once to an Approved same-Project document at creation. Current transition does not revalidate. | Typed Document_Revision_ID references; revalidate at creation and every transition; preserve optionality and fail closed on missing/duplicate/cross-Project/unapproved references. |
+| Unified Actions — Evidence_Document_IDs_JSON | Optional unique IDs; each resolves exactly once to an Approved same-Project document. | Typed Document_Revision_ID references; preserve optionality; validate on create/update/transition and read-back. |
+| Quality Inspections — Evidence_Document_IDs_JSON | Optional on create; result recording requires at least one unique Approved same-Project document. | Typed Document_Revision_ID references; preserve conditional requiredness at result recording; never accept an ID snapshot as proof without resolving the revision. |
+| Quality NCR — Closure_Evidence_JSON | Closing requires at least one unique Approved same-Project document and verified result. | Typed Document_Revision_ID references; require/revalidate at close; preserve evidence immutably after closure. |
+| Quality Actions — Evidence_Document_IDs_JSON | Verification requires at least one unique Approved same-Project document and passed verification. | Typed Document_Revision_ID references; require/revalidate at verification; retain the exact approved revision identity. |
+| Quality Acceptance — Evidence_Document_IDs_JSON | At least one unique Approved same-Project document; acceptance is immutable. | Typed Document_Revision_ID references; validate at acceptance creation and preserve immutable links. |
+| EVM Earned Value Evidence — Evidence_Document_IDs_JSON | At least one Approved same-Project document; evidence is revalidated at review. | Typed Document_Revision_ID references; preserve requiredness and reviewer-time revalidation. |
+| EVM Actual Costs — Evidence_Document_IDs_JSON | At least one Approved same-Project document; evidence is revalidated at review. | Typed Document_Revision_ID references; preserve requiredness and reviewer-time revalidation. |
+| EVM Period Controls — Evidence_Document_IDs_JSON | Required when EV or AC declaration is non-zero; empty allowed only when both are zero; revalidated at approval. | Typed Document_Revision_ID references; preserve conditional requiredness and approval-time revalidation. |
+
+### 17.1 Source consumer findings that constrain the target
+
+- `assertGovernanceDocumentEvidence_` resolves every supplied source ID exactly once, verifies same-Project ownership and Approved status, and rejects duplicate IDs. These rules remain independent of the target storage shape.
+- The generic delete guard scans Change Request, Unified Action, Quality Inspection, Quality NCR, Quality Action, Quality Acceptance and EVM evidence references, plus the source revision supersession field. The target must preserve referential protection across every typed link; approved revisions remain immutable.
+- The generic Change Set documents domain allows only Title, Document_Type and Expiry_Date updates. Status, revision numbering, supersession, transmittal, receipt and review fields remain blocked from generic update; dedicated lifecycle endpoints own them.
+- The active UI exposes a seven-column Document Register list and a Draft creation form. It does not expose revision-attempt history, controlled reopen/resubmit, recipient registration/assignment/reassignment or independent per-recipient receipt history.
+- The active governance read model is Project-scoped. Target read APIs must return only authorized Project data and must not disclose external challenge secrets/verifiers. No dedicated Document Control CSV export was found in the reviewed active source/UI path; any future export/import must have its own exact source/target contract and authorization checks.
+- The source has no Module_ID for a document revision. Documents remain Project-scoped; do not infer a Module relationship or reparent them into the execution hierarchy.
+
+### 17.2 Migration and identity safeguards
+
+Preserve every source document ID and every reference value in its source record. Resolve references through the explicit revision ID map; validate uniqueness, exact-one resolution, same Project, Approved state at the consuming event, and current revision status where required. If a source ID is missing, duplicated, ambiguous, or maps to a revision whose approval/ownership cannot be proven, quarantine the reference and block the dependent transition. Never silently drop, rewrite, approve, reparent or replace evidence links.
+
+The nine evidence consumers above are cross-work-package dependencies, not permission to add new Document Control resource/action keys. Their source-module authorization, approval-time checks, audit and read/export scopes remain independently enforced.
