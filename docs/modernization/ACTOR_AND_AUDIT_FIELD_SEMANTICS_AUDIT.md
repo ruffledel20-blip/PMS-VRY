@@ -174,10 +174,26 @@ Static review of active writers in `Code.gs`, `Database.gs`, `Governance.gs`, `C
 | `WBS_Structure`, `WBS_Schedule` | Writer/table/action-specific mapping; never a blanket alias | Main_WBS→Modules; Activities_Schedule→Activities; Sub_Activities→Tasks; Tasks→Sub_Tasks; Schedule_Dependencies→Schedule_Dependencies; baselines/calendars/roll-up/schedule export→Project_Schedule. Archive/delete of WBS records must inspect the exact record type. |
 | `Activities` | `Activities` | Gantt quick-update writes an Activity row; the canonical namespace audit requires Activities.edit. |
 | `Project_Schedule` | `Project_Schedule` | Already canonical for weighted progress roll-up. |
-| `Authentication` | Non-resource authentication event; no Resource_Key | LOGIN writes an Auth_Sessions row; Auth_Sessions is not in the approved Audit_Logs Entity_Key allowlist. Its target event/action token needs explicit approval. |
-| `Database` | By action: import/export/template export are candidates for `Excel_Import_Export`; DATABASE_START_FRESH remains a non-resource global event | These are trusted-Administrator global operations. The target action-token mapping and non-resource event representation remain open. |
+| `Authentication` | Non-resource authentication event; no Resource_Key | LOGIN writes an Auth_Sessions row; Auth_Sessions is not in the approved Audit_Logs Entity_Key allowlist. Action_Key=create, Reason=AUTHENTICATION_LOGIN_PASSWORD or AUTHENTICATION_LOGIN_GOOGLE_OAUTH; no Resource_Key; Auth_Sessions remains the session record. |
+| `Database` | By action: import/export/template export are candidates for `Excel_Import_Export`; DATABASE_START_FRESH remains a non-resource global event | These are trusted-Administrator global operations. Database import/export/template export use Excel_Import_Export with import/export; DATABASE_START_FRESH is a non-resource Action_Key=delete event with Reason=DATABASE_START_FRESH. |
 | `PMO_Snapshots` | Excluded from active writer map | `apiCapturePmoSnapshot` throws immediately under DEC-019; the later write code is unreachable. |
 
-The approved Audit_Logs design requires a canonical Resource_Key for resource events, typed Entity_Key/Entity_ID only where the exact entity is proven, and Project_ID only from validated scope. Non-resource authentication/global events must not be forced into a resource or given an invented `SYSTEM` resource key; their event/action representation remains a target decision. The source Action values are not silently treated as the nine permission actions.
+The approved Audit_Logs design requires a canonical Resource_Key for resource events, typed Entity_Key/Entity_ID only where the exact entity is proven, and Project_ID only from validated scope. Non-resource authentication/global events use blank Resource_Key and Entity fields, one of the nine approved Action_Key values, and bounded machine-readable Reason codes as defined in subsection 9.1; no `SYSTEM` resource key is introduced. The source Action values are not silently treated as the nine permission actions.
 
 The source-to-target mapping must be keyed by exact writer, source table/ID column, action and canonical entity. A simple dictionary from `Module_Name` text to `Resource_Key` is insufficient because WBS_Schedule/WBS_Structure are reused for different entity types. Historical Audit_Logs rows were not inspected; preserve unresolved values as migration exceptions and do not infer Entity_ID or Project_ID from Record_ID alone. No code, physical schema, source row or runtime was changed.
+
+
+### 9.1. DEC-018 non-resource event disposition
+
+The non-resource event rule is now defined without adding a table, field, resource key or permission action:
+
+| Source event | Resource_Key | Action_Key | Reason code | Entity_Key / Entity_ID / Project_ID |
+|---|---|---|---|---|
+| Password login | blank | `create` | `AUTHENTICATION_LOGIN_PASSWORD` | blank; the session remains in Auth_Sessions, which is not an Audit_Logs entity type |
+| Google OAuth login | blank | `create` | `AUTHENTICATION_LOGIN_GOOGLE_OAUTH` | blank; the session remains in Auth_Sessions |
+| Database Start Fresh | blank | `delete` | `DATABASE_START_FRESH` | blank; global operation |
+| Database import | `Excel_Import_Export` | `import` | `DATABASE_IMPORT` | blank; global operation |
+| Database backup export | `Excel_Import_Export` | `export` | `DATABASE_EXPORT` | blank; global operation |
+| Database template export | `Excel_Import_Export` | `export` | `DATABASE_TEMPLATE_EXPORT` | blank; global operation |
+
+All Action_Key values above are already among the nine approved action tokens. Resource_Key remains mandatory for resource events and is blank only for the explicitly classified non-resource events. Actor_User_ID is the exact authenticated User_ID where available, with an immutable identity snapshot. Reason is a bounded machine-readable event code. No source-era `Authentication` or `Database` Resource_Key is created; no `SYSTEM` key is introduced. The PMO_Snapshots capture path remains excluded because DEC-019 blocks it before any write.
