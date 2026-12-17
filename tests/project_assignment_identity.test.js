@@ -268,7 +268,7 @@ function governanceSandbox(assignments, users, projects) {
     extractFunction(code, 'isProjectAssignmentForUser_'),
     extractFunction(code, 'getUserAssignedProjectIds_'),
     extractFunction(governance, 'assertGovernanceProjectUser_')
-  ].join('\\n'), sandbox);
+  ].join('\n'), sandbox);
   return sandbox;
 }
 
