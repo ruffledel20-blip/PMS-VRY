@@ -1,3 +1,13 @@
+## LATEST HIERARCHY LIFECYCLE SOURCE REVIEW — 2026-12-17
+
+Reviewed the source Module/Activity and Task/Sub-Task archive/restore workflows. The existing execution-node restore path resolves legacy parent discriminators but does not itself enforce the canonical immediate Task parent before attempting restoration; the progress engine rejects direct Module/Activity Sub-Task ancestry later, triggering rollback. The target must enforce the typed `Task_ID` parent before mutation. The execution-node lifecycle also accepts but does not persist its reason argument (DEP-131 remains OPEN). All entity Archive and Restore actions remain separate from Edit under DEC-013/DEP-112/DEP-125. Full evidence is in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 10 and `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md` section 13.
+
+Replay remains **31 implemented / 29 fail-closed**. No audit/dependency status, gate, acceptance status or implementation authorization changed; no source/test code or live environment was changed. The latest documentation-head GitHub Actions run is still pending at the time of this note; do not claim a new pass until it completes.
+
+**Next:** review the Quality Acceptance and derived-progress replay contracts against the canonical leaf-node and evidence-document requirements; preserve fail-closed behavior where current source/evidence provenance cannot be reconstructed.
+
+---
+
 ## LATEST HIERARCHY SOURCE-CONTRACT REVIEW — 2026-12-17
 
 The canonical hierarchy remains **Project → Module → Activity → Task → Sub-Task**. Source-to-target API names are recorded in `RPC_REPLAY_REMAINING_ENDPOINT_REVIEW.md` section 8 and the crosswalk's `Target_Endpoint_Name` column. In particular, source `apiSaveSubActivity` writes logical Task and maps to target `apiSaveTask`; source `apiSaveTask` writes logical Sub-Task and maps to target `apiSaveSubTask`. Neither source function name is to be reused as a mismatched target name.
