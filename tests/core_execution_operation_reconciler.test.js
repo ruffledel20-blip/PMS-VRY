@@ -49,7 +49,7 @@ function setup(options={}){
   auditIntentContract:{resources:['Activities'],actions:['edit'],entityKeys:['Activities']}});
  state.locked=true;
  const capability=coordinator.createLockCapability('CALLER_OWNS_LOCK');
- const reservation=coordinator.reserve({endpoint:'apiUpdateActivity',idempotent:true,idempotencyKey:'resume-key-001',
+ const reservation=coordinator.reserve({endpoint:'apiUpdateActivity',idempotent:true,idempotencyKey:'resume-idempotency-key-001',
   payload:{projectId:'PRJ-1'},auditIntents:[intent],lockOwnerMode:'CALLER_OWNS_LOCK',lockCapability:capability});
  state.requests[0].Status='RECONCILIATION_REQUIRED';
  state.requests[0].Failure_Message='uncertain prior write';
