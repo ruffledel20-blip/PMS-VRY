@@ -1697,3 +1697,32 @@ DEC-022 is binding design policy only. It does not approve physical headers, run
 Candidate Document Control actor/author Assignment_ID fields now use one reconciled proposal: exact Project_Assignments.Assignment_ID, matching authenticated User_ID and entity Project_ID, active at write time; immutable after the event. Migration requires exact active-at-event evidence or remains an unresolved exception. DEC-023 now requires exact designated Project Drive folders and verified file membership; the mapping store, nested-folder/shortcut semantics and exact content/version binding remain open. External verification is unverified and disabled, with no paid fallback. Privacy/retention controls are proposed, but the approver and schedule remain open. Candidate semantics and TST-DOC-002/003 evidence were updated; tests remain NOT_STARTED and were not run. Next: design the Project-folder mapping, migration-exception register and backup/restore manifest.
 
 ---
+
+
+## CURRENT SESSION CHECKPOINT — trusted reconciliation identity and terminal-write recovery — 2026-12-17
+
+**Authoritative branch:** `modernization/control-baseline`.  
+**Implementation/test commit:** `e97006809b1d8d2eb655f3276823d8a501366d82`.  
+**Exact-commit offline CI:** [run 50090935137](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50090935137) — SUCCESS, **258 passed / 0 failed / 0 skipped**. The workflow ran `node --test tests/*.test.js` against this exact implementation/test commit.
+
+### Completed this tranche
+- Hardened `CoreExecutionRequestFinalizer.gs` so terminal event detail evidence IDs are deterministic from the terminal event ID rather than newly generated on retry.
+- Terminal event recovery now derives the original prior status and timestamp from an existing exact event. A retry after projection ambiguity no longer manufactures a conflicting event from a later clock value; a terminal projection without its corresponding event fails closed.
+- A retry after a post-projection flush failure can verify the existing event/projection and complete idempotently without a duplicate terminal event.
+- Trusted reconciliation now requires a separately resolved Administrator identity, rejects the original requester as their own reviewer, passes the resolved actor to the authorization seam and attributes the reconciliation event to that trusted actor. The request's original actor/context remain unchanged.
+- Added failure-injection coverage for changing timestamps, terminal flush ambiguity and self-review rejection. Exact-commit CI passed 258/258.
+
+### Explicit limitations
+- Trusted actor resolution and Administrator authorization remain injected test seams. They are not live identity-provider checks, live role/grant verification or a deployed reconciliation endpoint.
+- Safe business-operation resume/retry is **not implemented**. No `IN_PROGRESS` resume transition is exposed; the original Request_ID, operation-attempt history and unresolved effects must remain blocked until a separately verified resume contract is designed and tested.
+- The finalizer/Coordinator/Operation Writer remain isolated offline injected-port prototypes. No RPC, CoreExecutionService, physical Sheets adapter, Apps Script ScriptLock or live storage integration changed.
+- No physical headers/tables/columns, runtime schema, TEST/DEVELOP/Production data, Drive, email, migration or deployment were changed.
+
+### Programme controls
+WP-03 remains **AUDITING / bounded design closure**; Gate 1 **OPEN**; Gates 2–6 **NOT_STARTED**; TST-AUD-001 remains **NOT_STARTED**. Offline Node CI is not Apps Script/Sheets or isolated TEST acceptance. Preserve Project → Module → Activity → Task → Sub-Task, DEC-026 scope, historical IDs/data, no guessed mappings, zero additional operating cost, TEST-before-Production and explicit Production authorization.
+
+### Next exact action
+Specify a safe same-Request_ID resume model that proves the no-commit/rollback state of every prior operation, retains each prior Operation_ID and attempt/event/evidence history, and allocates a new Operation_ID plus monotonically increasing Attempt_Number only after independent trusted authorization. Reconcile this with the canonical request/operation state machine and existing physical columns before coding. Add conflict and append/flush failure-injection tests. Do not wire RPC/Sheets or access TEST until the existing gates and separate authorization permit it.
+
+---
+
