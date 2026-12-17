@@ -343,7 +343,7 @@ function createProjectReplayHarness(project, assignmentDenied) {
   };
   vm.runInNewContext(
     functionBody('authorizeProjectObjectReplay_') +
-      '\\nthis.authorizeProjectObjectReplay_ = authorizeProjectObjectReplay_;',
+      '\nthis.authorizeProjectObjectReplay_ = authorizeProjectObjectReplay_;',
     sandbox
   );
   return { authorize: sandbox.authorizeProjectObjectReplay_, calls };
