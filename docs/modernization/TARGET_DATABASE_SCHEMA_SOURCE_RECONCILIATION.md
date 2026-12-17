@@ -187,3 +187,23 @@ The workbook confirms the existing source inventory and dictionary header baseli
 
 No application source, runtime schema, permission row, database, spreadsheet, Script Property, trigger, TEST or Production resource was changed. No migration, test, import/export or deployment was executed.
 
+
+
+## 12. DEC-026 source-reuse baseline and current target boundary — 2026-12-17
+
+DEC-026 is binding user-directed scope: reuse existing PMS-VRY code, parameters and structures; do not add new features or complicated optional modules. Read-only source review confirms the current application already has:
+
+| Existing capability | Source evidence (representative entry points) | Design disposition |
+|---|---|---|
+| Project setup, register and overview | `apiCreateProject`, `apiUpdateProject`, `apiGetProjectOverviewData`, `apiGetPortfolioData` | Retain and canonicalize Project identity/ownership; no new Project module. |
+| Five-level execution hierarchy | WBS and execution save/read/archive functions in `Code.gs`; `ExecutionHierarchyProgress.gs` | Canonicalize storage and API/UI names to Project → Module → Activity → Task → Sub-Task. |
+| Schedule, calendars, dependencies, Gantt and baselines | `apiSaveExecutionDependency`, `apiCreateProjectCalendarVersion`, `apiAssignProjectCalendar`, `apiGetGanttAndBaselines`, `apiCreateProjectBaseline` | Reuse current schedule engine and contracts; align canonical resource keys and typed hierarchy references. |
+| Progress and performance/EVM | `recalculateProjectProgressEngine_`, `apiRecalculateWeightedProgress`, progress-log/review and EVM endpoints | Preserve existing progress and EVM methods; validate their source fields, roll-ups and replay rules. No new calculation subsystem. |
+| Milestones, deliverables, risks and issues | Existing `Milestones`, `Deliverables`, risk/issue project-control registry paths | Retain existing workflows and map their project/Module references; no parallel risk/issue or deliverable model. |
+| Resources and workload | `apiSaveTeamWorkloadAssignment`, `apiGetTeamWorkloadData` | Retain current assignment/workload model; resolve stable resource identity where required. |
+| Procurement and financial monitoring | `apiSaveProcurementItem`, `apiSaveFinancialItem`, current Procurement/Financial Monitoring data | Retain current feature scope and source structures subject to typed Project references and existing action controls. |
+| Reporting and client presentation | Project/weekly reports, overview/portfolio, client-presentation and PMO reporting paths | Reuse existing reporting; make every output use canonical source calculations and exact source Export permissions. |
+
+This is a source-capability map, not approval of current source-era hierarchy tabs/headers. The four hierarchy storage mappings remain contrary to DEC-001/002 and must be replaced by the canonical five target tabs. The 14-table Core Execution schema supplies hierarchy/assignment/grant/request/operation/evidence/audit support only; it is not the complete schema for the other retained source feature domains. Reconcile their current fields/relationships and all consumers without inventing new feature tables. Keep Document Control expansion deferred under DEC-026.
+
+A further DEC-016 conformance issue is tracked under PMS-SEC-005: `CoreExecutionDomain.gs` and its test still permit email-only Assignment matching when the authenticated actor has no User_ID. Target authorization must require exact stable User_ID; email is not an authorization key. Remove this fallback during offline implementation; legacy email-only rows remain explicit migration exceptions.

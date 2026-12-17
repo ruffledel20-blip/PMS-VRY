@@ -64,3 +64,14 @@ The Node-only offline validator and 11 new deterministic tests are committed und
 
 **Next:** from the extracted authoritative branch's `tests` directory run `node.exe --test core_execution_schema_spec.test.js`, then `node.exe --test`. Paste both complete outputs. Expected results are 11/11 focused and 120/120 full, pending actual execution. Do not initialize schema, access spreadsheets, create an Apps Script/Sheets adapter or mutate any environment.
 Historical tranche note: the 35 DEC-017 physical fields and nine supporting typed relationships described in earlier handoffs are now incorporated in the current 108-field target dictionary, 151-row relationship register, 1,206-row closure matrix and 14-table schema JSON. The offline validator is implemented; follow the test commands above. No acceptance status is promoted.
+
+
+## 8. Latest verification and DEC-026 scope reconciliation — 2026-12-17
+
+GitHub Actions run [49999582730](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49999582730) completed successfully on commit `62262666f6e2d35708b228d211d3cb02ef99652e`: full Node.js offline regression **177/177 passed, 0 failed, 0 cancelled, 0 skipped, 0 todo**. The schema-spec validator and 11 schema-specific tests are included. This updates the earlier "user execution pending" note above. It is still synthetic/offline evidence only; no Apps Script/Sheets integration, TEST acceptance or migration has occurred.
+
+DEC-026 confirms that the current source feature set is to be reused, not expanded. The 14-table schema remains a first Core Execution vertical slice; it is not a full 47-table target manifest. Existing schedule/calendar/dependency/Gantt/baseline, progress/EVM, milestones/deliverables, risk/issue, workload, procurement/financial and reporting structures must be reconciled to the canonical hierarchy and authorization model without introducing parallel feature models.
+
+**Conformance issue exposed by source review:** `CoreExecutionDomain.gs` currently allows email-only Assignment matching if the server actor has no User_ID; an offline test explicitly expects this. DEC-016 requires exact stable User_ID matching and defines email as non-authorizing. This is recorded under PMS-SEC-005 and remains OPEN. The 177/177 pass is not sufficient to close it because the test currently encodes the conflicting behavior. The implementation tranche must remove the email fallback and update the regression test before design/implementation acceptance.
+
+**Next:** complete the existing source-to-target crosswalk for retained feature domains, reconcile all 47 source inventory tables against the canonical hierarchy and the 14-table Core Execution support package, then implement the already-approved contracts and correct the exact User_ID defect. No additional feature scope is authorized.

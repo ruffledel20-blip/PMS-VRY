@@ -1,3 +1,19 @@
+## LATEST SESSION HANDOFF — DEC-026 scope, schema boundary and identity conformance — 2026-12-17
+
+Authoritative branch `modernization/control-baseline`; verified code/test head `62262666f6e2d35708b228d211d3cb02ef99652e` (177/177 offline pass); latest documentation head before this handoff update `f9ba552a2317c526137a92fb1b599d45d0db9f62`.
+
+User requires substantive discussion/decisions/findings/tests/handoffs to be recorded in programme controls. DEC-026 binds reuse of the existing PMS-VRY source feature set and prohibits feature expansion absent demonstrated necessity. The existing code already contains Project setup, hierarchy, calendars/schedule/dependencies/Gantt/baselines, progress/EVM, milestones/deliverables, risk/issue, workload, procurement/financial and reporting/client-presentation capabilities. Do not add parallel modules/tables.
+
+The 14-table Core Execution JSON is only the first vertical slice; the 47-table runtime manifest is not the target schema. Its internal hierarchy mapping still uses Main_WBS, Activities_Schedule, Sub_Activities and Tasks for Module/Activity/Task/Sub-Task, conflicting with DEC-001/002. Fresh initializer, DB_CONFIG, diagnostics, specialized schema helpers and consumers are coupled to that source-era inventory. Complete the source-to-target field/relationship/consumer crosswalk for retained feature domains; then align manifest/generator/diagnostics/consumers and implement the concrete Sheets port in separately authorized TEST.
+
+Important DEC-016 defect: CoreExecutionDomain.gs currently permits email-only Assignment matching if actor User_ID is absent, and a test explicitly expects it. Target requires exact stable User_ID; email is not an authorization key. PMS-SEC-005 remains OPEN; remove the fallback and correct the test during offline implementation. Existing 177/177 pass includes this contradictory test and therefore is not conformance closure.
+
+Programme status unchanged: WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; acceptance scenarios NOT_STARTED; PMS-SCH-037, PMS-SEC-005, DEP-129 and DEP-130 OPEN. No TEST, Production, live spreadsheet, Apps Script runtime, manifest, schema or migration was changed. No costs incurred.
+
+Next exact action: continue the existing source-to-target schema/consumer reconciliation, prioritizing the four canonical hierarchy storage mappings and the current 47-table inventory, while reusing existing schedule/progress/EVM/risk/issue/reporting feature contracts. Do not add features. After design closure, proceed with offline implementation and deterministic tests; TEST mutation requires separate explicit authorization; Production requires explicit authorization.
+
+---
+
 ## LATEST DELIVERY / DESIGN-CLOSURE CHECKPOINT — reuse existing source; no feature expansion — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`

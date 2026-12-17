@@ -1,3 +1,17 @@
+## LATEST CONTINUATION INSTRUCTION — record all decisions and close existing design — 2026-12-17
+
+The user directs that all substantive discussion, decisions, scope clarifications, findings, implementation/test evidence and handoffs be recorded in the appropriate monitoring/tracking documents. Keep status distinctions exact: discussed/proposed/approved/implemented/tested/accepted. Do not mark design, tests, findings, dependencies or gates closed without evidence.
+
+DEC-026 is binding: reuse the existing PMS-VRY source-code capabilities and parameters; finalize only essential contracts/defects; no additional features, tables, roles, workflows or integrations absent a demonstrated requirement/safety blocker. Existing features include project setup, hierarchy, calendars/schedule/dependencies/Gantt/baselines, progress/EVM, milestones/deliverables, risk/issue, workload, procurement/financial and reporting/client presentation. Keep the UX simple. Advanced Document Control remains deferred/proposal-only.
+
+Latest authoritative branch code/test head before tracking updates: `62262666f6e2d35708b228d211d3cb02ef99652e`; latest offline CI run [49999582730](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/49999582730) passed 177/177. The current documentation head before the latest tracking commit is recorded in SESSION_HANDOFF.md. The 177 pass is offline-only and includes a known contradictory test: CoreExecutionDomain.gs permits email-only Assignment matching if actor User_ID is absent, but DEC-016 requires exact User_ID and treats email as non-authorizing. PMS-SEC-005 remains OPEN; remove fallback and update test during offline implementation.
+
+The approved 14-table Core Execution schema is only the first vertical slice, not the full 47-table target schema. Runtime manifest hierarchy mapping remains source-era and conflicts with DEC-001/002; FreshDatabaseInitializer/DB_CONFIG/diagnostics/consumers remain coupled. Complete source-to-target crosswalk for existing feature domains without adding parallel feature models. Then align the runtime schema contract and implement the concrete Sheets port under separately authorized TEST.
+
+Continue from the latest authoritative branch head. Read this prompt first, then MASTER_CONTROL, DECISION_LOG, WORK_PACKAGE_STATUS, SESSION_HANDOFF, MASTER_AUDIT_REGISTER.csv, DEPENDENCY_REGISTER.csv and EXECUTION_RESET_AND_IMPLEMENTATION_ENTRY_PLAN.md. Verify branch head and live status before work. Update appropriate tracking documents after each work session. Do not touch live data, TEST or Production without explicit authorization; no paid services or costs.
+
+---
+
 ## LATEST DELIVERY / DESIGN-CLOSURE CHECKPOINT — reuse existing source; no feature expansion — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`
