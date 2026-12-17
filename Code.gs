@@ -118,9 +118,8 @@ function apiGetBootstrapData() {
 }
 
 /**
- * Access is granted only for an explicitly Active assignment lifecycle state
- * and an enabled operational flag. Blank status remains compatible with legacy
- * rows; terminal and unknown states fail closed.
+ * Access is granted only when both lifecycle fields explicitly affirm activity.
+ * Incomplete or unknown legacy values remain non-authorizing pending review.
  */
 function isProjectAssignmentActive_(assignment) {
   if (!assignment || typeof assignment !== 'object') return false;
