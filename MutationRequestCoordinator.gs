@@ -141,7 +141,7 @@ function pmsCreateMutationRequestCoordinator(dependencies) {
         throw new Error('AUDIT_INTENT_TYPED_ENTITY_INVALID');
       }
       if (typeof item.projectId !== 'string' || item.projectId !== item.projectId.trim() ||
-          (item.projectId !== projectId && item.resourceKey !== 'Portfolio')) {
+          item.projectId !== projectId) {
         throw new Error('AUDIT_INTENT_PROJECT_SCOPE_INVALID');
       }
       if (item.resourceKey === '' && (item.entityKey !== '' || item.entityId !== '' || item.projectId !== '')) {
