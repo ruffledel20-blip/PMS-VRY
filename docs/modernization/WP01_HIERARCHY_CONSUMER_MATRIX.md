@@ -71,3 +71,35 @@ A working scope/WBS-to-schedule model is now documented in [WP01_CONCEPTUAL_SCOP
 
 
 **Working recommendation update:** see [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md) §8 for the integrated logical contract proposal. Schedule and objective progress are assigned to terminal work-package nodes; parent hierarchy nodes with children are summary elements. This avoids double counting only if existing parent-level records and links are reconciled without data loss.
+
+
+## 5. Integrated contract coverage check — 2026-12-19
+
+The consumer rows above were checked against section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md. This is a design-coverage crosswalk, not evidence that runtime consumers have been corrected or tested.
+
+| Consumer | Contract coverage | Implementation/evidence owner |
+|---|---|---|
+| Logical domain | §8.1, §8.6 | WP-01 semantics; WP-03 mapping; WP-05 integration |
+| Module writer | §8.1, §8.5 | WP-02 authorization; WP-05 writer; WP-03 fields |
+| Activity writer | §8.1, §8.2, §8.5 | WP-05 writer; WP-06 schedule/progress calculation; WP-03 fields |
+| Task writer | §8.1, §8.6 | WP-05 writer; WP-04 legacy exceptions |
+| Sub-Task writer | §8.1, §8.6 | WP-05 writer; WP-04 legacy exceptions |
+| Shared parent resolver | §8.1, §8.6 | WP-05 resolver; WP-04 read/migration adapter |
+| Progress calculation | §8.1, §8.5 | WP-05 calculation; WP-06 metrics; WP-04 legacy exceptions |
+| Schedule dependency writer | §8.2 | WP-05 workflow; WP-03 typed fields; WP-06 CPM |
+| Schedule node resolver | §8.2 | WP-03 typed identity; WP-05/06 implementation |
+| CPM engine and date mapping | §8.2, §8.3 | WP-05 integration; WP-06 CPM; WP-08 regression |
+| Quality Acceptance | §8.1, §8.5 | WP-03 typed references; WP-05 governance; WP-06 reporting |
+| EVM evidence and calculations | §8.5 | WP-05 evidence workflow; WP-06 EVM; WP-03 schema |
+| Re-parenting | §8.1, §8.6 | WP-05 workflow; WP-04 historical exceptions |
+| Archive/restore | §8.1, §8.6 | WP-05 lifecycle; WP-03 referential behavior |
+| Delete and Change Set safety | §8.6 | WP-05 lifecycle; WP-03 referential behavior; WP-08 regression |
+| UI hierarchy tree | §8.1, §8.6 | WP-07 UI; WP-04 exception presentation |
+| UI create/update | §8.1, §8.2, §8.6 | WP-05 API; WP-07 UI |
+| Hierarchy export | §8.1–§8.5 | WP-06 export/report; WP-07 presentation |
+| Project schedule read | §8.1–§8.5 | WP-05 read service; WP-06 reporting |
+| Milestone control record | §8.4 | WP-03 field contract; WP-05 validation; WP-06 reporting; WP-07 UI |
+| Project calendar | §8.3 | WP-03 fields/history; WP-05 integration; WP-06 CPM; WP-08 regression |
+| Project baseline snapshot | §8.3, §8.6 | WP-03 versioned contract; WP-04 legacy preservation; WP-05/06 readers; WP-08 regression |
+
+**Coverage result:** every current hierarchy/schedule/progress/quality/EVM/lifecycle/UI/report consumer in this matrix has a corresponding proposed logical rule and an implementation owner. Remaining gaps are not missing audit coverage; they are unresolved design choices or source defects to be handled in the owning package. The principal WP-01 decision still open is the sufficiency of Module-level milestone traceability versus a justified direct work-package link. This matrix does not close any finding, dependency or acceptance scenario.
