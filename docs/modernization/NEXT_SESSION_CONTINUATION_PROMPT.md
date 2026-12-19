@@ -3,8 +3,8 @@
 **This header supersedes older checkpoint/status text below wherever it conflicts.** The remainder is append-only history with older snapshots. Verify the live branch before acting.
 
 - Repository/branch: `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`.
-- Latest branch HEAD verified immediately before this final checkpoint refresh: `d3a8bbb192a795b0e0cc5609b4019b75971e18ad`. This checkpoint refresh itself is a documentation-only commit; re-read live HEAD next session.
-- GitHub Actions run [50470467496](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470467496) succeeded on docs checkpoint `7649d3adef3a508d6985d1379dedb4e234334599`. Runs for subsequent docs commits `44de1f40e9651f4fc5f07fe51f0564e6ece3d267` and `d3a8bbb192a795b0e0cc5609b4019b75971e18ad` were queued at last check; verify their final conclusions. The latest source/test commit remains `a51dc694e6bcca6d1372b9af51148c2642020e03`, with complete offline Node.js regression run 50469793652 SUCCESS. Documentation-only CI is not new runtime test evidence or live acceptance.
+- Latest verified branch HEAD before this checkpoint refresh: `05ad8ab07e81e50910d5008c0b34463f82b89644`; re-read live HEAD next session.
+- Latest source/test commit: `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`; complete repository offline Node.js regression run [50470790534](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470790534) completed SUCCESS on that exact commit. It requires nonblank active and effective Apps Script identities to both match the configured owner before first-Administrator bootstrap. This is source/offline evidence only; no live Apps Script editor or web-app context was tested. The previous source/test commit `a51dc694e6bcca6d1372b9af51148c2642020e03` also passed run 50469793652.
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029. Reuse `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`; do not reopen it absent new evidence.
 - WP-02: **ACTIVE — AUDITING**, next package under DEC-028. Use `WP02_BASELINE_ASSESSMENT.md`, `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`, and `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md`.
 - Approved sequence: WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09. WP-09 is live TEST verification/acceptance only after WP-01–WP-08 exit criteria and separate authorization. Do not resume older WP-03 checkpoints as the default.
@@ -12,6 +12,23 @@
 - Current WP-02 boundaries: PMS-SEC-016 requires eight canonical Export grants preflighted before nine source reads and awaits canonical grant resolver plus WP-06 source manifest; PMS-SEC-018 requires trusted owner/editor boundary and no blank-flag seeding; PMS-SEC-019's duplicate global declaration was corrected with a source-contract test but remains OPEN pending full acceptance; PMS-SEC-020 requires entity-specific Deliverables/Approvals decision transitions and canonical fields, not generic Create/Edit. PMS-SEC-007 remains a policy conflict with TST-REF-011; PMS-SEC-008 remains deferred under DEC-019.
 - No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
 - **Next exact action:** continue WP-02 current-source and test reconciliation across all 30 finding assignments, 33 acceptance scenarios and 23 XWPs. Implement only corrections supported by binding canonical contracts; otherwise record precise downstream dependencies rather than adding legacy aliases or guessing workflow semantics. Run the complete free offline Node.js regression suite after code/test changes and record exact commit/run.
+
+
+## CURRENT SESSION CHECKPOINT — fail-closed bootstrap active identity — 2026-12-19
+
+**Latest source/test commit:** `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`. **Exact-commit complete offline regression:** [GitHub Actions run 50470790534](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470790534) — SUCCESS.
+
+### Completed
+- A branch-wide Apps Script security review found that exclusion of a global bootstrap function from the private API allowlist does not prevent a direct `google.script.run` call. Apps Script documents that underscore-suffixed functions are private to `google.script.run`, but such functions are not directly selectable in the editor Run menu; do not rename the editor entry point without an approved alternative setup mechanism.
+- Hardened `FreshDatabaseAdminBootstrap.gs`: both pre-lock and post-lock checks now require a nonblank active-user email exactly matching `PM_DATABASE_BINDING_OWNER_EMAIL`, and the effective-user email must also match. The prior optional-active-identity allowance was removed.
+- Added source-contract regression assertions for both identity checks and absence of the prior optional-active-identity condition.
+- The complete offline repository suite passed on exact source/test commit `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`.
+
+### Limitations and status
+This does not prove that Apps Script editor execution always exposes the active owner identity, inspect the actual deployment execution mode or owner/editor roster, or prove live web-app denial. If editor execution hides active identity, bootstrap deliberately fails closed; do not weaken the guard or execute it to work around the limitation. PMS-SEC-019 remains OPEN; TST-SEC-021 remains NOT_STARTED; related XWPs remain OPEN; WP-02 remains AUDITING. No live Apps Script/Sheets, permission rows, TEST/DEVELOP/Production, deployment, credential, token or migration action occurred.
+
+### Next exact action
+Continue WP-02 source/test reconciliation. Treat the bootstrap identity guard as an offline source correction only and determine a separately supportable editor-only bootstrap invocation design before any live setup. Preserve the eight-resource export preflight and dedicated Deliverables/Approvals decision blockers; do not introduce legacy aliases or guessed workflow transitions. Run full offline CI after code/test changes and keep acceptance statuses unchanged until evidence is sufficient.
 
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
