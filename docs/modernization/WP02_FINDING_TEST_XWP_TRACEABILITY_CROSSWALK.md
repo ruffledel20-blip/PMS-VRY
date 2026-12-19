@@ -326,3 +326,37 @@ Where a named WP-05/WP-06/WP-07 package artifact has not yet been established, t
 A receiving package may accept an XWP only when its named deliverable exists, its interface matches the originating contract, and the registered acceptance scenario(s) have the required evidence. Where a scenario spans multiple packages, each package supplies its own interface evidence; WP-08 verifies offline integration, and WP-09 verifies live TEST only after its prerequisites and explicit authorization. A conceptual deliverable description alone does not close an XWP.
 
 **Current handoff result:** decomposition recorded for all 23 XWPs. Receiving-package artifact/evidence review is still required; no dependency is closed, no acceptance scenario is completed, and no package status or gate is promoted.
+
+
+### 10.4 Scenario-level coverage review for findings with blank finding-row links
+
+The 19 “UNMAPPED” entries in §10 mean the finding's own Master Audit row has no test ID. A second review compared the full finding criteria against the registered scenario expected-result/evidence fields and the XWP register's explicit semantic links. The following nine additional crosswalk-level links are supported by direct scenario wording or an explicit XWP semantic mapping. They are documented here as traceability proposals; the authoritative finding rows are not amended in this tranche.
+
+| Finding ID | Scenario link | Exact basis | Coverage disposition |
+|---|---|---|---|
+| PMS-SEC-004 | TST-SEC-001 | Scenario explicitly requires page visibility and action buttons in both templates to follow grants and direct endpoint authorization | Direct scenario coverage; full UI/backend parity still requires implementation and evidence |
+| PMS-SEC-009 | TST-SEC-004 | Scenario explicitly rejects duplicate normalized Role_Name + Module_Name and unknown role/module identities before resolution/seed | Direct scenario coverage |
+| PMS-SEC-010 | TST-SEC-005 | DEC-019-aligned scenario explicitly blocks snapshot capture/read before spreadsheet access and prevents metadata disclosure | Direct coverage of the currently deferred/no-side-effect boundary; does not approve future scoped snapshot reads |
+| PMS-SEC-011 | TST-SEC-006 | Scenario explicitly tests direct browser invocation of runPMSecurityMigration and denial before spreadsheet access | Direct scenario coverage |
+| PMS-SEC-012 | TST-SEC-007 | Scenario explicitly tests Projects View-only bearer-token disclosure and absence of Share_Token/shareUrl | Direct scenario coverage |
+| PMS-API-008 | TST-SEC-008 | Scenario explicitly requires apiArchiveExecutionRecord's third positional Project_ID in Scope_Key/ledger Project_ID | Direct scenario coverage |
+| PMS-SEC-022 | TST-SEC-013 | Scenario explicitly requires canonical per-entity Archive/Restore actions independent from Edit and no legacy WBS resource alias | Direct scenario coverage |
+| PMS-SEC-024 | TST-SEC-014 | XWP-062 semantic mapping explicitly links PMS-SEC-024; TST-SEC-014 specifies seven-domain per-operation Edit/Delete authorization and atomic preflight | Explicit XWP-linked scenario coverage |
+| PMS-SEC-026 | TST-SEC-016 | XWP-064 semantic mapping explicitly links PMS-SEC-026; TST-SEC-016 specifies approval-stage Create/Edit/Approve separation and UI parity | Explicit XWP-linked scenario coverage |
+
+**Crosswalk-level result:** 20 of 30 findings now have a supported scenario link (11 explicit in the finding row plus these nine additional links). Ten still have no complete, non-conflicting existing scenario mapping: PMS-SEC-005, PMS-SEC-007, PMS-SEC-008, PMS-SEC-015, PMS-SEC-016, PMS-SEC-017, PMS-SEC-018, PMS-SEC-019, PMS-SEC-020 and PMS-SEC-021. The Master Audit register still has only 11 finding rows with explicit IDs; no register cell or status was changed.
+
+### 10.5 Unmapped and conflicting scenario gaps
+
+- **PMS-SEC-005:** TST-SEC-002, TST-REF-008, TST-REF-015, TST-SEC-009 and TST-SEC-011 cover parts of Project scope, identity, assignment lifecycle, archived Project writes and role snapshots. They do not, as currently written, explicitly cover the entire finding's duplicate/ambiguous assignment ledger, User deactivation/reactivation, exact Project reference and Sub-Task assignee preservation/validation set. Keep unmapped until a complete assertion package is specified.
+- **PMS-SEC-007:** TST-REF-011 currently expects delegated authoring, while the finding's required behavior rejects delegated authoring absent a separately approved contract. This is a substantive expectation conflict, not a safe mapping. Reconcile the binding authoring policy before linking or executing.
+- **PMS-SEC-008:** TST-SEC-003 requires token revocation/expiry, while DEC-019 defers token lifecycle. Keep unmapped/deferred until a separate binding decision approves lifecycle scope.
+- **PMS-SEC-015:** No current scenario explicitly tests WBS Module ID/name omission when the caller lacks WBS Schedule View.
+- **PMS-SEC-016:** No current scenario explicitly tests all eight source Export grants and atomic denial for the nine-group composite schedule CSV.
+- **PMS-SEC-017:** No current scenario explicitly tests Project_Name redaction when Team_Workload View exists without Projects View.
+- **PMS-SEC-018:** No current scenario explicitly tests direct browser denial of initializeDefaultRolePermissions and the owner/editor-only, audited seed boundary.
+- **PMS-SEC-019:** No current scenario explicitly tests duplicate first-Administrator bootstrap function resolution and unique, owner-verified entry-point behavior.
+- **PMS-SEC-020:** TST-SEC-016 covers Change Approval stage lifecycle, not Deliverables/Approvals registry decision outcomes. A separate approval-transition scenario is required.
+- **PMS-SEC-021:** TST-API-004 covers strict Boolean argument validation and TST-SEC-015 covers derived recalculation policy, but neither explicitly proves Progress.approve plus Project_Schedule.edit separation across both save/review schedule-sync paths. A dedicated assertion scenario is required.
+
+No new test IDs are assigned here. The ten gaps require controlled acceptance-register changes or a separately approved policy reconciliation. All 25 existing WP-02 scenario statuses remain NOT_STARTED.
