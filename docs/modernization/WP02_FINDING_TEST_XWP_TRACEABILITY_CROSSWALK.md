@@ -1,3 +1,17 @@
+### 10.18 PMS-SEC-026 — approval-stage action separation and UI grant gating (2026-12-19)
+
+Further corrected `Governance.gs` `apiRecordChangeApproval()` so authorization is selected from persisted stage existence and requested transition, rather than requested status alone:
+
+- A new stage is permitted only with `Status=Pending` and requires `Approvals.create`.
+- An existing pending stage update/delegation requires `Approvals.edit`.
+- A decision on an existing pending stage requires `Approvals.approve`.
+- Creating a new stage directly as Approved, Rejected or Skipped is rejected before persistence.
+- Existing immutable-decision, assignee/role, stage-order, requester-versus-approver, Project scope, audit and Administrator Skip-with-reason safeguards remain in the path.
+
+The Change Management approval-stage form now derives Pending and decision options from the caller's `Approvals.create`, `Approvals.edit` and `Approvals.approve` grants rather than the unrelated `Change_Management.create` flag. The Skip reason is included in the submitted payload. This UI adjustment covers the Change Approval stage form only; other Governance forms and the broader per-form parity scope remain open.
+
+Added source-contract regressions in `tests/security_rpc_target_controls.test.js` for backend action selection and UI grant gating. The exact latest source/test commit is `9bc17b7d310c16fd2bebdac5aa99fa059a112193`; the complete offline workflow must be confirmed against this commit or a later documentation-only descendant before claiming regression pass. PMS-SEC-026 remains OPEN and TST-SEC-016 remains NOT_STARTED; this source correction is not behavioral/isolated TEST acceptance. No live endpoint, spreadsheet, permission row or deployment was accessed.
+
 ### 10.17 PMS-SEC-026 — requester/approver segregation source correction (2026-12-19)
 
 Current-source correction: `apiRecordChangeApproval()` now compares the authenticated decision actor against the persisted parent Change Request `Requested_By` identity for `Approved` and `Rejected` decisions. It fails closed if either identity is blank and rejects a requester attempting to approve or reject their own request. The guard executes after the parent Change Request is loaded and before stage validation/write. The check does not trust caller-supplied requester identity. Administrator Skip remains a separate reason-required path and is not treated as an approval/rejection.
