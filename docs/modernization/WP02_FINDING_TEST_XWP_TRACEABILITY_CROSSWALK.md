@@ -1,3 +1,10 @@
+
+
+### 10.16 DEP-102 — versioned legacy preflight input contract proposed (2026-12-19)
+
+Created `WP02_LEGACY_PERMISSION_PREFLIGHT_INPUT_CONTRACT_V1.md` as a repository-local proposal. It pins the ten-column ordered legacy physical schema, seven roles, 27 source resource keys and seven actions to the reviewed source revision. It proposes an empty alias registry with deliberately conservative role/resource matching; keeps all legacy resource/action applicability UNRESOLVED rather than projecting DEC-019's target matrix; defines a typed frozen-snapshot envelope, row-order-sensitive SHA-256 fingerprint rules, stable diagnostic ordering, Administrator-row diagnostic-only semantics and a BLOCKED migration-readiness outcome while applicability remains unresolved.
+
+This is explicitly PROPOSED and requires design review. It is not an approved alias/applicability policy, migration map or runtime authorization model. No validator, test, source code or live data was changed. DEP-102 remains OPEN; WP-02 remains AUDITING. Next: review/approve or amend the seven proposal decisions in section 9, then implement the pure validator and golden hash tests only against the approved contract. Keep target Assignment-scoped grants separate.
 # WP-02 Finding, Acceptance and Cross-Package Traceability Crosswalk
 
 **Date:** 2026-12-19  
