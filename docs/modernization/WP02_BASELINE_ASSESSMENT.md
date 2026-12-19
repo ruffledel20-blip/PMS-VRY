@@ -360,3 +360,16 @@ The existing `CLIENT_PRESENTATION_AUDIT.md` was reused and extended after exact 
 - `ClientDeck.html` renders untrusted slide fields with textContent. Existing `security_rpc_target_controls.test.js` already covers management metadata redaction and generation blocking; no public token expiry/revocation/archived-Project acceptance test exists.
 
 DEC-019 defers token lifecycle capability. Do not add token management endpoints, schema fields, generation or publication. TST-SEC-003 remains NOT_STARTED and XWP-023 remains OPEN. PMS-SEC-008 remains BLANK in the Master Audit Register; no status was inferred. The public bearer lifecycle is an unresolved security boundary and requires a separate binding decision before implementation. No live sheet/token or environment was accessed.
+
+
+## 18. Exact finding-to-acceptance mapping audit — 2026-12-19
+
+A fresh parse of all 30 WP-02-assigned Master Audit rows and their own `acceptance_criteria` cells confirms 11 findings explicitly name one or more registered acceptance scenarios, while 19 do not name a scenario. The eight distinct explicit IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. The full 30-row exact mapping/unmapped table is in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` §10.
+
+This is a register-traceability observation only. It does not mean the eight scenarios are complete: all 25 WP-02 acceptance assignments remain NOT_STARTED. No new finding-to-test links were written to the registers. The 19 unmapped findings require source-backed scenario review; where no existing scenario fully covers the required behavior, a new acceptance scenario must be proposed through controlled register change rather than overloading an unrelated scenario. Preserve all blank statuses and the malformed PMS-SEC-023 severity-cell exception.
+
+## 19. Receiving-package handoff decomposition — 2026-12-19
+
+The 23 XWP records have now been decomposed into package-level receiving deliverables in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` §11. The matrix preserves exact origin and affected-package strings, including XWP-015 = UNRESOLVED and XWP-007 = WP-01|WP-03. It identifies the expected interfaces for WP-01 hierarchy/resource mapping, WP-03 schema/field/FK contract, WP-04 migration/preflight, WP-05 backend enforcement, WP-06 report/export source authorization, WP-07 UI parity and WP-08 offline regression/readiness.
+
+This is a handoff checklist, not evidence that the receiving package has accepted the dependency. Every XWP remains OPEN; each receiver still requires artifact/interface evidence and its registered acceptance scenario(s). No package status, finding status, gate or test status changed. WP-09 live TEST remains separately gated and is not started.
