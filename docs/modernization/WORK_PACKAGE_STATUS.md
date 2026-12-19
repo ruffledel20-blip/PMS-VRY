@@ -2014,3 +2014,8 @@ WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §11.4 verifies existing receive
 ## WP-02 SOURCE CORRECTION AND OFFLINE REGRESSION UPDATE — 2026-12-19
 
 Code.gs now gates Module/WBS reference projections in Procurement/Financial and Team Workload readers on the current source WBS_Schedule.view permission (trusted Administrator exception), and gates Team Workload Project-name lookup/projection on Projects.view. Project_ID labels and assigned/global workload scope are preserved. The canonical target resource remains Project_Schedule; WBS_Schedule is source-era compatibility only. Two source-contract tests were added. GitHub Actions run 50468950255 passed 281/281 on exact source/test commit 81b8458224a52628625c8759720ad3cde6b96dca. PMS-SEC-015/017 remain OPEN and TST-SEC-017/019 remain NOT_STARTED pending full acceptance evidence.
+
+
+## WP-02 REMAINING SOURCE GAP RECHECK — 2026-12-19
+
+Crosswalk §10.10 records current open source gaps for composite schedule export (PMS-SEC-016), permission bootstrap exposure (PMS-SEC-018), duplicate first-Administrator bootstrap names (PMS-SEC-019), and generic Deliverables/Approvals decision handling (PMS-SEC-020). PMS-SEC-007 requires binding delegation-policy reconciliation; PMS-SEC-008 remains deferred under DEC-019. These require canonical WP-03/WP-05/WP-06/WP-07 interfaces; no legacy permission aliases or parallel workflow paths are to be introduced. Findings remain open; no acceptance or gate status is promoted.
