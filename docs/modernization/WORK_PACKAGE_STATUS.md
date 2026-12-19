@@ -1972,3 +1972,9 @@ The 46 commits from the successful offline source/test baseline to the reviewed 
 ## WP-02 ACCEPTANCE SCOPE CORRECTION — 2026-12-19
 
 DEC-019 conflicts found in existing test wording have been reconciled without changing IDs or statuses: TST-API-001 now specifies nine private response-schema omissions; TST-API-003/XWP-038 now test blocked/no-side-effect PMO email dispatch; TST-SEC-005/XWP-025 now test blocked/no-side-effect PMO snapshot capture/read. TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. All affected test statuses remain NOT_STARTED and XWP statuses remain OPEN. No runtime or test code was changed.
+
+## WP-02 RESPONSE-SCHEMA IMPLEMENTATION CHECKPOINT — 2026-12-19
+
+The nine private RPC response-schema omissions have been corrected in Security.gs. Current exact counts are 108 private allowlist endpoints, 110 request-schema entries and 109 response schemas (108 private plus one public deck reader), with zero private response-schema gaps. The new seven-test suite `tests/security_rpc_response_contract.test.js` verifies 108/108 parity and the nine formerly missing contracts. Full offline Actions run 50467099178 passed on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file.
+
+PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review; no live TEST evidence is claimed. The code change does not close nested request semantic validation or the 31 fail-closed idempotent endpoints. No TEST/Production integration was run.
