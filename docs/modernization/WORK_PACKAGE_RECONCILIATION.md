@@ -1,3 +1,10 @@
+## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
+
+WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
+
+No source or test files were changed and no tests were run in this baseline-review tranche. All WP-01 finding records remain OPEN; all 18 acceptance assignments remain NOT_STARTED; all 18 cross-WP dependency records involving WP-01 remain OPEN. WP-03 retains its previous AUDITING evidence but is not the active execution priority. No schema, live data, TEST/Production, migration or deployment action occurred.
+
+**Next WP-01 action:** build the complete hierarchy consumer/call-path matrix, reconcile every writer/reader/validator/roll-up/restore/quality/EVM/UI/report path to one strict immediate-parent contract, and define the legacy read/migration exception boundary before implementation. Do not change physical schema or live environments.
 ## PROGRAMME DECISION — nine-work-package sequence and live TEST acceptance boundary — 2026-12-19
 
 **User-approved direction:** Complete WP-01 through WP-08 before beginning live environment testing, verification and formal acceptance under a new WP-09. The programme is one integrated Project Portfolio & Controls System (PPCS), not nine separate applications.
@@ -52,6 +59,8 @@ This decision does not rename or erase the eight previously approved work packag
 - Distinguish audit/design, implementation, offline verification, isolated TEST acceptance and Production readiness. They are not interchangeable.
 
 ## 2. Approved work-package definitions and reconciled scope
+
+**WP-01 active baseline:** See [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). WP-01 is AUDITING; its 17 finding assignments remain OPEN, 18 acceptance assignments remain NOT_STARTED and 18 cross-WP dependency records involving it remain OPEN. The assessment is read-only and does not close or promote any register item.
 
 The following titles are the exact programme definitions in `MASTER_CONTROL.md` §3. WP-01–WP-08 retain their original approved scope with the clarified WP-08/WP-09 boundary; WP-09 is the additional live TEST verification and acceptance package. The detailed bullets explain how the current findings and existing capabilities fit those definitions; they are not new feature approvals.
 
