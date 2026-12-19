@@ -9432,3 +9432,10 @@ DEC-023 records the user's design decision that every Project must have an exact
 - No source or test code, physical schema, live data, TEST/Production, migration or deployment changed. No tests run. WP-01 remains AUDITING; associated findings OPEN, 18 acceptance assignments NOT_STARTED, 18 XWP records OPEN.
 
 **Next exact action:** Reconcile the seven open conceptual decisions against the existing schedule, milestone, deliverable, progress, quality acceptance and EVM records. Produce a canonical typed relationship contract and a minimal source-to-target semantic mapping for WP-01 sign-off; defer physical field design to WP-03.
+
+
+## WP-01 LEAF WORK-PACKAGE MODEL CHECKPOINT — 2026-12-19
+
+Refined the working model: terminal Activity/Task/Sub-Task nodes are work-package/schedule-eligible units; parent Activity/Task nodes with children are summary scope elements with derived schedule/progress; Module is a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages. This is a working recommendation, not a frozen decision. Existing parent-level schedule, dependency, progress and EVM records must be preserved and explicitly dispositioned; never silently move or delete them.
+
+Next: validate this leaf-work-package model against the full current records and acceptance scenarios, identify exceptions and exact test cases, then freeze the logical contract before WP-03 physical mapping.
