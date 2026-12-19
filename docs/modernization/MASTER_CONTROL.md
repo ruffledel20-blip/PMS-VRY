@@ -1,3 +1,18 @@
+## CURRENT SESSION CHECKPOINT — direct RPC Boolean validation and PMS-SEC-020 transition boundary — 2026-12-19
+
+**Verified source/test HEAD:** `3a5524fdb4334e51635766267a4132f8b98af5af`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50483445240](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50483445240) — SUCCESS; **286 passed / 0 failed / 0 skipped**. Offline Node regression only; not live Apps Script/Sheets behavioral acceptance.
+
+- Re-verified `modernization/control-baseline` and the prior approval-stage checkpoint. WP-02 remains ACTIVE — AUDITING; WP-01 remains COMPLETE — DESIGN CLOSED. WP-09 remains reserved for live TEST verification and acceptance after WP-01 through WP-08.
+- PMS-API-006 source correction: `apiArchiveProject`, `apiSetWbsRecordArchived`, and `apiArchiveExecutionRecord` now reject non-Boolean `archiveFlag` values before lock acquisition. `apiReviewProgressLog` now similarly rejects non-Boolean `applyToSchedule`. The active UI already passes Boolean values to these calls. Added a source-contract regression covering all four guards. TST-API-004 and PMS-API-006 remain OPEN pending full direct-call/dispatcher behavioral acceptance and review of all affected paths; this is not a finding closure.
+- A first source-contract test revision failed because its regex assertion was over-specific; the assertion was corrected. The exact final source/test HEAD above passed all 286 offline tests.
+- PMS-SEC-020 remains OPEN. The shared Project Controls writer still combines full-payload Create/Edit with approval outcome fields. Existing decisions require preserving distinct historical status vocabularies, but no approved Deliverables/Approvals transition matrix, initial-state rule, decision-only field allowlist, reason/evidence requirement or actor/time persistence contract was found. Do not guess these rules or implement a superficial Approve check. TST-SEC-022 remains NOT_STARTED.
+- No live endpoint, spreadsheet, permission row, Script Property, deployment, bootstrap, migration, TEST/DEVELOP/Production environment or paid service was accessed or changed. No acceptance, dependency, package or gate was promoted.
+
+**Next exact action:** continue WP-02 branch-wide evidence reconciliation. Keep PMS-SEC-020 blocked on its explicit receiving contract; proceed to the next independently actionable security finding only where the source contract is clear. Preserve the zero-cost and no-live-environment boundaries.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — approval-stage Create/Edit/Approve separation (2026-12-19)
 
 WP-02 remains ACTIVE — AUDITING. `Governance.gs` now selects the exact `Approvals` action from persisted stage state: new Pending stage=`create`; existing Pending stage update/delegation=`edit`; decision on an existing Pending stage=`approve`. Direct creation in a decision status is rejected. The Change Management stage form now gates Pending/decision options using the corresponding Approvals grants and includes the Administrator Skip reason. Added backend and UI source-contract regressions. Complete offline Node.js repository regression passed on exact source/test commit `67ae525029e71633cadf4c97629539076eb785df` in [Actions run 50482594777](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50482594777). PMS-SEC-026 remains OPEN; remaining Governance form parity and isolated TEST acceptance remain outstanding. No live environment/data was accessed and no acceptance status was promoted.
