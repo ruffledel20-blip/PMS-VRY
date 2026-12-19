@@ -595,3 +595,12 @@ The public top-level `runPMSecurityMigration()` wrapper has been removed from `D
 The exact source/test HEAD `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f` passed [GitHub Actions run 50485147188](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50485147188), **289 passed / 0 failed**.
 
 **Disposition:** PMS-SEC-011 remains CRITICAL and OPEN; TST-SEC-006 remains NOT_STARTED pending behavioral and isolated TEST acceptance. This source correction removes the ordinary browser-callable wrapper only. The private implementation still uses `getMasterSpreadsheet_()` and has no approved explicit owner/editor identity plus isolated TEST target guard. Do not invoke it, access Script Properties, create a backup or mutate any spreadsheet until the guard and TEST target are approved and independently verified. No live migration or spreadsheet operation occurred.
+
+
+## 11. PMS-SEC-012 presentation bearer-token response redaction — current-source reconciliation — 2026-12-19
+
+The original finding statement that `apiGetPresentationScopeOptions()` returns `Share_Token` and `shareUrl` is stale against current source. The endpoint now projects only non-sensitive deck metadata (`deckId`, `deckTitle`, `focusScope`, `createdAt`, `createdBy`) and omits bearer credentials. It retains Project View and exact source-module View checks with Project scope. The existing offline test in `tests/security_rpc_target_controls.test.js` asserts the required source View grants and absence of bearer fields.
+
+Client Presentation generation/publication and bearer-token management remain deferred under binding DEC-019. No token retrieval, issuance, rotation, revocation or live endpoint call occurred. Exact source/test HEAD `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f` passed [Actions run 50485147188](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50485147188), **289 passed / 0 failed**.
+
+**Disposition:** PMS-SEC-012 remains OPEN and TST-SEC-007 remains NOT_STARTED pending behavioral and isolated TEST verification. Keep the response redacted; do not reintroduce token fields into ordinary Project View responses. Do not implement bearer-token management while DEC-019 defers it.
