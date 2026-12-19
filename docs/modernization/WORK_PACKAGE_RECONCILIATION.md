@@ -299,3 +299,8 @@ DEC-028 supersedes the historical WP-03 technical next-action checkpoint as the 
 WP-01 now has three supporting artifacts: [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md), [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md) and [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). The working recommendation retains the binding five-level hierarchy but keeps scope/WBS, schedule precedence, deliverable acceptance and progress/EVM measurement semantically distinct. Current CPM source evidence confirms parent-child links do not imply schedule dependencies and calendar limitations remain. WP-01 is AUDITING; no finding, dependency, acceptance scenario or gate is closed/promoted.
 
 **Next:** resolve schedule eligibility, summary/work-package behavior, typed schedule endpoints, milestone links, calendar rules and anti-double-counting; then freeze the logical contract before WP-03 physical mapping.
+
+
+## 11. WP-01 leaf-work-package model — 2026-12-19
+
+The working conceptual model is refined to terminal Activity/Task/Sub-Task work packages, summary parent scope elements and a separate typed schedule graph between eligible work packages. See [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). This is not frozen: validate existing parent-level schedule/dependency/progress/EVM records and acceptance scenarios before approving it. No silent data changes or physical schema decisions.
