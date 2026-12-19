@@ -1,3 +1,18 @@
+# AUTHORITATIVE CURRENT SESSION CHECKPOINT — change requester approval segregation source correction — 2026-12-19
+
+**Repository/branch:** `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`. Re-verify live branch HEAD and branch-wide work before the next operation.
+
+- Corrected `Governance.gs` `apiRecordChangeApproval()`: Approved/Rejected decisions now compare authenticated actor identity with the persisted parent Change Request `Requested_By`; blank requester or actor identity fails closed; self-decision is rejected before stage persistence. Administrator Skip remains a separate reason-required path.
+- Added a source-contract regression in `tests/security_rpc_target_controls.test.js`.
+- GitHub Actions run [50482216721](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50482216721) passed the complete repository offline Node.js test suite on exact source/test commit `eae1c62561a10e35b4ab9154f92a21e130ef1194`.
+- PMS-SEC-026 remains OPEN. Stage Create/Edit/Approve separation, UI action parity, behavioral acceptance and isolated TEST evidence remain outstanding. Do not promote linked acceptance status or WP-02 gate.
+- No live endpoint, spreadsheet, permission row, deployment, credential, TEST/DEVELOP/Production environment or bootstrap function was accessed or changed.
+- Existing DEP-102 legacy preflight contract remains proposed and unapproved; do not implement its validator until its seven policy decisions are reviewed.
+
+**Next exact action:** continue WP-02 source/test/XWP reconciliation and select the next independently implementable correction supported by binding contracts; preserve policy and cross-package blockers.
+
+---
+
 # AUTHORITATIVE CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal — 2026-12-19
 
 **Repository/branch:** `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`. Re-verify live branch HEAD and branch-wide changes before the next operation; do not rely on older SHAs below.
