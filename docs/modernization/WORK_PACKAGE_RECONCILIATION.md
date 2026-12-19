@@ -37,7 +37,7 @@ This decision does not rename or erase the eight previously approved work packag
 
 **Reconciliation date:** 2026-12-19  
 **Authoritative branch:** `modernization/control-baseline`  
-**Purpose:** Establish one evidence-based interpretation of the eight approved work packages and reconcile their scope against the current audit, component-dependency, cross-work-package and acceptance registers.  
+**Purpose:** Establish one evidence-based interpretation of the nine-work-package programme. The original eight package definitions are reconciled against the current audit, component-dependency, cross-work-package and acceptance registers; WP-09 is the separately governed live TEST verification and acceptance package.  
 **Authority:** `MASTER_CONTROL.md` §3 remains the source of the approved package definitions. This document clarifies and cross-references that scope; it does not create a new work package, change a binding decision, close a finding, promote a gate or authorize implementation.
 
 ## 1. Binding programme direction
@@ -53,7 +53,7 @@ This decision does not rename or erase the eight previously approved work packag
 
 ## 2. Approved work-package definitions and reconciled scope
 
-The following titles are the exact approved definitions in `MASTER_CONTROL.md` §3. The detailed bullets explain how the current findings and existing capabilities fit those definitions; they are not new feature approvals.
+The following titles are the exact programme definitions in `MASTER_CONTROL.md` §3. WP-01–WP-08 retain their original approved scope with the clarified WP-08/WP-09 boundary; WP-09 is the additional live TEST verification and acceptance package. The detailed bullets explain how the current findings and existing capabilities fit those definitions; they are not new feature approvals.
 
 ### WP-01 — Architecture and hierarchy
 
@@ -160,6 +160,22 @@ The following titles are the exact approved definitions in `MASTER_CONTROL.md` �
 - Gate evidence and acceptance records.
 
 **Boundary:** offline Node.js success is not isolated TEST acceptance, migration validation or Production readiness. WP-08 coordinates acceptance evidence; it does not bypass the prerequisite design, implementation and environment gates.
+
+
+### WP-09 — Live testing, verification and acceptance
+
+**Approved purpose:** Prove the integrated PPCS works in the authorized non-Production TEST environment and collect formal end-to-end and user acceptance evidence after WP-01–WP-08 are closed.
+
+**Included work**
+- Verify deployed Apps Script/Sheets integration and real environment behavior in isolated, explicitly authorized TEST.
+- Execute end-to-end scenarios across hierarchy, authorization, workflows, reports, exports and operational controls.
+- Verify role and Project-scope boundaries using authorized test identities and data.
+- Execute migration validation only where WP-04 mappings/preflight are closed and migration execution is separately authorized; reconcile counts, IDs, relationships, hashes and exceptions.
+- Verify failure handling, recovery, backup/restore and rollback procedures in the authorized TEST scope.
+- Record defects, retest fixes, preserve evidence, perform user acceptance and document formal acceptance or rejection with outstanding conditions.
+
+**Boundary:** WP-09 is not started until WP-01–WP-08 meet their documented exit criteria and required dependencies are resolved or formally accepted. Every live TEST access or mutation requires separate authorization. WP-09 does not authorize Production access, Production data changes, migration or deployment; Production requires explicit separate user authorization.
+
 
 ## 3. Audit register crosswalk
 
