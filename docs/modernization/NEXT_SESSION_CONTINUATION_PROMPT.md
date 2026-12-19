@@ -2683,3 +2683,19 @@ Authoritative branch remains `modernization/control-baseline`. WP-01 is COMPLETE
 Latest offline CI run 50456070695 succeeded on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 41 commits to `7f20a6ebb73e264b618e5561429642f2a7035f9c` and subsequent `de82e1a0df505d6a0373b60943ea967da30d60c6` changed documentation only. No fresh suite run on the documentation HEAD is claimed.
 
 **Next exact action:** complete remaining WP-02 current-source consumer review, then prepare the exact 30-finding, 25-acceptance and 23-XWP disposition/test-owner/counterpart handoff crosswalk. Preserve every original ID, blank status, unresolved/combined XWP origin and global register status. Reuse existing security audits and test suites; do not duplicate source inventories. Do not change source/runtime/permission rows/physical schema or access live TEST/Production. WP-09 remains last and separately authorized.
+
+## LATEST CONTINUATION — WP-02 branch-wide reuse and traceability — 2026-12-19
+
+Authoritative branch remains `modernization/control-baseline`. WP-01 is COMPLETE — DESIGN CLOSED under DEC-029; WP-02 remains AUDITING.
+
+Read `WP02_BASELINE_ASSESSMENT.md` §§1–13 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` before continuing. A full recursive branch inventory has confirmed substantial existing work across permission contracts, resource/action coverage, identity/assignment, PMO disposition, migration preflight, RPC ingress/replay and focused offline regression suites. Reuse it; do not repeat the audits or rebuild existing matrices.
+
+The crosswalk records all 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records. Preserve exact statuses and origins, including four blank findings, one DESIGN_REQUIRED finding, XWP-015 UNRESOLVED and XWP-007 WP-01|WP-03. The PMS-SEC-023 Severity cell is an unresolved register-integrity exception; do not repair by guessing.
+
+Current source exact counts: 108 private allowlist endpoints; 110 request-schema entries; 100 response-schema entries including the public deck endpoint; nine private allowlisted endpoints missing response schemas; 60 idempotent endpoints; 29 explicit replay policies; 31 endpoints fail closed. TST-API-001's eight-missing count is stale. Reconcile before acceptance.
+
+Before implementation, align TST-API-003/XWP-038 (email dispatch), TST-SEC-005/XWP-025 (snapshots) and TST-SEC-003/XWP-023 (bearer-token lifecycle) with DEC-019's blocked/deferred boundaries. Do not enable these capabilities without a separate decision.
+
+The successful offline Actions run 50456070695 is on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; the 46 intervening commits to the reviewed HEAD are documentation-only. Do not claim a fresh test run on the documentation HEAD or live TEST acceptance.
+
+Next exact action: reconcile the response-schema coverage/test acceptance, complete exact finding-to-test assertion mapping and 23 XWP counterpart handoffs, then complete WP-02 design closure evidence. Preserve all register statuses and origins. No live TEST or Production access, migration, source/runtime/schema/permission change or deployment. WP-09 remains last.
