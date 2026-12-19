@@ -16,7 +16,7 @@ The application needs one coherent way to represent:
 
 These concepts are related but not interchangeable. A parent-child hierarchy does not, by itself, define schedule precedence. A schedule dependency does not change scope ownership. A schedule activity marked complete is not automatically an accepted deliverable.
 
-The current source has a five-level hierarchy, while Activity, Task and Sub-Task records can also participate in schedule calculations. The current CPM builder treats these records as schedule nodes and reads explicit dependency links; its CPM core does not infer schedule precedence from the hierarchy parent relationship. The current CPM calculation uses integer baseline durations and whole-day lag/lead and explicitly notes that weekends, holidays and resource calendars are not applied. The Activity-only fallback can also use the legacy predecessor field when no normalized dependency rows exist for a successor.
+The current source has a five-level hierarchy, while Activity, Task and Sub-Task records can also participate in schedule calculations. The current CPM builder treats these records as schedule nodes and reads explicit dependency links; its CPM core does not infer schedule precedence from the hierarchy parent relationship. The CPM calculation uses integer baseline durations and whole-day lag/lead. The Gantt adapter conditionally maps CPM dates against an assigned Project calendar/version; the calendar mapping internals and resource-calendar treatment still require verification. The Activity-only fallback can also use the legacy predecessor field when no normalized dependency rows exist for a successor.
 
 ## 2. Recommended logical model
 
