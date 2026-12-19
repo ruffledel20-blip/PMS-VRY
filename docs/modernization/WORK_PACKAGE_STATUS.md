@@ -1888,3 +1888,8 @@ The WP-01 crosswalk now also lists the directly relevant component Dependency Re
 ## WP-01 BRANCH-WIDE REUSE REVIEW — 2026-12-19
 
 A complete recursive tree review found 143 branch entries and reused the existing authoritative source audits rather than repeating them. The key references and ownership boundaries are listed in [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md) §8. The Milestone field contract and Project calendar mapper are now source-verified; the remaining milestone design question is whether optional Module scope is sufficient or a direct work-package link is essential. The schedule graph's typed edge contract is already proposed in `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md`; WP-01 must not create a competing schema/edge contract. WP-01 remains AUDITING; findings OPEN, 18 acceptance scenarios NOT_STARTED, 18 cross-WP dependencies OPEN. No source, tests, physical schema or live environment changed.
+
+
+## WP-01 INTEGRATED LOGICAL CONTRACT DRAFT — 2026-12-19
+
+Section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md now consolidates the proposed logical rules for: five-level hierarchy and 100% scope; summary versus terminal work packages; typed schedule graph using the existing audited edge proposal; Project calendar/date mapping; existing Project/Module milestone boundary; immediate-child progress roll-up; separate Quality Acceptance; single-attribution EVM; and preservation/legacy exceptions. This is a design-review proposal, not yet a frozen contract. WP-01 remains AUDITING. Next: verify each rule against all rows in the hierarchy consumer matrix and identify any remaining consumer/ownership gaps; then prepare the bounded WP-01 sign-off and package handoffs.
