@@ -344,19 +344,39 @@ The 19 “UNMAPPED” entries in §10 mean the finding's own Master Audit row ha
 | PMS-SEC-024 | TST-SEC-014 | XWP-062 semantic mapping explicitly links PMS-SEC-024; TST-SEC-014 specifies seven-domain per-operation Edit/Delete authorization and atomic preflight | Explicit XWP-linked scenario coverage |
 | PMS-SEC-026 | TST-SEC-016 | XWP-064 semantic mapping explicitly links PMS-SEC-026; TST-SEC-016 specifies approval-stage Create/Edit/Approve separation and UI parity | Explicit XWP-linked scenario coverage |
 
-**Crosswalk-level result:** 20 of 30 findings now have a supported scenario link (11 explicit in the finding row plus these nine additional links). Ten still have no complete, non-conflicting existing scenario mapping: PMS-SEC-005, PMS-SEC-007, PMS-SEC-008, PMS-SEC-015, PMS-SEC-016, PMS-SEC-017, PMS-SEC-018, PMS-SEC-019, PMS-SEC-020 and PMS-SEC-021. The Master Audit register still has only 11 finding rows with explicit IDs; no register cell or status was changed.
+**Crosswalk-level result at this checkpoint:** 20 of 30 findings have a supported scenario link before controlled additions in §10.6. Ten gaps were identified; eight have now received dedicated NOT_STARTED acceptance scenarios TST-SEC-017 through TST-SEC-024. The two remaining policy gaps are PMS-SEC-007 and PMS-SEC-008. The Master Audit register still has only 11 finding rows with explicit IDs; no finding-row cells or statuses were changed.
 
 ### 10.5 Unmapped and conflicting scenario gaps
 
-- **PMS-SEC-005:** TST-SEC-002, TST-REF-008, TST-REF-015, TST-SEC-009 and TST-SEC-011 cover parts of Project scope, identity, assignment lifecycle, archived Project writes and role snapshots. They do not, as currently written, explicitly cover the entire finding's duplicate/ambiguous assignment ledger, User deactivation/reactivation, exact Project reference and Sub-Task assignee preservation/validation set. Keep unmapped until a complete assertion package is specified.
+- **PMS-SEC-005:** Existing TST-SEC-002, TST-REF-008, TST-REF-015, TST-SEC-009 and TST-SEC-011 cover parts of Project scope, identity, assignment lifecycle, archived Project writes and role snapshots. New TST-SEC-024 consolidates the remaining duplicate/ambiguous assignment ledger, User deactivation/reactivation, exact Project reference and Sub-Task assignee preservation/validation assertions. It remains NOT_STARTED.
 - **PMS-SEC-007:** TST-REF-011 currently expects delegated authoring, while the finding's required behavior rejects delegated authoring absent a separately approved contract. This is a substantive expectation conflict, not a safe mapping. Reconcile the binding authoring policy before linking or executing.
 - **PMS-SEC-008:** TST-SEC-003 requires token revocation/expiry, while DEC-019 defers token lifecycle. Keep unmapped/deferred until a separate binding decision approves lifecycle scope.
-- **PMS-SEC-015:** No current scenario explicitly tests WBS Module ID/name omission when the caller lacks WBS Schedule View.
-- **PMS-SEC-016:** No current scenario explicitly tests all eight source Export grants and atomic denial for the nine-group composite schedule CSV.
-- **PMS-SEC-017:** No current scenario explicitly tests Project_Name redaction when Team_Workload View exists without Projects View.
-- **PMS-SEC-018:** No current scenario explicitly tests direct browser denial of initializeDefaultRolePermissions and the owner/editor-only, audited seed boundary.
-- **PMS-SEC-019:** No current scenario explicitly tests duplicate first-Administrator bootstrap function resolution and unique, owner-verified entry-point behavior.
-- **PMS-SEC-020:** TST-SEC-016 covers Change Approval stage lifecycle, not Deliverables/Approvals registry decision outcomes. A separate approval-transition scenario is required.
-- **PMS-SEC-021:** TST-API-004 covers strict Boolean argument validation and TST-SEC-015 covers derived recalculation policy, but neither explicitly proves Progress.approve plus Project_Schedule.edit separation across both save/review schedule-sync paths. A dedicated assertion scenario is required.
+- **PMS-SEC-015:** New TST-SEC-017 explicitly tests WBS Module ID/name omission when the caller lacks WBS Schedule View.
+- **PMS-SEC-016:** New TST-SEC-018 explicitly tests all eight source Export grants and atomic denial for the nine-group composite schedule CSV.
+- **PMS-SEC-017:** New TST-SEC-019 explicitly tests Project_Name redaction when Team_Workload View exists without Projects View.
+- **PMS-SEC-018:** New TST-SEC-020 explicitly tests direct browser denial of initializeDefaultRolePermissions and the owner/editor-only, audited seed boundary.
+- **PMS-SEC-019:** New TST-SEC-021 explicitly tests duplicate first-Administrator bootstrap function resolution and unique, owner-verified entry-point behavior.
+- **PMS-SEC-020:** TST-SEC-016 covers Change Approval stage lifecycle, not Deliverables/Approvals registry decision outcomes. New TST-SEC-022 separately covers both registry decision transitions.
+- **PMS-SEC-021:** TST-API-004 covers strict Boolean argument validation and TST-SEC-015 covers derived recalculation policy, but neither proves Progress.approve plus Project_Schedule.edit separation across both save/review schedule-sync paths. New TST-SEC-023 covers that exact dual-grant boundary.
 
 No new test IDs are assigned here. The ten gaps require controlled acceptance-register changes or a separately approved policy reconciliation. All 25 existing WP-02 scenario statuses remain NOT_STARTED.
+
+
+### 10.6 Controlled acceptance scenario additions — 2026-12-19
+
+The Test and Acceptance Register now contains eight additional WP-02 acceptance scenarios. All new rows are explicitly NOT_STARTED. These IDs are now registered rather than proposed informally.
+
+| Finding | New scenario | Purpose |
+|---|---|---|
+| PMS-SEC-005 | TST-SEC-024 | Assignment ledger uniqueness, stable User_ID, lifecycle and Sub-Task assignee invariants |
+| PMS-SEC-015 | TST-SEC-017 | WBS reference metadata visibility under WBS_Schedule.view |
+| PMS-SEC-016 | TST-SEC-018 | Eight-source Export preflight and atomic composite schedule CSV denial |
+| PMS-SEC-017 | TST-SEC-019 | Projects.view gate for Team Workload Project_Name disclosure |
+| PMS-SEC-018 | TST-SEC-020 | Browser denial and trusted owner/editor boundary for permission bootstrap |
+| PMS-SEC-019 | TST-SEC-021 | Unique bootstrap function names and distinct owner-bound contracts |
+| PMS-SEC-020 | TST-SEC-022 | Deliverables/Approvals decision outcome requires resource Approve |
+| PMS-SEC-021 | TST-SEC-023 | Progress approval and Project_Schedule.edit dual authorization for schedule sync |
+
+The additions do not alter existing test IDs, findings, dependency IDs or statuses. They do not claim that any source defect is fixed or any scenario has passed. TST-SEC-017–024 remain NOT_STARTED and require offline assertion implementation plus separately authorized isolated TEST evidence where specified.
+
+**Remaining policy gaps:** PMS-SEC-007 remains unresolved because TST-REF-011's delegated-authoring expectation conflicts with the finding's no-delegation baseline; do not change either requirement without a binding decision. PMS-SEC-008 remains deferred under DEC-019 because TST-SEC-003 token lifecycle behavior is not approved. These are the only two findings from the ten-gap list without a new/complete scenario mapping; no capability is authorized by adding test coverage.
