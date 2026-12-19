@@ -9525,3 +9525,17 @@ WP-01 is COMPLETE — DESIGN CLOSED under DEC-029. WP-02 is active / AUDITING. R
 Exact offline Actions run 50456070695 succeeded on `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 41 commits through `7f20a6ebb73e264b618e5561429642f2a7035f9c` changed documentation only; the later `de82e1a0df505d6a0373b60943ea967da30d60c6` commit also changed only WP-02 documentation. Do not describe this as a fresh run on the documentation HEAD.
 
 Next action: complete the remaining WP-02 source consumer census and create the 30-finding / 25-acceptance / 23-XWP disposition and handoff crosswalk. Preserve all global statuses, blank values and exact XWP origin values. No grant migration, runtime/source change, physical schema change, live TEST, Production, migration or deployment is authorized by this handoff. WP-09 remains last.
+
+## LATEST SESSION HANDOFF — WP-02 branch-wide reuse and traceability — 2026-12-19
+
+Authoritative branch: `modernization/control-baseline`. Latest documentation commit before this handoff update: see current branch HEAD.
+
+Read `NEXT_SESSION_CONTINUATION_PROMPT.md`, then `WP02_BASELINE_ASSESSMENT.md` §§1–13 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` before continuing. WP-01 remains COMPLETE — DESIGN CLOSED; WP-02 remains AUDITING.
+
+The complete branch inventory found extensive prior work: permission contract/resource/action audits, assignment identity, PMO disposition, migration preflight, RPC correction and focused offline tests. Do not repeat those. The new crosswalk indexes all 30 finding assignments, 25 test assignments and 23 XWP records. Preserve the four blank finding statuses, one DESIGN_REQUIRED status, XWP-015 UNRESOLVED origin and XWP-007 combined origin.
+
+Current Security.gs counts are 108 private allowlist endpoints, 110 request-schema entries, 100 response-schema entries, nine private response omissions, 60 idempotent endpoints, 29 approved replay policies and 31 fail-closed endpoints. TST-API-001 still says eight missing response schemas and must be reconciled. TST-API-003/XWP-038, TST-SEC-005/XWP-025 and TST-SEC-003/XWP-023 require alignment with DEC-019 deferred/blocked capabilities.
+
+The successful Actions run 50456070695 tested source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; the 46 intervening commits to the reviewed documentation HEAD are documentation-only. This is not a fresh run on the documentation HEAD or live TEST acceptance.
+
+Next: reconcile API response coverage, complete exact finding/test assertion mapping and XWP counterpart handoffs, resolve DEC-019 scenario alignment and finish WP-02 design closure evidence. No source/test/live TEST/Production/permission/schema/migration/deployment action is authorized by this handoff.
