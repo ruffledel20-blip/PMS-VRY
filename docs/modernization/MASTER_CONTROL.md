@@ -1,3 +1,7 @@
+## CURRENT SESSION CHECKPOINT — change requester approval segregation source correction (2026-12-19)
+
+WP-02 remains ACTIVE — AUDITING. `Governance.gs` now prevents a persisted Change Request requester from recording an `Approved` or `Rejected` decision on their own request. The guard requires nonblank stored requester and authenticated actor identities and runs before the approval-stage write. A source-contract regression was added. GitHub Actions run 50482216721 passed the complete offline Node.js repository test suite on exact source/test commit `eae1c62561a10e35b4ab9154f92a21e130ef1194`. PMS-SEC-026 remains OPEN because Create/Edit/Approve separation, UI parity and isolated TEST acceptance are outstanding. No live environment or data was accessed; no acceptance status was promoted.
+
 
 
 ## CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal (2026-12-19)
