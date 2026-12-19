@@ -1,3 +1,20 @@
+## CURRENT SESSION CHECKPOINT — Role_Permissions identity integrity correction — 2026-12-19
+
+**Verified source/test HEAD:** `206258765e09e1e79d4339e9b1fdc1f0236276e7`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50484619221](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484619221) — SUCCESS; **286 passed / 0 failed / 0 skipped**. This is offline regression evidence, not live permission-data validation or TEST acceptance.
+
+- Re-verified authoritative branch `modernization/control-baseline`; source/test change addresses PMS-SEC-009.
+- Added `assertRolePermissionIdentityIntegrity_()` in `Security.gs`. It rejects blank/unknown Role_Name, blank/unknown Module_Name and duplicate normalized Role_Name + Module_Name identities without choosing a last row.
+- `getEffectiveRolePermissions_()` now validates the matrix before building effective grants. `seedDefaultPermissions_()` validates all existing rows before any insert/update. `applyManagementViewAllPagesPolicy_()` also preflights the complete identity set before applying its plan. Existing conflicting rows are not deleted or rewritten; the operation fails closed for review.
+- Added deterministic Node tests for valid, duplicate-normalized, blank, unknown-role and unknown-resource identities, plus preflight-before-write source contracts. Full offline suite passed 286/286.
+- PMS-SEC-009 remains OPEN pending verification against actual approved TEST permission rows, negative-path behavioral acceptance and explicit disposition of any existing malformed rows. No permission row or live database was read or changed.
+- PMS-SEC-020 remains OPEN pending the entity-specific Deliverables/Approvals transition contract. PMS-SEC-022 remains constrained by the canonical Archive/Restore permission-field/schema extension and explicit role mapping; do not translate Edit grants or change live rows. PMS-SEC-018 bootstrap owner/editor identity remains unresolved.
+- WP-02 remains ACTIVE — AUDITING. No finding, test, dependency, package gate or acceptance status was closed/promoted. No live endpoint, spreadsheet, permission row, Script Property, deployment, bootstrap, migration, TEST/DEVELOP/Production environment or paid service was accessed or changed.
+
+**Next exact action:** continue WP-02 branch-wide audit. Prioritize only security corrections supported by binding contracts; preserve unresolved permission migration, bootstrap and lifecycle action boundaries. Reverify the live branch before further edits.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — direct RPC Boolean validation and PMS-SEC-020 transition boundary — 2026-12-19
 
 **Verified source/test HEAD:** `3a5524fdb4334e51635766267a4132f8b98af5af`.
