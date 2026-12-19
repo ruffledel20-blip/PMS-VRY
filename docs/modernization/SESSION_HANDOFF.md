@@ -9581,3 +9581,8 @@ Crosswalk §11.4 now verifies existing WP-01–WP-08 receiver artifacts. WP-01 l
 ## ADDENDUM — PMS-SEC-021 source recheck — 2026-12-19
 
 Current Code.gs and existing offline source-contract test confirm explicit Project_Schedule.edit checks in both Progress Log save and review paths before linked Activity writes. The Master Audit finding narrative was updated; PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED pending behavior-level, UI, rollback and isolated TEST evidence.
+
+
+## ADDENDUM — WP-02 reference disclosure fixes and CI — 2026-12-19
+
+Code.gs now conditionally reads/returns WBS reference rows in Procurement/Financial and Team Workload readers only with current source WBS_Schedule.view or trusted Administrator status; Team Workload reads Project names only with Projects.view and otherwise uses Project_ID. Assigned/global workload scope remains intact. Two offline source-contract tests were added. GitHub Actions run 50468950255 passed 281/281 on exact source/test commit 81b8458224a52628625c8759720ad3cde6b96dca. PMS-SEC-015/017 remain OPEN; TST-SEC-017/019 remain NOT_STARTED pending full behavioral and isolated TEST acceptance. Canonical target remains Project_Schedule; WBS_Schedule is a source-era key only.
