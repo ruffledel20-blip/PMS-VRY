@@ -9553,3 +9553,7 @@ PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acce
 ## ADDENDUM — endpoint crosswalk parity — 2026-12-19
 
 Read WP02_BASELINE_ASSESSMENT.md §§15–16 and RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md §§12–13. The 108-row endpoint authorization draft now matches the 108-name private API allowlist. The sole previously missing row, apiExportUnifiedPmoDigest, has been added with the exact nine-source Export union and DEC-019 no-dispatch boundary. The row remains DRAFT_NOT_APPROVED. All 108 private endpoints have response schemas; full offline Actions run 50467099178 passed on source/test HEAD cc07479de4c095a65258929550f4408efb9754e4. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED. No live TEST/Production acceptance occurred.
+
+## ADDENDUM — bearer-token lifecycle revalidation — 2026-12-19
+
+Read CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Client Presentation generation is blocked under DEC-019. Public token reads still require exactly one 32-hex Share_Token and Status=PUBLISHED and return sanitized fields, but token storage remains plaintext with no expiry/revocation writer or owning-Project archived-state check. The reader uses readSheetObjectsSafe_ -> active spreadsheet; the configured-database mismatch remains PMS-SCH-031 / DEP-071 for the database/schema work package. Do not implement token lifecycle under current DEC-019. TST-SEC-003 NOT_STARTED, XWP-023 OPEN and PMS-SEC-008 BLANK remain unchanged.
