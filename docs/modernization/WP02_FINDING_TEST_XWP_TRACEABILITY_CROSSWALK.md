@@ -26,6 +26,7 @@ All identifiers, origins, affected-package strings, blank statuses and test assi
 | `CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md` | Canonical target resource namespace and legacy alias findings | DEC-014 namespace remains binding |
 | `USER_IDENTITY_AND_PERMISSION_AUDIT.md` | User_ID, Project Assignment, role snapshot and identity contract | Reuse exact identity invariants; do not remap by email |
 | `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` and `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` | DEC-019 PMO View/Export unions, system-only boundaries, blocked/deferred capabilities | Do not add PMO resources/actions or enable dispatch/publication |
+| `CLIENT_PRESENTATION_AUDIT.md` | Current-source bearer reader, management metadata, token lifecycle and configured-database binding review | Reuse; token lifecycle remains deferred and database binding is a separate package handoff |
 | `PERMISSION_GRANT_MIGRATION_CONTRACT.md` | Assignment_ID-scoped migration prerequisites, source exception handling and fail-closed mapping | Actual source-row mapping remains WP-04 and authorized TEST gated |
 | `ROLE_PERMISSION_PREFLIGHT_SPEC.md` | Deterministic read-only permission snapshot preflight | Not implemented against a live environment; no source rows were read |
 | `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` | 108-row endpoint authorization draft and source/target mapping | Now matches the 108-endpoint private allowlist; the previously omitted `apiExportUnifiedPmoDigest` row was added in this tranche |
