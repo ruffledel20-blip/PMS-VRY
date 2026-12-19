@@ -44,7 +44,8 @@ Focused existing test suites present on the branch:
 | `tests/security_rpc_target_controls.test.js` | 14 | Change Set per-operation preflight, trusted Administrator system gates, PMO View/Export, presentation redaction and derived writes |
 | `tests/security_evm_replay.test.js` | 13 | EVM mutation replay, current authorization, exact source/record checks and independent review |
 | `tests/security_governance_replay.test.js` | 5 | Meeting and Change Request replay ownership/state/response checks |
-| **Total** | **70** | Existing focused source-contract/offline regression coverage; not live TEST evidence |
+| `tests/security_rpc_response_contract.test.js` | 7 | Full private response-schema parity and nine formerly missing endpoint response contracts |
+| **Total** | **77** | Existing focused source-contract/offline regression coverage; not live TEST evidence |
 
 ### 3.1 Exact current API/replay inventory correction
 
@@ -52,10 +53,10 @@ A fresh exact parse of the current `Security.gs` constants gives:
 
 - Private API allowlist: **108 unique endpoints** (not 107 in older audit text).
 - Request schema: **110 endpoint entries**, including the two additional `apiLoginWithPassword` and `apiLogout` entries.
-- Response schema: **100 entries**, including public `apiGetPublishedClientDeckByToken`.
-- Private allowlisted endpoints without an endpoint-specific response schema: **9**, namely `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiExportUnifiedPmoDigest`, `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWeeklyReport` and `apiLoginWithGoogleCredential`.
+- Response schema: **109 entries**, including public `apiGetPublishedClientDeckByToken`.
+- Private allowlisted endpoints without an endpoint-specific response schema: **0**. All nine previously missing endpoints now have schemas.
 - Durable idempotent mutation endpoints: **60**; explicit approved completed-replay policies: **29**; the remaining **31** stay fail-closed.
-- The registered `TST-API-001` acceptance specification has now been corrected to nine private omissions and names all nine endpoints. Its status remains NOT_STARTED; the implementation and regression evidence are still outstanding.
+- `TST-API-001` was corrected to name the nine baseline omissions. New `tests/security_rpc_response_contract.test.js` adds seven tests for 108/108 private allowlist response-schema coverage, all nine endpoint contracts, strict field types and Google-login legacy failure handling. Full offline Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) passed on exact test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. TST-API-001 remains NOT_STARTED pending formal acceptance review; no live TEST evidence is claimed.
 
 The 29 replay-policy count agrees with `WP02_BASELINE_ASSESSMENT.md` §10. Older RPC audit sections reporting 20/40 or 21/39 are historical checkpoints and must not be used as current coverage.
 
@@ -114,11 +115,11 @@ All statuses below are copied from the Test and Acceptance Register. The registe
 | TST-GOV-002 | WP-02/WP-05/WP-08 | Document revision approval segregation | NOT_STARTED |
 | TST-SEC-003 | WP-02/WP-05/WP-07/WP-08 | Client Presentation token revocation and expiry | NOT_STARTED |
 | TST-SEC-004 | WP-02/WP-03/WP-05/WP-08 | Role permission composite identity uniqueness | NOT_STARTED |
-| TST-SEC-005 | WP-02/WP-05/WP-06/WP-08 | PMO portfolio snapshot global-viewer authorization | NOT_STARTED |
+| TST-SEC-005 | WP-02/WP-05/WP-06/WP-08 | PMO snapshot capture and read remain blocked under DEC-019 | NOT_STARTED |
 | TST-SEC-006 | WP-02/WP-04 | Public migration entry-point authentication and TEST isolation | NOT_STARTED |
 | TST-SEC-007 | WP-02/WP-05/WP-07/WP-08 | Client presentation bearer-token disclosure by view-only roles | NOT_STARTED |
 | TST-API-001 | WP-02/WP-03/WP-08 | Private API response-schema coverage and failure-envelope parity | NOT_STARTED |
-| TST-API-003 | WP-02/WP-05/WP-06/WP-08 | PMO digest email dispatch duplicate-send protection | NOT_STARTED |
+| TST-API-003 | WP-02/WP-05/WP-06/WP-08 | PMO digest email dispatch remains blocked under DEC-019 | NOT_STARTED |
 | TST-API-004 | WP-02/WP-03/WP-05/WP-08 | Archive and progress-review Boolean argument validation across RPC entry paths | NOT_STARTED |
 | TST-SEC-008 | WP-02/WP-03/WP-05/WP-08 | Current authorization before completed idempotent replay | NOT_STARTED |
 | TST-SEC-009 | WP-02/WP-05/WP-08 | Archived Project ordinary update versus lifecycle restore authorization | NOT_STARTED |
@@ -182,7 +183,7 @@ No other finding-to-XWP links are asserted by this crosswalk. Where a relationsh
 | Area | Existing implementation/evidence | Still open / not accepted |
 |---|---|---|
 | Assignment identity | Strict exact User_ID + active/unique Assignment validation; 18 focused tests | Full consumer-by-consumer evidence and registered scenario closure |
-| RPC ingress | Direct wrappers, legacy dispatcher and v2 dispatcher use request-schema validation; 20 focused tests | Response schema parity, nested semantic completeness and registered API acceptance |
+| RPC ingress/response | Direct wrappers, legacy dispatcher and v2 dispatcher use request-schema validation; all 108 private allowlisted endpoints now have response schemas; seven new response-contract tests pass in full offline CI | Nested request semantic completeness and formal TST-API-001 acceptance remain open |
 | Completed replay | Current actor/session refresh and endpoint-specific authorization policy; 29 policies; unapproved endpoints fail closed | 31 endpoints remain fail-closed; policy completeness and registered TST-SEC-008 evidence |
 | Change Set | Per-operation canonical resource/action preflight and seven-domain test coverage | Registered scenario closure and downstream interface parity |
 | System/PMO | Trusted Administrator gates, exact PMO View/Export separation, deferred dispatch/snapshot/escalation/publication | Reconcile legacy scenario expectations to DEC-019 before changing any blocked capability |
@@ -192,23 +193,19 @@ No other finding-to-XWP links are asserted by this crosswalk. Where a relationsh
 | Approval/derived writes | Current source has some canonical derived-write and replay safeguards | Project Controls approval, Change Approval stage Create/Edit/Approve separation and per-caller derived-write proof remain open |
 | Migration entry | Public migration routine identified as unsafe; no live migration run | Internal auth/environment isolation and WP-04/WP-09 migration gates remain open |
 
-### 7.1 DEC-019 scenario reconciliation required before implementation
+### 7.1 DEC-019 scenario reconciliation completed where the binding scope is clear
 
-The registered `TST-API-003` / `XWP-038` still describe a durable duplicate-send contract for PMO digest email, while DEC-019 and current source block/defer manual and scheduled digest dispatch. Do not implement email dispatch or a dispatch ledger under WP-02. Reconcile the scenario's expected behavior to a blocked/no-side-effect test unless a separate formal decision authorizes dispatch.
+`TST-API-003` / `XWP-038` now verify that manual and scheduled PMO digest email dispatch remain blocked before provider calls, with no email or dispatch-state write. `TST-SEC-005` / `XWP-025` now verify snapshot capture/read fail before spreadsheet access, with no metadata disclosure or historical-row mutation. Their IDs and NOT_STARTED/OPEN statuses remain unchanged.
 
-Similarly, `TST-SEC-005` / `XWP-025` describe portfolio snapshot authorization while DEC-019/current source block snapshot capture/read. Reconcile the registered test to verify the deferred capability remains blocked and no data is exposed, or preserve the existing historical-row review as a separately scoped read-only question. Do not enable snapshots.
-
-`TST-SEC-003` / `XWP-023` require token revocation/expiry, while DEC-019 defers separate bearer-token lifecycle capability. Keep public-token lifecycle unresolved and do not add token management endpoints without a separate approved decision.
-
-These are scenario/decision alignment issues, not permission to change register statuses or binding decisions in this crosswalk.
+`TST-SEC-003` / `XWP-023` still require token revocation/expiry, while DEC-019 defers the separate bearer-token lifecycle capability. Keep public-token lifecycle unresolved and do not add token-management endpoints without a separate approved decision.
 
 ## 8. Next WP-02 work, in order
 
-1. Implement/verify response-schema parity for the nine named private omissions under TST-API-001; the acceptance count is now corrected, but all nine source gaps remain.
-2. Complete current-source bearer-token lifecycle and public endpoint expiry/revocation review without enabling publication or token management.
-3. Complete the exact finding-to-scenario/test-assertion mapping for the 30 finding assignments, using existing source suites and XWP references; leave unproven relationships explicitly unmapped.
+1. Review the completed response-schema implementation and passing offline suite against TST-API-001; retain its NOT_STARTED status until formal acceptance evidence is reviewed.
+2. Complete current-source bearer-token public-reader lifecycle review without enabling publication or token management.
+3. Complete exact finding-to-scenario/test-assertion mapping for the 30 finding assignments, using existing source suites and XWP references; leave unproven relationships explicitly unmapped.
 4. Complete the 23 XWP receiving-package handoff conditions and counterpart package interface obligations; preserve exact origins.
-5. Reconcile TST-API-003/XWP-038, TST-SEC-005/XWP-025 and TST-SEC-003/XWP-023 against DEC-019 before implementation.
+5. Reconcile TST-SEC-003/XWP-023 against DEC-019's deferred token lifecycle boundary.
 6. Prepare WP-02 design closure only after all exit criteria in `WP02_BASELINE_ASSESSMENT.md` §7 are met.
 
 ## 9. Non-actions and evidence boundary
