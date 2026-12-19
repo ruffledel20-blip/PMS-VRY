@@ -2568,3 +2568,8 @@ GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc329
 Refined the working model: terminal Activity/Task/Sub-Task nodes are work-package/schedule-eligible units; parent Activity/Task nodes with children are summary scope elements with derived schedule/progress; Module is a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages. This is a working recommendation, not a frozen decision. Existing parent-level schedule, dependency, progress and EVM records must be preserved and explicitly dispositioned; never silently move or delete them.
 
 Next: validate this leaf-work-package model against the full current records and acceptance scenarios, identify exceptions and exact test cases, then freeze the logical contract before WP-03 physical mapping.
+
+
+## WP-01 STANDARDS CURRENCY — 2026-12-19
+
+Official-source currency check corrected the WP-01 references: ISO 21511:2026 replaces withdrawn ISO 21511:2018; ISO 21508:2026 is the current EVM standard; ISO 21512:2024/Amd 1:2026 is the current listed implementation-guidance amendment; ISO 21502:2020 remains the published guidance edition during revision; PMI PMBOK Guide Eighth Edition (November 2025) and GAO-16-89G remain references. See [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md). Next technical task remains to validate the draft leaf-work-package/schedule model against actual existing parent-level schedule, progress, milestone and EVM records before freezing it. No code, tests, physical schema or live environment changed.
