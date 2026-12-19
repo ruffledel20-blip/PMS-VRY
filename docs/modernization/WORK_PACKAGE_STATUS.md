@@ -1996,3 +1996,7 @@ DEC-019 defers token lifecycle. No token-management endpoint or schema change wa
 Exact register-row mapping review: 11/30 WP-02 findings explicitly name a registered acceptance scenario; 19/30 do not. Eight distinct scenario IDs are explicitly named. The full mapping and unmapped list is recorded in WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §10. All 25 WP-02 acceptance scenarios remain NOT_STARTED.
 
 All 23 XWP records now have a receiving-package deliverable decomposition in the same crosswalk §11, preserving exact origin/affected-package values. This is a handoff plan only: all 23 remain OPEN pending receiver artifact/interface evidence and registered acceptance. No status or gate is promoted.
+
+## WP-02 SCENARIO-LEVEL TRACEABILITY REFINEMENT — 2026-12-19
+
+Full-text scenario review adds nine supported crosswalk-level links to the 11 explicit Master Audit row links. The crosswalk now has supported scenario links for 20/30 findings; ten remain unmapped/conflicting (PMS-SEC-005, 007, 008, 015, 016, 017, 018, 019, 020 and 021). See WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10.4–10.5. Master Audit rows remain unchanged; all 25 registered WP-02 scenarios remain NOT_STARTED. No new test IDs or status promotions.
