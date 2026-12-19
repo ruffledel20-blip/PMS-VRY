@@ -201,3 +201,19 @@ test('Change approval decisions enforce requester/approver segregation using the
   assert.match(approval, /if \(!decisionActorEmail\) throw new Error\('Approval decision actor identity is required\.'/);
   assert.doesNotMatch(approval, /input\.Requested_By|input\.requestedBy/);
 });
+
+test('Change approval stage authorization separates create, edit and decision by persisted stage existence', () => {
+  const approval = body(read('Governance.gs'), 'apiRecordChangeApproval');
+  const lookup = approval.indexOf('const existing = matchingKeyStages[0] || null;');
+  const createGate = approval.indexOf("if (status !== 'Pending') throw new Error('New approval stages must begin Pending; decisions require an existing stage.')");
+  const createAction = approval.indexOf("requiredAction = 'create';");
+  const editApproveBranch = approval.indexOf("requiredAction = decisionAction ? 'approve' : 'edit';");
+  const permissionGate = approval.indexOf("ctx = assertPermission_('Approvals', requiredAction, projectId);");
+  const write = approval.indexOf('saveRecordAndAuditUnderLock_(');
+  assert.ok(lookup >= 0 && createGate > lookup && createAction > createGate,
+    'new stages must be identified and restricted to Pending before Create authorization');
+  assert.ok(editApproveBranch > createAction && permissionGate > editApproveBranch,
+    'existing pending stages must select Edit or Approve according to the requested transition');
+  assert.ok(write > permissionGate, 'the exact action gate must precede persistence');
+  assert.doesNotMatch(approval.slice(0, lookup), /assertPermission_\(['"]Approvals['"],\s*decisionAction\s*\?/);
+});
