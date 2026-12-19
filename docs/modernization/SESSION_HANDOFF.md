@@ -9477,3 +9477,8 @@ Next: verify each WP-01 finding, acceptance assignment, XWP dependency and relev
 ## WP-01 CURRENT HANDOFF — register crosswalk reconciled — 2026-12-19
 
 The WP-01 design review document and acceptance/dependency crosswalk now provide the architecture decisions, package handoffs, 17 finding dispositions, 18 acceptance assertions, 18 XWP contributions and an expanded component dependency source-topic list. The component register contains 128 rows and no WP assignment column, so relevance is documented without inventing ownership. No source register status or assignment changed. WP-01 remains DESIGN, proposed/not frozen. Next: final review of all architecture dispositions and legacy exception conditions; then record design freeze/exit only when evidence is complete.
+
+
+## WP-01 CHECKPOINT OFFLINE REGRESSION — 2026-12-19
+
+GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50456070695) for exact commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` completed SUCCESS. Its single job, `Complete Node.js offline regression`, completed successfully. This is repository-wide offline Node.js regression evidence for that exact commit; it does not establish Apps Script/Sheets live integration, WP-08 overall readiness, isolated TEST acceptance, migration validation or Production readiness. Subsequent commits in this tranche are documentation-only; no application source or tests changed after the tested commit. WP-01 remains DESIGN, proposed/not frozen; no finding, dependency, acceptance scenario or gate was closed/promoted by the CI result.
