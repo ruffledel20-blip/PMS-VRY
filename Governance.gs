@@ -399,6 +399,13 @@ function apiRecordChangeApproval(projectId, changeRequestId, stagePayload) {
     const change = findRecordRowById_(DB_CONFIG.TABS.CHANGE_REQUESTS, 'Change_Request_ID', changeRequestId);
     assertRecordProjectOwnership_(change, projectId, 'Change Request');
     if (String(change.Status || '') !== 'InReview') throw new Error('Change approvals can only be recorded while the request is InReview.');
+    if (['Approved', 'Rejected'].includes(status)) {
+      const requesterEmail = String(change.Requested_By || '').trim().toLowerCase();
+      const decisionActorEmail = String(ctx.email || '').trim().toLowerCase();
+      if (!requesterEmail) throw new Error('Change request requester identity is required before an approval decision.');
+      if (!decisionActorEmail) throw new Error('Approval decision actor identity is required.');
+      if (requesterEmail === decisionActorEmail) throw new Error('A change requester cannot approve or reject their own change request.');
+    }
     const stageKey = governanceText_(input.Stage_Key || input.stageKey, 'Stage_Key');
     const stageOrder = Number(input.Stage_Order != null ? input.Stage_Order : input.order);
     if (!Number.isInteger(stageOrder) || stageOrder < 1) throw new Error('Stage_Order must be a positive integer.');
