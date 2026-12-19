@@ -273,3 +273,56 @@ The six focused offline security suites (77 tests) are implementation/source-con
 ### 10.3 Remaining exact mapping work
 
 For each of the 18 unmapped finding rows, a proposed scenario link must be supported by a deliberate register amendment and a matching assertion specification. Before proposing any ID, inspect the full finding, existing scenario's expected result/evidence fields, source implementation and current tests. If the existing scenario does not cover the finding's full required behavior, create a new scenario only through the programme's controlled register process; do not overload an unrelated scenario. Preserve all blank statuses and the PMS-SEC-023 severity-cell integrity exception.
+
+
+## 11. Receiving-package handoff decomposition — 2026-12-19
+
+This section decomposes each of the 23 registered XWP records into a concrete receiving-package interface, using the package definitions in `WORK_PACKAGE_RECONCILIATION.md` and the exact affected-package strings in the XWP register. It is a handoff checklist, not a claim that a receiving package has accepted the dependency. All 23 XWP statuses remain OPEN. No origin or affected-package value is changed.
+
+### 11.1 Package-level deliverable definitions
+
+| Receiving package | Named deliverable required at handoff | Evidence/acceptance interface |
+|---|---|---|
+| WP-01 | Canonical five-level hierarchy and typed identity/resource mapping | `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`, `WP01_HIERARCHY_CONSUMER_MATRIX.md`; exact entity/Project ownership and immediate-parent invariants |
+| WP-03 | Canonical field, key, FK, schema/manifest and audit contract | Approved target dictionary/relationship register, `CORE_EXECUTION_CANONICAL_SCHEMA_V1.json`, schema validator and consumer-to-field parity |
+| WP-04 | Source-to-target mapping, preservation, exception/quarantine and read-only preflight package | `MIGRATION_PLAN.md`, `DATABASE_IMPORT_PREFLIGHT_AUDIT.md`, `PERMISSION_GRANT_MIGRATION_CONTRACT.md`; no inferred IDs or source mutation |
+| WP-05 | Backend authorization/workflow contract and deterministic enforcement/recovery tests | Exact resource/action, Project/record ownership, lifecycle, transaction/read-back and fail-closed behavior for each endpoint/workflow |
+| WP-06 | Composite read/report/export source contract and all-or-nothing authorization | Source-by-source View/Export union, no partial output, scoped data provenance and DEC-019 no-dispatch boundary |
+| WP-07 | UI navigation/form/action-control parity contract | Active UI route/form/control visibility matches configured resource/action flags and direct backend denial; no role-only substitutes |
+| WP-08 | Offline regression and deployment-readiness evidence package | Deterministic contract tests, full offline CI, test fixtures, environment readiness, security review, operational/rollback procedures; no live TEST acceptance claim |
+
+Where a named WP-05/WP-06/WP-07 package artifact has not yet been established, the deliverable above is the required receiving interface, not a claim that an artifact already exists. WP-08 remains offline/readiness only; WP-09 alone owns separately authorized live TEST acceptance.
+
+### 11.2 XWP receiving-package handoff matrix
+
+| XWP ID | Exact origin | Exact affected packages | Receiving-package deliverables required (excluding WP-02's own contribution) |
+|---|---|---|---|
+| XWP-001 | WP-03 | WP-01|WP-02|WP-05|WP-06 | WP-01 hierarchy/resource mapping; WP-05 canonical consumer adapters; WP-06 report/export identifier parity |
+| XWP-004 | WP-03 | WP-02|WP-05 | WP-05 Project ownership and same-Project reference enforcement |
+| XWP-005 | WP-02 | WP-01|WP-03|WP-05|WP-07 | WP-01 canonical resource semantics; WP-03 grant schema/keys; WP-05 backend enforcement; WP-07 permission-aware UI |
+| XWP-007 | WP-01|WP-03 | WP-02|WP-05|WP-07 | WP-05 explicit route/endpoint mapping; WP-07 canonical navigation and module terminology |
+| XWP-008 | WP-03 | WP-01|WP-02|WP-04|WP-08 | WP-01 logical identity compatibility; WP-04 isolated import preflight/exception/rollback design; WP-08 import contract regression/readiness |
+| XWP-012 | WP-03 | WP-01|WP-02|WP-04|WP-05|WP-08 | WP-01 actor/assignment identity invariant; WP-04 historical assignment/identity exceptions; WP-05 exact actor/assignee enforcement; WP-08 identity/lifecycle regression |
+| XWP-013 | WP-03 | WP-02|WP-04|WP-05|WP-08 | WP-04 historical actor/ledger mapping exceptions; WP-05 request/replay/audit scope consistency; WP-08 event/provenance regression |
+| XWP-015 | UNRESOLVED | WP-02|WP-03|WP-05|WP-08 | WP-03 document/audit identity fields; WP-05 document revision/approval ownership; WP-08 document/segregation regression. Origin remains unresolved and must not be inferred. |
+| XWP-023 | WP-02 | WP-05|WP-07|WP-08 | WP-05 deferred bearer-reader security boundary; WP-07 token redaction/no publication UI; WP-08 future lifecycle tests only after separate decision. Lifecycle remains deferred. |
+| XWP-024 | WP-02 | WP-03|WP-05|WP-08 | WP-03 Role_Permissions identity/uniqueness diagnostic contract; WP-05 deterministic fail-closed resolver; WP-08 duplicate/unknown-row regression |
+| XWP-025 | WP-02 | WP-03|WP-05|WP-06|WP-08 | WP-03 snapshot storage remains absent/deferred; WP-05 capture/read blocked before data access; WP-06 no snapshot-derived reporting/export; WP-08 blocked/no-side-effect regression |
+| XWP-033 | WP-04 | WP-02|WP-03|WP-05|WP-08 | WP-03 import-target schema/binding contract; WP-05 trusted entry-point guard; WP-08 unauthenticated/non-Administrator/target-isolation regression |
+| XWP-035 | WP-02 | WP-05|WP-07|WP-08 | WP-05 public reader and management metadata redaction; WP-07 View-only UI redaction; WP-08 current public reader boundary regression. Do not add lifecycle capability under DEC-019. |
+| XWP-036 | WP-02 | WP-03|WP-04|WP-05|WP-08 | WP-03 typed response contract/schema parity; WP-04 import/exception API response contract; WP-05 endpoint response validation; WP-08 full offline contract regression |
+| XWP-038 | WP-02 | WP-05|WP-06|WP-08 | WP-05 manual/scheduled dispatch blocked before side effects; WP-06 no email/dispatch state or digest integration; WP-08 blocked/no-side-effect regression |
+| XWP-039 | WP-02 | WP-03|WP-05|WP-08 | WP-03 typed Boolean request-field contract; WP-05 all RPC ingress paths reject coercion before side effects; WP-08 cross-entry-path regression |
+| XWP-049 | WP-02 | WP-03|WP-05|WP-08 | WP-03 request-ledger actor/scope field contract; WP-05 current authorization and actor/Project/payload replay checks; WP-08 revoked/out-of-scope replay regression |
+| XWP-051 | WP-02 | WP-05|WP-07|WP-08 | WP-05 exact endpoint/action gates; WP-07 page/form/button and archived Restore parity; WP-08 UI/backend grant matrix regression |
+| XWP-052 | WP-02 | WP-05|WP-08 | WP-05 archived Project write/restore lifecycle enforcement; WP-08 negative/positive lifecycle regression |
+| XWP-061 | WP-02 | WP-03|WP-05|WP-06|WP-07|WP-08 | WP-03 canonical resource/action and grant/event schema; WP-05 lifecycle/audit enforcement; WP-06 schedule/export resource mapping; WP-07 canonical navigation/control mapping; WP-08 28×9 and lifecycle regression |
+| XWP-062 | WP-02 | WP-03|WP-05|WP-07|WP-08 | WP-03 Change Set/journal typed identity contract; WP-05 atomic operation preflight/rollback; WP-07 approval and operation UI parity; WP-08 mixed-domain atomic-denial regression |
+| XWP-063 | WP-02 | WP-01|WP-03|WP-05|WP-07|WP-08 | WP-01 derived progress semantics; WP-03 typed derived fields/relationships; WP-05 constrained recalculation and caller authorization; WP-07 explicit recalculation controls; WP-08 per-caller/field allowlist regression |
+| XWP-064 | WP-02 | WP-05|WP-07|WP-08 | WP-05 stage Create/Edit/Approve state machine and segregation; WP-07 per-action approval controls; WP-08 role/action/state regression |
+
+### 11.3 Handoff completion rule
+
+A receiving package may accept an XWP only when its named deliverable exists, its interface matches the originating contract, and the registered acceptance scenario(s) have the required evidence. Where a scenario spans multiple packages, each package supplies its own interface evidence; WP-08 verifies offline integration, and WP-09 verifies live TEST only after its prerequisites and explicit authorization. A conceptual deliverable description alone does not close an XWP.
+
+**Current handoff result:** decomposition recorded for all 23 XWPs. Receiving-package artifact/evidence review is still required; no dependency is closed, no acceptance scenario is completed, and no package status or gate is promoted.
