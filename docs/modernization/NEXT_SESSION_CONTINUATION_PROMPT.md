@@ -6,13 +6,30 @@
 - Latest verified branch HEAD before this checkpoint refresh: `05ad8ab07e81e50910d5008c0b34463f82b89644`; re-read live HEAD next session.
 - Latest source/test commit: `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`; complete repository offline Node.js regression run [50470790534](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470790534) completed SUCCESS on that exact commit. It requires nonblank active and effective Apps Script identities to both match the configured owner before first-Administrator bootstrap. This is source/offline evidence only; no live Apps Script editor or web-app context was tested. The previous source/test commit `a51dc694e6bcca6d1372b9af51148c2642020e03` also passed run 50469793652.
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029. Reuse `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`; do not reopen it absent new evidence.
-- WP-02: **ACTIVE — AUDITING**, next package under DEC-028. Use `WP02_BASELINE_ASSESSMENT.md`, `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`, and `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md`.
+- WP-02: **ACTIVE — AUDITING**, next package under DEC-028. Use `WP02_BASELINE_ASSESSMENT.md`, `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`, `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md`, and `WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md`.
 - Approved sequence: WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09. WP-09 is live TEST verification/acceptance only after WP-01–WP-08 exit criteria and separate authorization. Do not resume older WP-03 checkpoints as the default.
 - WP-02 register position: 30 finding assignments (25 OPEN, 1 DESIGN_REQUIRED, 4 blank/unresolved); 33 acceptance assignments (all NOT_STARTED); 23 XWP records (all OPEN). Preserve XWP-015 origin UNRESOLVED, XWP-007 origin WP-01|WP-03, and malformed PMS-SEC-023 severity-cell exception. Do not promote status from offline evidence.
 - Current WP-02 boundaries: PMS-SEC-016 requires eight canonical Export grants preflighted before nine source reads and awaits canonical grant resolver plus WP-06 source manifest; PMS-SEC-018 requires trusted owner/editor boundary and no blank-flag seeding; PMS-SEC-019's duplicate global declaration was corrected with a source-contract test but remains OPEN pending full acceptance; PMS-SEC-020 requires entity-specific Deliverables/Approvals decision transitions and canonical fields, not generic Create/Edit. PMS-SEC-007 remains a policy conflict with TST-REF-011; PMS-SEC-008 remains deferred under DEC-019.
 - No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
-- **Next exact action:** continue WP-02 current-source and test reconciliation across all 30 finding assignments, 33 acceptance scenarios and 23 XWPs. Implement only corrections supported by binding canonical contracts; otherwise record precise downstream dependencies rather than adding legacy aliases or guessing workflow semantics. Run the complete free offline Node.js regression suite after code/test changes and record exact commit/run.
+- **Next exact action:** implement and test the deterministic, read-only legacy Role_Permissions snapshot preflight specified in `ROLE_PERMISSION_PREFLIGHT_SPEC.md`, after resolving exact header/registry and alias-version inputs. Keep it separate from target Assignment-scoped grant preflight. In parallel, continue WP-02 finding/test/XWP reconciliation; do not execute any seed or migration, weaken bootstrap identity checks, or promote statuses from offline evidence.
 
+
+## CURRENT SESSION CHECKPOINT — permission bootstrap and source-preflight review — 2026-12-19
+
+**Review baseline:** `d714e3812e0cf3e3723b86052217e16e1a16485b`. **Documentation checkpoint commit:** `0a40a6a5b7d3aab09d066bac16df3234d0950f76`.
+
+### Completed
+- Rechecked the live authoritative branch and current continuation instructions before resuming.
+- Inspected `Security.gs`, `Database.gs`, the approved canonical grant field dictionary, target physical design, migration contract, preflight specification and existing security tests.
+- Confirmed the public legacy `initializeDefaultRolePermissions()` still invokes `seedDefaultPermissions_()`; the broader `runPMSecurityMigration_()` also calls the same legacy seed. Neither is safe as target grant initialization.
+- Confirmed the existing resolver's role/module map does not provide deterministic whole-snapshot duplicate quarantine required by the read-only source preflight.
+- Recorded the full evidence and receiving boundaries in `WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md`.
+
+### Limitations and status
+No source/test behavior was changed. No live permission snapshot was accessed, no seed/migration/bootstrap function was run, and no spreadsheet, Script Property, deployment or environment was changed. PMS-SEC-018/TST-SEC-020, PMS-SEC-019/TST-SEC-021, PMS-SEC-009/TST-SEC-004 and DEP-102/DEP-107/DEP-125 remain open/not started as previously recorded. WP-02 remains AUDITING. The current offline CI evidence remains the prior exact-HEAD success; this documentation-only checkpoint does not constitute a new source/test run.
+
+### Next exact action
+Implement the deterministic read-only legacy Role_Permissions snapshot preflight against explicit frozen input and versioned registries, with stable diagnostics and tests for headers, IDs, normalized role/resource identity, duplicate composite keys, strict Boolean values, coverage and applicability. Do not connect it to a live sheet or any seed/migration path. Keep the target assignment-grant preflight separate and blocked on WP-03/WP-04 contracts.
 
 ## CURRENT SESSION CHECKPOINT — fail-closed bootstrap active identity — 2026-12-19
 
