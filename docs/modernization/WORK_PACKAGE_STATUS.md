@@ -1893,3 +1893,8 @@ A complete recursive tree review found 143 branch entries and reused the existin
 ## WP-01 INTEGRATED LOGICAL CONTRACT DRAFT — 2026-12-19
 
 Section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md now consolidates the proposed logical rules for: five-level hierarchy and 100% scope; summary versus terminal work packages; typed schedule graph using the existing audited edge proposal; Project calendar/date mapping; existing Project/Module milestone boundary; immediate-child progress roll-up; separate Quality Acceptance; single-attribution EVM; and preservation/legacy exceptions. This is a design-review proposal, not yet a frozen contract. WP-01 remains AUDITING. Next: verify each rule against all rows in the hierarchy consumer matrix and identify any remaining consumer/ownership gaps; then prepare the bounded WP-01 sign-off and package handoffs.
+
+
+## WP-01 CONSUMER COVERAGE CHECK — 2026-12-19
+
+The hierarchy consumer matrix now includes the existing Milestone, Project Calendar and Project Baseline consumers and maps every listed consumer to the integrated logical contract sections 8.1–8.6. Coverage is complete at the design level; this does not prove runtime conformance or close findings/tests. The remaining WP-01 decision is whether current Project/optional Module milestone scope is sufficient or a direct terminal work-package link is essential. WP-01 remains AUDITING.
