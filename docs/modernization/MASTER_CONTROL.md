@@ -1590,3 +1590,8 @@ WP-01 remains AUDITING. All 17 finding assignments OPEN, 18 acceptance scenarios
 ## FINAL BRANCH-WIDE VERIFICATION — 2026-12-19
 
 Final verified authoritative HEAD: `06eef97c94cc4b18dd259cb27e7b52ef032b928e`. Comparing the branch-wide review start `62e816c6a04df3ff0978a220c81fb639e5f8b150` to this HEAD shows exactly seven commits, and all seven changed documentation files only: MASTER_CONTROL, NEXT_SESSION_CONTINUATION_PROMPT, SESSION_HANDOFF, WORK_PACKAGE_STATUS, WP01_BASELINE_ASSESSMENT, WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL and WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION. No application source, tests, schemas, registers or runtime files changed in this tranche. The final GitHub compare against `main` reports 3,321 commits ahead and 4 behind; the history is divergent and no merge/rebase was performed. No Actions run was returned for the documentation-only final HEAD. The prior offline regression result remains the earlier exact-commit evidence, not a test of this documentation-only HEAD.
+
+
+## WP-01 INTEGRATED LOGICAL CONTRACT DRAFT — 2026-12-19
+
+Section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md consolidates the proposed WP-01 logical architecture contract. It reuses the existing audited typed dependency edge matrix and calendar/milestone field contracts rather than creating parallel models. The proposal covers the five-level hierarchy, summary/terminal work-package distinction, schedule graph, Project calendar mapping, current Project/Module milestone boundary, progress roll-up, separate acceptance, one-time EVM attribution and legacy preservation. Status remains proposed/AUDITING, not frozen. Next: validate the contract against every hierarchy consumer and prepare bounded handoffs to WP-02 through WP-08.
