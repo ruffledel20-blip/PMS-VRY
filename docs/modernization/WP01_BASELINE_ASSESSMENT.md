@@ -151,3 +151,8 @@ The standards reference baseline has been rechecked against official ISO/PMI/GAO
 ## 12. Standards currency correction — 2026-12-19
 
 The standards reference baseline has been rechecked against official ISO/PMI/GAO sources. ISO 21511:2026 (published 2026-12-02) replaces ISO 21511:2018; ISO 21508:2026 (published 2026-02-06) replaces ISO 21508:2018; ISO 21512:2024 has Amendment 1:2026; ISO 21502:2020 remains the published project-management guidance edition while its revision proceeds; PMI PMBOK Guide Eighth Edition was published November 2025; GAO-16-89G remains the public Schedule Assessment Guide. The WP-01 standards baseline is updated accordingly. This is a documentation correction only; no finding, test or gate is closed.
+
+
+## 13. Schedule/work-package/progress source reconciliation — 2026-12-19
+
+A source-backed assessment is now recorded in [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md). It verifies that the progress calculator derives parent values from immediate children and rejects invalid direct-parent Sub-Tasks, while the schedule dependency resolver still uses unqualified IDs across Activity/Task/Sub-Task and does not enforce terminal-only eligibility. Activity dependencies and lower-node dependencies follow separate write paths. EVM evidence supports one execution node plus optional Activity ancestry and Module context, but does not currently enforce terminal-only measurement. The terminal work-package model therefore remains a logical recommendation requiring a consistent consumer contract and bounded implementation. No source/test/physical schema/live data change occurred.
