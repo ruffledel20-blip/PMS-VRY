@@ -411,3 +411,13 @@ This review confirms artifact existence and identifies evidence gaps; it is not 
 ## 23. PMS-SEC-021 current-source correction reconciliation — 2026-12-19
 
 A current Code.gs recheck confirms both `apiSaveProgressLog` and `apiReviewProgressLog` now call `assertPermission_('Project_Schedule', 'edit', pid)` before the linked Activity write. The existing offline source-contract test in `security_rpc_target_controls.test.js` checks both functions and authorization-before-write ordering. The Master Audit finding description/recommendation now reflect this source correction; PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED pending behavioral/no-side-effect, UI, rollback and isolated TEST evidence. This corrects the stale prior finding narrative without promoting status.
+
+
+## 24. WBS reference and Project-name disclosure corrections — 2026-12-19
+
+Two current-source defects were corrected in Code.gs:
+
+1. Procurement/Financial and Team Workload readers now return an empty Module/WBS reference list unless current source `WBS_Schedule.view` is granted (or caller is trusted Administrator). Restricted WBS rows are not read. The canonical target resource remains `Project_Schedule`; current WBS_Schedule is a source-era compatibility key only and must be retired through the canonical resource transition, not treated as a target alias or dual grant.
+2. Team Workload now reads Project names only when `Projects.view` is granted (or caller is trusted Administrator). Without it, workload roll-ups use Project_ID labels and preserve existing assigned/global workload scope.
+
+Two source-contract tests were added to `tests/security_rpc_target_controls.test.js`. GitHub Actions run 50468950255 passed 281/281 repository tests on exact source/test commit `81b8458224a52628625c8759720ad3cde6b96dca`. This is offline regression evidence only; TST-SEC-017 and TST-SEC-019 remain NOT_STARTED and PMS-SEC-015/017 remain OPEN pending full behavioral, UI and isolated TEST evidence. No live data was accessed.
