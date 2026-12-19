@@ -164,3 +164,22 @@ The live 128-row Component Dependency Register was checked for the remaining sch
 Additional register checks confirmed DEP-072 still contains malformed/blank type/status fields and DEP-129 remains an open cross-domain schema/consumer parity dependency. Neither is reclassified or repaired here. DEP-117/119/127 remain open quantity/progress-method/derived-write dependencies; WP-01's rules prohibit unlike-unit aggregation and require downstream validation/authorization parity.
 
 **Review outcome:** the architecture handoff is now explicit for these four material source dependencies. WP-01 remains DESIGN, proposed/not frozen, until the complete exit checklist and final logical contract review are evidenced. No application source, test, schema, register status, live data, TEST/Production, migration or deployment was changed.
+
+
+## 11. Final architecture and traceability review — 2026-12-19
+
+The final WP-01 crosswalk review has now been compared against the current authoritative Master Audit, Test and Acceptance, Cross-Work-Package Dependency and Component Dependency registers.
+
+**Register identity verification:**
+- 17/17 Master Audit finding IDs assigned to WP-01 match the crosswalk.
+- 18/18 Test and Acceptance scenario IDs assigned to WP-01 match the crosswalk.
+- 18/18 Cross-Work-Package records involving WP-01 match the crosswalk, using the exact registered originating package(s) or affected-package list. Combined origin values are retained without selecting an inferred lead.
+- Component Dependency Register contains 128 data rows and no WP assignment field. Its WP-01-facing source-topic crosswalk remains a relevance/hand-off map, not a new ownership assignment.
+
+The acceptance crosswalk now distinguishes WP-08 offline test execution from WP-09 live TEST execution. WP-09 owns only the live portion expressly required by a scenario and only after WP-01–WP-08 exit and separate TEST authorization. It also records the exact originating package(s), counterpart package boundaries and closure evidence conditions for all 18 XWP records. No source register status, assignment, origin value or mapping was changed.
+
+The Activity scope-versus-schedule question is resolved at proposed logical design level: every Activity is a WBS scope element; a terminal Activity may be a work package and CPM node, while an Activity with Task children is summary-only and is not independently CPM-eligible. The existing typed schedule edge families remain separate from WBS parent links. Runtime conformance remains downstream.
+
+The current Milestone recommendation remains A-08: retain the Project-owned, optional same-Project Module-scoped Project Controls record; do not add a direct work-package FK or CPM milestone feature in the current baseline. This is the minimum-scope technical recommendation, not a new feature or physical schema authorization.
+
+**Technical review outcome:** all 13 proposed logical architecture decisions have a coherent proposed disposition; hierarchy, schedule, calendar/baseline, progress/acceptance/EVM, lifecycle/preservation, consumer coverage and package boundaries are documented. No unresolved WP-01 logical question has been identified in this review. The design is ready for formal owner acceptance/freeze review, but **WP-01 remains DESIGN — NOT FROZEN** until the integrated contract and A-08 Milestone boundary are accepted and the tracking records are reconciled. This review does not close global findings, tests, XWPs or component dependencies, and does not authorize implementation, schema, live data, TEST, migration or deployment.
