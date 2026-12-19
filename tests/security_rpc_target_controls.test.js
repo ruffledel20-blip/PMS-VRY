@@ -242,3 +242,37 @@ test('Direct lifecycle and progress-review RPCs reject non-Boolean flags before 
   assert.ok(review.includes("if (typeof applyToSchedule !== 'boolean') throw new Error('applyToSchedule must be a Boolean.');"));
   assert.ok(review.indexOf("typeof applyToSchedule !== 'boolean'") < review.indexOf('LockService.getScriptLock()'));
 });
+
+test('Role_Permissions identity validator rejects blank, unknown and duplicate composite identities', () => {
+  const vm = require('node:vm');
+  const helper = body(security, 'assertRolePermissionIdentityIntegrity_');
+  const context = {
+    REQUIRED_SYSTEM_ROLES: ['administrator', 'project manager'],
+    SYSTEM_MODULES: ['Projects', 'Progress'],
+    normalizeRoleName_: value => String(value || '').trim().toLowerCase()
+  };
+  vm.runInNewContext(helper, context);
+  const validate = context.assertRolePermissionIdentityIntegrity_;
+  assert.equal(validate([
+    { Role_Name: 'Administrator', Module_Name: 'Projects' },
+    { Role_Name: 'Project Manager', Module_Name: 'Progress' }
+  ]), true);
+  assert.throws(() => validate([
+    { Role_Name: 'Administrator', Module_Name: 'Projects' },
+    { Role_Name: 'administrator', Module_Name: 'Projects' }
+  ]), /duplicate Role_Name\/Module_Name identity/);
+  assert.throws(() => validate([{ Role_Name: '', Module_Name: 'Projects' }]), /unknown or blank Role_Name/);
+  assert.throws(() => validate([{ Role_Name: 'Administrator', Module_Name: 'Legacy_Unknown' }]), /unknown or blank Module_Name/);
+  assert.throws(() => validate([{ Role_Name: 'Unrecognized Role', Module_Name: 'Projects' }]), /unknown or blank Role_Name/);
+});
+
+test('Role_Permissions resolver, additive seed and policy update preflight identity integrity before mapping or writes', () => {
+  const resolver = body(security, 'getEffectiveRolePermissions_');
+  const seed = body(security, 'seedDefaultPermissions_');
+  const policy = body(security, 'applyManagementViewAllPagesPolicy_');
+  assert.ok(resolver.indexOf('assertRolePermissionIdentityIntegrity_') < resolver.indexOf('configured['));
+  assert.ok(seed.indexOf('assertRolePermissionIdentityIntegrity_') < seed.indexOf('insertRecord_'));
+  assert.ok(seed.indexOf('assertRolePermissionIdentityIntegrity_') < seed.indexOf('updateRecordById_'));
+  assert.ok(policy.indexOf('assertRolePermissionIdentityIntegrity_') < policy.indexOf('updatePlans.forEach'));
+  assert.ok(policy.indexOf('assertRolePermissionIdentityIntegrity_') < policy.indexOf('insertPlans.forEach'));
+});
