@@ -421,6 +421,9 @@ The canonical Project → Module → Activity → Task → Sub-Task hierarchy re
 
 The user clarified the programme's practical purpose: **manage projects and make project information easier to present to clients**. This scope direction supersedes any tendency to expand the programme into a broad corporate-governance or enterprise-document-management platform.
 
+
+The working WP-01 conceptual model is recorded in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). It keeps the five-level scope/execution hierarchy distinct from the typed schedule dependency graph. CPM parent-child hierarchy does not imply predecessor logic; Activity/Task/Sub-Task scheduling eligibility, summary/work-package behavior, typed endpoints, milestone traceability, project calendar treatment and progress/EVM anti-double-counting remain explicit design decisions.
+
 ### Product priorities
 1. Manage projects using the binding hierarchy **Project → Module → Activity → Task → Sub-Task**.
 2. Make project status, progress, schedule, milestones, deliverables, issues/risks and supporting evidence easy to understand.
