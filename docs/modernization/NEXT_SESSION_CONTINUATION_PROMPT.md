@@ -2894,3 +2894,17 @@ Current source and UI were rechecked after the bootstrap correction. Both Delive
 This confirms PMS-SEC-020 remains a current source defect. No patch was applied because a safe correction requires an approved entity-specific transition map, initial-state rules, required evidence/reason rules and decision actor/time fields, plus the receiving WP-05 server command and WP-07 UI separation. Guessing or collapsing the two status vocabularies would silently change workflow semantics. The existing canonical contract in \`WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md\` remains the receiving interface; do not add a parallel endpoint or status normalization in WP-02.
 
 PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED. All 23 XWPs remain OPEN; WP-02 remains AUDITING. No register status, package gate or acceptance result is promoted.
+
+
+## CURRENT SESSION CHECKPOINT — second public bootstrap wrapper identified — 2026-12-19
+
+**Branch:** `modernization/control-baseline`. This is a documentation-only evidence correction; the current branch HEAD must be re-verified at the next session.
+
+- Re-read `FreshDatabaseAdminBootstrap.gs`, `InitialSetup.gs` and `tests/security_rpc_target_controls.test.js`.
+- Confirmed two public top-level bootstrap wrappers: `initializeFirstAdministrator(databaseSpreadsheetId)` and `initializeConfiguredTestAdministrator()`. The TEST convenience wrapper reads `PM_TEST_DATABASE_SPREADSHEET_ID` and calls the same internal bootstrap implementation.
+- Both wrappers reach `initializeFirstAdministratorForSpreadsheet_`, whose shared pre-lock and post-lock checks require nonblank active and effective user identities to equal `PM_DATABASE_BINDING_OWNER_EMAIL`. The internal implementation is underscore-suffixed; both wrappers are public globals and may be callable through `google.script.run` unless the actual deployment/context and invocation controls deny them.
+- Existing source-contract test counts only `initializeFirstAdministrator` declarations and does not enumerate every public bootstrap wrapper or establish browser-call denial. Correct the overbroad interpretation of “one public bootstrap entry point”: one named first-Administrator declaration remains, but a second public TEST convenience wrapper exists.
+- Updated PMS-SEC-019 and TST-SEC-021 evidence/acceptance wording to name both wrappers. Statuses remain PMS-SEC-019 OPEN and TST-SEC-021 NOT_STARTED; no finding, test, XWP, dependency, package or gate was promoted.
+- No source/test code, Script Properties, spreadsheet, permission row, deployment, migration, TEST/DEVELOP/Production or credential was accessed or changed. No bootstrap function was invoked. No tests were run; the prior 282/282 offline CI evidence remains tied to source/test commit `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`, not these documentation edits.
+
+**Next action:** continue WP-02 evidence reconciliation. Treat both public wrappers as one shared bootstrap security boundary; do not claim direct browser-call denial from source identity checks. Preserve the requirement to verify actual owner/editor roster, deployment execution mode and both wrapper invocation paths in separately authorized isolated TEST. Do not invoke bootstrap or change the guard to work around missing active identity.
