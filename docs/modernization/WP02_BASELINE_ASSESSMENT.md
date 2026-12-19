@@ -259,3 +259,53 @@ GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/act
 This is current-source static revalidation plus reuse of existing offline-test coverage. It does not close any Master Audit finding, acceptance scenario, component dependency or XWP record; it does not alter blank/unresolved statuses or origins. No source, test, permission row, schema, live spreadsheet, TEST/DEVELOP/Production resource, migration or deployment was changed.
 
 **Next:** finish the remaining finding-by-finding consumer review against the exact register rows, then create the WP-02 finding/test/XWP disposition and receiving-package handoff crosswalk. Prioritize the full Project Assignment/session consumer inventory, bearer-token lifecycle, action and export authorization, and test-owner mapping. Keep all global statuses unchanged until their registered evidence is produced.
+
+
+## 13. Branch-wide existing-work reconciliation and traceability checkpoint — 2026-12-19
+
+This checkpoint was performed against the complete recursive branch tree and recent commit history, not only the previous session handoff. The branch tree contains 145 paths. Comparing the successful offline source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` with the reviewed branch HEAD `7a1a091de640005a6be68a1d79c1bf77d19e02bf` shows 46 intervening commits and documentation-only file changes; no application source or test file changed in that range. The successful Actions run 50456070695 therefore remains applicable to the unchanged source/test blobs, but it is not a fresh run on the documentation HEAD or live acceptance.
+
+### 13.1 Existing artifacts and implementation reused
+
+The branch-wide inventory confirmed that the existing permission contract, canonical namespace, resource/action coverage, PMO disposition, identity/assignment, migration preflight, RPC correction, and WP-01/WP-02 impact artifacts already cover the bulk of the design and source census. Their exact reuse inventory is consolidated in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` §2. Do not restart these audits or create duplicate endpoint/resource matrices.
+
+Existing focused offline suites comprise 70 tests across five files: 18 assignment identity, 20 RPC ingress/replay, 14 RPC target-control, 13 EVM replay and five Governance replay tests. These tests are evidence of existing source-contract coverage, not automatic closure of the 25 registered WP-02 acceptance assignments.
+
+Current source has 60 durable idempotent mutation endpoints, 29 explicit approved replay policies and 31 endpoints that remain fail-closed. This agrees with the 29-policy count in this assessment's earlier §10; older RPC audit sections showing 20/40 or 21/39 are historical implementation checkpoints only.
+
+### 13.2 Exact API schema count correction
+
+A fresh exact parse of current `Security.gs` constants corrects older endpoint-count statements:
+
+| Contract | Current count |
+|---|---:|
+| Private API allowlist | 108 unique endpoints |
+| Request schemas | 110 entries (108 private endpoints plus `apiLoginWithPassword` and `apiLogout`) |
+| Response schemas | 100 entries (includes public `apiGetPublishedClientDeckByToken`) |
+| Private allowlisted endpoints missing response schema | 9 |
+
+The nine private response-schema omissions are `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiExportUnifiedPmoDigest`, `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWeeklyReport` and `apiLoginWithGoogleCredential`. Older source audit text and the current TST-API-001 description refer to eight omissions; the acceptance specification must be reconciled to nine. No schema was added or changed in this review.
+
+### 13.3 Register traceability and integrity
+
+The new `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` transcribes all 30 WP-02 Master Audit finding assignments, all 25 acceptance scenario assignments and all 23 XWP records involving WP-02. It preserves exact origin/affected-package values, direct test references only where registered, and explicit non-mappings where no source evidence exists.
+
+The crosswalk confirms the existing status distribution: 25 OPEN, one DESIGN_REQUIRED and four blank/unresolved findings; all 25 acceptance assignments remain NOT_STARTED; all 23 XWP records remain OPEN. `XWP-015` retains origin `UNRESOLVED`; `XWP-007` retains combined origin `WP-01|WP-03`. No global register status or origin was modified.
+
+A separate Master Audit data-quality exception was observed: the `PMS-SEC-023` Severity cell contains the string beginning `HIGH A 28×9 applicability baseline...` rather than one canonical severity value. The row remains structurally 11 columns wide and its status remains OPEN, but the severity cell must be preserved as an unresolved register-integrity exception; no severity was guessed or corrected.
+
+The Test and Acceptance Register has no individual offline-test-owner or live-TEST-owner columns. The crosswalk therefore records package assignments only and does not invent people or ownership.
+
+### 13.4 DEC-019 acceptance-scope conflicts to reconcile before implementation
+
+- `TST-API-003` / `XWP-038` still describe durable PMO digest email duplicate-send protection, while DEC-019 and current source block/defer dispatch. Do not implement dispatch; reconcile the scenario to prove blocked/no-side-effect behavior unless a separate formal decision authorizes it.
+- `TST-SEC-005` / `XWP-025` describe PMO portfolio snapshot authorization, while DEC-019 and current source block snapshot capture/read. Reconcile the scenario to the binding deferred boundary before implementation.
+- `TST-SEC-003` / `XWP-023` describe token revocation/expiry, while DEC-019 defers the separate bearer-token lifecycle capability. Preserve the public-token lifecycle gap and do not add token-management endpoints without a separate approved decision.
+
+These are test/design alignment issues, not changes to binding decisions or register status.
+
+### 13.5 Disposition and next action
+
+The branch-wide review found substantial completed work and no intervening application/test changes. The next WP-02 work is therefore limited to: (1) reconcile the nine response-schema omissions and TST-API-001 acceptance count; (2) finish exact finding-to-test assertion mapping using the existing suites; (3) complete XWP counterpart handoff conditions without changing origins; (4) reconcile the three DEC-019 scenario conflicts; and (5) complete bearer-token public-reader lifecycle disposition.
+
+No source, test, permission row, schema, spreadsheet, environment, migration, token, trigger, email or deployment was changed or accessed. No audit finding, acceptance scenario, dependency, gate or WP-02 status was closed.
