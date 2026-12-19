@@ -1642,3 +1642,11 @@ Targeted source revalidation confirms that several historical findings now have 
 ## WP-02 ADDITIONAL SOURCE FINDINGS — 2026-12-19
 
 Further current-source review (see `WP02_BASELINE_ASSESSMENT.md` §11) confirms the Admin role matrix is read-only, fixed PMO role guards remain, the public Apps Script migration wrapper lacks an enforced environment guard, duplicate first-Administrator bootstrap names remain, Client Presentation bearer retrieval has no observed expiry/revocation check, generic Project Controls writes do not enforce Approve, Progress→Activity writes lack explicit Activities.edit, WBS lifecycle uses Edit, Change Approval Pending stage uses Edit rather than Create, and archive reason is not passed into audit. Archived Project ordinary update is now rejected, while archive/restore still uses Projects.edit. WP-02 remains AUDITING and no global status is changed.
+
+## WP-02 CURRENT-SOURCE REVALIDATION CHECKPOINT — 2026-12-19
+
+WP-02 remains the active package (AUDITING) following WP-01 design closure under DEC-029. Current-source consumer revalidation, exact source fingerprints, assignment identity findings, confirmed gaps and existing offline test coverage are recorded in `WP02_BASELINE_ASSESSMENT.md` §12. The review reuses existing security/permission audits and focused tests; it does not change global finding/test/dependency statuses or authorize source/runtime/schema/live-environment changes.
+
+The latest exact offline CI run 50456070695 succeeded on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`. Forty-one commits to `7f20a6ebb73e264b618e5561429642f2a7035f9c`, plus the subsequent WP-02 documentation update, changed documentation only. This is applicable prior offline evidence, not a fresh run on the current documentation HEAD and not live TEST acceptance.
+
+Next milestone: finish WP-02 current-source consumer review and create the 30-finding / 25-acceptance / 23-XWP disposition and receiving-package handoff crosswalk. Preserve unresolved and combined origins and all global statuses.
