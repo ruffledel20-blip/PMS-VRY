@@ -2583,3 +2583,8 @@ Read [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROG
 ## WP-01 NEXT CHECKPOINT — milestone/calendar contract and acceptance traceability — 2026-12-19
 
 Milestone source review is partly complete: Milestones are separate cross-module control records, Module archive guards inspect `Main_WBS_ID`, and the Gantt/CPM payload does not currently include Milestone nodes. Project-calendar read/version/assignment APIs and immutable baseline calendar ID/version capture exist; the adapter conditionally maps CPM dates against the assigned calendar. Next inspect the underlying milestone field contract and calendar mapper implementation, then map all 18 WP-01 acceptance scenarios and 18 WP-01 XWP records to the architecture rules. Keep the leaf-work-package model as a recommendation until these interfaces and legacy exception boundaries are fully reconciled. No source, tests, physical schema or live environment changes in this documentation tranche.
+
+
+## WP-01 NEXT CHECKPOINT — register crosswalk complete — 2026-12-19
+
+Read [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md). The complete crosswalk now maps 17 WP-01 audit assignments, 18 acceptance scenarios and 18 XWP dependencies to the canonical architecture questions and package boundaries. All findings remain OPEN, all scenarios NOT_STARTED and all XWP dependencies OPEN. Continue by inspecting the underlying milestone field contract and calendar mapper implementation, then reconcile the proposed terminal work-package/typed schedule model with the source and map any remaining design gaps. Do not change source, tests, physical schema or live environments until the logical design and bounded implementation plan are reviewed.
