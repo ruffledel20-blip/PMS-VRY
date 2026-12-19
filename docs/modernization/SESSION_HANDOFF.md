@@ -9515,3 +9515,13 @@ See `WP02_BASELINE_ASSESSMENT.md` §10 for the current-source delta table. Key c
 ## WP-02 ADDITIONAL SOURCE FINDINGS — 2026-12-19
 
 Further current-source review is recorded in `WP02_BASELINE_ASSESSMENT.md` §11. Key remaining issues: Admin role matrix read-only; fixed PMO role gate; public Apps Script migration wrapper lacks an enforced TEST-only environment guard; duplicate first-Administrator bootstrap names; Client Presentation bearer links lack an observed expiry/revocation check; generic Project Controls writer bypasses Approve action; Progress review lacks explicit Activities.edit for linked Activity mutation; WBS archive/restore uses Edit; Change Approval Pending stage uses Edit rather than Create; archive reason is not passed into audit. Archived Project ordinary update is now blocked, but archive/restore still uses Projects.edit. No global statuses changed.
+
+## LATEST SESSION HANDOFF — WP-02 current-source revalidation — 2026-12-19
+
+Authoritative branch: `modernization/control-baseline`. Latest verified branch HEAD before this handoff update: `de82e1a0df505d6a0373b60943ea967da30d60c6` (WP-02 documentation-only source revalidation commit).
+
+WP-01 is COMPLETE — DESIGN CLOSED under DEC-029. WP-02 is active / AUDITING. Read `WP02_BASELINE_ASSESSMENT.md` §§1–12 before continuing. Current source fingerprints are recorded in §12.1. The latest tranche verified exact Project Assignment helper behavior and re-used existing tests/audits; it did not execute endpoints or change source/tests/schema/live data. Current confirmed gaps and evidence boundaries are recorded in §§12.2–12.6.
+
+Exact offline Actions run 50456070695 succeeded on `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 41 commits through `7f20a6ebb73e264b618e5561429642f2a7035f9c` changed documentation only; the later `de82e1a0df505d6a0373b60943ea967da30d60c6` commit also changed only WP-02 documentation. Do not describe this as a fresh run on the documentation HEAD.
+
+Next action: complete the remaining WP-02 source consumer census and create the 30-finding / 25-acceptance / 23-XWP disposition and handoff crosswalk. Preserve all global statuses, blank values and exact XWP origin values. No grant migration, runtime/source change, physical schema change, live TEST, Production, migration or deployment is authorized by this handoff. WP-09 remains last.
