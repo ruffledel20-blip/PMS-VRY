@@ -405,3 +405,12 @@ The following check distinguishes an artifact's existence from completion of its
 - No receiving package has formally accepted all relevant WP-02 dependencies in the authoritative XWP register.
 
 This check does not alter the 23 XWP OPEN statuses, 33 WP-02 acceptance NOT_STARTED statuses, any Master Audit finding status or any package/gate status. It is a documented artifact-existence and evidence-boundary review only.
+
+
+### 10.7 Consolidated scenario mapping status after controlled additions
+
+After registering TST-SEC-017–TST-SEC-024, supported scenario mapping in this crosswalk covers **28 of 30** WP-02 findings. The two remaining policy gaps are:
+- **PMS-SEC-007:** no-delegation authoring baseline conflicts with the current TST-REF-011 delegated-authoring expectation; requires a binding policy decision before changing either contract.
+- **PMS-SEC-008:** token revoke/expire/rotate lifecycle remains deferred under DEC-019; TST-SEC-003 remains NOT_STARTED and must not be treated as authorization to implement lifecycle.
+
+The Master Audit Register itself still contains explicit test IDs in only 11 of 30 finding-row acceptance-criteria cells; this is intentionally distinct from the broader crosswalk mapping. The Test and Acceptance Register now has 33 WP-02 scenario assignments, all NOT_STARTED. No finding, test, dependency, package or gate is closed by this traceability work.
