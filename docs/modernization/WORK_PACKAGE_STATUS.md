@@ -1,3 +1,19 @@
+## NINE-WORK-PACKAGE STATUS BASELINE — 2026-12-19
+
+| Work package | Current status | Progress summary | Outstanding work | Next milestone |
+|---|---|---|---|---|
+| WP-01 — Architecture and hierarchy | TO BE VERIFIED | Existing hierarchy decisions and audit assignments are present; current package-level closure evidence has not yet been reconciled. | Verify source, hierarchy contracts, findings, dependencies and acceptance criteria; avoid repeating verified work. | Complete WP-01 baseline assessment and establish evidence-backed status. |
+| WP-02 — Security and permissions | TO BE VERIFIED | Existing security decisions and audit assignments are present; current package-level status is not confirmed. | Verify current policy, source enforcement, dependencies and acceptance evidence. | Establish WP-02 baseline when its sequence is reached. |
+| WP-03 — Database schema and data dictionary | AUDITING | Latest consolidated checkpoint records bounded design closure/audit activity. | Preserve existing work; do not continue as default active package ahead of WP-01. | Revisit when WP-01/02 dependencies and sequence permit. |
+| WP-04 — Data migration and reconciliation | TO BE VERIFIED | Existing migration findings and acceptance assignments exist; no current package-level status is confirmed. | Verify mapping, preservation, collision, exception and preflight deliverables. | Establish WP-04 baseline when its sequence is reached. |
+| WP-05 — Backend and business workflows | TO BE VERIFIED | Existing source and offline tests provide partial evidence only; current package-level status is not confirmed. | Verify implementation against approved architecture, schema and authorization contracts. | Establish WP-05 baseline when its sequence is reached. |
+| WP-06 — Reporting, exports and integrations | TO BE VERIFIED | Existing reporting/integration scope and test assignments exist; current package-level status is not confirmed. | Verify calculations, source contracts, scope enforcement and exports. | Establish WP-06 baseline when its sequence is reached. |
+| WP-07 — Frontend and user experience | TO BE VERIFIED | Existing UI source and audit assignments exist; current package-level status is not confirmed. | Verify navigation, forms, permission-aware presentation and workflow coverage. | Establish WP-07 baseline when its sequence is reached. |
+| WP-08 — Testing and deployment readiness | TO BE VERIFIED | Offline Node regression evidence exists, but does not establish overall WP-08 completion or live acceptance. | Verify non-live test coverage, security/readiness evidence, environment preparation and release/rollback procedures. | Establish WP-08 baseline after WP-01–WP-07. |
+| WP-09 — Live testing, verification and acceptance | NOT_STARTED | New package established by DEC-028; it is deliberately sequenced after WP-01–WP-08. | Await closure of WP-01–WP-08, dependency disposition and separate TEST authorization. | Begin authorized TEST integration and end-to-end acceptance only after prerequisites. |
+
+These are current reporting labels, not closure decisions. TO BE VERIFIED means the current package status is not yet evidenced by the latest consolidated checkpoint. WP-03's AUDITING label is retained as the last explicit evidence, but it is not the active execution priority under DEC-028. WP-09 is NOT_STARTED by design. Overall programme and gate status remain separately controlled; no gate is promoted by this sequencing decision.
+
 ## PROGRAMME DECISION — nine-work-package sequence and live TEST acceptance boundary — 2026-12-19
 
 **User-approved direction:** Complete WP-01 through WP-08 before beginning live environment testing, verification and formal acceptance under a new WP-09. The programme is one integrated Project Portfolio & Controls System (PPCS), not nine separate applications.
