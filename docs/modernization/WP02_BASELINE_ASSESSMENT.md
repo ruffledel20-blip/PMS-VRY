@@ -421,3 +421,10 @@ Two current-source defects were corrected in Code.gs:
 2. Team Workload now reads Project names only when `Projects.view` is granted (or caller is trusted Administrator). Without it, workload roll-ups use Project_ID labels and preserve existing assigned/global workload scope.
 
 Two source-contract tests were added to `tests/security_rpc_target_controls.test.js`. GitHub Actions run 50468950255 passed 281/281 repository tests on exact source/test commit `81b8458224a52628625c8759720ad3cde6b96dca`. This is offline regression evidence only; TST-SEC-017 and TST-SEC-019 remain NOT_STARTED and PMS-SEC-015/017 remain OPEN pending full behavioral, UI and isolated TEST evidence. No live data was accessed.
+
+
+## 25. Remaining current-source implementation boundaries — 2026-12-19
+
+Crosswalk §10.10 records the rechecked remaining gaps: PMS-SEC-016 composite schedule export still uses one source-era WBS_Schedule.export gate for nine table groups; PMS-SEC-018 remains a public, weakly owner-checked permission bootstrap that seeds blank flags; PMS-SEC-019 retains duplicate public first-Administrator function names; PMS-SEC-020's shared registry writer still uses only Create/Edit for approval-sensitive outcomes. PMS-SEC-007 remains a policy conflict with TST-REF-011, and PMS-SEC-008 remains deferred under DEC-019.
+
+These items cross WP-03/WP-05/WP-06/WP-07 boundaries and must be implemented against canonical grant/schema contracts, not by adding legacy aliases or parallel approval paths in WP-02. PMS-SEC-021's explicit Project_Schedule.edit source correction and PMS-SEC-015/017 disclosure fixes are separately documented; all associated findings remain OPEN pending formal acceptance. No live functions, permission rows, data or deployment were accessed.
