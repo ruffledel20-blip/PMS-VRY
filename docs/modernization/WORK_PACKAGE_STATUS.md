@@ -1968,3 +1968,7 @@ Current Security.gs exact counts: 108 private allowlist endpoints, 110 request-s
 The 46 commits from the successful offline source/test baseline to the reviewed documentation HEAD are documentation-only; Actions run 50456070695 remains applicable to unchanged source/test blobs, not live TEST acceptance. No source/test/runtime/schema/permission/live data was changed.
 
 **Next:** reconcile response-schema acceptance, exact finding-to-test assertions, XWP counterpart handoffs and DEC-019 scenario conflicts; then complete WP-02 design closure evidence.
+
+## WP-02 ACCEPTANCE SCOPE CORRECTION — 2026-12-19
+
+DEC-019 conflicts found in existing test wording have been reconciled without changing IDs or statuses: TST-API-001 now specifies nine private response-schema omissions; TST-API-003/XWP-038 now test blocked/no-side-effect PMO email dispatch; TST-SEC-005/XWP-025 now test blocked/no-side-effect PMO snapshot capture/read. TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. All affected test statuses remain NOT_STARTED and XWP statuses remain OPEN. No runtime or test code was changed.
