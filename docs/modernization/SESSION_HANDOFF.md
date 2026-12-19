@@ -9465,3 +9465,10 @@ The integrated logical architecture proposal is now in section 8 of WP01_CONCEPT
 ## WP-01 CONSUMER COVERAGE CROSSWALK — 2026-12-19
 
 Added a contract coverage table to WP01_HIERARCHY_CONSUMER_MATRIX.md. Every listed hierarchy/schedule/progress/quality/EVM/lifecycle/UI/report consumer, plus Milestone, Project Calendar and Project Baseline, maps to the integrated logical contract sections 8.1–8.6 and an owning implementation package. This establishes design traceability only; it does not close findings or acceptance scenarios. WP-01 remains AUDITING.
+
+
+## CURRENT SESSION HANDOFF — WP-01 integrated design review — 2026-12-19
+
+Use `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md` as the current WP-01 review baseline. It contains 13 proposed architecture decisions and bounded package handoffs. WP-01 is DESIGN (proposed, not frozen). Recommended milestone boundary: keep the existing Project-owned Milestone record with optional same-Project Module scope; no new direct work-package FK or CPM milestone node by default. The proposal also clarifies that quantity roll-up requires compatible units and a defined basis, and that WP-01 exit requires its own dispositions/handoffs rather than global closure of shared implementation findings or downstream tests.
+
+Next: verify each WP-01 finding, acceptance assignment, XWP dependency and relevant component dependency against authoritative registers; document WP-01's architecture disposition and owner handoff without changing global statuses. Then complete design review/freeze evidence. No source/test/schema/live environment action in this tranche. WP-09 remains last after WP-01–WP-08 closure and separate TEST authorization.
