@@ -1,3 +1,9 @@
+## WP-01 CONCEPTUAL MODEL UPDATE — 2026-12-19
+
+WP-01 remains AUDITING. The standards basis, hierarchy consumer matrix and working scope/WBS-to-schedule recommendation are now recorded in [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md), [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md) and [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). The CPM source review confirmed Activity/Task/Sub-Task are independent CPM nodes, parent-child links do not create precedence, and current CPM does not apply weekends, holidays or resource calendars. Outstanding design decisions include schedule-eligible nodes, summary/work-package behavior, typed endpoints, milestones, acceptance/EVM attribution and calendar rules. No finding/test/gate status is promoted.
+
+---
+
 ## WP-01 INDUSTRY-PRACTICE BASELINE UPDATE — 2026-12-19
 
 WP-01 is being assessed against recognized standards and practices, not legacy source conventions. See [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md) and [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md). The material design blocker is the distinction between deliverable-oriented scope/WBS and the schedule network; current Activity records carry both hierarchy and scheduling semantics. WP-01 remains AUDITING; no findings/tests/gates are closed or promoted.
@@ -15,7 +21,7 @@ No source or test files were changed and no tests were run in this baseline-revi
 
 | Work package | Current status | Progress summary | Outstanding work | Next milestone |
 |---|---|---|---|---|
-| WP-01 — Architecture and hierarchy | AUDITING | Standards baseline (ISO 21502, ISO 21511, PMI PMBOK 8/WBS Practice Standard and GAO Schedule Assessment Guide) and first source consumer matrix documented. | Resolve scope/WBS versus schedule semantics, typed dependency endpoint identity, progress/EVM anti-double-counting and acceptance traceability; map remaining consumers/findings. | Approve the logical scope-to-schedule model and canonical typed hierarchy/relationship contract. |
+| WP-01 — Architecture and hierarchy | AUDITING | Standards baseline, source consumer matrix and working scope/WBS-to-schedule recommendation documented; CPM limitations confirmed from source. | Resolve schedule-eligible node rules, summary/work-package behavior, typed endpoints, milestone links, calendar behavior and progress/EVM anti-double-counting; complete findings/tests crosswalk. | Freeze the standards-informed logical hierarchy, scope-to-schedule and deliverable-acceptance contract. |
 | WP-02 — Security and permissions | TO BE VERIFIED | Existing security decisions and audit assignments are present; current package-level status is not confirmed. | Verify current policy, source enforcement, dependencies and acceptance evidence. | Establish WP-02 baseline when its sequence is reached. |
 | WP-03 — Database schema and data dictionary | AUDITING | Latest consolidated checkpoint records bounded design closure/audit activity. | Preserve existing work; do not continue as default active package ahead of WP-01. | Revisit when WP-01/02 dependencies and sequence permit. |
 | WP-04 — Data migration and reconciliation | TO BE VERIFIED | Existing migration findings and acceptance assignments exist; no current package-level status is confirmed. | Verify mapping, preservation, collision, exception and preflight deliverables. | Establish WP-04 baseline when its sequence is reached. |
