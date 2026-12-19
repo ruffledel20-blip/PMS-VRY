@@ -103,3 +103,18 @@ The consumer rows above were checked against section 8 of WP01_CONCEPTUAL_SCOPE_
 | Project baseline snapshot | §8.3, §8.6 | WP-03 versioned contract; WP-04 legacy preservation; WP-05/06 readers; WP-08 regression |
 
 **Coverage result:** every current hierarchy/schedule/progress/quality/EVM/lifecycle/UI/report consumer in this matrix has a corresponding proposed logical rule and an implementation owner. Remaining gaps are not missing audit coverage; they are unresolved design choices or source defects to be handled in the owning package. The principal WP-01 decision still open is the sufficiency of Module-level milestone traceability versus a justified direct work-package link. This matrix does not close any finding, dependency or acceptance scenario.
+
+
+## 6. Activity scope-versus-schedule semantic disposition — 2026-12-19
+
+The former cross-cutting question in §3.1 (whether Activity is a WBS scope element or a scheduled activity) is resolved in the WP-01 proposed logical contract, sections 8.1–8.2 of `WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md`:
+
+- Activity is always a canonical WBS/scope element under one Module.
+- If an Activity has Task children, it is a summary scope element; its schedule/progress/earned value are derived from eligible children and it is not independently CPM-eligible.
+- If an Activity has no Task children, it may itself be a terminal work package and a CPM schedule node, provided it has bounded scope, accountable ownership and a measurable completion basis.
+- The existing Activity_CPM and EXECUTION_SCHEDULE edge families remain distinct typed precedence relationships. Both dependency endpoints must resolve to terminal eligible work packages in the target model; hierarchy membership never implies precedence.
+- No additional scope entity or Activity-to-schedule mapping table is proposed. WP-03 owns physical representation; WP-05/06 own writer, CPM and reporting conformance; WP-04 classifies conflicting historical parent-level schedule records.
+
+**Disposition:** WP-01 logical semantic question closed at design-proposal level; runtime/source conformance remains OPEN for downstream packages. This is not a finding closure or physical schema authorization.
+
+The remaining formal WP-01 design-review item is acceptance of the integrated logical contract and the minimal Project-owned/optional Module-scoped Milestone boundary. The recommendation is recorded in A-08 and conceptual model §8.4; no direct terminal work-package link or CPM Milestone node is included in the current baseline.
