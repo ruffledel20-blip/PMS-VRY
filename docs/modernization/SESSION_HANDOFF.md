@@ -9460,3 +9460,8 @@ Final verified authoritative HEAD: `06eef97c94cc4b18dd259cb27e7b52ef032b928e`. C
 ## WP-01 INTEGRATED CONTRACT DRAFT — 2026-12-19
 
 The integrated logical architecture proposal is now in section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md. It consolidates hierarchy/100% scope, summary and terminal work-package semantics, typed schedule edges (reusing the existing schedule graph audit), Project calendar behavior, current Milestone boundary, progress methods/roll-up, Quality Acceptance, single-attribution EVM and historical exception preservation. It is a proposed design contract, not yet frozen. Next: verify each rule against every hierarchy consumer row and complete explicit package handoffs. WP-01 remains AUDITING; associated findings OPEN, acceptance scenarios NOT_STARTED and cross-package dependencies OPEN.
+
+
+## WP-01 CONSUMER COVERAGE CROSSWALK — 2026-12-19
+
+Added a contract coverage table to WP01_HIERARCHY_CONSUMER_MATRIX.md. Every listed hierarchy/schedule/progress/quality/EVM/lifecycle/UI/report consumer, plus Milestone, Project Calendar and Project Baseline, maps to the integrated logical contract sections 8.1–8.6 and an owning implementation package. This establishes design traceability only; it does not close findings or acceptance scenarios. WP-01 remains AUDITING.
