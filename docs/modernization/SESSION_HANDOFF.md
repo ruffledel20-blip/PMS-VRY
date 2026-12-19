@@ -9549,3 +9549,7 @@ Read WP02_BASELINE_ASSESSMENT.md §14. TST-API-001 now names nine response-schem
 Read WP02_BASELINE_ASSESSMENT.md §15 and RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md §12. Security.gs now has 109 response schemas: 108 private allowlist endpoints plus the public deck reader. The nine formerly missing private endpoint contracts were added, including a controlled legacy failure allowance for Google login. Seven new tests are in tests/security_rpc_response_contract.test.js. Full offline Actions run 50467099178 passed on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4.
 
 PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. The 31 idempotent endpoints without approved replay policy remain fail-closed; nested request semantic completeness remains open. No live TEST/Production acceptance occurred.
+
+## ADDENDUM — endpoint crosswalk parity — 2026-12-19
+
+Read WP02_BASELINE_ASSESSMENT.md §§15–16 and RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md §§12–13. The 108-row endpoint authorization draft now matches the 108-name private API allowlist. The sole previously missing row, apiExportUnifiedPmoDigest, has been added with the exact nine-source Export union and DEC-019 no-dispatch boundary. The row remains DRAFT_NOT_APPROVED. All 108 private endpoints have response schemas; full offline Actions run 50467099178 passed on source/test HEAD cc07479de4c095a65258929550f4408efb9754e4. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED. No live TEST/Production acceptance occurred.
