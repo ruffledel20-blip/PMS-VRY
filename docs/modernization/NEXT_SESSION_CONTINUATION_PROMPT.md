@@ -1,3 +1,18 @@
+## CURRENT SESSION CHECKPOINT — WP-02 bootstrap register and acceptance wording reconciliation — 2026-12-19
+
+**Verified branch HEAD before this documentation-only tranche:** `454955d2f29865ce1329f697a507e8d13fa62fc0`.
+**Existing source/test regression evidence:** [GitHub Actions run 50478272106](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50478272106) passed 282/282 on source/test HEAD `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`. No tests were rerun for these documentation-only edits; this does not establish live Apps Script/Sheets acceptance.
+
+- Reconciled PMS-SEC-019's Master Audit Register affected-component, current-source evidence, recommendation and acceptance text with current source: one public fresh-database initializer remains; the legacy allowlist initializer is retired and non-executable.
+- Reconciled TST-SEC-021 wording to test the single surviving fresh-database bootstrap contract, absence of the executable legacy initializer, the actual owner/editor invocation boundary and the separately verified fresh TEST target. The prior wording incorrectly expected two distinct bootstrap entry points.
+- Preserved PMS-SEC-019 = OPEN and TST-SEC-021 = NOT_STARTED. No finding/test/XWP/dependency/package/gate status was promoted.
+- The surviving function remains public at Apps Script global scope. Source assertions do not prove editor-only invocation or direct browser-call denial under the actual deployment. Owner/editor roster, deployment mode and live resolution remain unverified.
+- No runtime/test code, permission rows, spreadsheet, Script Property, deployment, migration or environment was changed. No bootstrap/seed function was invoked.
+
+**Next action:** continue WP-02 evidence reconciliation and preserve the unresolved editor-only invocation boundary. Do not claim TST-SEC-021 acceptance until static project and separately authorized TEST evidence satisfy its revised criteria. No live Apps Script/Sheets action is authorized by this checkpoint.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-019 evidence reconciliation — 2026-12-19
 
 **Verified branch HEAD before this documentation tranche:** `610297af03598548f9f0588ffd6765a77db7ccba`.
