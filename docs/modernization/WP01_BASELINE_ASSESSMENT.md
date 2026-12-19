@@ -136,3 +136,8 @@ No source, test, physical schema or environment was changed in this standards/ca
 Further source inspection of `buildAppsScriptExecutionCpmSummary_` and `buildAppsScriptCpmSummary_` confirms that Activity, Task and Sub-Task records are placed in one CPM node set, while the CPM calculation uses explicit predecessor/successor records and does not derive schedule logic from the parent-child hierarchy. The helper requires integer baseline duration and integer lag/lead values; its returned calendar note explicitly states weekends, holidays and resource calendars are not applied. This is a material conformance gap to resolve in the schedule design/implementation packages, not a reason to replace the existing engine without analysis.
 
 The working architecture recommendation is in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). It is not yet frozen. WP-01 must decide schedule-eligible nodes, summary versus work-package scheduling, typed dependency endpoints, milestone links and anti-double-counting rules before handoff to WP-03/WP-05/WP-06.
+
+
+## 11. Refined working model — terminal work packages — 2026-12-19
+
+The working recommendation now assigns schedule and objective progress to terminal Activity/Task/Sub-Task nodes. Activity or Task nodes with children are summary scope elements; their dates/progress are derived from child work packages. Module remains a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages, never inferred from parent-child membership. Existing parent-level schedule/dependency/progress/EVM records must be preserved and explicitly dispositioned; do not automatically move or discard them.
