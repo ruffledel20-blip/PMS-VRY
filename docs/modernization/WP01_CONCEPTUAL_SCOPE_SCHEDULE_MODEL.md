@@ -37,11 +37,12 @@ This hierarchy represents a standards-aligned WBS only where each node is delive
 Use a separate directed schedule-dependency graph over the schedule-eligible hierarchy records. The parent-child relationship remains the WBS/scope hierarchy; predecessor/successor edges remain schedule logic.
 
 - Every dependency endpoint is a typed reference: (entity type, record ID), scoped to one Project.
+- Only terminal Activity/Task/Sub-Task work-package nodes are CPM-eligible in the working model; summary nodes are not independently scheduled in the same scope branch.
 - Supported relationship semantics remain explicit: FS, SS, FF and SF, with controlled lag/lead and cycle prevention.
 - Parent-child membership does not automatically create a predecessor/successor dependency.
-- Every schedule activity must trace to the scope/work package it contributes to.
-- Do not permit a summary parent and its detailed children to earn or schedule the same work twice. Where a parent is decomposed into scheduled child work packages, the parent should be a summary/roll-up item unless an explicit non-overlapping planning rule says otherwise.
-- Project and Module are summary/scope containers by default, not CPM nodes. Activity/Task/Sub-Task may be CPM nodes only when they represent discrete schedulable work.
+- Every schedule activity must trace to exactly one terminal scope/work-package node and its deliverable/acceptance basis.
+- Do not permit a summary parent and its detailed children to earn or schedule the same work twice. When a parent is decomposed into children, the parent is a summary/roll-up item; its dates/progress are derived from the child work packages.
+- Project and Module are summary/scope containers, not CPM nodes. Activity/Task/Sub-Task are CPM nodes only when they are terminal work packages.
 - Milestones remain zero-duration control events and must be traceable to the schedule/scope they govern; WP-01 defines the relationship while WP-06 owns reporting and CPM implementation detail.
 
 This model preserves the existing graph approach and does not imply a new physical table. The physical representation of typed predecessor/successor endpoints is WP-03's responsibility after the logical contract is approved.
@@ -49,8 +50,8 @@ This model preserves the existing graph approach and does not imply a new physic
 ### 2.3 Work packages and control points
 
 - A work package is the lowest practical scope component that can be assigned, estimated, scheduled, resourced, monitored and accepted.
-- The terminal node can be an Activity, Task or Sub-Task depending on the project's complexity; do not force empty placeholder levels.
-- A control account is a management/control point where scope, schedule, budget and responsibility are integrated. It may be located at an appropriate Module or lower scope level; do not assume every Module is a control account.
+- The terminal node is an Activity, Task or Sub-Task depending on the project's complexity; do not force empty placeholder levels. The terminal node is the unit of schedule logic and objective progress measurement in this working model.
+- A control account is a management/control point where scope, schedule, budget and responsibility are integrated. It may be located at an appropriate Module or lower summary level; do not assume every Module is a control account.
 - No new persisted entity is required solely to name a work package or control account. Reuse the existing hierarchy and approved cost/resource/schedule records where their semantics are sufficient.
 
 ### 2.4 Deliverables and acceptance
@@ -63,7 +64,7 @@ This model preserves the existing graph approach and does not imply a new physic
 ### 2.5 Progress and performance
 
 - Maintain separate baseline, current plan/forecast and actual values.
-- Define progress at the lowest practical measurable work package or approved control point.
+- Define progress at the terminal measurable work package; parent summary progress is derived from child work packages. An approved control account may aggregate these results but must not earn the same scope again.
 - Distinguish self-reported progress, objectively verified progress, accepted quantity and schedule/time progress.
 - Select a method appropriate to the work: weighted milestones/steps, physical quantity, deliverable acceptance, or another explicitly approved method. Duration elapsed is not automatically physical accomplishment.
 - Roll up only with a documented basis (approved weights, quantities, accepted value or other selected method); no blind averaging.
@@ -89,13 +90,13 @@ This model preserves the existing graph approach and does not imply a new physic
 
 ## 5. Decisions still required before WP-01 freeze
 
-1. Confirm the exact definition of Activity and when it is schedule-eligible versus summary scope.
-2. Define the rule that prevents simultaneous parent/child schedule and earned-value double counting.
-3. Define the logical typed dependency endpoint shape and the set of schedule-eligible entity types.
-4. Confirm how milestone records link to scope and schedule nodes.
-5. Define the work-package terminal-node rule and required minimum management attributes.
-6. Confirm the acceptance evidence link and exact EVM measurement attribution.
-7. Confirm project calendar/version use in CPM and how current source fields map to the calendar model.
+1. Confirm the leaf-only work-package/schedule rule and the derived summary behavior for parent Activity/Task nodes.
+2. Define the logical typed dependency endpoint shape and validate dependencies against terminal schedule-eligible nodes.
+3. Confirm how milestone records link to work packages, summary scope and Project.
+4. Define the minimum work-package attributes: output/scope, owner, schedule basis, resource/cost basis where applicable, progress method and acceptance criteria.
+5. Confirm the acceptance evidence link and exact EVM measurement attribution at the terminal work-package level.
+6. Confirm project calendar/version use in CPM and how current source fields map to the calendar model.
+7. Define how existing parent-level schedule/dependency/progress/EVM records that conflict with leaf-only treatment are preserved as explicit exceptions or safely retained under a documented non-overlap rule.
 
 These are logical architecture decisions. Any required physical fields, tables, constraints or migration mapping must be handled in WP-03/WP-04, not invented in WP-01.
 
