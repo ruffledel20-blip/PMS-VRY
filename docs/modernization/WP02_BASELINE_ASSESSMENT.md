@@ -406,3 +406,8 @@ The ten prior mapping gaps are reduced to two policy matters: PMS-SEC-007 (TST-R
 The WP-02 crosswalk §11.4 now records the receiving-package artifact check for WP-01 through WP-08. WP-01 supplies a closed logical design interface. WP-03 has schema/field/relationship planning artifacts but the 14-table Core Execution slice is not the complete 47-table application schema. WP-04 has migration/preflight plans but no row-level source snapshot or authorized migration. WP-05 has existing backend implementation but open security/workflow findings. WP-06 has reporting/export audits but open composite-source authorization. WP-07 has an active UI but no accepted action-level parity. WP-08 has full offline CI evidence and an unexecuted Apps Script/Sheets integration plan, not live TEST evidence.
 
 This review confirms artifact existence and identifies evidence gaps; it is not receiving-package acceptance. All 23 XWPs remain OPEN and all 33 WP-02 acceptance scenarios remain NOT_STARTED. No package or gate status is changed.
+
+
+## 23. PMS-SEC-021 current-source correction reconciliation — 2026-12-19
+
+A current Code.gs recheck confirms both `apiSaveProgressLog` and `apiReviewProgressLog` now call `assertPermission_('Project_Schedule', 'edit', pid)` before the linked Activity write. The existing offline source-contract test in `security_rpc_target_controls.test.js` checks both functions and authorization-before-write ordering. The Master Audit finding description/recommendation now reflect this source correction; PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED pending behavioral/no-side-effect, UI, rollback and isolated TEST evidence. This corrects the stale prior finding narrative without promoting status.
