@@ -24,7 +24,7 @@ function functionBody(name) {
     if (blockComment) { if (c === '*' && next === '/') { blockComment = false; i++; } continue; }
     if (quote) {
       if (escaped) { escaped = false; continue; }
-      if (c === '\\\\') { escaped = true; continue; }
+      if (c === '\\') { escaped = true; continue; }
       if (c === quote) quote = '';
       continue;
     }
