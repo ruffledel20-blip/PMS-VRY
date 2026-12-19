@@ -1984,3 +1984,9 @@ PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acce
 A branch-wide set comparison found one missing row in the existing endpoint authorization draft: `apiExportUnifiedPmoDigest`. The row has been added with the exact nine-source Export union and DEC-019 no-dispatch boundary. `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` now contains 108 unique rows matching the 108 private allowlist endpoints.
 
 The response-schema implementation is complete at source level: 109 response schemas (108 private + one public), zero private omissions. The new seven-test suite and full repository offline Actions run 50467099178 passed on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. The focused security suites now contain 77 tests across six files. PMS-API-002 remains OPEN; TST-API-001 remains NOT_STARTED pending formal acceptance review. No live TEST evidence.
+
+## WP-02 BEARER-TOKEN SOURCE REVALIDATION — 2026-12-19
+
+The existing CLIENT_PRESENTATION_AUDIT.md was extended with current-source verification. Generation/publication remains blocked; management metadata omits bearer values; public reads require exactly one 32-hex Share_Token row with Status=PUBLISHED and return a sanitized projection. Plaintext Share_Token storage remains; there is no expiry/revocation/hash/version writer, no owning-Project archived-state check, and the reader uses the active-spreadsheet helper rather than the configured master database. The latter remains PMS-SCH-031 / DEP-071 for the database/schema work package.
+
+DEC-019 defers token lifecycle. No token-management endpoint or schema change was made. TST-SEC-003 remains NOT_STARTED; XWP-023 remains OPEN; PMS-SEC-008 remains BLANK. No live token/sheet was accessed.
