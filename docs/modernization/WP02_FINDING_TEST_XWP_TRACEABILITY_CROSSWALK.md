@@ -265,7 +265,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-API-002 | TST-API-001 | Explicit in finding acceptance criteria |
 | PMS-API-004 | TST-API-003 | Explicit in finding acceptance criteria; finding status remains blank |
 | PMS-API-006 | TST-API-004 | Explicit in finding acceptance criteria |
-| PMS-SEC-013 | TST-SEC-008 | Explicit in finding acceptance criteria; finding status remains blank |
+| PMS-SEC-013 | TST-SEC-008 | Explicit in finding acceptance criteria; finding remains OPEN pending behavioral and isolated TEST acceptance |
 | PMS-SEC-014 | TST-SEC-009 | Explicit in finding acceptance criteria |
 | PMS-SEC-015 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-016 | UNMAPPED | No test ID in finding acceptance criteria |
