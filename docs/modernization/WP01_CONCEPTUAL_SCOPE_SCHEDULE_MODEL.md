@@ -130,6 +130,7 @@ Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 2150
 3. Endpoint identity is (Project_ID, Node_Type, Node_ID), resolved exactly once in the declared entity type. Use the established node types ACTIVITY, TASK and SUB_TASK. Preserve one unified Project graph and cycle checking.
 4. Retain FS/SS/FF/SF relationship types and whole working-day lag/lead. Never infer precedence from hierarchy membership or free-text Remarks.
 5. A node with children is not independently CPM-eligible in the target model. Its summary dates are derived from eligible child schedule items under one documented roll-up rule. Missing/invalid child schedule data remains unavailable/exception state, not an invented zero date.
+6. Each terminal work package has one coherent duration, calendar, status and logic basis. The network must be logically connected where the work requires predecessors/successors; open ends are allowed only when they represent genuine project start/finish conditions or are explicitly justified. Constraints must not be used to conceal missing logic. Critical path and total float are calculated from the same approved network, duration and calendar basis; no resource leveling is implied.
 
 ### 8.3 Project calendar and baseline
 
@@ -141,13 +142,14 @@ Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 2150
 ### 8.4 Milestone boundary
 
 1. Keep the existing Milestones registry as a Project-owned Project Controls record with optional Module scope, existing baseline/forecast/actual dates and status. It is a control/reporting milestone, not an execution work package or earned-value unit.
-2. In the current product, Milestones are not CPM nodes and have no direct typed terminal-work-package dependency endpoint. This is an explicit boundary of the reused feature set, not a claim that the record participates in critical-path calculation.
-3. Do not add a new milestone node type, dependency workflow or physical link by default. If the business later requires contractual milestones to participate in critical-path logic, treat that as a separately justified scope decision and assess the smallest compatible extension; do not silently reinterpret Main_WBS_ID.
+2. **WP-01 recommended decision:** Project ownership plus optional same-Project Module scope is sufficient for the current PPCS baseline. Do not add a direct terminal-work-package foreign key or make Milestones CPM nodes. This retains the existing simple Project Controls model and avoids a new schema/workflow while still supporting Project/Module milestone reporting.
+3. In the current product, Milestones are not CPM nodes and have no direct typed terminal-work-package dependency endpoint. This is an explicit boundary of the reused feature set, not a claim that the record participates in critical-path calculation.
+4. Do not add a new milestone node type, dependency workflow or physical link. If a future, separately approved requirement needs contractual milestones to participate in critical-path logic, assess the smallest compatible extension as a new scope decision; do not silently reinterpret Main_WBS_ID.
 
 ### 8.5 Progress, deliverable acceptance and earned value
 
 1. Record objective progress at terminal work-package/measurement units using the existing approved methods: Approved Activity Weights, Manually Approved WBS Weights, Quantity-Based Accomplishment, Accepted Quantity-Based Accomplishment and Duration-Based Weighting.
-2. Parent progress is derived from immediate children using the selected method and approved weights/quantities. Manual sibling weights must total 100%; missing/inconsistent inputs yield unavailable/error rather than automatic normalization or blind averaging.
+2. Parent progress is derived from immediate children using the selected method and approved weights/quantities. Manual sibling weights must total 100%; missing/inconsistent inputs yield unavailable/error rather than automatic normalization or blind averaging. Quantity roll-up is permitted only when child quantities use a compatible unit and defined aggregation basis; unlike or missing units must not be summed or converted by assumption. If no valid basis exists, parent quantity progress is unavailable pending an approved method.
 3. Duration-based progress is a time/schedule measure, not proof of physical accomplishment or deliverable acceptance. Keep reported, verified, accepted-quantity and schedule values distinct.
 4. Quality Acceptance remains a separate evidence-backed governance outcome tied to exactly one typed execution node and Project. Acceptance must not be inferred solely from a 100% progress value or Completed schedule status.
 5. Attribute budget and EV once to the approved terminal measurement unit or accepted deliverable. A parent/Module reference may classify/report scope but must not create a second EV credit for the same work. Where one evidence row contains both a typed node and Source_Acceptance_ID, treat it as one attribution and validate their exact ancestry/identity agreement.
@@ -164,10 +166,21 @@ Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 2150
 
 WP-01 may be proposed for closure only after:
 - the integrated rules above are reviewed and approved as one coherent logical contract;
-- the 17 finding assignments, 18 acceptance scenarios, 18 cross-WP dependencies and relevant component dependencies have evidence-based dispositions (the crosswalk itself does not close them);
+- each of the 17 finding assignments has a documented WP-01 architecture disposition and an implementation/verification owner; global findings remain OPEN until their owning implementation and acceptance evidence is complete;
+- each of the 18 acceptance assignments is mapped to the required architecture assertion and downstream test owner; scenarios remain NOT_STARTED until WP-08 evidence is produced (live TEST evidence belongs to WP-09);
+- each of the 18 cross-WP dependencies has a documented WP-01 contribution, counterpart owner and handoff condition; shared XWP records remain OPEN until the complete cross-package closure condition is met;
+- relevant component dependencies are assigned to their owning packages, with no unresolved WP-01 logical contract left unowned;
 - every consumer in WP01_HIERARCHY_CONSUMER_MATRIX.md is mapped to the contract and its implementation owner;
-- the remaining source audit gaps are assigned to their owning packages without repeating field/source audits;
-- WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 receive explicit logical handoffs and offline test criteria;
+- WP-02 through WP-08 receive explicit logical handoffs and offline test criteria;
 - legacy exception rules and preservation constraints are explicit.
 
 WP-01 closure does not mean live TEST acceptance. That remains WP-09 after WP-01–WP-08 closure and separate TEST authorization.
+
+
+## 9. WP-01 standards and scope decision clarification — 2026-12-19
+
+The terminal work-package recommendation is a logical application of deliverable-oriented WBS decomposition and the 100% scope rule: parent nodes summarize child scope; the lowest meaningful, measurable scope element is the work package. It is not a requirement to create another WBS entity or to rename existing records. Activity/Task/Sub-Task may each be terminal depending on decomposition depth. The schedule network remains distinct from the WBS and must use explicit precedence, credible durations and the assigned Project calendar. Summary progress/schedule values are derived and never independently credited alongside their detailed children.
+
+**Milestone recommendation for design review:** retain the current Project-owned, optional Module-scoped milestone record. This is sufficient for the present PPCS baseline because the product needs milestone planning/reporting, not a second milestone CPM workflow. A milestone may be tracked against its Project or Module, but it is not represented as an execution work package and does not directly drive critical-path calculation. Any future need for a milestone-to-terminal-work-package link or CPM milestone nodes requires a separate, evidenced scope decision.
+
+**WP-01 closure versus downstream execution:** WP-01 is responsible for defining architecture semantics and handoffs, not for closing every shared implementation finding or running every acceptance test. Global findings remain OPEN until implementation/verification; acceptance scenarios remain NOT_STARTED until their owning non-live/live test package executes them; and shared XWP dependencies remain OPEN until all affected packages meet their closure conditions. WP-01 exit evidence is its approved architecture disposition, complete traceability, ownership/handoff and legacy exception contract. This avoids blocking WP-01 on WP-05/WP-06/WP-08 work while preserving global register integrity.
