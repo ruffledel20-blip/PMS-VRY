@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-012 presentation bearer-token redaction reconciliation — 2026-12-19
+
+**Verified source/test HEAD:** `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50485147188](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50485147188) — SUCCESS; **289 passed / 0 failed / 0 skipped**.
+
+- Reconciled PMS-SEC-012 against current source. `apiGetPresentationScopeOptions()` returns only non-sensitive deck metadata and omits `Share_Token` and `shareUrl`; its existing offline test checks source View grants and absence of bearer fields.
+- Client Presentation generation/publication and bearer-token management remain deferred under DEC-019. No token was read, issued, rotated, revoked or exposed through a live endpoint.
+- PMS-SEC-012 remains OPEN; TST-SEC-007 remains NOT_STARTED pending behavioral and isolated TEST verification. Keep the metadata response redacted and do not implement token management while DEC-019 defers it.
+- PMS-SEC-011 remains CRITICAL/OPEN after removal of the public migration wrapper; the private migration still lacks approved owner/editor identity and isolated TEST target guards.
+- PMS-SEC-013 remains OPEN after current replay reauthorization was reconciled; TST-SEC-008 still requires full behavioral/isolated TEST acceptance.
+- WP-02 remains ACTIVE — AUDITING. No live endpoint, spreadsheet, Script Property, migration, deployment or environment was accessed or changed. No acceptance or package gate was promoted. Zero additional operating cost remains binding.
+
+**Next exact action:** continue WP-02 branch-wide source/test/audit reconciliation and select the next correction only when supported by an approved contract. Preserve all deferred DEC-019 and live TEST boundaries.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-011 public migration wrapper removal — 2026-12-19
 
 **Verified source/test HEAD:** `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f`.
