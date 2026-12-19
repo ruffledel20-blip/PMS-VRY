@@ -100,3 +100,8 @@ WP-01 is not complete merely because the five names exist or the offline domain 
 The current working recommendation is documented in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md): retain one canonical five-level scope/execution hierarchy; keep schedule precedence as a separate typed graph; treat work packages as the lowest practical accountable scope unit; link deliverable acceptance to exact typed nodes; and prevent parent/child progress or EVM double counting. This is a recommendation for WP-01 design closure, not yet a frozen binding contract.
 
 Source review also confirmed that the current CPM core treats Activity/Task/Sub-Task as independent schedule nodes and does not infer precedence from their parent-child hierarchy. It requires whole-number baseline durations and lag/lead; the current calendar note says weekends, holidays and resource calendars are not applied. The schedule-eligible node rule, summary-vs-detail treatment and project calendar behavior therefore remain open.
+
+
+## 8. Refined working recommendation — terminal work packages
+
+The current working model is refined in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md): terminal Activity/Task/Sub-Task nodes are the work-package/schedule-eligible units; parent Activity/Task nodes with children are summary scope elements whose schedule/progress is derived from descendants; Module remains a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages, not parent-child links. This is not yet frozen; existing parent-level schedule/dependency/measurement records must be reviewed and preserved as explicit exceptions or supported by a non-overlapping rule.
