@@ -323,3 +323,19 @@ The branch-wide reconciliation identified acceptance wording that conflicted wit
 The exact edits are in the authoritative Test and Acceptance and Cross-Work-Package Dependency registers and are reflected in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. All WP-02 finding statuses, all acceptance statuses, all XWP statuses and exact XWP origins remain unchanged. No source/test/runtime/permission/schema/live environment was changed or accessed.
 
 **Next:** resolve the nine response-schema gaps through the approved offline implementation path and tests; complete exact finding-to-assertion and receiving-package handoffs; keep bearer-token lifecycle deferred until a separate decision.
+
+
+## 15. Private RPC response-schema correction and offline regression — 2026-12-19
+
+The nine response-schema omissions identified in §13.2 have been corrected in `Security.gs` without changing endpoint business behavior:
+
+- Added success contracts for `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiExportUnifiedPmoDigest` and the five dedicated delete endpoints.
+- Added a typed success contract for `apiLoginWithGoogleCredential` (token, expiry, user name/role/Admin flag) and an explicit, narrow allowance for its existing `{success:false,error:string}` legacy failure envelope. Other malformed failure payloads remain rejected.
+- Extended response validation for typed record fields and strict Boolean/string fields used by the Google login response.
+- Added `tests/security_rpc_response_contract.test.js` with seven tests: all 108 private allowlist endpoints have a response schema; all nine formerly missing endpoint contracts are present; valid success shapes pass; reconciliation and digest types fail when malformed; Google login success/failure envelopes are validated; and simple delete/password-reset responses reject failure objects.
+
+Exact current counts are now 108 private allowlist endpoints, 110 request-schema entries, and 109 response schemas (108 private + one public deck reader). The private response-schema gap is zero.
+
+GitHub Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) completed SUCCESS on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`; its job ran every repository test file. This is offline regression evidence only. TST-API-001 remains NOT_STARTED pending formal acceptance review; PMS-API-002 remains OPEN. No live TEST or Production integration was exercised.
+
+No other source or test files were changed in this tranche. Existing 29 replay policies and 31 fail-closed idempotent endpoints are unchanged. The response-schema implementation does not close nested request semantic validation, replay policy completeness or the wider API acceptance boundary.
