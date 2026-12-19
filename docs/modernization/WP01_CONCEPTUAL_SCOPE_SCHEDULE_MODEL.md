@@ -110,3 +110,64 @@ No source code, test code, physical schema, live data, TEST/Production, migratio
 ## 7. Standards currency update — 2026-12-19
 
 Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 21508:2026 as the current EVM guidance reference, with ISO 21512:2024 and Amendment 1:2026 as supporting implementation guidance. ISO 21502:2020 remains the published project-management guidance edition while its revision is underway. The conceptual model remains a working recommendation; this reference update does not freeze the leaf-only schedule model or authorize schema changes.
+
+## 8. Integrated logical architecture contract — WP-01 closure proposal
+
+**Status:** PROPOSED FOR WP-01 DESIGN REVIEW — not yet a frozen implementation contract. This section consolidates existing source audits and the working model. It does not introduce new physical fields, tables, roles or workflows.
+
+### 8.1 Canonical scope hierarchy
+
+1. Retain exactly **Project → Module → Activity → Task → Sub-Task**.
+2. Every non-Project node has exactly one immediate parent of the permitted type, within the same Project. Ancestor identity is derived by traversing the immediate-parent chain; duplicated ancestor fields are not independent authority.
+3. The children of a parent collectively represent all and only that parent's approved scope (the 100% rule). Do not create empty placeholder levels.
+4. A node with children is a summary scope element. A terminal Activity, Task or Sub-Task may be a work package if it has a bounded output, accountable owner and measurable completion basis. A Module is a scope grouping/summary, not a CPM node.
+5. A terminal Activity may be a work package where it has no Task children; a terminal Task where it has no Sub-Task children; a Sub-Task is terminal. Do not independently measure/schedule a parent and its children for the same scope.
+
+### 8.2 Schedule network
+
+1. Keep parent-child scope relationships separate from predecessor/successor relationships.
+2. Reuse the existing source-backed edge proposal in SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md: ACTIVITY_CPM Activity→Activity edges and EXECUTION_SCHEDULE Activity/Task/Sub-Task→Task/Sub-Task edges. WP-01 adds the logical eligibility condition that both endpoints must be terminal work packages; WP-03 owns physical typed endpoint fields and WP-04 owns historical edge classification.
+3. Endpoint identity is (Project_ID, Node_Type, Node_ID), resolved exactly once in the declared entity type. Use the established node types ACTIVITY, TASK and SUB_TASK. Preserve one unified Project graph and cycle checking.
+4. Retain FS/SS/FF/SF relationship types and whole working-day lag/lead. Never infer precedence from hierarchy membership or free-text Remarks.
+5. A node with children is not independently CPM-eligible in the target model. Its summary dates are derived from eligible child schedule items under one documented roll-up rule. Missing/invalid child schedule data remains unavailable/exception state, not an invented zero date.
+
+### 8.3 Project calendar and baseline
+
+1. Use the immutable Project_Calendars Calendar_ID + Version definition assigned to the Project as the schedule date-mapping basis.
+2. The existing mapper applies configured weekdays, excludes configured holidays and honors date exceptions; an exception overrides the weekday/holiday rule.
+3. CPM calculations remain whole-working-day offsets; resource calendars, resource capacity and resource leveling are not current capabilities and must not be implied by the UI/report.
+4. Approved Project_Baselines remain immutable. Preserve schemaVersion 3 snapshots byte/value-for-value; any future typed dependency snapshot representation requires a separately versioned contract. Preserve exact calendar ID/version/assignment version/definition hash captured by each baseline.
+
+### 8.4 Milestone boundary
+
+1. Keep the existing Milestones registry as a Project-owned Project Controls record with optional Module scope, existing baseline/forecast/actual dates and status. It is a control/reporting milestone, not an execution work package or earned-value unit.
+2. In the current product, Milestones are not CPM nodes and have no direct typed terminal-work-package dependency endpoint. This is an explicit boundary of the reused feature set, not a claim that the record participates in critical-path calculation.
+3. Do not add a new milestone node type, dependency workflow or physical link by default. If the business later requires contractual milestones to participate in critical-path logic, treat that as a separately justified scope decision and assess the smallest compatible extension; do not silently reinterpret Main_WBS_ID.
+
+### 8.5 Progress, deliverable acceptance and earned value
+
+1. Record objective progress at terminal work-package/measurement units using the existing approved methods: Approved Activity Weights, Manually Approved WBS Weights, Quantity-Based Accomplishment, Accepted Quantity-Based Accomplishment and Duration-Based Weighting.
+2. Parent progress is derived from immediate children using the selected method and approved weights/quantities. Manual sibling weights must total 100%; missing/inconsistent inputs yield unavailable/error rather than automatic normalization or blind averaging.
+3. Duration-based progress is a time/schedule measure, not proof of physical accomplishment or deliverable acceptance. Keep reported, verified, accepted-quantity and schedule values distinct.
+4. Quality Acceptance remains a separate evidence-backed governance outcome tied to exactly one typed execution node and Project. Acceptance must not be inferred solely from a 100% progress value or Completed schedule status.
+5. Attribute budget and EV once to the approved terminal measurement unit or accepted deliverable. A parent/Module reference may classify/report scope but must not create a second EV credit for the same work. Where one evidence row contains both a typed node and Source_Acceptance_ID, treat it as one attribution and validate their exact ancestry/identity agreement.
+6. WP-05 implements workflows and progress writes; WP-06 owns EVM/CPM calculations and reporting; WP-02 owns authorization; WP-03 owns physical contracts; WP-04 owns historical mapping and exceptions; WP-07 owns presentation; WP-08 owns offline regression/readiness.
+
+### 8.6 Lifecycle, history and migration
+
+1. Create/update/restore/import/read/report/export/quality/EVM/archive/delete paths must enforce the same typed immediate-parent and Project ancestry rules.
+2. Preserve IDs, source values, audit history, baseline snapshots, dependency history, progress, acceptance and EVM references. No silent re-parenting, normalization, date correction or inferred mapping.
+3. Existing parent-level schedule/dependency/progress/EVM records that conflict with terminal-only target semantics are migration/reconciliation exceptions until individually evidenced and classified. Keep original records unchanged until a controlled, approved disposition exists.
+4. Invalid, ambiguous, duplicate or cross-Project references fail closed and are reported as exceptions. WP-04 decides row-level mapping; WP-01 does not guess.
+
+### 8.7 WP-01 exit and handoff conditions
+
+WP-01 may be proposed for closure only after:
+- the integrated rules above are reviewed and approved as one coherent logical contract;
+- the 17 finding assignments, 18 acceptance scenarios, 18 cross-WP dependencies and relevant component dependencies have evidence-based dispositions (the crosswalk itself does not close them);
+- every consumer in WP01_HIERARCHY_CONSUMER_MATRIX.md is mapped to the contract and its implementation owner;
+- the remaining source audit gaps are assigned to their owning packages without repeating field/source audits;
+- WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 receive explicit logical handoffs and offline test criteria;
+- legacy exception rules and preservation constraints are explicit.
+
+WP-01 closure does not mean live TEST acceptance. That remains WP-09 after WP-01–WP-08 closure and separate TEST authorization.
