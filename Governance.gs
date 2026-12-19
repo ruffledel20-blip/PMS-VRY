@@ -387,15 +387,16 @@ function apiRecordChangeApproval(projectId, changeRequestId, stagePayload) {
   const input = stagePayload || {};
   const status = String(input.Status || input.status || 'Pending');
   const decisionAction = ['Approved', 'Rejected', 'Skipped'].includes(status);
-  let ctx = assertPermission_('Approvals', decisionAction ? 'approve' : 'edit', projectId);
+  let ctx = getCurrentUserContext_();
+  if (!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error) || 'Authentication required.');
   assertProjectAssignment_(ctx, projectId);
   const lock = LockService.getScriptLock();
   const ownsLock = !lock.hasLock();
   if (ownsLock) lock.waitLock(15000);
   try {
-    ctx = assertPermission_('Approvals', decisionAction ? 'approve' : 'edit', projectId);
+    ctx = getCurrentUserContext_();
+    if (!ctx || !ctx.authenticated) throw new Error((ctx && ctx.error) || 'Authentication required.');
     assertProjectAssignment_(ctx, projectId);
-    if (!decisionAction) assertExecutionProjectActive_(projectId);
     const change = findRecordRowById_(DB_CONFIG.TABS.CHANGE_REQUESTS, 'Change_Request_ID', changeRequestId);
     assertRecordProjectOwnership_(change, projectId, 'Change Request');
     if (String(change.Status || '') !== 'InReview') throw new Error('Change approvals can only be recorded while the request is InReview.');
@@ -439,12 +440,21 @@ function apiRecordChangeApproval(projectId, changeRequestId, stagePayload) {
     const matchingKeyStages = stageRows.filter(row => String(row.Stage_Key || '').trim() === stageKey);
     if (matchingKeyStages.length > 1) throw new Error('Approval stage key is duplicated for this change request.');
     const existing = matchingKeyStages[0] || null;
+    let requiredAction = '';
+    if (!existing) {
+      if (status !== 'Pending') throw new Error('New approval stages must begin Pending; decisions require an existing stage.');
+      requiredAction = 'create';
+    } else if (['Approved', 'Rejected', 'Skipped'].includes(String(existing.Status || ''))) {
+      throw new Error('Recorded approval decisions are immutable; create a new change request or approval stage for a new decision.');
+    } else {
+      requiredAction = decisionAction ? 'approve' : 'edit';
+    }
+    ctx = assertPermission_('Approvals', requiredAction, projectId);
+    assertProjectAssignment_(ctx, projectId);
+    if (requiredAction !== 'approve') assertExecutionProjectActive_(projectId);
     const conflictingOrder = stageRows.some(row =>
       String(row.Stage_Key || '').trim() !== stageKey && Number(row.Stage_Order) === stageOrder);
     if (conflictingOrder) throw new Error('Approval stage order is already assigned to another stage.');
-    if (existing && ['Approved', 'Rejected', 'Skipped'].includes(String(existing.Status || ''))) {
-      throw new Error('Recorded approval decisions are immutable; create a new change request or approval stage for a new decision.');
-    }
     const previousAssignee = String(existing && existing.Assigned_To || '').trim().toLowerCase();
     let delegatedFrom = String(existing && existing.Delegated_From || '').trim();
     if (existing && assignedTo !== previousAssignee) {
