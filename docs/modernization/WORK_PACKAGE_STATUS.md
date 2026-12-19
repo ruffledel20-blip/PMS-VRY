@@ -2000,3 +2000,7 @@ All 23 XWP records now have a receiving-package deliverable decomposition in the
 ## WP-02 SCENARIO-LEVEL TRACEABILITY REFINEMENT — 2026-12-19
 
 Full-text scenario review adds nine supported crosswalk-level links to the 11 explicit Master Audit row links. The crosswalk now has supported scenario links for 20/30 findings; ten remain unmapped/conflicting (PMS-SEC-005, 007, 008, 015, 016, 017, 018, 019, 020 and 021). See WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10.4–10.5. Master Audit rows remain unchanged; all 25 registered WP-02 scenarios remain NOT_STARTED. No new test IDs or status promotions.
+
+## WP-02 ACCEPTANCE SCENARIO EXPANSION — 2026-12-19
+
+Eight controlled acceptance scenarios TST-SEC-017 through TST-SEC-024 have been added for previously uncovered security findings. WP-02 acceptance assignments now total 33; all 33 remain NOT_STARTED. The ten mapping gaps are reduced to two unresolved policy matters: PMS-SEC-007 (delegated-authoring conflict) and PMS-SEC-008 (DEC-019 bearer-token lifecycle deferral). See WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10.5–10.6. TST-SEC-024 is linked to XWP-004; all 23 XWPs remain OPEN. No source behavior or acceptance status is claimed as passed.
