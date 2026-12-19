@@ -1,3 +1,7 @@
+## CURRENT SESSION CHECKPOINT — change requester approval segregation source correction (2026-12-19)
+
+`Governance.gs` now rejects a Change Request requester attempting to record an `Approved` or `Rejected` decision on their own request, using the stored `Requested_By` value and authenticated decision actor. Missing identity fails closed. A source-contract regression was added, and complete offline Actions run 50482216721 passed on exact source/test commit `eae1c62561a10e35b4ab9154f92a21e130ef1194`. PMS-SEC-026 remains OPEN: Create/Edit/Approve separation and UI parity have not been implemented or accepted; linked acceptance scenario remains NOT_STARTED. Continue with remaining WP-02 findings, preserve other blockers and do not run live TEST or production actions without separate authorization.
+
 
 
 ## CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal (2026-12-19)
