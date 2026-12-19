@@ -2739,3 +2739,9 @@ The RPC endpoint authorization draft now contains 108 unique endpoint rows match
 ## WP-02 BEARER-TOKEN REVIEW — 2026-12-19
 
 Current Client Presentation source review is recorded in CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Generation remains blocked under DEC-019; the public reader uses exact-one-token/PUBLISHED gating and sanitized output, but plaintext Share_Token storage, no expiry/revocation writer, no archived-Project check and the active-spreadsheet read mismatch remain. Do not add token lifecycle endpoints/schema or enable publication. Carry the database binding mismatch (PMS-SCH-031 / DEP-071) to the database/schema work package. TST-SEC-003 remains NOT_STARTED, XWP-023 OPEN, PMS-SEC-008 BLANK.
+
+## WP-02 TRACEABILITY AND HANDOFF UPDATE — 2026-12-19
+
+Exact finding-to-test mapping audit is recorded in WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §10: 11/30 finding rows explicitly name registered acceptance scenarios; 19/30 are unmapped at finding-row level; eight distinct scenario IDs are explicitly named. All 25 WP-02 acceptance scenarios remain NOT_STARTED. Section 11 decomposes all 23 XWP receiving-package handoffs into package-level deliverables, preserving exact origin/affected values; all 23 remain OPEN pending receiver evidence.
+
+Next exact action: inspect the 19 unmapped findings against the existing scenario expected-result/evidence fields and current source tests; propose no inferred mapping. In parallel, verify receiving-package artifacts/interfaces against the §11 deliverable checklist and record missing evidence. Do not promote statuses, gates or package completion.
