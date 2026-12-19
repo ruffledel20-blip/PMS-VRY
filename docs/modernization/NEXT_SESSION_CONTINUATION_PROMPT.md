@@ -1,3 +1,17 @@
+# AUTHORITATIVE CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal — 2026-12-19
+
+**Repository/branch:** `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`. Re-verify live branch HEAD and branch-wide changes before the next operation; do not rely on older SHAs below.
+
+- Added `docs/modernization/WP02_LEGACY_PERMISSION_PREFLIGHT_INPUT_CONTRACT_V1.md` as a **PROPOSED — DESIGN REVIEW REQUIRED** contract. It is not an approved authorization or migration policy.
+- The proposal pins the reviewed legacy source shape (10 exact ordered headers, 7 roles, 27 resources, 7 actions); proposes no aliases; preserves unresolved legacy resource/action applicability rather than reusing the target 28×9 matrix; defines a typed frozen-snapshot envelope and deterministic SHA-256 serialization; specifies stable diagnostics and Administrator rows as diagnostic-only; and keeps migration readiness BLOCKED while applicability is unresolved.
+- The proposal's seven decisions in section 9 require review. Do not implement a validator, use proposed alias semantics, or treat any legacy TRUE flag as a grant until the contract is approved or amended.
+- DEP-102 remains OPEN; WP-02 remains ACTIVE — AUDITING. No finding/test/XWP/dependency/package/gate was promoted. No source/test code, spreadsheet, permission row, Script Property, deployment, migration or live environment was changed; no bootstrap/seed function was invoked.
+- Existing PMS-SEC-019 / TST-SEC-021 bootstrap issue remains unresolved: both public wrappers exist and the TEST wrapper reads Script Properties before the shared identity guard. Do not invoke either wrapper.
+
+**Next exact action:** review the seven v1 proposal decisions with the project owner. Once approved, implement the isolated pure validator and deterministic golden-vector Node tests; keep legacy applicability unresolved until a separate evidence-backed registry is approved. No Sheets integration, seed/migration/bootstrap execution, live TEST or Production activity. Preserve zero additional cost and historical data/IDs.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — WP-02 bootstrap register and acceptance wording reconciliation — 2026-12-19
 
 **Verified branch HEAD before this documentation-only tranche:** `454955d2f29865ce1329f697a507e8d13fa62fc0`.
