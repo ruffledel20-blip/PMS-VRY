@@ -214,3 +214,62 @@ No other finding-to-XWP links are asserted by this crosswalk. Where a relationsh
 ## 9. Non-actions and evidence boundary
 
 This crosswalk is repository-only. No application source, test, permission row, physical schema, spreadsheet, Apps Script deployment, TEST/DEVELOP/Production resource, migration, token, trigger, email or live data was changed or accessed. No register status, finding ID, test ID, dependency ID, origin or severity was changed. No additional paid service or operating cost was introduced.
+
+
+## 10. Exact finding-to-acceptance mapping audit — 2026-12-19
+
+This pass extracts only test IDs explicitly present in each finding's own `acceptance_criteria` cell in `MASTER_AUDIT_REGISTER.csv`. It does not infer a relationship from similar wording, component overlap, an XWP association or the existence of a test file. “UNMAPPED” means the finding's own register row names no acceptance scenario; it is a traceability gap, not permission to invent a test ID. Existing register statuses are unchanged.
+
+| Finding ID | Exact registered acceptance scenario(s) | Mapping basis |
+|---|---|---|
+| PMS-SEC-001 | TST-SEC-001 | Explicit in finding acceptance criteria |
+| PMS-SEC-002 | TST-SEC-001 | Explicit in finding acceptance criteria |
+| PMS-SEC-003 | TST-SEC-001 | Explicit in finding acceptance criteria |
+| PMS-SEC-004 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-005 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-007 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-008 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
+| PMS-SEC-009 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-010 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
+| PMS-SEC-011 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-012 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-API-002 | TST-API-001 | Explicit in finding acceptance criteria |
+| PMS-API-004 | TST-API-003 | Explicit in finding acceptance criteria; finding status remains blank |
+| PMS-API-006 | TST-API-004 | Explicit in finding acceptance criteria |
+| PMS-SEC-013 | TST-SEC-008 | Explicit in finding acceptance criteria; finding status remains blank |
+| PMS-SEC-014 | TST-SEC-009 | Explicit in finding acceptance criteria |
+| PMS-SEC-015 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-016 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-API-008 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-018 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-019 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-020 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-021 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-022 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-023 | TST-SEC-013 | Explicit in finding acceptance criteria; preserve malformed severity-cell exception |
+| PMS-SEC-024 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-025 | TST-SEC-015 | Explicit in finding acceptance criteria |
+| PMS-SEC-026 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
+
+**Result:** 12 of 30 finding rows explicitly name at least one acceptance scenario; 18 of 30 remain unmapped at the finding-row level. The 12 explicit assignments reference 9 distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015 (8 distinct IDs; TST-SEC-013 is shared by two findings). The count is eight distinct IDs. No mapping was added to the registers.
+
+### 10.1 Exact XWP semantic finding links
+
+The XWP register's own semantic_mapping_note explicitly identifies only these finding relationships:
+- XWP-036 → PMS-API-002
+- XWP-061 → PMS-SEC-023 and PMS-AUD-003
+- XWP-062 → PMS-SEC-024
+- XWP-063 → PMS-SEC-025
+- XWP-064 → PMS-SEC-026
+
+All other conceptual relationships remain unasserted by the register. In particular, do not convert scenario overlap into finding-to-XWP linkage. Preserve XWP-015 origin `UNRESOLVED` and XWP-007 origin `WP-01|WP-03`.
+
+### 10.2 Evidence distinction
+
+The six focused offline security suites (77 tests) are implementation/source-contract evidence. The 25 registered acceptance scenarios remain NOT_STARTED, including the scenarios with existing offline test support. Do not mark a scenario complete based only on suite presence or an offline CI pass. Live TEST evidence remains reserved for WP-09 and separately authorized actions.
+
+### 10.3 Remaining exact mapping work
+
+For each of the 18 unmapped finding rows, a proposed scenario link must be supported by a deliberate register amendment and a matching assertion specification. Before proposing any ID, inspect the full finding, existing scenario's expected result/evidence fields, source implementation and current tests. If the existing scenario does not cover the finding's full required behavior, create a new scenario only through the programme's controlled register process; do not overload an unrelated scenario. Preserve all blank statuses and the PMS-SEC-023 severity-cell integrity exception.
