@@ -2635,3 +2635,8 @@ Read `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md` first for the consolidated arc
 ## WP-01 NEXT ACTION — design disposition verification — 2026-12-19
 
 The consolidated review and handoffs are in `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`. The WP-01 acceptance/dependency crosswalk has now been checked against the live registers and expanded for additional component dependency source contracts. Global statuses are unchanged: 17 finding assignments OPEN; 18 acceptance assignments NOT_STARTED; 18 XWP records OPEN. Component Dependency Register has 128 rows and no WP assignment column; crosswalk entries identify topic relevance and package boundary only. Next verify the architecture disposition/owner for each of the 17 findings and all 18 XWPs; do not change global statuses. WP-01 remains DESIGN pending final design review/freeze.
+
+
+## WP-01 CHECKPOINT OFFLINE REGRESSION — 2026-12-19
+
+GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50456070695) for exact commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` completed SUCCESS. Its single job, `Complete Node.js offline regression`, completed successfully. This is repository-wide offline Node.js regression evidence for that exact commit; it does not establish Apps Script/Sheets live integration, WP-08 overall readiness, isolated TEST acceptance, migration validation or Production readiness. Subsequent commits in this tranche are documentation-only; no application source or tests changed after the tested commit. WP-01 remains DESIGN, proposed/not frozen; no finding, dependency, acceptance scenario or gate was closed/promoted by the CI result.
