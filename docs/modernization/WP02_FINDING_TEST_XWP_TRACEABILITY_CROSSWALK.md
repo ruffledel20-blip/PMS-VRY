@@ -421,3 +421,13 @@ The Master Audit Register itself still contains explicit test IDs in only 11 of 
 A current-branch source/test recheck found that the earlier PMS-SEC-021 finding description was stale for one specific requirement. `Code.gs` now contains `assertPermission_('Project_Schedule', 'edit', pid)` in both `apiSaveProgressLog` and `apiReviewProgressLog`, before the linked Activity `updateRecordById_` write. The existing offline suite `tests/security_rpc_target_controls.test.js` includes the source-contract assertion “Progress Log linked Activity synchronization requires Project Schedule edit before the Activity write,” checking both functions and ordering. The Master Audit finding description/recommendation were updated to record this correction; status remains OPEN.
 
 This is source-presence and offline static-contract evidence only. TST-SEC-023 remains NOT_STARTED and still requires behavior-level tests for no-side-effect denial, both save/update/review paths, UI parity, exact same-Project leaf scope, audit/read-back and rollback. Do not claim the finding or scenario closed.
+
+
+### 10.9 Current-source corrections — PMS-SEC-015 and PMS-SEC-017
+
+Current Code.gs and new offline source-contract tests now verify two narrow reference-disclosure corrections:
+
+- **PMS-SEC-015:** `apiGetProcurementFinancialData` and `apiGetTeamWorkloadData` now return no Module/WBS reference list unless the caller has the current source `WBS_Schedule.view` permission or trusted Administrator status. The restricted reference table is not read when denied. The existing `apiGetProjectReferenceNames` pattern is reused. The target resource remains canonical `Project_Schedule` under DEC-014; the current `WBS_Schedule` key is only a source-era runtime compatibility gate pending WP-03/WP-05 resource transition, not a target alias or dual grant.
+- **PMS-SEC-017:** `apiGetTeamWorkloadData` reads Projects only when the caller has `Projects.view` or trusted Administrator status. Without that grant, Project_Name is omitted and Project_ID remains the label. Existing global/assigned Project workload scope is preserved.
+
+Two new source-contract tests in `tests/security_rpc_target_controls.test.js` assert these gates. GitHub Actions run [50468950255](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50468950255) passed **281/281** tests on exact source/test commit `81b8458224a52628625c8759720ad3cde6b96dca`. This is offline regression only. TST-SEC-017 and TST-SEC-019 remain NOT_STARTED pending full behavioral, UI, cross-Project and isolated TEST evidence. PMS-SEC-015 and PMS-SEC-017 remain OPEN; source narratives were updated to reflect the correction.
