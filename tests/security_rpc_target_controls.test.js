@@ -232,11 +232,13 @@ test('Change approval stage UI exposes only actions granted on the Approvals res
   assert.match(submitHandler, /Skip_Reason: value\('gov-approval-skip-reason'\)/);
 });
 
-test('Direct Project, WBS and execution archive RPCs reject non-Boolean lifecycle flags before locking or mutation', () => {
+test('Direct lifecycle and progress-review RPCs reject non-Boolean flags before lock acquisition', () => {
   for (const name of ['apiArchiveProject', 'apiSetWbsRecordArchived', 'apiArchiveExecutionRecord']) {
     const fn = body(code, name);
-    assert.ok(fn.startsWith('function ' + name + '(') && fn.includes("if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');"), name + ' must declare the strict Boolean guard');
-    assert.ok(fn.indexOf("typeof archiveFlag !== 'boolean'") < fn.indexOf('LockService.getScriptLock()'),
-      name + ' must reject malformed direct-call values before lock acquisition');
+    assert.ok(fn.includes("if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');"), name + ' must declare the strict Boolean guard');
+    assert.ok(fn.indexOf("typeof archiveFlag !== 'boolean'") < fn.indexOf('LockService.getScriptLock()'), name + ' must reject malformed values before lock acquisition');
   }
+  const review = body(code, 'apiReviewProgressLog');
+  assert.ok(review.includes("if (typeof applyToSchedule !== 'boolean') throw new Error('applyToSchedule must be a Boolean.');"));
+  assert.ok(review.indexOf("typeof applyToSchedule !== 'boolean'") < review.indexOf('LockService.getScriptLock()'));
 });
