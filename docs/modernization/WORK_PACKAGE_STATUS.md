@@ -2136,3 +2136,8 @@ GitHub Actions run 50470790534 passed the complete repository offline Node.js re
 ## CURRENT SESSION CHECKPOINT — second public bootstrap wrapper identified — 2026-12-19
 
 WP-02 remains ACTIVE — AUDITING. A fresh current-source check found two public global bootstrap wrappers (`initializeFirstAdministrator` and `initializeConfiguredTestAdministrator`) sharing the guarded internal implementation. The existing offline source test checks only the first named declaration; neither browser-call denial nor editor-only invocation is established. PMS-SEC-019 remains OPEN; TST-SEC-021 remains NOT_STARTED; related dependencies/XWPs remain open. Register and crosswalk evidence wording was corrected without promoting statuses. No source/test code, live environment or bootstrap function was changed. Next milestone: complete the WP-02 finding/test/receiver evidence reconciliation, retaining the unresolved two-wrapper invocation boundary for separately authorized TEST verification.
+
+
+## CURRENT SESSION CHECKPOINT — TEST bootstrap pre-guard configuration read — 2026-12-19
+
+WP-02 remains ACTIVE — AUDITING. `initializeConfiguredTestAdministrator()` is a public global wrapper that reads `PM_TEST_DATABASE_SPREADSHEET_ID` from Script Properties before entering the shared owner-identity guard. This fails the registered deny-before-Script-Properties requirement and is a confirmed PMS-SEC-019 source gap. TST-SEC-021 remains NOT_STARTED. No runtime/test code or live state was changed. Next milestone: establish a safe invocation boundary for both wrappers and add offline source-order assertions; do not execute bootstrap.
