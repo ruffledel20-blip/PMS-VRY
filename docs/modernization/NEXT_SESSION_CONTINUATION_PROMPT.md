@@ -1,9 +1,25 @@
+## CURRENT SESSION CHECKPOINT — legacy permission preflight contract gap review — 2026-12-19
+
+**Reviewed baseline:** `5bac2e51cbebaec8e3efe2b9957d8bba03d85bce`. **Documentation review commit:** `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`.
+
+- Rechecked live `modernization/control-baseline` and the continuation prompt before work. WP-02 remains the active package.
+- Re-read the preflight specification, Security.gs registries/normalizer/seed, current Role_Permissions manifest and field dictionary, target namespace audit, target 28×9 applicability matrix and current-source role/resource/action coverage audit.
+- Confirmed the legacy physical contract is ten exact ordered headers, seven current actions, seven source roles and 27 source resource keys. The Permission_ID generator/seed recognizes `PRM-<digits>`; fixed width is not established.
+- Confirmed the source role normalizer recognizes aliases, but no separately versioned preflight alias registry is approved. The target 28-resource/nine-action applicability matrix does not directly cover the 27 legacy resource keys; current role ceilings are not an approved applicability matrix.
+- Recorded these gaps and the snapshot fingerprint/Administrator-row semantics still needing definition in `WP02_LEGACY_PERMISSION_PREFLIGHT_CONTRACT_GAP_REVIEW.md`.
+- A partial validator was deliberately not implemented: it would omit required action applicability or invent alias/fingerprint rules. No source/test code changed and no tests were run.
+- No live permission rows, Sheets, Script Properties, deployment, migration, TEST/DEVELOP/Production or paid service was accessed or changed. WP-02 remains AUDITING; all affected findings/tests/dependencies/XWPs retain existing statuses.
+
+**Next exact action:** establish a versioned legacy preflight input contract for the exact header/role/resource/action registries, permitted alias and normalization rules, legacy resource/action applicability (or an explicit unresolved classification rule), deterministic snapshot serialization/fingerprinting and Administrator-row diagnostics. Then implement the pure frozen-snapshot validator and regression tests. Keep the target Assignment-scoped grant preflight separate. Do not execute any seed/migration/bootstrap function or connect the validator to Sheets.
+
+---
+
 # AUTHORITATIVE CURRENT SESSION STATE — 2026-12-19
 
 **This header supersedes older checkpoint/status text below wherever it conflicts.** The remainder is append-only history with older snapshots. Verify the live branch before acting.
 
 - Repository/branch: `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`.
-- Latest verified branch HEAD before this checkpoint refresh: `05ad8ab07e81e50910d5008c0b34463f82b89644`; re-read live HEAD next session.
+- Latest verified branch HEAD before this checkpoint refresh: `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`; re-read live HEAD next session.
 - Latest source/test commit: `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`; complete repository offline Node.js regression run [50470790534](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470790534) completed SUCCESS on that exact commit. It requires nonblank active and effective Apps Script identities to both match the configured owner before first-Administrator bootstrap. This is source/offline evidence only; no live Apps Script editor or web-app context was tested. The previous source/test commit `a51dc694e6bcca6d1372b9af51148c2642020e03` also passed run 50469793652.
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029. Reuse `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`; do not reopen it absent new evidence.
 - WP-02: **ACTIVE — AUDITING**, next package under DEC-028. Use `WP02_BASELINE_ASSESSMENT.md`, `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`, `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md`, and `WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md`.
@@ -11,7 +27,7 @@
 - WP-02 register position: 30 finding assignments (25 OPEN, 1 DESIGN_REQUIRED, 4 blank/unresolved); 33 acceptance assignments (all NOT_STARTED); 23 XWP records (all OPEN). Preserve XWP-015 origin UNRESOLVED, XWP-007 origin WP-01|WP-03, and malformed PMS-SEC-023 severity-cell exception. Do not promote status from offline evidence.
 - Current WP-02 boundaries: PMS-SEC-016 requires eight canonical Export grants preflighted before nine source reads and awaits canonical grant resolver plus WP-06 source manifest; PMS-SEC-018 requires trusted owner/editor boundary and no blank-flag seeding; PMS-SEC-019's duplicate global declaration was corrected with a source-contract test but remains OPEN pending full acceptance; PMS-SEC-020 requires entity-specific Deliverables/Approvals decision transitions and canonical fields, not generic Create/Edit. PMS-SEC-007 remains a policy conflict with TST-REF-011; PMS-SEC-008 remains deferred under DEC-019.
 - No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
-- **Next exact action:** implement and test the deterministic, read-only legacy Role_Permissions snapshot preflight specified in `ROLE_PERMISSION_PREFLIGHT_SPEC.md`, after resolving exact header/registry and alias-version inputs. Keep it separate from target Assignment-scoped grant preflight. In parallel, continue WP-02 finding/test/XWP reconciliation; do not execute any seed or migration, weaken bootstrap identity checks, or promote statuses from offline evidence.
+- **Next exact action:** resolve the versioned legacy preflight inputs recorded in `WP02_LEGACY_PERMISSION_PREFLIGHT_CONTRACT_GAP_REVIEW.md`—especially legacy resource/action applicability, alias rules and deterministic snapshot fingerprint semantics—before implementing the pure validator. Do not infer mappings from the target 28×9 matrix or current role ceilings. Keep the target Assignment-scoped grant preflight separate; do not execute seed/migration/bootstrap functions or promote statuses from offline evidence.
 
 
 ## CURRENT SESSION CHECKPOINT — permission bootstrap and source-preflight review — 2026-12-19
