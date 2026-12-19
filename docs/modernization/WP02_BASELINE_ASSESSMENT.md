@@ -347,3 +347,16 @@ The branch-wide comparison found the existing `RPC_ENDPOINT_AUTHORIZATION_CROSSW
 The new row records the exact nine-source Export union (Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress, Weekly_Reports, Milestones, Deliverables and Permits), the additional source View/privileged-management checks performed during digest construction, project/portfolio scope and DEC-019's no-dispatch boundary. It does not introduce a PMO-specific permission resource/action. The row is still marked DRAFT_NOT_APPROVED; source mapping is not formal target design acceptance.
 
 The same response-schema tranche added explicit `apiExportUnifiedPmoDigest` response validation for digest text and the count object. Its endpoint is therefore covered in both the 108-row authorization draft and the 109-entry response schema registry (108 private + one public). No endpoint was added to or removed from the allowlist. No source/test changes followed tested commit `cc07479de4c095a65258929550f4408efb9754e4`; subsequent changes in this checkpoint are documentation-only. All global findings/tests/XWP statuses remain unchanged.
+
+
+## 17. Client Presentation bearer boundary revalidation — 2026-12-19
+
+The existing `CLIENT_PRESENTATION_AUDIT.md` was reused and extended after exact current-source inspection. Current source confirms:
+- Generation/publication is blocked at the first executable statement under DEC-019.
+- The management scope reader requires privileged management role and the listed source View grants; it omits Share_Token/shareUrl and filters ARCHIVED records.
+- The public doGet routes remain unauthenticated bearer-token readers. The reader requires a 32-hex token, exactly one matching row and Status=PUBLISHED, and returns a sanitized slide projection only.
+- Client_Presentations still stores plaintext Share_Token. No token hash, expiry, revocation timestamp/version or app-level archive/revoke/rotate writer exists. The public reader does not verify the owning Project remains active or non-archived.
+- `readSheetObjectsSafe_` still uses SpreadsheetApp.getActiveSpreadsheet(), while sheet creation uses getMasterSpreadsheet_(); this configured-database mismatch is PMS-SCH-031 / DEP-071 and belongs to the owning database/schema package, not a new WP-02 feature.
+- `ClientDeck.html` renders untrusted slide fields with textContent. Existing `security_rpc_target_controls.test.js` already covers management metadata redaction and generation blocking; no public token expiry/revocation/archived-Project acceptance test exists.
+
+DEC-019 defers token lifecycle capability. Do not add token management endpoints, schema fields, generation or publication. TST-SEC-003 remains NOT_STARTED and XWP-023 remains OPEN. PMS-SEC-008 remains BLANK in the Master Audit Register; no status was inferred. The public bearer lifecycle is an unresolved security boundary and requires a separate binding decision before implementation. No live sheet/token or environment was accessed.
