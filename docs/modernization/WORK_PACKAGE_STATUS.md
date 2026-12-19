@@ -1,8 +1,15 @@
+## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
+
+WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
+
+No source or test files were changed and no tests were run in this baseline-review tranche. All WP-01 finding records remain OPEN; all 18 acceptance assignments remain NOT_STARTED; all 18 cross-WP dependency records involving WP-01 remain OPEN. WP-03 retains its previous AUDITING evidence but is not the active execution priority. No schema, live data, TEST/Production, migration or deployment action occurred.
+
+**Next WP-01 action:** build the complete hierarchy consumer/call-path matrix, reconcile every writer/reader/validator/roll-up/restore/quality/EVM/UI/report path to one strict immediate-parent contract, and define the legacy read/migration exception boundary before implementation. Do not change physical schema or live environments.
 ## NINE-WORK-PACKAGE STATUS BASELINE — 2026-12-19
 
 | Work package | Current status | Progress summary | Outstanding work | Next milestone |
 |---|---|---|---|---|
-| WP-01 — Architecture and hierarchy | TO BE VERIFIED | Existing hierarchy decisions and audit assignments are present; current package-level closure evidence has not yet been reconciled. | Verify source, hierarchy contracts, findings, dependencies and acceptance criteria; avoid repeating verified work. | Complete WP-01 baseline assessment and establish evidence-backed status. |
+| WP-01 — Architecture and hierarchy | AUDITING | Read-only baseline assessment completed; cross-component hierarchy inconsistencies and package scope identified. | Verify source, hierarchy contracts, findings, dependencies and acceptance criteria; avoid repeating verified work. | Complete WP-01 baseline assessment and establish evidence-backed status. |
 | WP-02 — Security and permissions | TO BE VERIFIED | Existing security decisions and audit assignments are present; current package-level status is not confirmed. | Verify current policy, source enforcement, dependencies and acceptance evidence. | Establish WP-02 baseline when its sequence is reached. |
 | WP-03 — Database schema and data dictionary | AUDITING | Latest consolidated checkpoint records bounded design closure/audit activity. | Preserve existing work; do not continue as default active package ahead of WP-01. | Revisit when WP-01/02 dependencies and sequence permit. |
 | WP-04 — Data migration and reconciliation | TO BE VERIFIED | Existing migration findings and acceptance assignments exist; no current package-level status is confirmed. | Verify mapping, preservation, collision, exception and preflight deliverables. | Establish WP-04 baseline when its sequence is reached. |
