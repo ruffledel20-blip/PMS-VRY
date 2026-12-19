@@ -15,7 +15,7 @@
 - TST-API-001 remains NOT_STARTED and PMS-API-002 remains OPEN pending formal acceptance review. TST-API-003/XWP-038 and TST-SEC-005/XWP-025 now test DEC-019 blocked/no-side-effect behavior. TST-SEC-003/XWP-023 remains deferred pending separate bearer-token lifecycle approval.
 - No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
 
-**Next exact action:** continue the public bearer-token lifecycle/source-reader review without enabling token management; complete exact finding-to-test assertion mapping and XWP receiving-package handoffs; then complete WP-02 design closure evidence.
+**Next exact action:** complete exact finding-to-test assertion mapping, verify remaining open source consumers, and finish the 23 XWP receiving-package handoffs with named package-level deliverables; then complete WP-02 design closure evidence. The bearer-token source review is complete; lifecycle remains deferred under DEC-019.
 
 ---
 
