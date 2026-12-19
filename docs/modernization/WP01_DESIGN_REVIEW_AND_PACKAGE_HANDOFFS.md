@@ -3,7 +3,7 @@
 **Date:** 2026-12-19  
 **Branch:** `modernization/control-baseline`  
 **Package:** WP-01 — Architecture and hierarchy  
-**Status:** DESIGN REVIEW BASELINE — proposed architecture; not yet formally frozen  
+**Status:** BINDING LOGICAL DESIGN — WP-01 DESIGN CLOSED under DEC-029; downstream implementation and acceptance remain open  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Programme sequence:** WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09
 
@@ -17,7 +17,7 @@ The product remains one practical Project Portfolio & Controls System (PPCS) bui
 
 ## 2. Proposed architecture decisions for review
 
-| ID | Proposed WP-01 decision | Rationale / boundary |
+| ID | Adopted WP-01 logical architecture decision | Rationale / boundary |
 |---|---|---|
 | A-01 | Retain exactly Project → Module → Activity → Task → Sub-Task. Each non-Project node has exactly one valid immediate parent in the same Project. | Binding target hierarchy; no sixth level and no legacy naming as target conventions. |
 | A-02 | Apply the WBS 100% rule: children collectively represent all and only the approved scope of their parent. Parent/child scope must not be duplicated. | Deliverable-oriented scope completeness; parent is summary when decomposed. |
@@ -182,4 +182,4 @@ The Activity scope-versus-schedule question is resolved at proposed logical desi
 
 The current Milestone recommendation remains A-08: retain the Project-owned, optional same-Project Module-scoped Project Controls record; do not add a direct work-package FK or CPM milestone feature in the current baseline. This is the minimum-scope technical recommendation, not a new feature or physical schema authorization.
 
-**Technical review outcome:** all 13 proposed logical architecture decisions have a coherent proposed disposition; hierarchy, schedule, calendar/baseline, progress/acceptance/EVM, lifecycle/preservation, consumer coverage and package boundaries are documented. No unresolved WP-01 logical question has been identified in this review. The design is ready for formal owner acceptance/freeze review, but **WP-01 remains DESIGN — NOT FROZEN** until the integrated contract and A-08 Milestone boundary are accepted and the tracking records are reconciled. This review does not close global findings, tests, XWPs or component dependencies, and does not authorize implementation, schema, live data, TEST, migration or deployment.
+undefined
