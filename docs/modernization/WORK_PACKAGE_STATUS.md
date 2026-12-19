@@ -1878,3 +1878,8 @@ Current source review confirms Milestones are separately surfaced in schedule-ri
 ## WP-01 REGISTER TRACEABILITY UPDATE — 2026-12-19
 
 Added [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md). It maps all 17 WP-01 audit finding assignments, 18 WP-01 acceptance scenarios and 18 WP-01 cross-package dependencies to the architecture questions and package ownership boundaries. All findings remain OPEN, all scenarios NOT_STARTED and all XWP records OPEN. This is traceability only; no register status or assignment was changed. WP-01 remains AUDITING.
+
+
+## WP-01 COMPONENT-DEPENDENCY TRACEABILITY — 2026-12-19
+
+The WP-01 crosswalk now also lists the directly relevant component Dependency Register items, including DEP-005, DEP-010/012, DEP-035/038, DEP-040–048, DEP-052–055, DEP-059, DEP-066–068, DEP-074/081/095, DEP-117/119/127 and DEP-129, plus the cross-file source-census group. These dependency records remain OPEN or AUDIT_REQUIRED as recorded; no status was changed. See [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md).
