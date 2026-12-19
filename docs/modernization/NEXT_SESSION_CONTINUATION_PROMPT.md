@@ -1,3 +1,19 @@
+# AUTHORITATIVE CURRENT SESSION CHECKPOINT — approval-stage Create/Edit/Approve correction — 2026-12-19
+
+**Repository/branch:** `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`. Re-verify live branch HEAD and branch-wide work before the next operation.
+
+- `Governance.gs` `apiRecordChangeApproval()` now selects `Approvals.create` for a new Pending stage, `Approvals.edit` for an existing Pending stage update/delegation, and `Approvals.approve` for a decision on an existing Pending stage. New stages cannot be created directly in Approved/Rejected/Skipped state.
+- The Change Management stage form derives Pending and decision options from the caller's Approvals grants, not `Change_Management.create`. Administrator Skip reason is submitted.
+- Existing requester-versus-approver self-decision guard remains in force.
+- Added backend and UI source-contract tests. Complete offline Node.js repository regression passed on exact source/test commit `67ae525029e71633cadf4c97629539076eb785df` in [Actions run 50482594777](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50482594777).
+- PMS-SEC-026 remains OPEN; TST-SEC-016 remains NOT_STARTED. Broader Governance form/action parity and isolated TEST behavioral acceptance remain outstanding. Do not promote WP-02 or acceptance.
+- DEP-102 legacy preflight contract remains proposed and unapproved; do not implement its validator until the seven policy decisions are reviewed.
+- No live endpoint, spreadsheet, permission row, deployment, credential, TEST/DEVELOP/Production environment or bootstrap function was accessed or changed.
+
+**Next exact action:** continue WP-02 branch-wide finding/test/XWP reconciliation and identify the next independently implementable correction supported by binding decisions. Keep all outstanding policy and cross-package gates explicit.
+
+---
+
 # AUTHORITATIVE CURRENT SESSION CHECKPOINT — change requester approval segregation source correction — 2026-12-19
 
 **Repository/branch:** `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`. Re-verify live branch HEAD and branch-wide work before the next operation.
