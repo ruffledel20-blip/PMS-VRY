@@ -3,19 +3,19 @@
 **This header supersedes older checkpoint/status text below wherever it conflicts.** This file is an append-only history containing stale historical snapshots. Verify live branch HEAD and use the latest dated sections before acting.
 
 - Authoritative branch: `modernization/control-baseline`.
-- Latest tested source/test commit: `cc07479de4c095a65258929550f4408efb9754e4`; current branch HEAD is documentation-only work after that commit (verify before each continuation).
+- Latest branch HEAD at 2026-12-19 checkpoint: `d4ba71b7796f00fc5e16fba49637ffa912d98970` (documentation-only). Latest tested source/test commit: `cc07479de4c095a65258929550f4408efb9754e4`. Branch compare shows 43 commits ahead, all changes limited to 11 documentation/register files; `Security.gs` blob remains `184ac4e0b1f370a3d38c6acffd7bd4d99421bd12` and `tests/security_rpc_response_contract.test.js` blob remains `35d61a2ade5f80969349c61ba9b7802594c56915`.
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029.
 - WP-02: **ACTIVE — AUDITING**. No WP-02 findings, acceptance scenarios, dependencies or gates are closed.
 - Approved sequence: WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09. WP-09 is live TEST verification/acceptance only after WP-01–WP-08 exit criteria and separate authorization.
 - Before continuing, read `WP02_BASELINE_ASSESSMENT.md` §§1–16 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. Reuse the branch-wide permission, identity, PMO, migration and RPC audit corpus; do not repeat it.
-- Traceability crosswalk reconciles 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records. Preserve blank statuses, XWP-015 UNRESOLVED origin and XWP-007 combined origin.
+- Traceability crosswalk reconciles 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records. Scenario-level links cover 20/30 findings; ten remain unmapped/conflicting. Only 11 Master Audit finding rows explicitly name test IDs. All 25 acceptance assignments remain NOT_STARTED and all 23 XWPs remain OPEN. Preserve blank statuses, XWP-015 UNRESOLVED origin and XWP-007 combined origin.
 - Current exact API contracts: 108 private allowlist endpoints; 110 request-schema entries; 109 response schemas (108 private + one public deck reader); zero private response-schema omissions. The RPC endpoint authorization draft now has 108 unique rows matching the private allowlist.
 - Idempotency: 60 durable mutation endpoints, 29 explicit approved replay policies, 31 fail-closed endpoints. Do not add replay policies without endpoint-specific authorization and exact after-image proof.
 - Seven new response-contract tests were added; 77 focused security tests now exist across six suites. Full offline Actions run 50467099178 passed on exact source/test commit `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file. This is offline evidence, not live TEST acceptance.
 - TST-API-001 remains NOT_STARTED and PMS-API-002 remains OPEN pending formal acceptance review. TST-API-003/XWP-038 and TST-SEC-005/XWP-025 now test DEC-019 blocked/no-side-effect behavior. TST-SEC-003/XWP-023 remains deferred pending separate bearer-token lifecycle approval.
 - No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
 
-**Next exact action:** complete exact finding-to-test assertion mapping, verify remaining open source consumers, and finish the 23 XWP receiving-package handoffs with named package-level deliverables; then complete WP-02 design closure evidence. The bearer-token source review is complete; lifecycle remains deferred under DEC-019.
+**Next exact action:** review the ten unmapped/conflicting finding gaps in crosswalk §10.5 and determine which require controlled new acceptance scenarios or binding policy reconciliation; verify actual receiver artifacts against the 23 package-level handoff deliverables in §11; then complete remaining current-source consumer checks and WP-02 exit evidence. The bearer-token source review is complete; lifecycle remains deferred under DEC-019.
 
 ---
 
