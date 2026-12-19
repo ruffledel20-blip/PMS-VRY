@@ -1978,3 +1978,9 @@ DEC-019 conflicts found in existing test wording have been reconciled without ch
 The nine private RPC response-schema omissions have been corrected in Security.gs. Current exact counts are 108 private allowlist endpoints, 110 request-schema entries and 109 response schemas (108 private plus one public deck reader), with zero private response-schema gaps. The new seven-test suite `tests/security_rpc_response_contract.test.js` verifies 108/108 parity and the nine formerly missing contracts. Full offline Actions run 50467099178 passed on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file.
 
 PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review; no live TEST evidence is claimed. The code change does not close nested request semantic validation or the 31 fail-closed idempotent endpoints. No TEST/Production integration was run.
+
+## WP-02 ENDPOINT CROSSWALK PARITY — 2026-12-19
+
+A branch-wide set comparison found one missing row in the existing endpoint authorization draft: `apiExportUnifiedPmoDigest`. The row has been added with the exact nine-source Export union and DEC-019 no-dispatch boundary. `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` now contains 108 unique rows matching the 108 private allowlist endpoints.
+
+The response-schema implementation is complete at source level: 109 response schemas (108 private + one public), zero private omissions. The new seven-test suite and full repository offline Actions run 50467099178 passed on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. The focused security suites now contain 77 tests across six files. PMS-API-002 remains OPEN; TST-API-001 remains NOT_STARTED pending formal acceptance review. No live TEST evidence.
