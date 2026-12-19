@@ -1956,3 +1956,15 @@ WP-02 remains **AUDITING**. Current source blob fingerprints and additional find
 The exact offline CI run 50456070695 succeeded on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; 41 subsequent commits to current HEAD `7f20a6ebb73e264b618e5561429642f2a7035f9c` changed documentation only. This remains applicable offline evidence for unchanged source/test blobs, not a fresh run or live TEST acceptance. No source/test/schema/permission row/live environment was changed. All WP-02 global register statuses and origins remain unchanged.
 
 **Next:** finish remaining current-source consumers and map all 30 finding assignments, 25 acceptance scenarios and 23 XWP records to exact WP-02 dispositions, test owners and downstream handoffs. Preserve unresolved/combined origins and blank statuses.
+
+## WP-02 BRANCH-WIDE REUSE AND TRACEABILITY CHECKPOINT — 2026-12-19
+
+WP-02 remains **AUDITING**. A complete recursive branch inventory and commit-range comparison was completed. The repository already contains the permission/resource/action, identity/assignment, PMO, migration-preflight and RPC audits plus offline implementation/test suites; these are indexed in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` and must be reused rather than repeated.
+
+The crosswalk now transcribes all 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records. Global statuses remain unchanged: findings 25 OPEN / 1 DESIGN_REQUIRED / 4 blank; all 25 tests NOT_STARTED; all 23 XWP OPEN. XWP-015 origin remains UNRESOLVED and XWP-007 remains WP-01|WP-03. A PMS-SEC-023 Severity-cell integrity exception is recorded without repair.
+
+Current Security.gs exact counts: 108 private allowlist endpoints, 110 request-schema entries, 100 response-schema entries including the public deck reader, nine private response-schema omissions; 60 idempotent endpoints, 29 approved replay policies and 31 fail-closed. TST-API-001's eight-missing count is stale and must be reconciled. Three registered scenario areas also need DEC-019 alignment: PMO email dispatch, PMO snapshots and presentation token lifecycle.
+
+The 46 commits from the successful offline source/test baseline to the reviewed documentation HEAD are documentation-only; Actions run 50456070695 remains applicable to unchanged source/test blobs, not live TEST acceptance. No source/test/runtime/schema/permission/live data was changed.
+
+**Next:** reconcile response-schema acceptance, exact finding-to-test assertions, XWP counterpart handoffs and DEC-019 scenario conflicts; then complete WP-02 design closure evidence.
