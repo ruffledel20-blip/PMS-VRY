@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — WP-02 contract gap and exact-HEAD regression verification — 2026-12-19
+
+**Verified authoritative branch HEAD:** `af2c10ea4cbeb5054ace1222a75dbad4cece1901`.  
+**Exact-HEAD offline CI:** [GitHub Actions run 50477283095](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50477283095) — SUCCESS; **282 passed / 0 failed / 0 skipped**. This is repository-wide offline Node regression only, not live Apps Script/Sheets or preflight acceptance.
+
+- Rechecked the authoritative branch and continuation instructions. WP-02 remains ACTIVE — AUDITING.
+- Reused the existing preflight spec and source/registry audits. The current legacy source contract is ten exact ordered headers, seven actions, seven role labels and 27 resource keys.
+- Reconfirmed unresolved versioned inputs: explicit alias/normalization policy; legacy resource/action applicability; deterministic snapshot serialization/fingerprint rules; and Administrator-row diagnostic semantics.
+- The target 28×9 matrix is not a legacy 27-resource applicability registry. Existing source role ceilings are not a resource/action applicability matrix. No mapping was inferred.
+- The complete offline regression passed on the exact HEAD above. It does not implement or exercise the unimplemented frozen-snapshot preflight.
+- No source/test code, live permission rows, spreadsheet, Script Property, deployment, migration or environment was changed. No seed/bootstrap function was run. WP-02 remains AUDITING; finding, acceptance, dependency, XWP and gate statuses remain unchanged.
+
+**Next exact action:** continue WP-02 by defining the versioned legacy preflight input/report contract without inventing grants or mappings. Where applicability is not evidenced, classify it explicitly as unresolved/quarantined and require a human decision rather than borrowing the target matrix. Freeze alias normalization, fingerprint serialization and Administrator-row reporting before implementing the pure validator. Keep target Assignment-scoped grant preflight separate. Do not execute seed/migration/bootstrap functions or connect preflight to Sheets.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — legacy permission preflight contract gap review — 2026-12-19
 
 **Reviewed baseline:** `5bac2e51cbebaec8e3efe2b9957d8bba03d85bce`. **Documentation review commit:** `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`.
