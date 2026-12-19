@@ -55,7 +55,7 @@ A fresh exact parse of the current `Security.gs` constants gives:
 - Response schema: **100 entries**, including public `apiGetPublishedClientDeckByToken`.
 - Private allowlisted endpoints without an endpoint-specific response schema: **9**, namely `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiExportUnifiedPmoDigest`, `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWeeklyReport` and `apiLoginWithGoogleCredential`.
 - Durable idempotent mutation endpoints: **60**; explicit approved completed-replay policies: **29**; the remaining **31** stay fail-closed.
-- The current registered `TST-API-001` description still says eight private endpoints are missing. This count must be reconciled to nine before its acceptance test is finalized. Do not silently edit the register or treat response-schema coverage as complete.
+- The registered `TST-API-001` acceptance specification has now been corrected to nine private omissions and names all nine endpoints. Its status remains NOT_STARTED; the implementation and regression evidence are still outstanding.
 
 The 29 replay-policy count agrees with `WP02_BASELINE_ASSESSMENT.md` §10. Older RPC audit sections reporting 20/40 or 21/39 are historical checkpoints and must not be used as current coverage.
 
@@ -204,7 +204,7 @@ These are scenario/decision alignment issues, not permission to change register 
 
 ## 8. Next WP-02 work, in order
 
-1. Reconcile the exact current API counts and TST-API-001 acceptance scope; retain all other response schema gaps.
+1. Implement/verify response-schema parity for the nine named private omissions under TST-API-001; the acceptance count is now corrected, but all nine source gaps remain.
 2. Complete current-source bearer-token lifecycle and public endpoint expiry/revocation review without enabling publication or token management.
 3. Complete the exact finding-to-scenario/test-assertion mapping for the 30 finding assignments, using existing source suites and XWP references; leave unproven relationships explicitly unmapped.
 4. Complete the 23 XWP receiving-package handoff conditions and counterpart package interface obligations; preserve exact origins.
