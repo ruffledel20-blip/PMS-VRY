@@ -179,6 +179,10 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.equal(declarations.length, 1, 'the Apps Script project must declare exactly one initializeFirstAdministrator entry point');
   assert.match(freshBootstrap, /function initializeFirstAdministrator\(databaseSpreadsheetId\)/);
   assert.match(freshBootstrap, /initializeFirstAdministratorForSpreadsheet_\(/);
+  assert.match(freshBootstrap, /!activeEmail\s*\|\|\s*activeEmail\s*!==\s*expectedOwner/);
+  assert.match(freshBootstrap, /!lockedActiveEmail\s*\|\|\s*lockedActiveEmail\s*!==\s*expectedOwner/);
+  assert.doesNotMatch(freshBootstrap, /\(activeEmail\s*&&\s*activeEmail\s*!==\s*expectedOwner\)/);
+  assert.doesNotMatch(freshBootstrap, /\(lockedActiveEmail\s*&&\s*lockedActiveEmail\s*!==\s*expectedOwner\)/);
   assert.doesNotMatch(legacySetup, /function\s+initializeFirstAdministrator\s*\(/);
   assert.doesNotMatch(legacySetup, /setPMSuperAdminEmails_\s*\(/);
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
