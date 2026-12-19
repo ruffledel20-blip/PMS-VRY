@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-19  
 **Branch:** `modernization/control-baseline`  
-**Status:** TRACEABILITY BASELINE — WP-01 AUDITING; no register item is closed by this document.
+**Status:** TRACEABILITY BASELINE — WP-01 DESIGN CLOSED under DEC-029; no global register item is closed by this document.
 
 ## 1. Register baseline
 
@@ -40,7 +40,7 @@ Assignments are traceability relationships, not counts of unique package work or
 
 ## 3. WP-01 acceptance-scenario crosswalk
 
-All scenarios below remain **NOT_STARTED**. This table assigns the architecture question WP-01 must settle; it does not transfer implementation or acceptance ownership from the other packages.
+All scenarios below remain **NOT_STARTED**; WP-01 design closure does not promote downstream test status. This table assigns the architecture question WP-01 must settle; it does not transfer implementation or acceptance ownership from the other packages.
 
 | Scenario | WP-01 architecture question / required assertion | Primary implementation owners |
 |---|---|---|
