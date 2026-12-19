@@ -2019,3 +2019,10 @@ Code.gs now gates Module/WBS reference projections in Procurement/Financial and 
 ## WP-02 REMAINING SOURCE GAP RECHECK — 2026-12-19
 
 Crosswalk §10.10 records current open source gaps for composite schedule export (PMS-SEC-016), permission bootstrap exposure (PMS-SEC-018), duplicate first-Administrator bootstrap names (PMS-SEC-019), and generic Deliverables/Approvals decision handling (PMS-SEC-020). PMS-SEC-007 requires binding delegation-policy reconciliation; PMS-SEC-008 remains deferred under DEC-019. These require canonical WP-03/WP-05/WP-06/WP-07 interfaces; no legacy permission aliases or parallel workflow paths are to be introduced. Findings remain open; no acceptance or gate status is promoted.
+
+
+## WP-02 CANONICAL RECEIVING INTERFACE CONTRACT — 2026-12-19
+
+Added `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md` after rechecking current source and existing branch artifacts. It defines: (1) the nine schedule export source groups mapped to eight canonical Export resources, with complete preflight before any source read and atomic denial; (2) separation of Deliverables/Approvals decision transitions from generic Create/Edit, requiring the exact resource Approve grant and server-derived decision identity; and (3) distinct trusted-owner bootstrap entry points, no RPC/UI exposure, no automatic blank-flag seeding, and fail-closed first-Administrator uniqueness. It records WP-03/WP-05/WP-06/WP-07/WP-08 receiving responsibilities and reuses TST-SEC-018, TST-SEC-020–024 without changing IDs or statuses.
+
+This is a design/receiving-interface artifact only. WP-02 remains AUDITING; PMS-SEC-016/018/019/020 remain OPEN; TST-SEC-017–024 remain NOT_STARTED; all 23 WP-02 XWPs remain OPEN. No runtime source, tests, permission rows, physical schema, live environment, migration or deployment was changed. Next: reconcile this contract against the canonical resource/data dictionary and receiving-package artifacts, then implement the WP-02-owned source corrections only where the current schema and identity contracts are already binding; add offline assertion coverage without claiming acceptance.
