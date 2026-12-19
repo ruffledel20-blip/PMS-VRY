@@ -111,7 +111,7 @@ The table preserves the register status exactly. “BLANK” means the source st
 | PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-001 |
 | PMS-API-004 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-003 |
 | PMS-API-006 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-API-004 |
-| PMS-SEC-013 | BLANK — unresolved | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-008 |
+| PMS-SEC-013 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-008 |
 | PMS-SEC-014 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-009 |
 | PMS-SEC-015 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-016 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
@@ -577,3 +577,12 @@ The source previously constructed its effective-permission map by assigning each
 The new `assertRolePermissionIdentityIntegrity_()` validates nonblank, known role and resource identities and rejects duplicate normalized pairs. It is called before effective-permission map construction, before additive seed insert/update planning, and before the Management permission policy update. It does not delete, merge, choose or rewrite existing conflicting rows; the operation fails closed pending explicit review.
 
 Node regression coverage executes the pure validator for valid identities, duplicate normalized identities, blank role, unknown role and unknown resource, and checks that resolver/seed/policy paths preflight before mapping or writes. Exact source/test HEAD `206258765e09e1e79d4339e9b1fdc1f0236276e7` passed the full offline suite, 286/286, in [Actions run 50484619221](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484619221). PMS-SEC-009 remains OPEN until approved TEST permission rows are validated and negative-path behavioral acceptance is complete. No live permission data was accessed or changed.
+
+
+## 9. PMS-SEC-013 completed replay reauthorization — current-source reconciliation — 2026-12-19
+
+The original finding statement that a matching COMPLETED ledger row returned Response_JSON without current authorization is stale against the current authoritative branch. `Security.gs` now calls `authorizeCompletedIdempotencyReplay_()` before parsing/returning the stored response. The helper refreshes the current session, user, role-permission and Project-assignment sources; verifies the current actor equals the original ledger actor; and requires an explicit APPROVED endpoint-specific policy. Those policies recheck the relevant current action permission, Project assignment, record ownership/lifecycle/status and response shape/current-state match. An endpoint with no approved policy fails closed. Replay does not invoke the mutation again.
+
+Offline coverage is present in `tests/security_rpc_ingress_contract.test.js`, including registry completeness for the currently approved set, unresolved-policy denial, authorization-before-response-parse, no mutation re-execution, and dynamic denial after Project assignment revocation. Additional replay tests cover foreign Project ownership, archived records and stale status. Exact branch HEAD `781e1d6637ee089924e4b8d758e15a8c90616f69` passed [Actions run 50484729078](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484729078), 288/288.
+
+**Disposition:** PMS-SEC-013 remains OPEN and TST-SEC-008 remains NOT_STARTED pending full behavioral and isolated TEST acceptance across every eligible endpoint, current permission/action revocation and regrant, account access changes, exact actor/project/endpoint/payload conflicts, global Administrator handling and retention boundaries. Do not close the finding from source inspection or offline tests alone. No live API replay or spreadsheet access occurred.
