@@ -10,9 +10,11 @@
 
 | Reference | Relevant practice | WP-01 design use |
 |---|---|---|
-| PMI, PMBOK® Guide — Eighth Edition (2025) | Value delivery; governance; scope; schedule; finance; stakeholders; resources; risk; tailoring | Ensure the architecture supports integrated project governance and controls without forcing every project into an overcomplicated process. |
-| ISO 21502:2020 | General project-management guidance across organization types, sizes, life cycles and delivery approaches | Use as the broad project-management practice reference. ISO lists a second edition as a committee draft under development in 2026; until formally published, cite the published 2020 edition as the current published reference and recheck before design freeze. |
-| ISO 21511:2018 | Work breakdown structures for project/programme management; scope decomposition, control, communication and alignment to schedule activities | Establish the scope-breakdown/WBS principles and the relationship between scope elements and schedule activities. |
+| PMI, PMBOK® Guide — Eighth Edition (published November 2025) | Value delivery; governance; scope; schedule; finance; stakeholders; resources; risk; tailoring | Ensure the architecture supports integrated project governance and controls without forcing every project into an overcomplicated process. |
+| ISO 21502:2020 | General project-management guidance across organization types, sizes, life cycles and delivery approaches | Use as the broad project-management practice reference. ISO 21502:2020 remains the published edition as of 2026-12-19; its revision is in progress, so recheck before design freeze. |
+| ISO 21511:2026 (Edition 2; published 2026-12-02) | Work breakdown structures for project/programme management; scope decomposition, control, communication and alignment to schedule activities | Establish the scope-breakdown/WBS principles and the relationship between scope elements and schedule activities. |
+| ISO 21508:2026 | Current EVM guidance integrating scope, schedule and cost performance measurement. | Align earned-value attribution, baseline integrity and performance reporting with the current EVM standard. |
+| ISO 21512:2024, including Amendment 1:2026 | EVM implementation guidance. | Use as supporting implementation reference where applicable; avoid overengineering for small projects. |
 | PMI, Practice Standard for Work Breakdown Structures — Third Edition (2019) | Total-scope decomposition, deliverable orientation, work packages, integration with schedule, budget, risk and performance reporting | Apply the 100% scope principle, deliverable-oriented decomposition and appropriate level of detail. |
 | U.S. GAO, Schedule Assessment Guide (GAO-16-89G, 2015) | Ten schedule best practices; comprehensive, well-constructed, credible and controlled schedules | Validate activity coverage, logic, resources, durations, traceability, critical path, float, schedule-risk analysis, status updates and baseline control. |
 
@@ -86,8 +88,10 @@ WP-01 is not complete merely because the five names exist or the offline domain 
 ## 6. Source references
 
 - ISO 21502:2020 — https://www.iso.org/standard/74947.html
-- ISO/CD 21502, Edition 2 under development (2026) — https://www.iso.org/standard/95368.html
-- ISO 21511:2018 — https://committee.iso.org/sites/tc258/home/projects/published/iso-21511-ed1.html
+- ISO 21502:2020 revision status — https://www.iso.org/standard/95368.html
+- ISO 21511:2026 — https://www.iso.org/standard/87898.html
+- ISO 21508:2026 — https://www.iso.org/standard/87899.html
+- ISO 21512:2024 and Amendment 1:2026 — https://www.iso.org/standard/63584.html and https://www.iso.org/standard/92794.html
 - PMI, PMBOK® Guide, Eighth Edition — https://www.pmi.org/standards/pmbok
 - PMI, Practice Standard for Work Breakdown Structures, Third Edition — https://www.pmi.org/standards/work-breakdown-structures-third-edition
 - U.S. GAO, Schedule Assessment Guide GAO-16-89G — https://www.gao.gov/products/gao-16-89g
@@ -105,3 +109,10 @@ Source review also confirmed that the current CPM core treats Activity/Task/Sub-
 ## 8. Refined working recommendation — terminal work packages
 
 The current working model is refined in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md): terminal Activity/Task/Sub-Task nodes are the work-package/schedule-eligible units; parent Activity/Task nodes with children are summary scope elements whose schedule/progress is derived from descendants; Module remains a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages, not parent-child links. This is not yet frozen; existing parent-level schedule/dependency/measurement records must be reviewed and preserved as explicit exceptions or supported by a non-overlapping rule.
+
+
+## 9. Standards currency check — 2026-12-19
+
+The official ISO catalogue was rechecked on 2026-12-19. ISO 21511:2026 (Edition 2) was published on 2026-12-02 and replaces/withdraws ISO 21511:2018; use the 2026 edition as the current WBS reference. ISO 21508:2026 (Edition 2) was published on 2026-02-06 and replaces ISO 21508:2018; use it as the current EVM reference. ISO 21512:2024 remains published with Amendment 1:2026 published in September 2026. ISO 21502:2020 remains the published project-management guidance edition while its revision proceeds. PMI lists PMBOK Guide Eighth Edition publication in November 2025. GAO-16-89G remains the public 2015 Schedule Assessment Guide.
+
+This currency check corrects earlier references to ISO 21511:2018 and any statement that its 2026 edition was still only a draft. Standards are guidance inputs; this PPCS is not represented as certified or formally conformant. Do not purchase standards or subscriptions under the zero-additional-cost constraint; use publicly available official descriptions/previews and established practice principles only.
