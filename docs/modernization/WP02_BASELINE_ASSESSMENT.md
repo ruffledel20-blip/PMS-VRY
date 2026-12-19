@@ -339,3 +339,11 @@ Exact current counts are now 108 private allowlist endpoints, 110 request-schema
 GitHub Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) completed SUCCESS on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`; its job ran every repository test file. This is offline regression evidence only. TST-API-001 remains NOT_STARTED pending formal acceptance review; PMS-API-002 remains OPEN. No live TEST or Production integration was exercised.
 
 No other source or test files were changed in this tranche. Existing 29 replay policies and 31 fail-closed idempotent endpoints are unchanged. The response-schema implementation does not close nested request semantic validation, replay policy completeness or the wider API acceptance boundary.
+
+## 16. Branch-wide endpoint crosswalk parity — 2026-12-19
+
+The branch-wide comparison found the existing `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` contained 107 endpoint rows against the 108-name private API allowlist. Exact set comparison identified the omitted endpoint as `apiExportUnifiedPmoDigest`; there were no duplicate or extra endpoint rows. A source-backed row has now been added. The draft crosswalk contains 108 unique endpoint rows and exactly matches the 108 private allowlist names.
+
+The new row records the exact nine-source Export union (Projects, Team_Workload, Financial_Monitoring, Procurement_Logistics, Progress, Weekly_Reports, Milestones, Deliverables and Permits), the additional source View/privileged-management checks performed during digest construction, project/portfolio scope and DEC-019's no-dispatch boundary. It does not introduce a PMO-specific permission resource/action. The row is still marked DRAFT_NOT_APPROVED; source mapping is not formal target design acceptance.
+
+The same response-schema tranche added explicit `apiExportUnifiedPmoDigest` response validation for digest text and the count object. Its endpoint is therefore covered in both the 108-row authorization draft and the 109-entry response schema registry (108 private + one public). No endpoint was added to or removed from the allowlist. No source/test changes followed tested commit `cc07479de4c095a65258929550f4408efb9754e4`; subsequent changes in this checkpoint are documentation-only. All global findings/tests/XWP statuses remain unchanged.
