@@ -1,3 +1,38 @@
+## PROGRAMME DECISION — nine-work-package sequence and live TEST acceptance boundary — 2026-12-19
+
+**User-approved direction:** Complete WP-01 through WP-08 before beginning live environment testing, verification and formal acceptance under a new WP-09. The programme is one integrated Project Portfolio & Controls System (PPCS), not nine separate applications.
+
+### Approved execution sequence
+1. **WP-01 — Architecture and hierarchy**
+2. **WP-02 — Security and permissions**
+3. **WP-03 — Database schema and data dictionary**
+4. **WP-04 — Data migration and reconciliation**
+5. **WP-05 — Backend and business workflows**
+6. **WP-06 — Reporting, exports and integrations**
+7. **WP-07 — Frontend and user experience**
+8. **WP-08 — Testing and deployment readiness**
+9. **WP-09 — Live testing, verification and acceptance**
+
+WP-01 through WP-08 are the pre-live design, build, internal verification and readiness work packages. They are to be managed in sequence, one package at a time, with evidence-based exit checks. Cross-package dependency checks and necessary corrections are permitted, but package hopping is not the default execution method. Existing completed work must be reused and verified rather than repeated.
+
+### WP-08 / WP-09 boundary
+- **WP-08** covers non-live/offline automated regression, code-level and component tests, static/contract checks, test planning, test data and environment readiness, security/readiness reviews, operational procedures and deployment/rollback preparation. Its completion does not prove live application integration or user acceptance.
+- **WP-09** owns authorized live-environment verification: Apps Script/Sheets integration in isolated TEST, end-to-end and role/project-scope verification, data-integrity and migration validation where authorized, failure/recovery checks, user acceptance evidence, defect retest, acceptance decision and closure record.
+- WP-04 remains responsible for source inventory, mappings, preservation rules, exception handling and migration design/preflight. Actual authorized TEST migration execution and its live reconciliation/acceptance evidence are coordinated under WP-09. No migration is authorized by this sequencing decision.
+- “Live testing” means testing the deployed application against an explicitly authorized non-Production TEST environment. It does not authorize Production access, Production data changes, deployment or migration.
+- WP-09 starts only after WP-01 to WP-08 have each met their documented exit criteria, required dependencies are resolved or formally accepted, and the relevant TEST access/environment and test actions are separately authorized.
+- Production remains outside WP-09's default authority and requires separate explicit user authorization after acceptance and release gates.
+
+### Status and reporting rules
+Every programme report must list all nine work packages individually and include Status, Progress summary, Outstanding work, and Next milestone. Use TO BE VERIFIED where current evidence is absent; never infer status from historical notes, assignment counts or offline test results. Report overall programme status and gate status separately. Update tracking records when evidence changes a package status or milestone.
+
+### Existing baseline preserved
+This decision does not rename or erase the eight previously approved work packages, alter existing finding/dependency/test IDs, close any register item, promote any gate, or authorize runtime/physical schema/live data/TEST/Production changes. The previous WP-01–WP-08 definitions remain valid, subject to the WP-08/WP-09 boundary above. The new WP-09 is an additional programme work package for live TEST verification and acceptance.
+
+**Immediate execution direction:** Begin WP-01 first. Establish its actual baseline from existing source, decisions, findings, dependencies and acceptance criteria; do not repeat verified work. Do not continue the prior WP-03 technical next action as the default workstream unless WP-01 dependency evidence requires it.
+
+---
+
 ## WORK-PACKAGE CONTROL RECONCILIATION — 2026-12-19
 
 The approved package definitions and current cross-register mapping are consolidated in [WORK_PACKAGE_RECONCILIATION.md](WORK_PACKAGE_RECONCILIATION.md). Implementation entry must use those eight official package scopes and their explicit boundaries. Component dependencies and multi-package assignments must not be forced into a single package owner without evidence.
