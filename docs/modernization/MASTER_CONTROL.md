@@ -410,6 +410,13 @@ This principle does not authorize immediate implementation, new physical tables,
 
 ---
 
+
+### Standards and WBS/schedule separation — 2026-12-19
+
+WP-01 shall explicitly apply ISO 21511:2018 (WBS), ISO 21502:2020 (published project-management guidance), PMI PMBOK Guide Eighth Edition (2025), PMI Practice Standard for Work Breakdown Structures Third Edition (2019), and GAO Schedule Assessment Guide GAO-16-89G. ISO/CD 21502 Edition 2 is under development in 2026; the published 2020 edition remains the current published reference pending formal replacement.
+
+The canonical Project → Module → Activity → Task → Sub-Task hierarchy remains binding. However, a deliverable-oriented WBS/scope breakdown and the schedule activity/dependency network are not interchangeable. WP-01 must define the meaning of each level and the explicit relationship between scope elements, schedule activities, work packages/control accounts, deliverables/acceptance and progress/EVM. Existing Activity records currently carry schedule dates/dependencies/CPM behavior; this dual role must be resolved before architecture freeze. Do not add a physical entity or alter schema without evidence and WP-03 ownership. See WP01_INDUSTRY_PRACTICE_CONFORMANCE.md and WP01_HIERARCHY_CONSUMER_MATRIX.md.
+
 ## USER-DIRECTED SCOPE CLARIFICATION — simple project management and client presentation — 2026-12-17
 
 The user clarified the programme's practical purpose: **manage projects and make project information easier to present to clients**. This scope direction supersedes any tendency to expand the programme into a broad corporate-governance or enterprise-document-management platform.
