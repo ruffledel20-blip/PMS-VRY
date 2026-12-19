@@ -1,3 +1,8 @@
+
+
+## CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal (2026-12-19)
+
+Added `WP02_LEGACY_PERMISSION_PREFLIGHT_INPUT_CONTRACT_V1.md` as a proposed design, not an approved authorization/migration policy. It pins the source schema/registries, proposes an empty legacy alias set, explicitly keeps all 27×7 legacy resource/action cells UNRESOLVED, defines typed frozen-snapshot and deterministic fingerprint rules, stable diagnostics, Administrator diagnostic-only handling and blocked migration readiness. Seven proposal decisions require review. DEP-102 remains OPEN; WP-02 remains AUDITING. No source/test code, live data or environment changed. Next: review/approve or amend the proposal before implementing the pure validator and golden hash tests. Keep target Assignment-scoped grant preflight separate.
 ## CURRENT SESSION CHECKPOINT — WP-02 bootstrap register and acceptance wording reconciliation — 2026-12-19
 
 **Verified branch HEAD before this documentation-only tranche:** `454955d2f29865ce1329f697a507e8d13fa62fc0`.
