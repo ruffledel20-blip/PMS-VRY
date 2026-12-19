@@ -141,3 +141,8 @@ Completed in this tranche: branch-wide audit reuse, source-backed calendar/miles
 
 Outstanding: review and accept the proposed architecture decisions; verify the finding-by-finding WP-01 disposition and component dependency handoff list against the current registers; then update the official WP-01 exit evidence and status. No application source, tests, physical schema, live data, TEST/Production, migration or deployment changed in this tranche.
 
+
+
+## 9. Register crosswalk verification — 2026-12-19
+
+The WP-01 crosswalk was rechecked against the current authoritative registers: 17 finding assignments, 18 acceptance assignments, 18 XWP records; the component Dependency Register has 128 rows and no WP assignment column. The expanded component crosswalk records additional hierarchy, parent, schedule, progress, quality, import, baseline, calendar and milestone dependencies without inventing package ownership or changing source statuses. Global statuses remain OPEN / NOT_STARTED as recorded. This document remains a proposed design review, not a frozen contract.
