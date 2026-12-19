@@ -2593,3 +2593,18 @@ Read [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENC
 ## WP-01 COMPONENT DEPENDENCY REGISTER REVIEW — 2026-12-19
 
 [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md) now includes the component Dependency Register items directly affecting WP-01, including hierarchy source census, typed schedule graph/node identity, progress/EVM, calendar history, baseline snapshots, milestone field contracts and schema/consumer parity. Preserve all original OPEN/AUDIT_REQUIRED statuses. Next inspect the exact milestone field contract and Project calendar mapper/version implementation, then finish the logical schedule/progress/EVM rules and crosswalk before any source implementation.
+
+
+## LATEST WP-01 CHECKPOINT — branch-wide reuse audit — 2026-12-19
+
+**Verified branch HEAD before this checkpoint:** `62e816c6a04df3ff0978a220c81fb639e5f8b150`; subsequent documentation commits record this review. The full recursive branch tree contained 143 entries and was not truncated. The branch compare against `main` reports a divergent history (3,314 ahead / 4 behind per GitHub compare); do not merge/rebase or change the authoritative branch without separate review/authorization. The modernization branch remains authoritative.
+
+The review reused existing audits rather than repeating them: `PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md`, `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md`, `SCHEDULE_DEPENDENCY_IDENTITY_FIELD_AUDIT.md`, `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`, `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md`, `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md`, `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`, `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md`, `EVM_AND_PMO_REPORTING_AUDIT.md`, `USER_AND_CALENDAR_REFERENCE_AUDIT.md`, `WP01_WP02_TARGETED_IMPACT_REVIEW.md`, `TARGET_STATE_PRODUCT_BLUEPRINT.md` and `WHOLE_REPOSITORY_OFFLINE_REVIEW_BASELINE.md`. Integrated findings are in `WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md` §8.
+
+Milestone source contract now verified: Project-owned, optional Module `Main_WBS_ID`, UI-required `Milestone_Name`, UI status choices Pending/In Progress/Completed/Delayed/Missed, optional Baseline_Date/Forecast_Date/Actual_Date. Shared backend writer does not enforce UI requiredness/status/date format. Milestones are not CPM nodes or direct typed dependency endpoints. Remaining WP-01 decision: is Module-level traceability sufficient, or is a direct terminal-work-package reference essential? Do not add a new CPM feature by default.
+
+Project calendar mapper inspected: configured working weekdays, holidays and date exceptions are applied; date exceptions override weekday/holiday rules. CPM core still calculates working-day offsets and has no resource calendar/capacity model. Existing calendar audit already records historical assignment referential-integrity and global assignment-ID writer-check gaps.
+
+The canonical typed schedule edge proposal and edge matrix already exist in `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md`; reuse it. No duplicate source audit, new finding/dependency/test IDs, source code, tests, physical schema, live data or environment changes were made.
+
+**Next WP-01 action:** integrate the existing source contracts into one concise logical architecture decision set: hierarchy/summary versus terminal work package; typed schedule identity and allowed edges; milestone scope; progress roll-up; quality acceptance; one-time EVM attribution; and preservation/exception rules. Prepare the final WP-01 design review and bounded implementation handoffs. Do not re-audit fields or create competing graph/calendar contracts. WP-01 remains AUDITING.
