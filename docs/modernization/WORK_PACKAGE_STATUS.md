@@ -1868,3 +1868,8 @@ Official-source currency check corrected the WP-01 references: ISO 21511:2026 re
 ## WP-01 SOURCE RECONCILIATION UPDATE — 2026-12-19
 
 Added [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md), which checks the standards-based working model against the actual progress calculator, Activity schedule writer, lower-node dependency resolver and EVM evidence/acceptance validators. Confirmed gaps: untyped schedule endpoint IDs, split Activity/lower-node dependency paths, no terminal-only schedule eligibility enforcement, and no complete terminal-only EVM attribution guard. The leaf-work-package rule remains a recommendation, not a frozen contract. Milestone/calendar contract and the 18 WP-01 acceptance scenario crosswalk remain outstanding. WP-01 status stays AUDITING; all associated findings remain OPEN, acceptance assignments NOT_STARTED and XWP records OPEN.
+
+
+## WP-01 MILESTONE AND CALENDAR CONTRACT REVIEW — 2026-12-19
+
+Current source review confirms Milestones are separately surfaced in schedule-risk/cross-module work views and Module archive guards check `Main_WBS_ID` references, but Milestone records are not included in the Gantt CPM node/dependency payload. Project-calendar read, version creation and assignment endpoints exist; the Gantt adapter conditionally maps CPM dates using the assigned Project calendar/version, and baseline snapshots preserve the exact calendar ID/version. Internal mapping rules and resource-calendar treatment remain to be verified. WP-01 remains AUDITING.
