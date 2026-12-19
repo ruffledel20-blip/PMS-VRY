@@ -27,7 +27,7 @@ No source or test files were changed and no tests were run in this baseline-revi
 
 | Work package | Current status | Progress summary | Outstanding work | Next milestone |
 |---|---|---|---|---|
-| WP-01 — Architecture and hierarchy | AUDITING | Current ISO/PMI/GAO standards baseline corrected; hierarchy consumer matrix, source-backed schedule/progress/EVM reconciliation, milestone/calendar findings and full finding/acceptance/XWP/component-dependency crosswalk recorded. | Verify underlying milestone field contract and Project calendar mapper/version rules; resolve terminal work-package eligibility, typed schedule endpoints, summary roll-ups, EVM anti-double-counting and legacy exception boundary. | Complete the final logical scope/schedule/progress/acceptance contract and bounded implementation plan for review. |
+| WP-01 — Architecture and hierarchy | AUDITING | Standards baseline, full hierarchy consumer matrix, schedule/progress/EVM reconciliation and 17/18/18 finding/test/XWP crosswalk are recorded. Branch-wide review reused existing calendar, typed graph, Activity, Project Controls, baseline, Quality, Task/Sub-Task and EVM audits. | Decide whether Module-level milestone scope is sufficient; close the integrated terminal work-package/summary rule, typed schedule identity, one-time progress/EVM attribution and legacy exception boundaries. Preserve existing calendar history findings for their owning WP-03/05/08 handoffs. | Complete the integrated logical architecture contract and bounded implementation plan without repeating existing source audits. |
 | WP-02 — Security and permissions | TO BE VERIFIED | Existing security decisions and audit assignments are present; current package-level status is not confirmed. | Verify current policy, source enforcement, dependencies and acceptance evidence. | Establish WP-02 baseline when its sequence is reached. |
 | WP-03 — Database schema and data dictionary | AUDITING | Latest consolidated checkpoint records bounded design closure/audit activity. | Preserve existing work; do not continue as default active package ahead of WP-01. | Revisit when WP-01/02 dependencies and sequence permit. |
 | WP-04 — Data migration and reconciliation | TO BE VERIFIED | Existing migration findings and acceptance assignments exist; no current package-level status is confirmed. | Verify mapping, preservation, collision, exception and preflight deliverables. | Establish WP-04 baseline when its sequence is reached. |
@@ -1872,7 +1872,7 @@ Added [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PRO
 
 ## WP-01 MILESTONE AND CALENDAR CONTRACT REVIEW — 2026-12-19
 
-Current source review confirms Milestones are separately surfaced in schedule-risk/cross-module work views and Module archive guards check `Main_WBS_ID` references, but Milestone records are not included in the Gantt CPM node/dependency payload. Project-calendar read, version creation and assignment endpoints exist; the Gantt adapter conditionally maps CPM dates using the assigned Project calendar/version, and baseline snapshots preserve the exact calendar ID/version. Internal mapping rules and resource-calendar treatment remain to be verified. WP-01 remains AUDITING.
+Current source review confirms Milestones are separately surfaced in schedule-risk/cross-module work views and Module archive guards check `Main_WBS_ID` references, but Milestone records are not included in the Gantt CPM node/dependency payload. Project-calendar versioning and assignment endpoints exist; the mapper applies configured weekdays, holidays and date exceptions when translating CPM offsets. Resource calendars/capacity are not applied. Existing calendar audit covers history-integrity gaps. WP-01 remains AUDITING.
 
 
 ## WP-01 REGISTER TRACEABILITY UPDATE — 2026-12-19
@@ -1883,3 +1883,8 @@ Added [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDEN
 ## WP-01 COMPONENT-DEPENDENCY TRACEABILITY — 2026-12-19
 
 The WP-01 crosswalk now also lists the directly relevant component Dependency Register items, including DEP-005, DEP-010/012, DEP-035/038, DEP-040–048, DEP-052–055, DEP-059, DEP-066–068, DEP-074/081/095, DEP-117/119/127 and DEP-129, plus the cross-file source-census group. These dependency records remain OPEN or AUDIT_REQUIRED as recorded; no status was changed. See [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md).
+
+
+## WP-01 BRANCH-WIDE REUSE REVIEW — 2026-12-19
+
+A complete recursive tree review found 143 branch entries and reused the existing authoritative source audits rather than repeating them. The key references and ownership boundaries are listed in [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md) §8. The Milestone field contract and Project calendar mapper are now source-verified; the remaining milestone design question is whether optional Module scope is sufficient or a direct work-package link is essential. The schedule graph's typed edge contract is already proposed in `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md`; WP-01 must not create a competing schema/edge contract. WP-01 remains AUDITING; findings OPEN, 18 acceptance scenarios NOT_STARTED, 18 cross-WP dependencies OPEN. No source, tests, physical schema or live environment changed.
