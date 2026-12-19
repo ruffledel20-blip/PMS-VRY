@@ -9557,3 +9557,9 @@ Read WP02_BASELINE_ASSESSMENT.md §§15–16 and RPC_SECURITY_OFFLINE_CORRECTION
 ## ADDENDUM — bearer-token lifecycle revalidation — 2026-12-19
 
 Read CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Client Presentation generation is blocked under DEC-019. Public token reads still require exactly one 32-hex Share_Token and Status=PUBLISHED and return sanitized fields, but token storage remains plaintext with no expiry/revocation writer or owning-Project archived-state check. The reader uses readSheetObjectsSafe_ -> active spreadsheet; the configured-database mismatch remains PMS-SCH-031 / DEP-071 for the database/schema work package. Do not implement token lifecycle under current DEC-019. TST-SEC-003 NOT_STARTED, XWP-023 OPEN and PMS-SEC-008 BLANK remain unchanged.
+
+## ADDENDUM — WP-02 exact mapping and handoff decomposition — 2026-12-19
+
+Read WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10–11. Exact parse: 11/30 findings explicitly name acceptance scenario IDs; 19/30 do not; eight distinct scenario IDs are explicitly named. All 25 WP-02 acceptance scenarios remain NOT_STARTED. All 23 XWP records now have receiving-package deliverable decomposition, but all remain OPEN pending evidence from receiving packages. Preserve XWP-015 UNRESOLVED and XWP-007 WP-01|WP-03 origins. No statuses/gates changed.
+
+Next: inspect the 19 unmapped finding rows and their existing acceptance scenarios/source evidence; only propose exact mappings where the scenario fully covers the finding. Review each receiver deliverable against actual package artifacts and record evidence gaps; do not treat this decomposition as acceptance.
