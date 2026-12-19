@@ -1,3 +1,9 @@
+## WP-01 WORKING MODEL REFINEMENT — 2026-12-19
+
+The current working recommendation is a leaf-work-package model: terminal Activity/Task/Sub-Task nodes are schedule-eligible and carry objective progress; Activity/Task nodes with children are summary scope elements with derived schedule/progress; Module is a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages. This remains a recommendation pending source-record/acceptance validation, not a frozen contract. Existing parent-level links/measurements must be preserved and dispositioned without silent reparenting or data loss. See [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md).
+
+---
+
 ## WP-01 CONCEPTUAL MODEL UPDATE — 2026-12-19
 
 WP-01 remains AUDITING. The standards basis, hierarchy consumer matrix and working scope/WBS-to-schedule recommendation are now recorded in [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md), [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md) and [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). The CPM source review confirmed Activity/Task/Sub-Task are independent CPM nodes, parent-child links do not create precedence, and current CPM does not apply weekends, holidays or resource calendars. Outstanding design decisions include schedule-eligible nodes, summary/work-package behavior, typed endpoints, milestones, acceptance/EVM attribution and calendar rules. No finding/test/gate status is promoted.
