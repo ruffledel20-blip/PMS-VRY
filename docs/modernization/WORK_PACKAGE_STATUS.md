@@ -1,3 +1,21 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-013 completed idempotent replay reauthorization reconciliation — 2026-12-19
+
+**Verified authoritative branch HEAD before this documentation tranche:** `781e1d6637ee089924e4b8d758e15a8c90616f69`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50484729078](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484729078) — SUCCESS; **288 passed / 0 failed / 0 skipped**. This is offline repository regression only, not live Apps Script/Sheets or isolated TEST acceptance.
+
+- Re-verified the current branch, continuation instructions and WP-02 evidence. Branch-wide source review found that PMS-SEC-013's original completed-replay disclosure path has already been corrected in current `Security.gs`; the audit register/crosswalk had not reflected that implementation evidence.
+- `authorizeCompletedIdempotencyReplay_()` now fails closed unless the endpoint has an explicit APPROVED endpoint-specific replay policy. Before exposing stored `Response_JSON`, it refreshes Auth_Sessions, Users, Role_Permissions and Project_Assignments; rebuilds the authenticated caller context; verifies the exact original actor; and invokes the endpoint-specific current permission, Project assignment, record ownership/state and response-disclosure checks.
+- The completed replay path invokes this authorization before parsing/returning the stored response and does not re-run the mutation. Endpoints without an approved replay policy remain withheld for reconciliation rather than replayed.
+- Existing offline tests in `tests/security_rpc_ingress_contract.test.js` cover explicit policy registration/fail-closed behavior, reauthorization before response parsing, no mutation re-execution, current permission/assignment checks, and denial after Project assignment revocation. Existing record-policy tests also cover foreign ownership, archived records and stale status. Full exact-HEAD offline regression passed 288/288.
+- PMS-SEC-013 remains **OPEN**; TST-SEC-008 remains **NOT_STARTED** for full behavioral and isolated TEST acceptance across all eligible endpoints, permission-revocation variants, actor/project/endpoint/payload conflicts, regrant and retention boundaries. Source and offline tests do not prove live Apps Script/Sheets behavior.
+- No source/test code, permission row, spreadsheet, Script Property, deployment, migration or live environment was changed. No API was dispatched and no replay was attempted. No acceptance, dependency, package or WP-02 gate was promoted.
+- Other deferred boundaries remain: PMS-SEC-018 bootstrap owner/editor identity; PMS-SEC-020 Deliverables/Approvals transition contract; PMS-SEC-022 Archive/Restore schema and role mapping; and PMS-SEC-009 actual TEST permission-row verification.
+- WP-02 remains **ACTIVE — AUDITING**. WP-09 remains reserved for live TEST verification/validation/acceptance after WP-01 through WP-08. Zero additional operating cost and no live-environment activity without separate authorization remain binding.
+
+**Next exact action:** continue branch-wide WP-02 finding/test/XWP reconciliation; inspect the next unresolved finding for an independently implementable correction supported by a binding decision. Preserve all endpoint-specific replay policies and do not treat offline evidence as acceptance.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — Role_Permissions identity integrity correction — 2026-12-19
 
 **Verified source/test HEAD:** `206258765e09e1e79d4339e9b1fdc1f0236276e7`.
