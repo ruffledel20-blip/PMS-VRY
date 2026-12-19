@@ -130,3 +130,9 @@ The key issue is not the five-level naming itself: the existing Activity entity 
 The current source also has a typed-identity mismatch: the isolated logical domain uses typed IDs, while the schedule node resolver searches by unqualified text ID and rejects collisions across Activity/Task/Sub-Task. Resolve the logical endpoint contract before WP-03 decides physical fields.
 
 No source, test, physical schema or environment was changed in this standards/call-path review.
+
+## 10. CPM and schedule-model evidence — 2026-12-19
+
+Further source inspection of `buildAppsScriptExecutionCpmSummary_` and `buildAppsScriptCpmSummary_` confirms that Activity, Task and Sub-Task records are placed in one CPM node set, while the CPM calculation uses explicit predecessor/successor records and does not derive schedule logic from the parent-child hierarchy. The helper requires integer baseline duration and integer lag/lead values; its returned calendar note explicitly states weekends, holidays and resource calendars are not applied. This is a material conformance gap to resolve in the schedule design/implementation packages, not a reason to replace the existing engine without analysis.
+
+The working architecture recommendation is in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md). It is not yet frozen. WP-01 must decide schedule-eligible nodes, summary versus work-package scheduling, typed dependency endpoints, milestone links and anti-double-counting rules before handoff to WP-03/WP-05/WP-06.
