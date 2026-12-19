@@ -141,3 +141,8 @@ The working architecture recommendation is in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MO
 ## 11. Refined working model — terminal work packages — 2026-12-19
 
 The working recommendation now assigns schedule and objective progress to terminal Activity/Task/Sub-Task nodes. Activity or Task nodes with children are summary scope elements; their dates/progress are derived from child work packages. Module remains a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages, never inferred from parent-child membership. Existing parent-level schedule/dependency/progress/EVM records must be preserved and explicitly dispositioned; do not automatically move or discard them.
+
+
+## 12. Standards currency correction — 2026-12-19
+
+The standards reference baseline has been rechecked against official ISO/PMI/GAO sources. ISO 21511:2026 (published 2026-12-02) replaces ISO 21511:2018; ISO 21508:2026 (published 2026-02-06) replaces ISO 21508:2018; ISO 21512:2024 has Amendment 1:2026; ISO 21502:2020 remains the published project-management guidance edition while its revision proceeds; PMI PMBOK Guide Eighth Edition was published November 2025; GAO-16-89G remains the public Schedule Assessment Guide. The WP-01 standards baseline is updated accordingly. This is a documentation correction only; no finding, test or gate is closed.
