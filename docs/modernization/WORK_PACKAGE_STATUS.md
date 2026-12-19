@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — legacy permission preflight contract gap review — 2026-12-19
+
+**Reviewed baseline:** `5bac2e51cbebaec8e3efe2b9957d8bba03d85bce`. **Documentation review commit:** `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`.
+
+- Rechecked live `modernization/control-baseline` and the continuation prompt before work. WP-02 remains the active package.
+- Re-read the preflight specification, Security.gs registries/normalizer/seed, current Role_Permissions manifest and field dictionary, target namespace audit, target 28×9 applicability matrix and current-source role/resource/action coverage audit.
+- Confirmed the legacy physical contract is ten exact ordered headers, seven current actions, seven source roles and 27 source resource keys. The Permission_ID generator/seed recognizes `PRM-<digits>`; fixed width is not established.
+- Confirmed the source role normalizer recognizes aliases, but no separately versioned preflight alias registry is approved. The target 28-resource/nine-action applicability matrix does not directly cover the 27 legacy resource keys; current role ceilings are not an approved applicability matrix.
+- Recorded these gaps and the snapshot fingerprint/Administrator-row semantics still needing definition in `WP02_LEGACY_PERMISSION_PREFLIGHT_CONTRACT_GAP_REVIEW.md`.
+- A partial validator was deliberately not implemented: it would omit required action applicability or invent alias/fingerprint rules. No source/test code changed and no tests were run.
+- No live permission rows, Sheets, Script Properties, deployment, migration, TEST/DEVELOP/Production or paid service was accessed or changed. WP-02 remains AUDITING; all affected findings/tests/dependencies/XWPs retain existing statuses.
+
+**Next exact action:** establish a versioned legacy preflight input contract for the exact header/role/resource/action registries, permitted alias and normalization rules, legacy resource/action applicability (or an explicit unresolved classification rule), deterministic snapshot serialization/fingerprinting and Administrator-row diagnostics. Then implement the pure frozen-snapshot validator and regression tests. Keep the target Assignment-scoped grant preflight separate. Do not execute any seed/migration/bootstrap function or connect the validator to Sheets.
+
+---
+
 ## WP-01 WORKING MODEL REFINEMENT — 2026-12-19
 
 The current working recommendation is a leaf-work-package model: terminal Activity/Task/Sub-Task nodes are schedule-eligible and carry objective progress; Activity/Task nodes with children are summary scope elements with derived schedule/progress; Module is a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages. This remains a recommendation pending source-record/acceptance validation, not a frozen contract. Existing parent-level links/measurements must be preserved and dispositioned without silent reparenting or data loss. See [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md).
