@@ -111,10 +111,22 @@ WP-01 may be closed only when:
 
 ## 8. Next work
 
-1. Build the WP-01 consumer/call-path matrix from all writers, readers, validators, roll-up, restore, quality, EVM, UI, reporting and migration boundaries.
-2. Reconcile the target logical contract with the existing CoreExecutionDomain prototype and binding decisions; identify exact conflicts without changing physical schema.
-3. Define one strict reusable hierarchy validator contract and explicit legacy adapter/exception boundary.
-4. Map each WP-01 finding and acceptance scenario to the exact source path and evidence required.
-5. Only after design reconciliation, implement the smallest necessary source changes and focused offline tests. Preserve all historical IDs/data and do not touch live TEST or Production.
+1. Establish the standards baseline in [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md), using ISO 21502:2020, ISO 21511:2018, PMI PMBOK Guide Eighth Edition and WBS Practice Standard Third Edition, and the GAO Schedule Assessment Guide.
+2. Build and maintain the source consumer/call-path matrix in [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md).
+3. Resolve the standards-critical distinction between deliverable-oriented scope/WBS and the schedule activity/dependency network, especially the dual use of Activity in current source.
+4. Define typed schedule endpoint identity, progress measurement/roll-up, deliverable acceptance and anti-double-counting rules.
+5. Reconcile the canonical logical contract with CoreExecutionDomain and all runtime/UI/report consumers; define the legacy read/migration exception boundary.
+6. Map WP-01 findings and acceptance scenarios to source paths and evidence. Only then implement the smallest necessary source changes and focused offline tests.
 
-**Current result:** WP-01 baseline assessment has started. It is AUDITING, not design-closed or complete.
+**Current result:** WP-01 remains AUDITING. Standards basis and first consumer matrix are documented; architecture is not yet design-closed or complete.
+
+
+## 9. Industry-practice requirement and standards baseline — 2026-12-19
+
+The user explicitly requires WP-01 to follow recognized project-management standards and industry practice. The standards basis and tailoring rules are documented in [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md). The first complete source consumer/call-path matrix is [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md).
+
+The key issue is not the five-level naming itself: the existing Activity entity is also a schedulable node with dates, durations, dependency and CPM behavior. Industry practice distinguishes deliverable-oriented scope/WBS from the schedule network. WP-01 must define their relationship and prevent the hierarchy tree from being mistaken for the schedule logic. This is a design blocker for freeze, not authority to add a new table or alter the binding five-level hierarchy.
+
+The current source also has a typed-identity mismatch: the isolated logical domain uses typed IDs, while the schedule node resolver searches by unqualified text ID and rejects collisions across Activity/Task/Sub-Task. Resolve the logical endpoint contract before WP-03 decides physical fields.
+
+No source, test, physical schema or environment was changed in this standards/call-path review.
