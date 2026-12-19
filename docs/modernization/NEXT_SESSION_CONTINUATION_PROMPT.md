@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — WP-02 contract gap and exact-HEAD regression verification — 2026-12-19
+
+**Verified authoritative branch HEAD:** `af2c10ea4cbeb5054ace1222a75dbad4cece1901`.  
+**Exact-HEAD offline CI:** [GitHub Actions run 50477283095](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50477283095) — SUCCESS; **282 passed / 0 failed / 0 skipped**. This is repository-wide offline Node regression only, not live Apps Script/Sheets or preflight acceptance.
+
+- Rechecked the authoritative branch and continuation instructions. WP-02 remains ACTIVE — AUDITING.
+- Reused the existing preflight spec and source/registry audits. The current legacy source contract is ten exact ordered headers, seven actions, seven role labels and 27 resource keys.
+- Reconfirmed unresolved versioned inputs: explicit alias/normalization policy; legacy resource/action applicability; deterministic snapshot serialization/fingerprint rules; and Administrator-row diagnostic semantics.
+- The target 28×9 matrix is not a legacy 27-resource applicability registry. Existing source role ceilings are not a resource/action applicability matrix. No mapping was inferred.
+- The complete offline regression passed on the exact HEAD above. It does not implement or exercise the unimplemented frozen-snapshot preflight.
+- No source/test code, live permission rows, spreadsheet, Script Property, deployment, migration or environment was changed. No seed/bootstrap function was run. WP-02 remains AUDITING; finding, acceptance, dependency, XWP and gate statuses remain unchanged.
+
+**Next exact action:** continue WP-02 by defining the versioned legacy preflight input/report contract without inventing grants or mappings. Where applicability is not evidenced, classify it explicitly as unresolved/quarantined and require a human decision rather than borrowing the target matrix. Freeze alias normalization, fingerprint serialization and Administrator-row reporting before implementing the pure validator. Keep target Assignment-scoped grant preflight separate. Do not execute seed/migration/bootstrap functions or connect preflight to Sheets.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — legacy permission preflight contract gap review — 2026-12-19
 
 **Reviewed baseline:** `5bac2e51cbebaec8e3efe2b9957d8bba03d85bce`. **Documentation review commit:** `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`.
@@ -19,7 +35,7 @@
 **This header supersedes older checkpoint/status text below wherever it conflicts.** The remainder is append-only history with older snapshots. Verify the live branch before acting.
 
 - Repository/branch: `ruffledel20-blip/PMS-VRY` / `modernization/control-baseline`.
-- Latest verified branch HEAD before this checkpoint refresh: `071b6bfe54b0ee860ac558f4bcaeb9f4c7869942`; re-read live HEAD next session.
+- Latest verified branch HEAD before this checkpoint refresh: `af2c10ea4cbeb5054ace1222a75dbad4cece1901`; re-read live HEAD next session.
 - Latest source/test commit: `efdfac8bb6cf6ba0e9556d1ce01d5f8676297364`; complete repository offline Node.js regression run [50470790534](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50470790534) completed SUCCESS on that exact commit. It requires nonblank active and effective Apps Script identities to both match the configured owner before first-Administrator bootstrap. This is source/offline evidence only; no live Apps Script editor or web-app context was tested. The previous source/test commit `a51dc694e6bcca6d1372b9af51148c2642020e03` also passed run 50469793652.
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029. Reuse `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`; do not reopen it absent new evidence.
 - WP-02: **ACTIVE — AUDITING**, next package under DEC-028. Use `WP02_BASELINE_ASSESSMENT.md`, `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`, `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md`, and `WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md`.
