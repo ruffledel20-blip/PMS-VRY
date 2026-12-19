@@ -2830,6 +2830,7 @@ function getProjectStatusBeforeArchive_(projectId) {
  * Archives or restores a project (soft-delete protection).
  */
 function apiArchiveProject(projectId, archiveFlag, reason) {
+  if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');
   const mutationLock = LockService.getScriptLock();
   const ownsMutationLock = !mutationLock.hasLock();
   if (ownsMutationLock) mutationLock.waitLock(15000);
@@ -3043,6 +3044,7 @@ function assertWbsArchiveReferenceSafe_(recordType, recordId, projectId) {
 }
 
 function apiSetWbsRecordArchived(recordType, recordId, projectId, archiveFlag, reason) {
+  if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');
   const mutationLock = LockService.getScriptLock();
   const ownsMutationLock = !mutationLock.hasLock();
   if (ownsMutationLock) mutationLock.waitLock(15000);
@@ -4592,6 +4594,7 @@ function apiSaveTask(payload) {
 }
 
 function apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason) {
+  if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');
   const lock = LockService.getScriptLock();
   const ownsLock = !lock.hasLock();
   if (ownsLock) lock.waitLock(15000);
