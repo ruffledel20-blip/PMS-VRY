@@ -228,5 +228,6 @@ test('Change approval stage UI exposes only actions granted on the Approvals res
   assert.match(approvalUi, /if \(canCreateApproval \|\| canEditApproval\) approvalStatuses\.push\('<option>Pending<\/option>'\)/);
   assert.match(approvalUi, /if \(canApprove\)/);
   assert.doesNotMatch(approvalUi, /const canCreate = Boolean\(APP_STATE\.ctx && APP_STATE\.ctx\.isAdmin\) \|\| modulePermissions\.create === true;[\s\S]*?gov-approval-status/);
-  assert.match(approvalUi, /Skip_Reason: value\('gov-approval-skip-reason'\)/);
+  const submitHandler = body(ui, 'submitGovernanceForm_');
+  assert.match(submitHandler, /Skip_Reason: value\('gov-approval-skip-reason'\)/);
 });
