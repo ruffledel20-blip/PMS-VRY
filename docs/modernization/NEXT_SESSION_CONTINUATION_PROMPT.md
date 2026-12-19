@@ -2728,3 +2728,7 @@ Latest scope corrections are recorded in WP02_BASELINE_ASSESSMENT.md §14 and WP
 The nine previously missing private response schemas have been implemented in Security.gs. Current count: 108 private allowlist endpoints, 110 request schemas and 109 response schemas (108 private plus one public deck reader); zero private response-schema omissions. Seven new tests in tests/security_rpc_response_contract.test.js passed as part of full repository offline Actions run 50467099178 on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4.
 
 PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. Nested request semantic validation and 31 fail-closed idempotent endpoints remain open. No live TEST or Production acceptance is claimed.
+
+## WP-02 ENDPOINT CROSSWALK PARITY — 2026-12-19
+
+The RPC endpoint authorization draft now contains 108 unique endpoint rows matching the 108-name private API allowlist. The previously omitted apiExportUnifiedPmoDigest row was added with exact nine-source Export checks and DEC-019 no-dispatch boundary; the draft remains DRAFT_NOT_APPROVED. All 108 private endpoints now have response schemas (109 total including one public deck reader). Seven new response-contract tests passed in full offline Actions run 50467099178 on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review.
