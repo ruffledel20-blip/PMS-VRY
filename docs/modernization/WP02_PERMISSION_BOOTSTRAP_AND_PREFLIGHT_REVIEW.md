@@ -75,3 +75,8 @@ No finding, test, dependency or XWP was closed or promoted in this review.
 ## 6. Safety boundary
 
 No live Apps Script/Sheets, Drive, permission rows, TEST/DEVELOP/Production, migration, deployment, credentials, tokens, triggers or emails were accessed or changed. No additional operating cost was incurred.
+
+
+## 7. Legacy preflight contract gap review — 2026-12-19
+
+The follow-on review is recorded in [WP02_LEGACY_PERMISSION_PREFLIGHT_CONTRACT_GAP_REVIEW.md](WP02_LEGACY_PERMISSION_PREFLIGHT_CONTRACT_GAP_REVIEW.md). It confirms the exact legacy ten-header/seven-action/27-resource source baseline, but identifies unresolved versioned role/resource alias policy, legacy resource/action applicability, deterministic snapshot fingerprint serialization and Administrator-row reporting semantics. The target 28×9 matrix cannot be applied to legacy keys without unapproved mappings. No partial validator was implemented and no source/test/live data changed. WP-02 remains AUDITING; all existing finding/test/dependency/XWP statuses remain unchanged.
