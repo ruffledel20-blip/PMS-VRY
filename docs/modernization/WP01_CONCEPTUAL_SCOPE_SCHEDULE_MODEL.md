@@ -110,3 +110,8 @@ No source code, test code, physical schema, live data, TEST/Production, migratio
 ## 7. Standards currency update — 2026-12-19
 
 Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 21508:2026 as the current EVM guidance reference, with ISO 21512:2024 and Amendment 1:2026 as supporting implementation guidance. ISO 21502:2020 remains the published project-management guidance edition while its revision is underway. The conceptual model remains a working recommendation; this reference update does not freeze the leaf-only schedule model or authorize schema changes.
+
+
+## 7. Standards currency update — 2026-12-19
+
+Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 21508:2026 as the current EVM guidance reference, with ISO 21512:2024 and Amendment 1:2026 as supporting implementation guidance. ISO 21502:2020 remains the published project-management guidance edition while its revision is underway. The conceptual model remains a working recommendation; this reference update does not freeze the leaf-only schedule model or authorize schema changes.
