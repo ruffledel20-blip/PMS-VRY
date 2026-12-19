@@ -373,3 +373,12 @@ This is a register-traceability observation only. It does not mean the eight sce
 The 23 XWP records have now been decomposed into package-level receiving deliverables in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md` §11. The matrix preserves exact origin and affected-package strings, including XWP-015 = UNRESOLVED and XWP-007 = WP-01|WP-03. It identifies the expected interfaces for WP-01 hierarchy/resource mapping, WP-03 schema/field/FK contract, WP-04 migration/preflight, WP-05 backend enforcement, WP-06 report/export source authorization, WP-07 UI parity and WP-08 offline regression/readiness.
 
 This is a handoff checklist, not evidence that the receiving package has accepted the dependency. Every XWP remains OPEN; each receiver still requires artifact/interface evidence and its registered acceptance scenario(s). No package status, finding status, gate or test status changed. WP-09 live TEST remains separately gated and is not started.
+
+
+## 20. Scenario-level mapping refinement — 2026-12-19
+
+A second, full-text review compared the 19 findings whose own Master Audit rows contain no test ID against the 25 registered scenario expected-result/evidence fields and explicit XWP semantic links. Nine additional crosswalk-level links are now supported: PMS-SEC-004→TST-SEC-001; PMS-SEC-009→TST-SEC-004; PMS-SEC-010→TST-SEC-005; PMS-SEC-011→TST-SEC-006; PMS-SEC-012→TST-SEC-007; PMS-API-008→TST-SEC-008; PMS-SEC-022→TST-SEC-013; PMS-SEC-024→TST-SEC-014 via XWP-062; and PMS-SEC-026→TST-SEC-016 via XWP-064.
+
+Accordingly, 20/30 findings have a supported scenario link in the crosswalk. Ten remain unmapped or conflicting: PMS-SEC-005, PMS-SEC-007, PMS-SEC-008, PMS-SEC-015, PMS-SEC-016, PMS-SEC-017, PMS-SEC-018, PMS-SEC-019, PMS-SEC-020 and PMS-SEC-021. Exact rationale and required gap handling are in crosswalk §10.4–10.5.
+
+This refinement does not alter the Master Audit Register's finding-row cells: only 11/30 rows explicitly name a test ID. No new scenario IDs were created, no register status changed, and all 25 existing WP-02 acceptance scenarios remain NOT_STARTED. In particular, TST-REF-011 conflicts with PMS-SEC-007's no-delegation requirement; TST-SEC-003 remains deferred under DEC-019; and TST-SEC-016 does not cover Deliverables/Approvals decision outcomes under PMS-SEC-020.
