@@ -1662,3 +1662,7 @@ The 46 commits after the successful source/test baseline are documentation-only.
 ## WP-02 DEC-019 ACCEPTANCE ALIGNMENT — 2026-12-19
 
 Acceptance wording is now aligned with the binding DEC-019 boundary: TST-API-001 counts nine private response-schema omissions; TST-API-003/XWP-038 and TST-SEC-005/XWP-025 verify blocked/no-side-effect dispatch and snapshot behavior; TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. IDs and global statuses are unchanged. Details are in WP02_BASELINE_ASSESSMENT.md §14 and WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md.
+
+## WP-02 RESPONSE-SCHEMA CORRECTION — 2026-12-19
+
+The private RPC response-schema gap is now corrected: 108/108 private allowlist endpoints have explicit response schemas (109 total schemas including the public deck reader). Seven new focused tests verify the nine previously missing endpoint contracts and the full repository offline Actions run 50467099178 passed on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. No live TEST or Production acceptance is claimed.
