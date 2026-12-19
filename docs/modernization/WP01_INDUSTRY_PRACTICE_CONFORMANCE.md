@@ -93,3 +93,10 @@ WP-01 is not complete merely because the five names exist or the offline domain 
 - U.S. GAO, Schedule Assessment Guide GAO-16-89G — https://www.gao.gov/products/gao-16-89g
 
 **Current conclusion:** WP-01 remains AUDITING. The next design milestone is to settle the distinction and linkage between deliverable-oriented scope/WBS and the schedule network, then complete the consumer matrix against that decision. No source code, physical schema, live data, TEST/Production environment, migration or deployment is changed or authorized by this document.
+
+
+## 7. Working conceptual model
+
+The current working recommendation is documented in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md): retain one canonical five-level scope/execution hierarchy; keep schedule precedence as a separate typed graph; treat work packages as the lowest practical accountable scope unit; link deliverable acceptance to exact typed nodes; and prevent parent/child progress or EVM double counting. This is a recommendation for WP-01 design closure, not yet a frozen binding contract.
+
+Source review also confirmed that the current CPM core treats Activity/Task/Sub-Task as independent schedule nodes and does not infer precedence from their parent-child hierarchy. It requires whole-number baseline durations and lag/lead; the current calendar note says weekends, holidays and resource calendars are not applied. The schedule-eligible node rule, summary-vs-detail treatment and project calendar behavior therefore remain open.
