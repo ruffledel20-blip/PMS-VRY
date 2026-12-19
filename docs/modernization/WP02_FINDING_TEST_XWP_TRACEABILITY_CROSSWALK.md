@@ -586,3 +586,12 @@ The original finding statement that a matching COMPLETED ledger row returned Res
 Offline coverage is present in `tests/security_rpc_ingress_contract.test.js`, including registry completeness for the currently approved set, unresolved-policy denial, authorization-before-response-parse, no mutation re-execution, and dynamic denial after Project assignment revocation. Additional replay tests cover foreign Project ownership, archived records and stale status. Exact branch HEAD `781e1d6637ee089924e4b8d758e15a8c90616f69` passed [Actions run 50484729078](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484729078), 288/288.
 
 **Disposition:** PMS-SEC-013 remains OPEN and TST-SEC-008 remains NOT_STARTED pending full behavioral and isolated TEST acceptance across every eligible endpoint, current permission/action revocation and regrant, account access changes, exact actor/project/endpoint/payload conflicts, global Administrator handling and retention boundaries. Do not close the finding from source inspection or offline tests alone. No live API replay or spreadsheet access occurred.
+
+
+## 10. PMS-SEC-011 public migration wrapper removal — current-source reconciliation — 2026-12-19
+
+The public top-level `runPMSecurityMigration()` wrapper has been removed from `Database.gs`; the private `runPMSecurityMigration_()` implementation remains. It is no longer a browser-callable global function and is not exposed through `PMS_API_ALLOWLIST_`. A source-contract regression in `tests/security_rpc_ingress_contract.test.js` checks that the public wrapper is absent while the private implementation remains.
+
+The exact source/test HEAD `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f` passed [GitHub Actions run 50485147188](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50485147188), **289 passed / 0 failed**.
+
+**Disposition:** PMS-SEC-011 remains CRITICAL and OPEN; TST-SEC-006 remains NOT_STARTED pending behavioral and isolated TEST acceptance. This source correction removes the ordinary browser-callable wrapper only. The private implementation still uses `getMasterSpreadsheet_()` and has no approved explicit owner/editor identity plus isolated TEST target guard. Do not invoke it, access Script Properties, create a backup or mutate any spreadsheet until the guard and TEST target are approved and independently verified. No live migration or spreadsheet operation occurred.
