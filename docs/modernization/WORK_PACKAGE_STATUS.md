@@ -1,3 +1,9 @@
+## WP-01 INDUSTRY-PRACTICE BASELINE UPDATE — 2026-12-19
+
+WP-01 is being assessed against recognized standards and practices, not legacy source conventions. See [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md) and [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md). The material design blocker is the distinction between deliverable-oriented scope/WBS and the schedule network; current Activity records carry both hierarchy and scheduling semantics. WP-01 remains AUDITING; no findings/tests/gates are closed or promoted.
+
+---
+
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
 WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
@@ -9,7 +15,7 @@ No source or test files were changed and no tests were run in this baseline-revi
 
 | Work package | Current status | Progress summary | Outstanding work | Next milestone |
 |---|---|---|---|---|
-| WP-01 — Architecture and hierarchy | AUDITING | Read-only baseline assessment completed; cross-component hierarchy inconsistencies and package scope identified. | Verify source, hierarchy contracts, findings, dependencies and acceptance criteria; avoid repeating verified work. | Complete WP-01 baseline assessment and establish evidence-backed status. |
+| WP-01 — Architecture and hierarchy | AUDITING | Standards baseline (ISO 21502, ISO 21511, PMI PMBOK 8/WBS Practice Standard and GAO Schedule Assessment Guide) and first source consumer matrix documented. | Resolve scope/WBS versus schedule semantics, typed dependency endpoint identity, progress/EVM anti-double-counting and acceptance traceability; map remaining consumers/findings. | Approve the logical scope-to-schedule model and canonical typed hierarchy/relationship contract. |
 | WP-02 — Security and permissions | TO BE VERIFIED | Existing security decisions and audit assignments are present; current package-level status is not confirmed. | Verify current policy, source enforcement, dependencies and acceptance evidence. | Establish WP-02 baseline when its sequence is reached. |
 | WP-03 — Database schema and data dictionary | AUDITING | Latest consolidated checkpoint records bounded design closure/audit activity. | Preserve existing work; do not continue as default active package ahead of WP-01. | Revisit when WP-01/02 dependencies and sequence permit. |
 | WP-04 — Data migration and reconciliation | TO BE VERIFIED | Existing migration findings and acceptance assignments exist; no current package-level status is confirmed. | Verify mapping, preservation, collision, exception and preflight deliverables. | Establish WP-04 baseline when its sequence is reached. |
