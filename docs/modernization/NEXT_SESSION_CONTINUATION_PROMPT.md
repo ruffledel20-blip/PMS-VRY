@@ -1,3 +1,13 @@
+## WORK-PACKAGE RECONCILIATION — 2026-12-19
+
+Before further implementation, use [WORK_PACKAGE_RECONCILIATION.md](WORK_PACKAGE_RECONCILIATION.md) as the authoritative crosswalk for the eight approved work packages. The package titles remain those in MASTER_CONTROL.md §3. It reconciles the Master Audit, component Dependency, Cross-WP Dependency and Test/Acceptance registers and records all unresolved status/column/origin exceptions without guessing.
+
+Current evidence remains WP-03 AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; TST-AUD-001 NOT_STARTED. The other seven package-level statuses are not confirmed by the latest consolidated checkpoint. Do not infer them from historical entries or offline tests.
+
+The exact next technical action remains the request-level reconciliation/resume boundary described in the existing current checkpoint below. No RPC/Sheets integration, TEST access, migration or Production work is authorized by this documentation reconciliation.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — trusted operation no-commit reconciliation — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
