@@ -235,7 +235,7 @@ test('Change approval stage UI exposes only actions granted on the Approvals res
 test('Direct Project, WBS and execution archive RPCs reject non-Boolean lifecycle flags before locking or mutation', () => {
   for (const name of ['apiArchiveProject', 'apiSetWbsRecordArchived', 'apiArchiveExecutionRecord']) {
     const fn = body(code, name);
-    assert.match(fn, /^function [^(]+\\([^\\n]+\\) \\{\\n  if \\(typeof archiveFlag !== 'boolean'\\) throw new Error\\('archiveFlag must be a Boolean\\.'\\);/);
+    assert.ok(fn.startsWith('function ' + name + '(') && fn.includes("if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');"), name + ' must declare the strict Boolean guard');
     assert.ok(fn.indexOf("typeof archiveFlag !== 'boolean'") < fn.indexOf('LockService.getScriptLock()'),
       name + ' must reject malformed direct-call values before lock acquisition');
   }
