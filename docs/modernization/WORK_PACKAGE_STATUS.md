@@ -1990,3 +1990,9 @@ The response-schema implementation is complete at source level: 109 response sch
 The existing CLIENT_PRESENTATION_AUDIT.md was extended with current-source verification. Generation/publication remains blocked; management metadata omits bearer values; public reads require exactly one 32-hex Share_Token row with Status=PUBLISHED and return a sanitized projection. Plaintext Share_Token storage remains; there is no expiry/revocation/hash/version writer, no owning-Project archived-state check, and the reader uses the active-spreadsheet helper rather than the configured master database. The latter remains PMS-SCH-031 / DEP-071 for the database/schema work package.
 
 DEC-019 defers token lifecycle. No token-management endpoint or schema change was made. TST-SEC-003 remains NOT_STARTED; XWP-023 remains OPEN; PMS-SEC-008 remains BLANK. No live token/sheet was accessed.
+
+## WP-02 TRACEABILITY AND RECEIVING HANDOFF UPDATE — 2026-12-19
+
+Exact register-row mapping review: 11/30 WP-02 findings explicitly name a registered acceptance scenario; 19/30 do not. Eight distinct scenario IDs are explicitly named. The full mapping and unmapped list is recorded in WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §10. All 25 WP-02 acceptance scenarios remain NOT_STARTED.
+
+All 23 XWP records now have a receiving-package deliverable decomposition in the same crosswalk §11, preserving exact origin/affected-package values. This is a handoff plan only: all 23 remain OPEN pending receiver artifact/interface evidence and registered acceptance. No status or gate is promoted.
