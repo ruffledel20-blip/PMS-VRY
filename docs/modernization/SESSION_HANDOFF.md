@@ -9539,3 +9539,7 @@ Current Security.gs counts are 108 private allowlist endpoints, 110 request-sche
 The successful Actions run 50456070695 tested source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; the 46 intervening commits to the reviewed documentation HEAD are documentation-only. This is not a fresh run on the documentation HEAD or live TEST acceptance.
 
 Next: reconcile API response coverage, complete exact finding/test assertion mapping and XWP counterpart handoffs, resolve DEC-019 scenario alignment and finish WP-02 design closure evidence. No source/test/live TEST/Production/permission/schema/migration/deployment action is authorized by this handoff.
+
+## ADDENDUM — DEC-019 acceptance wording aligned — 2026-12-19
+
+Read WP02_BASELINE_ASSESSMENT.md §14. TST-API-001 now names nine response-schema omissions. TST-API-003/XWP-038 and TST-SEC-005/XWP-025 are re-scoped to blocked/no-side-effect behavior under DEC-019. TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. No IDs, package assignments, origins or statuses changed. No runtime/test code changed.
