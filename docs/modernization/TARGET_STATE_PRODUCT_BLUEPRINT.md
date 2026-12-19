@@ -17,13 +17,15 @@ The target application is a coherent project delivery and controls system: one i
 
 Use the following as design references and adapt them to PMS-VRY's actual operating context:
 
-- ISO 21502:2020 — general project-management guidance applicable across organizations, project types and predictive, iterative, adaptive or hybrid delivery approaches.
+- ISO 21502:2020 — general project-management guidance applicable across organizations, project types and predictive, iterative, adaptive or hybrid delivery approaches. The second edition is a committee draft under development as of 2026; recheck publication status before design freeze.
+- ISO 21511:2018 — work breakdown structures for project/programme management; scope decomposition, control, communication and alignment with schedule activities.
+- PMI, Practice Standard for Work Breakdown Structures — Third Edition (2019) — total-scope, deliverable-oriented decomposition and integration with schedule, budget, risk and performance reporting.
 - PMI, PMBOK Guide, Eighth Edition — value delivery, governance, scope, schedule, finance, stakeholders, resources, risk, quality and tailoring.
 - U.S. GAO Schedule Assessment Guide — complete activity coverage, logical sequencing, resource and duration realism, vertical/horizontal traceability and schedule-risk awareness.
 - U.S. GAO Cost Estimating and Assessment Guide — comprehensive, documented, traceable estimates and explicit assumptions, uncertainty and risk.
 - OpenProject — practical product-pattern reference for work packages, Gantt scheduling, dependencies, boards, workload, budgets, time/cost reporting, collaboration and project closure.
 
-These references inform the design; they do not imply certification or formal compliance. Do not reproduce proprietary product code or paid features. Zero additional operating cost remains binding.
+These references inform the design; they do not imply certification or formal compliance. Do not reproduce proprietary product code or paid features. Zero additional operating cost remains binding. WP-01's source-by-source application of these references is recorded in [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md); the current runtime/UI consumer inventory is [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md). In particular, do not conflate deliverable-oriented scope/WBS decomposition with the schedule activity/dependency network.
 
 ## 3. Product principles
 
