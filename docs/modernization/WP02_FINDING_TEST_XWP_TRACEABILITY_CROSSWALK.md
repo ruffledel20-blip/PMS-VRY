@@ -2,7 +2,8 @@
 
 **Date:** 2026-12-19  
 **Authoritative branch:** `modernization/control-baseline`  
-**Branch HEAD at review:** `7a1a091de640005a6be68a1d79c1bf77d19e02bf`  
+**Initial branch-wide review HEAD:** `7a1a091de640005a6be68a1d79c1bf77d19e02bf`  
+**Latest tested source/test commit:** `cc07479de4c095a65258929550f4408efb9754e4`  
 **Status:** TRACEABILITY DRAFT — source/register statuses unchanged
 
 ## 1. Purpose and non-duplication rule
@@ -27,13 +28,13 @@ All identifiers, origins, affected-package strings, blank statuses and test assi
 | `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md` and `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv` | DEC-019 PMO View/Export unions, system-only boundaries, blocked/deferred capabilities | Do not add PMO resources/actions or enable dispatch/publication |
 | `PERMISSION_GRANT_MIGRATION_CONTRACT.md` | Assignment_ID-scoped migration prerequisites, source exception handling and fail-closed mapping | Actual source-row mapping remains WP-04 and authorized TEST gated |
 | `ROLE_PERMISSION_PREFLIGHT_SPEC.md` | Deterministic read-only permission snapshot preflight | Not implemented against a live environment; no source rows were read |
-| `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` | 107-row endpoint authorization draft and source/target mapping | Current source allowlist count must be revalidated; do not recreate endpoint inventory |
+| `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` | 108-row endpoint authorization draft and source/target mapping | Now matches the 108-endpoint private allowlist; the previously omitted `apiExportUnifiedPmoDigest` row was added in this tranche |
 | `RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md` | Request ingress validation, replay, Change Set, PMO and derived-write implementation history | Historical counts in older sections are not current counts |
 | `WP01_WP02_TARGETED_IMPACT_REVIEW.md` | Cross-package identity, ownership, import isolation and governance safeguards | Reuse as WP-01 handoff; no duplicate identity audit |
 
 ## 3. Current source and offline evidence boundary
 
-The source fingerprints recorded in `WP02_BASELINE_ASSESSMENT.md` §12.1 remain the current source blobs on this branch. Compare of the successful offline test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` to current HEAD shows 46 intervening commits, all documentation-only. GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50456070695) completed successfully and ran every repository test file on that exact source/test commit. It is applicable to unchanged source/test blobs, not a fresh run on the documentation HEAD and not live Apps Script/Sheets acceptance.
+The initial branch-wide compare from source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` to review HEAD `7a1a091de640005a6be68a1d79c1bf77d19e02bf` showed 46 documentation-only commits. This tranche then changed `Security.gs` and added `tests/security_rpc_response_contract.test.js`; current `Security.gs` blob is `184ac4e0b1f370a3d38c6acffd7bd4d99421bd12` and the new test blob is `35d61a2ade5f80969349c61ba9b7802594c56915`. GitHub Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) completed SUCCESS on exact source/test commit `cc07479de4c095a65258929550f4408efb9754e4` and ran every repository test file. Subsequent commits to the current branch head are documentation-only. This is offline regression evidence, not live Apps Script/Sheets acceptance.
 
 Focused existing test suites present on the branch:
 
@@ -58,7 +59,7 @@ A fresh exact parse of the current `Security.gs` constants gives:
 - Durable idempotent mutation endpoints: **60**; explicit approved completed-replay policies: **29**; the remaining **31** stay fail-closed.
 - `TST-API-001` was corrected to name the nine baseline omissions. New `tests/security_rpc_response_contract.test.js` adds seven tests for 108/108 private allowlist response-schema coverage, all nine endpoint contracts, strict field types and Google-login legacy failure handling. Full offline Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) passed on exact test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. TST-API-001 remains NOT_STARTED pending formal acceptance review; no live TEST evidence is claimed.
 
-The 29 replay-policy count agrees with `WP02_BASELINE_ASSESSMENT.md` §10. Older RPC audit sections reporting 20/40 or 21/39 are historical checkpoints and must not be used as current coverage.
+The endpoint authorization crosswalk now has 108 unique endpoint rows matching the 108 private allowlist names; the missing `apiExportUnifiedPmoDigest` row was added with its exact nine-source Export union and DEC-019 no-dispatch boundary. The 29 replay-policy count agrees with `WP02_BASELINE_ASSESSMENT.md` §10. Older RPC audit sections reporting 20/40 or 21/39 are historical checkpoints and must not be used as current coverage.
 
 ## 4. Master Audit finding assignments — 30
 
