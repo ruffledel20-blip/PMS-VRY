@@ -2530,3 +2530,24 @@ GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc329
 - The current coordinator exposes only in-memory issued-context checks and does not expose a persisted-context rehydration API; the operation reconciler requires such an issued context. The current request finalizer has no `RECONCILIATION_RESUMED` transition. No safe request resume or new attempt issuance is therefore claimed yet.
 - No physical headers/tables/columns, application endpoints, Apps Script/Sheets, TEST/DEVELOP/Production, live data, migration or deployment were changed. WP-03 remains AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; TST-AUD-001 NOT_STARTED.
 - Next implementation action: define and test a restart-safe coordinator rehydration contract (original payload supplied and fingerprint-verified; exact REQUEST_RESERVED event/evidence reconstruction; current actor/scope authorization revalidation) before implementing request-level `RECONCILIATION_RESUMED`, deterministic event/projection/flush recovery, and attempt-aware operation context issuance. Preserve same Request_ID, original actor snapshot, Audit_ID/fingerprint, old attempt history, and increment Attempt_Number exactly once. Keep RPC/Sheets and TEST access gated.
+
+
+## WP-01 INDUSTRY-STANDARDS / CONSUMER-MATRIX CHECKPOINT — 2026-12-19
+
+**Active package:** WP-01 — Architecture and hierarchy. **Status:** AUDITING.
+
+**Completed in this tranche (documentation/source review only):**
+- Verified current authoritative branch and source files; branch HEAD at start of tranche was `2655d73a7771e966a75e13837f2e283fc60040de`. The repository branch list contains `modernization/control-baseline` and `main`; `audit/repository-review` is not present. `main` remains at `0157363f4a4e4de64d9005ec2ad4bc1648e95ae9`. No branch was merged or switched.
+- Added [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md), establishing the design basis from ISO 21502:2020, ISO 21511:2018, PMI PMBOK Guide Eighth Edition (2025), PMI WBS Practice Standard Third Edition (2019), and GAO Schedule Assessment Guide GAO-16-89G.
+- Added [WP01_HIERARCHY_CONSUMER_MATRIX.md](WP01_HIERARCHY_CONSUMER_MATRIX.md), mapping the canonical domain kernel, runtime writers/resolver, progress roll-up, schedule graph/CPM, Quality Acceptance, EVM, re-parent/archive/delete, UI, read and export consumers.
+- Identified a standards-critical design issue: the scope/WBS hierarchy and schedule network are distinct concepts. Current Activity records carry both hierarchy and scheduling behavior; WP-01 must define whether/how the Activity entity serves both roles or whether existing scope/deliverable concepts need a separate explicit link. No new entity is approved.
+- Identified a typed-identity mismatch: CoreExecutionDomain uses typed identity, but findExecutionScheduleNode_ searches unqualified IDs across Activity/Task/Sub-Task and rejects text collisions. Resolve the logical endpoint contract before WP-03 physical field decisions.
+- Confirmed strict Sub-Task parent checks in save/progress coexist with a broader shared resolver and UI/CPM legacy inference paths. These must be separated into strict target write contracts and explicit legacy read/migration exceptions.
+
+**Standards-derived design requirements:** total-scope/100% WBS coverage; deliverable-oriented decomposition; appropriate work-package/control-account level; schedule coverage and logical predecessor/successor graph; realistic durations/resources/calendars; valid critical path and float; baseline versus current forecast/actual separation; traceable progress basis; deliverable acceptance evidence; typed identities; lifecycle and reference integrity; horizontal/vertical traceability; no double counting.
+
+**Still open:** formal glossary and meaning of each hierarchy level; Activity scope-versus-schedule decision; typed schedule endpoint model; WBS/work-package/control-account mapping; progress and EVM measurement/roll-up semantics; deliverable acceptance links; full consumer coverage and finding/test crosswalk.
+
+**Next exact action:** complete the standards-based conceptual relationship model (scope/WBS ↔ schedule activities ↔ deliverables/acceptance ↔ progress/EVM) using existing source/domain entities first; then draft the canonical typed hierarchy/schedule endpoint contract and validate it against every matrix row. No source or test code until these logical semantics are reconciled.
+
+**Controls:** WP-01 remains AUDITING. WP-01 findings remain OPEN; its 18 acceptance assignments remain NOT_STARTED; its 18 cross-WP dependencies remain OPEN. No physical schema, source code, tests, live data, TEST/Production, migration or deployment was changed. Zero-cost and DEC-028 sequencing remain binding.
