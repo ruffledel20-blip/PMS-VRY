@@ -249,3 +249,22 @@ No live Apps Script/Sheets, TEST/DEVELOP/Production, historical data, grants, Sc
 
 **Next:** continue WBS archive/delete and fixed-registry delete review with exact audit-event identity, lifecycle and reference integrity, then EVM segregation.
 
+
+
+## 12. Complete private response-schema coverage — 2026-12-19
+
+A fresh exact parse of current `Security.gs` found 108 unique private allowlist endpoints, 110 request-schema entries and 100 response-schema entries (one public deck reader plus 99 private entries), leaving nine private endpoints without endpoint-specific response schemas. The nine were `apiAdminResetPassword`, `apiReconcileChangeSetJournal`, `apiExportUnifiedPmoDigest`, `apiDeleteFinancialItem`, `apiDeleteProcurementItem`, `apiDeleteProjectControlRecord`, `apiDeleteTeamWorkloadAssignment`, `apiDeleteWeeklyReport` and `apiLoginWithGoogleCredential`.
+
+Implemented in `Security.gs`:
+- Added explicit success response schemas for all nine.
+- The Change Set reconciliation contract validates its two Boolean outcomes, Change_Set_ID and status.
+- Unified PMO Digest export validates digest text and count object.
+- Delete/password-reset endpoints validate the stable success envelope.
+- Google login validates token, expiry and typed user fields while preserving its existing controlled `success:false,error:string` legacy failure envelope. Malformed failure shapes remain rejected.
+- The validator now supports typed fields inside a response record for the Google login user object.
+
+Added `tests/security_rpc_response_contract.test.js` with seven tests for 108/108 private allowlist response-schema parity, the nine formerly missing contracts, valid and malformed response shapes, Google login legacy failure handling and delete/reset success envelopes.
+
+Current response schema count is **109** (108 private endpoints + one public deck reader); no private allowlisted endpoint is missing a response schema. Full offline GitHub Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) passed on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file.
+
+This closes the identified code-level response-schema gap only. TST-API-001 remains NOT_STARTED and PMS-API-002 remains OPEN pending formal acceptance review. No live Apps Script/Sheets, TEST/DEVELOP/Production, credentials, session data, permission rows, or deployment was accessed or changed. No additional cost was introduced.
