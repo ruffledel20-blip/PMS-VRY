@@ -187,3 +187,17 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.doesNotMatch(legacySetup, /setPMSuperAdminEmails_\s*\(/);
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
 });
+
+test('Change approval decisions enforce requester/approver segregation using the stored requester identity', () => {
+  const approval = body(read('Governance.gs'), 'apiRecordChangeApproval');
+  const requestLookup = approval.indexOf("const change = findRecordRowById_(DB_CONFIG.TABS.CHANGE_REQUESTS");
+  const requesterGuard = approval.indexOf("const requesterEmail = String(change.Requested_By || '').trim().toLowerCase()");
+  const decisionGuard = approval.indexOf("if (requesterEmail === decisionActorEmail) throw new Error('A change requester cannot approve or reject their own change request.')");
+  const write = approval.indexOf("saveRecordAndAuditUnderLock_(");
+  assert.ok(requesterGuard > requestLookup, 'requester identity must come from the stored Change Request');
+  assert.ok(decisionGuard > requesterGuard && write > decisionGuard, 'segregation must be enforced before the approval-stage write');
+  assert.match(approval, /if \(\['Approved', 'Rejected'\]\.includes\(status\)\)/);
+  assert.match(approval, /if \(!requesterEmail\) throw new Error\('Change request requester identity is required before an approval decision\.'/);
+  assert.match(approval, /if \(!decisionActorEmail\) throw new Error\('Approval decision actor identity is required\.'/);
+  assert.doesNotMatch(approval, /input\.Requested_By|input\.requestedBy/);
+});
