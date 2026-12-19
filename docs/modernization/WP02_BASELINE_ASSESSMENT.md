@@ -382,3 +382,20 @@ A second, full-text review compared the 19 findings whose own Master Audit rows 
 Accordingly, 20/30 findings have a supported scenario link in the crosswalk. Ten remain unmapped or conflicting: PMS-SEC-005, PMS-SEC-007, PMS-SEC-008, PMS-SEC-015, PMS-SEC-016, PMS-SEC-017, PMS-SEC-018, PMS-SEC-019, PMS-SEC-020 and PMS-SEC-021. Exact rationale and required gap handling are in crosswalk §10.4–10.5.
 
 This refinement does not alter the Master Audit Register's finding-row cells: only 11/30 rows explicitly name a test ID. No new scenario IDs were created, no register status changed, and all 25 existing WP-02 acceptance scenarios remain NOT_STARTED. In particular, TST-REF-011 conflicts with PMS-SEC-007's no-delegation requirement; TST-SEC-003 remains deferred under DEC-019; and TST-SEC-016 does not cover Deliverables/Approvals decision outcomes under PMS-SEC-020.
+
+## 21. Controlled acceptance-register expansion — 2026-12-19
+
+Eight dedicated WP-02 acceptance scenarios were added to `TEST_AND_ACCEPTANCE_REGISTER.csv`, each with status NOT_STARTED:
+
+- TST-SEC-017 — WBS reference metadata requires WBS_Schedule.view.
+- TST-SEC-018 — composite schedule CSV preauthorizes all eight source Export grants atomically.
+- TST-SEC-019 — Team Workload Project names require Projects.view.
+- TST-SEC-020 — permission bootstrap cannot be invoked by WebApp clients and requires a verified owner/editor path.
+- TST-SEC-021 — first-Administrator bootstrap entry points are unique and owner-bound.
+- TST-SEC-022 — Deliverables and Approvals decision outcomes require independent Approve grants.
+- TST-SEC-023 — Progress approval and Project_Schedule.edit are separate prerequisites for schedule synchronization.
+- TST-SEC-024 — Project assignment ledger and Sub-Task assignee identity/lifecycle invariants.
+
+The WP-02 acceptance assignment count is now 33 (25 original + 8 added); all 33 remain NOT_STARTED. TST-SEC-024 was also added to XWP-004's registered scenario list; all 23 XWP statuses remain OPEN. The Master Audit register's finding-row test-ID cells and all finding statuses are unchanged.
+
+The ten prior mapping gaps are reduced to two policy matters: PMS-SEC-007 (TST-REF-011 delegated-authoring expectation conflicts with the no-delegation baseline) and PMS-SEC-008 (bearer-token lifecycle remains deferred under DEC-019). No new capability is approved by adding an acceptance scenario. See crosswalk §10.6 for the full controlled mapping.
