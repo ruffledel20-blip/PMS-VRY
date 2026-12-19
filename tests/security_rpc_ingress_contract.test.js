@@ -61,14 +61,13 @@ test('legacy apiDispatch validates arguments before invoking the allowlisted end
 
 test('security migration has no public browser-callable wrapper', () => {
   const database = fs.readFileSync(path.join(__dirname, '..', 'Database.gs'), 'utf8');
-  assert.doesNotMatch(database, /^\\s*function\\s+runPMSecurityMigration\\s*\\(/m,
+  assert.equal(database.includes('function runPMSecurityMigration()'), false,
     'the public wrapper would be directly callable by google.script.run');
-  assert.match(database, /^\\s*function\\s+runPMSecurityMigration_\\s*\\(/m,
+  assert.ok(database.includes('function runPMSecurityMigration_()'),
     'retain the private implementation for controlled editor-side work');
-  assert.doesNotMatch(security, /["']runPMSecurityMigration["']/,
+  assert.equal(security.includes('"runPMSecurityMigration"'), false,
     'the public migration wrapper must not be exposed through the API allowlist');
 });
-
 test('apiDispatchV2 retains schema validation before idempotency dispatch', () => {
   const body = functionBody('apiDispatchV2');
   assert.ok(body.indexOf('validateApiV2Request_(endpoint, args)') < body.indexOf('dispatchIdempotentMutationV2_'));
