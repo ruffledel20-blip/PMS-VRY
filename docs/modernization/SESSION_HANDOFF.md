@@ -1,3 +1,13 @@
+## WP-02 PERMISSION BOOTSTRAP AND PREFLIGHT REVIEW — 2026-12-19
+
+Live branch was rechecked before this review; baseline HEAD was `d714e3812e0cf3e3723b86052217e16e1a16485b`. The detailed evidence is in [WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md](WP02_PERMISSION_BOOTSTRAP_AND_PREFLIGHT_REVIEW.md).
+
+Confirmed from current source: public `initializeDefaultRolePermissions()` and `runPMSecurityMigration_()` both reach the legacy `seedDefaultPermissions_()`; that seed can add role/module rows and fill blank flags from role ceilings. The existing role/module resolver does not provide deterministic whole-snapshot duplicate quarantine. These legacy paths must not be used to initialize target Assignment-scoped grants.
+
+The approved target grant identity remains `Assignment_ID + Resource_Key + Action_Key`, independent of role labels. The legacy Role_Permissions source preflight remains unimplemented; its specification is read-only and must not be conflated with target grant-store preflight. PMS-SEC-018/TST-SEC-020, PMS-SEC-019/TST-SEC-021, PMS-SEC-009/TST-SEC-004 and DEP-102/DEP-107/DEP-125 remain open/not started. No source code, permission rows, live spreadsheet, Script Property, migration, deployment or environment was changed.
+
+**Next:** implement a deterministic read-only legacy snapshot preflight over explicit frozen inputs and versioned registries, with tests for exact headers, Permission_ID integrity, role/resource identity, duplicates, strict Boolean flags, coverage and action applicability. Keep target grant preflight behind WP-03/WP-04/WP-05 contracts. Do not run seed/bootstrap/migration functions or weaken owner checks.
+
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
 WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
