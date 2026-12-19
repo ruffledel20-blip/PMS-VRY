@@ -1842,12 +1842,42 @@ const API_V2_RESPONSE_SCHEMAS_ = Object.freeze({
   apiGetBootstrapData: { requiredTopLevelFields: ['context', 'scope', 'settings', 'users'], objectTopLevelFields: ['context', 'scope', 'settings'], arrayTopLevelFields: ['users'] },
   apiGetRoleAccessAdminData: { requiredTopLevelFields: ['isAdmin', 'currentUser', 'currentRole', 'rolePermissions', 'userAssignments'], booleanTopLevelFields: ['isAdmin'], stringTopLevelFields: ['currentUser', 'currentRole'], arrayTopLevelFields: ['rolePermissions', 'userAssignments'] },
   apiGetProjectControlsInputs: { requiredTopLevelFields: ['project', 'statusDate', 'access', 'mainWbs', 'activities', 'subActivities', 'tasks', 'dependencies', 'baselines', 'milestones', 'risks', 'issues', 'financialItems', 'qualityAcceptances'], objectTopLevelFields: ['project', 'access'], arrayTopLevelFields: ['mainWbs', 'activities', 'subActivities', 'tasks', 'dependencies', 'baselines', 'milestones', 'risks', 'issues', 'financialItems', 'qualityAcceptances'], stringTopLevelFields: ['statusDate'] },
-  apiGetProjectOverviewData: { requiredTopLevelFields: ['project', 'mainWbs', 'activities', 'subActivities', 'tasks', 'weeklyNarratives'], objectTopLevelFields: ['project'], arrayTopLevelFields: ['mainWbs', 'activities', 'subActivities', 'tasks', 'weeklyNarratives'] }
+  apiGetProjectOverviewData: { requiredTopLevelFields: ['project', 'mainWbs', 'activities', 'subActivities', 'tasks', 'weeklyNarratives'], objectTopLevelFields: ['project'], arrayTopLevelFields: ['mainWbs', 'activities', 'subActivities', 'tasks', 'weeklyNarratives'] },
+  apiAdminResetPassword: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiReconcileChangeSetJournal: {
+    requiredTopLevelFields: ['reconciled', 'idempotent', 'changeSetId', 'status'],
+    booleanTopLevelFields: ['reconciled', 'idempotent'],
+    stringTopLevelFields: ['changeSetId', 'status']
+  },
+  apiExportUnifiedPmoDigest: {
+    requiredTopLevelFields: ['digestText', 'counts'],
+    stringTopLevelFields: ['digestText'],
+    objectTopLevelFields: ['counts']
+  },
+  apiDeleteFinancialItem: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiDeleteProcurementItem: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiDeleteProjectControlRecord: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiDeleteTeamWorkloadAssignment: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiDeleteWeeklyReport: { requiredTopLevelFields: ['success'], booleanTopLevelFields: ['success'] },
+  apiLoginWithGoogleCredential: {
+    allowLegacyFailure: true,
+    requiredTopLevelFields: ['token', 'expiresAt'],
+    stringTopLevelFields: ['token', 'expiresAt'],
+    recordKey: 'user',
+    requiredRecordFields: ['fullName', 'role', 'isAdmin'],
+    stringRecordFields: ['fullName', 'role'],
+    booleanRecordFields: ['isAdmin']
+  }
 });
 
 function validateApiV2Response_(endpoint, data) {
   const schema = API_V2_RESPONSE_SCHEMAS_[String(endpoint || '').trim()];
   if (!schema) return true;
+  if (schema.allowLegacyFailure === true && data && typeof data === 'object' &&
+      !Array.isArray(data) && data.success === false) {
+    if (typeof data.error === 'string' && data.error.trim()) return true;
+    throw new TypeError('Malformed legacy failure payload returned by ' + endpoint + '.');
+  }
   if (!data || typeof data !== 'object' || Array.isArray(data) || data.success !== true) {
     throw new TypeError('Malformed success payload returned by ' + endpoint + '.');
   }
@@ -1860,6 +1890,16 @@ function validateApiV2Response_(endpoint, data) {
     schema.requiredRecordFields.forEach(function (field) {
       if (record[field] === undefined || record[field] === null || String(record[field]).trim() === '') {
         throw new TypeError('Missing response field ' + schema.recordKey + '.' + field + ' returned by ' + endpoint + '.');
+      }
+    });
+    (schema.stringRecordFields || []).forEach(function (field) {
+      if (typeof record[field] !== 'string') {
+        throw new TypeError('Invalid response field ' + schema.recordKey + '.' + field + ' returned by ' + endpoint + '.');
+      }
+    });
+    (schema.booleanRecordFields || []).forEach(function (field) {
+      if (typeof record[field] !== 'boolean') {
+        throw new TypeError('Invalid response field ' + schema.recordKey + '.' + field + ' returned by ' + endpoint + '.');
       }
     });
     if (schema.requiredOneOfRecordFields &&
