@@ -9586,3 +9586,8 @@ Current Code.gs and existing offline source-contract test confirm explicit Proje
 ## ADDENDUM — WP-02 reference disclosure fixes and CI — 2026-12-19
 
 Code.gs now conditionally reads/returns WBS reference rows in Procurement/Financial and Team Workload readers only with current source WBS_Schedule.view or trusted Administrator status; Team Workload reads Project names only with Projects.view and otherwise uses Project_ID. Assigned/global workload scope remains intact. Two offline source-contract tests were added. GitHub Actions run 50468950255 passed 281/281 on exact source/test commit 81b8458224a52628625c8759720ad3cde6b96dca. PMS-SEC-015/017 remain OPEN; TST-SEC-017/019 remain NOT_STARTED pending full behavioral and isolated TEST acceptance. Canonical target remains Project_Schedule; WBS_Schedule is a source-era key only.
+
+
+## ADDENDUM — WP-02 remaining source gaps — 2026-12-19
+
+Crosswalk §10.10 records the current open source gaps: PMS-SEC-016 composite schedule export, PMS-SEC-018 public permission bootstrap, PMS-SEC-019 duplicate Administrator bootstrap entry points, PMS-SEC-020 generic approval-sensitive registry writer, PMS-SEC-007 delegation-policy conflict and PMS-SEC-008 DEC-019 token lifecycle deferral. These must be addressed through canonical WP-03/WP-05/WP-06/WP-07 interfaces, not new legacy aliases or parallel workflows. Findings remain open and all 33 acceptance scenarios remain NOT_STARTED.
