@@ -1595,3 +1595,8 @@ Final verified authoritative HEAD: `06eef97c94cc4b18dd259cb27e7b52ef032b928e`. C
 ## WP-01 INTEGRATED LOGICAL CONTRACT DRAFT — 2026-12-19
 
 Section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md consolidates the proposed WP-01 logical architecture contract. It reuses the existing audited typed dependency edge matrix and calendar/milestone field contracts rather than creating parallel models. The proposal covers the five-level hierarchy, summary/terminal work-package distinction, schedule graph, Project calendar mapping, current Project/Module milestone boundary, progress roll-up, separate acceptance, one-time EVM attribution and legacy preservation. Status remains proposed/AUDITING, not frozen. Next: validate the contract against every hierarchy consumer and prepare bounded handoffs to WP-02 through WP-08.
+
+
+## WP-01 DESIGN REVIEW AND HANDOFF BASELINE — 2026-12-19
+
+The consolidated WP-01 design review is `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`. It proposes the logical architecture decisions and bounded package handoffs. The recommended current Milestone contract retains Project ownership and optional same-Project Module scope; no direct work-package foreign key or CPM milestone feature is proposed. This is a design recommendation pending review, not a new binding DEC. WP-01 status is DESIGN, proposed/not frozen. Its exit is based on approved architecture dispositions, traceability, handoffs and explicit legacy exception rules; shared implementation findings/tests/XWPs remain globally open until their owning packages produce evidence. WP-01 does not authorize source/schema/live TEST/migration/deployment work.
