@@ -1873,3 +1873,8 @@ Added [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PRO
 ## WP-01 MILESTONE AND CALENDAR CONTRACT REVIEW — 2026-12-19
 
 Current source review confirms Milestones are separately surfaced in schedule-risk/cross-module work views and Module archive guards check `Main_WBS_ID` references, but Milestone records are not included in the Gantt CPM node/dependency payload. Project-calendar read, version creation and assignment endpoints exist; the Gantt adapter conditionally maps CPM dates using the assigned Project calendar/version, and baseline snapshots preserve the exact calendar ID/version. Internal mapping rules and resource-calendar treatment remain to be verified. WP-01 remains AUDITING.
+
+
+## WP-01 REGISTER TRACEABILITY UPDATE — 2026-12-19
+
+Added [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md). It maps all 17 WP-01 audit finding assignments, 18 WP-01 acceptance scenarios and 18 WP-01 cross-package dependencies to the architecture questions and package ownership boundaries. All findings remain OPEN, all scenarios NOT_STARTED and all XWP records OPEN. This is traceability only; no register status or assignment was changed. WP-01 remains AUDITING.
