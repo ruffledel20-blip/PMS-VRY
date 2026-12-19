@@ -1666,3 +1666,7 @@ Acceptance wording is now aligned with the binding DEC-019 boundary: TST-API-001
 ## WP-02 RESPONSE-SCHEMA CORRECTION — 2026-12-19
 
 The private RPC response-schema gap is now corrected: 108/108 private allowlist endpoints have explicit response schemas (109 total schemas including the public deck reader). Seven new focused tests verify the nine previously missing endpoint contracts and the full repository offline Actions run 50467099178 passed on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. No live TEST or Production acceptance is claimed.
+
+## WP-02 API CONTRACT AND CROSSWALK CHECKPOINT — 2026-12-19
+
+All 108 private allowlist endpoints now have explicit response schemas (109 total including the public deck reader), and the 108-row RPC endpoint authorization draft now exactly matches the private allowlist; the previously omitted `apiExportUnifiedPmoDigest` row is included. Seven new response-contract tests pass in full repository offline Actions run 50467099178 on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. The endpoint crosswalk remains DRAFT_NOT_APPROVED; no live TEST/Production acceptance is claimed.
