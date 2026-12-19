@@ -1,7 +1,7 @@
 # WP-01 Conceptual Scope, WBS and Schedule Model
 
 **Date:** 2026-12-19  
-**Status:** WORKING ARCHITECTURE RECOMMENDATION — AUDITING; not a frozen binding design  
+**Status:** BINDING WP-01 LOGICAL DESIGN — adopted under DEC-029; physical schema and implementation remain downstream  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
 **Standards basis:** ISO 21502:2020; ISO 21511:2026; PMI PMBOK® Guide Eighth Edition; PMI Practice Standard for WBS Third Edition; GAO Schedule Assessment Guide GAO-16-89G; ISO 21508:2026; ISO 21512:2024/Amd 1:2026.
 
@@ -113,7 +113,7 @@ Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 2150
 
 ## 8. Integrated logical architecture contract — WP-01 closure proposal
 
-**Status:** PROPOSED FOR WP-01 DESIGN REVIEW — not yet a frozen implementation contract. This section consolidates existing source audits and the working model. It does not introduce new physical fields, tables, roles or workflows.
+**Status:** ADOPTED WP-01 LOGICAL DESIGN under DEC-029 — logical contract frozen; no physical schema or implementation authorization. This section consolidates existing source audits and the working model. It does not introduce new physical fields, tables, roles or workflows.
 
 ### 8.1 Canonical scope hierarchy
 
