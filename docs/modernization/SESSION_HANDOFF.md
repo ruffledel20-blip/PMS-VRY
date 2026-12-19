@@ -9563,3 +9563,7 @@ Read CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Clie
 Read WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10–11. Exact parse: 11/30 findings explicitly name acceptance scenario IDs; 19/30 do not; eight distinct scenario IDs are explicitly named. All 25 WP-02 acceptance scenarios remain NOT_STARTED. All 23 XWP records now have receiving-package deliverable decomposition, but all remain OPEN pending evidence from receiving packages. Preserve XWP-015 UNRESOLVED and XWP-007 WP-01|WP-03 origins. No statuses/gates changed.
 
 Next: inspect the 19 unmapped finding rows and their existing acceptance scenarios/source evidence; only propose exact mappings where the scenario fully covers the finding. Review each receiver deliverable against actual package artifacts and record evidence gaps; do not treat this decomposition as acceptance.
+
+## ADDENDUM — WP-02 scenario-level mapping refinement — 2026-12-19
+
+Crosswalk §§10.4–10.5 now records nine additional scenario-level links supported by exact acceptance wording or explicit XWP semantic mapping. Supported crosswalk coverage is 20/30 findings; ten remain unmapped/conflicting: PMS-SEC-005, 007, 008, 015, 016, 017, 018, 019, 020 and 021. Only 11 Master Audit rows explicitly name test IDs. No registers/statuses changed; all 25 WP-02 scenarios remain NOT_STARTED. Note the TST-REF-011 vs PMS-SEC-007 delegation conflict, DEC-019 deferral for PMS-SEC-008/TST-SEC-003, and TST-SEC-016's non-coverage of PMS-SEC-020.
