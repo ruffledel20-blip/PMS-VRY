@@ -1,3 +1,18 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-019 evidence reconciliation — 2026-12-19
+
+**Verified branch HEAD before this documentation tranche:** `610297af03598548f9f0588ffd6765a77db7ccba`.
+**Source/test regression evidence:** [GitHub Actions run 50478272106](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50478272106) passed 282/282 on source/test HEAD `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`. This is offline regression evidence, not live Apps Script/Sheets acceptance. No tests were rerun for this documentation-only reconciliation.
+
+- Rechecked current source and the exact Master Audit Register row for PMS-SEC-019.
+- Corrected the stale register description: the duplicate `initializeFirstAdministrator` declaration has been removed; `InitialSetup.gs` is a non-executable deprecation notice; the sole surviving fresh-database entry point and source-contract test are identified.
+- Recorded the remaining boundary accurately: the entry point is still a public top-level Apps Script function, and its active/effective identity guard is not live proof of editor-only invocation or direct browser-call denial. Actual owner/editor roster, deployment mode and live resolution remain unverified.
+- PMS-SEC-019 remains OPEN; TST-SEC-021 remains NOT_STARTED; related XWPs remain OPEN. No register status, acceptance, dependency, package or gate was promoted.
+- No runtime/test source, permission row, spreadsheet, Script Property, deployment, migration or environment was changed. No bootstrap or seed function was invoked.
+
+**Next action:** continue WP-02 current-source and register reconciliation, prioritizing only evidenced gaps and preserving receiving-package blockers. Do not run live Apps Script/Sheets or infer editor-only security from offline source assertions.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — live HEAD and WP-02 preflight boundary re-verification — 2026-12-19
 
 **Authoritative branch HEAD before this documentation refresh:** `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`.
