@@ -1674,3 +1674,7 @@ All 108 private allowlist endpoints now have explicit response schemas (109 tota
 ## WP-02 BEARER-TOKEN DEFERRED BOUNDARY — 2026-12-19
 
 Current Client Presentation source was revalidated and recorded in CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Generation remains blocked; the public reader retains exact-one-token/PUBLISHED checks and sanitized output but lacks expiry/revocation and owning-Project archived-state checks; Share_Token is stored plaintext. The reader's active-spreadsheet binding mismatch remains with PMS-SCH-031 / DEP-071 for the database/schema package. DEC-019 defers token lifecycle; no token-management implementation is authorized. TST-SEC-003 remains NOT_STARTED, XWP-023 OPEN, PMS-SEC-008 BLANK.
+
+## WP-02 TRACEABILITY/HANDOFF CHECKPOINT — 2026-12-19
+
+WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10–11 records the exact finding-to-test mapping audit and decomposes all 23 XWP receiving-package handoffs. Only 11 of 30 finding rows explicitly name registered acceptance scenarios; 19 remain unmapped at the finding-row level. Eight distinct scenario IDs are explicitly named. All 25 acceptance scenarios remain NOT_STARTED and all 23 XWPs remain OPEN. The handoff decomposition is not receiver acceptance; no finding, scenario, dependency, gate or package status is closed/promoted.
