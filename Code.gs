@@ -6361,25 +6361,24 @@ function apiGetTeamWorkloadData(projectId) {
   const ctx = assertPermission_('Team_Workload', 'view', pid);
   const perms = ctx.permissions['Team_Workload'] || {};
 
-  const allProjects = getTableRecords_(DB_CONFIG.TABS.PROJECTS);
+  const canViewProjectNames = ctx.isAdmin === true ||
+    Boolean(ctx.permissions && ctx.permissions.Projects && ctx.permissions.Projects.view === true);
+  const allProjects = canViewProjectNames ? getTableRecords_(DB_CONFIG.TABS.PROJECTS) : [];
   const projectMap = {};
-  const visibleProjectIds = new Set();
-
   allProjects.forEach(p => {
     const pKey = String(p.Project_ID || '').trim();
-    if (!pKey) return;
-    projectMap[pKey] = p.Project_Name || pKey;
-    if (ctx.isGlobalViewer === true || ctx.assignedProjectIds.includes(pKey)) {
-      visibleProjectIds.add(pKey);
-    }
+    if (pKey) projectMap[pKey] = p.Project_Name || pKey;
   });
+  const visibleProjectIds = new Set(Array.isArray(ctx.assignedProjectIds)
+    ? ctx.assignedProjectIds.map(id => String(id || '').trim()).filter(Boolean)
+    : []);
 
   const allWorkload = getTableRecords_(DB_CONFIG.TABS.TEAM_WORKLOAD).map(r => {
     const copy = Object.assign({}, r);
     delete copy._rowIndex;
     return copy;
   });
-  const visibleWorkloadRows = allWorkload.filter(w => visibleProjectIds.has(String(w.Assigned_Project_ID || '').trim()));
+  const visibleWorkloadRows = allWorkload.filter(w => ctx.isGlobalViewer === true || visibleProjectIds.has(String(w.Assigned_Project_ID || '').trim()));
   assertUniqueWorkloadAssignmentIds_(visibleWorkloadRows, 'Team Workload');
 
   // 1. Assignments scoped to the active project
@@ -6464,9 +6463,13 @@ function apiGetTeamWorkloadData(projectId) {
     })
     .sort((a, b) => b.totalActiveAllocationPct - a.totalActiveAllocationPct || a.employeeName.localeCompare(b.employeeName));
 
-  const mainWbs = getTableRecords_(DB_CONFIG.TABS.MAIN_WBS)
-    .filter(m => String(m.Project_ID || '').trim() === pid && !isTruthySheetFlag_(m.Is_Archived))
-    .map(m => ({ id: m.Main_WBS_ID, name: m.Module_Name }));
+  const canViewSchedule = ctx.isAdmin === true ||
+    Boolean(ctx.permissions && ctx.permissions.WBS_Schedule && ctx.permissions.WBS_Schedule.view === true);
+  const mainWbs = canViewSchedule
+    ? getTableRecords_(DB_CONFIG.TABS.MAIN_WBS)
+      .filter(m => String(m.Project_ID || '').trim() === pid && !isTruthySheetFlag_(m.Is_Archived))
+      .map(m => ({ id: m.Main_WBS_ID, name: m.Module_Name }))
+    : [];
 
   return {
     success: true,
@@ -6701,9 +6704,13 @@ function apiGetProcurementFinancialData(projectId) {
   const overallBurnPct = totalBudget !== null && totalActual !== null && totalBudget > 0
     ? Number(((totalActual / totalBudget) * 100).toFixed(1)) : null;
 
-  const mainWbs = safeGetRecordsBySheetName_(DB_CONFIG.TABS.MAIN_WBS)
-    .filter(m => String(m.Project_ID || '').trim() === pid && !isTruthySheetFlag_(m.Is_Archived))
-    .map(m => ({ id: m.Main_WBS_ID, name: m.Module_Name }));
+  const canViewSchedule = ctx.isAdmin === true ||
+    Boolean(ctx.permissions && ctx.permissions.WBS_Schedule && ctx.permissions.WBS_Schedule.view === true);
+  const mainWbs = canViewSchedule
+    ? safeGetRecordsBySheetName_(DB_CONFIG.TABS.MAIN_WBS)
+      .filter(m => String(m.Project_ID || '').trim() === pid && !isTruthySheetFlag_(m.Is_Archived))
+      .map(m => ({ id: m.Main_WBS_ID, name: m.Module_Name }))
+    : [];
 
   return {
     success: true,
