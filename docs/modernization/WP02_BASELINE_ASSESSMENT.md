@@ -460,3 +460,10 @@ Current source and UI were rechecked after the bootstrap correction. Both Delive
 This confirms PMS-SEC-020 remains a current source defect. No patch was applied because a safe correction requires an approved entity-specific transition map, initial-state rules, required evidence/reason rules and decision actor/time fields, plus the receiving WP-05 server command and WP-07 UI separation. Guessing or collapsing the two status vocabularies would silently change workflow semantics. The existing canonical contract in \`WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md\` remains the receiving interface; do not add a parallel endpoint or status normalization in WP-02.
 
 PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED. All 23 XWPs remain OPEN; WP-02 remains AUDITING. No register status, package gate or acceptance result is promoted.
+
+
+## WP-02 COMPOSITE SCHEDULE EXPORT SOURCE RECONFIRMATION — 2026-12-19
+
+Re-read \`apiExportScopedDatasetCsv\` in current Code.gs. The \`schedule\` branch still calls a single \`assertPermission_('WBS_Schedule', 'export', pid)\` before reading nine source groups: MAIN_WBS, ACTIVITIES, SUB_ACTIVITIES, TASKS, DEPENDENCIES, BASELINES, PROJECT_CALENDAR_ASSIGNMENTS, MILESTONES and DELIVERABLES. The nine source groups are emitted into one composite CSV. This does not satisfy DEC-014's canonical resource namespace or the all-source authorization contract: the source-era WBS_Schedule gate cannot stand in for the eight canonical Export grants. No source reads should occur until all eight canonical grants are resolved and preflighted. Current WP-02 contract defines the mapping; implementation remains blocked on the canonical grant store/resolver from WP-03/WP-05 and source-manifest ownership from WP-06. Do not add a WBS_Schedule alias or partial/legacy fallback.
+
+PMS-SEC-016 remains OPEN; TST-SEC-018 remains NOT_STARTED; XWPs remain OPEN. No source or test code was changed in this recheck.
