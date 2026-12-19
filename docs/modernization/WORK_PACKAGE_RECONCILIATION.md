@@ -1,0 +1,234 @@
+# Work Package Reconciliation — PPCS Modernization Programme
+
+**Reconciliation date:** 2026-12-19  
+**Authoritative branch:** `modernization/control-baseline`  
+**Purpose:** Establish one evidence-based interpretation of the eight approved work packages and reconcile their scope against the current audit, component-dependency, cross-work-package and acceptance registers.  
+**Authority:** `MASTER_CONTROL.md` §3 remains the source of the approved package definitions. This document clarifies and cross-references that scope; it does not create a new work package, change a binding decision, close a finding, promote a gate or authorize implementation.
+
+## 1. Binding programme direction
+
+- Product identity: **Project Portfolio & Controls System (PPCS)**.
+- PMS-VRY remains the implementation foundation; no fresh repository or parallel rebuild.
+- DEC-026 and DEC-027 remain binding. Reuse existing source capabilities, parameters and structures. No unnecessary module, table, role, workflow, integration or advanced-feature expansion.
+- Canonical hierarchy: **Project → Module → Activity → Task → Sub-Task**.
+- Preserve historical data and IDs wherever possible. No guessed mappings, silent corrections or unreviewed normalization.
+- Zero additional operating cost.
+- Validate in TEST before Production. Production remains untouched without explicit authorization.
+- Distinguish audit/design, implementation, offline verification, isolated TEST acceptance and Production readiness. They are not interchangeable.
+
+## 2. Approved work-package definitions and reconciled scope
+
+The following titles are the exact approved definitions in `MASTER_CONTROL.md` §3. The detailed bullets explain how the current findings and existing capabilities fit those definitions; they are not new feature approvals.
+
+### WP-01 — Architecture and hierarchy
+
+**Approved purpose:** canonical hierarchy, naming, relationships, cross-component rules and closure of known hierarchy inconsistencies.
+
+**Included work**
+- Define and enforce Project → Module → Activity → Task → Sub-Task.
+- Canonical entity naming, immediate-parent rules, typed references and ancestry.
+- Hierarchy roll-up and cross-component relationship semantics.
+- Reconcile hierarchy behavior across backend, UI, reporting, EVM/CPM and lifecycle operations.
+- Resolve hierarchy-specific compatibility behavior without retaining legacy hierarchy conventions as target architecture.
+
+**Boundary:** WP-01 owns logical architecture and hierarchy semantics. Canonical physical tabs, headers, field types, manifest and schema authority belong to WP-03. Migration of legacy records belongs to WP-04. Backend implementation of business workflows belongs to WP-05.
+
+### WP-02 — Security and permissions
+
+**Approved purpose:** Administrator-managed configurable module/action permissions, independent project scoping, trusted Administrator protections and permission audit trail.
+
+**Included work**
+- Stable user identity and active Project Assignment enforcement.
+- Configurable resource/action grants and permission administration.
+- Independent Project scope, ownership, lifecycle and trusted Administrator safeguards.
+- Consistent authorization across direct API calls, page access, UI actions, reports, exports, approvals and lifecycle operations.
+- Permission/audit attribution and authorization revalidation on replay.
+
+**Boundary:** WP-02 owns authorization policy and access enforcement. The UI representation of permissions is delivered under WP-07; the backend endpoints that consume the policy are delivered under WP-05; permission and audit storage definitions are coordinated with WP-03.
+
+### WP-03 — Database schema and data dictionary
+
+**Approved purpose:** canonical physical schema, headers, IDs, foreign keys, field definitions, manifest and schema audit.
+
+**Included work**
+- Canonical database tables, ordered headers, primary IDs, foreign keys and field semantics.
+- Canonical target field dictionary, schema authority, manifest and read-only schema audit.
+- Typed relationships, nullability, validation domains and source-to-target field crosswalks.
+- Reconciliation of database consumers and schema-dependent request, operation, evidence and audit contracts.
+- Evidence-based closure of schema and data dictionary gaps before physical runtime changes.
+
+**Boundary:** WP-03 is the current active package, recorded as **AUDITING / bounded design closure**. The 14-table Core Execution schema is a first vertical slice, not by itself proof that the full application schema or all 47 inventoried source tables are complete. Logical prototype tests do not authorize physical schema changes or live integration.
+
+### WP-04 — Data migration and reconciliation
+
+**Approved purpose:** full legacy inventory, collision-safe staging, mapping, preservation, exception handling, TEST validation and rollback.
+
+**Included work**
+- Source-to-target table, field, key and relationship mapping.
+- Collision-safe treatment of legacy `Tasks` and `Sub_Activities` populations.
+- Preservation and reconciliation of historical IDs, row counts, keys, hashes and references.
+- Explicit exception classification for ambiguous, missing, duplicate or invalid legacy records.
+- Read-only preflight, isolated TEST migration, read-back reconciliation and rollback rehearsal.
+
+**Boundary:** WP-04 does not authorize a live migration. Migration cannot precede the required schema, mapping and authorization decisions; Production remains prohibited absent separate explicit authorization.
+
+### WP-05 — Backend and business workflows
+
+**Approved purpose:** CRUD, hierarchy validation, progress, quality, approvals, archive/restore, deletion and governance.
+
+**Included work**
+- Existing backend create/read/update/delete and lifecycle operations.
+- Project and execution hierarchy validation and progress calculation/roll-up.
+- Quality, inspections, NCRs, risks, issues, milestones, deliverables and other existing governance workflows.
+- Approval and change-control behavior, archive/restore and deletion safeguards.
+- Existing workload, procurement, financial and document workflows where backend business rules apply.
+- Transaction, audit, idempotency, evidence and authorization behavior required for reliable writes.
+
+**Boundary:** WP-05 implements existing agreed business capabilities; it is not approval to add new business modules or parallel workflow models. WP-01 defines hierarchy semantics, WP-02 authorization policy, WP-03 storage contracts, and WP-07 user-facing workflows.
+
+### WP-06 — Reporting, exports and integrations
+
+**Approved purpose:** reports, dashboards, CSV exports, EVM, CPM and downstream data contracts.
+
+**Included work**
+- Existing project and portfolio reports, dashboards and management views.
+- CSV and other existing export paths, with exact source authorization and project scope.
+- EVM, CPM, schedule, progress, financial and project-controls reporting.
+- Source completeness, metric scope, error-state and snapshot comparability.
+- Downstream data contracts and integration boundaries already in the approved source scope.
+
+**Boundary:** WP-06 consumes authoritative business and schema data; it must not invent or silently repair source values. Reporting authorization is governed by WP-02, business data by WP-05, and visible presentation by WP-07.
+
+### WP-07 — Frontend and user experience
+
+**Approved purpose:** navigation, permission-aware UI, tables, filters, forms, validation and button-triggered drawers/popups for applicable entry/update workflows.
+
+**Included work**
+- Existing application navigation and permission-aware page/action visibility.
+- Project, hierarchy, governance and operational screens.
+- Tables, filters, forms, input validation and create/update drawers or popups.
+- UI consistency with canonical entity/field names and backend response contracts.
+- Report/dashboard presentation and user feedback for denied, incomplete or failed operations.
+
+**Boundary:** WP-07 presents existing authorized capabilities. A hidden button is not backend authorization; UI checks must mirror, not replace, WP-02 and WP-05 controls.
+
+### WP-08 — Testing and deployment readiness
+
+**Approved purpose:** automated/manual regression, security, migration, data integrity, operational readiness and deployment gates.
+
+**Included work**
+- Automated and manual regression across all work packages.
+- Security, authorization, hierarchy, data-integrity, reporting and workflow acceptance.
+- Integration and failure-injection tests for Apps Script/Sheets behavior.
+- Migration preflight, isolated TEST execution, reconciliation and rollback evidence.
+- Operational readiness, backup/restore, release controls and deployment/rollback procedures.
+- Gate evidence and acceptance records.
+
+**Boundary:** offline Node.js success is not isolated TEST acceptance, migration validation or Production readiness. WP-08 coordinates acceptance evidence; it does not bypass the prerequisite design, implementation and environment gates.
+
+## 3. Audit register crosswalk
+
+The current `MASTER_AUDIT_REGISTER.csv` contains **118 data rows / 118 unique finding IDs**. Work-package counts below are **assignments**, not unique finding totals, because one finding can legitimately affect multiple packages.
+
+| Work package | Finding assignments |
+|---|---:|
+| WP-01 | 17 |
+| WP-02 | 30 |
+| WP-03 | 73 |
+| WP-04 | 6 |
+| WP-05 | 57 |
+| WP-06 | 29 |
+| WP-07 | 22 |
+| WP-08 | 48 |
+| **Total assignments** | **282** |
+
+The 282 assignments must not be added and described as 282 unique findings. The same finding may be assigned to multiple work packages to preserve cross-component accountability.
+
+**Master finding statuses:** 93 OPEN, 7 DESIGN_REQUIRED, 3 AUDITING and 15 blank. No finding is recorded as VERIFIED or CLOSED in this register snapshot. The 15 blank statuses are: PMS-SCH-009, PMS-SCH-010, PMS-SCH-011, PMS-SCH-031, PMS-SEC-008, PMS-SEC-010, PMS-REP-004, PMS-REP-005, PMS-REP-006, PMS-REP-007, PMS-REP-008, PMS-REP-009, PMS-API-004, PMS-GOV-010 and PMS-SEC-013. Do not infer or bulk-fill these statuses.
+
+## 4. Component dependencies and cross-work-package dependencies
+
+### 4.1 Component dependency register
+
+The current `DEPENDENCY_REGISTER.csv` contains **128 data rows**. It is component-oriented and does not provide a clean, single work-package owner field; package ownership must not be fabricated from component names alone.
+
+Current status-field read-back:
+- 111 OPEN
+- 13 AUDIT_REQUIRED
+- 1 NOT_STARTED
+- DEP-072 has blank dependency type and blank status.
+- DEP-100 has recommendation prose in its status column.
+- DEP-124 has closure-instruction prose in its status column.
+
+DEP-100 and DEP-124 require row-specific semantic reconstruction against their supporting evidence. DEP-072 must remain unresolved until supported. Do not treat these text values as valid statuses or rewrite them by guess.
+
+### 4.2 Cross-work-package dependency register
+
+The current `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` contains **65 records**, all marked OPEN. It is the explicit package-to-package dependency register.
+
+Six originating-work-package values require reconciliation:
+- XWP-007: `WP-01|WP-03`
+- XWP-015: `UNRESOLVED` — source origin absent; do not infer it.
+- XWP-018: `WP-03/WP-06`
+- XWP-043, XWP-044 and XWP-045: `WP-01/WP-03`
+
+The combined labels represent multi-package origins and should be normalized only after an agreed register convention is established. XWP-015 must remain unresolved absent source evidence. No XWP is closed.
+
+## 5. Acceptance register crosswalk
+
+The current `TEST_AND_ACCEPTANCE_REGISTER.csv` contains **90 unique acceptance scenarios**, all **NOT_STARTED**. Their work-package assignments total **324**, because acceptance scenarios may cover multiple packages.
+
+| Work package | Acceptance-scenario assignments |
+|---|---:|
+| WP-01 | 18 |
+| WP-02 | 25 |
+| WP-03 | 68 |
+| WP-04 | 17 |
+| WP-05 | 66 |
+| WP-06 | 29 |
+| WP-07 | 32 |
+| WP-08 | 69 |
+| **Total assignments** | **324** |
+
+These counts describe traceability coverage, not completed tests. TST-AUD-001 remains NOT_STARTED. Offline injected-port Node tests do not satisfy isolated Apps Script/Sheets TEST acceptance.
+
+## 6. Current package and gate status — evidence-based
+
+The latest continuation checkpoint records:
+- WP-03: **AUDITING / bounded design closure**.
+- Gate 1: **OPEN**.
+- Gates 2–6: **NOT_STARTED**.
+- TST-AUD-001: **NOT_STARTED**.
+
+The latest consolidated checkpoint does not provide a current, separately confirmed overall status for WP-01, WP-02, WP-04, WP-05, WP-06, WP-07 or WP-08. Historical package status statements elsewhere in the long tracking files are older checkpoints and must not be presented as current. Their finding assignments and test assignments do not establish package-level completion status.
+
+The exact implementation/test checkpoint cited by the continuation prompt is commit `3e6f45a1a248731a57cf3af5b5f38c57a54358e2`; its GitHub Actions run `50095738505` completed successfully. The continuation prompt records **272 passed / 0 failed / 0 skipped**. This is offline Node.js regression only. It does not close any finding, dependency, acceptance scenario or gate, and it does not establish Apps Script/Sheets integration, isolated TEST acceptance, migration validation or Production readiness.
+
+## 7. Sequencing and ownership reconciliation
+
+The packages are coordinated workstreams for one PPCS, not eight applications. Their dependency logic is:
+
+1. WP-01 and WP-03 establish the logical hierarchy and canonical storage/data contracts.
+2. WP-02 establishes access policy and independently enforced Project scope, coordinated with the data and backend contracts.
+3. WP-05 implements the existing backend and business workflows against those contracts.
+4. WP-06 consumes reliable operational data for reports, exports, EVM/CPM and downstream contracts.
+5. WP-07 presents the approved backend capabilities and permissions consistently.
+6. WP-04 performs controlled migration only after target contracts and mappings are sufficiently closed, and only in authorized TEST.
+7. WP-08 verifies cross-package behavior, migration, security and operational readiness, and controls the release gates.
+
+This is a dependency interpretation, not a claim that all work must be strictly serial. Evidence-backed parallel work may continue where package interfaces are stable and dependencies permit it.
+
+## 8. Reconciliation rules
+
+- Use the eight approved titles in `MASTER_CONTROL.md` §3; do not substitute informal titles as official package names.
+- Keep finding/dependency/XWP/test IDs stable.
+- Preserve multi-package assignments; do not count them as duplicate findings or collapse them to one owner without evidence.
+- Do not infer missing statuses, dependency types, originating packages or mappings.
+- A finding is VERIFIED only with implementation and test evidence. A package closes only when its acceptance criteria and dependencies are satisfied.
+- Do not promote any gate from offline test success.
+- No runtime, physical schema, live data, TEST, Production, migration or deployment change is authorized by this reconciliation.
+
+## 9. Immediate continuation after this reconciliation
+
+Resume the exact next action in `NEXT_SESSION_CONTINUATION_PROMPT.md`: complete the request-level reconciliation/resume boundary, including restart/context rehydration, deterministic `RECONCILIATION_RESUMED` evidence, safe new Operation_ID/Attempt_Number allocation only after verified prior-attempt rollback and trusted authorization, and failure-injection tests. Keep RPC/Sheets integration and TEST access behind existing gates and separate authorization.
+
