@@ -6020,6 +6020,7 @@ function apiSaveProgressLog(projectId, payload, applyToSchedule) {
  * Optionally applies approved progress to the linked Activity and recalculates project roll-up.
  */
 function apiReviewProgressLog(projectId, logId, decision, applyToSchedule) {
+  if (typeof applyToSchedule !== 'boolean') throw new Error('applyToSchedule must be a Boolean.');
   const mutationLock = LockService.getScriptLock();
   const ownsMutationLock = !mutationLock.hasLock();
   if (ownsMutationLock) mutationLock.waitLock(15000);
