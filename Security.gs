@@ -237,7 +237,37 @@ function getRolePageAccess_(roleName) {
   return pages;
 }
 
+function assertRolePermissionIdentityIntegrity_(rows, sourceLabel) {
+  const seen = Object.create(null);
+  const invalid = [];
+  (rows || []).forEach(function (row, index) {
+    if (!row) {
+      invalid.push('row ' + (index + 1) + ' is empty');
+      return;
+    }
+    const role = normalizeRoleName_(row.Role_Name);
+    const moduleName = String(row.Module_Name || '').trim();
+    if (!role || REQUIRED_SYSTEM_ROLES.indexOf(role) === -1) {
+      invalid.push('row ' + (index + 1) + ' has an unknown or blank Role_Name');
+      return;
+    }
+    if (!moduleName || SYSTEM_MODULES.indexOf(moduleName) === -1) {
+      invalid.push('row ' + (index + 1) + ' has an unknown or blank Module_Name');
+      return;
+    }
+    const key = role + '|' + moduleName;
+    if (seen[key]) invalid.push('duplicate Role_Name/Module_Name identity ' + key);
+    else seen[key] = true;
+  });
+  if (invalid.length) {
+    throw new Error('Role_Permissions identity integrity failed' +
+      (sourceLabel ? ' during ' + sourceLabel : '') + ': ' + invalid.join('; '));
+  }
+  return true;
+}
+
 function getEffectiveRolePermissions_(roleName, configuredRows) {
+  assertRolePermissionIdentityIntegrity_(configuredRows || [], 'effective permission resolution');
   const role = normalizeRoleName_(roleName);
   const configured = {};
   (configuredRows || []).forEach(function (row) {
@@ -275,6 +305,7 @@ function seedDefaultPermissions_() {
   const sheet = getMasterSpreadsheet_().getSheetByName(DB_CONFIG.TABS.ROLE_PERMISSIONS);
   if (!sheet) throw new Error('Sheet not found: ' + DB_CONFIG.TABS.ROLE_PERMISSIONS);
   const existingRows = getCachedTableRecords_(DB_CONFIG.TABS.ROLE_PERMISSIONS) || [];
+  assertRolePermissionIdentityIntegrity_(existingRows, 'additive permission seed');
   const existingKeys = {};
   let maxId = 0;
   existingRows.forEach(function (row) {
@@ -436,6 +467,7 @@ function applyManagementViewAllPagesPolicy_() {
       'Procurement_Logistics', 'Financial_Monitoring'
     ];
     const rows = getTableRecords_(tabName) || [];
+    assertRolePermissionIdentityIntegrity_(rows, 'Management permission policy update');
     const byModule = {};
     rows.forEach(function (row) {
       if (normalizeRoleName_(row.Role_Name) === 'Management') {
