@@ -774,7 +774,8 @@ Legacy names are migration-source identifiers, not the final architecture. Exist
 5. **WP-05 Backend and business workflows:** CRUD, hierarchy validation, progress, quality, approvals, archive/restore, deletion and governance.
 6. **WP-06 Reporting, exports and integrations:** reports, dashboards, CSV exports, EVM, CPM and downstream data contracts.
 7. **WP-07 Frontend and user experience:** navigation, permission-aware UI, tables, filters, forms, validation and button-triggered drawers/popups for applicable entry/update workflows.
-8. **WP-08 Testing and deployment readiness:** automated/manual regression, security, migration, data integrity, operational readiness and deployment gates.
+8. **WP-08 Testing and deployment readiness:** offline/non-live regression, component and contract verification, test planning, environment readiness, security/readiness review and deployment/rollback preparation. WP-08 does not establish live TEST acceptance.
+9. **WP-09 Live testing, verification and acceptance:** authorized Apps Script/Sheets integration and end-to-end verification in isolated TEST, role and Project-scope verification, authorized migration/data-integrity validation, failure/recovery checks, user acceptance, defect retest and formal acceptance evidence. WP-09 starts only after WP-01–WP-08 meet their exit criteria and separate TEST access/action authorization is in place; it does not authorize Production.
 
 ## 4. Mandatory constraints
 
