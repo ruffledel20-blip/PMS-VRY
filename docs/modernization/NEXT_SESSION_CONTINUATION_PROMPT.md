@@ -2722,3 +2722,9 @@ Next exact action: reconcile the response-schema coverage/test acceptance, compl
 ## WP-02 DEC-019 ACCEPTANCE ALIGNMENT — 2026-12-19
 
 Latest scope corrections are recorded in WP02_BASELINE_ASSESSMENT.md §14 and WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md: TST-API-001 now names nine response-schema omissions; TST-API-003/XWP-038 and TST-SEC-005/XWP-025 test blocked/no-side-effect behavior under DEC-019; TST-SEC-003/XWP-023 remain deferred pending separate token-lifecycle approval. All statuses/IDs/origins remain unchanged. No code was changed.
+
+## WP-02 RPC RESPONSE-SCHEMA IMPLEMENTATION — 2026-12-19
+
+The nine previously missing private response schemas have been implemented in Security.gs. Current count: 108 private allowlist endpoints, 110 request schemas and 109 response schemas (108 private plus one public deck reader); zero private response-schema omissions. Seven new tests in tests/security_rpc_response_contract.test.js passed as part of full repository offline Actions run 50467099178 on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4.
+
+PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. Nested request semantic validation and 31 fail-closed idempotent endpoints remain open. No live TEST or Production acceptance is claimed.
