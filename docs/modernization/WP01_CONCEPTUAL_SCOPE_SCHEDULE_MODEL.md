@@ -3,7 +3,7 @@
 **Date:** 2026-12-19  
 **Status:** WORKING ARCHITECTURE RECOMMENDATION — AUDITING; not a frozen binding design  
 **Governing hierarchy:** Project → Module → Activity → Task → Sub-Task  
-**Standards basis:** ISO 21502:2020; ISO 21511:2018; PMI PMBOK® Guide Eighth Edition; PMI Practice Standard for WBS Third Edition; GAO Schedule Assessment Guide GAO-16-89G.
+**Standards basis:** ISO 21502:2020; ISO 21511:2026; PMI PMBOK® Guide Eighth Edition; PMI Practice Standard for WBS Third Edition; GAO Schedule Assessment Guide GAO-16-89G; ISO 21508:2026; ISO 21512:2024/Amd 1:2026.
 
 ## 1. Design problem
 
@@ -105,3 +105,8 @@ These are logical architecture decisions. Any required physical fields, tables, 
 Adopt this model as the working direction for WP-01 design closure: **one canonical five-level scope/execution hierarchy, a separate typed schedule-dependency graph, explicit deliverable acceptance, and one non-duplicated progress/EVM measurement basis.** Keep existing source entities and IDs where possible. Freeze only after the seven items above have evidence-backed dispositions and all consumer paths are reconciled.
 
 No source code, test code, physical schema, live data, TEST/Production, migration or deployment was changed by this conceptual design note.
+
+
+## 7. Standards currency update — 2026-12-19
+
+Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 21508:2026 as the current EVM guidance reference, with ISO 21512:2024 and Amendment 1:2026 as supporting implementation guidance. ISO 21502:2020 remains the published project-management guidance edition while its revision is underway. The conceptual model remains a working recommendation; this reference update does not freeze the leaf-only schedule model or authorize schema changes.
