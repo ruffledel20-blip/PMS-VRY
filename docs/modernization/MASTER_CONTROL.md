@@ -1600,3 +1600,8 @@ Section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md consolidates the proposed W
 ## WP-01 DESIGN REVIEW AND HANDOFF BASELINE — 2026-12-19
 
 The consolidated WP-01 design review is `WP01_DESIGN_REVIEW_AND_PACKAGE_HANDOFFS.md`. It proposes the logical architecture decisions and bounded package handoffs. The recommended current Milestone contract retains Project ownership and optional same-Project Module scope; no direct work-package foreign key or CPM milestone feature is proposed. This is a design recommendation pending review, not a new binding DEC. WP-01 status is DESIGN, proposed/not frozen. Its exit is based on approved architecture dispositions, traceability, handoffs and explicit legacy exception rules; shared implementation findings/tests/XWPs remain globally open until their owning packages produce evidence. WP-01 does not authorize source/schema/live TEST/migration/deployment work.
+
+
+## WP-01 REGISTER DISPOSITION CROSSWALK — 2026-12-19
+
+The live register crosswalk was rechecked and expanded in `WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md`. It retains 17 WP-01 Master Audit assignments, 18 Test/Acceptance assignments and 18 Cross-WP dependencies with their original global statuses. Additional relevant component dependencies are now included as source-topic crosswalks; the component register has no WP assignment column, so no ownership was inferred. WP-01 remains DESIGN, proposed/not frozen. No register statuses or source code changed.
