@@ -1,3 +1,13 @@
+## AUTHORITATIVE WORK-PACKAGE RECONCILIATION — 2026-12-19
+
+See [WORK_PACKAGE_RECONCILIATION.md](WORK_PACKAGE_RECONCILIATION.md) for the approved eight package definitions, evidence-based scope boundaries, Master Audit/Dependency/Cross-WP/Acceptance register crosswalk, assignment totals, unresolved register exceptions and package sequencing.
+
+**Current status evidence:** WP-03 remains AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED; TST-AUD-001 NOT_STARTED. The latest consolidated checkpoint does not establish a current overall status for WP-01, WP-02 or WP-04 through WP-08. Do not infer those statuses from historical checkpoints, finding counts, assignment counts or offline test results.
+
+**Register reconciliation:** 118 unique master findings (282 package assignments); 128 component dependencies; 65 cross-work-package records (all OPEN); 90 acceptance scenarios (all NOT_STARTED; 324 package assignments). The 15 blank master finding statuses, DEP-072 missing fields, DEP-100/DEP-124 semantic column defects and six noncanonical XWP originating-package values remain explicit exceptions. No register status was promoted by this reconciliation.
+
+---
+
 ## CURRENT IMPLEMENTATION CHECKPOINT — request finalization offline prototype — 2026-12-17
 
 WP-03 remains AUDITING / bounded design closure. Gate 1 remains OPEN; Gates 2–6 remain NOT_STARTED. No work-package or gate status is promoted by offline prototype coverage.
