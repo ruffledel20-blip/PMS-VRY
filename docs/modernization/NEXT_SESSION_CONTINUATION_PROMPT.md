@@ -2908,3 +2908,11 @@ PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED. All 23 XWPs remain
 - No source/test code, Script Properties, spreadsheet, permission row, deployment, migration, TEST/DEVELOP/Production or credential was accessed or changed. No bootstrap function was invoked. No tests were run; the prior 282/282 offline CI evidence remains tied to source/test commit `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`, not these documentation edits.
 
 **Next action:** continue WP-02 evidence reconciliation. Treat both public wrappers as one shared bootstrap security boundary; do not claim direct browser-call denial from source identity checks. Preserve the requirement to verify actual owner/editor roster, deployment execution mode and both wrapper invocation paths in separately authorized isolated TEST. Do not invoke bootstrap or change the guard to work around missing active identity.
+
+
+## CURRENT SESSION CHECKPOINT — TEST bootstrap wrapper pre-guard Script Properties read — 2026-12-19
+
+- Further inspected `initializeConfiguredTestAdministrator()` line order. It reads `PM_TEST_DATABASE_SPREADSHEET_ID` from `PropertiesService.getScriptProperties()` before calling the shared internal bootstrap, where active/effective owner identity is first checked. Thus the TEST wrapper currently fails the required deny-before-Script-Properties boundary even though the shared implementation later rejects an unauthorized identity before opening the spreadsheet.
+- Treat this as a confirmed current-source defect under PMS-SEC-019 / TST-SEC-021, not merely an unknown live behavior. Both public wrappers need an approved invocation boundary and owner identity validation before any protected Script Properties or spreadsheet access.
+- Do not invoke either wrapper. Do not claim browser-call denial or editor-only security. No source/test code was changed; finding/test statuses remain OPEN / NOT_STARTED respectively; WP-02 remains AUDITING.
+- Next: determine a supportable editor-only invocation design that can protect both paths before configuration reads, then add offline source-order assertions for every public wrapper. Preserve the existing fail-closed shared guard; do not weaken it or infer the actual Apps Script owner/editor roster/deployment mode.
