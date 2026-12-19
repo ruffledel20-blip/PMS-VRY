@@ -2718,3 +2718,7 @@ Before implementation, align TST-API-003/XWP-038 (email dispatch), TST-SEC-005/X
 The successful offline Actions run 50456070695 is on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; the 46 intervening commits to the reviewed HEAD are documentation-only. Do not claim a fresh test run on the documentation HEAD or live TEST acceptance.
 
 Next exact action: reconcile the response-schema coverage/test acceptance, complete exact finding-to-test assertion mapping and 23 XWP counterpart handoffs, then complete WP-02 design closure evidence. Preserve all register statuses and origins. No live TEST or Production access, migration, source/runtime/schema/permission change or deployment. WP-09 remains last.
+
+## WP-02 DEC-019 ACCEPTANCE ALIGNMENT — 2026-12-19
+
+Latest scope corrections are recorded in WP02_BASELINE_ASSESSMENT.md §14 and WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md: TST-API-001 now names nine response-schema omissions; TST-API-003/XWP-038 and TST-SEC-005/XWP-025 test blocked/no-side-effect behavior under DEC-019; TST-SEC-003/XWP-023 remain deferred pending separate token-lifecycle approval. All statuses/IDs/origins remain unchanged. No code was changed.
