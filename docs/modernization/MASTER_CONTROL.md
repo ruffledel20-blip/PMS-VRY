@@ -1682,3 +1682,7 @@ WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10–11 records the exact fi
 ## WP-02 SCENARIO TRACEABILITY REFINEMENT — 2026-12-19
 
 WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10.4–10.5 records nine additional scenario-level links supported by exact expected-result/evidence wording or explicit XWP semantic mappings. Twenty of 30 WP-02 findings now have supported crosswalk links; ten remain unmapped/conflicting. Only 11 Master Audit finding rows explicitly name test IDs; no register cells were amended. All 25 registered WP-02 scenarios remain NOT_STARTED.
+
+## WP-02 ACCEPTANCE REGISTER UPDATE — 2026-12-19
+
+Eight controlled scenarios TST-SEC-017–TST-SEC-024 were added to cover findings PMS-SEC-005 and PMS-SEC-015 through PMS-SEC-021. WP-02 acceptance assignments now total 33, all NOT_STARTED. Only PMS-SEC-007 (delegation policy conflict) and PMS-SEC-008 (DEC-019 token lifecycle deferral) remain without a complete non-conflicting scenario mapping. No finding/test/dependency status was closed or promoted; all 23 XWPs remain OPEN. See WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §10.6.
