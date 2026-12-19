@@ -1,21 +1,24 @@
 # AUTHORITATIVE CURRENT SESSION STATE — 2026-12-19
 
-**This header supersedes older checkpoint/status text below wherever it conflicts.** The continuation file is an append-only history and contains stale historical snapshots; always use the newest dated checkpoint and verify the live branch head before acting.
+**This header supersedes older checkpoint/status text below wherever it conflicts.** This file is an append-only history containing stale historical snapshots. Verify live branch HEAD and use the latest dated sections before acting.
 
 - Authoritative branch: `modernization/control-baseline`.
+- Latest tested source/test commit: `cc07479de4c095a65258929550f4408efb9754e4`; current branch HEAD is documentation-only work after that commit (verify before each continuation).
 - WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029.
-- WP-02: **ACTIVE — AUDITING**. No WP-02 findings, acceptance scenarios, dependencies or gate are closed.
+- WP-02: **ACTIVE — AUDITING**. No WP-02 findings, acceptance scenarios, dependencies or gates are closed.
 - Approved sequence: WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09. WP-09 is live TEST verification/acceptance only after WP-01–WP-08 exit criteria and separate authorization.
-- Before continuing, read `WP02_BASELINE_ASSESSMENT.md` §§1–13 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. Reuse the branch-wide permission, identity, PMO, migration and RPC audit corpus; do not repeat it.
-- The latest crosswalk reconciles 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records, preserving blank statuses and unresolved/combined origins.
-- Current exact Security.gs counts: 108 private allowlist endpoints; 110 request-schema entries; 100 response-schema entries; nine private response-schema omissions; 60 idempotent endpoints; 29 explicit replay policies; 31 endpoints remain fail-closed. TST-API-001 still says eight missing response schemas and needs correction/reconciliation.
-- Reconcile TST-API-003/XWP-038, TST-SEC-005/XWP-025 and TST-SEC-003/XWP-023 with DEC-019's blocked/deferred dispatch, snapshot and bearer-token lifecycle boundaries before implementation.
-- The successful full offline Actions run 50456070695 tested source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 46 commits to the reviewed documentation HEAD were documentation-only; this is not a fresh run on documentation HEAD and not live TEST acceptance.
-- No live TEST/DEVELOP/Production, permission rows, migration, deployment, or paid services are authorized. Preserve zero additional operating cost and all historical IDs/data.
+- Before continuing, read `WP02_BASELINE_ASSESSMENT.md` §§1–16 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. Reuse the branch-wide permission, identity, PMO, migration and RPC audit corpus; do not repeat it.
+- Traceability crosswalk reconciles 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records. Preserve blank statuses, XWP-015 UNRESOLVED origin and XWP-007 combined origin.
+- Current exact API contracts: 108 private allowlist endpoints; 110 request-schema entries; 109 response schemas (108 private + one public deck reader); zero private response-schema omissions. The RPC endpoint authorization draft now has 108 unique rows matching the private allowlist.
+- Idempotency: 60 durable mutation endpoints, 29 explicit approved replay policies, 31 fail-closed endpoints. Do not add replay policies without endpoint-specific authorization and exact after-image proof.
+- Seven new response-contract tests were added; 77 focused security tests now exist across six suites. Full offline Actions run 50467099178 passed on exact source/test commit `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file. This is offline evidence, not live TEST acceptance.
+- TST-API-001 remains NOT_STARTED and PMS-API-002 remains OPEN pending formal acceptance review. TST-API-003/XWP-038 and TST-SEC-005/XWP-025 now test DEC-019 blocked/no-side-effect behavior. TST-SEC-003/XWP-023 remains deferred pending separate bearer-token lifecycle approval.
+- No live TEST/DEVELOP/Production, permission rows, migration, deployment, credentials, token, trigger, email or paid service action is authorized. Preserve zero additional operating cost and historical IDs/data.
 
-**Next exact action:** reconcile API response-schema acceptance, finish exact finding-to-test assertion mapping and XWP counterpart handoffs, then close WP-02 design evidence without changing register statuses by inference.
+**Next exact action:** continue the public bearer-token lifecycle/source-reader review without enabling token management; complete exact finding-to-test assertion mapping and XWP receiving-package handoffs; then complete WP-02 design closure evidence.
 
 ---
+
 
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
