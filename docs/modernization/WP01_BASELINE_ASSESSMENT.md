@@ -1,0 +1,120 @@
+# WP-01 Baseline Assessment — Architecture and Hierarchy
+
+**Assessment date:** 2026-12-19  
+**Authoritative branch:** modernization/control-baseline  
+**Baseline commit reviewed:** f0ced41aefdf409634a27035ec8bcd20d62a1471  
+**Package status:** AUDITING — baseline assessment started; not closed  
+**Programme sequence:** WP-01 is the first active package under DEC-028. WP-02 through WP-08 follow in sequence; WP-09 is live TEST verification and acceptance after WP-01–WP-08 closure.
+
+## 1. Purpose and boundary
+
+WP-01 establishes the logical PPCS architecture and the canonical hierarchy:
+
+**Project → Module → Activity → Task → Sub-Task**
+
+It owns entity meaning, canonical naming, immediate-parent rules, typed identity, ancestry, lifecycle/relationship semantics and cross-component hierarchy consistency.
+
+WP-01 does not own the physical table/header/field dictionary (WP-03), legacy source mapping and migration execution (WP-04), implementation of backend workflows (WP-05), reporting presentation (WP-06), UI delivery (WP-07), pre-live test/readiness coordination (WP-08), or live TEST/user acceptance (WP-09).
+
+No new module, table, feature, workflow, role, integration or paid dependency is approved. Existing source capabilities and IDs are to be preserved where possible. Legacy-oriented names remain migration-source references, not target architecture conventions.
+
+## 2. Evidence reviewed
+
+The following authoritative branch artifacts were reviewed:
+- MASTER_CONTROL.md §3 and the approved hierarchy/product direction.
+- WORK_PACKAGE_RECONCILIATION.md and the WP-01/WP-02 targeted impact review.
+- MASTER_AUDIT_REGISTER.csv, CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv and TEST_AND_ACCEPTANCE_REGISTER.csv.
+- TARGET_STATE_PRODUCT_BLUEPRINT.md and HIERARCHY_FIELD_REFERENCE_MAP.csv.
+- Current source files Code.gs, ExecutionHierarchyProgress.gs, Governance.gs, EVM.gs and index.html.
+- CoreExecutionDomain.gs and tests/core_execution_domain.test.js for the existing canonical logical domain prototype and offline synthetic hierarchy tests.
+
+This was a read-only baseline review. No application source, tests, physical schema, spreadsheet, live data, TEST/Production environment, migration or deployment was changed. No test was run as part of this review.
+
+## 3. Existing target architecture evidence
+
+The binding logical model is already stated as Project → Module → Activity → Task → Sub-Task. The isolated CoreExecutionDomain logical model uses typed entities and immediate-parent relationships, checks Project ownership, detects duplicate identities within an entity type, and rejects active children under inactive parents. Its tests include a complete five-level hierarchy, cross-Project parent rejection, missing immediate-parent rejection, typed IDs across different entity types, duplicate same-type identity and archived-parent rejection.
+
+This is useful existing work to retain and verify; it is not evidence that every current application path follows the model.
+
+## 4. Source inconsistencies confirmed during baseline review
+
+### 4.1 Sub-Task parent contract differs by consumer
+- Code.gs apiSaveTask rejects a Sub-Task parent type other than SUB_ACTIVITY (the legacy source label for the logical Task parent).
+- Code.gs resolveExecutionParent_ still accepts MAIN_WBS, ACTIVITY and SUB_ACTIVITY, returning ancestry for direct Module and Activity parents as well as Task parents.
+- ExecutionHierarchyProgress.gs rejects a Sub-Task whose immediate parent is not the Task-level source reference, but retains compatibility/inference branches for older Parent_Type/Parent_ID and ancestry fields.
+- index.html taskHasParent_ and renderWbsTree retain legacy direct Module/Activity Sub-Task matching/display paths.
+- EVM.gs calls resolveExecutionParent_ for Sub-Task ancestry, so the broader resolver can preserve a path that the strict save/progress contract rejects.
+- Restore, quality and other consumers need a full call-path verification before any shared helper is changed.
+
+### 4.2 Quality Acceptance node identity
+The current UI uses source-era node discriminator values ACTIVITY, SUB_ACTIVITY and TASK to represent logical Activity, Task and Sub-Task. Governance and physical schema fields also contain source-era field names whose meanings differ from the canonical entity names. The mapping must be explicit and tested; do not rename or reinterpret stored history in place.
+
+### 4.3 Cross-component scope
+The existing targeted impact review also records user/assignee identity, progress-log ownership, typed schedule dependency, calendar-version and audit/journal impacts. These are interface dependencies, not authority to expand WP-01 into the full security, schema or migration packages.
+
+## 5. WP-01 register baseline
+
+### Master audit assignments
+There are 17 WP-01 finding assignments: seven WP-01-only assignments and ten shared assignments with other work packages. All 17 associated finding records remain OPEN.
+
+WP-01-only findings:
+- PMS-HIE-001 — obsolete direct-child progress roll-up branches.
+- PMS-HIE-002 — Sub-Task save fallback and immediate-parent consistency.
+- PMS-HIE-003 — Quality Acceptance parent-type compatibility.
+- PMS-HIE-004 — EVM Sub-Task ancestry consistency.
+- PMS-HIE-005 — archive/restore parent consistency.
+- PMS-HIE-006 — UI compatibility with prohibited direct-parent Sub-Tasks.
+- PMS-AUD-001 — preserve API Request Ledger and Change Set Journal safeguards through refactoring.
+
+Shared WP-01 assignments:
+PMS-HIE-007, PMS-WKR-002, PMS-PROC-001, PMS-WKR-001, PMS-MTG-001, PMS-ACT-002, PMS-ESC-001, PMS-DOC-002, PMS-AUD-002 and PMS-SEC-025. Their other package owners remain accountable for their respective schema, backend, reporting, UI, security, migration and readiness work. WP-01 must define only the architecture/identity/relationship decisions that affect its boundary.
+
+### Acceptance scenarios
+There are 18 acceptance-scenario assignments involving WP-01. All remain NOT_STARTED:
+TST-HIE-001, TST-WKR-001, TST-PROC-001, TST-WKR-002, TST-MTG-001, TST-REF-013, TST-SCH-011, TST-SCH-012, TST-SCH-013, TST-GOV-008, TST-GOV-009, TST-GOV-010, TST-GOV-011, TST-REP-010, TST-DOC-002, TST-AUD-002, TST-SEC-015 and TST-SCH-014.
+
+### Cross-work-package dependencies
+There are 18 cross-WP dependency records involving WP-01; all remain OPEN:
+XWP-001, XWP-002, XWP-003, XWP-005, XWP-007, XWP-008, XWP-012, XWP-042, XWP-043, XWP-044, XWP-045, XWP-054, XWP-057, XWP-058, XWP-059, XWP-060, XWP-063 and XWP-065.
+
+These counts are traceability assignments, not completed work or acceptance evidence.
+
+## 6. Draft WP-01 architecture rules to reconcile and freeze
+
+1. Every Module belongs to exactly one Project.
+2. Every Activity belongs to exactly one immediate Module parent.
+3. Every Task belongs to exactly one immediate Activity parent.
+4. Every Sub-Task belongs to exactly one immediate Task parent.
+5. Each relationship uses a typed entity identity; textual IDs may coincide across different entity types, but must be unique within their own entity type and Project scope as defined by the canonical identity contract.
+6. Every parent and child must resolve to the same Project; missing, duplicate, ambiguous, cross-Project or archived parent references fail closed.
+7. Higher-level ancestry is derived and verified through the immediate-parent chain. Duplicated ancestor fields, where retained for compatibility/storage, must match the derived chain and cannot become competing sources of truth.
+8. Progress roll-up follows immediate children and the approved method; no prohibited direct-level child shortcut or blind percentage average is allowed.
+9. Schedule, quality, EVM, governance, archive/restore, UI, reporting, import and export consumers must use consistent typed node identity and ancestry rules.
+10. Re-parenting and deletion are governed by existing dependent-record and lifecycle protections; do not silently move children or rewrite historical references.
+11. Legacy source labels/fields are permitted only in explicit adapters and migration evidence. They are not canonical target entity names or relationship conventions.
+12. Historical records with invalid or ambiguous hierarchy remain preserved and become explicit reconciliation exceptions. No parent is guessed and no record is silently reassigned.
+
+These rules are a working consolidation of existing binding direction and source evidence. Any genuinely new business rule must be separately justified and approved; physical schema decisions remain with WP-03.
+
+## 7. WP-01 exit criteria
+
+WP-01 may be closed only when:
+- The canonical entity definitions, immediate-parent relationships, typed identity and ancestry rules are documented consistently.
+- The full source/API/UI/report/quality/EVM/progress/lifecycle consumer matrix has an explicit disposition for each hierarchy path.
+- Conflicting legacy compatibility behavior is either removed from target paths or isolated behind an explicit migration/read adapter with defined exception behavior.
+- No create/update/import/restore/progress/quality/EVM/report/UI path treats a direct Module→Task or Activity→Sub-Task as valid.
+- Lifecycle, re-parent, archive/restore and dependency protections are consistent.
+- Existing IDs/history are preserved; ambiguous records are exceptions, not guessed mappings.
+- Relevant offline tests and static checks pass, with no test/gate status promoted absent its own evidence.
+- WP-01 findings and acceptance scenarios have evidence-backed dispositions and dependencies are resolved or formally accepted.
+- WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 interfaces are documented without taking over their ownership.
+
+## 8. Next work
+
+1. Build the WP-01 consumer/call-path matrix from all writers, readers, validators, roll-up, restore, quality, EVM, UI, reporting and migration boundaries.
+2. Reconcile the target logical contract with the existing CoreExecutionDomain prototype and binding decisions; identify exact conflicts without changing physical schema.
+3. Define one strict reusable hierarchy validator contract and explicit legacy adapter/exception boundary.
+4. Map each WP-01 finding and acceptance scenario to the exact source path and evidence required.
+5. Only after design reconciliation, implement the smallest necessary source changes and focused offline tests. Preserve all historical IDs/data and do not touch live TEST or Production.
+
+**Current result:** WP-01 baseline assessment has started. It is AUDITING, not design-closed or complete.
