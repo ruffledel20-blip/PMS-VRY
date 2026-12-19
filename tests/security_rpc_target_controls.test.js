@@ -217,3 +217,16 @@ test('Change approval stage authorization separates create, edit and decision by
   assert.ok(write > permissionGate, 'the exact action gate must precede persistence');
   assert.doesNotMatch(approval.slice(0, lookup), /assertPermission_\(['"]Approvals['"],\s*decisionAction\s*\?/);
 });
+
+test('Change approval stage UI exposes only actions granted on the Approvals resource', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  const approvalUi = renderer.slice(renderer.indexOf("if (tabName === 'Change Management' && !schemaMissing && !restricted)"));
+  assert.match(approvalUi, /approvalPermissions\.create === true/);
+  assert.match(approvalUi, /approvalPermissions\.edit === true/);
+  assert.match(approvalUi, /approvalPermissions\.approve === true/);
+  assert.match(approvalUi, /if \(canCreateApproval \|\| canEditApproval\) approvalStatuses\.push\('<option>Pending<\/option>'\)/);
+  assert.match(approvalUi, /if \(canApprove\)/);
+  assert.doesNotMatch(approvalUi, /const canCreate = Boolean\(APP_STATE\.ctx && APP_STATE\.ctx\.isAdmin\) \|\| modulePermissions\.create === true;[\s\S]*?gov-approval-status/);
+  assert.match(approvalUi, /Skip_Reason: value\('gov-approval-skip-reason'\)/);
+});
