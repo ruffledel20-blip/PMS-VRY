@@ -414,3 +414,10 @@ After registering TST-SEC-017–TST-SEC-024, supported scenario mapping in this 
 - **PMS-SEC-008:** token revoke/expire/rotate lifecycle remains deferred under DEC-019; TST-SEC-003 remains NOT_STARTED and must not be treated as authorization to implement lifecycle.
 
 The Master Audit Register itself still contains explicit test IDs in only 11 of 30 finding-row acceptance-criteria cells; this is intentionally distinct from the broader crosswalk mapping. The Test and Acceptance Register now has 33 WP-02 scenario assignments, all NOT_STARTED. No finding, test, dependency, package or gate is closed by this traceability work.
+
+
+### 10.8 Current-source correction detected — PMS-SEC-021
+
+A current-branch source/test recheck found that the earlier PMS-SEC-021 finding description was stale for one specific requirement. `Code.gs` now contains `assertPermission_('Project_Schedule', 'edit', pid)` in both `apiSaveProgressLog` and `apiReviewProgressLog`, before the linked Activity `updateRecordById_` write. The existing offline suite `tests/security_rpc_target_controls.test.js` includes the source-contract assertion “Progress Log linked Activity synchronization requires Project Schedule edit before the Activity write,” checking both functions and ordering. The Master Audit finding description/recommendation were updated to record this correction; status remains OPEN.
+
+This is source-presence and offline static-contract evidence only. TST-SEC-023 remains NOT_STARTED and still requires behavior-level tests for no-side-effect denial, both save/update/review paths, UI parity, exact same-Project leaf scope, audit/read-back and rollback. Do not claim the finding or scenario closed.
