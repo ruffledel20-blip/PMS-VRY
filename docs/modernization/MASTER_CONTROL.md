@@ -1658,3 +1658,7 @@ The complete branch tree and commit range have been checked to prevent repeated 
 Current-source API count recheck found 108 private allowlist endpoints, 110 request-schema entries, 100 response-schema entries and nine private endpoints missing response schemas. Current replay coverage remains 29 explicit policies for 60 idempotent endpoints; 31 fail closed. The registered TST-API-001 count and three DEC-019-deferred capability scenarios require reconciliation before implementation. WP-02 remains AUDITING; no finding, scenario, dependency or gate is closed.
 
 The 46 commits after the successful source/test baseline are documentation-only. No application source/test, live environment, permission rows, schema or data were changed.
+
+## WP-02 DEC-019 ACCEPTANCE ALIGNMENT — 2026-12-19
+
+Acceptance wording is now aligned with the binding DEC-019 boundary: TST-API-001 counts nine private response-schema omissions; TST-API-003/XWP-038 and TST-SEC-005/XWP-025 verify blocked/no-side-effect dispatch and snapshot behavior; TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. IDs and global statuses are unchanged. Details are in WP02_BASELINE_ASSESSMENT.md §14 and WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md.
