@@ -9571,3 +9571,8 @@ Crosswalk §§10.4–10.5 now records nine additional scenario-level links suppo
 ## ADDENDUM — WP-02 acceptance scenarios added — 2026-12-19
 
 Added TST-SEC-017 through TST-SEC-024 for WBS reference visibility, composite schedule export, workload Project-name disclosure, permission bootstrap protection, duplicate first-Administrator bootstrap entry points, Deliverables/Approvals approval grants, Progress schedule-sync dual authorization, and assignment/Sub-Task assignee identity lifecycle. WP-02 acceptance assignment count is now 33; all 33 remain NOT_STARTED. TST-SEC-024 is linked to XWP-004; all 23 XWPs remain OPEN. Remaining policy gaps: PMS-SEC-007/TST-REF-011 delegated-authoring conflict and PMS-SEC-008 bearer-token lifecycle deferred by DEC-019. Do not alter those without binding decision. Crosswalk §10.6 is authoritative for mapping details.
+
+
+## ADDENDUM — WP-02 receiver artifact review — 2026-12-19
+
+Crosswalk §11.4 now verifies existing WP-01–WP-08 receiver artifacts. WP-01 logical design interface is available; WP-03/04/06/08 evidence is partial; WP-05 implementation has open security/workflow defects; WP-07 UI action parity is not accepted. No receiving package has formally accepted all related XWPs. All 23 XWPs remain OPEN and all 33 WP-02 acceptance scenarios remain NOT_STARTED. No package/gate promotion or live action.
