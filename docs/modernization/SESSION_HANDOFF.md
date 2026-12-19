@@ -9439,3 +9439,14 @@ DEC-023 records the user's design decision that every Project must have an exact
 Refined the working model: terminal Activity/Task/Sub-Task nodes are work-package/schedule-eligible units; parent Activity/Task nodes with children are summary scope elements with derived schedule/progress; Module is a scope grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages. This is a working recommendation, not a frozen decision. Existing parent-level schedule, dependency, progress and EVM records must be preserved and explicitly dispositioned; never silently move or delete them.
 
 Next: validate this leaf-work-package model against the full current records and acceptance scenarios, identify exceptions and exact test cases, then freeze the logical contract before WP-03 physical mapping.
+
+
+## LATEST SESSION HANDOFF — WP-01 branch-wide audit reuse — 2026-12-19
+
+A complete recursive tree inventory (143 entries; not truncated) and branch-wide audit reuse check were completed. The detailed existing audit documents listed in `WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md` §8 already cover Project Calendar, typed schedule graph and endpoint identity, Activity fields, Milestones/Project Controls/baselines, Task/Sub-Task, Quality/Execution, EVM/PMO, User/Calendar and product blueprint. Reuse these sources; do not repeat source audits or create competing graph/calendar definitions.
+
+Source verification now confirms the Project calendar date mapper applies configured weekdays, holidays and date exceptions (exceptions override weekday/holiday rules); resource calendars/capacity are not applied. Milestones are Project-owned, optionally Module-scoped through `Main_WBS_ID`, with UI-required name, controlled UI status choices and optional Baseline/Forecast/Actual dates; the generic backend writer does not enforce those UI rules. Milestones are not current CPM nodes or direct dependency endpoints. Decide whether Module-level milestone traceability is enough; no new CPM feature by default.
+
+The existing typed dependency edge matrix in `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md` is the schedule graph source proposal. The working terminal work-package model remains a recommendation pending final logical decision and historical exception rules. All 17 WP-01 finding assignments remain OPEN, 18 acceptance scenarios NOT_STARTED, and 18 XWP dependencies OPEN. WP-01 AUDITING; no source/tests/schema/live environment changed.
+
+**Next action:** prepare the integrated WP-01 logical architecture contract and bounded handoffs to WP-02/03/04/05/06/07/08. Keep WP-09 live testing last and separately authorized.
