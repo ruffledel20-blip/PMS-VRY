@@ -268,3 +268,9 @@ Added `tests/security_rpc_response_contract.test.js` with seven tests for 108/10
 Current response schema count is **109** (108 private endpoints + one public deck reader); no private allowlisted endpoint is missing a response schema. Full offline GitHub Actions run [50467099178](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50467099178) passed on exact source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`, running every repository test file.
 
 This closes the identified code-level response-schema gap only. TST-API-001 remains NOT_STARTED and PMS-API-002 remains OPEN pending formal acceptance review. No live Apps Script/Sheets, TEST/DEVELOP/Production, credentials, session data, permission rows, or deployment was accessed or changed. No additional cost was introduced.
+
+## 13. Endpoint authorization crosswalk parity — 2026-12-19
+
+A branch-wide set comparison found the existing `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv` had 107 endpoint rows while the private API allowlist had 108 names. The sole missing endpoint was `apiExportUnifiedPmoDigest`; no duplicate or extra rows existed. Added its source-backed row with the exact nine-source Export union, source View/privileged-management checks, project/portfolio scope, composite export classification and DEC-019 no-dispatch boundary. The draft now contains 108 unique endpoint rows matching the 108 private allowlist names.
+
+The row remains `DRAFT_NOT_APPROVED`; it is a source mapping, not formal target design acceptance. The endpoint now also has an explicit response schema from §12's implementation tranche. No additional application code changed in this endpoint-crosswalk update.
