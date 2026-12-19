@@ -568,3 +568,12 @@ The three Project/WBS/execution lifecycle RPCs now validate `archiveFlag` with a
 A source-contract regression asserts all four checks precede lock acquisition. Exact source/test HEAD `3a5524fdb4334e51635766267a4132f8b98af5af` passed the complete offline Node suite, 286/286, in [Actions run 50483445240](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50483445240). This does not prove direct Apps Script invocation behavior in a deployed runtime or substitute for TST-API-004 acceptance. PMS-API-006 and TST-API-004 remain open.
 
 PMS-SEC-020 was rechecked in the same tranche. No binding entity-specific approval transition matrix or decision-only field contract exists for Deliverables and Approvals. Preserve the two distinct historical status vocabularies; do not normalize statuses or add a superficial Approve check. PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED.
+
+
+## 10.20 Role_Permissions composite identity integrity — PMS-SEC-009
+
+The source previously constructed its effective-permission map by assigning each row to `normalized Role_Name + Module_Name`; duplicate rows therefore produced last-row-wins authorization. The additive seed used the same pattern and could preserve ambiguous identities.
+
+The new `assertRolePermissionIdentityIntegrity_()` validates nonblank, known role and resource identities and rejects duplicate normalized pairs. It is called before effective-permission map construction, before additive seed insert/update planning, and before the Management permission policy update. It does not delete, merge, choose or rewrite existing conflicting rows; the operation fails closed pending explicit review.
+
+Node regression coverage executes the pure validator for valid identities, duplicate normalized identities, blank role, unknown role and unknown resource, and checks that resolver/seed/policy paths preflight before mapping or writes. Exact source/test HEAD `206258765e09e1e79d4339e9b1fdc1f0236276e7` passed the full offline suite, 286/286, in [Actions run 50484619221](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50484619221). PMS-SEC-009 remains OPEN until approved TEST permission rows are validated and negative-path behavioral acceptance is complete. No live permission data was accessed or changed.
