@@ -9576,3 +9576,8 @@ Added TST-SEC-017 through TST-SEC-024 for WBS reference visibility, composite sc
 ## ADDENDUM — WP-02 receiver artifact review — 2026-12-19
 
 Crosswalk §11.4 now verifies existing WP-01–WP-08 receiver artifacts. WP-01 logical design interface is available; WP-03/04/06/08 evidence is partial; WP-05 implementation has open security/workflow defects; WP-07 UI action parity is not accepted. No receiving package has formally accepted all related XWPs. All 23 XWPs remain OPEN and all 33 WP-02 acceptance scenarios remain NOT_STARTED. No package/gate promotion or live action.
+
+
+## ADDENDUM — PMS-SEC-021 source recheck — 2026-12-19
+
+Current Code.gs and existing offline source-contract test confirm explicit Project_Schedule.edit checks in both Progress Log save and review paths before linked Activity writes. The Master Audit finding narrative was updated; PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED pending behavior-level, UI, rollback and isolated TEST evidence.
