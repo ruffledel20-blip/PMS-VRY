@@ -2735,3 +2735,7 @@ PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acce
 ## WP-02 ENDPOINT CROSSWALK PARITY — 2026-12-19
 
 The RPC endpoint authorization draft now contains 108 unique endpoint rows matching the 108-name private API allowlist. The previously omitted apiExportUnifiedPmoDigest row was added with exact nine-source Export checks and DEC-019 no-dispatch boundary; the draft remains DRAFT_NOT_APPROVED. All 108 private endpoints now have response schemas (109 total including one public deck reader). Seven new response-contract tests passed in full offline Actions run 50467099178 on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review.
+
+## WP-02 BEARER-TOKEN REVIEW — 2026-12-19
+
+Current Client Presentation source review is recorded in CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Generation remains blocked under DEC-019; the public reader uses exact-one-token/PUBLISHED gating and sanitized output, but plaintext Share_Token storage, no expiry/revocation writer, no archived-Project check and the active-spreadsheet read mismatch remain. Do not add token lifecycle endpoints/schema or enable publication. Carry the database binding mismatch (PMS-SCH-031 / DEP-071) to the database/schema work package. TST-SEC-003 remains NOT_STARTED, XWP-023 OPEN, PMS-SEC-008 BLANK.
