@@ -1,3 +1,11 @@
+### 10.17 PMS-SEC-026 — requester/approver segregation source correction (2026-12-19)
+
+Current-source correction: `apiRecordChangeApproval()` now compares the authenticated decision actor against the persisted parent Change Request `Requested_By` identity for `Approved` and `Rejected` decisions. It fails closed if either identity is blank and rejects a requester attempting to approve or reject their own request. The guard executes after the parent Change Request is loaded and before stage validation/write. The check does not trust caller-supplied requester identity. Administrator Skip remains a separate reason-required path and is not treated as an approval/rejection.
+
+Added a source-contract regression in `tests/security_rpc_target_controls.test.js` to assert the stored-requester lookup, nonblank identities, self-decision denial and pre-write ordering. GitHub Actions run [50482216721](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50482216721) passed the complete repository offline Node.js test suite on exact source/test HEAD `eae1c62561a10e35b4ab9154f92a21e130ef1194`.
+
+This correction addresses only the requester/approver self-decision gap in PMS-SEC-026. It does not close the finding: stage Create/Edit/Approve separation, UI action parity, actual behavior and isolated TEST evidence remain outstanding. PMS-SEC-026 remains OPEN; the linked acceptance scenario remains NOT_STARTED; WP-02 remains AUDITING. No live endpoint, spreadsheet, permission row, deployment or environment was accessed.
+
 
 
 ### 10.16 DEP-102 — versioned legacy preflight input contract proposed (2026-12-19)
