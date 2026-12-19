@@ -44,3 +44,32 @@ The default client presentation builder is deterministic and local. The external
 ## 6. Control status
 
 PMS-SCH-031 / DEP-071 / XWP-022 / TST-SCH-006 and PMS-SEC-008 / DEP-072 / XWP-023 / TST-SEC-003 are audit/design items only. No application source, runtime manifest, database, spreadsheet, binding, TEST data or production data was modified. No migration, deployment or paid service was used.
+
+
+## 7. Current-source revalidation and DEC-019 boundary — 2026-12-19
+
+This revalidation is read-only and supersedes older descriptions wherever current source differs.
+
+### 7.1 Generation and management readers
+
+- `apiGenerateClientPresentation` now throws `Client Presentation generation and publication are deferred under DEC-019.` as its first executable statement. Its former generation/token-issuance body is unreachable; no new deck/token is issued by the application while the deferral remains binding.
+- `apiGetPresentationScopeOptions` remains an authenticated management reader. It checks privileged management role plus Projects.view, Modules.view, Permits.view, Milestones.view, Deliverables.view and Risks.view. It filters ARCHIVED rows and returns deck metadata only; it does not return Share_Token/shareUrl.
+- `security_rpc_target_controls.test.js` already covers the management metadata source View union, omission of bearer values, and DEC-019 blocking of publication and other deferred endpoints. Reuse this suite; do not duplicate its tests.
+
+### 7.2 Public bearer reader
+
+- `doGet` exposes the unauthenticated `page=deck&token=...` and `action=getDeck&token=...` routes through `apiGetPublishedClientDeckByToken`.
+- The reader accepts a 32-hex Share_Token, requires exactly one matching row and Status=PUBLISHED, and returns a sanitized projection of title/subtitle/focus/generated time/summary and slide number/layout/title/headline/metric label/value/bullets. It does not return Deck_JSON.rawMetrics, speaker notes or the Share_Token.
+- The physical Client_Presentations contract still stores Share_Token directly. No token hash, expiry, revoked timestamp, token version or application-level revoke/archive/rotate writer is present.
+- The reader does not verify that the owning Project exists, remains active or is not archived. A published token row can therefore remain eligible even when its Project lifecycle changes.
+- `readSheetObjectsSafe_` still uses `SpreadsheetApp.getActiveSpreadsheet()`, while Client_Presentations sheet creation uses `getMasterSpreadsheet_()`. Scope options and public deck reads therefore retain the configured-database mismatch recorded under PMS-SCH-031 / DEP-071. This is a separate cross-package database-binding issue; do not add an active-spreadsheet fallback.
+
+### 7.3 Viewer rendering and test boundary
+
+`ClientDeck.html` renders untrusted slide fields through DOM textContent rather than HTML interpolation. Existing offline coverage verifies management metadata redaction and deferred generation, but no test currently proves public token expiry/revocation, owning-Project archived-state denial or the configured spreadsheet binding. The public token lifecycle remains a real unresolved security boundary, not a completed feature.
+
+DEC-019 continues to defer separate bearer-token issuance/retrieval/rotation/revocation capability. Therefore:
+- Do not add token-management endpoints, change physical Client_Presentations schema, enable generation or create tokens under WP-02.
+- Keep TST-SEC-003 NOT_STARTED and XWP-023 OPEN. The required lifecycle acceptance cannot be completed until a separate binding decision defines an approved lifecycle.
+- Carry the configured-database reader mismatch to the owning schema/database work package; preserve the public reader's existing sanitization and exact-one-token behavior during any later change.
+- No live Client_Presentations sheet, token, TEST/Production environment or external service was accessed.
