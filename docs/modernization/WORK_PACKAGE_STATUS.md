@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-011 public migration wrapper removal — 2026-12-19
+
+**Verified source/test HEAD:** `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50485147188](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50485147188) — SUCCESS; **289 passed / 0 failed / 0 skipped**.
+
+- Removed the public top-level `runPMSecurityMigration()` wrapper from `Database.gs`. The private `runPMSecurityMigration_()` implementation remains; the removed public wrapper was not in `PMS_API_ALLOWLIST_`.
+- Added an offline source-contract regression proving the public wrapper is absent and the private implementation remains. The first test revision used an over-escaped regular expression and failed; it was replaced with direct source-string assertions. The corrected exact-HEAD full suite passed 289/289.
+- PMS-SEC-011 remains CRITICAL and OPEN; TST-SEC-006 remains NOT_STARTED. This removes the direct browser-callable wrapper only. The private migration implementation still uses `getMasterSpreadsheet_()` and does not yet have an approved explicit owner/editor identity boundary or isolated TEST target guard. Do not invoke it or access Script Properties/spreadsheets until those controls are approved and verified.
+- PMS-SEC-013 source reauthorization is reconciled in the audit register/crosswalk; it remains OPEN pending TST-SEC-008 behavioral and isolated TEST acceptance.
+- No migration, backup, Script Property read/write, spreadsheet access, deployment or live environment operation occurred. No test/acceptance, dependency, package or WP-02 gate was promoted.
+- WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for live TEST verification/acceptance after WP-01 through WP-08. Zero additional operating cost remains binding.
+
+**Next exact action:** continue WP-02 branch-wide audit and select the next finding only where a source correction is supported by an approved contract. Preserve the owner/editor and TEST-target blocker for migration; do not run the private migration implementation.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-013 completed idempotent replay reauthorization reconciliation — 2026-12-19
 
 **Verified authoritative branch HEAD before this documentation tranche:** `781e1d6637ee089924e4b8d758e15a8c90616f69`.
