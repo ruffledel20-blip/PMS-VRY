@@ -1610,3 +1610,10 @@ The live register crosswalk was rechecked and expanded in `WP01_ACCEPTANCE_AND_D
 ## WP-01 CHECKPOINT OFFLINE REGRESSION — 2026-12-19
 
 GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50456070695) for exact commit `4abdbfc1891662c615bd9b5ba91345d2eab36071` completed SUCCESS. Its single job, `Complete Node.js offline regression`, completed successfully. This is repository-wide offline Node.js regression evidence for that exact commit; it does not establish Apps Script/Sheets live integration, WP-08 overall readiness, isolated TEST acceptance, migration validation or Production readiness. Subsequent commits in this tranche are documentation-only; no application source or tests changed after the tested commit. WP-01 remains DESIGN, proposed/not frozen; no finding, dependency, acceptance scenario or gate was closed/promoted by the CI result.
+
+
+## WP-01 COMPONENT-DEPENDENCY HANDOFF REVIEW — 2026-12-19
+
+WP-01's design review now includes explicit receiving-package boundaries for DEP-059 (Project calendar assignment history), DEP-066 (immutable baseline snapshot completeness and Project/calendar parity), DEP-067 (Milestone/Deliverable/Permit reporting projection parity) and DEP-068 (server-side registry field validation). These component dependency rows remain OPEN; no global status or owner was changed. DEP-072's malformed type/status fields and DEP-129's cross-domain schema/consumer parity remain unresolved and untouched. DEP-117/119/127 remain open progress/quantity/authorization dependencies.
+
+WP-01 remains DESIGN (proposed/not frozen). The next action is a complete exit-checklist and historical-exception review. Do not start WP-02 until WP-01's architecture/design exit is evidenced. No application source, tests, physical schema, live data, TEST/Production, migration or deployment changed.
