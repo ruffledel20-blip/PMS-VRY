@@ -9543,3 +9543,9 @@ Next: reconcile API response coverage, complete exact finding/test assertion map
 ## ADDENDUM — DEC-019 acceptance wording aligned — 2026-12-19
 
 Read WP02_BASELINE_ASSESSMENT.md §14. TST-API-001 now names nine response-schema omissions. TST-API-003/XWP-038 and TST-SEC-005/XWP-025 are re-scoped to blocked/no-side-effect behavior under DEC-019. TST-SEC-003/XWP-023 remain deferred pending a separate bearer-token lifecycle decision. No IDs, package assignments, origins or statuses changed. No runtime/test code changed.
+
+## ADDENDUM — RPC response schema implementation — 2026-12-19
+
+Read WP02_BASELINE_ASSESSMENT.md §15 and RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md §12. Security.gs now has 109 response schemas: 108 private allowlist endpoints plus the public deck reader. The nine formerly missing private endpoint contracts were added, including a controlled legacy failure allowance for Google login. Seven new tests are in tests/security_rpc_response_contract.test.js. Full offline Actions run 50467099178 passed on exact source/test HEAD cc07479de4c095a65258929550f4408efb9754e4.
+
+PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. The 31 idempotent endpoints without approved replay policy remain fail-closed; nested request semantic completeness remains open. No live TEST/Production acceptance occurred.
