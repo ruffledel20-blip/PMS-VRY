@@ -77,7 +77,7 @@ The table preserves the register status exactly. “BLANK” means the source st
 | PMS-SEC-010 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-011 | OPEN | CRITICAL | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-012 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
-| PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-001 |
 | PMS-API-004 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-003 |
 | PMS-API-006 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-API-004 |
 | PMS-SEC-013 | BLANK — unresolved | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-008 |
@@ -171,6 +171,7 @@ The exact origin and affected-package values are retained, including the unresol
 - Do not rewrite origin values to make WP-02 the sole origin.
 
 The XWP semantic-mapping note explicitly names these finding IDs only:
+- XWP-036 → PMS-API-002
 - XWP-061 → PMS-SEC-023, PMS-AUD-003
 - XWP-062 → PMS-SEC-024
 - XWP-063 → PMS-SEC-025
