@@ -1,3 +1,11 @@
+## WORK-PACKAGE CONTROL RECONCILIATION — 2026-12-19
+
+The approved package definitions and current cross-register mapping are consolidated in [WORK_PACKAGE_RECONCILIATION.md](WORK_PACKAGE_RECONCILIATION.md). Implementation entry must use those eight official package scopes and their explicit boundaries. Component dependencies and multi-package assignments must not be forced into a single package owner without evidence.
+
+This reconciliation does not promote Gate 1 or any later gate. WP-03 remains AUDITING / bounded design closure; Gate 1 OPEN; Gates 2–6 NOT_STARTED. Acceptance scenarios remain NOT_STARTED. Resolve the documented malformed/blank register fields through row-specific source evidence before relying on them for implementation sequencing; do not guess.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — hierarchy Operation Writer prototype — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
