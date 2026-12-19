@@ -1,0 +1,135 @@
+# WP-02 Security and Permissions — Baseline Assessment
+
+**Date:** 2026-12-19  
+**Branch:** `modernization/control-baseline`  
+**Package:** WP-02 — Security and permissions  
+**Status:** BASELINE REVIEW — active; no security finding or acceptance scenario is closed  
+**Predecessor:** WP-01 — COMPLETE / DESIGN CLOSED under DEC-029  
+**Sequence:** WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09
+
+## 1. Purpose and boundaries
+
+This document establishes WP-02's starting point by reusing the existing security, identity, permission, endpoint and RPC audits. It does not repeat every endpoint inventory or treat old source snapshots as current without revalidation.
+
+WP-02 must align authentication, trusted Administrator authority, Project Assignment identity, configurable grants, page visibility, backend action checks, API ingress/response contracts, idempotent replay, composite readers/exports and system-only capabilities. It must preserve the simple PPCS scope and existing binding decisions.
+
+WP-02 does not authorize grant creation, physical schema changes, permission migration, live spreadsheet access, TEST provisioning/mutation, Production access or deployment. WP-04 owns source-to-target migration/preflight; WP-08 owns offline regression/readiness; WP-09 owns separately authorized live TEST verification.
+
+## 2. Binding decision baseline
+
+The following decisions govern WP-02 and must not be reopened absent contradictory evidence or a material new constraint:
+
+- **DEC-008:** only the trusted Administrator has Global Role/authority; ordinary users remain Project-scoped.
+- **DEC-009:** Administrator-configurable resource/action permissions; no immutable role ceilings. Genuine system safeguards remain independent.
+- **DEC-013:** Archive and Restore are distinct actions, separate from ordinary Edit, for each canonical hierarchy entity.
+- **DEC-014:** canonical target permission resource namespace; no legacy hierarchy resource key, obsolete domain alias, fallback or dual-write.
+- **DEC-016/017:** assignment-scoped grant design and storage contract, including `Assignment_ID + Resource_Key + Action_Key`, strict Boolean `Is_Allowed`, versioning and append-only grant events.
+- **DEC-019:** binding 28-resource × nine-action applicability matrix and 14-row PMO endpoint disposition. Applicability is not an entitlement and does not create grants.
+- **DEC-026/027:** reuse existing product/source, avoid unnecessary feature expansion and preserve zero additional operating cost.
+- **DEC-028:** sequential package order; WP-09 live TEST acceptance remains last.
+- **DEC-029:** WP-01 logical architecture is frozen; WP-02 must apply the canonical hierarchy/Project-scope boundaries and may not silently redefine them.
+
+## 3. Existing authoritative evidence reused
+
+Do not restart these audits without a specific current-source gap:
+
+- `CANONICAL_PERMISSION_RESOURCE_NAMESPACE_AUDIT.md`
+- `ROLE_PERMISSION_CONTRACT_AUDIT.md`
+- `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md`
+- `PMO_PERMISSION_RESOURCE_ACTION_MATRIX_AUDIT.md`
+- `USER_IDENTITY_AND_PERMISSION_AUDIT.md`
+- `PERMISSION_GRANT_MIGRATION_CONTRACT.md`
+- `ROLE_PERMISSION_PREFLIGHT_SPEC.md`
+- `RPC_SECURITY_OFFLINE_CORRECTION_SCOPE.md`
+- `PMO_ENDPOINT_AUTHORIZATION_DISPOSITION.csv`
+- `RPC_ENDPOINT_AUTHORIZATION_CROSSWALK_DRAFT.csv`
+- `WP01_WP02_TARGETED_IMPACT_REVIEW.md`
+
+The audit corpus already includes the target resource/action applicability matrix, Assignment-scoped grant contract, Administrator API/UI recommendations, assignment lifecycle rules, migration preflight, endpoint/resource crosswalk, replay policies and multiple offline implementation tranches.
+
+## 4. Current source fingerprint and revalidation warning
+
+The current branch source blobs fetched for this baseline are:
+
+| Source | Current blob SHA |
+|---|---|
+| `Security.gs` | `c7d3e89ed9782665f5fca8e5576f1580fb1cd3d2` |
+| `Code.gs` | `91f9b448be227ec486423bbb7ea995a12f546b3d` |
+| `index.html` | `96df6454141fe1b1216f083a38a852e5d0d20973` |
+
+The large `ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md` records earlier source fingerprints, including Security.gs `f84b6c4c27f0cd1170181066627b4fd3a8723eb2`, Code.gs `0531ce3706fa77fa894a5bec81caea1532874b84` and index.html `99db8255043f6a05628e4c6732a2efb227a7a30f`. These do not match the current branch blobs. Therefore the historical audit remains valuable design/evidence input, but every WP-02 finding must be revalidated against the current source before implementation or closure.
+
+### 4.1 Current-source facts rechecked in this baseline
+
+- `SYSTEM_MODULES` currently contains 27 resource keys; `PERMISSION_ACTIONS_` contains seven actions. The binding target is 28 resources × nine actions. The target matrix is not yet the current runtime schema.
+- `getEffectiveRolePermissions_` resolves by normalized Role_Name + Module_Name and applies `getRolePermissionCeiling_`; current source still uses role-based permission rows and fixed role ceilings. This conflicts with DEC-009 and the Assignment-scoped target grant design.
+- `getRolePageAccess_` returns a role-derived page map. `buildAuthenticatedUserContext_` returns this separately from effective resource permissions, and `index.html` consumes `ctx.pageAccess`. `assertPageAccess_` checks the role-derived page map and then Project assignment where a Project_ID is supplied. Page View parity remains open.
+- `assertPermission_` resolves role-based permissions and independently enforces Project assignment. It still contains legacy Procurement/Financial alias translation. The target contract requires canonical resource keys and no legacy alias fallback.
+- Current API entry paths call `validateApiV2Request_`: `apiDispatchV2`, `apiDispatch` and installed direct endpoint wrappers. The current request schema declares Boolean types for `apiArchiveProject`, `apiSetWbsRecordArchived` and `apiArchiveExecutionRecord`. This is evidence of source correction for the previously identified ingress/Boolean gaps, not closure without regression evidence.
+- Completed idempotent replay now calls `authorizeCompletedIdempotencyReplay_`, refreshes authorization-table caches, checks the current authenticated actor and requires an approved endpoint-specific replay policy. Endpoints without an approved policy fail closed. This is a partial implementation boundary, not proof that all 60 idempotent endpoints have complete replay/ownership policies.
+- Current Project assignment helpers require exact User_ID matching, Assignment_Status exactly Active, Is_Active explicitly true, unique Assignment_ID, unique active Project assignment and matching nonblank User_Email. This is stricter than some earlier audit descriptions. Revalidate all assignment consumers and tests; do not close PMS-SEC-005 or related scenarios solely from this helper review.
+- Trusted Administrator resolution remains identity-derived from the trusted email allowlist; a Users.Role_Name value alone is not sufficient for global authority.
+
+These observations are a bounded static recheck of high-risk current-source paths, not a complete WP-02 source audit or runtime test.
+
+## 5. Register baseline
+
+The authoritative registers were re-read and filtered by WP-02 assignment/participation:
+
+| Register | WP-02 records | Current status |
+|---|---:|---|
+| Master Audit | 30 finding assignments | 25 OPEN; 1 DESIGN_REQUIRED; 4 blank/unresolved |
+| Test and Acceptance | 25 scenario assignments | All 25 NOT_STARTED |
+| Cross-Work-Package Dependencies | 23 records involving WP-02 | All 23 OPEN |
+
+### 5.1 Master Audit findings
+
+PMS-SEC-001, PMS-SEC-002, PMS-SEC-003, PMS-SEC-004, PMS-SEC-005, PMS-SEC-007, PMS-SEC-008, PMS-SEC-009, PMS-SEC-010, PMS-SEC-011, PMS-SEC-012, PMS-API-002, PMS-API-004, PMS-API-006, PMS-SEC-013, PMS-SEC-014, PMS-SEC-015, PMS-SEC-016, PMS-API-008, PMS-SEC-017, PMS-SEC-018, PMS-SEC-019, PMS-SEC-020, PMS-SEC-021, PMS-SEC-022, PMS-SEC-023, PMS-SEC-024, PMS-SEC-025, PMS-SEC-026 and PMS-AUD-003.
+
+The four blank status values are PMS-SEC-008, PMS-SEC-010, PMS-API-004 and PMS-SEC-013. PMS-SEC-007 is DESIGN_REQUIRED. No status has been inferred or repaired.
+
+### 5.2 Acceptance scenarios
+
+TST-SEC-001, TST-SEC-002, TST-REF-007, TST-REF-008, TST-REF-011, TST-GOV-002, TST-SEC-003, TST-SEC-004, TST-SEC-005, TST-SEC-006, TST-SEC-007, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-010, TST-REF-014, TST-SEC-011, TST-SEC-012, TST-REF-015, TST-SEC-013, TST-SEC-014, TST-SEC-015 and TST-SEC-016.
+
+### 5.3 Cross-package dependencies
+
+XWP-001, XWP-004, XWP-005, XWP-007, XWP-008, XWP-012, XWP-013, XWP-015, XWP-023, XWP-024, XWP-025, XWP-033, XWP-035, XWP-036, XWP-038, XWP-039, XWP-049, XWP-051, XWP-052, XWP-061, XWP-062, XWP-063 and XWP-064.
+
+XWP-015 retains originating package `UNRESOLVED`; WP-02 must not infer its origin. XWP-007 retains its combined origin `WP-01|WP-03`. All 23 statuses remain OPEN.
+
+## 6. Main WP-02 design/implementation gaps
+
+1. **Role-based grants versus Assignment-scoped grants:** current Role_Permissions rows and role ceilings are not the binding target. Implement only after the canonical manifest/dictionary and grant contract are ready under WP-03/WP-05.
+2. **Resource/action parity:** current 27-resource/seven-action source vocabulary differs from the binding 28-resource/nine-action target. Archive/Restore must remain separate actions; no alias or broad role fan-out.
+3. **Page View parity:** role-derived page visibility is separate from configured resource View. Target page visibility must map to canonical resource View while backend endpoint checks and Project scope remain mandatory.
+4. **Project Assignment integrity:** revalidate all identity, lifecycle, duplicate, email-pair, reactivation and historical-assignment consumers against the strict current helper and binding target predicate.
+5. **Endpoint/action completeness:** verify every endpoint, UI action, helper, composite reader, export and Change Set operation against the exact resource/action matrix; preserve multiple-resource authorization where one response contains data from several resources.
+6. **API contract:** complete endpoint-specific nested request and response validation; preserve common validation across direct wrappers and both dispatchers.
+7. **Idempotent replay:** establish policy coverage for every eligible endpoint, current authorization and response-disclosure revalidation, exact Project scope, actor consistency and fail-closed behavior for unapproved endpoints.
+8. **System and PMO boundaries:** preserve trusted-Administrator-only operations, deferred dispatch/snapshot/escalation capabilities and Client Presentation bearer-token redaction/revocation rules.
+9. **Approval and derived writes:** preserve segregation of duties, stage-specific Approve gates and constrained derived-progress write allowlists.
+10. **Migration boundary:** no role-based fan-out, email-only guess, automatic grant default or inferred Assignment_ID. Row-level mapping requires exact read-only snapshots and remains WP-04/WP-09 gated.
+
+## 7. WP-02 exit criteria
+
+WP-02 may close only when:
+- binding DEC-008/009/013/014/016/017/019 authorization contracts are reconciled to current source and downstream interface contracts;
+- every one of the 30 findings has a current-source disposition, explicit owner and evidence boundary, with blank statuses left unresolved until source evidence supports correction;
+- all 25 acceptance scenarios have exact assertions, offline test owner and live TEST owner where applicable;
+- all 23 XWP records have WP-02 contribution, exact registered origin, counterpart owner and handoff condition, preserving unresolved/combined origins;
+- canonical Assignment_ID/resource/action grant semantics and Project-scope invariants are explicit;
+- page visibility, endpoint gates, composite reads/exports and UI controls have complete resource/action parity;
+- API request/response validation and idempotent replay policies are fully mapped;
+- trusted Administrator/system-only boundaries and approval/derived-write controls remain intact;
+- existing audit and migration preflight artifacts are reconciled without repeating verified work;
+- WP-03/WP-04/WP-05/WP-06/WP-07/WP-08 receive bounded handoffs and offline test criteria;
+- tracking records are synchronized. No grant migration, physical schema, live TEST or Production action is required for WP-02 design closure.
+
+## 8. Immediate next action
+
+Perform a current-source, finding-by-finding WP-02 revalidation using the current blobs listed in §4.1. Start with the role/Assignment grant resolver, page View parity, Project Assignment identity/lifecycle, archive/restore actions, RPC request/response entry paths, completed idempotent replay and composite report/export authorization. Reuse the existing audit sections and record only differences or still-unverified consumers. Do not change source or runtime configuration in this baseline tranche.
+
+## 9. Safety and evidence boundary
+
+No live Users, Role_Permissions, Project_Assignments, Auth_Credentials, Auth_Sessions, Permission_Grants or audit rows were read or changed. No role grant was created or migrated. No application source, manifest, physical schema, TEST/DEVELOP/Production resource, migration or deployment was changed. This assessment is based on repository source and documents only. No additional operating cost was introduced.
