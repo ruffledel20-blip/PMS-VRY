@@ -117,7 +117,6 @@ The component Dependency Register contains additional source-level contracts bey
 | DEP-041 | Activity writer parent and schedule relationship semantics. | OPEN |
 | DEP-042 | Shared Task/Sub-Task validation and canonical parent contract. | OPEN |
 | DEP-043, DEP-044, DEP-045 | Activity predecessor ownership, schedule input validation and progress-weight semantics. | OPEN |
-| DEP-045 | Activity progress-weight semantics. | OPEN |
 | DEP-046 | Typed Schedule_Dependencies relationship contract. | OPEN |
 | DEP-047 | Unified dependency graph and CPM consumers. | OPEN |
 | DEP-048, DEP-049 | Typed endpoint consumers and safe legacy predecessor backfill/deduplication. | OPEN |
@@ -131,11 +130,8 @@ The component Dependency Register contains additional source-level contracts bey
 | DEP-059 | Project_Calendar_Assignments history to immutable Project_Calendars version catalog integrity. | OPEN |
 | DEP-066 | Immutable baseline snapshot completeness, Project scope and schedule/calendar version parity. | OPEN |
 | DEP-067, DEP-068 | Milestone/Deliverable/Permit reporting projection and server-side Project Controls field validation. | OPEN |
-| DEP-067 | Milestone/Deliverable/Permit field-contract alignment in schedule-risk and cross-module projections. | OPEN |
-| DEP-068 | Server-side requiredness, enum and date validation for generic Project Control records, including Milestones. | OPEN |
 | DEP-074, DEP-095 | EVM integrity-state and numeric-result integrity. | OPEN |
 | DEP-081 | Schedule variance missing-versus-zero semantics. | OPEN |
-| DEP-081 | Schedule variance availability and missing-versus-zero semantics. | OPEN |
 | DEP-117, DEP-119 | Quantity-based progress basis and supported Project progress-method catalogue. | OPEN |
 | DEP-120 | Strict Activity critical-flag Boolean contract; schedule field validation handoff. | OPEN |
 | DEP-127 | Canonical authorization treatment for derived progress writes. | OPEN |
