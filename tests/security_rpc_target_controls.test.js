@@ -149,3 +149,24 @@ test('DEC-019 deferred publication, email dispatch, snapshot and escalation endp
     assert.ok(fn.indexOf("throw new Error('" + message) >= 0 && fn.indexOf("throw new Error('" + message) < 300, name + ' must block before processing inputs or side effects');
   }
 });
+
+
+test('Procurement/Financial and Team Workload WBS reference lists require WBS Schedule View', () => {
+  const procurement = body(code, 'apiGetProcurementFinancialData');
+  const workload = body(code, 'apiGetTeamWorkloadData');
+  for (const source of [procurement, workload]) {
+    assert.match(source, /const canViewSchedule = ctx\.isAdmin === true \|\|/);
+    assert.match(source, /ctx\.permissions && ctx\.permissions\.WBS_Schedule && ctx\.permissions\.WBS_Schedule\.view === true/);
+    assert.match(source, /const mainWbs = canViewSchedule\s*\?/);
+    assert.match(source, /: \[\];/);
+  }
+});
+
+test('Team Workload Project names require Projects View and otherwise fall back to Project_ID', () => {
+  const workload = body(code, 'apiGetTeamWorkloadData');
+  assert.match(workload, /const canViewProjectNames = ctx\.isAdmin === true \|\|/);
+  assert.match(workload, /ctx\.permissions && ctx\.permissions\.Projects && ctx\.permissions\.Projects\.view === true/);
+  assert.match(workload, /const allProjects = canViewProjectNames \? getTableRecords_\(DB_CONFIG\.TABS\.PROJECTS\) : \[\];/);
+  assert.match(workload, /ctx\.isGlobalViewer === true \|\| visibleProjectIds\.has/);
+  assert.match(workload, /Project_Name: projectMap\[wProjId\] \|\| wProjId/);
+});
