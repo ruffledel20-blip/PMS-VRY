@@ -1,3 +1,19 @@
+## CURRENT SESSION CHECKPOINT — live HEAD and WP-02 preflight boundary re-verification — 2026-12-19
+
+**Authoritative branch HEAD before this documentation refresh:** `6df9acb07f2f0bc9e299fee6ff342d139b578ac3`.
+**Exact-HEAD offline CI:** [GitHub Actions run 50478272106](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50478272106) — completed SUCCESS; **282 passed / 0 failed / 0 skipped**. This is repository-wide offline Node regression only, not live Apps Script/Sheets, source-preflight implementation or acceptance.
+
+- Re-read the live branch, continuation prompt and WP-02 evidence. The prior leading checkpoint named `af2c10e...`, which is stale relative to the actual branch HEAD `6df9acb...`; this refresh corrects that record.
+- WP-02 remains ACTIVE — AUDITING. WP-01 remains COMPLETE — DESIGN CLOSED. The approved sequence remains WP-01 through WP-08 before WP-09 live TEST verification/acceptance.
+- Branch-wide tree inspection found the existing WP-02 permission/preflight audits and no reason to repeat their source review. The legacy Role_Permissions preflight remains design-only and not implemented.
+- The unresolved contract inputs remain: versioned alias/normalization policy; legacy resource/action applicability; deterministic snapshot serialization/fingerprint rules; and Administrator-row diagnostic semantics. Do not infer from the target 28×9 matrix or current role ceilings.
+- No source/test behavior, live permission rows, spreadsheet, Script Property, deployment, migration or environment was changed. No seed/bootstrap function was run. Register statuses and gates are unchanged.
+- Documentation-only refresh; the 282-test result above is tied to the pre-refresh source/test HEAD, not a claim that CI ran on the documentation commits.
+
+**Next action:** continue WP-02 cross-register and source-evidence reconciliation. Keep the preflight blocked until its versioned inputs are explicit; do not invent alias/applicability/fingerprint policy or implement a partial validator. Keep target Assignment-scoped grant preflight separate. No live Apps Script/Sheets or paid service actions.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — WP-02 contract gap and exact-HEAD regression verification — 2026-12-19
 
 **Verified authoritative branch HEAD:** `af2c10ea4cbeb5054ace1222a75dbad4cece1901`.  
