@@ -170,3 +170,16 @@ test('Team Workload Project names require Projects View and otherwise fall back 
   assert.match(workload, /ctx\.isGlobalViewer === true \|\| visibleProjectIds\.has/);
   assert.match(workload, /Project_Name: projectMap\[wProjId\] \|\| wProjId/);
 });
+
+
+test('First Administrator bootstrap has one distinct global entry point and the legacy allowlist writer is retired', () => {
+  const freshBootstrap = read('FreshDatabaseAdminBootstrap.gs');
+  const legacySetup = read('InitialSetup.gs');
+  const declarations = [freshBootstrap, legacySetup].join('\n').match(/^\s*function\s+initializeFirstAdministrator\s*\(/gm) || [];
+  assert.equal(declarations.length, 1, 'the Apps Script project must declare exactly one initializeFirstAdministrator entry point');
+  assert.match(freshBootstrap, /function initializeFirstAdministrator\(databaseSpreadsheetId\)/);
+  assert.match(freshBootstrap, /initializeFirstAdministratorForSpreadsheet_\(/);
+  assert.doesNotMatch(legacySetup, /function\s+initializeFirstAdministrator\s*\(/);
+  assert.doesNotMatch(legacySetup, /setPMSuperAdminEmails_\s*\(/);
+  assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
+});
