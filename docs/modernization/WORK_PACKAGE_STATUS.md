@@ -1858,3 +1858,8 @@ Implement the request-level resume boundary: verify the original request is stil
 ## WP-01 STANDARDS CURRENCY — 2026-12-19
 
 Official-source currency check corrected the WP-01 references: ISO 21511:2026 replaces withdrawn ISO 21511:2018; ISO 21508:2026 is the current EVM standard; ISO 21512:2024/Amd 1:2026 is the current listed implementation-guidance amendment; ISO 21502:2020 remains the published guidance edition during revision; PMI PMBOK Guide Eighth Edition (November 2025) and GAO-16-89G remain references. See [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md). Next technical task remains to validate the draft leaf-work-package/schedule model against actual existing parent-level schedule, progress, milestone and EVM records before freezing it. No code, tests, physical schema or live environment changed.
+
+
+## WP-01 STANDARDS CURRENCY — 2026-12-19
+
+Official-source currency check corrected the WP-01 references: ISO 21511:2026 replaces withdrawn ISO 21511:2018; ISO 21508:2026 is the current EVM standard; ISO 21512:2024/Amd 1:2026 is the current listed implementation-guidance amendment; ISO 21502:2020 remains the published guidance edition during revision; PMI PMBOK Guide Eighth Edition (November 2025) and GAO-16-89G remain references. See [WP01_INDUSTRY_PRACTICE_CONFORMANCE.md](WP01_INDUSTRY_PRACTICE_CONFORMANCE.md). Next technical task remains to validate the draft leaf-work-package/schedule model against actual existing parent-level schedule, progress, milestone and EVM records before freezing it. No code, tests, physical schema or live environment changed.
