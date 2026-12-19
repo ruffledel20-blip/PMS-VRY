@@ -147,3 +147,46 @@ The component Dependency Register has 128 rows and no dedicated WP assignment co
 
 The component register's original status/type defects remain untouched (including DEP-072 and the previously identified malformed status/type fields). No dependency is closed, reclassified or assigned a new owner by this crosswalk. Where a source dependency is carried forward or has no status, its source status is preserved and must be reconciled by the register owner using supporting evidence.
 
+
+
+## 7. Explicit test execution and cross-package counterpart ownership — 2026-12-19
+
+This section closes a traceability-label gap found during the final register comparison. The existing §3 table names primary implementation packages; it did not separately label who executes offline tests versus who performs later live TEST acceptance. The existing §4 table names affected packages; it did not repeat the register's originating package(s) or summarize the handoff evidence condition. The following overlay clarifies those roles without changing any source register assignment or status.
+
+### 7.1 Acceptance scenario execution owners
+
+| Test scenarios | Offline execution owner | Live TEST execution owner | Boundary |
+|---|---|---|---|
+| TST-HIE-001; TST-WKR-001; TST-AUD-002 | WP-08 | No live TEST execution is specified in the current evidence_required text. | WP-08 performs automated hierarchy checks, synthetic workload fixtures and quote-aware register/CSV integrity validation. Any future live scope requires a separately approved WP-09 test-plan entry. |
+| TST-PROC-001; TST-WKR-002; TST-MTG-001; TST-REF-013; TST-SCH-011; TST-SCH-012; TST-SCH-013; TST-GOV-008; TST-GOV-009; TST-GOV-010; TST-GOV-011; TST-REP-010; TST-DOC-002; TST-SEC-015; TST-SCH-014 | WP-08 | WP-09, only for the isolated-TEST portion expressly required by each scenario. | WP-08 builds and runs zero-cost offline synthetic fixtures and closes offline readiness. WP-09 executes the live TEST portion only after WP-01–WP-08 closure and separate TEST authorization. No Production action is implied. |
+
+The assertion and primary implementation-owner mapping remains exactly as listed in §3. WP-08 is the offline test execution owner for all 18 scenarios; WP-09 is the live TEST execution/acceptance owner only where the authoritative evidence requirement explicitly calls for isolated TEST. A scenario's global register status remains NOT_STARTED until its owning package executes and records the required evidence. No scenario is promoted by this crosswalk.
+
+### 7.2 Cross-WP originating and counterpart ownership
+
+The originating package value below is copied exactly from the authoritative Cross-Work-Package Dependency Register. Where it contains multiple or combined package values, the crosswalk deliberately retains shared/ambiguous origin rather than selecting one package. The existing §4 table lists the other affected packages; this table adds the closure/handoff evidence condition needed by WP-01.
+
+| XWP | Originating package(s), exactly as registered | Counterpart / affected package handoff condition |
+|---|---|---|
+| XWP-001 | WP-03 | WP-03 leads canonical entity/storage vocabulary and adapter contract; WP-02/05/06 confirm permission, backend and report consumers use explicit canonical identifiers or documented adapters. |
+| XWP-002 | WP-03 | WP-03 owns the reusable physical/field contract; WP-05 applies one immediate-parent validator across writes and consumers; WP-06 aligns projections; WP-04 retains identifiable legacy exceptions. |
+| XWP-003 | WP-03 | WP-03 maps typed node identity; WP-05/06 ensure each Quality Acceptance/EVM record resolves to one exact node and matching Project/ancestry. |
+| XWP-005 | WP-02 | WP-02 owns permission resource/action model; WP-03/05/07 align schema, backend and page View mappings with independent Project scope and Administrator safeguards. |
+| XWP-007 | WP-01\|WP-03 | Shared origin is retained. WP-02/05/07 must map every permission key, endpoint and UI route explicitly; no legacy table-name-only inference. |
+| XWP-008 | WP-03 | WP-03/02 define manifest and authorization boundary; WP-04 performs read-only row preflight and collision-safe mapping; WP-08 verifies isolated TEST separation, reconciliation and rollback readiness. Live import remains WP-09 and separately authorized. |
+| XWP-012 | WP-03 | WP-02/03/04/05/08 align typed user identity, Project assignment, immutable calendar history, omission-preserving updates and import validation; no inferred identity or calendar mapping. |
+| XWP-042 | WP-01 | WP-03/05/06/08 implement and verify one immutable internal/external resource identity, no name-based aggregation and per-Project Team_Workload.view scope. |
+| XWP-043 | WP-01\|WP-03 | Shared origin is retained. WP-05/06/08 must evidence one approved quantity/unit/currency/rounding/adjustment calculation across writer, reports and exports while preserving historical mismatches. |
+| XWP-044 | WP-01\|WP-03 | Shared origin is retained. WP-05/06/08 must evidence canonical Project/optional Module period identity, overlap policy, immutable original submitter/time and consistent reporting. |
+| XWP-045 | WP-01\|WP-03 | Shared origin is retained. WP-05/07/08 must evidence versioned bounded attendee/agenda/decision payloads, safe rendering, external participant support and preserved lifecycle/audit controls. |
+| XWP-054 | WP-03 | WP-05/06/07/08 must evidence a valid Module quantity aggregation basis, compatible units, explicit unavailable state and cross-consumer parity; no heterogeneous summation. |
+| XWP-057 | WP-03 | WP-05/06/07/08 must preserve immutable Action source provenance on ordinary updates; any reassignment requires a separately authorized, auditable typed old/new operation. |
+| XWP-058 | WP-03 | WP-05/06/08 must align server-side workflow catalogues and typed owner identity with UI/readers; malformed historical values remain explicit and aggregate completeness is not overstated. |
+| XWP-059 | WP-03 | WP-05/07/08 must reconcile source-supported revision/attempt/event evidence, exact identity and approved predecessor chains; unresolved actor/chain evidence remains quarantined, not guessed. |
+| XWP-060 | WP-01 | WP-03/04/05/06/07/08 must validate all authoritative CSV schemas, cross-register links and canonical target naming while preserving source-traced unresolved classifications. WP-01 contributes canonical naming and hierarchy contract only. |
+| XWP-063 | WP-02 | WP-02 owns authorization policy; WP-03/05/07/08 verify allowlisted derived writes and each initiating action gate, including explicit recalculation and Project progress-method changes. |
+| XWP-065 | WP-03 | WP-05/06/08 reconcile typed Document Revision references, same-Project/Approved-state checks, source authorization, immutable accepted evidence and delete protection; unresolved identities remain quarantined. |
+
+**Ownership rule:** originating package(s) remain as registered; counterpart packages own their assigned implementation and closure evidence. WP-01 owns only the architecture contribution stated in §4 and this handoff condition. No XWP is closed by WP-01, and all 18 remain OPEN until their authoritative closure conditions are met.
+
+**Traceability review result:** 17/17 WP-01 finding IDs, 18/18 WP-01 acceptance IDs and 18/18 XWP IDs match the current registers. All original source statuses remain unchanged. The crosswalk is now explicit about architecture assertions, implementation owners, offline test execution, gated live TEST ownership, originating package(s), counterpart packages and handoff evidence.
