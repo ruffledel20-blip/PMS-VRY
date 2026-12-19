@@ -1691,3 +1691,8 @@ Eight controlled scenarios TST-SEC-017–TST-SEC-024 were added to cover finding
 ## WP-02 RECEIVER ARTIFACT CHECK — 2026-12-19
 
 Crosswalk §11.4 verifies existing WP-01–WP-08 receiving artifacts and distinguishes design/implementation artifact presence from receiver acceptance. No receiving package has formally accepted all relevant WP-02 dependencies. All 23 XWPs remain OPEN; all 33 WP-02 acceptance scenarios remain NOT_STARTED. No package or gate status changed.
+
+
+## WP-02 SOURCE CORRECTION CHECKPOINT — 2026-12-19
+
+PMS-SEC-015/017 source corrections are implemented: WBS reference reads require current source WBS_Schedule.view (or trusted Administrator), and Team Workload Project names require Projects.view with Project_ID fallback. New offline source-contract tests are included. Exact-source GitHub Actions run 50468950255 passed 281/281 on commit 81b8458224a52628625c8759720ad3cde6b96dca. Findings remain OPEN; TST-SEC-017/019 remain NOT_STARTED. The WBS_Schedule key remains a source-era compatibility concern; canonical target resource is Project_Schedule under DEC-014.
