@@ -1,0 +1,97 @@
+# WP-01 Finding, Acceptance and Cross-Work-Package Crosswalk
+
+**Date:** 2026-12-19  
+**Branch:** `modernization/control-baseline`  
+**Status:** TRACEABILITY BASELINE — WP-01 AUDITING; no register item is closed by this document.
+
+## 1. Register baseline
+
+The authoritative registers were re-read from `modernization/control-baseline` and filtered by WP-01 assignment.
+
+| Register | WP-01 assignments | Current status |
+|---|---:|---|
+| Master Audit | 17 finding assignments | All 17 associated findings OPEN |
+| Test and Acceptance | 18 scenario assignments | All 18 NOT_STARTED |
+| Cross-Work-Package Dependencies | 18 dependency records involving WP-01 | All 18 OPEN |
+
+Assignments are traceability relationships, not counts of unique package work or completed tests. Shared findings/scenarios/dependencies remain jointly owned according to the register; WP-01 defines only the architecture semantics and interfaces within its boundary.
+
+## 2. WP-01 audit findings
+
+| Finding | Architecture disposition required | Implementation/verification owner boundary |
+|---|---|---|
+| PMS-HIE-001 | Immediate-child-only progress roll-up; remove/quarantine obsolete direct-parent branches after legacy exception classification. | WP-01 semantics; WP-05 calculation; WP-04 exceptions; WP-08 regression. |
+| PMS-HIE-002 | Every Sub-Task must have exactly one immediate Task parent; no fallback inference for target writes. | WP-01 contract; WP-05 writer; WP-04 legacy exception mapping. |
+| PMS-HIE-003 | Quality Acceptance node identity and ancestry use the same canonical typed hierarchy. | WP-01 identity rule; WP-05 governance workflow; WP-03 field mapping. |
+| PMS-HIE-004 | EVM evidence resolves through the same immediate-parent ancestry and one measurement attribution basis. | WP-01 measurement rule; WP-05 evidence workflow; WP-06 EVM calculation/reporting. |
+| PMS-HIE-005 | Restore enforces the same immediate-parent and lifecycle rules as create/update. | WP-01 lifecycle rule; WP-05 implementation; WP-04 exceptions. |
+| PMS-AUD-001 | Hierarchy refactoring must preserve request-ledger/change-set journal write/read/replay and audit safeguards. | WP-01 interface constraint; WP-05 implementation; WP-08 regression. |
+| PMS-HIE-006 | UI shows only canonical hierarchy; invalid legacy rows are visibly classified as exceptions, not displayed as valid direct children. | WP-01 contract; WP-07 UI; WP-04 exception handling. |
+| PMS-HIE-007 | Quality Acceptance legacy node fields/enums map to canonical Activity/Task/Sub-Task identities without rewriting historical meaning. | WP-01 typed identity; WP-03 schema; WP-04 migration; WP-05 workflow. |
+| PMS-WKR-002 | Workload aggregation uses stable typed resource identity; names are display-only. | WP-01 confirms resource-to-work-package relationship semantics only; WP-02 security; WP-03 identity fields; WP-05/06 aggregation. |
+| PMS-PROC-001 | Procurement line value and adjustments remain consistent with scope/cost attribution; no hierarchy-driven duplicate cost credit. | WP-01 traceability boundary; WP-03 fields; WP-05 arithmetic; WP-06 reports. |
+| PMS-WKR-001 | Weekly report period identity and Project/Module scope are explicit; original submission attribution remains immutable. | WP-01 scope-link semantics; WP-03 fields; WP-05 workflow; WP-06 reporting. |
+| PMS-MTG-001 | Meeting data remains a bounded Project-scoped governance record; no forced insertion into the execution hierarchy. | WP-01 domain boundary; WP-03 payload contract; WP-05 workflow; WP-07 UI. |
+| PMS-ACT-002 | Unified Action source provenance uses exact typed source identity and is immutable during ordinary updates. | WP-01 relationship semantics; WP-03 references; WP-05/06/07 consumers. |
+| PMS-ESC-001 | Escalations retain explicit Project/source/owner identity and workflow-specific status semantics. | WP-01 domain boundary; WP-02 owner authorization; WP-05 workflow; WP-06 reporting. |
+| PMS-DOC-002 | Document revision history is a separate governed domain with explicit Project/source links; it is not a hierarchy child by default. | WP-01 domain boundary; WP-03/04 schema and migration; WP-05 workflow; WP-07 UI. |
+| PMS-AUD-002 | Canonical target hierarchy names and relationship references remain consistent across authoritative registers. | WP-01 canonical naming; WP-03/04 mapping and migration; WP-08 register verification. |
+| PMS-SEC-025 | Derived progress writes are constrained side effects of the initiating authorized action; no unrelated scope fields are mutated. | WP-01 defines progress derivation; WP-02 authorization; WP-05 write behavior; WP-08 regression. |
+
+## 3. WP-01 acceptance-scenario crosswalk
+
+All scenarios below remain **NOT_STARTED**. This table assigns the architecture question WP-01 must settle; it does not transfer implementation or acceptance ownership from the other packages.
+
+| Scenario | WP-01 architecture question / required assertion | Primary implementation owners |
+|---|---|---|
+| TST-HIE-001 | Exact Project → Module → Activity → Task → Sub-Task ancestry across create/update/import/restore/progress/acceptance/EVM. | WP-03/04/05/08 |
+| TST-WKR-001 | Stable typed resource identity linked to Project/work scope; never aggregate by display name. | WP-03/05/06/08 |
+| TST-PROC-001 | Cost values and approved adjustments remain traceable to one scope/work package without duplicate attribution. | WP-03/05/06/08 |
+| TST-WKR-002 | Weekly report has explicit Project and optional Module scope and stable reporting-period identity. | WP-03/05/06/08 |
+| TST-MTG-001 | Meetings remain Project-scoped governance records with bounded payload/lifecycle; not forced into WBS. | WP-03/05/07/08 |
+| TST-REF-013 | Sub-Task assignee identity is typed/stable and survives ordinary updates; parent scope remains exact. | WP-03/05/07/08 |
+| TST-SCH-011 | Activity weighting/duration basis aligns with the selected progress method and terminal/summary semantics. | WP-03/05/06/08 |
+| TST-SCH-012 | Activity baseline/forecast/actual dates and duration follow one schedule contract and calendar basis. | WP-03/05/06/07/08 |
+| TST-SCH-013 | Activity status is a workflow-specific catalogue and is not globally normalized across unrelated entity types. | WP-03/05/07/08 |
+| TST-GOV-008 | Quality Inspection Activity and Module references resolve to one consistent ancestry. | WP-03/05/07/08 |
+| TST-GOV-009 | NCR linked Inspection and supplied execution context agree; no inferred or contradictory ancestry. | WP-03/05/07/08 |
+| TST-GOV-010 | Quality Acceptance identifies exactly one canonical Activity, Task or Sub-Task, with derived Module ancestry. | WP-03/05/08 |
+| TST-GOV-011 | Unified Action retains immutable typed source identity through ordinary updates. | WP-03/05/07/08 |
+| TST-REP-010 | Escalation remains an explicit Project-scoped exception/control record with valid owner and workflow state. | WP-03/05/06/08 |
+| TST-DOC-002 | Document revision lineage and acceptance evidence remain separate, typed, immutable Project-scoped records. | WP-03/05/07/08 |
+| TST-AUD-002 | Canonical hierarchy entity/table/field names and all source-to-target relationship maps agree. | WP-03/04/05/06/07/08 |
+| TST-SEC-015 | Derived progress is written only as the allowed consequence of a properly authorized Project/schedule action. | WP-02/03/05/07/08 |
+| TST-SCH-014 | Task/Sub-Task fields preserve omitted values and enforce canonical immediate parent and stable identity. | WP-03/05/07/08 |
+
+## 4. Cross-WP dependency crosswalk
+
+All 18 records below remain **OPEN**. The WP-01 contribution is limited to canonical architecture, identity, hierarchy, scope and progress semantics. The dependent packages own their respective implementation and evidence.
+
+| Dependency | Topic | WP-01 contribution | Other affected packages |
+|---|---|---|---|
+| XWP-001 | Canonical entity and storage naming | Define canonical entity names and logical identities. | WP-03, WP-02, WP-05, WP-06 |
+| XWP-002 | Execution parent and ancestry contract | Define immediate-parent, ancestry and exception semantics. | WP-03, WP-05, WP-06 |
+| XWP-003 | Quality Acceptance and EVM node identity | Define exact typed execution node and ancestry contract. | WP-03, WP-05, WP-06 |
+| XWP-005 | Configurable permission resource model | Define canonical entity/resource boundaries; no inferred resource mapping. | WP-02, WP-03, WP-05, WP-07 |
+| XWP-007 | Module terminology and user interface | Define Module as the canonical scope grouping; preserve distinct schedule resource semantics. | WP-02, WP-03, WP-05, WP-07 |
+| XWP-008 | Spreadsheet import integrity | Define canonical typed hierarchy checks that import preflight must apply. | WP-02, WP-03, WP-04, WP-08 |
+| XWP-012 | User identity, assignment and calendar version references | Define typed owner and Project-calendar-version relationships at the logical level. | WP-02, WP-03, WP-04, WP-05, WP-08 |
+| XWP-042 | Team Workload resource identity and aggregation parity | Define the work-package ownership/resource relationship boundary. | WP-03, WP-05, WP-06, WP-08 |
+| XWP-043 | Procurement line-value arithmetic/reporting | Ensure cost attribution is not duplicated across parent and child scope. | WP-03, WP-05, WP-06, WP-08 |
+| XWP-044 | Weekly report period identity/attribution | Define Project-wide versus Module-scoped report relationship. | WP-03, WP-05, WP-06, WP-08 |
+| XWP-045 | Meeting nested JSON schema/payload bounds | Confirm Meeting is a separate Project-scoped governance record. | WP-03, WP-05, WP-07, WP-08 |
+| XWP-054 | Module quantity-based progress basis | Define summary/terminal measurement and quantity roll-up semantics. | WP-03, WP-05, WP-06, WP-07, WP-08 |
+| XWP-057 | Unified Action source provenance | Define immutable typed source relationship. | WP-03, WP-05, WP-06, WP-08 |
+| XWP-058 | Escalation catalogue/owner identity | Define Project scope and typed owner relationship boundary. | WP-03, WP-05, WP-06, WP-07, WP-08 |
+| XWP-059 | Document revision recovery/history | Preserve Document Control as a distinct typed Project-scoped domain. | WP-03, WP-05, WP-07, WP-08 |
+| XWP-060 | Authoritative register integrity | Ensure canonical hierarchy naming and relationship references. | WP-03, WP-04, WP-05, WP-06, WP-07, WP-08 |
+| XWP-063 | Derived progress write authorization | Define which progress values are derived from hierarchy and which are user inputs. | WP-02, WP-03, WP-05, WP-07, WP-08 |
+| XWP-065 | Internal/external transmittal identity and receipt authorization | Confirm document/recipient records are typed linked domains, not execution hierarchy children. | WP-03, WP-04, WP-05, WP-06, WP-08 |
+
+## 5. Closure controls
+
+- No finding, scenario or dependency is closed by this crosswalk.
+- No status, owner, origin package or source-to-target mapping is inferred or changed.
+- Shared assignments remain visible in their authoritative registers.
+- The WP-01 design freeze must define the logical contracts and package handoffs; implementation remains with WP-02 through WP-08 according to ownership.
+- Live integration, TEST execution and formal acceptance remain WP-09 work after WP-01–WP-08 closure and separate TEST authorization.
