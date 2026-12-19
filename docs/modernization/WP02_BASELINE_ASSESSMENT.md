@@ -309,3 +309,17 @@ These are test/design alignment issues, not changes to binding decisions or regi
 The branch-wide review found substantial completed work and no intervening application/test changes. The next WP-02 work is therefore limited to: (1) reconcile the nine response-schema omissions and TST-API-001 acceptance count; (2) finish exact finding-to-test assertion mapping using the existing suites; (3) complete XWP counterpart handoff conditions without changing origins; (4) reconcile the three DEC-019 scenario conflicts; and (5) complete bearer-token public-reader lifecycle disposition.
 
 No source, test, permission row, schema, spreadsheet, environment, migration, token, trigger, email or deployment was changed or accessed. No audit finding, acceptance scenario, dependency, gate or WP-02 status was closed.
+
+
+## 14. DEC-019 acceptance-scope reconciliation — 2026-12-19
+
+The branch-wide reconciliation identified acceptance wording that conflicted with binding DEC-019. The affected register rows have now been corrected without changing IDs, package assignments, origins or statuses:
+
+- **TST-API-001:** corrected from eight to nine private response-schema omissions and names the exact nine endpoints. The scenario remains NOT_STARTED; the source gaps remain.
+- **TST-API-003 / XWP-038:** re-scoped from implementing duplicate-send protection to proving PMO digest email dispatch remains blocked before provider calls, with no email or dispatch-state write. The scenario remains NOT_STARTED and XWP remains OPEN.
+- **TST-SEC-005 / XWP-025:** re-scoped to prove PMO snapshot capture/read remain blocked before spreadsheet access, without metadata disclosure or historical-row mutation. The scenario remains NOT_STARTED and XWP remains OPEN.
+- **TST-SEC-003 / XWP-023:** unchanged and deferred. Token revocation/expiry remains outside the approved capability boundary; no token-management endpoint is authorized.
+
+The exact edits are in the authoritative Test and Acceptance and Cross-Work-Package Dependency registers and are reflected in `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. All WP-02 finding statuses, all acceptance statuses, all XWP statuses and exact XWP origins remain unchanged. No source/test/runtime/permission/schema/live environment was changed or accessed.
+
+**Next:** resolve the nine response-schema gaps through the approved offline implementation path and tests; complete exact finding-to-assertion and receiving-package handoffs; keep bearer-token lifecycle deferred until a separate decision.
