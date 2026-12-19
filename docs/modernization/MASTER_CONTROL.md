@@ -1696,3 +1696,8 @@ Crosswalk §11.4 verifies existing WP-01–WP-08 receiving artifacts and disting
 ## WP-02 SOURCE CORRECTION CHECKPOINT — 2026-12-19
 
 PMS-SEC-015/017 source corrections are implemented: WBS reference reads require current source WBS_Schedule.view (or trusted Administrator), and Team Workload Project names require Projects.view with Project_ID fallback. New offline source-contract tests are included. Exact-source GitHub Actions run 50468950255 passed 281/281 on commit 81b8458224a52628625c8759720ad3cde6b96dca. Findings remain OPEN; TST-SEC-017/019 remain NOT_STARTED. The WBS_Schedule key remains a source-era compatibility concern; canonical target resource is Project_Schedule under DEC-014.
+
+
+## WP-02 REMAINING SOURCE GAP CHECKPOINT — 2026-12-19
+
+Current source recheck confirms open composite export, bootstrap exposure/name-collision and approval-decision authorization gaps (PMS-SEC-016/018/019/020), plus the PMS-SEC-007 policy conflict and DEC-019-deferred PMS-SEC-008 lifecycle. These require canonical downstream interfaces; no finding, scenario, dependency or gate is closed. See WP02 crosswalk §10.10.
