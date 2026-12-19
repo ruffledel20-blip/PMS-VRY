@@ -2551,3 +2551,13 @@ GitHub Actions run 49969215072 tested commit f3d19bb54ab4bc110c73b1205790b2fc329
 **Next exact action:** complete the standards-based conceptual relationship model (scope/WBS ↔ schedule activities ↔ deliverables/acceptance ↔ progress/EVM) using existing source/domain entities first; then draft the canonical typed hierarchy/schedule endpoint contract and validate it against every matrix row. No source or test code until these logical semantics are reconciled.
 
 **Controls:** WP-01 remains AUDITING. WP-01 findings remain OPEN; its 18 acceptance assignments remain NOT_STARTED; its 18 cross-WP dependencies remain OPEN. No physical schema, source code, tests, live data, TEST/Production, migration or deployment was changed. Zero-cost and DEC-028 sequencing remain binding.
+
+
+## WP-01 WORKING SCOPE/SCHEDULE MODEL CHECKPOINT — 2026-12-19
+
+- Added [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md) as a working recommendation: canonical five-level scope/execution hierarchy; separate typed schedule-dependency graph; work packages at the lowest practical accountable level; evidence-based deliverable acceptance; non-duplicated progress/EVM measurement.
+- Inspected the full CPM core. Activity/Task/Sub-Task are independent CPM nodes; parent-child hierarchy does not generate schedule precedence. The core requires integer baseline durations and whole-day lag/lead and explicitly notes weekends, holidays and resource calendars are not applied.
+- Confirmed the need to define schedule-eligible node types, summary versus work-package scheduling, typed endpoints, milestone links, calendar behavior and anti-double-counting before WP-01 freeze.
+- No source or test code, physical schema, live data, TEST/Production, migration or deployment changed. No tests run. WP-01 remains AUDITING; associated findings OPEN, 18 acceptance assignments NOT_STARTED, 18 XWP records OPEN.
+
+**Next exact action:** Reconcile the seven open conceptual decisions against the existing schedule, milestone, deliverable, progress, quality acceptance and EVM records. Produce a canonical typed relationship contract and a minimal source-to-target semantic mapping for WP-01 sign-off; defer physical field design to WP-03.
