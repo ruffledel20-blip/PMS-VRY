@@ -1,3 +1,8 @@
+
+
+## CURRENT SESSION CHECKPOINT — WP-02 legacy preflight input contract proposal (2026-12-19)
+
+WP-02 remains ACTIVE — AUDITING. Added `WP02_LEGACY_PERMISSION_PREFLIGHT_INPUT_CONTRACT_V1.md` as a proposed, not approved, v1 input/report contract for the legacy Role_Permissions preflight. It pins observed source registries, proposes no aliases, leaves legacy resource/action applicability unresolved, specifies typed snapshot/fingerprint semantics and Administrator diagnostic-only reporting, and blocks migration readiness until applicability is separately approved. DEP-102 remains OPEN. No runtime/test code or live data was changed. Next: owner review of seven proposal decisions; after approval, implement a pure validator and deterministic tests only.
 ## CURRENT SESSION CHECKPOINT — WP-02 bootstrap register and acceptance wording reconciliation — 2026-12-19
 
 **Verified branch HEAD before this documentation-only tranche:** `454955d2f29865ce1329f697a507e8d13fa62fc0`.
