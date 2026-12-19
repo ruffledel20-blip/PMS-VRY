@@ -156,3 +156,8 @@ The standards reference baseline has been rechecked against official ISO/PMI/GAO
 ## 13. Schedule/work-package/progress source reconciliation — 2026-12-19
 
 A source-backed assessment is now recorded in [WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md](WP01_SCHEDULE_AND_PROGRESS_MODEL_RECONCILIATION.md). It verifies that the progress calculator derives parent values from immediate children and rejects invalid direct-parent Sub-Tasks, while the schedule dependency resolver still uses unqualified IDs across Activity/Task/Sub-Task and does not enforce terminal-only eligibility. Activity dependencies and lower-node dependencies follow separate write paths. EVM evidence supports one execution node plus optional Activity ancestry and Module context, but does not currently enforce terminal-only measurement. The terminal work-package model therefore remains a logical recommendation requiring a consistent consumer contract and bounded implementation. No source/test/physical schema/live data change occurred.
+
+
+## 14. WP-01 finding/test/dependency crosswalk — 2026-12-19
+
+The traceability artifact [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md) now maps all 17 WP-01 audit finding assignments, 18 WP-01 acceptance scenarios and 18 cross-WP dependencies to the architecture questions and package ownership boundaries. All linked findings remain OPEN, tests NOT_STARTED and dependencies OPEN. This is not closure evidence.
