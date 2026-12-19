@@ -162,3 +162,42 @@ The following targeted rechecks supersede earlier statements only for the exact 
 The current-source review also confirms the PMO snapshot and manual digest dispatch paths are explicitly blocked under DEC-019, while target Permission_Grants storage, Assignment_ID-based effective resolution, canonical 28×9 runtime enforcement and dynamic page View parity are not present in the inspected Security.gs. These remain design/implementation gaps rather than live-test results.
 
 **Review boundary:** this tranche is static source inspection only. No endpoint was executed, no live rows were accessed, no test was run and no global register status was changed. The next pass must finish the remaining WP-02 findings, including full Project Assignment/session consumers, role-row duplicate handling, archived Project lifecycle, Client Presentation bearer-token lifecycle, endpoint response-schema coverage, PMO/system boundaries, derived progress write-set and the complete composite reader/export inventory.
+
+
+## 11. Additional current-source findings — 2026-12-19
+
+Further targeted inspection of current Code.gs, Security.gs, Database.gs, Governance.gs and index.html produced these additional dispositions. These are source observations only; no finding status is changed.
+
+| Finding | Current-source evidence | Disposition / next verification |
+|---|---|---|
+| PMS-SEC-001 | `getEffectiveRolePermissions_` still applies `getRolePermissionCeiling_` before configured Role_Permissions flags. | Confirmed current gap against DEC-009; target grant model must remove fixed role ceilings while preserving independent system safeguards. |
+| PMS-SEC-002 | `apiGetRoleAccessAdminData` returns role rows to Administrators, but the active `index.html` renders the matrix as a read-only table; no corresponding role-permission mutation endpoint was found in the inspected Code.gs symbols. | Administrator grant management UI/API remains incomplete relative to DEC-009/017. |
+| PMS-SEC-003 | PMO alert-threshold and schedule-risk readers still call `assertPrivilegedManagementRole_` in addition to Projects.view and per-source View checks. | The fixed role helper remains an additional policy layer; reconcile with DEC-019 canonical source-grant mapping and preserve only justified system safeguards. |
+| PMS-SEC-004 | `getRolePageAccess_` is a hard-coded role/page map and is returned independently from effective resource permissions. | Confirmed current page View parity gap. |
+| PMS-SEC-008 | Public deck retrieval validates a 32-hex bearer token, requires exactly one matching row and Status=PUBLISHED, and returns presentation-ready content only. No expiry/revocation timestamp is checked in the inspected endpoint. | Token collision and archived-status checks exist; expiry/revocation workflow remains open. Presentation generation is blocked under DEC-019. |
+| PMS-SEC-009 | Effective permission resolver and additive seed index Role_Permissions by normalized Role_Name + Module_Name; later duplicate rows can overwrite earlier rows in the in-memory map. | Duplicate composite identity detection/repair-safe fail-closed behavior remains required. |
+| PMS-SEC-011 | Database.gs still exposes public `runPMSecurityMigration()`, which delegates to private `runPMSecurityMigration_()`. The wrapper has no explicit authenticated API check; its comment says it must be run only against a disposable TEST copy, but the environment restriction is not enforced by that wrapper. | Preserve as a controlled manual migration entry point only after a separately approved TEST guard and operator authorization. Never execute it in this programme tranche. |
+| PMS-SEC-012 | `apiGetPresentationScopeOptions` now returns deck metadata without Share_Token/shareUrl fields and checks Project plus source View grants. | Direct token-field disclosure described in the older finding appears reduced; public bearer endpoint lifecycle remains covered by PMS-SEC-008. Verify all deck readers/UI consumers. |
+| PMS-SEC-014 | `apiUpdateProject` rejects ordinary metadata edits when the Project is archived; `apiArchiveProject` is a separate endpoint but still authorizes via Projects.edit with an explicit archived-lifecycle bypass. | Ordinary update-after-archive gap appears corrected. Verify archive/restore action distinction and current lifecycle tests; do not close solely from static inspection. |
+| PMS-SEC-017 | `apiGetTeamWorkloadData` reads Project names for all assigned Projects to build its cross-Project workload map after checking Team_Workload.view; it does not separately call Projects.view in that function. | Project metadata source authorization remains a cross-resource contract question. |
+| PMS-SEC-018 | `initializeDefaultRolePermissions` remains a public Apps Script editor function, but current implementation checks active/effective user identity and requires the script owner/trusted maintainer context before seeding. | Owner-run guard exists; verify no alternate callable wrapper or indirect invocation bypass. |
+| PMS-SEC-019 | Both `FreshDatabaseAdminBootstrap.gs` and `InitialSetup.gs` still declare top-level `initializeFirstAdministrator`. | Confirmed shared-global function-name collision; resolve with one canonical bootstrap entry point in a separately controlled source change. |
+| PMS-SEC-020 | The shared `apiSaveProjectControlRecord` still selects Create or Edit only, then writes the supplied record payload. | Approval-sensitive status mutation must be separated from generic save and require the canonical Approve action. |
+| PMS-SEC-021 | Progress review uses Progress.approve; if applying approved progress to a linked Activity it additionally checks Project_Schedule.edit, but no explicit Activities.edit check is present. | Confirmed cross-resource action-policy gap; define the exact derived Activity write authorization and test rollback/side effects. |
+| PMS-SEC-022 | WBS archive/restore endpoint still uses the fixed privileged-role helper and WBS_Structure.edit. | Confirmed mismatch with DEC-013's distinct Archive/Restore action contract. |
+| PMS-SEC-025 | Current progress paths may recalculate and persist derived Activity/Task/Module/Project progress as a side effect of Progress and schedule workflows. A single explicit per-caller derived-write allowlist is not evident in the inspected central permission resolver. | Reconcile every caller against the approved derived-progress policy; no general permission bypass or automatic write expansion. |
+| PMS-SEC-026 | Change Approval stage endpoint maps Pending to Approvals.edit and decision statuses to Approvals.approve. A new Pending stage is inserted through the same path as an existing stage update. | Confirmed Create/Edit/Approve distinction gap; stage creation must require Create, pending-stage edits Edit, decisions Approve. |
+
+### 11.1 Findings with current-source correction or partial mitigation
+
+The following source-level changes are worth retaining as evidence, but require their existing acceptance scenarios before global closure:
+
+- PMS-SEC-005: stricter exact Project Assignment identity/lifecycle helper, described in §4.1.
+- PMS-SEC-010: PMO snapshot capture and read endpoints are blocked under DEC-019.
+- PMS-API-004: manual PMO digest dispatch is blocked under DEC-019.
+- PMS-API-006: direct wrapper/dispatcher request schema validation and typed Boolean arguments are present.
+- PMS-SEC-012: direct Share_Token/shareUrl fields are absent from the Project Presentation scope options response.
+- PMS-SEC-013: completed replay has 29 approved endpoint-specific reauthorization policies and fails closed without a policy.
+- PMS-API-008: apiArchiveExecutionRecord Project scope is mapped to argument index 2.
+
+The four blank Master Audit statuses remain blank. Source-level mitigation does not authorize changing those fields or any other global register status.
