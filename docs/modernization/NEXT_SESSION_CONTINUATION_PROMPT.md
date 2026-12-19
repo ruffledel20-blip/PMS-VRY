@@ -2675,3 +2675,11 @@ Still open in current source: role-based permission ceilings and role-derived pa
 ## WP-02 ADDITIONAL SOURCE FINDINGS — 2026-12-19
 
 Read `WP02_BASELINE_ASSESSMENT.md` §11. Confirmed current gaps: read-only Admin role matrix, fixed PMO role guard, public Apps Script migration wrapper without enforced environment guard, duplicate initializeFirstAdministrator declarations, Client Presentation bearer endpoint without observed expiry/revocation, generic Project Controls Create/Edit bypassing Approve, Progress→Activity missing explicit Activities.edit, WBS lifecycle using WBS_Structure.edit, Change Approval Pending stage using Approvals.edit rather than Create, and archive reason not passed to audit. Archived Project ordinary updates are now explicitly rejected, but archive/restore uses Projects.edit. Keep all global statuses unchanged until evidence-backed test/owner closure.
+
+## LATEST CONTINUATION — WP-02 current-source revalidation — 2026-12-19
+
+Authoritative branch remains `modernization/control-baseline`. WP-01 is COMPLETE — DESIGN CLOSED under DEC-029; WP-02 is active / AUDITING. Read `WP02_BASELINE_ASSESSMENT.md` §§1–12 before proceeding. Section 12 records current source blob fingerprints, strict Project Assignment helper findings, confirmed authorization gaps, existing offline test coverage and exact-commit CI applicability.
+
+Latest offline CI run 50456070695 succeeded on source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 41 commits to `7f20a6ebb73e264b618e5561429642f2a7035f9c` and subsequent `de82e1a0df505d6a0373b60943ea967da30d60c6` changed documentation only. No fresh suite run on the documentation HEAD is claimed.
+
+**Next exact action:** complete remaining WP-02 current-source consumer review, then prepare the exact 30-finding, 25-acceptance and 23-XWP disposition/test-owner/counterpart handoff crosswalk. Preserve every original ID, blank status, unresolved/combined XWP origin and global register status. Reuse existing security audits and test suites; do not duplicate source inventories. Do not change source/runtime/permission rows/physical schema or access live TEST/Production. WP-09 remains last and separately authorized.
