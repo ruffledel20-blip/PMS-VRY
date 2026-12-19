@@ -1678,3 +1678,7 @@ Current Client Presentation source was revalidated and recorded in CLIENT_PRESEN
 ## WP-02 TRACEABILITY/HANDOFF CHECKPOINT — 2026-12-19
 
 WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10–11 records the exact finding-to-test mapping audit and decomposes all 23 XWP receiving-package handoffs. Only 11 of 30 finding rows explicitly name registered acceptance scenarios; 19 remain unmapped at the finding-row level. Eight distinct scenario IDs are explicitly named. All 25 acceptance scenarios remain NOT_STARTED and all 23 XWPs remain OPEN. The handoff decomposition is not receiver acceptance; no finding, scenario, dependency, gate or package status is closed/promoted.
+
+## WP-02 SCENARIO TRACEABILITY REFINEMENT — 2026-12-19
+
+WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md §§10.4–10.5 records nine additional scenario-level links supported by exact expected-result/evidence wording or explicit XWP semantic mappings. Twenty of 30 WP-02 findings now have supported crosswalk links; ten remain unmapped/conflicting. Only 11 Master Audit finding rows explicitly name test IDs; no register cells were amended. All 25 registered WP-02 scenarios remain NOT_STARTED.
