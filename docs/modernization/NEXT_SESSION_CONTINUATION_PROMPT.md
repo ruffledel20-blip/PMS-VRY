@@ -2618,3 +2618,8 @@ Final verified authoritative HEAD: `06eef97c94cc4b18dd259cb27e7b52ef032b928e`. C
 ## LATEST WP-01 NEXT ACTION — integrated contract consumer validation — 2026-12-19
 
 Review section 8 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md as the integrated logical architecture proposal. Validate every rule against WP01_HIERARCHY_CONSUMER_MATRIX.md and the existing source audits; do not repeat field/source reviews. The proposal retains the five-level hierarchy, terminal work-package measurement, typed unified schedule graph using the existing edge proposal, assigned Project calendar mapping, Project/optional Module milestone control records (not CPM nodes by default), immediate-child progress roll-up, separate acceptance, one-time EVM attribution and explicit legacy exception preservation. WP-01 remains AUDITING; no finding/test/dependency is closed by this draft. Next: complete the consumer-by-consumer contract coverage check and bounded package handoffs. No application source, tests, physical schema or live environment changes without the appropriate package scope/gates.
+
+
+## WP-01 CONSUMER COVERAGE CHECK COMPLETE — 2026-12-19
+
+WP01_HIERARCHY_CONSUMER_MATRIX.md now contains a contract coverage crosswalk for every hierarchy, schedule, progress, quality, EVM, lifecycle, UI, export, milestone, calendar and baseline consumer. Each consumer is mapped to sections 8.1–8.6 of WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md and an implementation owner. Design coverage is complete; runtime conformance is not yet established. The remaining business-level design question is whether the existing Project/optional Module milestone link is sufficient. Next prepare the WP-01 decision review and bounded package handoffs; do not repeat source audits.
