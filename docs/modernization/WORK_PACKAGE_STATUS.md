@@ -1,6 +1,6 @@
 ## CURRENT SESSION CHECKPOINT — change requester approval segregation source correction (2026-12-19)
 
-WP-02 remains ACTIVE — AUDITING. The `apiRecordChangeApproval()` decision path now rejects `Approved`/`Rejected` when the authenticated actor is the persisted parent Change Request requester, and fails closed when either identity is blank. The guard precedes approval-stage persistence. One source-contract regression was added; complete offline Actions run 50482216721 passed on exact source/test commit `eae1c62561a10e35b4ab9154f92a21e130ef1194`. PMS-SEC-026 remains OPEN; stage Create/Edit/Approve separation, UI parity and isolated TEST behavior remain outstanding. TST-SEC-026 (or the linked registered scenario) remains NOT_STARTED; no package/gate promotion and no live environment access.
+WP-02 remains ACTIVE — AUDITING. The `apiRecordChangeApproval()` decision path now rejects `Approved`/`Rejected` when the authenticated actor is the persisted parent Change Request requester, and fails closed when either identity is blank. The guard precedes approval-stage persistence. One source-contract regression was added; complete offline Actions run 50482216721 passed on exact source/test commit `eae1c62561a10e35b4ab9154f92a21e130ef1194`. PMS-SEC-026 remains OPEN; stage Create/Edit/Approve separation, UI parity and isolated TEST behavior remain outstanding. TST-SEC-016 remains NOT_STARTED; no package/gate promotion and no live environment access.
 
 
 
