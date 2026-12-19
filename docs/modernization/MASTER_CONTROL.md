@@ -1701,3 +1701,10 @@ PMS-SEC-015/017 source corrections are implemented: WBS reference reads require 
 ## WP-02 REMAINING SOURCE GAP CHECKPOINT — 2026-12-19
 
 Current source recheck confirms open composite export, bootstrap exposure/name-collision and approval-decision authorization gaps (PMS-SEC-016/018/019/020), plus the PMS-SEC-007 policy conflict and DEC-019-deferred PMS-SEC-008 lifecycle. These require canonical downstream interfaces; no finding, scenario, dependency or gate is closed. See WP02 crosswalk §10.10.
+
+
+## WP-02 CANONICAL RECEIVING INTERFACE CONTRACT — 2026-12-19
+
+Added `WP02_CANONICAL_EXPORT_APPROVAL_AND_BOOTSTRAP_AUTHORIZATION_CONTRACT.md` after rechecking current source and existing branch artifacts. It defines: (1) the nine schedule export source groups mapped to eight canonical Export resources, with complete preflight before any source read and atomic denial; (2) separation of Deliverables/Approvals decision transitions from generic Create/Edit, requiring the exact resource Approve grant and server-derived decision identity; and (3) distinct trusted-owner bootstrap entry points, no RPC/UI exposure, no automatic blank-flag seeding, and fail-closed first-Administrator uniqueness. It records WP-03/WP-05/WP-06/WP-07/WP-08 receiving responsibilities and reuses TST-SEC-018, TST-SEC-020–024 without changing IDs or statuses.
+
+This is a design/receiving-interface artifact only. WP-02 remains AUDITING; PMS-SEC-016/018/019/020 remain OPEN; TST-SEC-017–024 remain NOT_STARTED; all 23 WP-02 XWPs remain OPEN. No runtime source, tests, permission rows, physical schema, live environment, migration or deployment was changed. Next: reconcile this contract against the canonical resource/data dictionary and receiving-package artifacts, then implement the WP-02-owned source corrections only where the current schema and identity contracts are already binding; add offline assertion coverage without claiming acceptance.
