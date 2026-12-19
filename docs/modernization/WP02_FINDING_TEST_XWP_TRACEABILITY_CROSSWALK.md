@@ -260,7 +260,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-008 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
 | PMS-SEC-009 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-010 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
-| PMS-SEC-011 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-011 | TST-SEC-006 | Finding acceptance criteria explicitly requires direct browser-call denial before spreadsheet access, owner/editor execution only against isolated TEST, and rejection of Production-bound targets |
 | PMS-SEC-012 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-API-002 | TST-API-001 | Explicit in finding acceptance criteria |
 | PMS-API-004 | TST-API-003 | Explicit in finding acceptance criteria; finding status remains blank |
