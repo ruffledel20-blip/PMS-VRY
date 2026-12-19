@@ -95,3 +95,42 @@ All 18 records below remain **OPEN**. The WP-01 contribution is limited to canon
 - Shared assignments remain visible in their authoritative registers.
 - The WP-01 design freeze must define the logical contracts and package handoffs; implementation remains with WP-02 through WP-08 according to ownership.
 - Live integration, TEST execution and formal acceptance remain WP-09 work after WP-01–WP-08 closure and separate TEST authorization.
+
+
+## 6. Component dependency register items directly affecting WP-01
+
+The component Dependency Register contains additional source-level contracts beyond the 18 cross-WP records. The following are the WP-01-facing dependencies identified in the current register. Statuses are preserved exactly; they are not closed by this crosswalk.
+
+| Dependency | Topic / WP-01 implication | Current register status |
+|---|---|---|
+| DEP-005 | Legacy Activity schedule source to canonical Activity identity/table mapping. | OPEN |
+| DEP-010 | Code.gs ↔ progress calculator hierarchy contract. | OPEN |
+| DEP-012 | EVM ↔ hierarchy/schedule contract. | OPEN |
+| DEP-018, DEP-020–DEP-025, DEP-027–DEP-028, DEP-030–DEP-033 | Cross-file canonical hierarchy/schema source census across Change Set, Code, Database, manifest, EVM, progress, initializer, Governance, Presentation, Security, diagnostics and UI. | AUDIT_REQUIRED |
+| DEP-035 | Hierarchy source-field to canonical-field mapping. | OPEN |
+| DEP-036 | Referential integrity across governance, EVM, progress and reporting. | OPEN |
+| DEP-038 | Quality Acceptance execution-node identity mapping. | OPEN |
+| DEP-040 | Module writer field and scope semantics. | OPEN |
+| DEP-041 | Activity writer parent and schedule relationship semantics. | OPEN |
+| DEP-042 | Shared Task/Sub-Task validation and canonical parent contract. | OPEN |
+| DEP-043 | Activity and dependency relationship ownership. | OPEN |
+| DEP-045 | Activity progress-weight semantics. | OPEN |
+| DEP-046 | Typed Schedule_Dependencies relationship contract. | OPEN |
+| DEP-047 | Unified dependency graph and CPM consumers. | OPEN |
+| DEP-048 | Schedule endpoint consumers across archive/delete, UI, export and baselines. | OPEN |
+| DEP-052 | EVM period snapshot source-ledger identity/provenance. | OPEN |
+| DEP-053 | Schedule-node identity uniqueness and endpoint resolution. | OPEN |
+| DEP-054 | Ancillary Project read/report/export scope against canonical Module relationships. | OPEN |
+| DEP-055 | Cross-ledger references among EVM, Change Requests, Approvals, Quality, Financial and Document domains. | OPEN |
+| DEP-059 | Project_Calendar_Assignments history to immutable Project_Calendars version catalog integrity. | OPEN |
+| DEP-066 | Immutable baseline snapshot completeness, Project scope and schedule/calendar version parity. | OPEN |
+| DEP-067 | Milestone/Deliverable/Permit field-contract alignment in schedule-risk and cross-module projections. | OPEN |
+| DEP-068 | Server-side requiredness, enum and date validation for generic Project Control records, including Milestones. | OPEN |
+| DEP-074, DEP-095 | EVM integrity-state and numeric-result integrity. | OPEN |
+| DEP-081 | Schedule variance availability and missing-versus-zero semantics. | OPEN |
+| DEP-117, DEP-119 | Quantity-based progress basis and supported Project progress-method catalogue. | OPEN |
+| DEP-127 | Canonical authorization treatment for derived progress writes. | OPEN |
+| DEP-129 | Complete source-backed schema/consumer parity; reuse current project-management domains rather than parallel feature models. | OPEN |
+
+The above dependencies establish that WP-01 must define the logical relationships and measurement semantics, but must not take over WP-03 physical schema, WP-05 backend, WP-06 calculations/reporting, WP-02 authorization, or WP-04 migration ownership. In particular, DEP-059/066/067/068 show that calendar history, baseline snapshots and milestone field/read contracts are real unresolved source dependencies and must be resolved before the WP-01 logical schedule contract is frozen.
+
