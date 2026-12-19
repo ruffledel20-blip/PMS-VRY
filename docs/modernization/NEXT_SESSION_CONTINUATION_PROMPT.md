@@ -2588,3 +2588,8 @@ Milestone source review is partly complete: Milestones are separate cross-module
 ## WP-01 NEXT CHECKPOINT — register crosswalk complete — 2026-12-19
 
 Read [WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md). The complete crosswalk now maps 17 WP-01 audit assignments, 18 acceptance scenarios and 18 XWP dependencies to the canonical architecture questions and package boundaries. All findings remain OPEN, all scenarios NOT_STARTED and all XWP dependencies OPEN. Continue by inspecting the underlying milestone field contract and calendar mapper implementation, then reconcile the proposed terminal work-package/typed schedule model with the source and map any remaining design gaps. Do not change source, tests, physical schema or live environments until the logical design and bounded implementation plan are reviewed.
+
+
+## WP-01 COMPONENT DEPENDENCY REGISTER REVIEW — 2026-12-19
+
+[WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md](WP01_ACCEPTANCE_AND_DEPENDENCY_CROSSWALK.md) now includes the component Dependency Register items directly affecting WP-01, including hierarchy source census, typed schedule graph/node identity, progress/EVM, calendar history, baseline snapshots, milestone field contracts and schema/consumer parity. Preserve all original OPEN/AUDIT_REQUIRED statuses. Next inspect the exact milestone field contract and Project calendar mapper/version implementation, then finish the logical schedule/progress/EVM rules and crosswalk before any source implementation.
