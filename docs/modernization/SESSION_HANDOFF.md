@@ -9567,3 +9567,7 @@ Next: inspect the 19 unmapped finding rows and their existing acceptance scenari
 ## ADDENDUM — WP-02 scenario-level mapping refinement — 2026-12-19
 
 Crosswalk §§10.4–10.5 now records nine additional scenario-level links supported by exact acceptance wording or explicit XWP semantic mapping. Supported crosswalk coverage is 20/30 findings; ten remain unmapped/conflicting: PMS-SEC-005, 007, 008, 015, 016, 017, 018, 019, 020 and 021. Only 11 Master Audit rows explicitly name test IDs. No registers/statuses changed; all 25 WP-02 scenarios remain NOT_STARTED. Note the TST-REF-011 vs PMS-SEC-007 delegation conflict, DEC-019 deferral for PMS-SEC-008/TST-SEC-003, and TST-SEC-016's non-coverage of PMS-SEC-020.
+
+## ADDENDUM — WP-02 acceptance scenarios added — 2026-12-19
+
+Added TST-SEC-017 through TST-SEC-024 for WBS reference visibility, composite schedule export, workload Project-name disclosure, permission bootstrap protection, duplicate first-Administrator bootstrap entry points, Deliverables/Approvals approval grants, Progress schedule-sync dual authorization, and assignment/Sub-Task assignee identity lifecycle. WP-02 acceptance assignment count is now 33; all 33 remain NOT_STARTED. TST-SEC-024 is linked to XWP-004; all 23 XWPs remain OPEN. Remaining policy gaps: PMS-SEC-007/TST-REF-011 delegated-authoring conflict and PMS-SEC-008 bearer-token lifecycle deferred by DEC-019. Do not alter those without binding decision. Crosswalk §10.6 is authoritative for mapping details.
