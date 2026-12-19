@@ -201,3 +201,61 @@ The following source-level changes are worth retaining as evidence, but require 
 - PMS-API-008: apiArchiveExecutionRecord Project scope is mapped to argument index 2.
 
 The four blank Master Audit statuses remain blank. Source-level mitigation does not authorize changing those fields or any other global register status.
+
+
+
+## 12. Current-source consumer and offline-test revalidation — 2026-12-19
+
+This tranche re-read the current source blobs and the existing security/assignment test files on the authoritative branch. It reuses the existing role/resource/action audits and does not repeat their full endpoint census.
+
+### 12.1 Current source identity
+
+| File | Current blob SHA |
+|---|---|
+| `Security.gs` | `c7d3e89ed9782665f5fca8e5576f1580fb1cd3d2` |
+| `Code.gs` | `91f9b448be227ec486423bbb7ea995a12f546b3d` |
+| `Governance.gs` | `19515705c7ed413a40274781998745886066f67c` |
+| `Database.gs` | `c28b30830499fd75019b2d094eefc797baa9411d` |
+| `index.html` | `96df6454141fe1b1216f083a38a852e5d0d20973` |
+| `FreshDatabaseAdminBootstrap.gs` | `91f6f9a7b1aa99460ccfb5f916f36f4035780610` |
+| `InitialSetup.gs` | `ec0ccbc9104d18ff51d15ef144037f2c89c9d81c` |
+
+### 12.2 Project Assignment and identity findings
+
+The current `getUserAssignedProjectIds_` path is materially stricter than earlier source snapshots. It requires one active Users row for the exact stable User_ID; rejects a supplied email that conflicts with the canonical Users email; requires Assignment_Status exactly `Active` and Is_Active explicitly TRUE; requires a nonblank globally unique Assignment_ID; requires exactly one active assignment for that User_ID/Project_ID pair; requires a unique Project_ID row; and rejects a nonblank assignment User_Email that conflicts with the canonical user email. It does not resolve a Project Assignment by email alone.
+
+The authenticated-context builder derives Project IDs from this helper. Governance assignee validation also uses the helper. Existing `tests/project_assignment_identity.test.js` contains 18 focused cases for lifecycle flags, exact User_ID matching, email mismatch, duplicate assignment/user/project identities, session identity, assignment synchronization, archived Projects and task assignee references. This is strong existing offline source-contract coverage, but the file has not been independently executed in this documentation tranche. Do not close PMS-SEC-005 or related scenarios without confirming exact current-HEAD regression evidence and all remaining consumers.
+
+### 12.3 Confirmed current-source gaps and exact boundaries
+
+- **Role grants and page access:** `getEffectiveRolePermissions_` still applies `getRolePermissionCeiling_`; missing role/resource rows inherit role ceilings. `buildAuthenticatedUserContext_` returns role-derived `pageAccess`, and `assertPageAccess_` checks that map rather than the matching canonical resource View grant. The active index template uses the returned page map for navigation. The Role Permissions UI remains read-only. The runtime vocabulary remains 27 resources/seven actions rather than the binding 28-resource/nine-action target.
+- **Legacy permission aliases:** `assertPermission_` still translates Procurement and Financial legacy aliases. DEC-014's canonical namespace/no-alias rule remains unmet.
+- **Composite source authorization:** `apiGetProcurementFinancialData` checks Procurement_Logistics.view and Financial_Monitoring.view but returns Module reference data without Modules.view. `apiGetTeamWorkloadData` reads Project names for assigned Projects without a separate Projects.view check. PMO alert/schedule-risk readers still have fixed privileged-management-role gates in addition to Projects/source View checks. The existing PMO matrix and source audit remain authoritative for the full reader/export inventory.
+- **Workflow action separation:** `apiSaveProjectControlRecord` selects only Create or Edit; approval-sensitive status changes are not separated into Approve. `apiRecordChangeApproval` maps a new Pending stage to Approvals.edit rather than Approvals.create; existing Pending stage edits and final decisions need distinct Create/Edit/Approve paths.
+- **Progress identity and derived writes:** non-Team-Member Progress Log creation still accepts payload-supplied submitter identity fields. `apiReviewProgressLog` uses Progress.approve and Project_Schedule.edit for linked Activity updates, without a separately explicit Activities.edit gate. Progress recalculation is invoked by multiple workflows; each caller's derived write-set and initiating grant need the constrained per-caller allowlist in XWP-063/TST-SEC-015.
+- **Lifecycle:** Project archive/restore still uses Projects.edit with a lifecycle bypass. WBS Module/Activity archive/restore and Task/Sub-Task archive/restore still use fixed privileged-role/WBS_Structure.edit paths rather than canonical separate Archive/Restore grants. Task/Sub-Task archive reason is accepted by the endpoint but not passed through as the actual audit reason. These remain implementation gaps under DEC-013/014.
+- **Administrator bootstrap and migration boundary:** both `FreshDatabaseAdminBootstrap.gs` and `InitialSetup.gs` declare the same top-level `initializeFirstAdministrator` name. `Database.gs` retains a public `runPMSecurityMigration` entry point delegating to the private migration function; the public wrapper does not enforce an environment guard. Do not invoke either bootstrap or migration entry point in this tranche.
+- **Client Presentation:** generation is blocked under DEC-019 and scope-options output no longer exposes bearer token/shareUrl fields. The public bearer retrieval path still needs a complete expiry/revocation and legacy published-deck lifecycle review; do not treat generation being blocked as proof that already published bearer access is closed.
+- **UI export and action affordances:** existing audit evidence identifies client-side CSV/print/clipboard exports and Project Overview/WBS/Gantt report generation that do not consistently check each selected source's Export action. Some form/action visibility is role-only or combines Create and Edit, and WBS Restore discovery is absent. Reuse ROLE_RESOURCE_ACTION_COVERAGE_AUDIT.md sections 25, 27–29, 43–45 and 47; do not repeat those detailed source inventories.
+
+### 12.4 Existing offline test coverage reused
+
+The current branch tree contains these relevant focused suites:
+
+- `tests/project_assignment_identity.test.js` — 18 assignment/session identity and lifecycle tests.
+- `tests/security_rpc_ingress_contract.test.js` — 20 RPC schema, direct-wrapper/dispatcher validation, scope and replay-policy tests.
+- `tests/security_rpc_target_controls.test.js` — 14 Change Set, system/PMO, composite export and derived-progress authorization tests.
+- `tests/security_evm_replay.test.js` — EVM-specific current-authorization/replay and independent-review tests.
+- `tests/security_governance_replay.test.js` — meeting and Change Request replay ownership/state/response tests.
+
+These files provide existing test ownership and should be extended rather than duplicated. They are not a complete substitute for the 25 registered WP-02 acceptance scenarios; each scenario still needs an explicit assertion-to-test mapping and WP-08 offline execution owner. Live TEST evidence remains WP-09 only.
+
+### 12.5 Exact-commit regression boundary
+
+GitHub Actions run [50456070695](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50456070695) completed SUCCESS for source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`; its job ran every repository test file. The current authoritative branch HEAD is `7f20a6ebb73e264b618e5561429642f2a7035f9c`. GitHub compare confirms the 41 commits between those commits changed documentation files only; no application source or test file changed in that interval. Therefore the successful offline run remains applicable to the current source/test blobs, but it is not a fresh run against the documentation HEAD and does not establish live Apps Script/Sheets acceptance or WP-08 completion.
+
+### 12.6 Disposition and next action
+
+This is current-source static revalidation plus reuse of existing offline-test coverage. It does not close any Master Audit finding, acceptance scenario, component dependency or XWP record; it does not alter blank/unresolved statuses or origins. No source, test, permission row, schema, live spreadsheet, TEST/DEVELOP/Production resource, migration or deployment was changed.
+
+**Next:** finish the remaining finding-by-finding consumer review against the exact register rows, then create the WP-02 finding/test/XWP disposition and receiving-package handoff crosswalk. Prioritize the full Project Assignment/session consumer inventory, bearer-token lifecycle, action and export authorization, and test-owner mapping. Keep all global statuses unchanged until their registered evidence is produced.
