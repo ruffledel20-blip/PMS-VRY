@@ -16,7 +16,7 @@ The application needs one coherent way to represent:
 
 These concepts are related but not interchangeable. A parent-child hierarchy does not, by itself, define schedule precedence. A schedule dependency does not change scope ownership. A schedule activity marked complete is not automatically an accepted deliverable.
 
-The current source has a five-level hierarchy, while Activity, Task and Sub-Task records can also participate in schedule calculations. The current CPM builder treats these records as schedule nodes and reads explicit dependency links; its CPM core does not infer schedule precedence from the hierarchy parent relationship. The CPM calculation uses integer baseline durations and whole-day lag/lead. The Gantt adapter conditionally maps CPM dates against an assigned Project calendar/version; the calendar mapping internals and resource-calendar treatment still require verification. The Activity-only fallback can also use the legacy predecessor field when no normalized dependency rows exist for a successor.
+The current source has a five-level hierarchy, while Activity, Task and Sub-Task records can also participate in schedule calculations. The current CPM builder treats these records as schedule nodes and reads explicit dependency links; its CPM core does not infer schedule precedence from the hierarchy parent relationship. The CPM calculation uses integer whole-working-day durations and lag/lead offsets. The Gantt adapter translates these offsets to dates using the assigned Project calendar/version; `Database.gs` applies configured working weekdays, excludes holidays, and honors date exceptions (which override weekday/holiday rules). Resource calendars/capacity are not applied by the current CPM model. Detailed calendar fields/history are already audited in `PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md`. The Activity-only fallback can also use the legacy predecessor field when no normalized dependency rows exist for a successor.
 
 ## 2. Recommended logical model
 
@@ -43,7 +43,7 @@ Use a separate directed schedule-dependency graph over the schedule-eligible hie
 - Every schedule activity must trace to exactly one terminal scope/work-package node and its deliverable/acceptance basis.
 - Do not permit a summary parent and its detailed children to earn or schedule the same work twice. When a parent is decomposed into children, the parent is a summary/roll-up item; its dates/progress are derived from the child work packages.
 - Project and Module are summary/scope containers, not CPM nodes. Activity/Task/Sub-Task are CPM nodes only when they are terminal work packages.
-- Milestones remain zero-duration control events and must be traceable to the schedule/scope they govern; WP-01 defines the relationship while WP-06 owns reporting and CPM implementation detail.
+- Milestones remain separate Project Controls records, Project-owned and optionally Module-scoped through `Main_WBS_ID`, with baseline/forecast/actual dates. They are not currently CPM nodes or direct typed schedule-dependency endpoints. Their current field and reporting contract is already audited in `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md` and `PROJECT_CONTROLS_REPORTING_AND_VALIDATION_AUDIT.md`. WP-01 must decide whether Module-level traceability is sufficient; do not add a direct work-package link or CPM milestone feature unless a demonstrated requirement justifies it.
 
 This model preserves the existing graph approach and does not imply a new physical table. The physical representation of typed predecessor/successor endpoints is WP-03's responsibility after the logical contract is approved.
 
@@ -75,7 +75,7 @@ This model preserves the existing graph approach and does not imply a new physic
 | Current source evidence | Required design disposition |
 |---|---|
 | `buildAppsScriptExecutionCpmSummary_` includes Activity, Task and Sub-Task records as nodes; the CPM helper reads IDs/durations/dependencies but not hierarchy parent fields as precedence. | Make schedule eligibility explicit; summary parent nodes must not double-count child work. |
-| `buildAppsScriptCpmSummary_` requires whole-number baseline durations and whole-day lag/lead. Its calendar note says weekends, holidays and resource calendars are not applied. | Align the schedule calendar model with project-assigned calendar/version; WP-06 owns detailed calculation implementation. No schedule should be called calendar-accurate until this is implemented and tested. |
+| `buildAppsScriptCpmSummary_` calculates whole-working-day offsets; `Database.gs` maps those offsets to dates using the assigned Project calendar's weekdays, holidays and exceptions. Resource calendars/capacity are not applied. | Preserve the existing Project-calendar mapping; verify its boundary cases in WP-08 offline tests. Do not describe it as resource-loaded scheduling. |
 | `apiSaveExecutionDependency` resolves node identity by unqualified ID across Activity/Task/Sub-Task and rejects cross-table text collisions. | Change the logical API contract to typed endpoints. WP-03 must determine a compatible physical representation; do not silently impose global ID uniqueness. |
 | Activity writer stores a legacy Predecessor_ID and dependency type/lag; normalized dependency records may supersede this field. | Establish one authoritative dependency source and a deterministic legacy adapter. Do not merge or resurrect inactive links. |
 | EVM evidence can reference multiple hierarchy-level identifiers and accepted outputs. | Define exact measurement attribution and parent/child anti-double-counting before EVM reports are accepted. |
@@ -92,24 +92,19 @@ This model preserves the existing graph approach and does not imply a new physic
 
 1. Confirm the leaf-only work-package/schedule rule and the derived summary behavior for parent Activity/Task nodes.
 2. Define the logical typed dependency endpoint shape and validate dependencies against terminal schedule-eligible nodes.
-3. Confirm how milestone records link to work packages, summary scope and Project.
+3. Confirm whether current Project-owned/optional Module-scoped milestone traceability is sufficient or whether a minimal typed work-package link is essential; current source has no direct terminal-node link.
 4. Define the minimum work-package attributes: output/scope, owner, schedule basis, resource/cost basis where applicable, progress method and acceptance criteria.
 5. Confirm the acceptance evidence link and exact EVM measurement attribution at the terminal work-package level.
-6. Confirm project calendar/version use in CPM and how current source fields map to the calendar model.
+6. Preserve the existing Project calendar/version date-mapping contract; verify the remaining history-integrity and resource-calendar boundaries using `PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md`.
 7. Define how existing parent-level schedule/dependency/progress/EVM records that conflict with leaf-only treatment are preserved as explicit exceptions or safely retained under a documented non-overlap rule.
 
-These are logical architecture decisions. Any required physical fields, tables, constraints or migration mapping must be handled in WP-03/WP-04, not invented in WP-01.
+Detailed source field and consumer evidence already exists in `PROJECT_CALENDAR_FIELD_AND_CONSUMER_AUDIT.md`, `SCHEDULE_DEPENDENCY_GRAPH_CONTRACT_AUDIT.md`, `ACTIVITY_FIELD_AND_DEPENDENCY_AUDIT.md`, `PROJECT_CONTROLS_AND_BASELINE_AUDIT.md`, `TASK_SUB_TASK_CONSUMER_AND_PERSISTENCE_AUDIT.md`, `QUALITY_AND_EXECUTION_RELATIONSHIP_AUDIT.md` and `EVM_AND_PMO_REPORTING_AUDIT.md`. WP-01 owns the integrated logical decisions only. These are logical architecture decisions. Any required physical fields, tables, constraints or migration mapping must be handled in WP-03/WP-04, not invented in WP-01.
 
 ## 6. Recommendation
 
 Adopt this model as the working direction for WP-01 design closure: **one canonical five-level scope/execution hierarchy, a separate typed schedule-dependency graph, explicit deliverable acceptance, and one non-duplicated progress/EVM measurement basis.** Keep existing source entities and IDs where possible. Freeze only after the seven items above have evidence-backed dispositions and all consumer paths are reconciled.
 
 No source code, test code, physical schema, live data, TEST/Production, migration or deployment was changed by this conceptual design note.
-
-
-## 7. Standards currency update — 2026-12-19
-
-Use ISO 21511:2026 (not the withdrawn 2018 edition) for WBS design. Use ISO 21508:2026 as the current EVM guidance reference, with ISO 21512:2024 and Amendment 1:2026 as supporting implementation guidance. ISO 21502:2020 remains the published project-management guidance edition while its revision is underway. The conceptual model remains a working recommendation; this reference update does not freeze the leaf-only schedule model or authorize schema changes.
 
 
 ## 7. Standards currency update — 2026-12-19
