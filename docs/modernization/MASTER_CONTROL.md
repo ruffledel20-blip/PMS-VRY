@@ -1,3 +1,11 @@
+## WORK-PACKAGE RECONCILIATION UPDATE — 2026-12-19
+
+The approved eight work-package definitions in §3 have been reconciled against the current Master Audit, component Dependency, Cross-Work-Package Dependency and Test/Acceptance registers. The authoritative detailed scope/crosswalk, assignment counts, register exceptions, current-status evidence and sequencing rules are recorded in [WORK_PACKAGE_RECONCILIATION.md](WORK_PACKAGE_RECONCILIATION.md).
+
+Use the original approved titles in §3. The latest evidence establishes WP-03 as AUDITING / bounded design closure, Gate 1 OPEN and Gates 2–6 NOT_STARTED; it does not establish current overall status for the other seven packages. Do not carry forward older package statuses as current. Register assignment totals are not unique finding/test totals. Blank or malformed control fields remain unresolved; no statuses, owners or mappings are to be guessed.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PPCS request context, endpoint map and audit adapter integration — 2026-12-17
 
 **Authoritative branch:** `modernization/control-baseline`.  
