@@ -1569,3 +1569,8 @@ Specify a safe same-Request_ID resume model that proves the no-commit/rollback s
 
 ---
 
+
+
+### WP-01 working leaf-work-package model — 2026-12-19
+
+The working recommendation in [WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md](WP01_CONCEPTUAL_SCOPE_SCHEDULE_MODEL.md) assigns scheduling and objective progress to terminal Activity/Task/Sub-Task work packages. Parent Activity/Task nodes with children are summary scope elements; Module is a grouping/summary container. Schedule dependencies are typed edges between eligible terminal work packages, never inferred from hierarchy. This remains subject to source-record and acceptance validation before WP-01 design freeze; existing parent-level records must be preserved and explicitly dispositioned.
