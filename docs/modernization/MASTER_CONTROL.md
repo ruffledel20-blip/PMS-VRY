@@ -1670,3 +1670,7 @@ The private RPC response-schema gap is now corrected: 108/108 private allowlist 
 ## WP-02 API CONTRACT AND CROSSWALK CHECKPOINT — 2026-12-19
 
 All 108 private allowlist endpoints now have explicit response schemas (109 total including the public deck reader), and the 108-row RPC endpoint authorization draft now exactly matches the private allowlist; the previously omitted `apiExportUnifiedPmoDigest` row is included. Seven new response-contract tests pass in full repository offline Actions run 50467099178 on source/test HEAD `cc07479de4c095a65258929550f4408efb9754e4`. PMS-API-002 remains OPEN and TST-API-001 remains NOT_STARTED pending formal acceptance review. The endpoint crosswalk remains DRAFT_NOT_APPROVED; no live TEST/Production acceptance is claimed.
+
+## WP-02 BEARER-TOKEN DEFERRED BOUNDARY — 2026-12-19
+
+Current Client Presentation source was revalidated and recorded in CLIENT_PRESENTATION_AUDIT.md §7 and WP02_BASELINE_ASSESSMENT.md §17. Generation remains blocked; the public reader retains exact-one-token/PUBLISHED checks and sanitized output but lacks expiry/revocation and owning-Project archived-state checks; Share_Token is stored plaintext. The reader's active-spreadsheet binding mismatch remains with PMS-SCH-031 / DEP-071 for the database/schema package. DEC-019 defers token lifecycle; no token-management implementation is authorized. TST-SEC-003 remains NOT_STARTED, XWP-023 OPEN, PMS-SEC-008 BLANK.
