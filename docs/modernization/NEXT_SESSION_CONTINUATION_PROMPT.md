@@ -1,3 +1,22 @@
+# AUTHORITATIVE CURRENT SESSION STATE — 2026-12-19
+
+**This header supersedes older checkpoint/status text below wherever it conflicts.** The continuation file is an append-only history and contains stale historical snapshots; always use the newest dated checkpoint and verify the live branch head before acting.
+
+- Authoritative branch: `modernization/control-baseline`.
+- WP-01: **COMPLETE — DESIGN CLOSED** under DEC-029.
+- WP-02: **ACTIVE — AUDITING**. No WP-02 findings, acceptance scenarios, dependencies or gate are closed.
+- Approved sequence: WP-01 → WP-02 → WP-03 → WP-04 → WP-05 → WP-06 → WP-07 → WP-08 → WP-09. WP-09 is live TEST verification/acceptance only after WP-01–WP-08 exit criteria and separate authorization.
+- Before continuing, read `WP02_BASELINE_ASSESSMENT.md` §§1–13 and `WP02_FINDING_TEST_XWP_TRACEABILITY_CROSSWALK.md`. Reuse the branch-wide permission, identity, PMO, migration and RPC audit corpus; do not repeat it.
+- The latest crosswalk reconciles 30 WP-02 finding assignments, 25 acceptance assignments and 23 XWP records, preserving blank statuses and unresolved/combined origins.
+- Current exact Security.gs counts: 108 private allowlist endpoints; 110 request-schema entries; 100 response-schema entries; nine private response-schema omissions; 60 idempotent endpoints; 29 explicit replay policies; 31 endpoints remain fail-closed. TST-API-001 still says eight missing response schemas and needs correction/reconciliation.
+- Reconcile TST-API-003/XWP-038, TST-SEC-005/XWP-025 and TST-SEC-003/XWP-023 with DEC-019's blocked/deferred dispatch, snapshot and bearer-token lifecycle boundaries before implementation.
+- The successful full offline Actions run 50456070695 tested source/test commit `4abdbfc1891662c615bd9b5ba91345d2eab36071`. The 46 commits to the reviewed documentation HEAD were documentation-only; this is not a fresh run on documentation HEAD and not live TEST acceptance.
+- No live TEST/DEVELOP/Production, permission rows, migration, deployment, or paid services are authorized. Preserve zero additional operating cost and all historical IDs/data.
+
+**Next exact action:** reconcile API response-schema acceptance, finish exact finding-to-test assertion mapping and XWP counterpart handoffs, then close WP-02 design evidence without changing register statuses by inference.
+
+---
+
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
 WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
