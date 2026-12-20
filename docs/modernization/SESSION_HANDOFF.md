@@ -10309,3 +10309,26 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 ---
 
+
+## CURRENT SESSION CHECKPOINT — Quality Acceptance Project-scope contract and progress fixture — 2026-12-20
+
+**Verified starting branch HEAD:** `a3b2da069771052f1bb644ec541ec51d25bc877b`
+**Test commit:** `4b2615b71efe55749ab2d95231312addf54a97d2`
+**Exact-commit offline CI:** GitHub Actions run [50643072522](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643072522) — queued at checkpoint creation; recheck final result and actual test counts.
+
+### Source-backed Project-scope reconciliation
+- Branch-wide review located the authoritative writer `Governance.gs apiRecordQualityAcceptance(projectId, payload)`.
+- The writer requires `Quality_Management.approve`, an active Project assignment, an existing active Project, and execution-node ownership/ancestry under the supplied Project_ID. It derives the stored `Project_ID` from the server-side `projectId` argument and writes Accepted records through the controlled save/audit helper.
+- `Database.gs recalculateProjectProgressEngine_(projectId)` reads only `Status === 'Accepted'` rows whose `Project_ID` exactly matches the requested Project_ID. This is consistent with the table being shared across Projects and the writer enforcing Project-scoped ownership. Foreign-Project records are out-of-scope inputs for the current Project's roll-up, not malformed references to be rejected by that Project's calculation.
+- Added an actual-engine fixture with one valid P-1 Accepted record and one malformed-but-foreign P-OTHER Accepted record. It verifies only P-1 quantity contributes, no cross-Project row blocks P-1 recalculation, and both source rows remain unchanged.
+- No application source behavior changed. No guessed mapping or cross-Project mutation was introduced.
+
+### Evidence limits / controls
+- The new fixture establishes the intended Project filter for progress aggregation; it does not prove all Project ownership paths, typed-node ambiguity, optional node-type/ID policy, all callers, complete write-set, read-back/rollback or live Apps Script/Sheets behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue remaining source-backed WP-02 progress-engine caller and write-set gaps. Do not create the WP-02 Exit Audit or advance to WP-03 until every exit criterion is evidenced.
+
+---
+
