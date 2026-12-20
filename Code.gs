@@ -2566,7 +2566,7 @@ function apiGetPortfolioData(filters) {
  * enforces the stricter Project_Register page policy on the server.
  */
 function apiGetProjectRegisterData(filters) {
-  const ctx = assertPageAccess_('Project_Register');
+  const ctx = assertPermission_('Projects', 'view', null);
   const options = filters || {};
   const includeArchived = isTruthySheetFlag_(options.includeArchived);
   if (includeArchived && !isPrivilegedProjectRole_(ctx.role)) {
