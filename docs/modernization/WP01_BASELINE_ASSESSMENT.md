@@ -3,7 +3,7 @@
 **Assessment date:** 2026-12-19  
 **Authoritative branch:** modernization/control-baseline  
 **Baseline commit reviewed:** f0ced41aefdf409634a27035ec8bcd20d62a1471  
-**Package status:** AUDITING — baseline assessment started; not closed  
+**Package status:** DESIGN CLOSED under DEC-029; see WP01_EXIT_AUDIT.md. Downstream implementation and acceptance remain open.  
 **Programme sequence:** WP-01 is the first active package under DEC-028. WP-02 through WP-08 follow in sequence; WP-09 is live TEST verification and acceptance after WP-01–WP-08 closure.
 
 ## 1. Purpose and boundary
