@@ -104,6 +104,23 @@ test('Weekly Reports export rechecks its own grant and filters to the selected P
   assert.equal(calls.audits[0][2], 'Weekly_Reports');
 });
 
+
+test('Database transfer UI is exposed only to trusted Administrator context and its handler denies before DOM access', () => {
+  assert.match(ui, /APP_STATE\.ctx && APP_STATE\.ctx\.isAdmin === true \? `[\s\S]*?Database Import \/ Export \(Admin\)/);
+  const handler = body(ui, 'openDatabaseTransferModal_');
+  assert.match(handler, /if \(!APP_STATE\.ctx \|\| APP_STATE\.ctx\.isAdmin !== true\)/);
+  assert.ok(handler.indexOf('alert(') < handler.indexOf("document.getElementById('database-transfer-modal')"));
+  let domReads = 0;
+  const sandbox = {
+    APP_STATE: { ctx: { isAdmin: false } },
+    alert() {},
+    document: { getElementById() { domReads++; return null; } }
+  };
+  vm.runInNewContext(handler + '\nthis.open = openDatabaseTransferModal_;', sandbox);
+  sandbox.open();
+  assert.equal(domReads, 0);
+});
+
 test('Progress and Weekly export/print controls are gated and use the server-side export boundary', () => {
   assert.match(ui, /const canExport = isLogs \? st\.permissions\.progressExport === true : st\.permissions\.weeklyExport === true;/);
   assert.match(ui, /\$\{canExport \? `[\s\S]*?Export Excel \/ CSV[\s\S]*?Print \/ Save PDF[\s\S]*?: ''\}/);
