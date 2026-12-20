@@ -1100,3 +1100,12 @@ Project-scope fixture in test commit `4b2615b71efe55749ab2d95231312addf54a97d2` 
 
 These narrow tests do not close PMS-SEC-025 / DEP-127 / XWP-063 or TST-SEC-015. Full caller authorization, exhaustive write-set, read-back/rollback and isolated TEST remain open; WP-02 remains ACTIVE — AUDITING.
 
+
+### 10.65 PMS-SEC-025 / DEP-127 / XWP-063 — progress engine write-then-throw compensation fixture (2026-12-20)
+
+Added a deterministic actual-engine failure-injection fixture in `tests/progress_engine_write_allowlist.test.js`. It injects an error after the Module derived-progress write has been applied, then exercises the actual `restoreProgressRowsIfUnchanged_()` compensation helper and verifies the persisted Project, Module, Activity and Task progress/input fields return to their original values. The test does not alter application source.
+
+Final test commit `a8fea5931056111e979502843924615ebeba54c3`; exact-commit offline CI [50646128600](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646128600) SUCCESS, **361/361**. The initial fixture attempt `cbf5fa8f0e354ca730f3362b1626e3090efb3ad6` failed because the harness omitted blank persisted progress-input fields and compared a transient in-memory hierarchy property as if persisted; corrected fixture passed.
+
+This establishes one offline write-then-throw compensation case only. Real Sheets read-back, partial batch semantics, concurrent foreign-change refusal, other failure boundaries, all caller authorization and isolated TEST remain open. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No exit audit or gate promotion is claimed.
+
