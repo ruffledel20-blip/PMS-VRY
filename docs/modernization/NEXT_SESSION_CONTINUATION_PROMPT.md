@@ -1,3 +1,22 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-014 archived Project metadata update guard reconciliation — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source/test evidence:** existing `Code.gs` `apiUpdateProject()` archived-state guard; regression added in `tests/security_rpc_target_controls.test.js` commit `92b1a266fdd8548a116b0aa51ee3d3470b31cb80`.
+**Exact-commit offline CI:** pending at checkpoint creation; verify Actions run for the test commit before claiming pass.
+
+- Branch-wide review reconfirmed HEAD `9aa5d21b56fa0b5648541f00fd6850c74efb8f69` before this tranche and inspected the complete 151-entry repository tree, all 25 root Apps Script source files, all 20 repository test files and the current WP-02 audit/test/dependency/cross-package registers.
+- Existing branch work was reused: the archived Project ordinary-update guard was already present. `apiUpdateProject()` loads the persisted Project, rejects `isProjectArchived_(existing)`, and does so before `saveRecordAndAuditUnderLock_()`. The prior PMS-SEC-014 finding text and XWP-052 evidence incorrectly said this guard was absent.
+- Added an offline source-contract regression asserting persisted-row lookup → archived-state denial → save/audit writer ordering.
+- Reconciled the PMS-SEC-014 Master Audit finding and XWP-052 current evidence. No finding, scenario, dependency or gate was closed/promoted. PMS-SEC-014 remains OPEN; TST-SEC-009 remains NOT_STARTED.
+- This correction is narrow. `apiArchiveProject()` still uses `Projects.edit` for both archive and restore; canonical independent `Projects.archive` / `Projects.restore` authorization and Project Register effective-action UI parity remain outstanding under DEC-013. Do not infer or migrate lifecycle grants.
+- The current branch also confirms PMS-SEC-007 remains blocked by the conflict between the no-delegation baseline in its finding and delegated-authoring language in TST-REF-011. Do not change either contract without a binding decision. PMS-SEC-019 remains blocked on public bootstrap invocation boundary/Script Properties ordering; PMS-SEC-022 remains blocked pending the WP-03 canonical lifecycle action contract.
+- Latest branch-wide CI before this tranche: HEAD `9aa5d21b56fa0b5648541f00fd6850c74efb8f69`, Actions run `50571462019`, SUCCESS. The new source/test commit requires its own exact-commit CI result.
+- No live endpoint, Apps Script runtime, spreadsheet, permission row, Script Property, migration, deployment, TEST/DEVELOP/Production environment or paid service was accessed or changed. Zero additional operating cost remains binding. WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for separately authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** verify the new exact-commit offline CI; continue WP-02 branch-wide reconciliation without repeating existing source fixes. Keep PMS-SEC-007 policy conflict and PMS-SEC-019/PMS-SEC-022 authorization blockers explicit; select the next source correction only where the binding contract supports it.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-020 generic approval outcome transition blocked — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
