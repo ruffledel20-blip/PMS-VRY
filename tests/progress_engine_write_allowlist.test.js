@@ -29,10 +29,10 @@ function functionSource(source, name) {
   throw new Error('Unterminated function ' + name);
 }
 
-function makeHarness() {
+function makeHarness(progressMethod) {
   const state = {
     project: {
-      Project_ID: 'P-1', Progress_Method: 'Approved Activity Weights',
+      Project_ID: 'P-1', Progress_Method: progressMethod || 'Approved Activity Weights',
       Overall_Planned_Progress: 7, Overall_Actual_Progress: 8,
       Updated_At: 'before', Project_Name: 'Preserve project metadata'
     },
@@ -192,4 +192,48 @@ test('progress engine limits Sub-Task writes to preserved input initialization u
   assert.equal(state.subTasks[0].Reported_Planned_Progress, 60);
   assert.equal(state.subTasks[0].Reported_Actual_Progress, 35);
   assert.equal(state.subTasks[0].SubTask_Name, 'Preserve Sub-Task metadata');
+});
+
+
+test('Quantity-Based Accomplishment derives actual progress from quantities and weights parent roll-ups by target quantity', () => {
+  const { state, run } = makeHarness('Quantity-Based Accomplishment');
+  state.activities[0].Target_Quantity = 100;
+  state.activities.push({
+    Project_ID: 'P-1', Activity_ID: 'A-2', Main_WBS_ID: 'M-1',
+    Target_Quantity: 300, Actual_Quantity: 150,
+    Planned_Progress: 80, Actual_Progress: 0,
+    Progress_Input_Initialized: false, Activity_Name: 'Preserve second Activity metadata'
+  });
+  state.tasks[0].Target_Quantity = 100;
+  state.tasks[0].Actual_Quantity = 40;
+
+  const result = run('P-1');
+
+  assert.equal(result.overallPlanned, 72.5);
+  assert.equal(result.overallActual, 47.5);
+  assert.equal(state.activities.find(row => row.Activity_ID === 'A-1').Actual_Progress, 40);
+  assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Actual_Progress, 50);
+  assert.equal(state.modules[0].Actual_Progress, 47.5);
+  assert.equal(state.project.Overall_Actual_Progress, 47.5);
+  assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Activity_Name, 'Preserve second Activity metadata');
+});
+
+test('Manually Approved WBS Weights enforces 100 percent sibling allocations through the hierarchy', () => {
+  const { state, run } = makeHarness('Manually Approved WBS Weights');
+  state.activities[0].Activity_Weight = 60;
+  state.activities.push({
+    Project_ID: 'P-1', Activity_ID: 'A-2', Main_WBS_ID: 'M-1',
+    Activity_Weight: 40, Planned_Progress: 80, Actual_Progress: 60,
+    Progress_Input_Initialized: false, Activity_Name: 'Preserve weighted Activity metadata'
+  });
+
+  const result = run('P-1');
+
+  assert.equal(result.overallPlanned, 62);
+  assert.equal(result.overallActual, 42);
+  assert.equal(state.modules[0].Planned_Progress, 62);
+  assert.equal(state.modules[0].Actual_Progress, 42);
+  assert.equal(state.project.Overall_Planned_Progress, 62);
+  assert.equal(state.project.Overall_Actual_Progress, 42);
+  assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Activity_Name, 'Preserve weighted Activity metadata');
 });
