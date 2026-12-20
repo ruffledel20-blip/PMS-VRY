@@ -996,3 +996,16 @@ The first bounded source implementation under the derived-progress census change
 Added `tests/execution_hierarchy_progress.test.js` to verify: (1) caller-owned input rows remain unchanged; (2) hierarchy update descriptors contain only `Planned_Progress` and `Actual_Progress`; and (3) expected Module and Project roll-up values remain unchanged. Exact-commit GitHub Actions run [50585050337](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50585050337) passed **343/343** tests on commit `aec148708f5cc01d5af12379641ddee5194436bb`.
 
 This is a bounded pure-calculator isolation test, not proof of the complete `recalculateProjectProgressEngine_()` write-set. It does not yet test preserved-input initialization fields, the 10 primary caller authorization paths, positive grant combinations, denial-before-write across all callers, Apps Script/Sheets read-back or rollback. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No live or historical data was accessed or changed.
+
+
+### 10.57 PMS-SEC-025 / DEP-127 / XWP-063 — derived progress engine write-set fixture (2026-12-20)
+
+Added `tests/progress_engine_write_allowlist.test.js`. It executes the actual private `recalculateProjectProgressEngine_()` with deterministic in-memory ports and the actual initialization, ownership and hierarchy calculator helpers. The exercised Project → Module → Activity → Task scenario asserts:
+- Activity and Task initialization writes are limited to `Reported_Planned_Progress`, `Reported_Actual_Progress` and `Progress_Input_Initialized`.
+- Activity, Task and Module derived writes are limited to `Planned_Progress` and `Actual_Progress`.
+- Project aggregate writes are limited to `Overall_Planned_Progress`, `Overall_Actual_Progress` and `Updated_At`.
+- An already initialized Activity's reported input snapshots are not rewritten; unrelated Project/Module/Activity/Task metadata is preserved.
+
+Exact-commit GitHub Actions run [50613597916](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613597916) passed **345/345** on source/test commit `46d3ee5533a1f5668c6dd795b2c0dafba688402f`.
+
+This fixture proves the observed write descriptors only for the exercised hierarchy and method. It does not exhaust alternative hierarchy shapes, all progress methods, ten public caller grant paths, partial-write/rollback behavior or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No live endpoint, spreadsheet, permission row or environment was accessed or changed.
