@@ -2,7 +2,7 @@
 
 **Authoritative branch:** `modernization/control-baseline`
 **Source/test evidence:** existing `Code.gs` `apiUpdateProject()` archived-state guard; regression added in `tests/security_rpc_target_controls.test.js` commit `92b1a266fdd8548a116b0aa51ee3d3470b31cb80`.
-**Exact-commit offline CI:** pending at checkpoint creation; verify Actions run for the test commit before claiming pass.
+**Exact-commit offline CI:** [GitHub Actions run 50571847222](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50571847222) — SUCCESS; **293 passed / 0 failed / 0 skipped** on test commit `92b1a266fdd8548a116b0aa51ee3d3470b31cb80`.
 
 - Branch-wide review reconfirmed HEAD `9aa5d21b56fa0b5648541f00fd6850c74efb8f69` before this tranche and inspected the complete 151-entry repository tree, all 25 root Apps Script source files, all 20 repository test files and the current WP-02 audit/test/dependency/cross-package registers.
 - Existing branch work was reused: the archived Project ordinary-update guard was already present. `apiUpdateProject()` loads the persisted Project, rejects `isProjectArchived_(existing)`, and does so before `saveRecordAndAuditUnderLock_()`. The prior PMS-SEC-014 finding text and XWP-052 evidence incorrectly said this guard was absent.
