@@ -75,7 +75,7 @@ The following is the recommended fail-closed design. It is a technical proposal 
 ### Action fields
 
 - Retain the existing seven action fields.
-- Add `Can_Archive` and `Can_Restore` for DEC-013.
+- **Superseded by the binding target grant model:** do not add `Can_Archive` or `Can_Restore` to the legacy `Role_Permissions` table. DEC-016 defines Assignment_ID-scoped `Permission_Grants` with `Resource_Key` and `Action_Key`; DEC-019 binds the nine-action applicability matrix. Archive/Restore must be represented as separate canonical Action_Key grants for Projects, Modules, Activities, Tasks and Sub_Tasks after WP-03 physical schema closure. No Edit-to-lifecycle inference or historical grant migration is permitted.
 - The PMO resource matrix proposes only one additional common action verb: `dispatch` for manual digest email sending. Deck generation uses `create`; bearer-token operations are separated into a `Client_Presentation_Tokens` resource using existing View/Edit/Archive actions. Add `Can_Dispatch` only if that resource/action matrix is approved; do not add generic `publish` or `manage_links` verbs without a source-backed need.
 - Unsupported actions for a resource resolve to DENY; the UI should display only applicable actions while preserving the canonical schema contract.
 
