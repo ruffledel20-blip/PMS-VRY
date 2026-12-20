@@ -3032,3 +3032,8 @@ Exact-commit offline CI [50579754190](https://github.com/ruffledel20-blip/PMS-VR
 `apiGetProjectRegisterData()` was the only direct backend caller of `assertPageAccess_()` and relied on the role-derived `Project_Register` page key. It now requires `assertPermission_('Projects', 'view', null)` before reading Project rows. The active index.html also derives `nav-register` visibility and `switchView('register')` authorization from effective `Projects.view`; other pageAccess keys remain role-derived.
 
 Offline VM tests verify denial before Project-row reads without Projects.view, assigned-Project filtering with the grant, and active-UI navigation/switchView parity. Exact-commit CI [50580133583](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580133583) passed **338/338**. This resolves only Project Register page access; the remaining page-to-resource mappings and full TST-SEC-001 acceptance remain open.
+## 73. Manual PMO digest dispatch fail-closed boundary — 2026-12-20
+
+`apiDispatchPmoDigestEmail()` now denies immediately under DEC-019 before permission checks, MailApp/GmailApp access, lock acquisition, Script Properties, source-table reads or audit writes. This prevents a Projects.view-only caller from sending arbitrary client-supplied content while no approved dispatch action or source Export manifest exists.
+
+Offline VM behavior regression confirms zero permission, mail, lock, property, source-read and audit calls. Exact-commit CI [50580049093](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580049093) passed **338/338**. Dispatch remains unavailable pending a binding capability decision, server-generated source manifest, exact source Export preflight, recipient validation and durable idempotency.
