@@ -97,16 +97,10 @@ test('Administrator role labels alone never create global authority or expose Ro
     },
     getCachedTableRecords_() { return []; },
     getTableRecords_() { return []; },
-    assertAdministrator_() {
-      const ctx = sandbox.getCurrentUserContext_();
-      return vm.runInNewContext(adminGuard + '\nthis.check = assertAdministrator_;', {
-        getCurrentUserContext_: () => ctx
-      }).check();
-    },
     safePhase12Rows_() { roleReads++; return []; },
     resolvePhase12TabName_() { roleReads++; return 'unused'; }
   };
-  vm.runInNewContext(adminHelper + '\n' + bootstrap + '\n' + roleApi +
+  vm.runInNewContext(adminGuard + '\n' + adminHelper + '\n' + bootstrap + '\n' + roleApi +
     '\nthis.isPhase12Admin = isPhase12AdminCtx_; this.bootstrap = apiGetBootstrapData; this.roleApi = apiGetRoleAccessAdminData;', sandbox);
   assert.equal(sandbox.isPhase12Admin({ role: 'Administrator', isAdmin: false, isGlobalViewer: false }), false);
   assert.equal(sandbox.isPhase12Admin({ role: 'Project Director', isAdmin: false, isGlobalViewer: false }), false);
