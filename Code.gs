@@ -2830,6 +2830,7 @@ function getProjectStatusBeforeArchive_(projectId) {
  * Archives or restores a project (soft-delete protection).
  */
 function apiArchiveProject(projectId, archiveFlag, reason) {
+  throw new Error('Project Archive/Restore is disabled until separate canonical Projects.archive and Projects.restore grants are implemented; Projects.edit is not sufficient.');
   if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');
   const mutationLock = LockService.getScriptLock();
   const ownsMutationLock = !mutationLock.hasLock();
