@@ -677,3 +677,20 @@ No maximum reason length was introduced because the current approved field contr
 ### 10.19 PMS-SEC-020 — generic approval outcome transition blocked (2026-12-20)
 
 `apiSaveProjectControlRecord()` now blocks generic Create/Edit requests that create a Deliverables or Approvals record with a final `Approval_Status`, change a non-final status to a final outcome, or change an existing final outcome to another status. The guard runs after Project/record ownership validation and before the generic save/audit writer. The final outcome sets are source-contract-specific: Deliverables = Approved, Approved with Comments, Rejected; Approvals = Approved, Approved with Conditions, Rejected. Unchanged final status remains permitted when editing unrelated metadata. This is a fail-closed mitigation, not a completed approval workflow: dedicated resource-specific Approve transition endpoints and their approved state/actor/reason/audit/idempotency contract remain outstanding. The new offline regression is in `tests/security_rpc_target_controls.test.js`; source commit `163bfcfd8fca5f103ea655fd1ff909e4e0537797`, test commit `ace384df2d44585000d08db8475e538bfad4e85a`. Exact-commit Actions status was not yet returned at checkpoint. PMS-SEC-020 remains OPEN; TST-SEC-022 remains NOT_STARTED. No live record or endpoint was accessed.
+
+
+### 10.26 PMS-SEC-026 / XWP-064 — Change Management transition UI action parity (2026-12-20)
+
+A current-source review of `renderGovernanceModule_()` confirmed that the Change Management draft-create form and its transition form were both exposed only when `Change_Management.create` was true. This did not match `apiTransitionChangeRequest()`: Submitted/InReview/Withdrawn transitions require `Change_Management.edit`, while Approved/Rejected transitions require `Approvals.approve`.
+
+Corrected the active UI to:
+- show draft creation only with `Change_Management.create`;
+- show the transition form when the actor has the relevant Edit or Approve capability;
+- offer Submitted/InReview/Withdrawn only with `Change_Management.edit`;
+- offer Approved/Rejected only with `Approvals.approve`;
+- retain the existing backend authorization and workflow validation as the authoritative enforcement boundary.
+
+Added an offline source-contract regression checking the exact UI grants and confirming the backend transition action split. This is a narrow Change Management correction. Action Register, Meetings transition, Document Control and Quality Management form groups still require independent per-operation UI/backend parity review. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED. No live endpoint or record was accessed, no environment or historical data was changed, and no paid service was used.
+
+Source commit: `a2c7fd99f2f9e3481ef5868ab52e83da129410e9` (UI source file commit).
+Test commit: `f3b0e624f2f9e3481ef5868ab52e83da129410e9` (offline source-contract regression; exact-commit Actions verification pending at checkpoint time).
