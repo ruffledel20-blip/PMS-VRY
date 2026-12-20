@@ -1030,3 +1030,24 @@ This evidence does not cover Accepted Quantity-Based Accomplishment evidence, Du
 Actual-engine offline fixtures now cover Accepted Quantity-Based Accomplishment and Duration-Based Weighting. Accepted Quantity-Based Accomplishment confirms only Accepted quality records contribute, Pending records are ignored, and accepted leaf quantities roll up through the hierarchy without mutating source acceptance records. An additional negative fixture rejects a zero accepted quantity before any progress write. Duration-Based Weighting confirms Baseline_Duration is used for hierarchy weighting and verifies expected roll-up values. Exact-commit offline CI run [50617083907](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50617083907) passed **351/351**. The earlier accepted-quantity-only commit's exact run [50617013399](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50617013399) passed 349/349.
 
 This evidence does not exhaust malformed/duplicate/cross-project/non-leaf acceptance references, all empty hierarchy shapes, all ten public callers' grant combinations, partial-write/read-back/rollback or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No live endpoint, spreadsheet, permission row or environment was accessed or changed.
+
+
+## CURRENT SESSION CHECKPOINT — duplicate accepted-quantity identity rejection — 2026-12-20
+
+**Verified branch HEAD before test commit:** `c68454bb7793bb6e01c0eea7cf9b82bedb1960af`  
+**Test commit / current verified branch HEAD:** `d00e246913d2b53b8c8f36bcd7df7c5024c0cec1`  
+**Exact-commit offline CI:** [GitHub Actions run 50631451424](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50631451424) — SUCCESS.
+
+### Work implemented
+- Added an actual-engine negative fixture to `tests/progress_engine_write_allowlist.test.js` with two Accepted quality records sharing the same `Acceptance_ID`.
+- Verified the engine rejects duplicate accepted identity before any progress write and leaves both source acceptance rows unchanged.
+- This exercises the existing source guard at `Database.gs` accepted-quantity validation; no application source behavior was changed.
+
+### Evidence limits / controls
+- This is deterministic offline evidence for duplicate accepted IDs only. It does not close the malformed-row, ancestry, leaf-only, all-caller authorization, partial-write/read-back/rollback, or live Apps Script/Sheets evidence gaps.
+- WP-02 remains ACTIVE — AUDITING. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. No Work Package, finding, dependency, acceptance scenario, or gate was closed/promoted.
+- WP-01 remains design-closed only with implementation/acceptance outstanding. WP-09 remains reserved for separately authorized live TEST verification and acceptance.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration, or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue source-backed negative tests for accepted-quantity ancestry and malformed/incomplete input, then test caller-specific authorization only where the canonical contract is explicit. Keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
+
