@@ -94,7 +94,7 @@ test('Public Client Deck bearer links deny archived, missing or ambiguous owning
           String(project.Project_Status || '').toLowerCase() === 'archived'));
       }
     };
-    vm.runInNewContext(reader + '\\nthis.read = apiGetPublishedClientDeckByToken;', sandbox);
+    vm.runInNewContext(reader + '\nthis.read = apiGetPublishedClientDeckByToken;', sandbox);
     return { result: sandbox.read(suppliedToken), reads };
   }
   const active = run([{ Project_ID: 'P-1', Project_Status: 'Active' }]);
