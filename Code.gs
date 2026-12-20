@@ -7313,6 +7313,9 @@ function apiExportScopedDatasetCsv(datasetKey, projectId) {
       return copy;
     });
   };
+  if (key === 'schedule') {
+    throw new Error('Composite schedule CSV export is disabled until all eight canonical source Export grants can be independently resolved and preflighted.');
+  }
   if (key === 'workload') {
     if (!pid) throw new Error('Project_ID is required to export Team Workload.');
     moduleName = 'Team_Workload'; auditCtx = assertPermission_('Team_Workload', 'export', pid);
@@ -7331,7 +7334,7 @@ function apiExportScopedDatasetCsv(datasetKey, projectId) {
     rows = readExportRows(resolvePhase12TabName_('financials')).filter(r => String(r.Project_ID || '').trim() === pid);
     assertUniqueFinancialIdsForRollup_(rows, 'Financial CSV export');
     filename = 'financials_' + pid + '.csv'; auditModule = 'Financials'; auditRecordId = pid; auditDescription = 'Exported financials CSV';
-  } else if (['schedule', 'progress', 'weekly_reports', 'quality', 'evm'].indexOf(key) !== -1) {
+  } else if (['progress', 'weekly_reports', 'quality', 'evm'].indexOf(key) !== -1) {
     if (!pid) throw new Error('Project_ID is required to export ' + key + '.');
     const exportConfig = {
       schedule: {
