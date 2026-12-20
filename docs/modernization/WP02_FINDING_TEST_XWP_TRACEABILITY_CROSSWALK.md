@@ -1091,3 +1091,12 @@ Added actual-engine fixture in `tests/progress_engine_write_allowlist.test.js` w
 
 This resolves the Project-filter interpretation only; it does not close PMS-SEC-025, DEP-127, XWP-063 or TST-SEC-015. All-caller authorization, complete engine write-set, optional/ambiguous typed-node contract, read-back/rollback and isolated TEST evidence remain outstanding. WP-02 remains ACTIVE — AUDITING.
 
+
+### 10.64 PMS-SEC-025 / DEP-127 / XWP-063 — ambiguous accepted child execution references (2026-12-20)
+
+Source-backed contract reconciliation: `Governance.gs apiRecordQualityAcceptance()` rejects more than one selected child target (`Sub_Activity_ID` and `Task_ID`) before write. The progress engine previously selected the first populated child reference and ignored the second. Updated `Database.gs recalculateProjectProgressEngine_()` to reject multiple populated child target fields before any progress write; `Activity_ID` remains allowed as ancestry when one child target is present. Added an actual-engine negative fixture proving fail-closed rejection and unchanged source row. Source correction `1185b6afd3a467f16ed2b29d3f2186edfcbcecbd`; test commit `f12d8fccc2bb0440082d8be5b6ba0fed69c46800`; exact-commit CI [50643207774](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643207774) test step passed **359/359** (recheck terminal job).
+
+Project-scope fixture in test commit `4b2615b71efe55749ab2d95231312addf54a97d2` passed [50643072522](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643072522), **359/359**. It confirms a foreign-Project Accepted row is excluded from the requested Project's roll-up and left unchanged.
+
+These narrow tests do not close PMS-SEC-025 / DEP-127 / XWP-063 or TST-SEC-015. Full caller authorization, exhaustive write-set, read-back/rollback and isolated TEST remain open; WP-02 remains ACTIVE — AUDITING.
+
