@@ -10332,3 +10332,25 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 ---
 
+
+## CURRENT SESSION CHECKPOINT — ambiguous Quality Acceptance target guard — 2026-12-20
+
+**Source/test commit:** `f12d8fccc2bb0440082d8be5b6ba0fed69c46800`
+**Source correction commit:** `1185b6afd3a467f16ed2b29d3f2186edfcbcecbd`
+**Exact-commit offline CI:** [GitHub Actions run 50643207774](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643207774) — test step completed successfully; **359 passed / 0 failed / 0 skipped** (job cleanup was still in progress at last check; recheck terminal run status).
+
+### Work implemented
+- Source inspection confirmed `Governance.gs apiRecordQualityAcceptance()` rejects more than one selected child target (`Sub_Activity_ID` and `Task_ID`) before writing, while `Database.gs recalculateProjectProgressEngine_()` previously selected the first populated child reference and silently ignored the second.
+- Corrected the progress-engine validation to reject multiple populated child execution references before any progress write. The Activity_ID remains allowed as derived ancestry when one child reference is present; the guard targets ambiguity between the two child-target fields.
+- Added an actual-engine negative fixture with both child references populated and a matching typed pair. It verifies fail-closed rejection before writes and preservation of the source acceptance row.
+- The prior Project-scope fixture passed on exact test commit `4b2615b71efe55749ab2d95231312addf54a97d2`, run [50643072522](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643072522): **359/359 passed**. It verifies P-1 accepted quantity contributes while a malformed P-OTHER record is excluded from P-1 calculation and remains unchanged.
+
+### Evidence limits / controls
+- These tests establish Project filtering and multiple-child-reference rejection for the exercised engine path. They do not close all typed-node validation, every public caller's authorization, the complete derived-write allowlist, partial-write/read-back/rollback or live Apps Script/Sheets behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue the remaining source-backed caller-specific authorization and engine write-set/rollback gaps. Keep WP-02 open; do not create its Exit Audit or advance to WP-03 until all exit evidence is complete.
+
+---
+
