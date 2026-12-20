@@ -142,3 +142,8 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # Source correction 1185b6afd3a467f16ed2b29d3f2186edfcbcecbd; test commit f12d8fccc2bb0440082d8be5b6ba0fed69c46800.
 # Exact-commit offline CI run 50643217331: 360 passed, 0 failed, 0 skipped.
 # Progress engine now rejects both Sub_Activity_ID and Task_ID being populated; actual-engine fixture verifies rejection before writes and unchanged source row. No finding, dependency, scenario or WP closed.
+
+# 2026-12-20 checkpoint: progress engine write-then-throw compensation fixture
+# Test commit a8fea5931056111e979502843924615ebeba54c3; exact-commit offline CI run 50646128600 SUCCESS: 361 passed, 0 failed, 0 skipped.
+# Deterministic actual-engine fixture injects write-then-throw after Module derived write and verifies persisted Project/Module/Activity/Task progress/input fields restored. No source behavior changed.
+# Real Sheets read-back, partial batch semantics, concurrent foreign-change refusal, all callers and isolated TEST remain open. No finding/scenario/WP/gate closed.
