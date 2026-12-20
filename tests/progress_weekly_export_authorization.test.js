@@ -161,6 +161,35 @@ test('Weekly Reports export rechecks its own grant and filters to the selected P
 });
 
 
+
+test('Project Register exposes Create/Edit forms and row actions only for the matching Projects grants', () => {
+  const grantHelper = body(ui, 'hasProjectActionGrant_');
+  const sandbox = { APP_STATE: { ctx: { isAdmin: false, permissions: { Projects: { create: true, edit: false } } } } };
+  vm.runInNewContext(grantHelper + '\nthis.hasGrant = hasProjectActionGrant_;', sandbox);
+  assert.equal(sandbox.hasGrant('create'), true);
+  assert.equal(sandbox.hasGrant('edit'), false);
+  sandbox.APP_STATE.ctx.isAdmin = true;
+  assert.equal(sandbox.hasGrant('restore'), true);
+
+  assert.match(ui, /const canEditProjects = hasProjectActionGrant_\('edit'\);/);
+  assert.match(ui, /const editDisabled = archived \|\| !canEditProjects;/);
+  assert.match(ui, /card\.classList\.toggle\('hidden', !canCreate && !\(canEdit && editingId\)\);/);
+
+  const editHandler = body(ui, 'startEditProject');
+  assert.match(editHandler, /if \(!hasProjectActionGrant_\('edit'\)\)/);
+  assert.ok(editHandler.indexOf("alert('Projects Edit permission is required.')") < editHandler.indexOf("document.getElementById('editing-project-id')"));
+  let domReads = 0;
+  const denied = {
+    APP_STATE: { ctx: { isAdmin: false, permissions: { Projects: { edit: false } } } },
+    hasProjectActionGrant_: () => false,
+    alert() {},
+    document: { getElementById() { domReads++; return { value: '' }; } }
+  };
+  vm.runInNewContext(editHandler + '\nthis.edit = startEditProject;', denied);
+  denied.edit({ Project_ID: 'P-1' });
+  assert.equal(domReads, 0);
+});
+
 test('Database transfer UI is exposed only to trusted Administrator context and its handler denies before DOM access', () => {
   assert.match(ui, /APP_STATE\.ctx && APP_STATE\.ctx\.isAdmin === true \? `[\s\S]*?Database Import \/ Export \(Admin\)/);
   const handler = body(ui, 'openDatabaseTransferModal_');
