@@ -9795,6 +9795,17 @@ function apiGetPublishedClientDeckByToken(token) {
     return { success: false, error: 'Presentation not found or link has been archived.' };
   }
 
+  // A public bearer link is not valid after its owning Project is archived.
+  // Missing or ambiguous Project ownership fails closed; never infer scope.
+  const projectId = String(found.Project_ID || '').trim();
+  if (!projectId) return { success: false, error: 'Presentation not found or link has been archived.' };
+  const projectMatches = (readSheetObjectsSafe_('Projects') || []).filter(function (project) {
+    return String(project && project.Project_ID || '').trim() === projectId;
+  });
+  if (projectMatches.length !== 1 || isProjectArchived_(projectMatches[0])) {
+    return { success: false, error: 'Presentation not found or link has been archived.' };
+  }
+
   const storedDeck = JSON.parse(found.Deck_JSON || '{}');
   const publicSlides = Array.isArray(storedDeck.slides) ? storedDeck.slides.map(function (slide) {
     slide = slide && typeof slide === 'object' ? slide : {};
