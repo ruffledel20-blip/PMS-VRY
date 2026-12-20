@@ -919,3 +919,10 @@ Both endpoints now require an exact case-insensitive match between authenticated
 Added offline VM behavior tests for the dedicated and generic endpoints, including legacy display-name-only rows, missing actor email, foreign Project rows, exact owner match, audit and no-row outcomes. Exact-commit offline CI: [run 50579387185](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579387185) — SUCCESS; **334 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, PMS-SEC-007 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This narrows export disclosure but does not resolve stable User_ID-based Progress Log edit ownership, historical identity reconciliation or isolated TEST acceptance. No Progress Log row or environment was accessed or changed.
+### 10.47 PMS-SEC-003 / TST-SEC-001 — trusted Administrator database-transfer UI entry (2026-12-20)
+
+The PMO Tools database import/export entry previously appeared to all users, even though backend transfer operations already checked trusted Administrator identity. The active index.html now renders the entry only when the session context has identity-derived `isAdmin === true`; `openDatabaseTransferModal_()` independently denies non-Administrators before any DOM lookup or modal creation.
+
+Offline VM regression verifies the non-Administrator handler returns before DOM access. Exact-commit CI: [run 50579403710](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579403710) — SUCCESS; **334 passed / 0 failed / 0 skipped**. The same suite includes exact actor-email ownership tests for both dedicated and generic Progress exports; legacy display-name fallback is not accepted.
+
+PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the database-transfer UI visibility sub-gap and adds no new transfer capability. Server-side trusted-Administrator checks remain authoritative; actual owner/editor and isolated TEST boundary acceptance remains outstanding. No backup, import, export, Drive copy, spreadsheet or environment was accessed or changed.
