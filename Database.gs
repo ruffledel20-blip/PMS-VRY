@@ -1569,6 +1569,9 @@ function recalculateProjectProgressEngine_(projectId) {
         const subActivityId = String(row.Sub_Activity_ID || '').trim();
         const taskId = String(row.Task_ID || '').trim();
         const activityId = String(row.Activity_ID || '').trim();
+        if ([subActivityId, taskId].filter(Boolean).length > 1) {
+          throw new Error('Accepted quality quantity ' + acceptanceId + ' has ambiguous execution-node references.');
+        }
         const refs = subActivityId ? [['SUB_ACTIVITY', subActivityId, subById]] :
           taskId ? [['TASK', taskId, taskById]] :
           activityId ? [['ACTIVITY', activityId, activityById]] : [];
