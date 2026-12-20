@@ -739,10 +739,11 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const access = (APP_STATE.ctx && APP_STATE.ctx.pageAccess) || {};
       const register = document.getElementById('nav-register');
       const users = document.getElementById('nav-users');
-      if (register) register.classList.toggle('hidden', access.Project_Register !== true);
+      const canViewProjectRegister = hasProjectActionGrant_('view');
+      if (register) register.classList.toggle('hidden', !canViewProjectRegister);
       if (users) users.classList.toggle('hidden', access.Users_Permissions !== true);
       if (access.Users_Permissions !== true && document.getElementById('view-users') && !document.getElementById('view-users').classList.contains('hidden')) switchView('portfolio');
-      if (access.Project_Register !== true && document.getElementById('view-register') && !document.getElementById('view-register').classList.contains('hidden')) switchView('portfolio');
+      if (!canViewProjectRegister && document.getElementById('view-register') && !document.getElementById('view-register').classList.contains('hidden')) switchView('portfolio');
       const headerAdd = document.getElementById('btn-header-add-user');
       if (headerAdd) headerAdd.classList.add('hidden');
       const pmoTools = document.getElementById('phase13-header-actions');
@@ -766,7 +767,7 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const access = (APP_STATE.ctx && APP_STATE.ctx.pageAccess) || {};
       if (viewName === 'portfolio' && access.Portfolio !== true) { alert('You are not authorized to access the portfolio dashboard.'); return; }
       if (viewName === 'project' && access.Project_Overview !== true) { alert('You are not authorized to access project workspaces.'); return; }
-      if (viewName === 'register' && access.Project_Register !== true) { alert('You are not authorized to access the Project Register.'); return; }
+      if (viewName === 'register' && !hasProjectActionGrant_('view')) { alert('Projects View permission is required for the Project Register.'); return; }
       if (viewName === 'users' && access.Users_Permissions !== true) { alert('Only Administrators can access Users and Permissions.'); return; }
       if (viewName === 'project' && (!APP_STATE.selectedProjectId || !APP_STATE.allProjects.some(p => String(p.Project_ID) === String(APP_STATE.selectedProjectId)))) { alert('Select an assigned project workspace first.'); return; }
       ['portfolio', 'register', 'project', 'users'].forEach(v => {
