@@ -185,7 +185,7 @@ test('Progress UI separates approval from schedule synchronization', () => {
 
 
 test('Weighted progress endpoint enforces each permission gate before project writes', () => {
-  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  const endpointStart = code.indexOf('function apiRecalculateWeightedProgress(');\n  const endpointEnd = code.indexOf('\\nfunction apiQuickUpdateGanttActivity(', endpointStart);\n  const endpoint = code.slice(endpointStart, endpointEnd);
   const scheduleGate = endpoint.indexOf("assertPermission_('Project_Schedule', 'edit', projectId)");
   const projectGate = endpoint.indexOf("assertPermission_('Projects', 'edit', pid)");
   const qualityGate = endpoint.indexOf("assertPermission_('Quality_Management', 'view', pid)");
@@ -198,7 +198,7 @@ test('Weighted progress endpoint enforces each permission gate before project wr
 });
 
 test('Weighted progress endpoint rollback is conditional and field-scoped', () => {
-  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  const endpointStart = code.indexOf('function apiRecalculateWeightedProgress(');\n  const endpointEnd = code.indexOf('\\nfunction apiQuickUpdateGanttActivity(', endpointStart);\n  const endpoint = code.slice(endpointStart, endpointEnd);
   assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.ACTIVITIES/);
   assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.SUB_ACTIVITIES/);
   assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.TASKS/);
