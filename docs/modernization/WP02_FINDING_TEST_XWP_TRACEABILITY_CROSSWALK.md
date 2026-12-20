@@ -1082,3 +1082,12 @@ Added actual-engine offline negative fixtures in `tests/progress_engine_write_al
 
 Combined accepted-quantity offline cases now include missing/duplicate Acceptance_ID, non-positive quantity, inconsistent Activity ancestry, non-leaf Task/Activity target, and execution node type/ID mismatch. This is not full caller, write-set, authorization, partial-write/read-back/rollback or live TEST acceptance. Foreign-project row handling remains unresolved pending authoritative Quality Acceptance writer/ownership contract. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 NOT_STARTED; WP-02 ACTIVE — AUDITING.
 
+
+### 10.63 PMS-SEC-025 / DEP-127 / XWP-063 — Quality Acceptance Project scope and foreign-Project filtering (2026-12-20)
+
+Branch-wide source reconciliation located `Governance.gs apiRecordQualityAcceptance(projectId, payload)`: the writer requires Quality_Management.approve, an active Project assignment and active Project, validates execution-node ownership/ancestry against the supplied Project_ID, and persists that server-supplied Project_ID. `Database.gs recalculateProjectProgressEngine_(projectId)` intentionally selects Accepted records whose Project_ID exactly matches the requested Project. Foreign-Project records are therefore excluded from this Project's roll-up rather than treated as malformed same-Project evidence.
+
+Added actual-engine fixture in `tests/progress_engine_write_allowlist.test.js` with one valid P-1 Accepted record and one malformed-but-foreign P-OTHER Accepted record. It verifies only P-1 quantity contributes, the foreign row does not block P-1 recalculation, and source rows remain unchanged. Test commit `4b2615b71efe55749ab2d95231312addf54a97d2`; exact-commit CI [50643072522](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643072522) queued at checkpoint creation; recheck.
+
+This resolves the Project-filter interpretation only; it does not close PMS-SEC-025, DEP-127, XWP-063 or TST-SEC-015. All-caller authorization, complete engine write-set, optional/ambiguous typed-node contract, read-back/rollback and isolated TEST evidence remain outstanding. WP-02 remains ACTIVE — AUDITING.
+
