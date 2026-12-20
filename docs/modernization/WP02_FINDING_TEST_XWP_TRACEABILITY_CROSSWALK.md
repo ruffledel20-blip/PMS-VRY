@@ -1109,3 +1109,12 @@ Final test commit `a8fea5931056111e979502843924615ebeba54c3`; exact-commit offli
 
 This establishes one offline write-then-throw compensation case only. Real Sheets read-back, partial batch semantics, concurrent foreign-change refusal, other failure boundaries, all caller authorization and isolated TEST remain open. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No exit audit or gate promotion is claimed.
 
+
+### 10.66 PMS-SEC-025 / DEP-127 / XWP-063 — concurrent derived-field change during progress rollback (2026-12-20)
+
+Added an actual-engine failure-injection fixture that applies the Module progress write, simulates a concurrent external change to Activity.Actual_Progress, then throws. The test verifies `restoreProgressRowsIfUnchanged_()` refuses to overwrite the conflicting Activity field while restoring uncontested Module and Task changes. No application source behavior changed.
+
+Test commit `fa958272661819bf152e7a57aecddf1fdcb741ac`; exact-commit offline CI [50646272469](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646272469) SUCCESS, **362/362**. Preceding exact write-then-throw compensation fixture passed [50646128600](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646128600), **361/361**.
+
+These tests remain deterministic offline evidence; they do not prove real Sheets read-back/cache invalidation, partial batch semantics, all failure boundaries, every caller's authorization or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No exit audit or gate promotion is claimed.
+
