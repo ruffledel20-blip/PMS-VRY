@@ -157,3 +157,39 @@ test('progress engine preserves pre-initialized user inputs and does not rewrite
   assert.equal(state.activities[0].Reported_Actual_Progress, 15);
   assert.equal(state.activities[0].Activity_Name, 'Preserve activity metadata');
 });
+
+
+test('progress engine limits Sub-Task writes to preserved input initialization under nested Task parents', () => {
+  const { state, run } = makeHarness();
+  state.subTasks.push({
+    Project_ID: 'P-1', Task_ID: 'ST-1', Parent_Type: 'SUB_ACTIVITY', Parent_ID: 'T-1',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
+    Task_Weight: 100, Planned_Progress: 60, Actual_Progress: 35,
+    Progress_Input_Initialized: false, SubTask_Name: 'Preserve Sub-Task metadata'
+  });
+
+  const result = run('P-1');
+  const writes = state.writes.map(write => ({
+    kind: write.kind,
+    tab: write.tab,
+    fields: write.kind === 'batch'
+      ? write.updates.map(item => Object.keys(item.updates).sort())
+      : Object.keys(write.updates).sort()
+  }));
+
+  assert.deepEqual(JSON.parse(JSON.stringify(writes)), [
+    { kind: 'batch', tab: 'Activities', fields: [['Progress_Input_Initialized', 'Reported_Actual_Progress', 'Reported_Planned_Progress']] },
+    { kind: 'batch', tab: 'Sub_Activities', fields: [['Progress_Input_Initialized', 'Reported_Actual_Progress', 'Reported_Planned_Progress']] },
+    { kind: 'batch', tab: 'Tasks', fields: [['Progress_Input_Initialized', 'Reported_Actual_Progress', 'Reported_Planned_Progress']] },
+    { kind: 'batch', tab: 'Activities', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'batch', tab: 'Sub_Activities', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'batch', tab: 'Modules', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'single', tab: 'Projects', fields: ['Overall_Actual_Progress', 'Overall_Planned_Progress', 'Updated_At'] }
+  ]);
+
+  assert.equal(result.overallPlanned, 60);
+  assert.equal(result.overallActual, 35);
+  assert.equal(state.subTasks[0].Reported_Planned_Progress, 60);
+  assert.equal(state.subTasks[0].Reported_Actual_Progress, 35);
+  assert.equal(state.subTasks[0].SubTask_Name, 'Preserve Sub-Task metadata');
+});
