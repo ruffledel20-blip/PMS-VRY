@@ -157,7 +157,7 @@ The table preserves the register status exactly. “BLANK” means the source st
 | PMS-SEC-007 | DESIGN_REQUIRED | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-008 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-009 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
-| PMS-SEC-010 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-010 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-005 |
 | PMS-SEC-011 | OPEN | CRITICAL | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-012 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-001 |
@@ -311,7 +311,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-007 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-008 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
 | PMS-SEC-009 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-010 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
+| PMS-SEC-010 | TST-SEC-005 | Master Audit acceptance criteria names deferred snapshot capture/read denial before storage access |
 | PMS-SEC-011 | TST-SEC-006 | Finding acceptance criteria explicitly requires direct browser-call denial before spreadsheet access, owner/editor execution only against isolated TEST, and rejection of Production-bound targets |
 | PMS-SEC-012 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-API-002 | TST-API-001 | Explicit in finding acceptance criteria |
@@ -334,7 +334,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 20 of 30 finding rows explicitly name at least one acceptance scenario; 10 of 30 remain unmapped at the finding-row level. The 15 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
+**Result (reconciled 2026-12-20):** 21 of 30 finding rows explicitly name at least one acceptance scenario; 9 of 30 remain unmapped at the finding-row level. The 16 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-005, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
@@ -855,3 +855,9 @@ To prevent overbroad disclosure while the target Assignment-scoped grant schema/
 Added an offline VM behavior test that invokes the actual export endpoint with counters for permission checks, spreadsheet access, source reads and audit writes; all remain zero. Exact-commit offline CI: [run 50577188245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50577188245) — SUCCESS; **319 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-016 and DEP-014 remain OPEN; TST-SEC-018 remains NOT_STARTED. The complete schedule export feature may be restored only after WP-03/WP-05 implement the canonical Assignment_ID-scoped Permission_Grants resolver and the endpoint preflights all eight grants before any source read, with positive full-grant and independent negative-grant acceptance. No live export, spreadsheet, record, permission row or environment was accessed or changed; no paid service was used.
+
+### 10.39 PMS-SEC-010 / TST-SEC-005 — PMO snapshot capture/read denial before storage access (2026-12-20)
+
+Both public PMO snapshot APIs are explicitly deferred under DEC-019. A VM behavior regression now invokes the actual apiCapturePmoSnapshot() and apiGetSnapshotsAndTemplatesData() functions with counters around ScriptLock, SpreadsheetApp, source/table reads, metrics calculation and audit writes. Both functions throw before every counter increments.
+
+Exact-commit offline CI: [run 50577379943](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50577379943) — SUCCESS; **320 passed / 0 failed / 0 skipped**. PMS-SEC-010 is recorded OPEN and TST-SEC-005 remains NOT_STARTED. This proves the current deferral boundary only; it does not accept future global-viewer or project-scoped snapshot reads. Before re-enabling, implement DEC-019 scope controls and verify isolated TEST. No snapshot row, spreadsheet, endpoint, or environment was accessed or changed.
