@@ -5604,6 +5604,7 @@ function apiGetProgressAndWeeklyReports(projectId) {
   const proj = canViewProjects ? findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid) : null;
 
   const progPerms = progCtx.permissions['Progress'] || {};
+  const schedulePerms = progCtx.permissions['Project_Schedule'] || {};
   const wkPerms = progCtx.permissions['Weekly_Reports'] || {};
 
   return {
@@ -5628,6 +5629,7 @@ function apiGetProgressAndWeeklyReports(projectId) {
       progressCreate: Boolean(progPerms.create),
       progressEdit: Boolean(progPerms.edit),
       progressApprove: Boolean(progPerms.approve),
+      projectScheduleEdit: Boolean(schedulePerms.edit),
       progressExport: Boolean(progPerms.export),
       weeklyView: canViewWeekly,
       weeklyCreate: Boolean(wkPerms.create),
