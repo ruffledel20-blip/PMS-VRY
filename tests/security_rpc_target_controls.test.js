@@ -339,7 +339,7 @@ test('Unified PMO Digest UI requests a separate server-authorized export before 
 test('Derived progress and Gantt updates use the adopted canonical authorization resources', () => {
   const recalc = body(code, 'apiRecalculateWeightedProgress');
   assert.match(recalc, /assertPermission_\('Project_Schedule', 'edit'/);
-  assert.match(recalc, /requestedProgressMethod !== String\(project\.Progress_Method/);
+  assert.match(recalc, /requestedProgressMethod !== originalProgressMethod/);
   assert.match(recalc, /assertPermission_\('Projects', 'edit'/);
   assert.match(recalc, /effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment'/);
   assert.doesNotMatch(recalc, /assertPermission_\('WBS_Schedule'/);
