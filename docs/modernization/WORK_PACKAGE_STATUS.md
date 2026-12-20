@@ -3,7 +3,7 @@
 **Authoritative branch:** `modernization/control-baseline`
 **Source commit:** `843b6027b9aee435977640c3dcd875c8f78ae319`
 **Test commit:** `cb4fd5d98553fec7854af24d5f90e2096ad5a09a`
-**Exact-commit offline CI:** GitHub Actions run `50573206964` — in progress at checkpoint creation; verify exact-commit result.
+**Exact-commit offline CI:** [GitHub Actions run 50573206964](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50573206964) — SUCCESS; **296 passed / 0 failed / 0 skipped** on exact test commit `cb4fd5d98553fec7854af24d5f90e2096ad5a09a`.
 
 - Re-verified branch head after prior PMS-SEC-007 work and re-read the current continuation/control/decision/work-package/handoff and WP-02 audit/test/dependency/XWP registers.
 - Current source already contains direct writer Boolean guards in `apiArchiveProject()`, `apiSetWbsRecordArchived()`, `apiArchiveExecutionRecord()` and `apiReviewProgressLog()`; each rejects non-Boolean values before lock acquisition. Did not duplicate or rewrite these existing guards.
