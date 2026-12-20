@@ -83,6 +83,19 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Administrator Role Permissions Matrix renders every action field and remains explicitly read-only', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceAdminContent_');
+  assert.match(renderer, /Object\.keys\(roleRows\[0\]\)\.filter\(h => h === 'Role_Name' \|\| h === 'Module_Name' \|\| h\.indexOf\('Can_'\) === 0\)/);
+  assert.doesNotMatch(renderer, /Object\.keys\(roleRows\[0\]\)\.slice\(0,\s*8\)/);
+  assert.match(renderer, /Read-only reference view/);
+  const api = body(code, 'apiGetRoleAccessAdminData');
+  assert.match(api, /rolePermissions: isAdmin \? roleRows : \[\]/);
+  assert.doesNotMatch(api, /updateRecordById_|saveRecordAndAuditUnderLock_|writeAuditLog_/);
+  const clientDeck = read('ClientDeck.html');
+  assert.doesNotMatch(clientDeck, /Role Permissions Matrix/);
+});
+
 test('Project Archive/Restore fails closed before lock or mutation while canonical grants are unavailable', () => {
   const lifecycle = body(code, 'apiArchiveProject');
   const counters = { locks: 0, permissions: 0, projectReads: 0, writes: 0, audits: 0 };
