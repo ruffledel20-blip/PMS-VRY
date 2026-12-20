@@ -5072,89 +5072,28 @@ function apiRecalculateWeightedProgress(projectId, newProgressMethod) {
       assertPermission_('Quality_Management', 'view', pid);
     }
 
-    const rollbackFields = {
-      project: ['Progress_Method', 'Updated_At', 'Overall_Planned_Progress', 'Overall_Actual_Progress'],
-      main: ['Planned_Progress', 'Actual_Progress'],
-      execution: ['Planned_Progress', 'Actual_Progress', 'Reported_Planned_Progress',
-        'Reported_Actual_Progress', 'Progress_Input_Initialized']
-    };
-    const snapshotRows = function (tabName, idField, fields, optional) {
-      const rows = optional && typeof getOptionalTableRecords_ === 'function'
-        ? (getOptionalTableRecords_(tabName) || []) : (getTableRecords_(tabName) || []);
-      return rows.filter(function (row) { return String(row.Project_ID || '').trim() === pid; }).map(function (row) {
-        const snapshot = { Project_ID: row.Project_ID };
-        snapshot[idField] = row[idField];
-        fields.forEach(function (field) { snapshot[field] = row[field]; });
-        return snapshot;
-      });
-    };
-    const captureExpected = function (tabName, idField, fields, optional) {
-      const rows = optional && typeof getOptionalTableRecords_ === 'function'
-        ? (getOptionalTableRecords_(tabName) || []) : (getTableRecords_(tabName) || []);
-      const expected = {};
-      rows.filter(function (row) { return String(row.Project_ID || '').trim() === pid; }).forEach(function (row) {
-        const id = String(row[idField] || '').trim();
-        if (!id || Object.prototype.hasOwnProperty.call(expected, id)) {
-          throw new Error(tabName + ' contains missing or duplicate IDs during recalculation rollback preparation.');
-        }
-        expected[id] = {};
-        fields.forEach(function (field) { expected[id][field] = row[field]; });
-      });
-      return expected;
-    };
-    const snapshots = {
-      project: snapshotRows(DB_CONFIG.TABS.PROJECTS, 'Project_ID', rollbackFields.project, false),
-      main: snapshotRows(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID', rollbackFields.main, false),
-      activities: snapshotRows(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', rollbackFields.execution, false),
-      subActivities: snapshotRows(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID', rollbackFields.execution, true),
-      tasks: snapshotRows(DB_CONFIG.TABS.TASKS, 'Task_ID', rollbackFields.execution, true)
-    };
     const priorAuditIds = (getTableRecords_(DB_CONFIG.TABS.AUDIT_LOGS) || []).filter(function(row) {
       return String(row.Action || '') === 'RECALCULATE_PROGRESS' &&
         String(row.Module_Name || '') === 'WBS_Schedule' && String(row.Record_ID || '') === pid;
     }).map(function(row) { return String(row.Audit_ID || '').trim(); });
     let summary = null;
     let engineCompleted = false;
-    let expectedAfter = null;
     try {
       if (requestedProgressMethod && requestedProgressMethod !== originalProgressMethod) updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, {
         Progress_Method: requestedProgressMethod, Updated_At: getNowTimestamp_()
       });
       summary = recalculateProjectProgressEngine_(pid);
       engineCompleted = true;
-      expectedAfter = {
-        project: captureExpected(DB_CONFIG.TABS.PROJECTS, 'Project_ID', rollbackFields.project, false),
-        main: captureExpected(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID', rollbackFields.main, false),
-        activities: captureExpected(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', rollbackFields.execution, false),
-        subActivities: captureExpected(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID', rollbackFields.execution, true),
-        tasks: captureExpected(DB_CONFIG.TABS.TASKS, 'Task_ID', rollbackFields.execution, true)
-      };
       writeAuditLog_(ctx, 'RECALCULATE_PROGRESS', 'Project_Schedule', pid, null, summary, 'Weighted progress roll-up executed');
       return { success: true, summary: summary };
     } catch (error) {
       const rollbackErrors = [];
       function attempt(label, action) { try { action(); } catch (e) { rollbackErrors.push(label + ': ' + e.message); } }
-      if (engineCompleted && expectedAfter) {
-        attempt('Project progress fields', function() {
-          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.PROJECTS, 'Project_ID',
-            snapshots.project, expectedAfter.project, pid);
-        });
-        attempt('Module progress fields', function() {
-          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID',
-            snapshots.main, expectedAfter.main, pid);
-        });
-        attempt('Activity progress and preserved inputs', function() {
-          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID',
-            snapshots.activities, expectedAfter.activities, pid);
-        });
-        attempt('Task progress and preserved inputs', function() {
-          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID',
-            snapshots.subActivities, expectedAfter.subActivities, pid);
-        });
-        attempt('Sub-Task progress and preserved inputs', function() {
-          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.TASKS, 'Task_ID',
-            snapshots.tasks, expectedAfter.tasks, pid);
-        });
+      if (engineCompleted) {
+        // The engine has already committed its own conditionally protected writes.
+        // Do not take a fresh after-image here: an intervening manual Sheet edit
+        // could otherwise be mistaken for an engine value and overwritten.
+        rollbackErrors.push('Progress recalculation completed before audit failure; automatic progress rollback was refused to protect intervening edits.');
       } else if (requestedProgressMethod && requestedProgressMethod !== originalProgressMethod) {
         // The engine owns and conditionally compensates its own progress writes.
         // Only compensate the endpoint's preceding method change here.
