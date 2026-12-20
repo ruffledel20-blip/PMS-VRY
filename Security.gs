@@ -1092,7 +1092,7 @@ const API_V2_REQUEST_SCHEMAS_ = Object.freeze({
   apiSaveProjectWbsDepth: { args: [{ type: 'string' }, { type: 'integer' }] },
   apiQuickUpdateGanttActivity: { args: [{ type: 'string' }, { type: 'object' }] },
   apiSaveProgressLog: { args: [{ type: 'string' }, { type: 'object' }, { type: 'boolean', optional: true, nullable: true }] },
-  apiReviewProgressLog: { args: [{ type: 'string' }, { type: 'string' }, { type: 'string' }, { type: 'boolean', optional: true, nullable: true }] },
+  apiReviewProgressLog: { args: [{ type: 'string' }, { type: 'string' }, { type: 'string' }, { type: 'boolean' }] },
   apiSaveWeeklyReport: { args: [{ type: 'string' }, { type: 'object' }] },
   apiSaveTeamWorkloadAssignment: { args: [{ type: 'string' }, { type: 'object' }] },
   apiSaveFinancialItem: { args: [{ type: 'string' }, { type: 'object' }] },
