@@ -68,11 +68,11 @@ test('every private allowlisted RPC endpoint has an explicit response schema', (
   const match = security.match(/var PMS_API_ALLOWLIST_ = (\[[\s\S]*?\]);/);
   assert.ok(match, 'private API allowlist must exist');
   const allowlist = JSON.parse(match[1]);
-  assert.equal(allowlist.length, 108);
-  assert.equal(new Set(allowlist).size, 108);
+  assert.equal(allowlist.length, 109);
+  assert.equal(new Set(allowlist).size, 109);
   const missing = allowlist.filter(endpoint => !Object.prototype.hasOwnProperty.call(sandbox.schemas, endpoint));
   assert.deepEqual(missing, []);
-  assert.equal(Object.keys(sandbox.schemas).length, 109); // 108 private endpoints + public deck reader.
+  assert.equal(Object.keys(sandbox.schemas).length, 110); // 109 private endpoints + public deck reader.
 });
 
 test('the nine previously missing endpoints have endpoint-specific response contracts', () => {
