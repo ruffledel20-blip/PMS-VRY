@@ -83,6 +83,28 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Project Archive/Restore fails closed before lock or mutation while canonical grants are unavailable', () => {
+  const lifecycle = body(code, 'apiArchiveProject');
+  const counters = { locks: 0, permissions: 0, projectReads: 0, writes: 0, audits: 0 };
+  const sandbox = {
+    LockService: { getScriptLock() { counters.locks++; return { hasLock: () => true }; } },
+    assertPermission_() { counters.permissions++; return {}; },
+    findRecordRowById_() { counters.projectReads++; return {}; },
+    saveRecordAndAuditUnderLock_() { counters.writes++; },
+    writeAuditLog_() { counters.audits++; }
+  };
+  vm.runInNewContext(lifecycle + '\nthis.archiveProject = apiArchiveProject;', sandbox);
+  assert.throws(() => sandbox.archiveProject('PRJ-1', true, 'approved reason'),
+    /Project Archive\/Restore is disabled until separate canonical Projects\.archive and Projects\.restore grants/);
+  assert.throws(() => sandbox.archiveProject('PRJ-1', false, 'approved reason'),
+    /Project Archive\/Restore is disabled until separate canonical Projects\.archive and Projects\.restore grants/);
+  assert.deepEqual(counters, { locks: 0, permissions: 0, projectReads: 0, writes: 0, audits: 0 });
+  const register = body(read('index.html'), 'renderRegisterTable');
+  assert.doesNotMatch(register, /onclick="archiveProject\(/);
+  assert.match(register, /Archive\/Restore is temporarily unavailable/);
+  assert.match(register, /Edit \(archived\)/);
+});
+
 test('Deferred PMO snapshot capture and read APIs deny before lock, spreadsheet or table access', () => {
   const capture = body(code, 'apiCapturePmoSnapshot');
   const reader = body(code, 'apiGetSnapshotsAndTemplatesData');
