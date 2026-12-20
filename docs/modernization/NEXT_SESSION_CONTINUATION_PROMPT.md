@@ -3533,3 +3533,23 @@ Re-verify the live branch head, then continue WP-02 branch-wide current-source/f
 
 ---
 
+## CURRENT SESSION CHECKPOINT — accepted quantity node identity / non-leaf Activity fixtures — 2026-12-20
+
+**Test commit:** `c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d`
+**Exact-commit offline CI:** [run 50639635842](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50639635842) — queued at checkpoint creation; recheck before reporting final status.
+
+### Work implemented
+- Added actual-engine negative fixtures for inconsistent `Execution_Node_Type`, inconsistent `Execution_Node_ID`, and Accepted quantity targeting a non-leaf Activity.
+- Each fixture asserts rejection before any progress write and preservation of the source Quality Acceptance row.
+- These tests exercise existing guards in `Database.gs`; no application source behavior changed.
+
+### Evidence limits / controls
+- Accepted-quantity offline negative coverage now includes missing/duplicate identity, non-positive quantity, inconsistent Activity ancestry, non-leaf Task and Activity targets, and node type/ID mismatches.
+- Foreign-project Accepted rows remain a contract question because the engine filters by Project_ID before validation. Reconcile the Quality Acceptance writer/ownership contract before changing or declaring this behavior defective.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, scenario or Work Package was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production, migration or deployment was accessed or changed. No paid service was used.
+
+**Next exact action:** reconcile project-scope ownership for Quality Acceptance; then continue only remaining source-backed acceptance quantity and caller/write-set gaps. Do not create WP-02 Exit Audit until every exit criterion is evidenced.
+
+---
+
