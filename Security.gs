@@ -358,9 +358,10 @@ function seedDefaultPermissions_() {
 }
 
 /**
- * Public, owner-run bootstrap for a fresh Role_Permissions sheet.
- * This deliberately initializes only the RBAC reference matrix; it does not
- * run the broader database migration or modify users, credentials, or audit history.
+ * Disabled legacy permission-bootstrap compatibility stub.
+ * The source-era Role_Permissions matrix is not safe to seed under the approved
+ * canonical resource/action contract. This entry point intentionally fails
+ * closed until the replacement bootstrap and isolated TEST boundary are approved.
  */
 function initializeDefaultRolePermissions() {
   // The legacy permission bootstrap targets the source-era Role_Permissions
