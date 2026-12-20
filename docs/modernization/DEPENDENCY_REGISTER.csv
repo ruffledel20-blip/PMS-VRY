@@ -12,7 +12,7 @@ DEP-010,Code.gs,ExecutionHierarchyProgress.gs,Hierarchy contract,Save/update/pro
 DEP-011,Governance.gs,Code.gs,Hierarchy and ownership contract,Quality/approval/governance references must resolve through canonical ancestry,OPEN,VERIFIED_CURRENT_SOURCE
 DEP-012,EVM.gs,Code.gs,Execution/schedule contract,EVM evidence must use canonical execution references while preserving schedule baseline boundaries,OPEN,CARRIED_FORWARD
 DEP-013,ChangeSet.gs,Code.gs,Deletion and archive contract,Generic and dedicated delete/archive paths must share reference-integrity validation,OPEN,CARRIED_FORWARD
-DEP-014,Code.gs,Reporting/export UI,Reporting contract,Report/export field names and permission identifiers must match canonical schema and permission matrix,OPEN,CARRIED_FORWARD
+DEP-014,Code.gs,Reporting/export UI,Reporting contract,Report/export field names and permission identifiers must match canonical schema and permission matrix; composite schedule CSV remains disabled until all eight canonical source Export grants can be independently preflighted before reads,OPEN,CARRIED_FORWARD
 DEP-015,Presentation.html,index.html,Frontend contract,UI forms/tables/filters/navigation must consume canonical entity and field names,OPEN,CARRIED_FORWARD
 DEP-016,API Request Ledger,Change Set Journal,Audit contract,Ledger/journal schema and read-after-write verification must survive migration and refactor,OPEN,CARRIED_FORWARD
 DEP-017,Migration/reconciliation,TEST database,Environment contract,Migration is rehearsed and reconciled in isolated TEST before production authorization,NOT_STARTED,CARRIED_FORWARD
