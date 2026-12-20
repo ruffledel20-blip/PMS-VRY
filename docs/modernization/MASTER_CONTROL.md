@@ -2391,3 +2391,11 @@ PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 NOT_STARTED; WP-02 ACTI
 
 ---
 
+## CURRENT SESSION CHECKPOINT — accepted quantity node identity / leaf targeting — 2026-12-20
+
+Test commit `c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d` adds actual-engine negative fixtures for mismatched `Execution_Node_Type`, mismatched `Execution_Node_ID`, and Accepted quantity targeting a non-leaf Activity. All assert fail-closed behavior before progress writes and unchanged source acceptance rows. Existing `Database.gs` guards are exercised; application source was not changed. Exact-commit CI [50639635842](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50639635842) was queued at checkpoint creation; recheck.
+
+Offline accepted-quantity negative coverage now includes identity presence/uniqueness, positive quantity, ancestry, leaf-targeting and node type/ID consistency. Foreign-project row treatment remains unresolved pending authoritative Quality Acceptance writer/ownership contract reconciliation. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 NOT_STARTED; WP-02 ACTIVE — AUDITING. No live environment or paid service used.
+
+---
+
