@@ -1,3 +1,21 @@
+## CURRENT SESSION CHECKPOINT — PMS-API-006 / XWP-039 Boolean contract reconciliation — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source commit:** `843b6027b9aee435977640c3dcd875c8f78ae319`
+**Test commit:** `cb4fd5d98553fec7854af24d5f90e2096ad5a09a`
+**Exact-commit offline CI:** GitHub Actions run `50573206964` — in progress at checkpoint creation; verify exact-commit result.
+
+- Re-verified branch head after prior PMS-SEC-007 work and re-read the current continuation/control/decision/work-package/handoff and WP-02 audit/test/dependency/XWP registers.
+- Current source already contains direct writer Boolean guards in `apiArchiveProject()`, `apiSetWbsRecordArchived()`, `apiArchiveExecutionRecord()` and `apiReviewProgressLog()`; each rejects non-Boolean values before lock acquisition. Did not duplicate or rewrite these existing guards.
+- Found and fixed one remaining request-schema mismatch: `API_V2_REQUEST_SCHEMAS_.apiReviewProgressLog` declared `applyToSchedule` optional and nullable although the writer requires an actual Boolean. It is now required and non-null.
+- Added offline regression coverage for all four writer guards, their request schema Boolean requirements and dispatcher validation path.
+- Reconciled PMS-API-006 and XWP-039 evidence; both remain OPEN. TST-API-004 remains NOT_STARTED pending behavioral true/false and invalid string/number/null/object checks through direct authenticated RPC, legacy `apiDispatch` and `apiDispatchV2`, with proof of no side effects.
+- No endpoint, audit row, Apps Script runtime, spreadsheet or environment was accessed. No historical data changed. No paid service used. WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for final authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** verify Actions run `50573206964` for exact test commit `cb4fd5d98553fec7854af24d5f90e2096ad5a09a`; record pass/fail and test count. Continue WP-02 branch-wide audit without duplicating existing mitigations.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-007 Progress Log attribution mitigation — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
