@@ -1118,3 +1118,14 @@ Test commit `fa958272661819bf152e7a57aecddf1fdcb741ac`; exact-commit offline CI 
 
 These tests remain deterministic offline evidence; they do not prove real Sheets read-back/cache invalidation, partial batch semantics, all failure boundaries, every caller's authorization or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No exit audit or gate promotion is claimed.
 
+
+
+### 10.67 PMS-SEC-025 / DEP-127 / XWP-063 — weighted progress public endpoint permission and rollback boundary (2026-12-20)
+
+The public Gantt UI invokes `apiRecalculateWeightedProgress()`. Source inspection confirms three gates: `Project_Schedule.edit` for recalculation; `Projects.edit` additionally when changing `Progress_Method`; and `Quality_Management.view` additionally for Accepted Quantity-Based Accomplishment. Source-level regression tests assert these gates occur before the first Project write.
+
+The former endpoint catch block restored full Activity/Sub-Activity/Task records unconditionally. A fresh post-engine after-image is not a safe expected state because a manual Sheet edit between engine return and read-back could be mistaken for an engine write. The outer full-record rollback was removed. Engine-owned conditional compensation remains responsible for failures inside the engine; if the engine succeeds and the later audit write fails, the endpoint refuses unsafe outer rollback and surfaces an explicit audit-transaction failure. A requested Progress_Method change is conditionally restored only when the engine itself fails and the field still matches the requested value.
+
+Final source/test commit `1582b622e332314e49041fa9277767cb71ff9e3c`; exact-commit offline CI [50648812339](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50648812339) SUCCESS, **364/364**. New tests are source-contract assertions; no dynamic endpoint harness or live Sheets evidence is claimed. An engine-success/audit-failure can leave the completed roll-up applied without a success audit, and this remains a non-atomic acceptance gap.
+
+PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, scenario, dependency, Work Package or gate closed/promoted.
