@@ -422,3 +422,23 @@ test('Meetings UI gates creation and lifecycle transitions by Create, Edit and A
   const backend = body(read('Governance.gs'), 'apiTransitionMeetingRecord');
   assert.match(backend, /targetStatus === 'Closed' \? 'approve' : 'edit'/);
 });
+
+
+test('Document Control UI gates revision creation, edit actions, receipt and approval by exact grants', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  assert.match(renderer, /tabName === 'Document Control' && \(canEditModule \|\| canApproveModule\)/);
+  const documentBranch = renderer.slice(renderer.indexOf("} else if (tabName === 'Document Control') {"),
+    renderer.indexOf("} else {", renderer.indexOf("} else if (tabName === 'Document Control') {")));
+  assert.match(documentBranch, /\(canCreate \? '<form onsubmit="submitGovernanceForm_\(event, \\\'document\\\'\)"/);
+  assert.match(documentBranch, /if \(canEditModule\) documentActionOptions\.push\('<option value="submit">Submit for review<\/option>'\)/);
+  assert.match(documentBranch, /if \(canApproveModule\) documentActionOptions\.push\('<option value="approve">Approve<\/option><option value="reject">Reject<\/option>'\)/);
+  assert.match(documentBranch, /documentActionOptions\.length \? '<form onsubmit="submitGovernanceForm_\(event, \\\'document-transition\\\'\)"/);
+  assert.match(documentBranch, /\(canEditModule \? '<form onsubmit="submitGovernanceForm_\(event, \\\'transmittal-receipt\\\'\)"/);
+  const backend = read('Governance.gs');
+  assert.match(body(backend, 'apiCreateDocumentRevision'), /assertPermission_\('Document_Control', 'create', projectId\)/);
+  assert.match(body(backend, 'apiSubmitDocumentRevisionForReview'), /assertPermission_\('Document_Control', 'edit', projectId\)/);
+  assert.match(body(backend, 'apiAcknowledgeDocumentTransmittal'), /assertPermission_\('Document_Control', 'edit', projectId\)/);
+  assert.match(body(backend, 'apiApproveDocumentRevision'), /assertPermission_\('Document_Control', 'approve', projectId\)/);
+  assert.match(body(backend, 'apiRejectDocumentRevision'), /assertPermission_\('Document_Control', 'approve', projectId\)/);
+});
