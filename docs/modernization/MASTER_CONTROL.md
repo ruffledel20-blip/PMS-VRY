@@ -1,3 +1,26 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-025 derived-progress caller census — 2026-12-20
+
+**Verified live branch HEAD:** `2f74090d06c2c62e539809ba09f6fd6f3a80d268`  
+**Last source/test commit:** `afa79906e183f01bd3cbc8176b5a852032262982`  
+**Latest complete offline regression:** [GitHub Actions run 50581620311](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581620311) — SUCCESS; **340 passed / 0 failed / 0 skipped**. The run's head was `c90cc451aeb1a392f54bc8a7e3797f56c6928a4d`; subsequent changes through the current HEAD are documentation-only.
+
+### Work recorded
+- Completed a branch-wide static caller census of `recalculateProjectProgressEngine_()` across `Code.gs`, `Database.gs` and `ExecutionHierarchyProgress.gs`.
+- Found 16 call expressions in `Code.gs`: 10 primary endpoint paths and 6 rollback/compensation paths. The function definition is in `Database.gs`; no call expression exists in `ExecutionHierarchyProgress.gs`.
+- Recorded the current initiating permission/preflight and rollback boundaries for each primary caller in `PMS_SEC_025_DERIVED_PROGRESS_CALLER_CENSUS.md`; added crosswalk §10.55.
+- Distinguished explicit canonical gates from source-era `WBS_Schedule` / `Schedule_Activities` and privileged-role gates. No legacy alias or role check was declared equivalent to the target Assignment-scoped grant contract.
+- Identified the intended engine write scope: preserved progress-input initialization fields, derived hierarchy progress fields, and Project aggregate progress/timestamp fields. The exhaustive field allowlist remains unverified.
+
+### Evidence limits and current state
+- This was a static/documentation-only tranche. No source or test code changed; no new tests were run.
+- TST-SEC-015 still covers only explicit `apiRecalculateWeightedProgress()` denial preflights. Positive caller combinations, exact engine write-set, caller-by-caller behavior, partial-write/read-back/rollback and isolated TEST remain outstanding.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. WP-02 remains ACTIVE — AUDITING. No finding, dependency, test, package or gate was closed/promoted.
+- No live Apps Script/Sheets, TEST/DEVELOP/Production environment, permission row, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** add deterministic offline behavior fixtures for each primary caller and assert the exact derived-field allowlist, positive grant combinations, denial-before-write, and safe partial-write/rollback behavior. Preserve canonical grant resolver dependencies; do not claim live TEST acceptance or create a passing WP-02 Exit Audit from offline evidence alone.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — WP-02 security/authorization reconciliation — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
