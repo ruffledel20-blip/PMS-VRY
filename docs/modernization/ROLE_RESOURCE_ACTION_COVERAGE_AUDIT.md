@@ -3000,3 +3000,11 @@ Following explicit user approval, an offline-only correction tranche was committ
 **Unresolved and still blocking security completion:** completed idempotency replay reauthorization and exact record-ownership policies; endpoint-by-endpoint semantic completion of nested request schemas; dynamic registry authorization and remaining report/CSV export and response-sensitivity controls. Do not report these as complete. The existing crosswalk and register statuses remain draft/open; no new audit/test/dependency IDs or guessed mappings were introduced.
 
 No live services, grants, historical data, Script Properties, triggers, emails, TEST/DEVELOP or Production resources were accessed or modified. No new cost or paid service was introduced.
+
+## 72. Identity-derived global Administrator hardening — 2026-12-20
+
+A focused review found two role-label fallbacks in the active source: isPhase12AdminCtx_ accepted Role_Name='Administrator' even when trusted identity flags were false, and apiGetBootstrapData derived isAdmin/isGlobalViewer from ctx.role. Both have been corrected. isPhase12AdminCtx_ now requires ctx.isAdmin===true and ctx.isGlobalViewer===true; apiGetBootstrapData copies only those identity-derived flags; apiGetRoleAccessAdminData calls assertAdministrator_ before reading Role_Permissions or Users.
+
+Added VM behavior regression using an authenticated-looking context with role='Administrator' but isAdmin=false/isGlobalViewer=false. The bootstrap response has no global scope, the role matrix API denies, and no Role_Permissions/Users read occurs. Exact-commit offline CI run 50578963054 passed 325/325.
+
+This correction removes only role-label-based global authority. It does not resolve the separate privileged Project Director/Project Manager/APM role gates, PMO candidate resource/action mapping, system metadata, Client Presentation source Export, digest dispatch, archive/restore or report/export UI gaps. Those remain governed by PMS-SEC-003/DEP-100 and the approved canonical permission contract. No new PMO resource/action was added.
