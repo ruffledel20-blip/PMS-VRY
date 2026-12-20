@@ -218,6 +218,8 @@ test('Project Register exposes Create/Edit forms and row actions only for the ma
   assert.equal(sandbox.hasGrant('restore'), true);
 
   assert.match(ui, /const canEditProjects = hasProjectActionGrant_\('edit'\);/);
+  assert.match(ui, /const canViewProjectRegister = hasProjectActionGrant_\('view'\);/);
+  assert.match(ui, /viewName === 'register' && !hasProjectActionGrant_\('view'\)/);
   assert.match(ui, /const editDisabled = archived \|\| !canEditProjects;/);
   assert.match(ui, /card\.classList\.toggle\('hidden', !canCreate && !\(canEdit && editingId\)\);/);
 
