@@ -133,6 +133,12 @@ This contract supplies the policy/interface detail for existing scenarios; it cr
 
 TST-SEC-017–024 remain NOT_STARTED. PMS-SEC-016/018/019/020/021 remain OPEN pending implementation and their registered acceptance evidence. PMS-SEC-007 remains blocked by its policy conflict; PMS-SEC-008 remains deferred under DEC-019. No policy gap is silently resolved by this document.
 
+### 5.1 Legacy Role_Permissions administration surface boundary
+
+The current Role Permissions Matrix is a read-only reference, not a grant editor. The active index.html view displays Role_Name, Module_Name and every available Can_* action field without fixed column slicing and states that grant changes are unavailable. ClientDeck.html contains no role matrix; Presentation.html is absent from the current branch. No grant/revoke write endpoint is approved against the legacy Role_Permissions table.
+
+Do not add write controls or infer canonical action semantics from legacy columns. A grant/revoke workflow may be implemented only after WP-03 approves the canonical Permission_Grants resource/action/Assignment scope, uniqueness and seed contract, and the write path has strict trusted-Administrator authorization, reason capture, audit, read-back and rollback behavior.
+
 ## 6. Explicit exclusions and evidence boundary
 
 - No new permission resource, PMO capability, bearer-token lifecycle, delegation policy, approval stage, schema field, or feature is approved here.
