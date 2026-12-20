@@ -1,3 +1,22 @@
+## CURRENT SESSION CHECKPOINT — PMS-API-008 durable idempotency Project scope reconciliation — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified starting HEAD:** `8f276c36b198cd6c7795bca79d18bb1562af03ba`
+**Test commit:** `e2ccf77f6453a943ecb7d9b5f7d33a0214c92c0a`
+**Exact-commit offline CI:** [GitHub Actions run 50572063575](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50572063575) — SUCCESS; **293 passed / 0 failed / 0 skipped**.
+
+- Branch-wide re-read found PMS-API-008's reported source gap was already corrected: `Security.gs` `idempotencyProjectScope_()` maps `apiArchiveExecutionRecord` to zero-based argument index 2. `dispatchIdempotentMutationV2_()` consumes the derived Project_ID, includes it in the actor/endpoint/Project/key Scope_Key digest, stores it in the IN_PROGRESS ledger row, includes it in reservation identity and verifies the reservation after-image before invoking the business endpoint.
+- The previous offline test asserted only that the positional index mapping existed. Strengthened it to assert the full mapping-to-dispatch-to-Scope_Key-to-ledger-reservation path, including read-back verification.
+- Reconciled PMS-API-008 in `MASTER_AUDIT_REGISTER.csv`, DEP-105 in `DEPENDENCY_REGISTER.csv`, XWP-013 in `CROSS_WORK_PACKAGE_DEPENDENCY_REGISTER.csv` and the WP-02 crosswalk. The finding row now explicitly maps to TST-SEC-008; the crosswalk finding-level explicit scenario count is 12/30, with 18/30 still unmapped.
+- PMS-API-008 remains OPEN; TST-SEC-008 remains NOT_STARTED. Offline source-contract evidence does not prove two-Project runtime isolation, same-scope payload conflict behavior, current permission/assignment revocation and regrant, cached response non-disclosure or exactly-once mutation in isolated TEST.
+- Rechecked the adjacent composite schedule export finding PMS-SEC-016. Current `apiExportScopedDatasetCsv()` still authorizes the nine schedule table groups using one legacy `WBS_Schedule.export` check. The required eight canonical Export grants and atomic preflight depend on the approved WP-03 canonical permission resolver; do not add canonical resource keys or infer legacy grants before that contract is implemented.
+- Prior branch-wide corrections remain intact: PMS-SEC-014 archived Project ordinary-update guard is source-protected; PMS-SEC-013 completed replay reauthorization uses endpoint-specific policy; PMS-SEC-018 legacy permission bootstrap remains disabled; PMS-AUD-003 archive/restore reason is persisted; PMS-SEC-020 generic final approval outcome changes are blocked. All associated findings/scenarios remain open/not started pending full acceptance.
+- No live endpoint, API_Request_Ledger row, spreadsheet, Apps Script runtime, Script Property, migration, deployment, TEST/DEVELOP/Production environment or paid service was accessed or changed. Zero additional operating cost remains binding. WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for separately authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** continue branch-wide WP-02 finding/dependency/test reconciliation. Do not repeat the corrected positional scope mapping. Keep PMS-SEC-016 blocked on WP-03 canonical grant implementation; select the next independently actionable source issue only where the approved contract is sufficient.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-014 archived Project metadata update guard reconciliation — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
