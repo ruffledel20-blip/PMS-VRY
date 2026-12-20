@@ -188,6 +188,19 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
 });
 
+test('Task and Sub-Task archive/restore require and persist the supplied audit reason', () => {
+  const archive = body(code, 'apiArchiveExecutionRecord');
+  const reasonValidation = archive.indexOf("if (!auditReason) throw new Error('A nonblank reason is required to archive or restore an execution record.')");
+  const lock = archive.indexOf('LockService.getScriptLock()');
+  const auditWrite = archive.indexOf("saveRecordAndAuditUnderLock_(config[0], config[1], updates, true, existing");
+  assert.ok(reasonValidation >= 0 && reasonValidation < lock,
+    'missing or blank reason must be rejected before lock acquisition and any record read/write');
+  assert.match(archive, /const auditReason = typeof reason === 'string' \? reason\.trim\(\) : '';/);
+  assert.ok(auditWrite > reasonValidation);
+  assert.match(archive.slice(auditWrite, auditWrite + 450), /auditReason\);/);
+  assert.doesNotMatch(archive.slice(auditWrite, auditWrite + 450), /Archived ' \: 'Restored/);
+});
+
 test('Legacy Role_Permissions bootstrap is disabled before any storage or seed side effect', () => {
   const bootstrap = body(security, 'initializeDefaultRolePermissions');
   const denial = bootstrap.indexOf("throw new Error('Role-permission bootstrap is disabled pending the approved canonical permission mapping and separately authorized TEST migration path.')");
