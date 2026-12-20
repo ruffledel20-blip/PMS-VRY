@@ -694,3 +694,18 @@ Added an offline source-contract regression checking the exact UI grants and con
 
 Source commit: `a2c7fd99f2f9e3481ef5868ab52e83da129410e9` (UI source file commit).
 Test commit: `f3b0e624f2f9e3481ef5868ab52e83da129410e9` (offline source-contract regression; exact-commit Actions verification pending at checkpoint time).
+
+
+### 10.27 PMS-SEC-026 / XWP-064 — Action Register UI Create/Edit parity (2026-12-20)
+
+Current backend contracts were compared with the Action Register forms:
+- `apiUpsertUnifiedAction()` requires `Action_Register.create` when creating a new record and `Action_Register.edit` when an Action_ID is supplied for update.
+- `apiTransitionUnifiedAction()` requires `Action_Register.edit`.
+
+The active UI previously exposed both the new Action form and status-transition form under the shared Create gate. Updated `renderGovernanceModule_()` so the new-action form is shown only with Create, while the status-transition form is shown only with Edit. The module visibility condition now also permits an Edit-only user to reach the transition form; the backend checks remain authoritative.
+
+Added an offline source-contract regression for the UI/backend action split. This correction does not complete Action Register edit/update UX or the wider Governance parity scope. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED. No live endpoint, record, spreadsheet or environment was accessed or changed; no paid service was used.
+
+Source commit: `72dd38800c2c9d37d5bc9f43bb75793f6cbcf559`.
+Test commit: `21f37cf5122859d941d17a8454b8aaf6d3b5de51`.
+Exact-commit offline CI: [run 50574487999](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574487999) — SUCCESS; **299 passed / 0 failed / 0 skipped**.
