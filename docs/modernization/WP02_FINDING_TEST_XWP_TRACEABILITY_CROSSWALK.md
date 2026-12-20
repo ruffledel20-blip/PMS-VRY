@@ -933,3 +933,12 @@ The Database & Template Import/Export entry is hidden from non-Administrators in
 Added a VM behavior regression that invokes all four server endpoints with a context carrying role='Administrator' but isAdmin=false. All deny; counters for Drive reads/copies, SpreadsheetApp opens/creates, master database reads, table reads, writes and audit remain zero. Exact-commit offline CI: [run 50579677061](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579677061) — SUCCESS; **335 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This verifies only the database transfer boundary and does not resolve the broader PMO, privileged Project-role, report/export, lifecycle or page/action mapping gaps. No Drive file, spreadsheet, backup, import, database row or environment was accessed or changed.
+### 10.49 PMS-SEC-003 / TST-SEC-001 — Project Register Projects.edit action parity (2026-12-20)
+
+The Project Register previously rendered an active Edit action for every non-archived Project row regardless of the effective `Projects.edit` grant. Its Create form was also always visible, including for users without `Projects.create`.
+
+The active index.html now derives Project Register actions from the authenticated context's effective Projects grants. The form card is available to Create users; Edit-only users see it only after selecting a Project row. Edit row controls are disabled without Projects.edit, and `startEditProject()` independently denies before DOM writes when the grant is absent. Archived Project Edit remains disabled; Archive/Restore remain disabled until canonical separate grants and an authorized Restore path exist.
+
+Offline regression covers Create/Edit grant interpretation, row-control gating, form visibility contract and direct-handler denial before DOM access. Exact-commit CI: [run 50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) — SUCCESS; **336 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the Project Register Edit/Create visibility sub-gap; backend `apiCreateProject`/`apiUpdateProject` authorization remains authoritative, and Archive/Restore is still intentionally disabled. No Project row or environment was accessed or changed.
