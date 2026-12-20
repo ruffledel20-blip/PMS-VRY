@@ -722,3 +722,19 @@ Added an offline source-contract regression for UI/backend action parity. PMS-SE
 Source commit: `da848bc23d4e7ff5c2d8bf40c66677b4ff6916f3`.
 Test commit: `5e3751420b5d76108d3a2fab48c651942385cce6`.
 Exact-commit offline CI: [run 50574706509](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574706509) — SUCCESS; **300 passed / 0 failed / 0 skipped**.
+
+
+### 10.29 PMS-SEC-026 / XWP-064 — Document Control UI action parity (2026-12-20)
+
+Compared each Document Control form with the current backend authorization:
+- Draft revision creation requires `Document_Control.create`.
+- Submit for review and transmittal receipt acknowledgement require `Document_Control.edit`.
+- Approve and reject revision decisions require `Document_Control.approve`.
+
+Corrected the UI so the draft form, submit/receipt controls and approval/rejection options are independently gated by these exact grants. An Edit-only or Approve-only user can reach the corresponding transition form without receiving unrelated controls. Existing endpoint authorization and recipient identity checks remain authoritative.
+
+Added offline source-contract regression coverage for each UI form and backend permission. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED. Quality Management still requires per-operation UI/backend review. No live endpoint, record, spreadsheet or environment was accessed or changed; no paid service was used.
+
+Source commit: `0ba84c555cb8dc412a551d5af3892b17559ef765`.
+Test commit: `f1a95f1e03a65ba93e211442dd9a4a7585518167`.
+Exact-commit offline CI: [run 50574761436](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574761436) — SUCCESS; **301 passed / 0 failed / 0 skipped**.
