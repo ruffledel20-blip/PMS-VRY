@@ -469,3 +469,25 @@ test('Quality Management UI gates creation, edit transitions and approval action
   assert.match(body(backend, 'apiTransitionQualityAction'), /assertPermission_\('Quality_Management', 'edit', projectId\)/);
   assert.match(body(backend, 'apiTransitionQualityNcr'), /nextStatus === 'Closed' \? 'approve' : 'edit'/);
 });
+
+
+test('Deliverables and Approvals generic registry forms exclude final decision outcomes', () => {
+  const ui = read('index.html');
+  const registryStart = ui.indexOf('const REGISTRY_SCHEMAS');
+  const deliverablesStart = ui.indexOf("'Deliverables': {", registryStart);
+  const approvalsStart = ui.indexOf("'Approvals': {", deliverablesStart);
+  const registryEnd = ui.indexOf("\n    };", approvalsStart);
+  assert.ok(registryStart >= 0 && deliverablesStart > registryStart && approvalsStart > deliverablesStart && registryEnd > approvalsStart);
+  const deliverables = ui.slice(deliverablesStart, approvalsStart);
+  const approvals = ui.slice(approvalsStart, registryEnd);
+  assert.match(deliverables, /options: \['Not Submitted', 'Under Internal Review', 'Submitted to Client'\]/);
+  assert.doesNotMatch(deliverables, /Approved with Comments|Rejected/);
+  assert.match(approvals, /options: \['Pending Submission', 'Submitted', 'Under Review'\]/);
+  assert.doesNotMatch(approvals, /Approved with Conditions|Rejected/);
+  const renderer = body(ui, 'renderControlsRegistryShell');
+  assert.match(renderer, /f\.help \?/);
+  assert.match(renderer, /approvalWorkflowNotice/);
+  assert.match(renderer, /Final approval decisions are not available in this generic Create\/Edit form/);
+  const backend = body(code, 'apiSaveProjectControlRecord');
+  assert.match(backend, /generic Create\/Edit cannot set or change a final Approval_Status/);
+});
