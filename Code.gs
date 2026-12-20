@@ -5063,65 +5063,113 @@ function apiRecalculateWeightedProgress(projectId, newProgressMethod) {
     const project = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid);
     if (!project) throw new Error('Project not found.');
     const requestedProgressMethod = String(newProgressMethod || '').trim();
-    const effectiveProgressMethod = requestedProgressMethod || String(project.Progress_Method || '').trim();
-    if (requestedProgressMethod && requestedProgressMethod !== String(project.Progress_Method || '').trim()) {
+    const originalProgressMethod = String(project.Progress_Method || '').trim();
+    const effectiveProgressMethod = requestedProgressMethod || originalProgressMethod;
+    if (requestedProgressMethod && requestedProgressMethod !== originalProgressMethod) {
       assertPermission_('Projects', 'edit', pid);
     }
     if (effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment') {
       assertPermission_('Quality_Management', 'view', pid);
     }
-    const mainWbs = (getTableRecords_(DB_CONFIG.TABS.MAIN_WBS) || []).filter(function(row) { return String(row.Project_ID || '').trim() === pid; });
-    const snapshotExecutionRows = function (tabName, optional) {
+
+    const rollbackFields = {
+      project: ['Progress_Method', 'Updated_At', 'Overall_Planned_Progress', 'Overall_Actual_Progress'],
+      main: ['Planned_Progress', 'Actual_Progress'],
+      execution: ['Planned_Progress', 'Actual_Progress', 'Reported_Planned_Progress',
+        'Reported_Actual_Progress', 'Progress_Input_Initialized']
+    };
+    const snapshotRows = function (tabName, idField, fields, optional) {
       const rows = optional && typeof getOptionalTableRecords_ === 'function'
         ? (getOptionalTableRecords_(tabName) || []) : (getTableRecords_(tabName) || []);
       return rows.filter(function (row) { return String(row.Project_ID || '').trim() === pid; }).map(function (row) {
-        const snapshot = Object.assign({}, row);
-        delete snapshot._rowIndex;
+        const snapshot = { Project_ID: row.Project_ID };
+        snapshot[idField] = row[idField];
+        fields.forEach(function (field) { snapshot[field] = row[field]; });
         return snapshot;
       });
     };
+    const captureExpected = function (tabName, idField, fields, optional) {
+      const rows = optional && typeof getOptionalTableRecords_ === 'function'
+        ? (getOptionalTableRecords_(tabName) || []) : (getTableRecords_(tabName) || []);
+      const expected = {};
+      rows.filter(function (row) { return String(row.Project_ID || '').trim() === pid; }).forEach(function (row) {
+        const id = String(row[idField] || '').trim();
+        if (!id || Object.prototype.hasOwnProperty.call(expected, id)) {
+          throw new Error(tabName + ' contains missing or duplicate IDs during recalculation rollback preparation.');
+        }
+        expected[id] = {};
+        fields.forEach(function (field) { expected[id][field] = row[field]; });
+      });
+      return expected;
+    };
     const snapshots = {
-      project: { Project_ID: project.Project_ID, Progress_Method: project.Progress_Method, Updated_At: project.Updated_At,
-        Overall_Planned_Progress: project.Overall_Planned_Progress, Overall_Actual_Progress: project.Overall_Actual_Progress },
-      main: mainWbs.map(function(row) { return { Main_WBS_ID: row.Main_WBS_ID, Planned_Progress: row.Planned_Progress, Actual_Progress: row.Actual_Progress }; }),
-      activities: snapshotExecutionRows(DB_CONFIG.TABS.ACTIVITIES, false),
-      subActivities: snapshotExecutionRows(DB_CONFIG.TABS.SUB_ACTIVITIES, true),
-      tasks: snapshotExecutionRows(DB_CONFIG.TABS.TASKS, true)
+      project: snapshotRows(DB_CONFIG.TABS.PROJECTS, 'Project_ID', rollbackFields.project, false),
+      main: snapshotRows(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID', rollbackFields.main, false),
+      activities: snapshotRows(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', rollbackFields.execution, false),
+      subActivities: snapshotRows(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID', rollbackFields.execution, true),
+      tasks: snapshotRows(DB_CONFIG.TABS.TASKS, 'Task_ID', rollbackFields.execution, true)
     };
     const priorAuditIds = (getTableRecords_(DB_CONFIG.TABS.AUDIT_LOGS) || []).filter(function(row) {
       return String(row.Action || '') === 'RECALCULATE_PROGRESS' &&
         String(row.Module_Name || '') === 'WBS_Schedule' && String(row.Record_ID || '') === pid;
     }).map(function(row) { return String(row.Audit_ID || '').trim(); });
     let summary = null;
+    let engineCompleted = false;
+    let expectedAfter = null;
     try {
-      if (requestedProgressMethod && requestedProgressMethod !== String(project.Progress_Method || '').trim()) updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, {
+      if (requestedProgressMethod && requestedProgressMethod !== originalProgressMethod) updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, {
         Progress_Method: requestedProgressMethod, Updated_At: getNowTimestamp_()
       });
       summary = recalculateProjectProgressEngine_(pid);
+      engineCompleted = true;
+      expectedAfter = {
+        project: captureExpected(DB_CONFIG.TABS.PROJECTS, 'Project_ID', rollbackFields.project, false),
+        main: captureExpected(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID', rollbackFields.main, false),
+        activities: captureExpected(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID', rollbackFields.execution, false),
+        subActivities: captureExpected(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID', rollbackFields.execution, true),
+        tasks: captureExpected(DB_CONFIG.TABS.TASKS, 'Task_ID', rollbackFields.execution, true)
+      };
       writeAuditLog_(ctx, 'RECALCULATE_PROGRESS', 'Project_Schedule', pid, null, summary, 'Weighted progress roll-up executed');
       return { success: true, summary: summary };
     } catch (error) {
       const rollbackErrors = [];
       function attempt(label, action) { try { action(); } catch (e) { rollbackErrors.push(label + ': ' + e.message); } }
-      attempt('Project progress fields', function() {
-        updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, snapshots.project);
-      });
-      attempt('Module progress fields', function() {
-        if (snapshots.main.length) batchUpdateRecordsById_(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID',
-          snapshots.main.map(function(row) { return { id: row.Main_WBS_ID, updates: row }; }));
-      });
-      attempt('Activity progress and preserved inputs', function() {
-        if (snapshots.activities.length) batchUpdateRecordsById_(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID',
-          snapshots.activities.map(function(row) { return { id: row.Activity_ID, updates: row }; }));
-      });
-      attempt('Task progress and preserved inputs', function() {
-        if (snapshots.subActivities.length) batchUpdateRecordsById_(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID',
-          snapshots.subActivities.map(function(row) { return { id: row.Sub_Activity_ID, updates: row }; }));
-      });
-      attempt('Sub-Task progress and preserved inputs', function() {
-        if (snapshots.tasks.length) batchUpdateRecordsById_(DB_CONFIG.TABS.TASKS, 'Task_ID',
-          snapshots.tasks.map(function(row) { return { id: row.Task_ID, updates: row }; }));
-      });
+      if (engineCompleted && expectedAfter) {
+        attempt('Project progress fields', function() {
+          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.PROJECTS, 'Project_ID',
+            snapshots.project, expectedAfter.project, pid);
+        });
+        attempt('Module progress fields', function() {
+          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.MAIN_WBS, 'Main_WBS_ID',
+            snapshots.main, expectedAfter.main, pid);
+        });
+        attempt('Activity progress and preserved inputs', function() {
+          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.ACTIVITIES, 'Activity_ID',
+            snapshots.activities, expectedAfter.activities, pid);
+        });
+        attempt('Task progress and preserved inputs', function() {
+          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.SUB_ACTIVITIES, 'Sub_Activity_ID',
+            snapshots.subActivities, expectedAfter.subActivities, pid);
+        });
+        attempt('Sub-Task progress and preserved inputs', function() {
+          restoreProgressRowsIfUnchanged_(DB_CONFIG.TABS.TASKS, 'Task_ID',
+            snapshots.tasks, expectedAfter.tasks, pid);
+        });
+      } else if (requestedProgressMethod && requestedProgressMethod !== originalProgressMethod) {
+        // The engine owns and conditionally compensates its own progress writes.
+        // Only compensate the endpoint's preceding method change here.
+        attempt('Project progress method', function() {
+          invalidateTableCache_(DB_CONFIG.TABS.PROJECTS);
+          const current = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid);
+          if (!current) throw new Error('Project disappeared during progress-method rollback.');
+          const currentMethod = String(current.Progress_Method || '').trim();
+          if (currentMethod === originalProgressMethod) return;
+          if (currentMethod !== requestedProgressMethod) {
+            throw new Error('Progress_Method changed outside recalculation; automatic restoration was refused.');
+          }
+          updateRecordById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', pid, { Progress_Method: originalProgressMethod });
+        });
+      }
       attempt('failed recalculation audit', function() {
         invalidateTableCache_(DB_CONFIG.TABS.AUDIT_LOGS);
         const prior = {};
