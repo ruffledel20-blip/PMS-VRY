@@ -296,6 +296,28 @@ test('Accepted Quantity-Based Accomplishment scopes accepted evidence to the req
   assert.equal(state.acceptances[1].Accepted_Quantity, 900);
 });
 
+
+test('Accepted Quantity-Based Accomplishment rejects multiple child execution references before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.subTasks.push({
+    Project_ID: 'P-1', Task_ID: 'ST-1', Parent_Type: 'SUB_ACTIVITY', Parent_ID: 'T-1',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
+    Target_Quantity: 20, Planned_Progress: 0, Actual_Progress: 0
+  });
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-AMBIGUOUS', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Task_ID: 'ST-1', Activity_ID: 'A-1',
+    Execution_Node_Type: 'SUB_ACTIVITY', Execution_Node_ID: 'T-1', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /has ambiguous execution-node references/);
+  assert.equal(state.writes.length, 0, 'ambiguous execution-node references are rejected before progress writes');
+  assert.equal(state.acceptances.length, 1, 'source acceptance row remains unchanged');
+});
+
 test('Duration-Based Weighting uses baseline duration for hierarchy roll-ups', () => {
   const { state, run } = makeHarness('Duration-Based Weighting');
   state.modules[0].Baseline_Duration = 10;
