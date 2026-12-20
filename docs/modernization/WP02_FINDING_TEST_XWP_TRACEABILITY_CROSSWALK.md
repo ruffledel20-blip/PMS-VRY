@@ -327,20 +327,20 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-019 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-020 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-021 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-022 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-022 | TST-SEC-013 | Master Audit acceptance criteria now explicitly names the canonical per-entity Archive/Restore authorization scenario |
 | PMS-SEC-023 | TST-SEC-013 | Explicit in finding acceptance criteria; preserve malformed severity-cell exception |
 | PMS-SEC-024 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-025 | TST-SEC-015 | Explicit in finding acceptance criteria |
 | PMS-SEC-026 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result:** 12 of 30 finding rows explicitly name at least one acceptance scenario; 18 of 30 remain unmapped at the finding-row level. The 12 explicit assignments reference eight distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. TST-SEC-001 is shared by three findings and TST-SEC-013 by two findings. No mapping was added to the registers.
+**Result (reconciled 2026-12-20):** 13 of 30 finding rows explicitly name at least one acceptance scenario; 17 of 30 remain unmapped at the finding-row level. The 13 explicit assignments reference eight distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. TST-SEC-001 is shared by three findings and TST-SEC-013 by three findings, including PMS-SEC-022. The PMS-SEC-022 → TST-SEC-013 mapping is recorded in the Master Audit Register; scenario status remains NOT_STARTED.
 
 ### 10.1 Exact XWP semantic finding links
 
 The XWP register's own semantic_mapping_note explicitly identifies only these finding relationships:
 - XWP-036 → PMS-API-002
-- XWP-061 → PMS-SEC-023 and PMS-AUD-003
+- XWP-061 → PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003
 - XWP-062 → PMS-SEC-024
 - XWP-063 → PMS-SEC-025
 - XWP-064 → PMS-SEC-026
@@ -770,3 +770,17 @@ Corrected the current source:
 Exact-commit offline CI: [run 50575687595](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50575687595) — SUCCESS; **310 passed / 0 failed / 0 skipped**. The earlier first run exposed a test-reference typo, then a too-broad UI assertion that also matched the legitimate status filter; both test-only issues were corrected before the successful exact-commit run.
 
 PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED because the scenario also requires isolated TEST evidence, direct authenticated RPC/idempotent replay, complete audit/read-back and rollback verification in the real Apps Script/Sheets runtime. This offline harness does not prove live runtime behavior. No live endpoint, spreadsheet, record, TEST/DEVELOP/Production environment or migration was accessed or changed. No paid service was used.
+
+
+### 10.32 PMS-SEC-022 / TST-SEC-013 — lifecycle authorization and schema boundary reconciliation (2026-12-20)
+
+A branch-wide recheck confirmed the current source defect and the exact implementation boundary:
+- `apiSetWbsRecordArchived()` (Module/Activity) and `apiArchiveExecutionRecord()` (Task/Sub-Task) still call the hard-coded privileged-role helper with `WBS_Structure.edit` for both Archive and Restore.
+- The active WBS UI uses `canManageWbs` (a privileged-role visibility flag) for Edit/Archive controls, exposes no Restore action, and `apiGetProjectWbsAndSchedule()` returns only active hierarchy rows. This is not parity with independently configurable lifecycle grants.
+- Source-to-target entity mapping is grounded in the endpoint record types and UI labels: `main` → Modules; `activity` → Activities; source `SUB_ACTIVITY` (displayed as Task) → Tasks; source `TASK` (displayed as Sub-Task) → Sub_Tasks.
+- The active source permission engine accepts only seven actions and the physical `Role_Permissions` manifest has only seven `Can_*` fields. It cannot authorize `archive` or `restore`; `assertPermission_()` rejects those action names. The target canonical matrix has nine actions, while the binding DEC-016 logical grant identity is `Assignment_ID + Resource_Key + Action_Key`.
+- The legacy Role_Permissions proposal to add `Can_Archive`/`Can_Restore` is superseded. Do not extend the legacy role table, use `WBS_Structure` as a target key, or translate Edit into lifecycle grants. The target Assignment-scoped grant storage/physical schema and effective resolver are WP-03 receiving work; backend lifecycle enforcement is WP-05; UI capability and archived-record Restore discovery are WP-07; full offline and isolated TEST verification is WP-08/WP-09 as assigned.
+- Reconciled PMS-SEC-022 to TST-SEC-013 and linked XWP-061 to PMS-SEC-022 / PMS-SEC-023 / PMS-AUD-003. Updated DEP-125 and the legacy role permission audit to use the canonical Action_Key model. PMS-SEC-022, DEP-125 and XWP-061 remain OPEN; TST-SEC-013 remains NOT_STARTED.
+- No lifecycle source code, permission row, manifest, physical schema, live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was changed. No role mapping or grant was inferred. No paid service was used.
+
+**WP-02 disposition:** retain the exact security policy and target resource/action mapping as a binding implementation handoff. Do not attempt a partial runtime fix against the seven-action legacy table. Resume lifecycle endpoint/UI implementation only after the approved target grant schema and fail-closed effective permission resolver are available, without reopening DEC-013/014/016/019.
