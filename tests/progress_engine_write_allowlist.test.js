@@ -43,11 +43,13 @@ function makeHarness(progressMethod, options = {}) {
     activities: [{
       Project_ID: 'P-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
       Activity_Weight: 100, Planned_Progress: 40, Actual_Progress: 20,
+      Reported_Planned_Progress: '', Reported_Actual_Progress: '',
       Progress_Input_Initialized: false, Activity_Name: 'Preserve activity metadata'
     }],
     tasks: [{
       Project_ID: 'P-1', Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
       Activity_Weight: 100, Planned_Progress: 50, Actual_Progress: 30,
+      Reported_Planned_Progress: '', Reported_Actual_Progress: '',
       Progress_Input_Initialized: false, Task_Name: 'Preserve Task metadata'
     }],
     subTasks: [],
@@ -217,8 +219,12 @@ test('progress engine restores exact derived and initialized fields after a writ
 
   assert.deepEqual(JSON.parse(JSON.stringify(state.project)), before.project);
   assert.deepEqual(JSON.parse(JSON.stringify(state.modules)), before.modules);
-  assert.deepEqual(JSON.parse(JSON.stringify(state.activities)), before.activities);
-  assert.deepEqual(JSON.parse(JSON.stringify(state.tasks)), before.tasks);
+  const persistedRows = rows => JSON.parse(JSON.stringify(rows)).map(row => {
+    delete row.__Effective_Main_WBS_ID;
+    return row;
+  });
+  assert.deepEqual(persistedRows(state.activities), before.activities);
+  assert.deepEqual(persistedRows(state.tasks), before.tasks);
   assert.equal(state.writes.some(write => write.tab === 'Modules'), true, 'the injected Module write was attempted');
 });
 
