@@ -979,10 +979,11 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const canCreate = isGovernanceAdmin || modulePermissions.create === true;
       const canEditChange = isGovernanceAdmin || modulePermissions.edit === true;
       const canEditModule = isGovernanceAdmin || modulePermissions.edit === true;
+      const canApproveModule = isGovernanceAdmin || modulePermissions.approve === true;
       const approvalPermissionsForChange = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions.Approvals) || {};
       const canApproveChange = isGovernanceAdmin || approvalPermissionsForChange.approve === true;
       let formHtml = '';
-      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule))) {
+      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule) || (tabName === 'Meetings' && (canEditModule || canApproveModule)))) {
         if (tabName === 'Change Management') {
           const impactAreas = ['scope','schedule','cost','resources','risk','documents','quality'];
           const impactInputs = impactAreas.map(area =>
@@ -1020,21 +1021,24 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
             '<select id="gov-action-transition-status" class="border rounded px-2 py-2"><option>InProgress</option><option>Blocked</option><option>Completed</option><option>Cancelled</option></select>' +
             '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Action Status</button></form>' : '');
         } else if (tabName === 'Meetings') {
-          formHtml = '<form onsubmit="submitGovernanceForm_(event, \'meeting\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
+          const meetingTransitionStatuses = [];
+          if (canEditModule) meetingTransitionStatuses.push('<option>Held</option><option>Cancelled</option>');
+          if (canApproveModule) meetingTransitionStatuses.push('<option>Closed</option>');
+          formHtml = (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'meeting\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-meeting-type" required placeholder="Meeting type" class="border rounded px-2 py-2">' +
             '<input id="gov-meeting-title" required placeholder="Meeting title" class="border rounded px-2 py-2">' +
             '<input id="gov-meeting-date" type="date" required class="border rounded px-2 py-2">' +
             '<input id="gov-meeting-chair" type="email" placeholder="Chair email (project member)" class="border rounded px-2 py-2">' +
             '<input id="gov-meeting-attendees" placeholder="Attendee names/emails, comma separated" class="border rounded px-2 py-2">' +
             '<textarea id="gov-meeting-agenda" placeholder="Agenda JSON (optional)" class="border rounded px-2 py-2"></textarea>' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Meeting</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'meeting-transition\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
+            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Meeting</button></form>' : '') +
+            (meetingTransitionStatuses.length ? '<form onsubmit="submitGovernanceForm_(event, \'meeting-transition\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-meeting-transition-id" required placeholder="Meeting ID" class="border rounded px-2 py-2">' +
-            '<select id="gov-meeting-transition-status" class="border rounded px-2 py-2"><option>Held</option><option>Cancelled</option><option>Closed</option></select>' +
+            '<select id="gov-meeting-transition-status" class="border rounded px-2 py-2">' + meetingTransitionStatuses.join('') + '</select>' +
             '<textarea id="gov-meeting-minutes" placeholder="Minutes (required for Held/Closed)" class="border rounded px-2 py-2"></textarea>' +
             '<textarea id="gov-meeting-decisions" placeholder="Decisions JSON (optional)" class="border rounded px-2 py-2"></textarea>' +
             '<input id="gov-meeting-cancel-reason" placeholder="Cancellation reason (required for Cancelled)" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Meeting</button></form>';
+            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Meeting</button></form>' : '');
         } else if (tabName === 'Document Control') {
           formHtml = '<form onsubmit="submitGovernanceForm_(event, \'document\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-doc-number" required placeholder="Document number" class="border rounded px-2 py-2">' +
