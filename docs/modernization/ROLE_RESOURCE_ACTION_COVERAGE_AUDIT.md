@@ -3008,3 +3008,12 @@ A focused review found two role-label fallbacks in the active source: isPhase12A
 Added VM behavior regression using an authenticated-looking context with role='Administrator' but isAdmin=false/isGlobalViewer=false. The bootstrap response has no global scope, the role matrix API denies, and no Role_Permissions/Users read occurs. Exact-commit offline CI run 50578963054 passed 325/325.
 
 This correction removes only role-label-based global authority. It does not resolve the separate privileged Project Director/Project Manager/APM role gates, PMO candidate resource/action mapping, system metadata, Client Presentation source Export, digest dispatch, archive/restore or report/export UI gaps. Those remain governed by PMS-SEC-003/DEP-100 and the approved canonical permission contract. No new PMO resource/action was added.
+## 69. Progress and Weekly Reports CSV/print Export reauthorization — 2026-12-20
+
+The prior `exportPhase8Csv()` and `printPhase8View()` handlers consumed browser-loaded View data without a server-side Export check. The action bar also ignored the `progressExport` and `weeklyExport` flags already returned by `apiGetProgressAndWeeklyReports()`.
+
+Current source now hides both controls unless the active sub-tab's exact Export flag is true. Both handlers call `apiGetProgressAndWeeklyReportExportData(datasetKey, projectId)`, which validates only `progress` or `weekly_reports`, rechecks `Progress.export` or `Weekly_Reports.export` before source reads, filters to the selected Project, preserves Team Member own-record filtering and denies Team Member rows when the authenticated email is missing. It strips internal row indices and records `EXPORT_REPORT` audit evidence. The endpoint is included in the private RPC allowlist and has explicit V2 request/response schemas.
+
+Offline regression: exact resource grant denial occurs before source reads or audit; positive fixtures verify Project isolation, Team Member ownership, missing-identity denial, and UI/server boundary parity. Exact-commit CI [50579164791](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579164791) passed **330/330**.
+
+This is a narrow correction only. Project Overview, WBS/Gantt, other report and clipboard export surfaces, PMO capability policy, role/page parity, and the remaining PMS-SEC-003 requirements are still open. No live data or environment was accessed.
