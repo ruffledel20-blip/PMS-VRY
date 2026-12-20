@@ -137,3 +137,8 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # Test commit 4b2615b71efe55749ab2d95231312addf54a97d2; exact-commit offline CI run 50643072522 queued at checkpoint creation; recheck final result/counts.
 # Governance.gs apiRecordQualityAcceptance requires Quality_Management.approve, active Project assignment, active Project and same-Project execution-node ownership; it persists the server-supplied Project_ID. Database.gs progress aggregation filters Accepted evidence by exact requested Project_ID. Foreign-Project rows are correctly out-of-scope for another Project's roll-up.
 # Added actual-engine fixture verifies P-1 accepted quantity contributes while a malformed P-OTHER row is ignored and unchanged. No finding, dependency, scenario or WP closed.
+
+# 2026-12-20 checkpoint: ambiguous Quality Acceptance child target guard
+# Source correction 1185b6afd3a467f16ed2b29d3f2186edfcbcecbd; test commit f12d8fccc2bb0440082d8be5b6ba0fed69c46800.
+# Exact-commit offline CI run 50643207774 test step: 359 passed, 0 failed, 0 skipped; recheck terminal job status.
+# Progress engine now rejects both Sub_Activity_ID and Task_ID being populated; actual-engine fixture verifies rejection before writes and unchanged source row. No finding, dependency, scenario or WP closed.
