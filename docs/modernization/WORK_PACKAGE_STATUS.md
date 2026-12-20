@@ -2511,7 +2511,7 @@ WP-02 remains ACTIVE — AUDITING. `initializeConfiguredTestAdministrator()` is 
 
 ## CURRENT SESSION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
 
-Latest complete offline source/test run: [50581339659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581339659), source/test SHA `afa79906e183f01bd3cbc8176b5a852032262982`, **340/340 passed**. Commits after that tested SHA are documentation-only.
+**Branch:** `modernization/control-baseline`; live branch HEAD verified at the start of this tracking refresh: `c90cc451aeb1a392f54bc8a7e3797f56c6928a4d`. Exact-HEAD GitHub Actions run [50581620311](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581620311) completed SUCCESS with **340 passed / 0 failed / 0 skipped**. The last source/test change is `afa79906e183f01bd3cbc8176b5a852032262982`; changes after it are documentation/tracking only. Re-verify the live branch head before the next work session.
 
 WP-01 remains COMPLETE — DESIGN CLOSED. WP-02 remains ACTIVE — AUDITING; no exit decision has been made. WP-03–WP-08 remain sequenced after WP-02, and WP-09 remains the final separately authorized live TEST verification/acceptance package.
 
