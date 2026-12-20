@@ -182,6 +182,7 @@ test('Project Register data requires Projects.view before reading Project rows',
 
   const ctx = { isAdmin: false, role: 'Project Manager', assignedProjectIds: ['P-1'], permissions: { Projects: { view: true } } };
   const allowed = {
+    DB_CONFIG: { TABS: { PROJECTS: 'Projects' } },
     assertPermission_(resource, action, projectId) {
       assert.deepEqual({ resource, action, projectId }, { resource: 'Projects', action: 'view', projectId: null });
       return ctx;
