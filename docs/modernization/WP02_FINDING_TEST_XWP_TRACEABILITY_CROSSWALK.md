@@ -956,3 +956,10 @@ The only direct `assertPageAccess_()` backend caller was `apiGetProjectRegisterD
 Offline VM tests verify denial before any Project-table read without Projects.view, assigned-Project filtering when the grant is present, and navigation/switchView parity. Exact-commit CI: [run 50580133583](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580133583) — SUCCESS; **338 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-004 and DEP-009 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes the Project Register page's specific backend and active-UI View-gate mismatch only. Other role-derived pageAccess entries and feature-page mappings remain outstanding. No Project row or environment was accessed or changed.
+### 10.53 PMS-SEC-003 / TST-SEC-001 — PMO digest dispatch fail-closed boundary (2026-12-20)
+
+`apiDispatchPmoDigestEmail()` now throws immediately under DEC-019 before checking permissions, parsing recipients/body, accessing MailApp/GmailApp, acquiring a lock, reading Script Properties/source tables, or writing an audit event. This prevents the former Projects.view-only path from sending arbitrary client-supplied digest content while the dispatch action and source Export manifest remain unapproved.
+
+Offline VM behavior test invokes the actual endpoint with counters for permission checks, email services, locks, properties, source reads and audit; every counter remains zero. Exact-commit CI: [run 50580049093](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580049093) — SUCCESS; **338 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. Manual dispatch remains unavailable until a binding decision approves the capability and source/action contract, server-generated source manifest, recipient validation and durable duplicate-send protection. No email was sent and no live data or environment was accessed.
