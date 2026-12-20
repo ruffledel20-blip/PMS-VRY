@@ -1018,3 +1018,9 @@ Extended `tests/progress_engine_write_allowlist.test.js` with a nested Project �
 Exact-commit GitHub Actions run [50613756304](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613756304) passed **346/346** on commit `25109687ead695367e83975e852dff1903782c4b`.
 
 The test extends offline write-shape evidence only. It does not prove all progress methods, caller-specific authorization, partial-write/rollback, Apps Script/Sheets read-back or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING.
+
+### 10.59 PMS-SEC-025 / DEP-127 / XWP-063 — progress-method engine fixtures (2026-12-20)
+
+The actual-engine deterministic write-set fixture now covers two additional methods. Quantity-Based Accomplishment verifies quantity-derived actual progress and Target_Quantity-weighted Activity/Module/Project roll-ups. Manually Approved WBS Weights verifies sibling Activity allocations and the resulting weighted roll-ups. The first CI attempt failed because the synthetic quantity fixture omitted the Module Target_Quantity required by the source's Module-to-Project weighting; the fixture was corrected without changing application source. Exact-commit offline CI run [50616380192](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50616380192) passed **348/348**.
+
+This evidence does not cover Accepted Quantity-Based Accomplishment evidence, Duration-Based Weighting, all malformed/empty hierarchy cases, every public caller's grant combinations, partial-write/read-back/rollback or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No live endpoint, spreadsheet, permission row or environment was accessed or changed.
