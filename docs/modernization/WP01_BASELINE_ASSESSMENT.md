@@ -118,7 +118,7 @@ WP-01 may be closed only when:
 5. Reconcile the canonical logical contract with CoreExecutionDomain and all runtime/UI/report consumers; define the legacy read/migration exception boundary.
 6. Map WP-01 findings and acceptance scenarios to source paths and evidence. Only then implement the smallest necessary source changes and focused offline tests.
 
-**Current result:** WP-01 remains AUDITING. Standards basis and first consumer matrix are documented; architecture is not yet design-closed or complete.
+**Current result:** The preliminary baseline observations above were superseded by the integrated logical design adopted under DEC-029. WP-01 design is closed; downstream implementation and acceptance remain open. The formal design-exit audit is recorded in WP01_EXIT_AUDIT.md.
 
 
 ## 9. Industry-practice requirement and standards baseline — 2026-12-19
