@@ -910,3 +910,12 @@ Added `apiGetProgressAndWeeklyReportExportData(datasetKey, projectId)` as the se
 Offline VM tests cover exact-grant denial before table read/audit, same-Project filtering, Team Member ownership filtering, missing actor-email denial, correct resource/action selection, and UI/server-boundary parity. Exact-commit offline CI: [run 50579164791](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579164791) — SUCCESS; **330 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the Progress/Weekly CSV/print sub-gap. Project Overview, WBS/Gantt, other report/clipboard exports, lifecycle/action UI, PMO resource/action policy and the remaining role/page authorization reconciliation remain outstanding. No live endpoint, spreadsheet, Project row, permission row, TEST/DEVELOP/Production environment or deployment was accessed or changed.
+### 10.47 PMS-SEC-003 / PMS-SEC-007 / XWP-051 — exact actor ownership across all Progress export routes (2026-12-20)
+
+The dedicated Progress/Weekly report endpoint already filtered Team Members by authenticated email, but its legacy Submitted_By display-name substring fallback was not a reliable ownership identity. The generic apiExportScopedDatasetCsv('progress') route also remained a project-wide export path without Team Member ownership filtering.
+
+Both endpoints now require an exact case-insensitive match between authenticated ctx.email and the row's Submitted_By_Email for Project Team Members. Missing actor email or missing/mismatched Submitted_By_Email yields zero rows. Legacy Submitted_By display text is not accepted as ownership. Project Managers retain their same-Project export behavior under the exact Progress/Weekly Export grant.
+
+Added offline VM behavior tests for the dedicated and generic endpoints, including legacy display-name-only rows, missing actor email, foreign Project rows, exact owner match, audit and no-row outcomes. Exact-commit offline CI: [run 50579387185](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579387185) — SUCCESS; **334 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-003, PMS-SEC-007 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This narrows export disclosure but does not resolve stable User_ID-based Progress Log edit ownership, historical identity reconciliation or isolated TEST acceptance. No Progress Log row or environment was accessed or changed.
