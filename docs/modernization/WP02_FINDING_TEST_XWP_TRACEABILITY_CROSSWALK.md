@@ -709,3 +709,16 @@ Added an offline source-contract regression for the UI/backend action split. Thi
 Source commit: `72dd38800c2c9d37d5bc9f43bb75793f6cbcf559`.
 Test commit: `21f37cf5122859d941d17a8454b8aaf6d3b5de51`.
 Exact-commit offline CI: [run 50574487999](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574487999) — SUCCESS; **299 passed / 0 failed / 0 skipped**.
+
+
+### 10.28 PMS-SEC-026 / XWP-064 — Meetings lifecycle UI action parity (2026-12-20)
+
+The backend `apiTransitionMeetingRecord()` requires `Meeting_Management.edit` for Held/Cancelled transitions and `Meeting_Management.approve` for Closed. The Meetings UI previously placed both creation and transition forms under the shared Create gate.
+
+Corrected `renderGovernanceModule_()` so meeting creation remains gated by `Meeting_Management.create`, Held/Cancelled transitions are available only with Edit, and Closed is available only with Approve. The transition form is shown to Edit-only or Approve-only users when they hold a relevant grant. The existing backend checks remain authoritative.
+
+Added an offline source-contract regression for UI/backend action parity. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED. Document Control and Quality Management still require per-operation UI/backend review. No live endpoint, record, spreadsheet or environment was accessed or changed; no paid service was used.
+
+Source commit: `da848bc23d4e7ff5c2d8bf40c66677b4ff6916f3`.
+Test commit: `5e3751420b5d76108d3a2fab48c651942385cce6`.
+Exact-commit offline CI: [run 50574706509](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574706509) — SUCCESS; **300 passed / 0 failed / 0 skipped**.
