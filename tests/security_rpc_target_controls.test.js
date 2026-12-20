@@ -83,6 +83,42 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Administrator role labels alone never create global authority or expose Role_Permissions data', () => {
+  const adminHelper = body(code, 'isPhase12AdminCtx_');
+  const bootstrap = body(code, 'apiGetBootstrapData');
+  const roleApi = body(code, 'apiGetRoleAccessAdminData');
+  const adminGuard = body(security, 'assertAdministrator_');
+  let roleReads = 0;
+  const sandbox = {
+    DB_CONFIG: { TABS: { SYSTEM_SETTINGS: 'System_Settings' } },
+    getCurrentUserContext_() {
+      return { authenticated: true, role: 'Administrator', isAdmin: false, isGlobalViewer: false,
+        assignedProjectIds: ['PRJ-1'], permissions: {} };
+    },
+    getCachedTableRecords_() { return []; },
+    getTableRecords_() { return []; },
+    assertAdministrator_() {
+      const ctx = sandbox.getCurrentUserContext_();
+      return vm.runInNewContext(adminGuard + '\nthis.check = assertAdministrator_;', {
+        getCurrentUserContext_: () => ctx
+      }).check();
+    },
+    safePhase12Rows_() { roleReads++; return []; },
+    resolvePhase12TabName_() { roleReads++; return 'unused'; }
+  };
+  vm.runInNewContext(adminHelper + '\n' + bootstrap + '\n' + roleApi +
+    '\nthis.isPhase12Admin = isPhase12AdminCtx_; this.bootstrap = apiGetBootstrapData; this.roleApi = apiGetRoleAccessAdminData;', sandbox);
+  assert.equal(sandbox.isPhase12Admin({ role: 'Administrator', isAdmin: false, isGlobalViewer: false }), false);
+  assert.equal(sandbox.isPhase12Admin({ role: 'Project Director', isAdmin: false, isGlobalViewer: false }), false);
+  assert.equal(sandbox.isPhase12Admin({ role: 'Administrator', isAdmin: true, isGlobalViewer: true }), true);
+  const bootstrapResult = sandbox.bootstrap();
+  assert.equal(bootstrapResult.context.isAdmin, false);
+  assert.equal(bootstrapResult.context.isGlobalViewer, false);
+  assert.equal(bootstrapResult.scope.isGlobalViewer, false);
+  assert.throws(() => sandbox.roleApi('PRJ-1'), /Administrator access is required/);
+  assert.equal(roleReads, 0, 'untrusted Administrator label must be denied before Role_Permissions or Users reads');
+});
+
 test('Administrator Role Permissions Matrix renders every action field and remains explicitly read-only', () => {
   const ui = read('index.html');
   const renderer = body(ui, 'renderGovernanceAdminContent_');
