@@ -5664,11 +5664,11 @@ function apiGetProgressAndWeeklyReportExportData(datasetKey, projectId) {
 
   if (key === 'progress' && normalizeRoleName_(ctx.role) === 'Project Team Member') {
     const actorEmail = String(ctx.email || '').trim().toLowerCase();
-    rows = rows.filter(function (row) {
+    rows = actorEmail ? rows.filter(function (row) {
       const owner = String(row.Submitted_By_Email || '').trim().toLowerCase();
       const legacyMatch = String(row.Submitted_By || '').toLowerCase().indexOf(actorEmail) !== -1;
       return owner ? owner === actorEmail : legacyMatch;
-    });
+    }) : [];
   }
 
   rows = rows.map(function (row) {
