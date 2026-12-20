@@ -2,7 +2,8 @@
  * Owner-only first-Administrator bootstrap for a newly initialized PMS-VRY database.
  *
  * Run manually from the Apps Script editor:
- *   initializeFirstAdministrator('PMS_VRY_FRESH_DB_... spreadsheet ID')
+ *   initializeFirstAdministrator_('PMS_VRY_FRESH_DB_... spreadsheet ID')
+ * Public names are fail-closed stubs; underscore-suffixed helpers are not callable by google.script.run.
  *
  * Required Script Properties:
  *   PM_DATABASE_BINDING_OWNER_EMAIL - verified deploying owner
@@ -16,6 +17,10 @@
  */
 
 function initializeFirstAdministrator(databaseSpreadsheetId) {
+  throw new Error('Direct browser/RPC bootstrap invocation is disabled. Run initializeFirstAdministrator_ from the Apps Script editor.');
+}
+
+function initializeFirstAdministrator_(databaseSpreadsheetId) {
   return initializeFirstAdministratorForSpreadsheet_(
     databaseSpreadsheetId,
     PMS_DATABASE_SCHEMA_MANIFEST_
@@ -27,6 +32,10 @@ function initializeFirstAdministrator(databaseSpreadsheetId) {
  * TEST spreadsheet and does not require copying its ID into the editor call.
  */
 function initializeConfiguredTestAdministrator() {
+  throw new Error('Direct browser/RPC TEST bootstrap invocation is disabled. Run initializeConfiguredTestAdministrator_ from the Apps Script editor.');
+}
+
+function initializeConfiguredTestAdministrator_() {
   const targetId = String(PropertiesService.getScriptProperties()
     .getProperty('PM_TEST_DATABASE_SPREADSHEET_ID') || '').trim();
   if (!/^[A-Za-z0-9_-]{20,}$/.test(targetId)) {
