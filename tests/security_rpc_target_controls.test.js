@@ -73,6 +73,51 @@ test('Client Presentation metadata requires every canonical source View grant an
   assert.doesNotMatch(options, /shareToken:|shareUrl:/);
 });
 
+test('Public Client Deck bearer links deny archived, missing or ambiguous owning Projects', () => {
+  const reader = body(code, 'apiGetPublishedClientDeckByToken');
+  const token = 'a'.repeat(32);
+  const deck = {
+    Deck_ID: 'DECK-1', Project_ID: 'P-1', Status: 'PUBLISHED',
+    Deck_Title: 'Project Update',
+    Deck_JSON: JSON.stringify({ deckTitle: 'Project Update', slides: [{ slideNumber: 1, title: 'Status', rawMetrics: { secret: 1 }, speakerNotes: 'private' }] })
+  };
+  function run(projects, suppliedToken = token) {
+    const reads = [];
+    const sandbox = {
+      CLIENT_DECKS_SHEET_: 'Client_Presentations',
+      readSheetObjectsSafe_(sheet) {
+        reads.push(sheet);
+        return sheet === 'Client_Presentations' ? [deck] : projects;
+      },
+      isProjectArchived_(project) {
+        return Boolean(project && (String(project.Is_Archived || '').toUpperCase() === 'TRUE' ||
+          String(project.Project_Status || '').toLowerCase() === 'archived'));
+      }
+    };
+    vm.runInNewContext(reader + '\\nthis.read = apiGetPublishedClientDeckByToken;', sandbox);
+    return { result: sandbox.read(suppliedToken), reads };
+  }
+  const active = run([{ Project_ID: 'P-1', Project_Status: 'Active' }]);
+  assert.equal(active.result.success, true);
+  assert.deepEqual(active.reads, ['Client_Presentations', 'Projects']);
+  assert.equal(active.result.deck.slides[0].rawMetrics, undefined);
+  assert.equal(active.result.deck.slides[0].speakerNotes, undefined);
+
+  for (const projects of [
+    [{ Project_ID: 'P-1', Is_Archived: 'TRUE' }],
+    [],
+    [{ Project_ID: 'P-1', Project_Status: 'Active' }, { Project_ID: 'P-1', Project_Status: 'Active' }]
+  ]) {
+    const denied = run(projects);
+    assert.equal(denied.result.success, false);
+    assert.match(denied.result.error, /not found or link has been archived/);
+  }
+
+  const invalid = run([{ Project_ID: 'P-1', Project_Status: 'Active' }], 'invalid-token');
+  assert.equal(invalid.result.success, false);
+  assert.deepEqual(invalid.reads, []);
+});
+
 test('Client Presentation generation remains deferred before permission, source, AI, Drive or audit access', () => {
   const generate = body(code, 'apiGenerateClientPresentation');
   const counters = { permissions: 0, reads: 0, ai: 0, drive: 0, sheets: 0, audits: 0 };
