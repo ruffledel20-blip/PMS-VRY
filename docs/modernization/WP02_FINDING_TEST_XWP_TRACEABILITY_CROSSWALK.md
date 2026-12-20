@@ -963,3 +963,10 @@ PMS-SEC-004 and DEP-009 remain OPEN; TST-SEC-001 remains NOT_STARTED. This close
 Offline VM behavior test invokes the actual endpoint with counters for permission checks, email services, locks, properties, source reads and audit; every counter remains zero. Exact-commit CI: [run 50580049093](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580049093) — SUCCESS; **338 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. Manual dispatch remains unavailable until a binding decision approves the capability and source/action contract, server-generated source manifest, recipient validation and durable duplicate-send protection. No email was sent and no live data or environment was accessed.
+### 10.54 PMS-SEC-008 / DEP-072 / XWP-023 — bearer-token interim controls without lifecycle authorization (2026-12-20)
+
+The current source defers new Client Presentation generation/publication before permission, source, AI, Drive, Spreadsheet or audit access. `apiGetPresentationScopeOptions()` returns only non-sensitive metadata and omits bearer token/URL values. `apiGetPublishedClientDeckByToken()` now requires a unique PUBLISHED token and exactly one non-archived owning Project; missing, duplicate or archived Project identities deny, and the public slide projection omits rawMetrics and speaker notes.
+
+Offline VM behavior tests cover generation denial before side effects, management metadata redaction/source View gates, active-Project public read, and archived/missing/duplicate Project denial. Exact-commit CI: [run 50580828256](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580828256) — SUCCESS; **340 passed / 0 failed / 0 skipped**.
+
+**Traceability disposition:** PMS-SEC-008 remains intentionally UNMAPPED to TST-SEC-003 while DEC-019 defers the full revoke/rotate/expiry capability; do not treat the interim public-reader checks as acceptance of token lifecycle. The two policy gaps remain PMS-SEC-007 and PMS-SEC-008. No token was issued, retrieved, rotated or revoked and no live sheet or environment was accessed.
