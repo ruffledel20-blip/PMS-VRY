@@ -1,3 +1,11 @@
+### 10.21 PMS-SEC-014 — archived Project ordinary metadata update guard reconciled (2026-12-20)
+
+A branch-wide current-source check found that the ordinary Project metadata writer already contains a fail-closed guard: `apiUpdateProject()` loads the persisted Project row, calls `isProjectArchived_(existing)`, and throws before `saveRecordAndAuditUnderLock_()` when the Project is archived. The Master Audit Register's previous description that the endpoint lacked an archived-state rejection was therefore stale.
+
+Added an offline regression in `tests/security_rpc_target_controls.test.js` that verifies the persisted Project lookup precedes the archived-state guard and that the guard precedes the save/audit writer. This is a source-contract regression, not behavioral TEST acceptance.
+
+The correction is deliberately narrow. `apiArchiveProject()` still uses the current `Projects.edit` permission for both archive and restore; the canonical independent `Projects.archive` / `Projects.restore` permission contract and UI parity remain outstanding under DEC-013 and the related dependencies. PMS-SEC-014 remains OPEN; TST-SEC-009 remains NOT_STARTED. No lifecycle transition, live endpoint, spreadsheet, permission row or deployment was accessed.
+
 ### 10.18 PMS-SEC-026 — approval-stage action separation and UI grant gating (2026-12-19)
 
 Further corrected `Governance.gs` `apiRecordChangeApproval()` so authorization is selected from persisted stage existence and requested transition, rather than requested status alone:
