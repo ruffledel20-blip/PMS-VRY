@@ -253,6 +253,21 @@ test('Legacy Role_Permissions bootstrap is disabled before any storage or seed s
   assert.ok(denial < bootstrap.indexOf('}'), 'denial must occur before function exit');
 });
 
+test('Legacy Role_Permissions bootstrap public entry point denies before storage access', () => {
+  const bootstrap = body(security, 'initializeDefaultRolePermissions');
+  const counters = { properties: 0, spreadsheets: 0, tableReads: 0, seedCalls: 0 };
+  const sandbox = {
+    PropertiesService: { getScriptProperties() { counters.properties++; return {}; } },
+    SpreadsheetApp: { openById() { counters.spreadsheets++; } },
+    getMasterSpreadsheet_() { counters.spreadsheets++; },
+    getTableRecords_() { counters.tableReads++; },
+    seedDefaultPermissions_() { counters.seedCalls++; }
+  };
+  vm.runInNewContext(bootstrap + '\nthis.bootstrap = initializeDefaultRolePermissions;', sandbox);
+  assert.throws(() => sandbox.bootstrap(), /Role-permission bootstrap is disabled/);
+  assert.deepEqual(counters, { properties: 0, spreadsheets: 0, tableReads: 0, seedCalls: 0 });
+});
+
 test('Change approval decisions enforce requester/approver segregation using the stored requester identity', () => {
   const approval = body(read('Governance.gs'), 'apiRecordChangeApproval');
   const requestLookup = approval.indexOf("const change = findRecordRowById_(DB_CONFIG.TABS.CHANGE_REQUESTS");
