@@ -842,3 +842,16 @@ PMS-SEC-019 remains OPEN and TST-SEC-021 remains NOT_STARTED. Offline source/VM 
 The current `initializeDefaultRolePermissions()` entry point is intentionally inert and throws before any storage or seed operation. Added a VM behavior regression that invokes the actual public function with counters around Script Properties, SpreadsheetApp, master spreadsheet reads, table reads and `seedDefaultPermissions_()`. The function denies with all counters remaining zero.
 
 Exact-commit offline CI: [run 50576990243](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576990243) — SUCCESS; **318 passed / 0 failed / 0 skipped**. PMS-SEC-018 remains OPEN and TST-SEC-020 remains NOT_STARTED because the actual deployed `google.script.run` denial, project owner/editor roster, editor-only target setup and controlled canonical grant seed have not been verified in isolated TEST. No permission rows, Script Properties, spreadsheet or deployment were accessed or changed.
+
+### 10.38 PMS-SEC-016 / TST-SEC-018 — composite schedule export fail-closed interim control (2026-12-20)
+
+The current Security.gs permission engine exposes only the seven source-era resource keys and seven actions; the canonical target source resources Modules, Activities, Tasks, Sub_Tasks, Schedule_Dependencies, Project_Schedule, Milestones and Deliverables cannot yet be independently resolved by the current runtime. The prior WBS_Schedule.export gate therefore authorized a composite bundle across eight canonical resource domains.
+
+To prevent overbroad disclosure while the target Assignment-scoped grant schema/resolver is pending:
+- apiExportScopedDatasetCsv('schedule') now fails closed immediately, before any permission lookup, SpreadsheetApp access, source-row read, CSV construction or audit write.
+- The WBS & Schedule CSV UI control is disabled and explains the canonical source Export grant prerequisite.
+- Other scoped export types retain their existing independent authorization paths.
+
+Added an offline VM behavior test that invokes the actual export endpoint with counters for permission checks, spreadsheet access, source reads and audit writes; all remain zero. Exact-commit offline CI: [run 50577188245](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50577188245) — SUCCESS; **319 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-016 and DEP-014 remain OPEN; TST-SEC-018 remains NOT_STARTED. The complete schedule export feature may be restored only after WP-03/WP-05 implement the canonical Assignment_ID-scoped Permission_Grants resolver and the endpoint preflights all eight grants before any source read, with positive full-grant and independent negative-grant acceptance. No live export, spreadsheet, record, permission row or environment was accessed or changed; no paid service was used.
