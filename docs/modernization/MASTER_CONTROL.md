@@ -1,3 +1,21 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-018 and PMS-AUD-003 source corrections — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**PMS-SEC-018 source/test commits:** `1d736a847316bc03a412d34298743d87770126f2` / `5b9b5a36796feec5e3fe60d3995d2e7213136124`
+**PMS-AUD-003 source/test commits:** `8d6325bfe65b2ccff822ccffcdb649be1ea94096` / `3b580fb90cd5fb8ea5f3a758278484f75cd35217`
+**Exact-commit offline CI:** [GitHub Actions run 50570848046](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50570848046) — SUCCESS; **291 passed / 0 failed / 0 skipped**.
+
+- PMS-SEC-018: the legacy public `initializeDefaultRolePermissions()` entry point is an inert fail-closed compatibility stub. It throws before PropertiesService, SpreadsheetApp, database binding, permission-table reads or legacy seed/write helpers. The approved canonical permission mapping and controlled/auditable bootstrap remain outstanding; PMS-SEC-018 stays OPEN and TST-SEC-020 stays NOT_STARTED.
+- PMS-AUD-003: `apiArchiveExecutionRecord()` now rejects a missing, blank or non-string reason before acquiring the lock or reading/mutating records. It passes the trimmed supplied reason to `saveRecordAndAuditUnderLock_()`, which persists it in `Audit_Logs.Reason_For_Change`; the Action field remains the distinct ARCHIVE_/RESTORE_ action. Added an offline source-contract regression.
+- No arbitrary maximum reason length was introduced because the current approved audit-field contract contains no supported length limit. If a maximum is required, define it through the receiving contract before implementation. PMS-AUD-003 remains OPEN and TST-SEC-013 remains NOT_STARTED pending behavioral/read-back, replay and rollback acceptance.
+- The complete repository Node.js offline regression passed **291/291** on test commit `3b580fb90cd5fb8ea5f3a758278484f75cd35217`. This does not prove live Apps Script/Sheets behavior or isolated TEST acceptance.
+- WP-02 remains **ACTIVE — AUDITING**. No finding, acceptance scenario, dependency, XWP, package gate or programme gate was closed/promoted. WP-09 remains reserved for separately authorized live TEST verification after WP-01 through WP-08 closure.
+- No live Apps Script runtime, spreadsheet, permission row, Script Property, migration, deployment, TEST/DEVELOP/Production environment or paid service was accessed or changed. Zero additional operating cost remains binding.
+
+**Next exact action:** continue WP-02 branch-wide finding/test/XWP reconciliation and inspect the remaining independently actionable source gaps; preserve all unresolved policy, schema, owner/editor and isolated TEST boundaries.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-018 legacy Role_Permissions bootstrap disabled — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
