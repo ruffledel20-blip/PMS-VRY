@@ -199,16 +199,14 @@ test('Weighted progress endpoint enforces each permission gate before project wr
   assert.match(endpoint, /effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment'/);
 });
 
-test('Weighted progress endpoint rollback is conditional and field-scoped', () => {
+test('Weighted progress endpoint never takes a post-rollup after-image for unsafe outer rollback', () => {
   const endpointStart = code.indexOf('function apiRecalculateWeightedProgress(');
   const endpointEnd = code.indexOf('function apiQuickUpdateGanttActivity(', endpointStart);
   const endpoint = code.slice(endpointStart, endpointEnd);
-  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.ACTIVITIES/);
-  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.SUB_ACTIVITIES/);
-  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.TASKS/);
-  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.MAIN_WBS/);
-  assert.match(endpoint, /captureExpected\(DB_CONFIG\.TABS\.ACTIVITIES/);
-  assert.doesNotMatch(endpoint, /batchUpdateRecordsById_\(DB_CONFIG\.TABS\.ACTIVITIES/);
-  assert.doesNotMatch(endpoint, /updates: row\s*\}\s*\}\)/);
-  assert.match(endpoint, /changed outside recalculation; automatic restoration was refused/);
+  assert.match(endpoint, /engineCompleted = true/);
+  assert.match(endpoint, /automatic progress rollback was refused to protect intervening edits/);
+  assert.doesNotMatch(endpoint, /captureExpected/);
+  assert.doesNotMatch(endpoint, /restoreProgressRowsIfUnchanged_/);
+  assert.doesNotMatch(endpoint, /batchUpdateRecordsById_/);
+  assert.match(endpoint, /Progress_Method changed outside recalculation; automatic restoration was refused/);
 });
