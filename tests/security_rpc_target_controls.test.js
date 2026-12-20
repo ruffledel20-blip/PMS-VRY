@@ -73,6 +73,23 @@ test('Client Presentation metadata requires every canonical source View grant an
   assert.doesNotMatch(options, /shareToken:|shareUrl:/);
 });
 
+test('Client Presentation generation remains deferred before permission, source, AI, Drive or audit access', () => {
+  const generate = body(code, 'apiGenerateClientPresentation');
+  const counters = { permissions: 0, reads: 0, ai: 0, drive: 0, sheets: 0, audits: 0 };
+  const sandbox = {
+    assertPrivilegedManagementRole_() { counters.permissions++; },
+    assertPermission_() { counters.permissions++; },
+    readSheetObjectsSafe_() { counters.reads++; return []; },
+    UrlFetchApp: { fetch() { counters.ai++; } },
+    DriveApp: { getFileById() { counters.drive++; }, createFile() { counters.drive++; } },
+    SpreadsheetApp: { openById() { counters.sheets++; }, create() { counters.sheets++; } },
+    writeAuditLog_() { counters.audits++; }
+  };
+  vm.runInNewContext(generate + '\\nthis.generate = apiGenerateClientPresentation;', sandbox);
+  assert.throws(() => sandbox.generate({ projectId: 'P-1' }), /Client Presentation generation and publication are deferred under DEC-019/);
+  assert.deepEqual(counters, { permissions: 0, reads: 0, ai: 0, drive: 0, sheets: 0, audits: 0 });
+});
+
 test('Unified PMO Digest read uses the exact nine-source View union and withholds clipboard text', () => {
   const builder = body(code, 'buildUnifiedPmoDigestContent_');
   for (const resource of ['Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics', 'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits']) {
