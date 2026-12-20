@@ -823,3 +823,15 @@ Corrected the active registry UI:
 - No dedicated approval transition endpoint or new decision capability was invented. The exact status maps, decision actor/time/reason, evidence and audit contract remain receiving work for WP-03/WP-05/WP-07.
 
 Added an offline source-contract regression in `tests/security_rpc_target_controls.test.js`. Exact-commit offline CI: [run 50576640796](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576640796) — SUCCESS; **316 passed / 0 failed / 0 skipped**. PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED pending dedicated Approve transition implementation and isolated TEST acceptance. No live record, endpoint, spreadsheet or environment was accessed or changed; no paid service was used.
+
+
+### 10.36 PMS-SEC-019 / TST-SEC-021 — public bootstrap denial before storage access (2026-12-20)
+
+The current bootstrap source was corrected to enforce the browser/RPC boundary before any storage access:
+- Public `initializeFirstAdministrator(databaseSpreadsheetId)` and `initializeConfiguredTestAdministrator()` are fail-closed stubs that throw immediately.
+- Actual editor-run functions are `initializeFirstAdministrator_()` and `initializeConfiguredTestAdministrator_()`, using the Apps Script underscore-suffixed private-function convention. They are not exposed through `google.script.run` or the private API allowlist.
+- The TEST helper reads `PM_TEST_DATABASE_SPREADSHEET_ID` only within the private helper. Both private paths retain the shared owner identity, fresh-target, manifest, one-time setup, audit/read-back and rollback safeguards.
+
+Added a VM behavior regression in `tests/security_rpc_target_controls.test.js`: invoking either public stub throws before Script Properties or SpreadsheetApp access counters increment. Exact-commit offline CI: [run 50576803659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576803659) — SUCCESS; **317 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-019 remains OPEN and TST-SEC-021 remains NOT_STARTED. Offline source/VM evidence does not verify the actual Apps Script project owner/editor roster, deployed execution mode, editor-run private helper availability, project function resolution or successful bootstrap on a separately authorized fresh TEST database. No bootstrap function/helper was invoked and no Script Properties, spreadsheet, permission row, deployment or credential was accessed.
