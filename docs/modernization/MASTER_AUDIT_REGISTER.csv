@@ -128,3 +128,7 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # 2026-12-20 checkpoint: missing accepted Acceptance_ID fixture
 # Test commit b0f498262f38e420fe6a16973f012d538e43702c; exact-commit offline CI run 50638528297 queued at checkpoint creation.
 # Blank Acceptance_ID is rejected before progress writes; source row unchanged. No finding, dependency or acceptance scenario closed.
+
+# 2026-12-20 checkpoint: accepted quantity node identity / leaf-target fixtures
+# Test commit c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d; exact-commit offline CI 50639635842 queued at checkpoint creation.
+# Node type mismatch, node ID mismatch and non-leaf Activity acceptance fail before progress writes; source rows unchanged. No finding or scenario closed.
