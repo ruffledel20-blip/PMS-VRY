@@ -1009,3 +1009,12 @@ Added `tests/progress_engine_write_allowlist.test.js`. It executes the actual pr
 Exact-commit GitHub Actions run [50613597916](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613597916) passed **345/345** on source/test commit `46d3ee5533a1f5668c6dd795b2c0dafba688402f`.
 
 This fixture proves the observed write descriptors only for the exercised hierarchy and method. It does not exhaust alternative hierarchy shapes, all progress methods, ten public caller grant paths, partial-write/rollback behavior or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No live endpoint, spreadsheet, permission row or environment was accessed or changed.
+
+
+### 10.58 PMS-SEC-025 / DEP-127 / XWP-063 — nested Task/Sub-Task write-set fixture (2026-12-20)
+
+Extended `tests/progress_engine_write_allowlist.test.js` with a nested Project → Module → Activity → Task → Sub-Task fixture. The test verifies that Activity, Task and Sub-Task initialization writes are limited to `Reported_Planned_Progress`, `Reported_Actual_Progress` and `Progress_Input_Initialized`; derived writes remain limited to `Planned_Progress` / `Actual_Progress` on Activity, Task and Module; and the Sub-Task leaf receives only preserved-input initialization in this scenario. Expected Project roll-up and unrelated Sub-Task metadata preservation are also asserted.
+
+Exact-commit GitHub Actions run [50613756304](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613756304) passed **346/346** on commit `25109687ead695367e83975e852dff1903782c4b`.
+
+The test extends offline write-shape evidence only. It does not prove all progress methods, caller-specific authorization, partial-write/rollback, Apps Script/Sheets read-back or isolated TEST. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING.
