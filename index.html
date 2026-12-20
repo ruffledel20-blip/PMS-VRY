@@ -983,7 +983,7 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const approvalPermissionsForChange = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions.Approvals) || {};
       const canApproveChange = isGovernanceAdmin || approvalPermissionsForChange.approve === true;
       let formHtml = '';
-      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule) || (tabName === 'Meetings' && (canEditModule || canApproveModule)) || (tabName === 'Document Control' && (canEditModule || canApproveModule)))) {
+      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule) || (tabName === 'Meetings' && (canEditModule || canApproveModule)) || (tabName === 'Document Control' && (canEditModule || canApproveModule)) || (tabName === 'Quality Management' && (canEditModule || canApproveModule)))) {
         if (tabName === 'Change Management') {
           const impactAreas = ['scope','schedule','cost','resources','risk','documents','quality'];
           const impactInputs = impactAreas.map(area =>
@@ -1061,53 +1061,57 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
             '<input id="gov-transmittal-comments" placeholder="Receipt comments" class="border rounded px-2 py-2">' +
             '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Acknowledge Transmittal Receipt</button></form>' : '');
         } else {
+          const ncrTransitionStatuses = [];
+          if (canEditModule) ncrTransitionStatuses.push('<option>Containment</option><option>CorrectiveAction</option><option>Verification</option>');
+          if (canApproveModule) ncrTransitionStatuses.push('<option>Closed</option>');
           formHtml = '<div class="grid gap-3">' +
-            '<form onsubmit="submitGovernanceForm_(event, \'inspection\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-inspection-type" required placeholder="Inspection type / ITP reference" class="border rounded px-2 py-2">' +
-            '<input id="gov-inspection-activity" placeholder="Activity ID (optional)" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Request Inspection</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'inspection-result\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-inspection-result-id" required placeholder="Inspection ID" class="border rounded px-2 py-2">' +
-            '<select id="gov-inspection-result" class="border rounded px-2 py-2"><option>Pass</option><option>Fail</option><option>Conditional</option></select>' +
-            '<input id="gov-inspection-date" type="date" required class="border rounded px-2 py-2">' +
-            '<input id="gov-inspector" required placeholder="Inspector" class="border rounded px-2 py-2">' +
-            '<input id="gov-inspection-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Record Inspection Result</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'ncr\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-ncr-description" required placeholder="Non-conformance description" class="border rounded px-2 py-2">' +
-            '<select id="gov-ncr-severity" class="border rounded px-2 py-2"><option>Minor</option><option selected>Major</option><option>Critical</option></select>' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Raise NCR</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'quality-action\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-quality-action-ncr" required placeholder="NCR ID" class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-type" required placeholder="Corrective / Preventive" class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-description" required placeholder="Action description" class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-owner" required placeholder="Owner email" class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-due" type="date" required class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-method" required placeholder="Verification method" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Quality Action</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'acceptance\')" class="grid md:grid-cols-6 gap-2 p-3 border rounded-lg bg-white">' +
-            '<select id="gov-acceptance-node-type" class="border rounded px-2 py-2"><option value="ACTIVITY">Activity</option><option value="SUB_ACTIVITY">Task</option><option value="TASK">Sub-Task</option></select>' +
-            '<input id="gov-acceptance-node-id" required placeholder="Execution record ID" class="border rounded px-2 py-2">' +
-            '<input id="gov-acceptance-quantity" type="number" min="0.000001" step="any" required placeholder="Accepted quantity" class="border rounded px-2 py-2">' +
-            '<input id="gov-acceptance-unit" required placeholder="Unit" class="border rounded px-2 py-2">' +
-            '<input id="gov-acceptance-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
-            '<input id="gov-acceptance-type" required placeholder="Acceptance type" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Record Acceptance</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'ncr-transition\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-ncr-transition-id" required placeholder="NCR ID" class="border rounded px-2 py-2">' +
-            '<select id="gov-ncr-transition-status" class="border rounded px-2 py-2"><option>Containment</option><option>CorrectiveAction</option><option>Verification</option><option>Closed</option></select>' +
-            '<input id="gov-ncr-transition-evidence" placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
-            '<label class="flex items-center gap-1"><input id="gov-ncr-verification-passed" type="checkbox"> Verification passed</label>' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update NCR</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'quality-action-transition\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-quality-action-transition-id" required placeholder="Quality Action ID" class="border rounded px-2 py-2">' +
-            '<select id="gov-quality-action-transition-status" class="border rounded px-2 py-2"><option>InProgress</option><option>ReadyForVerification</option></select>' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Quality Action</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'quality-action-verify\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
-            '<input id="gov-quality-action-verify-id" required placeholder="Quality Action ID" class="border rounded px-2 py-2">' +
-            '<input id="gov-quality-action-verify-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Verify Action</button></form></div>';
-        }
+            (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'inspection\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-inspection-type" required placeholder="Inspection type / ITP reference" class="border rounded px-2 py-2">' +
+              '<input id="gov-inspection-activity" placeholder="Activity ID (optional)" class="border rounded px-2 py-2">' +
+              '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Request Inspection</button></form>' : '') +
+            (canApproveModule ? '<form onsubmit="submitGovernanceForm_(event, \'inspection-result\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-inspection-result-id" required placeholder="Inspection ID" class="border rounded px-2 py-2">' +
+              '<select id="gov-inspection-result" class="border rounded px-2 py-2"><option>Pass</option><option>Fail</option><option>Conditional</option></select>' +
+              '<input id="gov-inspection-date" type="date" required class="border rounded px-2 py-2">' +
+              '<input id="gov-inspector" required placeholder="Inspector" class="border rounded px-2 py-2">' +
+              '<input id="gov-inspection-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
+              '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Record Inspection Result</button></form>' : '') +
+            (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'ncr\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-ncr-description" required placeholder="Non-conformance description" class="border rounded px-2 py-2">' +
+              '<select id="gov-ncr-severity" class="border rounded px-2 py-2"><option>Minor</option><option selected>Major</option><option>Critical</option></select>' +
+              '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Raise NCR</button></form>' : '') +
+            (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'quality-action\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-quality-action-ncr" required placeholder="NCR ID" class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-type" required placeholder="Corrective / Preventive" class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-description" required placeholder="Action description" class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-owner" required placeholder="Owner email" class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-due" type="date" required class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-method" required placeholder="Verification method" class="border rounded px-2 py-2">' +
+              '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Quality Action</button></form>' : '') +
+            (canApproveModule ? '<form onsubmit="submitGovernanceForm_(event, \'acceptance\')" class="grid md:grid-cols-6 gap-2 p-3 border rounded-lg bg-white">' +
+              '<select id="gov-acceptance-node-type" class="border rounded px-2 py-2"><option value="ACTIVITY">Activity</option><option value="SUB_ACTIVITY">Task</option><option value="TASK">Sub-Task</option></select>' +
+              '<input id="gov-acceptance-node-id" required placeholder="Execution record ID" class="border rounded px-2 py-2">' +
+              '<input id="gov-acceptance-quantity" type="number" min="0.000001" step="any" required placeholder="Accepted quantity" class="border rounded px-2 py-2">' +
+              '<input id="gov-acceptance-unit" required placeholder="Unit" class="border rounded px-2 py-2">' +
+              '<input id="gov-acceptance-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
+              '<input id="gov-acceptance-type" required placeholder="Acceptance type" class="border rounded px-2 py-2">' +
+              '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Record Acceptance</button></form>' : '') +
+            (ncrTransitionStatuses.length ? '<form onsubmit="submitGovernanceForm_(event, \'ncr-transition\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-ncr-transition-id" required placeholder="NCR ID" class="border rounded px-2 py-2">' +
+              '<select id="gov-ncr-transition-status" class="border rounded px-2 py-2">' + ncrTransitionStatuses.join('') + '</select>' +
+              '<input id="gov-ncr-transition-evidence" placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
+              '<label class="flex items-center gap-1"><input id="gov-ncr-verification-passed" type="checkbox"> Verification passed</label>' +
+              '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update NCR</button></form>' : '') +
+            (canEditModule ? '<form onsubmit="submitGovernanceForm_(event, \'quality-action-transition\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-quality-action-transition-id" required placeholder="Quality Action ID" class="border rounded px-2 py-2">' +
+              '<select id="gov-quality-action-transition-status" class="border rounded px-2 py-2"><option>InProgress</option><option>ReadyForVerification</option></select>' +
+              '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Quality Action</button></form>' : '') +
+            (canApproveModule ? '<form onsubmit="submitGovernanceForm_(event, \'quality-action-verify\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
+              '<input id="gov-quality-action-verify-id" required placeholder="Quality Action ID" class="border rounded px-2 py-2">' +
+              '<input id="gov-quality-action-verify-evidence" required placeholder="Evidence IDs (comma separated)" class="border rounded px-2 py-2">' +
+              '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Verify Action</button></form>' : '') +
+            '</div>';
+
       }
       if (tabName === 'Change Management' && !schemaMissing && !restricted) {
         const approvalPermissions = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions.Approvals) || {};
