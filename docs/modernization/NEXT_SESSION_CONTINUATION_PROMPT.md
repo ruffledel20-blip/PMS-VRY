@@ -3315,3 +3315,31 @@ PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED. All 23 XWPs remain
 - Treat this as a confirmed current-source defect under PMS-SEC-019 / TST-SEC-021, not merely an unknown live behavior. Both public wrappers need an approved invocation boundary and owner identity validation before any protected Script Properties or spreadsheet access.
 - Do not invoke either wrapper. Do not claim browser-call denial or editor-only security. No source/test code was changed; finding/test statuses remain OPEN / NOT_STARTED respectively; WP-02 remains AUDITING.
 - Next: determine a supportable editor-only invocation design that can protect both paths before configuration reads, then add offline source-order assertions for every public wrapper. Preserve the existing fail-closed shared guard; do not weaken it or infer the actual Apps Script owner/editor roster/deployment mode.
+
+## CURRENT CONTINUATION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
+
+Continue the PMS-VRY Comprehensive Modernization Programme from the live authoritative branch `modernization/control-baseline`. The branch HEAD verified for this checkpoint was `6af413ea3c7c271a047ee986aca5217a299a46a5`; **re-verify the live branch head and repository changes before doing any work**. Do not assume this recorded SHA is still latest.
+
+Latest complete offline Node.js regression run: [GitHub Actions 50580828256](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580828256), exact source/test commit `cd39b7c8b15477c28e3cfef04375016d72b051a1`, **340 passed / 0 failed / 0 skipped**. Commits after that source/test SHA through the recorded branch HEAD are documentation/tracking updates only. Offline tests are not live Apps Script/Sheets TEST acceptance.
+
+WP-01 remains COMPLETE — DESIGN CLOSED under DEC-029. WP-02 is the active package and remains AUDITING. WP-03 through WP-08 follow in order; WP-09 remains the final separately authorized live TEST verification and acceptance package. Do not jump to WP-03.
+
+### Current WP-02 source corrections
+- Progress/Weekly CSV and Print/Save PDF use `apiGetProgressAndWeeklyReportExportData()` with exact `Progress.export` / `Weekly_Reports.export` authorization before source reads, selected-Project filtering, exact Team Member `Submitted_By_Email` ownership, no legacy display-name fallback, and `EXPORT_REPORT` audit.
+- Database Import/Export UI is shown only for trusted identity-derived Administrator context; the modal handler denies before DOM access. All four server transfer endpoints require trusted Administrator identity before Drive/Spreadsheet/master-database access; VM tests prove role-label-only Administrator denial with zero external access.
+- Project Register Create/Edit controls and form visibility follow `Projects.create` / `Projects.edit`. Project Register navigation, `switchView` and data API follow `Projects.view`; backend denies before Project-row reads and retains assigned-Project filtering.
+- Manual PMO digest dispatch is blocked under DEC-019 before permission, mail service, lock, Script Properties, source reads or audit until a binding dispatch/source-export contract is approved.
+- Client Presentation generation/publication is deferred under DEC-019 before permission/source/AI/Drive/Spreadsheet/audit. Scope metadata omits bearer values. Public token reads require one unique PUBLISHED token and exactly one non-archived owning Project; missing, duplicate or archived Project identities deny. Existing published token revoke/rotate/expiry lifecycle remains unimplemented.
+
+### Remaining WP-02 state and blockers
+- Crosswalk: 28/30 findings have explicit acceptance mappings; PMS-SEC-007 (delegated Progress Log authoring policy conflict) and PMS-SEC-008 (DEC-019-deferred bearer-token lifecycle) intentionally remain unmapped. Do not invent a mapping or infer policy approval.
+- All 33 WP-02 acceptance scenarios remain NOT_STARTED. All 23 XWPs remain OPEN. No finding, dependency, test, package gate or acceptance status was promoted.
+- PMS-SEC-003 / DEP-100 / XWP-051 remain OPEN for remaining Project Overview, WBS/Gantt, other report/clipboard exports, PMO resource/action mapping, privileged-role gates and page/action parity. PMS-SEC-004 / DEP-009 remain OPEN for other role-derived page mappings; only Project Register is now aligned to `Projects.view`.
+- PMS-SEC-016 requires canonical grant resolver and source manifest for eight-resource schedule Export preflight. PMS-SEC-018/019 retain bootstrap/owner/editor identity blockers. PMS-SEC-020 requires entity-specific Deliverables/Approvals transition contracts. Preserve WP-03/WP-05/WP-06/WP-07 receiving dependencies.
+- PMS-SEC-008 / DEP-072 / XWP-023 remain OPEN/DEFERRED: current public-reader Project check is only an interim safeguard; do not implement token lifecycle or re-enable generation without a separate binding decision. Existing active-spreadsheet/configured-master mismatch remains separately tracked.
+
+### Mandatory Work Package Exit Audit practice
+Before advancing from any Work Package to the next, create and complete a dedicated `WPxx_EXIT_AUDIT.md` (e.g. `WP02_EXIT_AUDIT.md`). Assess every exit criterion against design/source, tests, dependencies, cross-package handoffs, open exceptions, approvals and residual risk; record a formal PASS/FAIL/CONDITIONAL decision; reconcile all tracking registers. Do not move to the next WP on a progress summary alone. WP-02 has not exited and no exit audit is claimed.
+
+### Next exact action
+Re-verify the live branch head, then continue WP-02 branch-wide current-source/finding/test/dependency reconciliation. Search the branch before editing to avoid duplicate work. Implement only corrections supported by already-binding canonical contracts; otherwise record precise receiving dependencies or ask for the one binding policy decision needed. Run the complete free offline Node.js suite after every source/test change and record exact commit/run. No live Apps Script/Sheets, TEST/DEVELOP/Production, permission row, migration, deployment, credential, token operation, trigger, email or paid action is authorized. Preserve zero additional operating cost, historical data/IDs, five-level hierarchy, no guessed mappings and TEST-before-Production.
