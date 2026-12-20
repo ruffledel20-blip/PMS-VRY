@@ -254,7 +254,9 @@ function makeWeightedProgressHarness(options = {}) {
     },
     deleteRecordsByIds_(tab, field, ids) { state.deletedAuditIds.push(...ids); }
   };
-  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  const endpointStart = code.indexOf('function apiRecalculateWeightedProgress(');
+  const endpointEnd = code.indexOf('function apiQuickUpdateGanttActivity(', endpointStart);
+  const endpoint = code.slice(endpointStart, endpointEnd);
   vm.runInNewContext(endpoint + '\\nthis.recalculate = apiRecalculateWeightedProgress;', context);
   return { state, context };
 }
