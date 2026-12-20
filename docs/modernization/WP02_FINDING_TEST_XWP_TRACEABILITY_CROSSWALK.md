@@ -797,3 +797,15 @@ Added `tests/change_set_authorization_behavior.test.js` to execute the actual ad
 - a mixed Change Set with one denied operation is rejected before record reads, Prepared journal writes, audit writes or business writes.
 
 Exact-commit offline CI: [run 50576092233](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576092233) — SUCCESS; **313 passed / 0 failed / 0 skipped**. PMS-SEC-024 and DEP-126 remain OPEN; TST-SEC-014 remains NOT_STARTED pending complete all-domain/action coverage, authenticated grant combinations, canonical audit attribution, durable read-back, compensation/replay and isolated TEST evidence. No live endpoint, spreadsheet, record or environment was accessed or changed; no paid service was used.
+
+
+### 10.34 PMS-AUD-003 / DEP-131 — Task and Sub-Task lifecycle reason behavior (2026-12-20)
+
+The current source already validates a nonblank string reason before lock acquisition and passes the trimmed reason through `saveRecordAndAuditUnderLock_()` to `writeAuditLog_()` as `Reason_For_Change`. No redundant source patch was made.
+
+Added `tests/lifecycle_audit_reason_behavior.test.js`, which executes the actual `apiArchiveExecutionRecord()` and `saveRecordAndAuditUnderLock_()` functions in Node VM fixtures. It verifies:
+- missing, null, empty, whitespace-only and non-string reasons are denied before ScriptLock acquisition or mutation;
+- exact trimmed reason persistence in Audit_Logs for both Task and Sub-Task Archive and Restore;
+- distinct ARCHIVE_/RESTORE_ action names, record identity and actor attribution remain present.
+
+Exact-commit offline CI: [run 50576442008](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576442008) — SUCCESS; **315 passed / 0 failed / 0 skipped**. PMS-AUD-003 and DEP-131 remain OPEN; TST-SEC-013 remains NOT_STARTED because complete canonical lifecycle grants, all entity/Project/parent/reference checks, replay, rollback/read-back and isolated TEST evidence remain outstanding. No maximum reason length was invented. No live lifecycle event, Audit_Logs row, spreadsheet or environment was accessed or changed.
