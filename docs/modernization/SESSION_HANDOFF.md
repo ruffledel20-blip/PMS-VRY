@@ -1,3 +1,23 @@
+## CURRENT SESSION CHECKPOINT — nested Task/Sub-Task progress write-set fixture — 2026-12-20
+
+**Source/test commit:** `25109687ead695367e83975e852dff1903782c4b`
+**Exact-commit offline CI:** [GitHub Actions run 50613756304](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613756304) — SUCCESS; **346 passed / 0 failed / 0 skipped**.
+
+### Additional coverage
+- Extended `tests/progress_engine_write_allowlist.test.js` with a nested Project → Module → Activity → Task → Sub-Task fixture.
+- Verified Activity, Task and Sub-Task input initialization uses only `Reported_Planned_Progress`, `Reported_Actual_Progress` and `Progress_Input_Initialized`.
+- Verified derived writes remain limited to `Planned_Progress` / `Actual_Progress` on Activity, Task and Module; the Sub-Task leaf receives only preserved-input initialization in this scenario.
+- Confirmed expected Project roll-up and preservation of unrelated Sub-Task metadata.
+
+### Limits / controls
+- This extends deterministic offline write-shape coverage; it does not prove all progress methods, all ten public callers, permission combinations, failure/rollback behavior or live TEST acceptance.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** add progress-method fixtures (especially Quantity-Based and Manually Approved WBS Weights) and then caller-specific denial-before-read/write tests only where the current canonical authorization contract is explicit. Keep source-era WBS/role gates unresolved.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — derived progress engine write-set fixtures — 2026-12-20
 
 **Verified source/test commit:** `46d3ee5533a1f5668c6dd795b2c0dafba688402f`
