@@ -2188,3 +2188,27 @@ A fresh source recheck found two public bootstrap wrappers in `FreshDatabaseAdmi
 ## CURRENT SESSION CHECKPOINT — TEST bootstrap pre-guard configuration read — 2026-12-19
 
 The TEST convenience wrapper `initializeConfiguredTestAdministrator()` reads `PM_TEST_DATABASE_SPREADSHEET_ID` through Script Properties before entering the shared active/effective owner identity guard. This is a confirmed current-source gap against TST-SEC-021's deny-before-Script-Properties requirement. Both public wrappers need a supported invocation boundary and identity validation before protected configuration/storage access. PMS-SEC-019 remains OPEN; TST-SEC-021 remains NOT_STARTED. No runtime/test code or live state was changed; no bootstrap was invoked. Next: design the safe editor-only invocation path and add offline source-order assertions before any live verification.
+
+## CURRENT SESSION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
+
+**Verified authoritative branch:** `modernization/control-baseline`; live branch HEAD at this checkpoint: `6af413ea3c7c271a047ee986aca5217a299a46a5`. Latest complete offline CI for the current source/test tranche: [run 50580828256](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580828256), exact source/test commit `cd39b7c8b15477c28e3cfef04375016d72b051a1`, **340 passed / 0 failed / 0 skipped**. Commits after that tested source/test SHA are documentation-only tracking updates.
+
+WP-01 remains COMPLETE — DESIGN CLOSED under DEC-029. WP-02 remains ACTIVE — AUDITING; WP-03 through WP-08 remain in sequence; WP-09 remains the final separately authorized live TEST verification/acceptance package. No WP-02 exit decision or test status was promoted.
+
+### WP-02 source corrections recorded in this tranche
+- Progress/Weekly CSV and Print/Save PDF now use a server-side exact `Progress.export` / `Weekly_Reports.export` preflight, Project filtering, Team Member exact `Submitted_By_Email` ownership, and `EXPORT_REPORT` audit evidence. Legacy display-name fallback is rejected; missing actor email returns no rows.
+- Database Import/Export UI is hidden from non-Administrators; the modal handler denies before DOM access. The four backup/template/import/start-fresh server endpoints retain and behavior-test the identity-derived Administrator guard before Drive/Spreadsheet/master-database access.
+- Project Register Create/Edit form and row controls now follow effective `Projects.create` / `Projects.edit`; the direct edit handler denies before DOM writes. Project Register navigation, switchView and data API now require effective `Projects.view` before Project-row reads and retain assigned-Project filtering.
+- Manual PMO digest dispatch is unconditionally blocked under DEC-019 before permission, email, lock, Script Properties, source reads or audit until a binding dispatch/source-export contract is approved.
+- Client Presentation generation/publication remains deferred under DEC-019 before permission/source/AI/Drive/Spreadsheet/audit access. Metadata scope reads omit bearer values. Public deck token reads now deny missing, duplicate or archived owning Projects and retain sanitized slide output.
+
+### Remaining WP-02 controls
+- PMS-SEC-003 / DEP-100 / XWP-051 remain OPEN: other Project Overview, WBS/Gantt, report/clipboard exports, PMO resource/action mapping, privileged-role gates and page/action parity remain incomplete.
+- PMS-SEC-004 / DEP-009 remain OPEN: Project Register is now aligned to `Projects.view`, but other pageAccess entries remain role-derived and require canonical View mapping.
+- PMS-SEC-007 remains a binding delegated Progress Log authoring policy conflict. PMS-SEC-008 / DEP-072 / XWP-023 remain deferred under DEC-019 because existing published bearer tokens still lack an in-app revoke/rotate/expiry lifecycle. These are deliberate policy gaps; do not guess or silently map them.
+- PMS-SEC-016, PMS-SEC-018, PMS-SEC-019 and PMS-SEC-020 retain their canonical grant/bootstrap/owner/workflow receiving blockers. All 23 XWPs remain OPEN; all 33 WP-02 acceptance scenarios remain NOT_STARTED; the finding/test crosswalk remains 28/30 explicitly mapped, with PMS-SEC-007 and PMS-SEC-008 intentionally unmapped.
+
+### Mandatory Work Package Exit Audit practice
+Before advancing from any Work Package to the next, create and complete a dedicated `WPxx_EXIT_AUDIT.md` (for example, `WP02_EXIT_AUDIT.md`). It must assess every exit criterion against source/design, tests, dependencies, cross-work-package handoffs, open exceptions, approvals and residual risk; state PASS/FAIL/CONDITIONAL with evidence; reconcile all tracking registers; and record the formal decision. Do not start the next WP on a progress summary alone. WP-02 has not exited and no exit audit is claimed yet.
+
+**Next exact action:** continue WP-02 branch-wide source-to-finding/test/dependency reconciliation, rechecking current branch state first and avoiding duplicate work. Resolve only source-backed corrections with already-binding contracts; retain the two policy gaps and downstream receiving dependencies. Run the complete free offline Node suite after every source/test change. No live Apps Script/Sheets, TEST/DEVELOP/Production, permission row, migration, deployment, token operation, trigger, email or paid action was used or authorized.
