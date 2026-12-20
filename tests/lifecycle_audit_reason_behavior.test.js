@@ -57,11 +57,10 @@ function makeHarness(type, archiveFlag) {
       EVM_EARNED_VALUE_EVIDENCE: 'EVM_Earned_Value_Evidence',
       DEPENDENCIES: 'Schedule_Dependencies', AUDIT_LOGS: 'Audit_Logs'
     } },
-    LockService: { getScriptLock: () => ({
-      hasLock: () => true,
-      waitLock: () => { state.lockCalls++; },
-      releaseLock() {}
-    }) },
+    LockService: { getScriptLock: () => {
+      state.lockCalls++;
+      return { hasLock: () => true, waitLock() {}, releaseLock() {} };
+    } },
     assertPrivilegedWbsRole_: () => ctx,
     assertExecutionProjectActive_() {},
     findRecordRowById_(tabName, idCol, recordId) {
