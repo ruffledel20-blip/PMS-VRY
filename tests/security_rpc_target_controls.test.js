@@ -313,3 +313,14 @@ test('Role_Permissions resolver, additive seed and policy update preflight ident
   assert.ok(policy.indexOf('assertRolePermissionIdentityIntegrity_') < policy.indexOf('updatePlans.forEach'));
   assert.ok(policy.indexOf('assertRolePermissionIdentityIntegrity_') < policy.indexOf('insertPlans.forEach'));
 });
+
+test('Archived Project metadata updates fail closed before the save and audit writer', () => {
+  const update = body(code, 'apiUpdateProject');
+  const projectLookup = update.indexOf("const existing = findRecordRowById_(DB_CONFIG.TABS.PROJECTS, 'Project_ID', projectId);");
+  const archivedGuard = update.indexOf("if (isProjectArchived_(existing))");
+  const save = update.indexOf('saveRecordAndAuditUnderLock_(');
+  assert.ok(projectLookup >= 0, 'the current Project row must be loaded');
+  assert.ok(archivedGuard > projectLookup, 'archived state must be checked against the persisted Project row');
+  assert.ok(save > archivedGuard, 'archived Project denial must precede all metadata persistence/audit writes');
+  assert.match(update, /Archived projects are read-only\. Restore the project before editing its metadata\./);
+});
