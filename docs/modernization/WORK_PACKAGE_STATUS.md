@@ -2654,3 +2654,23 @@ Traceability and gate state: 28/30 findings explicitly mapped; PMS-SEC-007 and P
 **Mandatory transition control:** before any Work Package advances to the next, create and complete `WPxx_EXIT_AUDIT.md` with criterion-by-criterion evidence, test results, dependency/handoff closure, open exceptions, approvals, residual risk and a formal PASS/FAIL/CONDITIONAL decision. Reconcile all registers before moving on. WP-02 has not exited; do not create a passing exit audit from offline progress alone.
 
 **Next:** continue WP-02 branch-wide current-source reconciliation, verify the live branch before each tranche, avoid duplicate work, implement only corrections supported by binding contracts, and keep policy/downstream blockers explicit. Run the complete free offline Node suite after every source/test change.
+
+## CURRENT SESSION CHECKPOINT — duplicate accepted-quantity identity rejection — 2026-12-20
+
+**Verified branch HEAD before test commit:** `c68454bb7793bb6e01c0eea7cf9b82bedb1960af`  
+**Test commit / current verified branch HEAD:** `d00e246913d2b53b8c8f36bcd7df7c5024c0cec1`  
+**Exact-commit offline CI:** [GitHub Actions run 50631451424](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50631451424) — SUCCESS.
+
+### Work implemented
+- Added an actual-engine negative fixture to `tests/progress_engine_write_allowlist.test.js` with two Accepted quality records sharing the same `Acceptance_ID`.
+- Verified the engine rejects duplicate accepted identity before any progress write and leaves both source acceptance rows unchanged.
+- This exercises the existing source guard at `Database.gs` accepted-quantity validation; no application source behavior was changed.
+
+### Evidence limits / controls
+- This is deterministic offline evidence for duplicate accepted IDs only. It does not close the malformed-row, ancestry, leaf-only, all-caller authorization, partial-write/read-back/rollback, or live Apps Script/Sheets evidence gaps.
+- WP-02 remains ACTIVE — AUDITING. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. No Work Package, finding, dependency, acceptance scenario, or gate was closed/promoted.
+- WP-01 remains design-closed only with implementation/acceptance outstanding. WP-09 remains reserved for separately authorized live TEST verification and acceptance.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration, or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue source-backed negative tests for accepted-quantity ancestry and malformed/incomplete input, then test caller-specific authorization only where the canonical contract is explicit. Keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
+
