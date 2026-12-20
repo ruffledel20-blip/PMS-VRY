@@ -1,3 +1,40 @@
+## CURRENT SESSION CHECKPOINT — WP-02 security/authorization reconciliation — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Current branch head:** `9874940faa52d14597aae4b31f2908460c17d5d9`
+**Latest exact-head offline CI:** [GitHub Actions run 50578348589](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50578348589) — SUCCESS; **323 passed / 0 failed / 0 skipped**.
+**Latest code/test checkpoint:** `b006c2fefbeaaca317cbcb1634a6746f470b8222` (weighted-progress authorization behavior coverage).
+
+### Work completed in this tranche
+
+- Completed source-level Create/Edit/Approve UI action gating for all five Governance groups: Change Management, Action Register, Meetings, Document Control and Quality Management.
+- Deliverables/Approvals generic registry forms now expose only non-final submission statuses and clearly state that final decisions require a separate Approve-authorized transition. No approval transition was invented.
+- Composite WBS/Schedule CSV export now fails closed before permission lookup or source reads because the current legacy runtime cannot independently resolve all eight canonical Export grants. The UI export control is disabled; other scoped exports remain independently available.
+- PMO snapshot capture/read APIs remain deferred under DEC-019 and are VM-tested to deny before lock, spreadsheet, table, metrics or audit access.
+- Legacy Role_Permissions bootstrap remains inert and is VM-tested to deny before Script Properties, SpreadsheetApp, table reads or seed calls.
+- Public fresh-database bootstrap names are fail-closed stubs. Actual editor-run functions use underscore-suffixed private helpers; VM tests prove the public stubs deny before Script Properties/SpreadsheetApp. The actual Apps Script owner/editor roster and deployed invocation boundary remain unverified.
+- Legacy PMS security migration is unconditionally disabled before lock, master database, Drive backup, Script Properties, spreadsheet or write access. No migration was run.
+- Project Archive/Restore is disabled before lock, permission, Project read, audit or write until canonical Projects.archive/restore grants exist. Project Register lifecycle controls are disabled; archived-row Edit is disabled.
+- Added offline behavior coverage for Change Set seven-domain authorization and denial-before-write, Task/Sub-Task lifecycle audit reason persistence, explicit weighted-progress recalculation grants, deferred PMO snapshot APIs and the migration/bootstrap/export/project-lifecycle fail-closed boundaries.
+- Reconciled finding/test traceability: **28 of 30 WP-02 findings now explicitly name registered acceptance scenarios; 2 policy gaps remain unmapped** (PMS-SEC-007 delegated-authoring conflict; PMS-SEC-008 bearer-token lifecycle deferred under DEC-019). All WP-02 acceptance scenarios remain NOT_STARTED.
+- Reconciled PMS-SEC-025 / DEP-127 / XWP-063 explicit weighted-progress preflight evidence. Full engine caller census and derived-write allowlist verification remain outstanding.
+- WP-01 retrospective exit audit remains **PASS — DESIGN EXIT ONLY** under DEC-029. WP-01 findings, acceptance and dependencies remain open downstream.
+
+### Current package position
+
+- WP-01: design closed; formal exit audit recorded; implementation/acceptance remain open.
+- WP-02: **ACTIVE — AUDITING**. No finding, acceptance scenario, dependency or programme gate was closed by this tranche.
+- WP-03 through WP-08: pending their assigned receiving work.
+- WP-09: remains the final separately authorized live TEST verification and acceptance package.
+
+### Non-negotiable boundaries
+
+No live endpoint, spreadsheet, record, Apps Script runtime, Script Property, Drive backup, permission row, deployment, TEST/DEVELOP/Production environment, migration or deployment action was accessed or changed. No historical data was changed. No paid service was used.
+
+**Next exact action:** continue the branch-wide WP-02 source/contract/test reconciliation without repeating completed mitigations. Resolve PMS-SEC-007 and PMS-SEC-008 only through binding policy decisions; do not infer delegated-authoring or bearer-token lifecycle rules. Continue safe offline evidence where the current contract permits. Keep WP-02 open until all exit criteria are demonstrably met. Before moving to WP-03, create and complete the formal `WP02_EXIT_AUDIT.md` and record its evidence-backed result.
+
+---
+
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
 The preliminary WP-01 baseline review is superseded for design status by DEC-029 and the formal [WP01_EXIT_AUDIT.md](WP01_EXIT_AUDIT.md), which records **PASS — DESIGN EXIT ONLY**. WP-01 logical design is closed; downstream implementation and acceptance remain open. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
