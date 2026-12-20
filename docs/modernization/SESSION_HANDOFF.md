@@ -1,3 +1,23 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Action Register UI action parity — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified code/test commit:** `21f37cf5122859d941d17a8454b8aaf6d3b5de51`
+**Action Register source commit:** `72dd38800c2c9d37d5bc9f43bb75793f6cbcf559`
+**Exact-commit offline CI:** [GitHub Actions run 50574487999](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574487999) — SUCCESS; **299 passed / 0 failed / 0 skipped**.
+
+- Continued branch-wide WP-02 review of PMS-SEC-026 / XWP-064 without repeating the completed Meetings and Change Management corrections.
+- Current backend contracts were verified: `apiUpsertUnifiedAction()` requires `Action_Register.create` for a new record and `Action_Register.edit` for an update with Action_ID; `apiTransitionUnifiedAction()` requires `Action_Register.edit`.
+- Corrected the Action Register UI so new action creation is visible only with Create and status-transition controls are visible only with Edit. The module-level UI gate permits Edit-only users to reach the transition form. Backend authorization remains authoritative.
+- Added an offline source-contract regression. Exact-commit GitHub Actions run 50574487999 passed the complete repository suite: **299/299**.
+- Reconciled PMS-SEC-026, XWP-064 and WP-02 crosswalk §10.27. The finding and XWP remain OPEN; TST-SEC-016 remains NOT_STARTED. Meetings transition, Document Control and Quality Management still require exact per-operation UI/backend permission review. No acceptance status or gate was promoted.
+- Also recorded the preceding Change Management permission correction and successful exact-commit CI run [50574426302](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574426302): **298/298**. The first run for that tranche exposed a stale Meetings source-contract assertion after the shared Admin flag was refactored; the assertion was updated and the subsequent exact-commit run passed.
+- WP-01's retrospective formal exit audit is now recorded in [WP01_EXIT_AUDIT.md](WP01_EXIT_AUDIT.md): **PASS — DESIGN EXIT ONLY**, based on binding DEC-029. All 17 WP-01 finding assignments remain OPEN, all 18 acceptance scenarios NOT_STARTED and all 18 cross-WP dependencies OPEN; downstream implementation/acceptance remain outstanding.
+- WP-02 remains ACTIVE — AUDITING. No live endpoint, record, spreadsheet, Apps Script runtime, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed. No paid service was used. WP-09 remains the final separately authorized live TEST verification and acceptance package.
+
+**Next exact action:** continue PMS-SEC-026 / XWP-064 by auditing Meetings transition, Document Control and Quality Management forms against each exact backend resource/action contract. Keep PMS-SEC-026, XWP-064 and WP-02 open until the required evidence and exit audit support closure. Before moving from WP-02 to WP-03, complete and record the formal WP-02 Work Package Exit Audit.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Change Management UI action parity — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
