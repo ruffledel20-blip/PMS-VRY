@@ -1,3 +1,16 @@
+### 10.25 PMS-SEC-026 / XWP-064 — Meetings permission-resource UI mapping correction (2026-12-20)
+
+Branch-wide review confirmed the backend `apiSaveMeetingRecord()` requires `Meeting_Management.create`, but active `index.html` mapped the Meetings tab to `Quality_Management` when deriving the permission object used to display the form. This meant the form could be hidden from a user with the correct Meeting_Management grant or shown to a user with an unrelated Quality_Management grant (with the backend still denying unauthorized submission).
+
+Corrected the active UI mapping so Meetings resolves to `Meeting_Management` before the existing Create gate is evaluated. Added a source-contract regression asserting that the mapping precedes the form gate and meeting form rendering.
+
+This is a narrow UI parity correction only. It does not resolve the other Governance form groups that still combine Create/Edit/Approve affordances, and it does not replace direct endpoint authorization. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED pending complete per-action UI/backend and isolated TEST acceptance.
+
+Source commit: `abc24f966d6beaca8139428b570a8fdec0ec0f03`.
+Test commit: `9d5b02660a75dd6e039022c272a351dd2bd86e12` (exact-commit Actions verification pending at checkpoint time).
+
+No endpoint or live record was accessed; no live environment, spreadsheet or historical data was changed. No paid service was used.
+
 ### 10.24 PMS-API-006 / XWP-039 — archive and review Boolean request contract reconciled (2026-12-20)
 
 A fresh source review found the earlier direct-call truthiness bypass had already been corrected in the three archive writers and `apiReviewProgressLog()`: each now rejects a non-Boolean argument before lock acquisition and before record reads/writes. This is an existing source mitigation and was not reimplemented.
