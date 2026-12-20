@@ -188,6 +188,16 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
 });
 
+test('Legacy Role_Permissions bootstrap is disabled before any storage or seed side effect', () => {
+  const bootstrap = body(security, 'initializeDefaultRolePermissions');
+  const denial = bootstrap.indexOf("throw new Error('Role-permission bootstrap is disabled pending the approved canonical permission mapping and separately authorized TEST migration path.')");
+  assert.ok(denial >= 0, 'legacy bootstrap must fail closed with an explicit migration-boundary reason');
+  for (const forbidden of ['PropertiesService', 'SpreadsheetApp', 'getMasterSpreadsheet_', 'seedDefaultPermissions_', 'getTableRecords_', 'insertRecord_', 'updateRecordById_']) {
+    assert.equal(bootstrap.includes(forbidden), false, 'disabled bootstrap must not reach ' + forbidden);
+  }
+  assert.ok(denial < bootstrap.indexOf('}'), 'denial must occur before function exit');
+});
+
 test('Change approval decisions enforce requester/approver segregation using the stored requester identity', () => {
   const approval = body(read('Governance.gs'), 'apiRecordChangeApproval');
   const requestLookup = approval.indexOf("const change = findRecordRowById_(DB_CONFIG.TABS.CHANGE_REQUESTS");
