@@ -207,7 +207,8 @@ test('Explicit weighted-progress recalculation preflights Project, method and Qu
       getNowTimestamp_() { return '2026-12-20T00:00:00Z'; }
     };
     vm.runInNewContext(recalc + '\nthis.recalculate = apiRecalculateWeightedProgress;', sandbox);
-    assert.throws(() => sandbox.recalculate('PRJ-1', progressMethod), new RegExp('DENIED:' + denyResource.replace('_', '\\.') + '\\.'));
+    const denyAction = denyResource === 'Quality_Management' ? 'view' : 'edit';
+    assert.throws(() => sandbox.recalculate('PRJ-1', progressMethod), error => error.message === 'DENIED:' + denyResource + '.' + denyAction);
     return { counters, permissionCalls };
   }
 
