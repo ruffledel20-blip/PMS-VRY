@@ -983,7 +983,7 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const approvalPermissionsForChange = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions.Approvals) || {};
       const canApproveChange = isGovernanceAdmin || approvalPermissionsForChange.approve === true;
       let formHtml = '';
-      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule) || (tabName === 'Meetings' && (canEditModule || canApproveModule)))) {
+      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule) || (tabName === 'Meetings' && (canEditModule || canApproveModule)) || (tabName === 'Document Control' && (canEditModule || canApproveModule)))) {
         if (tabName === 'Change Management') {
           const impactAreas = ['scope','schedule','cost','resources','risk','documents','quality'];
           const impactInputs = impactAreas.map(area =>
@@ -1040,23 +1040,26 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
             '<input id="gov-meeting-cancel-reason" placeholder="Cancellation reason (required for Cancelled)" class="border rounded px-2 py-2">' +
             '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Meeting</button></form>' : '');
         } else if (tabName === 'Document Control') {
-          formHtml = '<form onsubmit="submitGovernanceForm_(event, \'document\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
+          const documentActionOptions = [];
+          if (canEditModule) documentActionOptions.push('<option value="submit">Submit for review</option>');
+          if (canApproveModule) documentActionOptions.push('<option value="approve">Approve</option><option value="reject">Reject</option>');
+          formHtml = (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'document\')" class="grid md:grid-cols-5 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-doc-number" required placeholder="Document number" class="border rounded px-2 py-2">' +
             '<input id="gov-doc-title" required placeholder="Document title" class="border rounded px-2 py-2">' +
             '<input id="gov-doc-type" required placeholder="Document type" class="border rounded px-2 py-2">' +
             '<input id="gov-doc-revision" type="number" min="1" value="1" required class="border rounded px-2 py-2">' +
             '<input id="gov-doc-drive-id" required placeholder="Google Drive file ID" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Draft Revision</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'document-transition\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
+            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Draft Revision</button></form>' : '') +
+            (documentActionOptions.length ? '<form onsubmit="submitGovernanceForm_(event, \'document-transition\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-doc-action-id" required placeholder="Document Record ID" class="border rounded px-2 py-2">' +
-            '<select id="gov-doc-action" class="border rounded px-2 py-2"><option value="submit">Submit for review</option><option value="approve">Approve</option><option value="reject">Reject</option></select>' +
+            '<select id="gov-doc-action" class="border rounded px-2 py-2">' + documentActionOptions.join('') + '</select>' +
             '<input id="gov-doc-action-comments" placeholder="Reviewer comments / rejection reason" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Apply Document Action</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'transmittal-receipt\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
+            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Apply Document Action</button></form>' : '') +
+            (canEditModule ? '<form onsubmit="submitGovernanceForm_(event, \'transmittal-receipt\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-transmittal-doc-id" required placeholder="Document Record ID" class="border rounded px-2 py-2">' +
             '<input id="gov-transmittal-recipient" type="email" required placeholder="Your registered recipient email" class="border rounded px-2 py-2">' +
             '<input id="gov-transmittal-comments" placeholder="Receipt comments" class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Acknowledge Transmittal Receipt</button></form>';
+            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Acknowledge Transmittal Receipt</button></form>' : '');
         } else {
           formHtml = '<div class="grid gap-3">' +
             '<form onsubmit="submitGovernanceForm_(event, \'inspection\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
