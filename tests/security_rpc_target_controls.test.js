@@ -471,6 +471,8 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.match(freshBootstrap, /function initializeFirstAdministrator\(databaseSpreadsheetId\)/);
   assert.match(freshBootstrap, /function initializeFirstAdministrator_\(databaseSpreadsheetId\)/);
   assert.match(freshBootstrap, /function initializeConfiguredTestAdministrator_\(\)/);
+  assert.match(freshBootstrap, /Invocation status: DISABLED pending an approved editor-only owner boundary/);
+  assert.doesNotMatch(freshBootstrap, /Run manually from the Apps Script editor|Run initializeFirstAdministrator_ from the Apps Script editor|Run initializeConfiguredTestAdministrator_ from the Apps Script editor/);
   assert.match(freshBootstrap, /initializeFirstAdministratorForSpreadsheet_\(/);
   assert.match(freshBootstrap, /!activeEmail\s*\|\|\s*activeEmail\s*!==\s*expectedOwner/);
   assert.match(freshBootstrap, /!lockedActiveEmail\s*\|\|\s*lockedActiveEmail\s*!==\s*expectedOwner/);
