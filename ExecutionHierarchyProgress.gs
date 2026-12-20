@@ -11,10 +11,13 @@ function calculateExecutionHierarchyProgress_(projectId, methodValue, mainWbs, a
     'Quantity-Based Accomplishment', 'Accepted Quantity-Based Accomplishment', 'Duration-Based Weighting'];
   if (!pid) throw new Error('Project_ID is required.');
   if (supported.indexOf(method) < 0) throw new Error('Unsupported Progress_Method: ' + method);
-  const mains = (mainWbs || []).slice();
-  const acts = (activities || []).slice();
-  const subs = (subActivities || []).slice();
-  const taskRows = (tasks || []).slice();
+  // Work on detached row snapshots. The calculator is a pure boundary:
+  // temporary calculation metadata must never leak back into caller-owned rows.
+  const cloneRows = rows => (rows || []).map(row => Object.assign({}, row));
+  const mains = cloneRows(mainWbs);
+  const acts = cloneRows(activities);
+  const subs = cloneRows(subActivities);
+  const taskRows = cloneRows(tasks);
   const accepted = acceptedActualByActivity || {};
 
   function idOf(row, field) { return String(row && row[field] || '').trim(); }
