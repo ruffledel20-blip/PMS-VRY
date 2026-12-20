@@ -4035,6 +4035,7 @@ function renderProjectControlsKPIs(data) {
       const st = APP_STATE.phase8State;
       const container = document.getElementById('ws-tab-content');
       const isLogs = st.activeSubTab === 'logs';
+      const canExport = isLogs ? st.permissions.progressExport === true : st.permissions.weeklyExport === true;
 
       const pendingLogs = st.logs.filter(l => String(l.Approval_Status || '').trim() === 'Submitted').length;
       const approvedLogs = st.logs.filter(l => String(l.Approval_Status || '').trim() === 'Approved').length;
@@ -4064,14 +4065,16 @@ function renderProjectControlsKPIs(data) {
             <div class="font-bold text-slate-800">${isLogs ? 'Daily Progress Logs' : 'Weekly Reports'}</div>
 
             <div class="flex flex-wrap items-center gap-2">
-              <button onclick="exportPhase8Csv()"
-                class="px-3 py-1.5 rounded border border-emerald-600 text-emerald-700 bg-emerald-50/60 hover:bg-emerald-100 font-semibold">
-                ⬇ Export Excel / CSV
-              </button>
-              <button onclick="printPhase8View()"
-                class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">
-                🖨 Print / Save PDF
-              </button>
+              ${canExport ? `
+                <button onclick="exportPhase8Csv()"
+                  class="px-3 py-1.5 rounded border border-emerald-600 text-emerald-700 bg-emerald-50/60 hover:bg-emerald-100 font-semibold">
+                  ⬇ Export Excel / CSV
+                </button>
+                <button onclick="printPhase8View()"
+                  class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold">
+                  🖨 Print / Save PDF
+                </button>
+              ` : ''}
               <button onclick="openProgressAndWeeklyReportsModule()"
                 class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-50 font-medium">
                 ↻ Refresh
@@ -4570,44 +4573,68 @@ function renderProjectControlsKPIs(data) {
     function exportPhase8Csv() {
       const st = APP_STATE.phase8State;
       const isLogs = st.activeSubTab === 'logs';
-      const rows = isLogs ? st.logs : st.weeklyReports;
-      if (!rows || !rows.length) {
-        alert('No records available to export.');
+      const canExport = isLogs ? st.permissions.progressExport === true : st.permissions.weeklyExport === true;
+      if (!canExport) {
+        alert('Export permission is required for this dataset.');
         return;
       }
-
-      const headers = Object.keys(rows[0]);
-      const escapeCsv = (val) => {
-        const str = val === null || val === undefined ? '' : String(val);
-        return '"' + str.replace(/"/g, '""') + '"';
-      };
-
-      const csvLines = [
-        headers.map(escapeCsv).join(','),
-        ...rows.map(r => headers.map(h => escapeCsv(r[h])).join(','))
-      ];
-
-      const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const pid = APP_STATE.selectedProjectId || 'Project';
-      a.href = url;
-      a.download = `${pid}_${isLogs ? 'Daily_Progress_Logs' : 'Weekly_Reports'}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
+      const datasetKey = isLogs ? 'progress' : 'weekly_reports';
+      PMS_SERVER_RUN
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            alert('The authorized export could not be prepared.');
+            return;
+          }
+          const blob = new Blob([res.csvContent || 'No_Records\\n'], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = res.filename || ((APP_STATE.selectedProjectId || 'Project') + '_' + datasetKey + '.csv');
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        })
+        .withFailureHandler(err => alert('Export denied or unavailable: ' + escapeHtmlSafe_(err.message || err)))
+        .apiGetProgressAndWeeklyReportExportData(datasetKey, APP_STATE.selectedProjectId);
     }
 
     function printPhase8View() {
       const st = APP_STATE.phase8State;
-      const proj = st.project || {};
       const isLogs = st.activeSubTab === 'logs';
-      const printWin = window.open('', '_blank', 'width=960,height=720');
-      if (!printWin) {
-        window.print();
+      const canExport = isLogs ? st.permissions.progressExport === true : st.permissions.weeklyExport === true;
+      if (!canExport) {
+        alert('Export permission is required to print or save this dataset.');
         return;
       }
+      const printWin = window.open('', '_blank', 'width=960,height=720');
+      if (!printWin) {
+        alert('Allow pop-ups to print or save this authorized report.');
+        return;
+      }
+      const datasetKey = isLogs ? 'progress' : 'weekly_reports';
+      PMS_SERVER_RUN
+        .withSuccessHandler(res => {
+          if (!res || !res.success) {
+            printWin.close();
+            alert('The authorized report could not be prepared.');
+            return;
+          }
+          const reportState = Object.assign({}, st, {
+            logs: isLogs ? (res.rows || []) : [],
+            weeklyReports: isLogs ? [] : (res.rows || [])
+          });
+          printPhase8AuthorizedView_(reportState, isLogs, printWin);
+        })
+        .withFailureHandler(err => {
+          printWin.close();
+          alert('Print/export denied or unavailable: ' + escapeHtmlSafe_(err.message || err));
+        })
+        .apiGetProgressAndWeeklyReportExportData(datasetKey, APP_STATE.selectedProjectId);
+    }
+
+    function printPhase8AuthorizedView_(st, isLogs, printWin) {
+      const proj = st.project || {};
 
       const bodyHtml = isLogs
         ? `
