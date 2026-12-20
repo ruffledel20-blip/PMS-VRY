@@ -29,7 +29,7 @@ function functionSource(source, name) {
   throw new Error('Unterminated function ' + name);
 }
 
-function makeHarness(progressMethod) {
+function makeHarness(progressMethod, options = {}) {
   const state = {
     project: {
       Project_ID: 'P-1', Progress_Method: progressMethod || 'Approved Activity Weights',
@@ -72,6 +72,7 @@ function makeHarness(progressMethod) {
     findRecordRowById_(tab, field, id) {
       return tab === 'Projects' && field === 'Project_ID' && id === 'P-1' ? state.project : null;
     },
+    invalidateTableCache_: () => {},
     getTableRecords_(tab) {
       return ({
         Modules: state.modules,
@@ -93,6 +94,10 @@ function makeHarness(progressMethod) {
         const row = rows.find(candidate => String(candidate[idField]) === String(item.id));
         if (row) Object.assign(row, item.updates);
       });
+      if (options.writeThenThrowTab === tab && !options.writeThenThrowUsed) {
+        options.writeThenThrowUsed = true;
+        throw new Error('Injected write-then-throw for ' + tab);
+      }
       return updates.length;
     },
     updateRecordById_(tab, idField, id, updates) {
@@ -104,7 +109,8 @@ function makeHarness(progressMethod) {
   const names = [
     'recalculateProjectProgressEngine_',
     'initializeExecutionProgressInputs_',
-    'assertExecutionChildOwnership_'
+    'assertExecutionChildOwnership_',
+    'restoreProgressRowsIfUnchanged_'
   ];
   const assembled = names.map(name => functionSource(databaseSource, name)).join('\n') + '\n' +
     functionSource(hierarchySource, 'calculateExecutionHierarchyProgress_') +
@@ -196,6 +202,25 @@ test('progress engine limits Sub-Task writes to preserved input initialization u
   assert.equal(state.subTasks[0].SubTask_Name, 'Preserve Sub-Task metadata');
 });
 
+
+
+test('progress engine restores exact derived and initialized fields after a write-then-throw', () => {
+  const { state, run } = makeHarness('Approved Activity Weights', { writeThenThrowTab: 'Modules' });
+  const before = {
+    project: JSON.parse(JSON.stringify(state.project)),
+    modules: JSON.parse(JSON.stringify(state.modules)),
+    activities: JSON.parse(JSON.stringify(state.activities)),
+    tasks: JSON.parse(JSON.stringify(state.tasks))
+  };
+
+  assert.throws(() => run('P-1'), /Injected write-then-throw for Modules/);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(state.project)), before.project);
+  assert.deepEqual(JSON.parse(JSON.stringify(state.modules)), before.modules);
+  assert.deepEqual(JSON.parse(JSON.stringify(state.activities)), before.activities);
+  assert.deepEqual(JSON.parse(JSON.stringify(state.tasks)), before.tasks);
+  assert.equal(state.writes.some(write => write.tab === 'Modules'), true, 'the injected Module write was attempted');
+});
 
 test('Quantity-Based Accomplishment derives actual progress from quantities and weights parent roll-ups by target quantity', () => {
   const { state, run } = makeHarness('Quantity-Based Accomplishment');
