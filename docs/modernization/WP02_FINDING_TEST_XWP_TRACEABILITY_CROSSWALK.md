@@ -158,7 +158,7 @@ The table preserves the register status exactly. “BLANK” means the source st
 | PMS-SEC-008 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-009 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-010 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-005 |
-| PMS-SEC-011 | OPEN | CRITICAL | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-011 | OPEN | CRITICAL | VERIFIED_CURRENT_SOURCE | TST-SEC-006 |
 | PMS-SEC-012 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-001 |
 | PMS-API-004 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-003 |
@@ -334,7 +334,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 21 of 30 finding rows explicitly name at least one acceptance scenario; 9 of 30 remain unmapped at the finding-row level. The 16 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-005, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
+**Result (reconciled 2026-12-20):** 22 of 30 finding rows explicitly name at least one acceptance scenario; 8 of 30 remain unmapped at the finding-row level. The 17 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-005, TST-SEC-006, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
@@ -861,3 +861,10 @@ PMS-SEC-016 and DEP-014 remain OPEN; TST-SEC-018 remains NOT_STARTED. The comple
 Both public PMO snapshot APIs are explicitly deferred under DEC-019. A VM behavior regression now invokes the actual apiCapturePmoSnapshot() and apiGetSnapshotsAndTemplatesData() functions with counters around ScriptLock, SpreadsheetApp, source/table reads, metrics calculation and audit writes. Both functions throw before every counter increments.
 
 Exact-commit offline CI: [run 50577379943](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50577379943) — SUCCESS; **320 passed / 0 failed / 0 skipped**. PMS-SEC-010 is recorded OPEN and TST-SEC-005 remains NOT_STARTED. This proves the current deferral boundary only; it does not accept future global-viewer or project-scoped snapshot reads. Before re-enabling, implement DEC-019 scope controls and verify isolated TEST. No snapshot row, spreadsheet, endpoint, or environment was accessed or changed.
+### 10.40 PMS-SEC-011 / TST-SEC-006 — private legacy migration disabled before all side effects (2026-12-20)
+
+The public runPMSecurityMigration() wrapper remains absent. The private runPMSecurityMigration_() now begins with an unconditional fail-closed throw before LockService, getMasterSpreadsheet_(), DriveApp backup, Script Properties, SpreadsheetApp, table reads or schema/data writes.
+
+Added a VM behavior regression invoking the actual private function with side-effect counters for lock, master spreadsheet, spreadsheet open, Drive copy, Script Properties and table reads. Every counter remains zero. Exact-commit offline CI: [run 50577611998](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50577611998) — SUCCESS; **321 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-011, DEP-082 and XWP-033 remain OPEN; TST-SEC-006 remains NOT_STARTED. This is an interim disablement, not an owner-authorized migration implementation. WP-04/WP-05 must replace the legacy routine with a separately guarded owner/editor-bound migration against an explicit isolated TEST target, rejecting the currently bound/Production target before backup or spreadsheet access. No migration, Drive backup, Script Property, spreadsheet, permission row or live environment was accessed or changed.
