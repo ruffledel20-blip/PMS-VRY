@@ -325,16 +325,16 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-018 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-019 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-020 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-021 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-020 | TST-SEC-022 | Master Audit acceptance criteria now names the Deliverables/Approvals decision-outcome scenario |
+| PMS-SEC-021 | TST-SEC-023 | Master Audit acceptance criteria now names the Progress approval and schedule-sync authorization scenario |
 | PMS-SEC-022 | TST-SEC-013 | Master Audit acceptance criteria now explicitly names the canonical per-entity Archive/Restore authorization scenario |
 | PMS-SEC-023 | TST-SEC-013 | Explicit in finding acceptance criteria; preserve malformed severity-cell exception |
-| PMS-SEC-024 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-024 | TST-SEC-014 | Master Audit acceptance criteria now names seven-domain Change Set per-operation authorization |
 | PMS-SEC-025 | TST-SEC-015 | Explicit in finding acceptance criteria |
-| PMS-SEC-026 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 13 of 30 finding rows explicitly name at least one acceptance scenario; 17 of 30 remain unmapped at the finding-row level. The 13 explicit assignments reference eight distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. TST-SEC-001 is shared by three findings and TST-SEC-013 by three findings, including PMS-SEC-022. The PMS-SEC-022 → TST-SEC-013 mapping is recorded in the Master Audit Register; scenario status remains NOT_STARTED.
+**Result (reconciled 2026-12-20):** 17 of 30 finding rows explicitly name at least one acceptance scenario; 13 of 30 remain unmapped at the finding-row level. The 12 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
@@ -784,3 +784,16 @@ A branch-wide recheck confirmed the current source defect and the exact implemen
 - No lifecycle source code, permission row, manifest, physical schema, live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was changed. No role mapping or grant was inferred. No paid service was used.
 
 **WP-02 disposition:** retain the exact security policy and target resource/action mapping as a binding implementation handoff. Do not attempt a partial runtime fix against the seven-action legacy table. Resume lifecycle endpoint/UI implementation only after the approved target grant schema and fail-closed effective permission resolver are available, without reopening DEC-013/014/016/019.
+
+
+### 10.33 PMS-SEC-024 / TST-SEC-014 — Change Set operation-level authorization behavior (2026-12-20)
+
+The current source review confirmed that `createAppsScriptChangeSetAdapter_()` maps the seven Change Set domains to canonical target resources and checks each operation's exact Edit/Delete action plus Project Assignment before any Prepared journal or business write. The conditional Document Control and Quality Management generic Delete paths fail closed. This source implementation was already present; no redundant backend patch was made.
+
+Added `tests/change_set_authorization_behavior.test.js` to execute the actual adapter and coordinator functions in isolated Node VM fixtures. Coverage verifies:
+- all seven domain-to-resource mappings and exact Edit/Delete action requests;
+- generic Document Control and Quality Management Delete denial;
+- unknown domain denial without a permission lookup; and
+- a mixed Change Set with one denied operation is rejected before record reads, Prepared journal writes, audit writes or business writes.
+
+Exact-commit offline CI: [run 50576092233](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576092233) — SUCCESS; **313 passed / 0 failed / 0 skipped**. PMS-SEC-024 and DEP-126 remain OPEN; TST-SEC-014 remains NOT_STARTED pending complete all-domain/action coverage, authenticated grant combinations, canonical audit attribution, durable read-back, compensation/replay and isolated TEST evidence. No live endpoint, spreadsheet, record or environment was accessed or changed; no paid service was used.
