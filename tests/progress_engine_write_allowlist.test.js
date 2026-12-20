@@ -328,3 +328,38 @@ test('Accepted Quantity-Based Accomplishment rejects duplicate accepted Acceptan
   assert.equal(state.acceptances.length, 2, 'source acceptance records remain unchanged');
 });
 
+test('Accepted Quantity-Based Accomplishment rejects inconsistent Activity ancestry before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-ANCESTRY', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-OTHER', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /has inconsistent Activity ancestry/);
+  assert.equal(state.writes.length, 0, 'inconsistent ancestry is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
+
+test('Accepted Quantity-Based Accomplishment rejects acceptance against a non-leaf Task before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.subTasks.push({
+    Project_ID: 'P-1', Task_ID: 'ST-1', Parent_Type: 'SUB_ACTIVITY', Parent_ID: 'T-1',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
+    Target_Quantity: 20, Planned_Progress: 0, Actual_Progress: 0
+  });
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-NONLEAF', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /targets a non-leaf Task with active Sub-Tasks/);
+  assert.equal(state.writes.length, 0, 'non-leaf acceptance target is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
+
