@@ -738,3 +738,20 @@ Added offline source-contract regression coverage for each UI form and backend p
 Source commit: `0ba84c555cb8dc412a551d5af3892b17559ef765`.
 Test commit: `f1a95f1e03a65ba93e211442dd9a4a7585518167`.
 Exact-commit offline CI: [run 50574761436](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574761436) — SUCCESS; **301 passed / 0 failed / 0 skipped**.
+
+
+### 10.30 PMS-SEC-026 / XWP-064 — Quality Management UI action parity (2026-12-20)
+
+Current Quality Management backend action contracts were reconciled with each UI form:
+- Inspection, NCR and Quality Action creation require `Quality_Management.create`.
+- Inspection result, Quality Acceptance and Quality Action verification require `Quality_Management.approve`.
+- Quality Action transitions require `Quality_Management.edit`.
+- NCR transitions require Edit for Containment/CorrectiveAction/Verification and Approve for Closed.
+
+Corrected the UI to gate each operation independently. The NCR transition status list now exposes only statuses corresponding to the actor's Edit/Approve grants; Edit-only and Approve-only users can reach their permitted controls without being given unrelated forms. Existing backend authorization, Project scope, evidence and workflow checks remain authoritative.
+
+Added offline source-contract regressions covering the form gates and backend action mapping. Together with §10.25–§10.29, all five Governance module groups now have source-level UI/action parity corrections recorded. This does not prove actual rendered behavior under authenticated grant combinations or live Apps Script/Sheets behavior. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED pending complete acceptance and isolated TEST evidence. No live endpoint, record, spreadsheet or environment was accessed or changed; no paid service was used.
+
+Source commit: `92025d7ca77b70a60ae8f3aa2509d32de22298d5`.
+Test commit: `508dc0710a02255b530e4f4294be93e875421e27`.
+Exact-commit offline CI: [run 50574867197](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574867197) — SUCCESS; **302 passed / 0 failed / 0 skipped**.
