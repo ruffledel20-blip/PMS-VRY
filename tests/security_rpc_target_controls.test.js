@@ -83,6 +83,25 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Manual PMO digest dispatch remains disabled before permission, email, data or audit access', () => {
+  const dispatch = body(code, 'apiDispatchPmoDigestEmail');
+  const counters = { permissions: 0, mail: 0, gmail: 0, locks: 0, properties: 0, tableReads: 0, audits: 0 };
+  const sandbox = {
+    assertPrivilegedManagementRole_() { counters.permissions++; },
+    assertPermission_() { counters.permissions++; },
+    MailApp: { sendEmail() { counters.mail++; } },
+    GmailApp: { sendEmail() { counters.gmail++; } },
+    LockService: { getScriptLock() { counters.locks++; return { waitLock() {}, releaseLock() {} }; } },
+    PropertiesService: { getScriptProperties() { counters.properties++; return {}; } },
+    getTableRecords_() { counters.tableReads++; return []; },
+    writeAuditLog_() { counters.audits++; }
+  };
+  vm.runInNewContext(dispatch + '\nthis.dispatch = apiDispatchPmoDigestEmail;', sandbox);
+  assert.throws(() => sandbox.dispatch('recipient@example.test', 'subject', 'body', 'P-1'),
+    /Manual PMO digest dispatch is blocked under DEC-019/);
+  assert.deepEqual(counters, { permissions: 0, mail: 0, gmail: 0, locks: 0, properties: 0, tableReads: 0, audits: 0 });
+});
+
 test('Database transfer RPC endpoints require identity-derived Administrator before external or live database access', () => {
   const adminGuard = body(code, 'assertDatabaseTransferAdmin_');
   const backup = body(code, 'apiCreateDatabaseBackupCopy');
