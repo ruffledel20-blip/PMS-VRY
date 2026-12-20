@@ -887,3 +887,10 @@ PMS-SEC-025, DEP-127 and XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. T
 Rechecked each of the 30 WP-02 findings against the authoritative Master Audit Register acceptance_criteria cells. Six previously proposed crosswalk links are now explicitly named in those finding rows: PMS-SEC-004 → TST-SEC-001; PMS-SEC-005 → TST-SEC-024; PMS-SEC-009 → TST-SEC-004; PMS-SEC-012 → TST-SEC-007; PMS-SEC-015 → TST-SEC-017; PMS-SEC-017 → TST-SEC-019. The corresponding direct-mapping tables and summary above are reconciled.
 
 Current result: 28/30 WP-02 finding rows explicitly name one or more registered acceptance scenarios; only PMS-SEC-007 and PMS-SEC-008 remain unmapped because their policy conflicts/deferred scope are unresolved. No test status was changed; all 30 WP-02 acceptance scenarios remain NOT_STARTED until the required evidence is completed. No test ID was invented.
+### 10.44 PMS-SEC-002 / TST-SEC-001 — complete read-only Role Permissions Matrix rendering (2026-12-20)
+
+A branch-wide tree check confirmed that Presentation.html is absent; the only active role matrix is in index.html. ClientDeck.html is a client deck and contains no role matrix. The index.html matrix previously sliced roleHeaders to eight properties, hiding Can_Import/Can_Export and any future Can_* fields.
+
+Corrected the active matrix to derive columns from Role_Name, Module_Name and every Can_* field, and added an explicit read-only notice. The backend apiGetRoleAccessAdminData remains an Administrator-context read endpoint; no grant/revoke write endpoint or legacy Role_Permissions mutation was added.
+
+Added an offline source-contract regression for complete field rendering, read-only presentation, read-only backend behavior and branch file inventory. Exact-commit offline CI: [run 50578635128](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50578635128) — SUCCESS; **324 passed / 0 failed / 0 skipped**. PMS-SEC-002 remains OPEN and TST-SEC-001 remains NOT_STARTED pending canonical grant schema, audited write endpoint, grant/revoke behavior, unauthorized denial, actor/reason audit and read-back verification. No permission row or environment was changed.
