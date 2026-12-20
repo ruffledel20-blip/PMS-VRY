@@ -363,86 +363,11 @@ function seedDefaultPermissions_() {
  * run the broader database migration or modify users, credentials, or audit history.
  */
 function initializeDefaultRolePermissions() {
-  const caller = String(Session.getActiveUser().getEmail() || '').trim().toLowerCase();
-  const effective = String(Session.getEffectiveUser().getEmail() || '').trim().toLowerCase();
-  if (!caller || (effective && caller !== effective)) {
-    throw new Error('Run this function from the Apps Script editor as the script owner / trusted maintainer.');
-  }
-
-  const tabName = DB_CONFIG.TABS.ROLE_PERMISSIONS;
-  const sheet = getMasterSpreadsheet_().getSheetByName(tabName);
-  if (!sheet) throw new Error('Sheet not found: ' + tabName);
-
-  const requiredHeaders = [
-    'Permission_ID', 'Role_Name', 'Module_Name', 'Can_View', 'Can_Create',
-    'Can_Edit', 'Can_Delete', 'Can_Approve', 'Can_Import', 'Can_Export'
-  ];
-  const lastColumn = sheet.getLastColumn();
-  const headers = lastColumn > 0
-    ? sheet.getRange(1, 1, 1, lastColumn).getValues()[0].map(function (value) {
-        return String(value || '').trim();
-      })
-    : [];
-  const missingHeaders = requiredHeaders.filter(function (header) {
-    return headers.indexOf(header) === -1;
-  });
-  if (missingHeaders.length) {
-    throw new Error('Role_Permissions bootstrap stopped. Missing required headers: ' + missingHeaders.join(', '));
-  }
-
-  // The existing seed is additive and preserves explicit TRUE/FALSE settings.
-  const seedMessage = seedDefaultPermissions_();
-  SpreadsheetApp.flush();
-
-  const rows = getTableRecords_(tabName) || [];
-  const expected = {};
-  REQUIRED_SYSTEM_ROLES.forEach(function (role) {
-    SYSTEM_MODULES.forEach(function (moduleName) {
-      expected[role + '|' + moduleName] = 0;
-    });
-  });
-
-  const seenIds = {};
-  const invalidRows = [];
-  rows.forEach(function (row) {
-    const permissionId = String(row.Permission_ID || '').trim();
-    const role = normalizeRoleName_(row.Role_Name);
-    const moduleName = String(row.Module_Name || '').trim();
-    if (!permissionId) invalidRows.push('blank Permission_ID');
-    else if (seenIds[permissionId]) invalidRows.push('duplicate Permission_ID ' + permissionId);
-    else seenIds[permissionId] = true;
-
-    const key = role + '|' + moduleName;
-    if (Object.prototype.hasOwnProperty.call(expected, key)) {
-      expected[key] += 1;
-      if (['Can_View', 'Can_Create', 'Can_Edit', 'Can_Delete', 'Can_Approve', 'Can_Import', 'Can_Export']
-        .some(function (field) {
-          const value = row[field];
-          return value === undefined || value === null || String(value).trim() === '';
-        })) {
-        invalidRows.push('blank permission flags for ' + key);
-      }
-    }
-  });
-
-  const missingPairs = Object.keys(expected).filter(function (key) { return expected[key] === 0; });
-  const duplicatePairs = Object.keys(expected).filter(function (key) { return expected[key] > 1; });
-  if (missingPairs.length || duplicatePairs.length || invalidRows.length) {
-    throw new Error('Role_Permissions bootstrap validation failed. Missing combinations: ' +
-      missingPairs.length + '; duplicate combinations: ' + duplicatePairs.length +
-      '; invalid rows: ' + invalidRows.length +
-      '. Review the sheet before assigning roles. No existing permission settings were intentionally overwritten.');
-  }
-
-  return {
-    success: true,
-    rolesInitialized: REQUIRED_SYSTEM_ROLES.length,
-    modulesCovered: SYSTEM_MODULES.length,
-    requiredPermissionRows: REQUIRED_SYSTEM_ROLES.length * SYSTEM_MODULES.length,
-    totalPermissionRows: rows.length,
-    seedMessage: seedMessage,
-    message: 'Default role-permission matrix initialized and validated. Existing explicit permission settings were preserved.'
-  };
+  // The legacy permission bootstrap targets the source-era Role_Permissions
+  // matrix and can create grants that do not match the approved canonical
+  // resource/action namespace. Keep the public RPC name inert until WP-02/WP-03
+  // approve a safe mapping and separately authorized TEST migration path.
+  throw new Error('Role-permission bootstrap is disabled pending the approved canonical permission mapping and separately authorized TEST migration path.');
 }
 
 /**
