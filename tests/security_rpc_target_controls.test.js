@@ -376,3 +376,18 @@ test('Meetings governance form uses the Meeting_Management permission resource',
   assert.ok(createGate > mapping && meetingForm > createGate,
     'meeting create UI must be gated by Meeting_Management.create');
 });
+
+
+test('Change Management UI gates create, edit and approval transitions by their exact backend grants', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  assert.match(renderer, /const canEditChange = isGovernanceAdmin \|\| modulePermissions\.edit === true;/);
+  assert.match(renderer, /const canApproveChange = isGovernanceAdmin \|\| approvalPermissionsForChange\.approve === true;/);
+  assert.match(renderer, /canCreate \|\| \(tabName === 'Change Management' && \(canEditChange \|\| canApproveChange\)\)/);
+  assert.match(renderer, /\(canCreate \? '<form onsubmit="submitGovernanceForm_\(event, \\\'change\\\'\)"/);
+  assert.match(renderer, /if \(canEditChange\) changeTransitionStatuses\.push\('<option>Submitted<\/option><option>InReview<\/option><option>Withdrawn<\/option>'\)/);
+  assert.match(renderer, /if \(canApproveChange\) changeTransitionStatuses\.push\('<option>Approved<\/option><option>Rejected<\/option>'\)/);
+  assert.match(renderer, /changeTransitionStatuses\.length \? '<form onsubmit="submitGovernanceForm_\(event, \\\'change-transition\\\'\)"/);
+  const backend = body(read('Governance.gs'), 'apiTransitionChangeRequest');
+  assert.match(backend, /const moduleName = action === 'approve' \? 'Approvals' : 'Change_Management';/);
+});
