@@ -1,3 +1,23 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Change Management UI action parity — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified starting HEAD:** `2a9c41fb4ba86f5bea145a93cb83324e762e9802`
+**UI source commit:** `a2c7fd99f2f9e3481ef5868ab52e83da129410e9`
+**Test commit:** `f3b0e624f2f9e3481ef5868ab52e83da129410e9`
+**Exact-commit offline CI:** GitHub Actions run [50574312763](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574312763) — queued at checkpoint; do not claim pass until completed.
+
+- Re-verified the live authoritative branch. Ten commits existed after the previously recorded HEAD `49e60e738d742249cce5644b989a0022988c9405`; comparison showed the changes were the Meetings UI mapping, regression test and tracking evidence, not unrelated source work.
+- Continued PMS-SEC-026 / XWP-064 by comparing each Change Management UI operation with its current backend resource/action contract. `apiSaveChangeRequest()` requires `Change_Management.create`; `apiTransitionChangeRequest()` requires `Change_Management.edit` for Submitted/InReview/Withdrawn and `Approvals.approve` for Approved/Rejected.
+- Corrected `index.html` so draft creation, non-decision transitions and decision transitions are independently gated by those exact grants. The transition status list exposes only the statuses corresponding to grants held by the authenticated context. Existing backend authorization remains authoritative.
+- Added an offline source-contract regression in `tests/security_rpc_target_controls.test.js` for the UI grant mapping and backend action split.
+- Reconciled PMS-SEC-026, XWP-064 and WP-02 crosswalk §10.26. The finding and XWP remain OPEN; TST-SEC-016 remains NOT_STARTED. Action Register, Meetings transition, Document Control and Quality Management still require per-operation UI/backend parity review. No acceptance status or gate was promoted.
+- No live endpoint, record, spreadsheet, Apps Script runtime, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed. No paid service was used.
+- WP-02 remains ACTIVE — AUDITING. WP-01 remains COMPLETE — DESIGN CLOSED under DEC-029; its new formal Work Package Exit Audit is not yet recorded. WP-09 remains reserved for separately authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** verify run `50574312763` on exact test commit `f3b0e624f2f9e3481ef5868ab52e83da129410e9`. If successful, record the exact test count. Then continue PMS-SEC-026 by auditing and independently gating Action Register, Meetings transitions, Document Control and Quality Management controls against their exact backend resource/action checks. Do not close PMS-SEC-026, XWP-064 or WP-02 from offline source-contract evidence alone. Before any future WP transition, complete and record the formal Work Package Exit Audit.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Meetings UI permission mapping — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
