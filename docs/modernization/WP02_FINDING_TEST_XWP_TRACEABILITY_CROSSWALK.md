@@ -613,3 +613,10 @@ The public `initializeDefaultRolePermissions()` function now throws a fixed fail
 Added a deterministic offline source-contract test in `tests/security_rpc_target_controls.test.js`. GitHub Actions run [50570582385](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50570582385) passed the full repository suite: **290 passed / 0 failed / 0 skipped** on test commit `5b9b5a36796feec5e3fe60d3995d2e7213136124`.
 
 This is a bounded source mitigation, not TST-SEC-020 acceptance. The registered scenario also requires the future controlled/auditable owner/editor bootstrap boundary and isolated TEST evidence. PMS-SEC-018 remains OPEN; TST-SEC-020 remains NOT_STARTED; all XWPs remain OPEN; WP-02 remains AUDITING. No permission data, spreadsheet, Script Property, Apps Script runtime, deployment or live environment was accessed or changed.
+
+
+### 10.17 PMS-AUD-003 — execution lifecycle reason traceability (2026-12-20)
+
+`apiArchiveExecutionRecord()` now validates that the fifth argument is a nonblank string before lock acquisition, trims it, and passes the exact trimmed reason to `saveRecordAndAuditUnderLock_()`. That helper writes the supplied value to `Audit_Logs.Reason_For_Change`; the `Action` field independently records the typed ARCHIVE_/RESTORE_ action. The offline source-contract regression is included in Actions run [50570848046](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50570848046), which passed **291/291** on test commit `3b580fb90cd5fb8ea5f3a758278484f75cd35217`.
+
+No maximum reason length was introduced because the current approved field contract supplies no limit. PMS-AUD-003 remains OPEN and TST-SEC-013 remains NOT_STARTED pending behavioral verification of pre-write denial, exact audit read-back, actor/time/Project/entity/action attribution, replay behavior and rollback preservation. No live lifecycle action or Audit_Logs row was exercised.
