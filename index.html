@@ -6158,9 +6158,9 @@ button, input, select, textarea { min-height: 2.25rem; }
               class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold text-slate-800">
               ⬇ Financials CSV (${escapeHtmlSafe_(activePid || 'No Project')})
             </button>
-            <button onclick="exportScopedDataset('schedule')" ${!activePid ? 'disabled title="Select a project first"' : ''}
-              class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold text-slate-800">
-              ⬇ WBS & Schedule CSV
+            <button disabled title="Temporarily disabled until canonical source Export grants are implemented"
+              class="px-3 py-1.5 rounded border border-slate-300 bg-slate-100 text-slate-500 opacity-60 font-semibold cursor-not-allowed">
+              WBS &amp; Schedule CSV (temporarily unavailable)
             </button>
             <button onclick="exportScopedDataset('progress')" ${!activePid ? 'disabled title="Select a project first"' : ''}
               class="px-3 py-1.5 rounded border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40 font-semibold text-slate-800">
@@ -6179,6 +6179,7 @@ button, input, select, textarea { min-height: 2.25rem; }
               ⬇ EVM Records CSV
             </button>
           </div>
+          <p class="mt-2 text-[11px] text-amber-800">Composite WBS/Schedule export is temporarily disabled until the system can independently verify Export permission for every included canonical source resource. Other scoped exports remain available under their own permissions.</p>
         </div>
       `;
 
