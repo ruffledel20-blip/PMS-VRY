@@ -306,3 +306,25 @@ test('Accepted Quantity-Based Accomplishment rejects non-positive accepted quant
   assert.throws(() => run('P-1'), /must be finite and positive/);
   assert.equal(state.writes.length, 0, 'invalid accepted quantity is rejected before any progress write');
 });
+
+test('Accepted Quantity-Based Accomplishment rejects duplicate accepted Acceptance_ID values before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push(
+    {
+      Project_ID: 'P-1', Acceptance_ID: 'QA-DUP', Status: 'Accepted',
+      Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 10
+    },
+    {
+      Project_ID: 'P-1', Acceptance_ID: 'QA-DUP', Status: 'Accepted',
+      Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 15
+    }
+  );
+
+  assert.throws(() => run('P-1'), /missing or duplicate Acceptance_ID values/);
+  assert.equal(state.writes.length, 0, 'duplicate acceptance identity is rejected before any progress write');
+  assert.equal(state.acceptances.length, 2, 'source acceptance records remain unchanged');
+});
+
