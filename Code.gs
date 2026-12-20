@@ -5120,8 +5120,8 @@ function apiRecalculateWeightedProgress(projectId, newProgressMethod) {
         }).map(function(row) { return row.Audit_ID; });
         deleteRecordsByIds_(DB_CONFIG.TABS.AUDIT_LOGS, 'Audit_ID', newIds);
       });
-      if (rollbackErrors.length) throw new Error('Weighted progress recalculation failed and automatic rollback was incomplete. Original error: ' +
-        error.message + '. Rollback errors: ' + rollbackErrors.join(' | '));
+      if (rollbackErrors.length) throw new Error('Weighted progress recalculation did not complete its audit transaction. Original error: ' +
+        error.message + '. Recovery notes: ' + rollbackErrors.join(' | '));
       throw error;
     }
   } finally {
