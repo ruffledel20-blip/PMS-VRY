@@ -1,3 +1,24 @@
+## CURRENT SESSION CHECKPOINT — accepted-quantity and duration progress-method fixtures — 2026-12-20
+
+**Verified starting branch HEAD:** `41ddc612c763ba9ca06d8132114bc86bcd6e7d76`
+**Final test commit:** `0dffc2723556cb56179e1366bc2d8e262176b1b5`
+**Exact-commit offline CI:** [GitHub Actions run 50617083907](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50617083907) — SUCCESS; **351 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Extended `tests/progress_engine_write_allowlist.test.js` with an actual-engine Accepted Quantity-Based Accomplishment fixture. The test confirms that only `Status = Accepted` quality quantities contribute to actual progress; Pending acceptance quantity is ignored; accepted quantity is rolled up from the Task/Sub-Task leaf through Activity, Module and Project; source acceptance records are not changed.
+- Added a fail-closed accepted-quantity test: an Accepted record with zero quantity is rejected before any progress write.
+- Added an actual-engine Duration-Based Weighting fixture. It confirms `Baseline_Duration` is used as the hierarchy weighting basis and checks expected Activity/Module/Project planned and actual roll-ups while preserving unrelated metadata.
+- The accepted-quantity test commit `61344e945cd6a777329e1c084b43fe2ffc8072ce` passed 349/349 in exact-commit run 50617013399. The final combined test commit `0dffc2723556cb56179e1366bc2d8e262176b1b5` includes duration weighting and the invalid-quantity denial-before-write case and passed 351/351.
+
+### Evidence limits / controls
+- These deterministic offline fixtures do not exhaust malformed/duplicate/cross-project/non-leaf acceptance references, all empty hierarchy shapes, every public caller's canonical grant combinations, partial-write/read-back/rollback, or live Apps Script/Sheets behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** complete negative/incomplete-input coverage for accepted quantity identity, ancestry and leaf-only rules, then begin caller-specific authorization tests only where canonical contracts are explicit. Keep legacy WBS/role gates unresolved and do not advance WP-02 or issue its Exit Audit until all exit evidence is met.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — progress-method derived-progress fixtures — 2026-12-20
 
 **Verified branch before this checkpoint:** `4ee68085bc967234dfb5f6d010b256da979464fc`
