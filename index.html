@@ -5954,6 +5954,10 @@ button, input, select, textarea { min-height: 2.25rem; }
     }
 
     function openDatabaseTransferModal_() {
+      if (!APP_STATE.ctx || APP_STATE.ctx.isAdmin !== true) {
+        alert('Trusted Administrator access is required for database transfer.');
+        return;
+      }
       let modal=document.getElementById('database-transfer-modal');
       if(!modal){modal=document.createElement('div');modal.id='database-transfer-modal';modal.className='fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4';document.body.appendChild(modal);}
       modal.innerHTML=`<div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl p-5 text-sm"><div class="flex justify-between"><h3 class="font-bold text-base">Database &amp; Template Import / Export</h3><button onclick="document.getElementById('database-transfer-modal').remove()">✕</button></div><p class="text-xs text-slate-500 my-2">Administrator-only Google Sheets transfer. A full backup is created before every import.</p><div class="grid sm:grid-cols-2 gap-3 mt-4"><div class="border rounded-lg p-4"><h4 class="font-bold">Export live database</h4><p class="text-xs text-slate-500 my-2">Create a complete Google Sheets copy of the current database, including all tabs and data.</p><button onclick="createDatabaseBackupCopy_()" class="bg-indigo-600 text-white rounded px-3 py-2">Create Database Copy</button></div><div class="border rounded-lg p-4"><h4 class="font-bold">Download / create blank template</h4><p class="text-xs text-slate-500 my-2">Create a Google Sheets template with the current database tabs and column headers, without project data.</p><button onclick="createDatabaseTemplateCopy_()" class="bg-indigo-600 text-white rounded px-3 py-2">Create Blank Template</button></div></div><div class="border rounded-lg p-4 mt-3"><h4 class="font-bold">Import from Google Sheets</h4><p class="text-xs text-rose-700 my-2">This replaces matching database tabs. A backup is created automatically. Header names and order must match exactly.</p><input id="database-import-source" class="w-full border rounded p-2" placeholder="Paste Google Sheets URL or spreadsheet ID"><button onclick="importDatabaseFromGoogleSheet_()" class="mt-2 bg-rose-600 text-white rounded px-3 py-2">Validate, Back Up &amp; Import</button></div><div class="border border-rose-300 bg-rose-50 rounded-lg p-4 mt-3"><h4 class="font-bold text-rose-800">Start Fresh Database</h4><p class="text-xs text-rose-800 my-2">Clear project records and project assignments while preserving user accounts, authentication, permissions, system settings, audit history, sheet structure, and headers. A complete backup is created first. This action cannot be undone from the live database.</p><button onclick="startFreshDatabase_()" class="bg-rose-700 hover:bg-rose-800 text-white rounded px-3 py-2">Start Fresh Database</button></div><div id="database-transfer-status" class="text-xs text-slate-600"></div></div>`;
@@ -6345,7 +6349,9 @@ button, input, select, textarea { min-height: 2.25rem; }
           class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[11px]">
           📊 Executive Dashboard
         </button>
+        ${APP_STATE.ctx && APP_STATE.ctx.isAdmin === true ? `
         <button type="button" onclick="openDatabaseTransferModal_()" class="px-2.5 py-1 rounded bg-cyan-700 hover:bg-cyan-800 text-white font-semibold text-[11px]" title="Administrator access required">🗄️ Database Import / Export (Admin)</button>
+        ` : ''}
         <button type="button" onclick="openGovernanceAdminModal()"
           class="px-2.5 py-1 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px]">
           🛡️ Governance &amp; CSV Export
