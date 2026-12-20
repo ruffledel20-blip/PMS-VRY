@@ -970,3 +970,10 @@ The current source defers new Client Presentation generation/publication before 
 Offline VM behavior tests cover generation denial before side effects, management metadata redaction/source View gates, active-Project public read, and archived/missing/duplicate Project denial. Exact-commit CI: [run 50580828256](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580828256) — SUCCESS; **340 passed / 0 failed / 0 skipped**.
 
 **Traceability disposition:** PMS-SEC-008 remains intentionally UNMAPPED to TST-SEC-003 while DEC-019 defers the full revoke/rotate/expiry capability; do not treat the interim public-reader checks as acceptance of token lifecycle. The two policy gaps remain PMS-SEC-007 and PMS-SEC-008. No token was issued, retrieved, rotated or revoked and no live sheet or environment was accessed.
+### 10.55 PMS-SEC-019 / TST-SEC-021 — bootstrap invocation path remains unavailable (2026-12-20)
+
+The public `initializeFirstAdministrator()` and `initializeConfiguredTestAdministrator()` wrappers are fail-closed stubs that throw before Script Properties or Spreadsheet access. The actual implementations are underscore-suffixed private helpers; they are not exposed through `google.script.run` and are not directly selectable as Apps Script editor Run targets. The source comment and public error messages were corrected to remove the unsupported instruction to run these private helpers directly from the editor.
+
+Added an offline source regression that asserts the current invocation status is explicitly DISABLED and no source comment claims a direct editor Run path. Exact-commit CI: [run 50581339659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581339659) — SUCCESS; **340 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-019 / DEP-108 remain OPEN; TST-SEC-021 remains NOT_STARTED. No approved editor-only invocation mechanism exists. WP-05 must define and verify a supported editor-only entry path and independent owner/editor roster before any bootstrap execution. Do not call the underscore helpers, add a public pass-through wrapper, read bootstrap Script Properties, or access any live database as a workaround.
