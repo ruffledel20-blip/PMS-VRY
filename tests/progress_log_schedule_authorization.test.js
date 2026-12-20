@@ -210,3 +210,110 @@ test('Weighted progress endpoint never takes a post-rollup after-image for unsaf
   assert.doesNotMatch(endpoint, /batchUpdateRecordsById_/);
   assert.match(endpoint, /Progress_Method changed outside recalculation; automatic restoration was refused/);
 });
+
+
+function makeWeightedProgressHarness(options = {}) {
+  const state = {
+    project: { Project_ID: 'PRJ-1', Progress_Method: options.originalMethod || 'Quantity-Based Accomplishment',
+      Project_Name: 'Project One', Description: 'Original description', Updated_At: 'before' },
+    writes: [], permissionChecks: [], audit: [], rollups: 0, deletedAuditIds: []
+  };
+  const context = {
+    DB_CONFIG: { TABS: { PROJECTS: 'Projects', AUDIT_LOGS: 'Audit_Logs' } },
+    LockService: { getScriptLock: () => ({ hasLock: () => true }) },
+    assertPermission_(resource, action, pid) {
+      state.permissionChecks.push(resource + '.' + action + ':' + pid);
+      const key = resource + '.' + action;
+      if ((options.grants || []).includes(key)) return { role: 'Project Manager' };
+      throw new Error('PERMISSION_DENIED:' + key);
+    },
+    findRecordRowById_(tab, field, id) {
+      if (tab === 'Projects' && id === 'PRJ-1') return state.project;
+      return null;
+    },
+    getTableRecords_(tab) { return tab === 'Audit_Logs' ? state.audit : []; },
+    updateRecordById_(tab, field, id, patch) {
+      state.writes.push({ tab, patch: { ...patch } });
+      if (tab === 'Projects') Object.assign(state.project, patch);
+    },
+    invalidateTableCache_() {},
+    getNowTimestamp_() { return 'now'; },
+    recalculateProjectProgressEngine_() {
+      state.rollups++;
+      if (options.manualEditDuringEngine) state.project.Description = 'manual concurrent edit';
+      if (options.engineFailure) {
+        if (options.externalMethodDuringEngine) state.project.Progress_Method = options.externalMethodDuringEngine;
+        throw new Error('engine injected failure');
+      }
+      return { success: true, projectId: 'PRJ-1' };
+    },
+    writeAuditLog_() {
+      if (options.auditFailure) throw new Error('audit injected failure');
+      state.audit.push({ Audit_ID: 'AUD-NEW', Action: 'RECALCULATE_PROGRESS',
+        Module_Name: 'WBS_Schedule', Record_ID: 'PRJ-1' });
+    },
+    deleteRecordsByIds_(tab, field, ids) { state.deletedAuditIds.push(...ids); }
+  };
+  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  vm.runInNewContext(endpoint + '\\nthis.recalculate = apiRecalculateWeightedProgress;', context);
+  return { state, context };
+}
+
+test('Weighted progress endpoint runtime permission matrix allows only the required grant combinations', () => {
+  const schedule = 'Project_Schedule.edit', project = 'Projects.edit', quality = 'Quality_Management.view';
+  const base = makeWeightedProgressHarness({ grants: [schedule] });
+  assert.equal(base.context.recalculate('PRJ-1', '' ).success, true);
+  assert.deepEqual(base.state.permissionChecks, [schedule + ':PRJ-1']);
+  assert.equal(base.state.rollups, 1);
+
+  const methodChangeDenied = makeWeightedProgressHarness({ grants: [schedule] });
+  assert.throws(() => methodChangeDenied.context.recalculate('PRJ-1', 'Duration-Based Weighting'), /PERMISSION_DENIED:Projects\.edit/);
+  assert.equal(methodChangeDenied.state.writes.length, 0);
+  assert.equal(methodChangeDenied.state.rollups, 0);
+
+  const methodChangeAllowed = makeWeightedProgressHarness({ grants: [schedule, project] });
+  assert.equal(methodChangeAllowed.context.recalculate('PRJ-1', 'Duration-Based Weighting').success, true);
+  assert.equal(methodChangeAllowed.state.project.Progress_Method, 'Duration-Based Weighting');
+  assert.equal(methodChangeAllowed.state.rollups, 1);
+
+  const qualityDenied = makeWeightedProgressHarness({ grants: [schedule, project] });
+  assert.throws(() => qualityDenied.context.recalculate('PRJ-1', 'Accepted Quantity-Based Accomplishment'),
+    /PERMISSION_DENIED:Quality_Management\.view/);
+  assert.equal(qualityDenied.state.writes.length, 0);
+  assert.equal(qualityDenied.state.rollups, 0);
+
+  const qualityAllowed = makeWeightedProgressHarness({ grants: [schedule, project, quality] });
+  assert.equal(qualityAllowed.context.recalculate('PRJ-1', 'Accepted Quantity-Based Accomplishment').success, true);
+  assert.equal(qualityAllowed.state.rollups, 1);
+});
+
+test('Weighted progress endpoint reports applied-but-unaudited state without overwriting an intervening edit', () => {
+  const { state, context } = makeWeightedProgressHarness({
+    grants: ['Project_Schedule.edit'], auditFailure: true, manualEditDuringEngine: true
+  });
+  assert.throws(() => context.recalculate('PRJ-1', ''), /audit transaction.*audit injected failure.*automatic progress rollback was refused/i);
+  assert.equal(state.rollups, 1);
+  assert.equal(state.project.Description, 'manual concurrent edit');
+  assert.equal(state.project.Progress_Method, 'Quantity-Based Accomplishment');
+});
+
+test('Weighted progress endpoint restores only its method change when engine fails and method is unchanged', () => {
+  const { state, context } = makeWeightedProgressHarness({
+    grants: ['Project_Schedule.edit', 'Projects.edit'], engineFailure: true
+  });
+  assert.throws(() => context.recalculate('PRJ-1', 'Duration-Based Weighting'), /engine injected failure/);
+  assert.equal(state.project.Progress_Method, 'Quantity-Based Accomplishment');
+  assert.deepEqual(state.writes.map(write => write.patch.Progress_Method).filter(Boolean),
+    ['Duration-Based Weighting', 'Quantity-Based Accomplishment']);
+});
+
+test('Weighted progress endpoint refuses method restoration after an external method change', () => {
+  const { state, context } = makeWeightedProgressHarness({
+    grants: ['Project_Schedule.edit', 'Projects.edit'], engineFailure: true,
+    externalMethodDuringEngine: 'Manually Approved WBS Weights'
+  });
+  assert.throws(() => context.recalculate('PRJ-1', 'Duration-Based Weighting'),
+    /Progress_Method changed outside recalculation; automatic restoration was refused/);
+  assert.equal(state.project.Progress_Method, 'Manually Approved WBS Weights');
+  assert.deepEqual(state.writes.map(write => write.patch.Progress_Method).filter(Boolean), ['Duration-Based Weighting']);
+});
