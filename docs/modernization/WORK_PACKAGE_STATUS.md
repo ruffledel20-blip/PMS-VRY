@@ -2674,3 +2674,23 @@ Traceability and gate state: 28/30 findings explicitly mapped; PMS-SEC-007 and P
 
 **Next exact action:** continue source-backed negative tests for accepted-quantity ancestry and malformed/incomplete input, then test caller-specific authorization only where the canonical contract is explicit. Keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+## CURRENT SESSION CHECKPOINT — accepted-quantity ancestry and leaf-only negative fixtures — 2026-12-20
+
+**Verified branch HEAD before test commit:** `2697e5dbdc0746e2049478dcf76bfd9acc6960d3`  
+**Test commit / exact tested HEAD:** `d0437e7e3c6a1b771bfa65c495a46668f8d3ee20`  
+**Exact-commit offline CI:** [GitHub Actions run 50635781125](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50635781125) — SUCCESS; **354 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Added an actual-engine negative fixture proving an Accepted quality record with inconsistent Activity ancestry is rejected before any progress write.
+- Added an actual-engine negative fixture proving Accepted quality quantity cannot target a Task with active Sub-Tasks (non-leaf target); rejection occurs before any progress write.
+- Both fixtures assert source acceptance rows remain unchanged. Validation behavior is already implemented in `Database.gs`; this tranche adds deterministic offline evidence and does not change application source.
+
+### Evidence limits / controls
+- Together with the prior duplicate-ID and non-positive-quantity fixtures, the accepted-quantity suite now covers those four specific failure cases. It does not establish full malformed-row validation, cross-project foreign acceptance detection, all non-leaf variants, every caller's authorization, read-back/rollback safety, or live Apps Script/Sheets behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- WP-01 remains design-closed only with implementation/acceptance outstanding. WP-09 remains reserved for separately authorized live TEST verification and acceptance.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration, deployment or historical data was accessed/changed. No paid service was used.
+
+**Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
+
+
