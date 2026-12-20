@@ -1,3 +1,23 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-007 Progress Log attribution mitigation — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source commit:** `e28ac9256cdb40fcff53c73ecaa0f2d9996d6c6b`
+**Test commit:** `de45a524be4ef301dd0a090289aa999ed817c227`
+**Exact-commit offline CI:** GitHub Actions run `50572280307` — queued at checkpoint creation; verify exact-commit result before claiming pass.
+
+- Re-read live branch HEAD `663404f23edfae20b826c9005b15145f35e81886` and current WP-02 audit/test/dependency/XWP/decision evidence before selecting this item. This is not a duplicate implementation of existing work.
+- Corrected `apiSaveProgressLog()`: new author display snapshots come from the authenticated actor; ordinary updates preserve existing snapshots; payload `Submitted_By`, `Submitted_By_Email` and `Approved_By` are ignored; generic save cannot create/change Approved/Rejected decisions and must use the controlled review endpoint.
+- Corrected `apiReviewProgressLog()`: `Approved_By` is stamped from the authenticated reviewer only for Approved and is blank for Rejected.
+- Added two source-contract regressions in `tests/security_rpc_target_controls.test.js`.
+- Reconciled PMS-SEC-007 and XWP-012. Finding remains DESIGN_REQUIRED; XWP-012 remains OPEN; TST-REF-011 remains NOT_STARTED. This does not complete the finding.
+- Remaining schema boundary: Team Member edit ownership still relies on legacy email snapshots because no approved physical `Submitted_By_User_ID` field exists. Do not add a physical field or infer historical email-to-User_ID mappings before canonical target-field approval.
+- Remaining policy conflict: PMS-SEC-007's no-delegation baseline conflicts with TST-REF-011's delegated-authoring expected result. Do not implement delegation until a binding decision resolves the contradiction.
+- No Progress Log, Activity, permission or audit row was accessed; no live endpoint, Apps Script runtime, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was invoked; no paid service was used. WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** verify exact-commit run `50572280307`; if successful, record its full test count. Continue WP-02 branch-wide reconciliation without treating this mitigation as closure. Keep stable User_ID ownership and delegated-authoring policy blocked pending schema/decision authority.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-API-008 durable idempotency Project scope reconciliation — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
