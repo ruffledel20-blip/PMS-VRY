@@ -82,7 +82,7 @@ A dedicated server-side decision transition must:
 7. Enforce any required separation-of-duties, assigned-approver, evidence, reason, and predecessor-state rules that are part of the entity's approved workflow.
 8. Persist the decision and its audit record under the same lock with exact read-back and existing rollback/reconciliation safeguards. A denied or invalid transition must have no business-row or audit side effect.
 
-The exact allowed status transitions and any mandatory reason/evidence fields remain entity-specific and must be reconciled with existing workflow definitions before implementation. This contract does not authorize a new approval stage or change existing status semantics.
+The exact allowed status transitions and any mandatory reason/evidence fields remain entity-specific and must be reconciled with existing workflow definitions before implementation. This contract does not authorize a new approval stage or change existing status semantics. The current generic Deliverables/Approvals registry UI is a fail-closed interim surface: it exposes only non-final submission statuses and clearly states that final decisions are unavailable in the generic Create/Edit form. No dedicated Approve transition or new user-facing decision capability is implemented by this mitigation.
 
 ### 3.3 Receiving interfaces
 
