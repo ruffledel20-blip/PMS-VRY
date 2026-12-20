@@ -5642,6 +5642,46 @@ function apiGetProgressAndWeeklyReports(projectId) {
   };
 }
 
+
+/**
+ * Returns a Project-scoped Progress or Weekly Reports export only after the
+ * exact resource Export grant is revalidated. The view reader is not an export
+ * authorization boundary; this endpoint is the server-side export boundary for
+ * both CSV and print/PDF actions.
+ */
+function apiGetProgressAndWeeklyReportExportData(datasetKey, projectId) {
+  const key = String(datasetKey || '').trim().toLowerCase();
+  const pid = String(projectId || '').trim();
+  if (!pid) throw new Error('Project_ID is required for Progress/Weekly export.');
+  if (key !== 'progress' && key !== 'weekly_reports') throw new Error('Unsupported Progress/Weekly export dataset.');
+
+  const moduleName = key === 'progress' ? 'Progress' : 'Weekly_Reports';
+  const ctx = assertPermission_(moduleName, 'export', pid);
+  const tabName = key === 'progress' ? DB_CONFIG.TABS.PROGRESS_UPDATES : DB_CONFIG.TABS.WEEKLY_REPORTS;
+  let rows = getTableRecords_(tabName).filter(function (row) {
+    return String(row.Project_ID || '').trim() === pid;
+  });
+
+  if (key === 'progress' && normalizeRoleName_(ctx.role) === 'Project Team Member') {
+    const actorEmail = String(ctx.email || '').trim().toLowerCase();
+    rows = rows.filter(function (row) {
+      const owner = String(row.Submitted_By_Email || '').trim().toLowerCase();
+      const legacyMatch = String(row.Submitted_By || '').toLowerCase().indexOf(actorEmail) !== -1;
+      return owner ? owner === actorEmail : legacyMatch;
+    });
+  }
+
+  rows = rows.map(function (row) {
+    const copy = Object.assign({}, row);
+    delete copy._rowIndex;
+    return copy;
+  });
+  const filename = (key === 'progress' ? 'daily_progress_logs_' : 'weekly_reports_') + pid + '.csv';
+  const csvContent = convertRecordsToCsv_(rows);
+  writeAuditLog_(ctx, 'EXPORT_REPORT', moduleName, pid, null, { count: rows.length, dataset: key }, 'Exported scoped ' + moduleName + ' report');
+  return { success: true, dataset: key, projectId: pid, rowCount: rows.length, filename: filename, rows: rows, csvContent: csvContent };
+}
+
 /**
  * Creates or updates a Daily Progress Log entry in Progress_Updates.
  * If applyToActivityAndRollup is true (or status is Approved), updates the linked Activity
