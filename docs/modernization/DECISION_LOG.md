@@ -217,3 +217,12 @@ DEC-003 requires the canonical JSON schema/data dictionary and dependency invent
 - **Approval basis:** Technical design accepted under the existing Decision authority rule (technical recommendations proceed within binding constraints) and the previously recorded delegation of programme/technical decisions. No additional user approval is inferred for implementation, live TEST, migration or Production actions.
 - **Scope and safeguards:** This freezes logical architecture only. It does not approve physical schema changes, source implementation, migration, live data access/mutation, TEST provisioning or execution, deployment, or Production access. WP-03 owns physical schema; WP-04 owns migration mapping/preflight; WP-02/05/06/07/08 own their respective downstream implementation and offline evidence. WP-09 remains last and separately authorized.
 - **Status:** BINDING LOGICAL DESIGN — WP-01 DESIGN CLOSED; DOWNSTREAM IMPLEMENTATION AND ACCEPTANCE REMAIN OPEN.
+
+
+## DEC-030 — weighted progress endpoint rollback safety after engine completion — 2026-12-20
+
+- **Decision:** The public weighted-progress endpoint must not perform unconditional whole-record rollback after the progress engine has completed. It must not manufacture an expected-after image by rereading rows after the engine returns, because an intervening manual Sheet edit could be mistaken for an engine write.
+- **Failure handling:** The progress engine remains responsible for conditional compensation of its own failed writes. If the engine completes and the endpoint's subsequent audit write fails, the endpoint must refuse unsafe outer rollback and report an explicit audit-transaction failure/recovery note. If the engine itself fails after the endpoint changed `Progress_Method`, restore only that field and only when its current value still equals the endpoint's requested value; otherwise refuse restoration.
+- **Rationale:** Preserving concurrent/manual changes is safer than falsely claiming atomic rollback or overwriting a field whose provenance cannot be established. The resulting audit-failure state is explicitly non-atomic and remains an acceptance gap.
+- **Scope:** This is an offline source correction and design control only. It does not authorize live Apps Script/Sheets access, isolated TEST execution, migration, deployment or Production changes.
+- **Status:** BINDING SOURCE-SAFETY RULE; endpoint runtime matrix and isolated TEST evidence remain OPEN.
