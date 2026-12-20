@@ -1070,4 +1070,9 @@ This evidence does not exhaust malformed/duplicate/cross-project/non-leaf accept
 
 **Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+### 10.61 PMS-SEC-025 / DEP-127 / XWP-063 — missing accepted-quantity identity (2026-12-20)
+
+Added an actual-engine offline negative fixture in `tests/progress_engine_write_allowlist.test.js` for an Accepted Quality_Acceptance row with a blank `Acceptance_ID`. The existing source guard rejects it before any progress write; the fixture verifies the source acceptance row remains unchanged. No application source behavior changed. Exact-commit offline CI: [run 50638528297](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50638528297), queued when recorded; recheck result.
+
+Together with prior fixtures, the exercised failure cases are missing/duplicate Acceptance_ID, non-positive accepted quantity, inconsistent Activity ancestry and a non-leaf Task target. This does not prove the complete Quality_Acceptance schema/ownership contract, foreign-project row handling, all node-type/ID mismatch cases, every caller's authorization, read-back/rollback or isolated TEST. Current source filters Accepted rows by Project_ID before validation; whether foreign-project rows must be rejected or excluded is unresolved pending the authoritative writer/ownership contract. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING.
 
