@@ -291,3 +291,18 @@ test('Duration-Based Weighting uses baseline duration for hierarchy roll-ups', (
   assert.equal(state.project.Overall_Actual_Progress, 67.5);
   assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Activity_Name, 'Preserve duration-weighted metadata');
 });
+
+
+test('Accepted Quantity-Based Accomplishment rejects non-positive accepted quantities before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-BAD', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 0
+  });
+
+  assert.throws(() => run('P-1'), /must be finite and positive/);
+  assert.equal(state.writes.length, 0, 'invalid accepted quantity is rejected before any progress write');
+});
