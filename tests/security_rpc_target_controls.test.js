@@ -324,3 +324,18 @@ test('Archived Project metadata updates fail closed before the save and audit wr
   assert.ok(save > archivedGuard, 'archived Project denial must precede all metadata persistence/audit writes');
   assert.match(update, /Archived projects are read-only\. Restore the project before editing its metadata\./);
 });
+
+test('Progress Log ordinary save cannot spoof author snapshots or write review decisions', () => {
+  const save = body(code, 'apiSaveProgressLog');
+  assert.match(save, /Progress Log approval decisions must use the controlled review endpoint/);
+  assert.match(save, /Submitted_By: isUpdate \? String\(existing\.Submitted_By \|\| ''\)\.trim\(\) : \(ctx\.user\.fullName/);
+  assert.match(save, /Submitted_By_Email: isUpdate \? String\(existing\.Submitted_By_Email \|\| ''\)\.trim\(\)\.toLowerCase\(\) : String\(ctx\.email/);
+  assert.match(save, /Approved_By: ''/);
+  assert.doesNotMatch(save, /payload\.Submitted_By|payload\.Submitted_By_Email|payload\.Approved_By/);
+});
+
+test('Progress Log controlled review stamps only an Approved decision and clears rejected attribution', () => {
+  const review = body(code, 'apiReviewProgressLog');
+  assert.match(review, /Approved_By: normalized === 'Approved' \? \(ctx\.user\.fullName \+ ' \(' \+ ctx\.user\.email \+ '\)'\) : ''/);
+  assert.match(review, /assertPermission_\('Progress', 'approve', pid\)/);
+});
