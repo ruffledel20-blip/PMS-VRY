@@ -320,7 +320,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-013 | TST-SEC-008 | Explicit in finding acceptance criteria; finding remains OPEN pending behavioral and isolated TEST acceptance |
 | PMS-SEC-014 | TST-SEC-009 | Explicit in finding acceptance criteria |
 | PMS-SEC-015 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-016 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-016 | TST-SEC-018 | Master Audit acceptance criteria names the eight-resource composite schedule Export scenario |
 | PMS-API-008 | TST-SEC-008 | Finding acceptance criteria now explicitly names the registered replay/scope scenario |
 | PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-018 | TST-SEC-020 | Master Audit acceptance criteria names role-permission bootstrap denial before storage access |
@@ -334,7 +334,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 19 of 30 finding rows explicitly name at least one acceptance scenario; 11 of 30 remain unmapped at the finding-row level. The 14 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
+**Result (reconciled 2026-12-20):** 20 of 30 finding rows explicitly name at least one acceptance scenario; 10 of 30 remain unmapped at the finding-row level. The 15 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
