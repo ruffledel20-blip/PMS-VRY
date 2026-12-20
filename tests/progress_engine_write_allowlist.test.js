@@ -197,6 +197,7 @@ test('progress engine limits Sub-Task writes to preserved input initialization u
 
 test('Quantity-Based Accomplishment derives actual progress from quantities and weights parent roll-ups by target quantity', () => {
   const { state, run } = makeHarness('Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
   state.activities[0].Target_Quantity = 100;
   state.activities.push({
     Project_ID: 'P-1', Activity_ID: 'A-2', Main_WBS_ID: 'M-1',
