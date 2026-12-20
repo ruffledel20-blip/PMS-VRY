@@ -1,3 +1,26 @@
+## CURRENT SESSION CHECKPOINT — derived progress engine write-set fixtures — 2026-12-20
+
+**Verified source/test commit:** `46d3ee5533a1f5668c6dd795b2c0dafba688402f`
+**Exact-commit offline CI:** [GitHub Actions run 50613597916](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50613597916) — SUCCESS; **345 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Added `tests/progress_engine_write_allowlist.test.js`, executing the actual private `recalculateProjectProgressEngine_()` with deterministic in-memory ports and the actual `initializeExecutionProgressInputs_()`, `assertExecutionChildOwnership_()` and `calculateExecutionHierarchyProgress_()` functions.
+- The fixture covers a Project → Module → Activity → Task branch and asserts the complete observed write descriptors for this scenario:
+  - Activity and Task initialization: `Reported_Planned_Progress`, `Reported_Actual_Progress`, `Progress_Input_Initialized`.
+  - Activity, Task and Module derived progress: `Planned_Progress`, `Actual_Progress`.
+  - Project aggregate: `Overall_Planned_Progress`, `Overall_Actual_Progress`, `Updated_At`.
+- A second fixture confirms an already initialized Activity's reported input snapshots are not rewritten.
+- Unrelated Project, Module, Activity and Task metadata is asserted preserved. This is deterministic offline behavior evidence, not live Sheets read-back.
+
+### Evidence limits and controls
+- This proves the write shape for the exercised hierarchy scenario only. It does not exhaust every progress method, empty/alternative hierarchy shape, all ten public callers, caller-specific grant combinations, partial-write/rollback behavior or isolated TEST behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** extend the actual-engine fixture matrix across direct Task/Sub-Task nesting and the remaining progress methods, then add deterministic public-caller denial-before-read/write fixtures where current source contracts are explicit. Keep legacy WBS/role gates visibly unresolved rather than inventing canonical equivalents.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — progress calculator input isolation — 2026-12-20
 
 **Verified authoritative branch HEAD:** `aec148708f5cc01d5af12379641ddee5194436bb`
