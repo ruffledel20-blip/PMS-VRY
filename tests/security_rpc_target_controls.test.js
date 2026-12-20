@@ -4,6 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const vm = require('node:vm');
 
 const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
 const code = read('Code.gs');
@@ -178,6 +179,8 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   const declarations = [freshBootstrap, legacySetup].join('\n').match(/^\s*function\s+initializeFirstAdministrator\s*\(/gm) || [];
   assert.equal(declarations.length, 1, 'the Apps Script project must declare exactly one initializeFirstAdministrator entry point');
   assert.match(freshBootstrap, /function initializeFirstAdministrator\(databaseSpreadsheetId\)/);
+  assert.match(freshBootstrap, /function initializeFirstAdministrator_\(databaseSpreadsheetId\)/);
+  assert.match(freshBootstrap, /function initializeConfiguredTestAdministrator_\(\)/);
   assert.match(freshBootstrap, /initializeFirstAdministratorForSpreadsheet_\(/);
   assert.match(freshBootstrap, /!activeEmail\s*\|\|\s*activeEmail\s*!==\s*expectedOwner/);
   assert.match(freshBootstrap, /!lockedActiveEmail\s*\|\|\s*lockedActiveEmail\s*!==\s*expectedOwner/);
@@ -186,6 +189,31 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.doesNotMatch(legacySetup, /function\s+initializeFirstAdministrator\s*\(/);
   assert.doesNotMatch(legacySetup, /setPMSuperAdminEmails_\s*\(/);
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
+});
+
+test('Public bootstrap wrappers deny before Script Properties or spreadsheet access', () => {
+  const freshBootstrap = read('FreshDatabaseAdminBootstrap.gs');
+  const publicFresh = body(freshBootstrap, 'initializeFirstAdministrator');
+  const publicTest = body(freshBootstrap, 'initializeConfiguredTestAdministrator');
+  const privateFresh = body(freshBootstrap, 'initializeFirstAdministrator_');
+  const privateTest = body(freshBootstrap, 'initializeConfiguredTestAdministrator_');
+  assert.match(publicFresh, /throw new Error\('Direct browser\/RPC bootstrap invocation is disabled/);
+  assert.match(publicTest, /throw new Error\('Direct browser\/RPC TEST bootstrap invocation is disabled/);
+  for (const publicBody of [publicFresh, publicTest]) {
+    assert.doesNotMatch(publicBody, /PropertiesService|SpreadsheetApp|PMS_DATABASE_SCHEMA_MANIFEST_|initializeFirstAdministratorForSpreadsheet_/);
+  }
+  assert.match(privateFresh, /initializeFirstAdministratorForSpreadsheet_/);
+  assert.match(privateTest, /getProperty\('PM_TEST_DATABASE_SPREADSHEET_ID'\)/);
+  const counters = { properties: 0, spreadsheets: 0 };
+  const sandbox = {
+    PropertiesService: { getScriptProperties() { counters.properties++; return { getProperty() { counters.properties++; } }; } },
+    SpreadsheetApp: { openById() { counters.spreadsheets++; } }
+  };
+  vm.runInNewContext(publicFresh + '\n' + publicTest +
+    '\nthis.publicFresh = initializeFirstAdministrator; this.publicTest = initializeConfiguredTestAdministrator;', sandbox);
+  assert.throws(() => sandbox.publicFresh('PMS_VRY_FRESH_DB_TEST_ID_123456789012345'), /Direct browser\/RPC bootstrap invocation is disabled/);
+  assert.throws(() => sandbox.publicTest(), /Direct browser\/RPC TEST bootstrap invocation is disabled/);
+  assert.deepEqual(counters, { properties: 0, spreadsheets: 0 });
 });
 
 test('Deliverables and Approvals generic writer rejects final approval outcome transitions', () => {
