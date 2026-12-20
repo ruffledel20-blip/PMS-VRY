@@ -809,3 +809,17 @@ Added `tests/lifecycle_audit_reason_behavior.test.js`, which executes the actual
 - distinct ARCHIVE_/RESTORE_ action names, record identity and actor attribution remain present.
 
 Exact-commit offline CI: [run 50576442008](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576442008) — SUCCESS; **315 passed / 0 failed / 0 skipped**. PMS-AUD-003 and DEP-131 remain OPEN; TST-SEC-013 remains NOT_STARTED because complete canonical lifecycle grants, all entity/Project/parent/reference checks, replay, rollback/read-back and isolated TEST evidence remain outstanding. No maximum reason length was invented. No live lifecycle event, Audit_Logs row, spreadsheet or environment was accessed or changed.
+
+
+### 10.35 PMS-SEC-020 / TST-SEC-022 — generic approval registry UI fail-closed parity (2026-12-20)
+
+The backend mitigation already blocks generic Project Controls Create/Edit from creating or changing final Deliverables/Approvals decision outcomes. A branch-wide UI review found the generic registry schemas still displayed those final statuses, causing users to submit actions the backend correctly rejected.
+
+Corrected the active registry UI:
+- Deliverables generic form now offers only Not Submitted, Under Internal Review and Submitted to Client.
+- Approvals generic form now offers only Pending Submission, Submitted and Under Review.
+- Both Approval_Status fields display help text that final outcomes require a separate Approve-authorized transition.
+- The registry shell displays an explicit notice that final decisions are not available in the generic Create/Edit form. Existing final statuses remain visible in historical records and status filters; only generic write options are restricted.
+- No dedicated approval transition endpoint or new decision capability was invented. The exact status maps, decision actor/time/reason, evidence and audit contract remain receiving work for WP-03/WP-05/WP-07.
+
+Added an offline source-contract regression in `tests/security_rpc_target_controls.test.js`. Exact-commit offline CI: [run 50576640796](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576640796) — SUCCESS; **316 passed / 0 failed / 0 skipped**. PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED pending dedicated Approve transition implementation and isolated TEST acceptance. No live record, endpoint, spreadsheet or environment was accessed or changed; no paid service was used.
