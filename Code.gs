@@ -66,9 +66,10 @@ function apiGetBootstrapData() {
   });
 
   // Normalize workscope visibility independently of Administrator privilege
-  const roleUpper = String(ctx.role || '').toUpperCase();
-  const isAdmin = roleUpper === 'ADMIN' || roleUpper === 'ADMINISTRATOR' || ctx.isAdmin === true;
-  const isGlobalViewer = ctx.isGlobalViewer === true || isAdmin;
+  // Global Administrator authority is identity-derived by the authenticated context.
+  // A role label alone must never create global scope.
+  const isAdmin = ctx.isAdmin === true && ctx.isGlobalViewer === true;
+  const isGlobalViewer = ctx.isGlobalViewer === true && ctx.isAdmin === true;
   const assignedProjectIds = Array.isArray(ctx.assignedProjectIds)
     ? ctx.assignedProjectIds.map(function (id) { return String(id).trim(); }).filter(Boolean)
     : [];
@@ -7253,19 +7254,15 @@ function safePhase12Rows_(sheetName) {
 }
 
 function isPhase12AdminCtx_(ctx) {
-  if (!ctx) return false;
-  if (ctx.isGlobalViewer === true) return true;
-  const roleVal = String(ctx.role || ctx.userRole || '').trim().toLowerCase();
-  return roleVal === 'administrator' || roleVal === 'admin' || roleVal === 'super admin';
+  return Boolean(ctx && ctx.isAdmin === true && ctx.isGlobalViewer === true);
 }
 
 /**
  * Returns role permission entries and user access mappings for administrators.
  */
 function apiGetRoleAccessAdminData(projectId) {
-  const pid = projectId ? String(projectId).trim() : '';
-  const ctx = assertPermission_('Projects', 'view', pid || null);
-  const isAdmin = isPhase12AdminCtx_(ctx);
+  const ctx = assertAdministrator_();
+  const isAdmin = true;
 
   const roleRows = safePhase12Rows_(resolvePhase12TabName_('roles'));
   const userRows = safePhase12Rows_(resolvePhase12TabName_('users')).map(u => {
