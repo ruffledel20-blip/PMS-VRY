@@ -147,3 +147,8 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # Test commit a8fea5931056111e979502843924615ebeba54c3; exact-commit offline CI run 50646128600 SUCCESS: 361 passed, 0 failed, 0 skipped.
 # Deterministic actual-engine fixture injects write-then-throw after Module derived write and verifies persisted Project/Module/Activity/Task progress/input fields restored. No source behavior changed.
 # Real Sheets read-back, partial batch semantics, concurrent foreign-change refusal, all callers and isolated TEST remain open. No finding/scenario/WP/gate closed.
+
+# 2026-12-20 checkpoint: concurrent derived-field change during progress rollback
+# Test commit fa958272661819bf152e7a57aecddf1fdcb741ac; exact-commit offline CI run 50646272469 SUCCESS: 362 passed, 0 failed, 0 skipped.
+# Actual-engine fixture simulates concurrent Activity.Actual_Progress change during write-then-throw; rollback refuses to overwrite conflicting field and restores uncontested Module/Task changes. No source behavior changed.
+# Offline evidence only; real Sheets read-back, partial batch semantics, all callers and isolated TEST remain open. No finding/scenario/WP/gate closed.
