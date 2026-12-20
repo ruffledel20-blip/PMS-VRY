@@ -98,6 +98,9 @@ function makeHarness(progressMethod, options = {}) {
       });
       if (options.writeThenThrowTab === tab && !options.writeThenThrowUsed) {
         options.writeThenThrowUsed = true;
+        if (options.concurrentActivityActual !== undefined && state.activities[0]) {
+          state.activities[0].Actual_Progress = options.concurrentActivityActual;
+        }
         throw new Error('Injected write-then-throw for ' + tab);
       }
       return updates.length;
@@ -226,6 +229,20 @@ test('progress engine restores exact derived and initialized fields after a writ
   assert.deepEqual(persistedRows(state.activities), before.activities);
   assert.deepEqual(persistedRows(state.tasks), before.tasks);
   assert.equal(state.writes.some(write => write.tab === 'Modules'), true, 'the injected Module write was attempted');
+});
+
+
+test('progress engine refuses to overwrite a concurrent derived-field change during rollback', () => {
+  const { state, run } = makeHarness('Approved Activity Weights', {
+    writeThenThrowTab: 'Modules', concurrentActivityActual: 99
+  });
+  const beforeModule = JSON.parse(JSON.stringify(state.modules));
+  const beforeTask = JSON.parse(JSON.stringify(state.tasks));
+
+  assert.throws(() => run('P-1'), /rollback was incomplete.*changed outside the recalculation/s);
+  assert.equal(state.activities[0].Actual_Progress, 99, 'concurrent Activity change is preserved rather than overwritten');
+  assert.deepEqual(JSON.parse(JSON.stringify(state.modules)), beforeModule, 'uncontested Module write is restored');
+  assert.deepEqual(JSON.parse(JSON.stringify(state.tasks)), beforeTask, 'uncontested Task writes are restored');
 });
 
 test('Quantity-Based Accomplishment derives actual progress from quantities and weights parent roll-ups by target quantity', () => {
