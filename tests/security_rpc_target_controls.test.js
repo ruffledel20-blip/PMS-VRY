@@ -83,6 +83,53 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Database transfer RPC endpoints require identity-derived Administrator before external or live database access', () => {
+  const adminGuard = body(code, 'assertDatabaseTransferAdmin_');
+  const backup = body(code, 'apiCreateDatabaseBackupCopy');
+  const template = body(code, 'apiCreateDatabaseTemplateCopy');
+  const importDb = body(code, 'apiImportDatabaseFromGoogleSheet');
+  const fresh = body(code, 'apiStartFreshDatabase');
+  const counters = { locks: 0, driveReads: 0, driveCopies: 0, spreadsheetOpens: 0, spreadsheetCreates: 0, masterReads: 0, tableReads: 0, writes: 0, audits: 0 };
+  const tabs = new Proxy({}, { get: (_target, key) => String(key) });
+  const sandbox = {
+    DB_CONFIG: { TABS: tabs },
+    CLIENT_DECKS_SHEET_: 'Client_Presentations',
+    getCurrentUserContext_() {
+      return { authenticated: true, role: 'Administrator', isAdmin: false, isGlobalViewer: false };
+    },
+    LockService: { getScriptLock() {
+      counters.locks++;
+      return { hasLock: () => true, waitLock() {}, releaseLock() {} };
+    } },
+    DriveApp: { getFileById() { counters.driveReads++; return { makeCopy() { counters.driveCopies++; } }; } },
+    SpreadsheetApp: {
+      openById() { counters.spreadsheetOpens++; return {}; },
+      create() { counters.spreadsheetCreates++; return {}; }
+    },
+    getMasterSpreadsheet_() { counters.masterReads++; return {}; },
+    getMasterSpreadsheetId_() { counters.masterReads++; return 'live-database-id'; },
+    getTableRecords_() { counters.tableReads++; return []; },
+    updateRecordById_() { counters.writes++; },
+    writeAuditLog_() { counters.audits++; },
+    deleteRecordsByIds_() { counters.writes++; },
+    resolvePhase18TabName_() { return 'Escalations'; },
+    resolvePhase19TabName_() { return 'PMO_Snapshots'; }
+  };
+  vm.runInNewContext(adminGuard + '\n' + backup + '\n' + template + '\n' + importDb + '\n' + fresh +
+    '\nthis.backup = apiCreateDatabaseBackupCopy; this.template = apiCreateDatabaseTemplateCopy;' +
+    ' this.importDb = apiImportDatabaseFromGoogleSheet; this.fresh = apiStartFreshDatabase;', sandbox);
+  assert.throws(() => sandbox.backup(), /Database import\/export is restricted to Administrators/);
+  assert.throws(() => sandbox.template(), /Database import\/export is restricted to Administrators/);
+  assert.throws(() => sandbox.importDb('https://docs.google.com/spreadsheets/d/1234567890123456789012345/edit'),
+    /Database import\/export is restricted to Administrators/);
+  assert.throws(() => sandbox.fresh('START FRESH'), /Database import\/export is restricted to Administrators/);
+  assert.deepEqual({
+    driveReads: counters.driveReads, driveCopies: counters.driveCopies,
+    spreadsheetOpens: counters.spreadsheetOpens, spreadsheetCreates: counters.spreadsheetCreates,
+    masterReads: counters.masterReads, tableReads: counters.tableReads, writes: counters.writes, audits: counters.audits
+  }, { driveReads: 0, driveCopies: 0, spreadsheetOpens: 0, spreadsheetCreates: 0, masterReads: 0, tableReads: 0, writes: 0, audits: 0 });
+});
+
 test('Administrator role labels alone never create global authority or expose Role_Permissions data', () => {
   const adminHelper = body(code, 'isPhase12AdminCtx_');
   const bootstrap = body(code, 'apiGetBootstrapData');
