@@ -51,6 +51,28 @@ function runExport(datasetKey, grants, sourceRows, role = 'Project Manager', ema
   return { result: sandbox.run(datasetKey, 'P-1'), calls };
 }
 
+function runGenericProgressExport(role, email, sourceRows) {
+  const calls = { permissions: [], reads: 0, audits: [] };
+  const ctx = { role, email, permissions: { Progress: { export: true } }, isAdmin: false, assignedProjectIds: ['P-1'] };
+  const spreadsheet = { getSheetByName: name => name === 'Progress_Updates' ? {} : null };
+  const sandbox = {
+    DB_CONFIG: { TABS: { PROGRESS_UPDATES: 'Progress_Updates' } },
+    assertPermission_(resource, action, projectId) {
+      calls.permissions.push({ resource, action, projectId });
+      assert.deepEqual({ resource, action, projectId }, { resource: 'Progress', action: 'export', projectId: 'P-1' });
+      return ctx;
+    },
+    normalizeRoleName_: value => String(value || '').trim(),
+    resolvePhase12TabName_: kind => kind === 'progress' ? 'Progress_Updates' : kind,
+    getMasterSpreadsheet_() { return spreadsheet; },
+    getTableRecords_(tab) { calls.reads++; assert.equal(tab, 'Progress_Updates'); return sourceRows; },
+    convertRecordsToCsv_: rows => JSON.stringify(rows),
+    writeAuditLog_(...args) { calls.audits.push(args); }
+  };
+  vm.runInNewContext(body(code, 'apiExportScopedDatasetCsv') + '\nthis.run = apiExportScopedDatasetCsv;', sandbox);
+  return { result: sandbox.run('progress', 'P-1'), calls };
+}
+
 test('Progress and Weekly report export denies before source reads or audit without the exact Export grant', () => {
   for (const key of ['progress', 'weekly_reports']) {
     const calls = { reads: 0, audits: 0 };
@@ -81,6 +103,39 @@ test('Progress export rechecks the grant and returns only same-Project rows owne
   assert.equal(calls.audits.length, 1);
   assert.equal(calls.audits[0][1], 'EXPORT_REPORT');
   assert.equal(calls.audits[0][2], 'Progress');
+});
+
+test('Dedicated Progress report export never falls back to legacy display-name ownership', () => {
+  const rows = [{ Project_ID: 'P-1', Log_ID: 'L-legacy', Submitted_By: 'member@example.test (legacy display)' }];
+  const { result } = runExport('progress', true, rows, 'Project Team Member', 'member@example.test');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), []);
+  assert.equal(result.rowCount, 0);
+});
+
+test('Generic Progress CSV export applies the same exact actor-email ownership filter', () => {
+  const rows = [
+    { Project_ID: 'P-1', Log_ID: 'L-own', Submitted_By_Email: 'member@example.test' },
+    { Project_ID: 'P-1', Log_ID: 'L-other', Submitted_By_Email: 'other@example.test' },
+    { Project_ID: 'P-1', Log_ID: 'L-legacy', Submitted_By: 'member@example.test (legacy display)' },
+    { Project_ID: 'P-2', Log_ID: 'L-foreign', Submitted_By_Email: 'member@example.test' }
+  ];
+  const { result, calls } = runGenericProgressExport('Project Team Member', 'member@example.test', rows);
+  const exported = JSON.parse(result.csvContent);
+  assert.deepEqual(exported.map(row => row.Log_ID), ['L-own']);
+  assert.equal(result.rowCount, 1);
+  assert.equal(calls.reads, 1);
+  assert.equal(calls.audits.length, 1);
+  assert.equal(calls.audits[0][1], 'EXPORT_CSV');
+});
+
+test('Generic Progress CSV export returns no Team Member rows when authenticated actor email is missing', () => {
+  const rows = [
+    { Project_ID: 'P-1', Log_ID: 'L-own', Submitted_By_Email: 'member@example.test' },
+    { Project_ID: 'P-1', Log_ID: 'L-legacy', Submitted_By: 'member@example.test' }
+  ];
+  const { result } = runGenericProgressExport('Project Team Member', '', rows);
+  assert.deepEqual(JSON.parse(result.csvContent), []);
+  assert.equal(result.rowCount, 0);
 });
 
 test('Team Member Progress export denies all rows when the authenticated actor email is missing', () => {
