@@ -1076,3 +1076,9 @@ Added an actual-engine offline negative fixture in `tests/progress_engine_write_
 
 Together with prior fixtures, the exercised failure cases are missing/duplicate Acceptance_ID, non-positive accepted quantity, inconsistent Activity ancestry and a non-leaf Task target. This does not prove the complete Quality_Acceptance schema/ownership contract, foreign-project row handling, all node-type/ID mismatch cases, every caller's authorization, read-back/rollback or isolated TEST. Current source filters Accepted rows by Project_ID before validation; whether foreign-project rows must be rejected or excluded is unresolved pending the authoritative writer/ownership contract. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING.
 
+### 10.62 PMS-SEC-025 / DEP-127 / XWP-063 — accepted quantity target integrity (2026-12-20)
+
+Added actual-engine offline negative fixtures in `tests/progress_engine_write_allowlist.test.js` for mismatched `Execution_Node_Type`, mismatched `Execution_Node_ID`, and Accepted quantity targeting a non-leaf Activity. Each fixture verifies rejection before progress writes and preservation of the source Quality Acceptance record. Existing Database.gs validation is exercised; application source unchanged. Exact-commit CI [50639635842](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50639635842) queued at checkpoint creation; recheck.
+
+Combined accepted-quantity offline cases now include missing/duplicate Acceptance_ID, non-positive quantity, inconsistent Activity ancestry, non-leaf Task/Activity target, and execution node type/ID mismatch. This is not full caller, write-set, authorization, partial-write/read-back/rollback or live TEST acceptance. Foreign-project row handling remains unresolved pending authoritative Quality Acceptance writer/ownership contract. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 NOT_STARTED; WP-02 ACTIVE — AUDITING.
+
