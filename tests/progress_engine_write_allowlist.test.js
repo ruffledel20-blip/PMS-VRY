@@ -1,0 +1,159 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const databaseSource = fs.readFileSync(path.join(__dirname, '..', 'Database.gs'), 'utf8');
+const hierarchySource = fs.readFileSync(path.join(__dirname, '..', 'ExecutionHierarchyProgress.gs'), 'utf8');
+
+function functionSource(source, name) {
+  const start = source.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'Missing function ' + name);
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false;
+  for (let i = open; i < source.length; i++) {
+    const c = source[i];
+    if (quote) {
+      if (escaped) { escaped = false; continue; }
+      if (c === '\\\\') { escaped = true; continue; }
+      if (c === quote) quote = '';
+      continue;
+    }
+    if (c === "'" || c === '"' || c.charCodeAt(0) === 96) { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('Unterminated function ' + name);
+}
+
+function makeHarness() {
+  const state = {
+    project: {
+      Project_ID: 'P-1', Progress_Method: 'Approved Activity Weights',
+      Overall_Planned_Progress: 7, Overall_Actual_Progress: 8,
+      Updated_At: 'before', Project_Name: 'Preserve project metadata'
+    },
+    modules: [{
+      Project_ID: 'P-1', Main_WBS_ID: 'M-1', WBS_Weight: 100,
+      Planned_Progress: 0, Actual_Progress: 0, Module_Name: 'Preserve module metadata'
+    }],
+    activities: [{
+      Project_ID: 'P-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
+      Activity_Weight: 100, Planned_Progress: 40, Actual_Progress: 20,
+      Progress_Input_Initialized: false, Activity_Name: 'Preserve activity metadata'
+    }],
+    tasks: [{
+      Project_ID: 'P-1', Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Main_WBS_ID: 'M-1',
+      Activity_Weight: 100, Planned_Progress: 50, Actual_Progress: 30,
+      Progress_Input_Initialized: false, Task_Name: 'Preserve Task metadata'
+    }],
+    subTasks: [],
+    writes: []
+  };
+
+  const headers = ['Reported_Planned_Progress', 'Reported_Actual_Progress', 'Progress_Input_Initialized'];
+  const sheet = { getLastColumn: () => headers.length, getRange: () => ({ getValues: () => [headers] }) };
+  const spreadsheet = { getSheetByName: name => {
+    if (['Activities', 'Sub_Activities', 'Tasks'].includes(name)) return sheet;
+    return null;
+  }};
+
+  const context = {
+    DB_CONFIG: { TABS: {
+      PROJECTS: 'Projects', MAIN_WBS: 'Modules', ACTIVITIES: 'Activities',
+      SUB_ACTIVITIES: 'Sub_Activities', TASKS: 'Tasks', QUALITY_ACCEPTANCE: 'Quality_Acceptance'
+    }},
+    LockService: { getScriptLock: () => ({ hasLock: () => true }) },
+    getMasterSpreadsheet_: () => spreadsheet,
+    findRecordRowById_(tab, field, id) {
+      return tab === 'Projects' && field === 'Project_ID' && id === 'P-1' ? state.project : null;
+    },
+    getTableRecords_(tab) {
+      return ({
+        Modules: state.modules,
+        Activities: state.activities,
+        Sub_Activities: state.tasks,
+        Tasks: state.subTasks
+      })[tab] || [];
+    },
+    isTruthySheetFlag_(value) { return value === true || String(value || '').toUpperCase() === 'TRUE'; },
+    getNowTimestamp_: () => '2026-12-20T10:00:00.000Z',
+    batchUpdateRecordsById_(tab, idField, updates) {
+      state.writes.push({ kind: 'batch', tab, updates: JSON.parse(JSON.stringify(updates)) });
+      const rows = ({
+        Modules: state.modules, Activities: state.activities,
+        Sub_Activities: state.tasks, Tasks: state.subTasks
+      })[tab] || [];
+      updates.forEach(item => {
+        const row = rows.find(candidate => String(candidate[idField]) === String(item.id));
+        if (row) Object.assign(row, item.updates);
+      });
+      return updates.length;
+    },
+    updateRecordById_(tab, idField, id, updates) {
+      state.writes.push({ kind: 'single', tab, id, updates: JSON.parse(JSON.stringify(updates)) });
+      if (tab === 'Projects' && id === 'P-1') Object.assign(state.project, updates);
+    }
+  };
+
+  const names = [
+    'recalculateProjectProgressEngine_',
+    'initializeExecutionProgressInputs_',
+    'assertExecutionChildOwnership_'
+  ];
+  const assembled = names.map(name => functionSource(databaseSource, name)).join('\n') + '\n' +
+    functionSource(hierarchySource, 'calculateExecutionHierarchyProgress_') +
+    '\nthis.run = recalculateProjectProgressEngine_;';
+  vm.runInNewContext(assembled, context);
+  return { state, run: context.run };
+}
+
+test('progress engine writes only allowlisted initialization, derived and Project aggregate fields', () => {
+  const { state, run } = makeHarness();
+  const result = run('P-1');
+
+  const writes = state.writes.map(write => ({
+    kind: write.kind,
+    tab: write.tab,
+    fields: write.kind === 'batch'
+      ? write.updates.map(item => Object.keys(item.updates).sort())
+      : Object.keys(write.updates).sort()
+  }));
+
+  assert.deepEqual(JSON.parse(JSON.stringify(writes)), [
+    { kind: 'batch', tab: 'Activities', fields: [['Progress_Input_Initialized', 'Reported_Actual_Progress', 'Reported_Planned_Progress']] },
+    { kind: 'batch', tab: 'Sub_Activities', fields: [['Progress_Input_Initialized', 'Reported_Actual_Progress', 'Reported_Planned_Progress']] },
+    { kind: 'batch', tab: 'Activities', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'batch', tab: 'Sub_Activities', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'batch', tab: 'Modules', fields: [['Actual_Progress', 'Planned_Progress']] },
+    { kind: 'single', tab: 'Projects', fields: ['Overall_Actual_Progress', 'Overall_Planned_Progress', 'Updated_At'] }
+  ]);
+
+  assert.equal(result.overallPlanned, 50);
+  assert.equal(result.overallActual, 30);
+  assert.equal(state.project.Project_Name, 'Preserve project metadata');
+  assert.equal(state.modules[0].Module_Name, 'Preserve module metadata');
+  assert.equal(state.activities[0].Activity_Name, 'Preserve activity metadata');
+  assert.equal(state.tasks[0].Task_Name, 'Preserve Task metadata');
+});
+
+test('progress engine preserves pre-initialized user inputs and does not rewrite their snapshots', () => {
+  const { state, run } = makeHarness();
+  state.activities[0].Progress_Input_Initialized = true;
+  state.activities[0].Reported_Planned_Progress = 35;
+  state.activities[0].Reported_Actual_Progress = 15;
+
+  run('P-1');
+
+  const activityInitialization = state.writes.filter(write =>
+    write.kind === 'batch' && write.tab === 'Activities' &&
+    write.updates.some(item => item.id === 'A-1' && Object.prototype.hasOwnProperty.call(item.updates, 'Progress_Input_Initialized'))
+  );
+  assert.equal(activityInitialization.length, 0);
+  assert.equal(state.activities[0].Reported_Planned_Progress, 35);
+  assert.equal(state.activities[0].Reported_Actual_Progress, 15);
+  assert.equal(state.activities[0].Activity_Name, 'Preserve activity metadata');
+});
