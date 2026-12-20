@@ -6197,7 +6197,7 @@ button, input, select, textarea { min-height: 2.25rem; }
 
       const roleRows = res.rolePermissions || [];
       const userRows = res.userAssignments || [];
-      const roleHeaders = roleRows.length ? Object.keys(roleRows[0]).slice(0, 8) : [];
+      const roleHeaders = roleRows.length ? Object.keys(roleRows[0]).filter(h => h === 'Role_Name' || h === 'Module_Name' || h.indexOf('Can_') === 0) : [];
       const userHeaders = userRows.length ? Object.keys(userRows[0]).slice(0, 8) : [];
 
       body.innerHTML = `
@@ -6210,6 +6210,7 @@ button, input, select, textarea { min-height: 2.25rem; }
 
         <div>
           <h3 class="font-bold text-slate-900 mb-2">Role Permissions Matrix (${escapeHtmlSafe_(roleRows.length)})</h3>
+          <div class="mb-2 p-3 rounded border border-amber-200 bg-amber-50 text-amber-900 text-[11px]">Read-only reference view. All available Role_Name, Module_Name and Can_* action fields are displayed, but grant changes are not available here. Do not treat this table as an editable permission source; a validated, audited canonical Permission_Grants workflow is still required.</div>
           <div class="overflow-x-auto border border-slate-200 rounded-lg">
             <table class="w-full text-left border-collapse">
               <thead>
