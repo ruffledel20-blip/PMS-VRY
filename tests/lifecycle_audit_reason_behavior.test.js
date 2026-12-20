@@ -46,7 +46,7 @@ function makeHarness(type, archiveFlag) {
       Updated_By: 'old@example.test', Updated_At: '2026-12-19T00:00:00Z'
     },
     audit: [],
-    lockCalls: 0
+    lockCalls: 0, lookups: [], updates: []
   };
   const ctx = { email: 'actor@example.test', user: { fullName: 'Actor', email: 'actor@example.test' } };
   const sandbox = {
@@ -64,6 +64,7 @@ function makeHarness(type, archiveFlag) {
     assertPrivilegedWbsRole_: () => ctx,
     assertExecutionProjectActive_() {},
     findRecordRowById_(tabName, idCol, recordId) {
+      state.lookups.push({ tabName, idCol, recordId: String(recordId), tab, idField, id });
       return tabName === tab && idCol === idField && String(recordId) === id ? state.record : null;
     },
     assertRecordProjectOwnership_(record, projectId, label) {
@@ -82,7 +83,7 @@ function makeHarness(type, archiveFlag) {
       };
     },
     getNowTimestamp_() { return '2026-12-20T00:00:00Z'; },
-    updateRecordById_(tabName, idCol, recordId, patch) { Object.assign(state.record, patch); },
+    updateRecordById_(tabName, idCol, recordId, patch) { state.updates.push({ tabName, idCol, recordId }); Object.assign(state.record, patch); },
     invalidateTableCache_() {},
     writeAuditLog_(userCtx, action, moduleName, recordId, before, after, reason) {
       state.audit.push({
@@ -120,7 +121,9 @@ test('Task and Sub-Task Archive and Restore persist the exact trimmed reason in 
   const suppliedReason = '  Retained historical identity; lifecycle change approved by project controls.  ';
   for (const item of cases) {
     const { sandbox, state, type, id } = makeHarness(item.type, item.initiallyArchived);
-    const result = sandbox.archiveExecution(type, id, 'PRJ-1', item.archive, suppliedReason);
+    let result;
+    try { result = sandbox.archiveExecution(type, id, 'PRJ-1', item.archive, suppliedReason); }
+    catch (error) { throw new Error('Lifecycle case ' + JSON.stringify(item) + ' failed: ' + String(error.message || error) + '; lookups=' + JSON.stringify(state.lookups) + '; updates=' + JSON.stringify(state.updates)); }
     assert.equal(result.success, true);
     assert.equal(state.record.Is_Archived, item.archive ? 'TRUE' : 'FALSE');
     assert.equal(state.audit.length, 1);
