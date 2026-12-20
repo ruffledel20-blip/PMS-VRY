@@ -972,6 +972,7 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       }
       const moduleName = tabName === 'Change Management' ? 'Change_Management' :
         tabName === 'Action Register' ? 'Action_Register' :
+        tabName === 'Meetings' ? 'Meeting_Management' :
         tabName === 'Document Control' ? 'Document_Control' : 'Quality_Management';
       const modulePermissions = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions[moduleName]) || {};
       const canCreate = Boolean(APP_STATE.ctx && APP_STATE.ctx.isAdmin) || modulePermissions.create === true;
