@@ -3450,7 +3450,7 @@ function renderProjectControlsKPIs(data) {
           { name: 'Internal_Submission_Date', label: 'Internal Sub. Date', type: 'date' },
           { name: 'Client_Submission_Date', label: 'Client Sub. Date', type: 'date' },
           { name: 'Actual_Submission_Date', label: 'Actual Sub. Date', type: 'date' },
-          { name: 'Approval_Status', label: 'Approval Status', type: 'select', options: ['Not Submitted', 'Under Internal Review', 'Submitted to Client', 'Approved', 'Approved with Comments', 'Rejected'] },
+          { name: 'Approval_Status', label: 'Approval Status', type: 'select', options: ['Not Submitted', 'Under Internal Review', 'Submitted to Client'], help: 'Final approval outcomes require a separate Approve-authorized transition and cannot be set in this Create/Edit form.' },
           { name: 'General_Status', label: 'General Status', type: 'select', options: ['Not Started', 'In Progress', 'Submitted', 'Approved', 'Delayed', 'Closed'] },
           { name: 'Priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High', 'Critical'] },
           { name: 'Remarks', label: 'Remarks', type: 'text', span: 2 }
@@ -3590,7 +3590,7 @@ function renderProjectControlsKPIs(data) {
           { name: 'Submission_Date', label: 'Submission Date', type: 'date' },
           { name: 'Required_Approval_Date', label: 'Required By Date', type: 'date' },
           { name: 'Actual_Approval_Date', label: 'Actual Approval Date', type: 'date' },
-          { name: 'Approval_Status', label: 'Approval Status', type: 'select', options: ['Pending Submission', 'Submitted', 'Under Review', 'Approved', 'Approved with Conditions', 'Rejected'] },
+          { name: 'Approval_Status', label: 'Approval Status', type: 'select', options: ['Pending Submission', 'Submitted', 'Under Review'], help: 'Final approval outcomes require a separate Approve-authorized transition and cannot be set in this Create/Edit form.' },
           { name: 'Priority', label: 'Priority', type: 'select', options: ['Low', 'Medium', 'High', 'Critical'] },
           { name: 'Pending_Requirements', label: 'Pending Items', type: 'text', span: 2 },
           { name: 'Remarks', label: 'Remarks', type: 'text', span: 2 }
@@ -3656,6 +3656,7 @@ function renderProjectControlsKPIs(data) {
           <div class="${spanClass}">
             <label class="block text-[11px] font-semibold text-slate-600 mb-1">${escapeHtmlSafe_(f.label)}</label>
             ${control}
+            ${f.help ? `<p class="mt-1 text-[10px] text-slate-500">${escapeHtmlSafe_(f.help)}</p>` : ''}
           </div>
         `;
       }).join('');
@@ -3665,6 +3666,9 @@ function renderProjectControlsKPIs(data) {
         uniqueStatuses.map(s => `<option value="${escapeHtmlSafe_(s)}">${escapeHtmlSafe_(s)}</option>`).join('');
 
       const canWrite = st.permissions.create || st.permissions.edit;
+      const approvalWorkflowNotice = ['Deliverables', 'Approvals'].includes(st.key)
+        ? '<div class="p-3 rounded border border-amber-200 bg-amber-50 text-amber-900 text-[11px]">Final approval decisions are not available in this generic Create/Edit form. Use only non-final submission statuses here; a separately authorized Approve transition is required and is not yet available in this registry UI.</div>'
+        : '';
 
       container.innerHTML = `
         <div class="space-y-5 text-xs">
@@ -3673,6 +3677,8 @@ function renderProjectControlsKPIs(data) {
 
           <!-- Risk 5x5 Matrix (Only shown on Risks tab) -->
           ${st.key === 'Risks' ? `<div id="risk-matrix-box"></div>` : ''}
+
+          ${approvalWorkflowNotice}
 
           <!-- Add / Edit Form -->
           ${canWrite ? `
