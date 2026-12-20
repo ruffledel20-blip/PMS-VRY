@@ -162,6 +162,51 @@ test('Weekly Reports export rechecks its own grant and filters to the selected P
 
 
 
+
+test('Project Register data requires Projects.view before reading Project rows', () => {
+  const endpoint = body(code, 'apiGetProjectRegisterData');
+  let reads = 0;
+  let pageChecks = 0;
+  const denied = {
+    assertPermission_(resource, action, projectId) {
+      assert.deepEqual({ resource, action, projectId }, { resource: 'Projects', action: 'view', projectId: null });
+      throw new Error('Permission denied: Projects view is not enabled.');
+    },
+    assertPageAccess_() { pageChecks++; return {}; },
+    getTableRecords_() { reads++; return []; }
+  };
+  vm.runInNewContext(endpoint + '\nthis.readRegister = apiGetProjectRegisterData;', denied);
+  assert.throws(() => denied.readRegister({}), /Projects view is not enabled/);
+  assert.equal(reads, 0);
+  assert.equal(pageChecks, 0);
+
+  const ctx = { isAdmin: false, role: 'Project Manager', assignedProjectIds: ['P-1'], permissions: { Projects: { view: true } } };
+  const allowed = {
+    assertPermission_(resource, action, projectId) {
+      assert.deepEqual({ resource, action, projectId }, { resource: 'Projects', action: 'view', projectId: null });
+      return ctx;
+    },
+    assertPageAccess_() { pageChecks++; throw new Error('legacy page map must not authorize Project Register data'); },
+    getTableRecords_() {
+      reads++;
+      return [
+        { Project_ID: 'P-1', Project_Name: 'Assigned Project', Project_Status: 'Active' },
+        { Project_ID: 'P-2', Project_Name: 'Foreign Project', Project_Status: 'Active' }
+      ];
+    },
+    isTruthySheetFlag_: value => String(value || '').toUpperCase() === 'TRUE',
+    assertUniqueProjectIdsForRollup_() {}
+  };
+  vm.runInNewContext(endpoint + '\nthis.readRegister = apiGetProjectRegisterData;', allowed);
+  const result = allowed.readRegister({});
+  assert.deepEqual(JSON.parse(JSON.stringify(result.projects)), [
+    { Project_ID: 'P-1', Project_Name: 'Assigned Project', Project_Status: 'Active' }
+  ]);
+  assert.equal(result.success, true);
+  assert.equal(reads, 1);
+  assert.equal(pageChecks, 0);
+});
+
 test('Project Register exposes Create/Edit forms and row actions only for the matching Projects grants', () => {
   const grantHelper = body(ui, 'hasProjectActionGrant_');
   const sandbox = { APP_STATE: { ctx: { isAdmin: false, permissions: { Projects: { create: true, edit: false } } } } };
