@@ -1,10 +1,10 @@
 ## WP-01 STARTED — architecture and hierarchy baseline — 2026-12-19
 
-WP-01 is now the active package under DEC-028 and is recorded as **AUDITING**. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
+The preliminary WP-01 baseline review is superseded for design status by DEC-029 and the formal [WP01_EXIT_AUDIT.md](WP01_EXIT_AUDIT.md), which records **PASS — DESIGN EXIT ONLY**. WP-01 logical design is closed; downstream implementation and acceptance remain open. The read-only baseline assessment is [WP01_BASELINE_ASSESSMENT.md](WP01_BASELINE_ASSESSMENT.md). It confirms the binding five-level target hierarchy and identifies source inconsistencies across the Sub-Task parent resolver, save path, progress validation, UI tree, EVM and Quality Acceptance. It also records the WP-01 finding/test/XWP assignment baseline and proposed exit criteria.
 
 No source or test files were changed and no tests were run in this baseline-review tranche. All WP-01 finding records remain OPEN; all 18 acceptance assignments remain NOT_STARTED; all 18 cross-WP dependency records involving WP-01 remain OPEN. WP-03 retains its previous AUDITING evidence but is not the active execution priority. No schema, live data, TEST/Production, migration or deployment action occurred.
 
-**Next WP-01 action:** build the complete hierarchy consumer/call-path matrix, reconcile every writer/reader/validator/roll-up/restore/quality/EVM/UI/report path to one strict immediate-parent contract, and define the legacy read/migration exception boundary before implementation. Do not change physical schema or live environments.
+**WP-02 is the next active package.** Its exit audit must be documented before progression to WP-03. The WP-01 consumer matrix and remaining source/acceptance work continue under their assigned downstream owners; do not treat this design exit as runtime acceptance.
 ## PROGRAMME DECISION — nine-work-package sequence and live TEST acceptance boundary — 2026-12-19
 
 **User-approved direction:** Complete WP-01 through WP-08 before beginning live environment testing, verification and formal acceptance under a new WP-09. The programme is one integrated Project Portfolio & Controls System (PPCS), not nine separate applications.
