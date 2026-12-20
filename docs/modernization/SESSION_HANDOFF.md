@@ -10297,3 +10297,15 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 ---
 
+## Session handoff — 2026-12-20 — accepted quantity node integrity
+
+- Verified branch HEAD before work: `75927145a12f8851b04d8c660a7e326833c3d4fd`.
+- Test commit: `c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d`.
+- Added actual-engine tests for Execution_Node_Type mismatch, Execution_Node_ID mismatch and non-leaf Activity acceptance. All assert no progress writes and unchanged source acceptance row.
+- Application source unchanged; existing Database.gs guards exercised.
+- Exact-commit CI [50639635842](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50639635842) queued when recorded; recheck.
+- Next: reconcile Quality Acceptance project ownership/write contract before deciding foreign-project row behavior; then continue remaining WP-02 evidence gaps.
+- WP-02 ACTIVE — AUDITING; PMS-SEC-025 / DEP-127 / XWP-063 OPEN; TST-SEC-015 NOT_STARTED. No live environment, deployment, migration or paid service touched.
+
+---
+
