@@ -267,3 +267,27 @@ test('Accepted Quantity-Based Accomplishment uses only accepted leaf quality qua
   assert.equal(state.project.Overall_Actual_Progress, 25);
   assert.equal(state.acceptances.length, 2, 'acceptance source records remain unchanged');
 });
+
+
+test('Duration-Based Weighting uses baseline duration for hierarchy roll-ups', () => {
+  const { state, run } = makeHarness('Duration-Based Weighting');
+  state.modules[0].Baseline_Duration = 10;
+  state.activities[0].Baseline_Duration = 1;
+  state.tasks[0].Baseline_Duration = 1;
+  state.tasks[0].Planned_Progress = 50;
+  state.tasks[0].Actual_Progress = 30;
+  state.activities.push({
+    Project_ID: 'P-1', Activity_ID: 'A-2', Main_WBS_ID: 'M-1',
+    Baseline_Duration: 3, Planned_Progress: 80, Actual_Progress: 80,
+    Progress_Input_Initialized: false, Activity_Name: 'Preserve duration-weighted metadata'
+  });
+
+  const result = run('P-1');
+
+  assert.equal(result.overallPlanned, 72.5);
+  assert.equal(result.overallActual, 67.5);
+  assert.equal(state.modules[0].Planned_Progress, 72.5);
+  assert.equal(state.modules[0].Actual_Progress, 67.5);
+  assert.equal(state.project.Overall_Actual_Progress, 67.5);
+  assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Activity_Name, 'Preserve duration-weighted metadata');
+});
