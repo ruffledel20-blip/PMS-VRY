@@ -51,7 +51,11 @@ test('Change Set adapter authorizes each domain against its exact canonical reso
   };
   for (const [domain, resource] of Object.entries(resources)) {
     assert.equal(adapter.authorizeOperation({ domain, action: 'update' }), true);
-    assert.equal(adapter.authorizeOperation({ domain, action: 'delete' }), domain === 'documents' || domain === 'quality' ? assert.fail('conditional delete must be denied') : true);
+    if (domain === 'documents' || domain === 'quality') {
+      assert.throws(() => adapter.authorizeOperation({ domain, action: 'delete' }), /Generic Change Set delete is not authorized/);
+    } else {
+      assert.equal(adapter.authorizeOperation({ domain, action: 'delete' }), true);
+    }
   }
   const permissionCalls = calls.filter(call => call[0] === 'permission');
   assert.deepEqual(permissionCalls.map(call => call.slice(1, 3)), [
