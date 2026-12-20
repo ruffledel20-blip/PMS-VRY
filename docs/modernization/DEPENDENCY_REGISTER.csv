@@ -146,3 +146,8 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 # 2026-12-20 checkpoint: Quality Acceptance Project scope reconciliation
 # Test commit 4b2615b71efe55749ab2d95231312addf54a97d2; exact-commit offline CI run 50643072522 queued at checkpoint creation; recheck final result/counts.
 # Writer contract confirms Project-scoped creation/ownership; the progress engine's exact Project_ID filter correctly excludes other Projects' Accepted rows. Added actual-engine project-scope fixture. DEP-127 remains OPEN; this does not close the complete derived-write authorization/rollback dependency.
+
+# 2026-12-20 checkpoint: ambiguous Quality Acceptance child target guard
+# Source correction 1185b6afd3a467f16ed2b29d3f2186edfcbcecbd; test commit f12d8fccc2bb0440082d8be5b6ba0fed69c46800.
+# Exact-commit offline CI run 50643207774 test step: 359 passed, 0 failed, 0 skipped; recheck terminal job status.
+# Source contract requires one selected child target; engine now fails closed if both child target fields are populated. DEP-127 remains OPEN pending all-caller authorization, complete write-set, read-back/rollback and isolated TEST.
