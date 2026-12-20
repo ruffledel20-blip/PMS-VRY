@@ -188,6 +188,20 @@ test('First Administrator bootstrap has one distinct global entry point and the 
   assert.doesNotMatch(security, /["']initializeFirstAdministrator["']/);
 });
 
+test('Deliverables and Approvals generic writer rejects final approval outcome transitions', () => {
+  const writer = body(code, 'apiSaveProjectControlRecord');
+  const ownership = writer.indexOf("if (isUpdate) assertRecordProjectOwnership_(existing, pid, registryKey + ' record');");
+  const guard = writer.indexOf("if (registryKey === 'Deliverables' || registryKey === 'Approvals')");
+  const write = writer.indexOf("saveRecordAndAuditUnderLock_(");
+  assert.ok(ownership >= 0 && guard > ownership && write > guard,
+    'approval transition guard must run after record ownership and before the generic write');
+  assert.match(writer, /finalApprovalOutcomes = registryKey === 'Deliverables'[\s\S]*?\['approved', 'approved with comments', 'rejected'\][\s\S]*?\['approved', 'approved with conditions', 'rejected'\]/);
+  assert.match(writer, /previousApprovalStatus !== requestedApprovalStatus/);
+  assert.match(writer, /entersOrChangesFinalOutcome \|\| leavesFinalOutcome/);
+  assert.match(writer, /generic Create\/Edit cannot set or change a final Approval_Status/);
+  assert.match(writer, /isUpdate \|\| approvalStatusChanged/);
+});
+
 test('Task and Sub-Task archive/restore require and persist the supplied audit reason', () => {
   const archive = body(code, 'apiArchiveExecutionRecord');
   const reasonValidation = archive.indexOf("if (!auditReason) throw new Error('A nonblank reason is required to archive or restore an execution record.')");
