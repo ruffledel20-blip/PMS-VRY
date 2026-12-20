@@ -1,3 +1,24 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-021 / TST-SEC-023 Progress approval and schedule synchronization — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified source/test commit:** `968914a560511f2b9a77da93c37f8e8e26274ad8`
+**Backend permission exposure commit:** `d4e7f5a8837eaa3d02c7afcffdc131d85c0d2743`
+**UI separation commit:** `9931134f1d63b1df0cd90337c1ea653c3f90cfed`
+**Exact-commit offline CI:** [GitHub Actions run 50575687595](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50575687595) — SUCCESS; **310 passed / 0 failed / 0 skipped**.
+
+- Continued WP-02 branch-wide review under PMS-SEC-021. The backend already required Progress.approve for review and Project_Schedule.edit before an approved log could mutate the linked Activity. The ordinary save endpoint rejects direct Approved/Rejected decisions, making the prior ordinary-form approval and sync affordances invalid.
+- Corrected `apiGetProgressAndWeeklyReports()` to expose the effective `Project_Schedule.edit` grant as `projectScheduleEdit`.
+- Corrected the Progress UI: ordinary save no longer exposes decision statuses or schedule sync; review confirmation is separate from the optional schedule synchronization prompt, which is shown only when Project Schedule Edit is granted. Backend checks remain authoritative.
+- Added `tests/progress_log_schedule_authorization.test.js` with VM behavior fixtures covering no-write denial without Project_Schedule.edit, approval-only without Activity/roll-up mutation, dual-grant valid leaf synchronization, foreign/archived and non-leaf denial, rejection without sync, idempotent completed-review replay, ordinary-save approval denial and UI parity.
+- Reconciled PMS-SEC-021 and TST-SEC-023 in the Master Audit Register, WP-02 traceability crosswalk §10.31 and Test & Acceptance Register. PMS-SEC-021 remains OPEN; TST-SEC-023 remains NOT_STARTED because isolated TEST, authenticated RPC, real Apps Script/Sheets read-back/rollback and end-to-end acceptance remain outstanding. Offline CI does not prove live runtime behavior.
+- WP-02 remains ACTIVE — AUDITING. The five Governance UI action-gating corrections remain complete at source level; PMS-SEC-026/XWP-064 remain OPEN and TST-SEC-016 remains NOT_STARTED pending behavioral and isolated TEST acceptance.
+- WP-01 retains its formal **PASS — DESIGN EXIT ONLY** audit under DEC-029. No programme gate or package status was promoted.
+- No live endpoint, spreadsheet, record, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed. No paid service was used. WP-09 remains the final separately authorized live TEST verification and acceptance package.
+
+**Next exact action:** continue the WP-02 branch-wide audit from the current authoritative HEAD. Do not repeat PMS-SEC-021 or the five Governance UI corrections. Select the next independently actionable security/permission source gap only after rechecking its current endpoint, UI, test coverage and decision/dependency boundaries. Keep all finding/test/dependency statuses evidence-based. Do not create the WP-02 Exit Audit or advance to WP-03 until all WP-02 exit requirements are actually satisfied.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Governance UI action parity — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
