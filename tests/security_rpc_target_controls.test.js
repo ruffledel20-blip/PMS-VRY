@@ -177,6 +177,63 @@ test('Derived progress and Gantt updates use the adopted canonical authorization
   assert.doesNotMatch(gantt, /assertPermission_\('WBS_Schedule'/);
 });
 
+test('Explicit weighted-progress recalculation preflights Project, method and Quality grants before writes or evidence reads', () => {
+  const recalc = body(code, 'apiRecalculateWeightedProgress');
+  function runDenied(denyResource, progressMethod, storedMethod) {
+    const counters = { projectReads: 0, sourceReads: 0, optionalReads: 0, writes: 0, audits: 0, recalculations: 0 };
+    const permissionCalls = [];
+    const sandbox = {
+      DB_CONFIG: { TABS: {
+        PROJECTS: 'Projects', MAIN_WBS: 'Modules', ACTIVITIES: 'Activities',
+        SUB_ACTIVITIES: 'Tasks', TASKS: 'Sub_Tasks', AUDIT_LOGS: 'Audit_Logs'
+      } },
+      LockService: { getScriptLock() { return { hasLock: () => true }; } },
+      assertPermission_(resource, action, projectId) {
+        permissionCalls.push([resource, action, projectId]);
+        if (resource === denyResource) throw new Error('DENIED:' + resource + '.' + action);
+        return { email: 'actor@example.test', user: { fullName: 'Actor', email: 'actor@example.test' } };
+      },
+      findRecordRowById_() {
+        counters.projectReads++;
+        return { Project_ID: 'PRJ-1', Progress_Method: storedMethod, Updated_At: 'old' };
+      },
+      getTableRecords_() { counters.sourceReads++; return []; },
+      getOptionalTableRecords_() { counters.optionalReads++; return []; },
+      updateRecordById_() { counters.writes++; },
+      batchUpdateRecordsById_() { counters.writes++; },
+      writeAuditLog_() { counters.audits++; },
+      recalculateProjectProgressEngine_() { counters.recalculations++; return {}; },
+      invalidateTableCache_() {},
+      getNowTimestamp_() { return '2026-12-20T00:00:00Z'; }
+    };
+    vm.runInNewContext(recalc + '\nthis.recalculate = apiRecalculateWeightedProgress;', sandbox);
+    assert.throws(() => sandbox.recalculate('PRJ-1', progressMethod), new RegExp('DENIED:' + denyResource.replace('_', '\\.') + '\\.'));
+    return { counters, permissionCalls };
+  }
+
+  const scheduleDenied = runDenied('Project_Schedule', '', 'Weighted');
+  assert.equal(scheduleDenied.counters.projectReads, 0);
+  assert.equal(scheduleDenied.counters.sourceReads, 0);
+  assert.equal(scheduleDenied.counters.writes, 0);
+  assert.equal(scheduleDenied.counters.audits, 0);
+  assert.equal(scheduleDenied.counters.recalculations, 0);
+
+  const projectEditDenied = runDenied('Projects', 'Quantity-Based', 'Weighted');
+  assert.equal(projectEditDenied.counters.projectReads, 1);
+  assert.equal(projectEditDenied.counters.sourceReads, 0);
+  assert.equal(projectEditDenied.counters.writes, 0);
+  assert.equal(projectEditDenied.counters.audits, 0);
+  assert.equal(projectEditDenied.counters.recalculations, 0);
+
+  const qualityDenied = runDenied('Quality_Management', '', 'Accepted Quantity-Based Accomplishment');
+  assert.equal(qualityDenied.counters.projectReads, 1);
+  assert.equal(qualityDenied.counters.sourceReads, 0);
+  assert.equal(qualityDenied.counters.optionalReads, 0);
+  assert.equal(qualityDenied.counters.writes, 0);
+  assert.equal(qualityDenied.counters.audits, 0);
+  assert.equal(qualityDenied.counters.recalculations, 0);
+});
+
 test('Progress Log linked Activity synchronization requires Project Schedule edit before the Activity write', () => {
   for (const name of ['apiSaveProgressLog', 'apiReviewProgressLog']) {
     const fn = body(code, name);
