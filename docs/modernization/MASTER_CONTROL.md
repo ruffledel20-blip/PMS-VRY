@@ -2381,4 +2381,13 @@ Before advancing from any Work Package to the next, create and complete a dedica
 
 **Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+## CURRENT SESSION CHECKPOINT — missing accepted-quantity identity rejection — 2026-12-20
+
+Test commit `b0f498262f38e420fe6a16973f012d538e43702c` adds an actual-engine negative fixture proving a blank `Acceptance_ID` on an Accepted Quality_Acceptance row is rejected before any progress write, with the source row unchanged. This exercises existing validation in `Database.gs`; application source was not changed. Exact-commit offline CI is run [50638528297](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50638528297), initially queued; recheck status and count.
+
+The existing accepted-quantity evidence set now covers missing/duplicate identity, non-positive quantity, inconsistent Activity ancestry and a non-leaf Task target. Foreign-project Accepted rows remain unresolved because current source filters by Project_ID before validation. Reconcile the authoritative Quality_Acceptance write/ownership contract before changing or declaring that behavior defective.
+
+PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 NOT_STARTED; WP-02 ACTIVE — AUDITING. No acceptance scenario, finding, dependency or gate is closed. No live environment or paid service was used.
+
+---
 
