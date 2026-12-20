@@ -77,7 +77,7 @@ test('Public Client Deck bearer links deny archived, missing or ambiguous owning
   const reader = body(code, 'apiGetPublishedClientDeckByToken');
   const token = 'a'.repeat(32);
   const deck = {
-    Deck_ID: 'DECK-1', Project_ID: 'P-1', Status: 'PUBLISHED',
+    Deck_ID: 'DECK-1', Project_ID: 'P-1', Status: 'PUBLISHED', Share_Token: token,
     Deck_Title: 'Project Update',
     Deck_JSON: JSON.stringify({ deckTitle: 'Project Update', slides: [{ slideNumber: 1, title: 'Status', rawMetrics: { secret: 1 }, speakerNotes: 'private' }] })
   };
