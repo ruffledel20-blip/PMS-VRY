@@ -10286,4 +10286,14 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 **Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+## Session handoff — 2026-12-20 — accepted quantity identity
+
+- Reverified authoritative branch before work at `da50fa132c73e49b2a98673fde224da8b5ce6d06`.
+- Added missing-`Acceptance_ID` actual-engine negative fixture; test commit `b0f498262f38e420fe6a16973f012d538e43702c`.
+- Expected behavior: fail closed before any progress write; preserve source acceptance row. Application source unchanged.
+- Exact-commit CI run: [50638528297](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50638528297), queued at time of this note; recheck.
+- Next: reconcile Quality_Acceptance project ownership/write contract before interpreting foreign-project filtering; then add source-backed Execution_Node_Type / Execution_Node_ID mismatch and non-leaf Activity tests.
+- Keep WP-02 ACTIVE — AUDITING; PMS-SEC-025 / DEP-127 / XWP-063 OPEN; TST-SEC-015 NOT_STARTED. No live environment, production, migration or paid service touched.
+
+---
 
