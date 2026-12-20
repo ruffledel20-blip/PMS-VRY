@@ -1129,3 +1129,23 @@ The former endpoint catch block restored full Activity/Sub-Activity/Task records
 Final source/test commit `1582b622e332314e49041fa9277767cb71ff9e3c`; exact-commit offline CI [50648812339](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50648812339) SUCCESS, **364/364**. New tests are source-contract assertions; no dynamic endpoint harness or live Sheets evidence is claimed. An engine-success/audit-failure can leave the completed roll-up applied without a success audit, and this remains a non-atomic acceptance gap.
 
 PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, scenario, dependency, Work Package or gate closed/promoted.
+
+
+## CURRENT SESSION CHECKPOINT — weighted progress endpoint runtime harness — 2026-12-20
+
+**Test commit:** `d95d2086b1c3a49913108ce6f81303f0b7a32bdb`
+**Exact-commit offline CI:** [GitHub Actions run 50649545095](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50649545095) — SUCCESS; **368 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Added a deterministic VM harness that executes the actual `Code.gs apiRecalculateWeightedProgress()` endpoint with in-memory Project, permission, audit and progress-engine ports.
+- Runtime permission coverage now verifies: `Project_Schedule.edit` alone permits a recalculation using the existing method; changing the method additionally requires `Projects.edit`; selecting Accepted Quantity-Based Accomplishment additionally requires `Quality_Management.view`. Denied method/quality combinations are rejected before Project writes or engine execution.
+- Injected an audit-writer failure after successful engine completion and a simulated concurrent manual Project description edit. The endpoint reports the applied-but-unaudited state and preserves the concurrent description edit; it does not attempt unsafe outer rollback.
+- Injected engine failure after a requested method change. The harness verifies the endpoint restores only `Progress_Method` when its value remains the endpoint's requested value, and refuses restoration when an external change has replaced it.
+- Two intermediate harness-only CI attempts failed due to test extraction/newline construction defects. Both were corrected in the final test commit; no application source correction was needed in this tranche.
+
+### Evidence limits and controls
+- This is deterministic offline endpoint execution using stubs, not live Apps Script/Sheets read-back, lock behavior, audit persistence, or isolated TEST acceptance. The audit-failure case deliberately confirms the documented non-atomic applied-but-unaudited state; it does not close that acceptance gap.
+- WP-02 remains ACTIVE — AUDITING. PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue remaining WP-02 caller-specific authorization and progress-engine write-set/failure-boundary evidence, reusing branch-wide tests and source findings. Keep WP-02 open; do not issue its Exit Audit or advance to WP-03 until every exit criterion is evidenced.
