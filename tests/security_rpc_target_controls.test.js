@@ -367,6 +367,7 @@ test('Archive and progress-review Boolean arguments are strict across RPC entry 
 });
 
 test('Meetings governance form uses the Meeting_Management permission resource', () => {
+  const ui = read('index.html');
   const renderer = body(ui, 'renderGovernanceModule_');
   const mapping = renderer.indexOf("tabName === 'Meetings' ? 'Meeting_Management'");
   const createGate = renderer.indexOf("const canCreate = Boolean(APP_STATE.ctx && APP_STATE.ctx.isAdmin) || modulePermissions.create === true;");
