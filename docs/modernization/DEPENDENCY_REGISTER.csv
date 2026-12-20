@@ -149,5 +149,5 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 
 # 2026-12-20 checkpoint: ambiguous Quality Acceptance child target guard
 # Source correction 1185b6afd3a467f16ed2b29d3f2186edfcbcecbd; test commit f12d8fccc2bb0440082d8be5b6ba0fed69c46800.
-# Exact-commit offline CI run 50643207774 test step: 359 passed, 0 failed, 0 skipped; recheck terminal job status.
+# Exact-commit offline CI run 50643217331: 360 passed, 0 failed, 0 skipped.
 # Source contract requires one selected child target; engine now fails closed if both child target fields are populated. DEP-127 remains OPEN pending all-caller authorization, complete write-set, read-back/rollback and isolated TEST.
