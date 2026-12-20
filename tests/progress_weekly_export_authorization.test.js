@@ -93,6 +93,7 @@ test('Progress export rechecks the grant and returns only same-Project rows owne
   const rows = [
     { Project_ID: 'P-1', Log_ID: 'L-1', Submitted_By_Email: 'member@example.test', _rowIndex: 2 },
     { Project_ID: 'P-1', Log_ID: 'L-2', Submitted_By_Email: 'other@example.test' },
+    { Project_ID: 'P-1', Log_ID: 'L-4', Submitted_By: 'Legacy member@example.test display snapshot only' },
     { Project_ID: 'P-2', Log_ID: 'L-3', Submitted_By_Email: 'member@example.test' }
   ];
   const { result, calls } = runExport('progress', true, rows, 'Project Team Member', 'member@example.test');
