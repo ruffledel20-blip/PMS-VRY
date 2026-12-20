@@ -365,3 +365,13 @@ test('Archive and progress-review Boolean arguments are strict across RPC entry 
     assert.match(dispatch, /validateApiV2Request_\(endpoint|validateApiV2Request_\(name/);
   }
 });
+
+test('Meetings governance form uses the Meeting_Management permission resource', () => {
+  const renderer = body(ui, 'renderGovernanceModule_');
+  const mapping = renderer.indexOf("tabName === 'Meetings' ? 'Meeting_Management'");
+  const createGate = renderer.indexOf("const canCreate = Boolean(APP_STATE.ctx && APP_STATE.ctx.isAdmin) || modulePermissions.create === true;");
+  const meetingForm = renderer.indexOf("submitGovernanceForm_(event, \\'meeting\\')");
+  assert.ok(mapping >= 0, 'Meetings must map to Meeting_Management rather than Quality_Management');
+  assert.ok(createGate > mapping && meetingForm > createGate,
+    'meeting create UI must be gated by Meeting_Management.create');
+});
