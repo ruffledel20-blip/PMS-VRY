@@ -3,7 +3,7 @@
 **Authoritative branch:** `modernization/control-baseline`
 **Source commit:** `e28ac9256cdb40fcff53c73ecaa0f2d9996d6c6b`
 **Test commit:** `de45a524be4ef301dd0a090289aa999ed817c227`
-**Exact-commit offline CI:** GitHub Actions run `50572280307` — queued at checkpoint creation; verify exact-commit result before claiming pass.
+**Exact-commit offline CI:** [GitHub Actions run 50572280307](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50572280307) — SUCCESS; **295 passed / 0 failed / 0 skipped** on exact test commit `de45a524be4ef301dd0a090289aa999ed817c227`.
 
 - Re-read live branch HEAD `663404f23edfae20b826c9005b15145f35e81886` and current WP-02 audit/test/dependency/XWP/decision evidence before selecting this item. This is not a duplicate implementation of existing work.
 - Corrected `apiSaveProgressLog()`: new author display snapshots come from the authenticated actor; ordinary updates preserve existing snapshots; payload `Submitted_By`, `Submitted_By_Email` and `Approved_By` are ignored; generic save cannot create/change Approved/Rejected decisions and must use the controlled review endpoint.
