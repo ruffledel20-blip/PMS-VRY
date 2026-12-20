@@ -85,7 +85,7 @@ test('Client Presentation generation remains deferred before permission, source,
     SpreadsheetApp: { openById() { counters.sheets++; }, create() { counters.sheets++; } },
     writeAuditLog_() { counters.audits++; }
   };
-  vm.runInNewContext(generate + '\\nthis.generate = apiGenerateClientPresentation;', sandbox);
+  vm.runInNewContext(generate + '\nthis.generate = apiGenerateClientPresentation;', sandbox);
   assert.throws(() => sandbox.generate({ projectId: 'P-1' }), /Client Presentation generation and publication are deferred under DEC-019/);
   assert.deepEqual(counters, { permissions: 0, reads: 0, ai: 0, drive: 0, sheets: 0, audits: 0 });
 });
