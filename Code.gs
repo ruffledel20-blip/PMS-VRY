@@ -5665,9 +5665,7 @@ function apiGetProgressAndWeeklyReportExportData(datasetKey, projectId) {
   if (key === 'progress' && normalizeRoleName_(ctx.role) === 'Project Team Member') {
     const actorEmail = String(ctx.email || '').trim().toLowerCase();
     rows = actorEmail ? rows.filter(function (row) {
-      const owner = String(row.Submitted_By_Email || '').trim().toLowerCase();
-      const legacyMatch = String(row.Submitted_By || '').toLowerCase().indexOf(actorEmail) !== -1;
-      return owner ? owner === actorEmail : legacyMatch;
+      return String(row.Submitted_By_Email || '').trim().toLowerCase() === actorEmail;
     }) : [];
   }
 
@@ -7407,6 +7405,11 @@ function apiExportScopedDatasetCsv(datasetKey, projectId) {
       readExportRows(tabName, spreadsheet).filter(row => String(row.Project_ID || '').trim() === pid)
         .forEach(row => rows.push(Object.assign({}, row, { Export_Record_Type: entry[1] })));
     });
+    if (key === 'progress' && normalizeRoleName_(auditCtx.role) === 'Project Team Member') {
+      const actorEmail = String(auditCtx.email || '').trim().toLowerCase();
+      rows = actorEmail ? rows.filter(row =>
+        String(row.Submitted_By_Email || '').trim().toLowerCase() === actorEmail) : [];
+    }
     filename = key + '_' + pid + '.csv'; auditModule = config.module;
     auditRecordId = pid; auditDescription = 'Exported scoped ' + key + ' CSV';
   } else {
