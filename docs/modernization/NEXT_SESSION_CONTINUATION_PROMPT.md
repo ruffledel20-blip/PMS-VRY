@@ -3318,9 +3318,9 @@ PMS-SEC-020 remains OPEN and TST-SEC-022 remains NOT_STARTED. All 23 XWPs remain
 
 ## CURRENT CONTINUATION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
 
-Continue the PMS-VRY Comprehensive Modernization Programme from the live authoritative branch `modernization/control-baseline`. The branch HEAD verified for this checkpoint was `6af413ea3c7c271a047ee986aca5217a299a46a5`; **re-verify the live branch head and repository changes before doing any work**. Do not assume this recorded SHA is still latest.
+Continue the PMS-VRY Comprehensive Modernization Programme from the live authoritative branch `modernization/control-baseline`. **Branch:** `modernization/control-baseline`; live branch HEAD verified at the start of this tracking refresh: `c90cc451aeb1a392f54bc8a7e3797f56c6928a4d`. Exact-HEAD GitHub Actions run [50581620311](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581620311) completed SUCCESS with **340 passed / 0 failed / 0 skipped**. The last source/test change is `afa79906e183f01bd3cbc8176b5a852032262982`; changes after it are documentation/tracking only. Re-verify the live branch head before the next work session.
 
-Latest complete offline Node.js regression run: [GitHub Actions 50581339659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581339659), exact source/test commit `afa79906e183f01bd3cbc8176b5a852032262982`, **340 passed / 0 failed / 0 skipped**. Commits after that source/test SHA through the recorded branch HEAD are documentation/tracking updates only. Offline tests are not live Apps Script/Sheets TEST acceptance.
+Offline tests are not live Apps Script/Sheets TEST acceptance.
 
 WP-01 remains COMPLETE — DESIGN CLOSED under DEC-029. WP-02 is the active package and remains AUDITING. WP-03 through WP-08 follow in order; WP-09 remains the final separately authorized live TEST verification and acceptance package. Do not jump to WP-03.
 
