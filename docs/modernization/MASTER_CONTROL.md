@@ -2191,7 +2191,7 @@ The TEST convenience wrapper `initializeConfiguredTestAdministrator()` reads `PM
 
 ## CURRENT SESSION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
 
-**Verified authoritative branch:** `modernization/control-baseline`; live branch HEAD at this checkpoint: `6af413ea3c7c271a047ee986aca5217a299a46a5`. Latest complete offline CI after the bootstrap invocation-comment correction: [run 50581339659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581339659), exact source/test commit `afa79906e183f01bd3cbc8176b5a852032262982`, **340 passed / 0 failed / 0 skipped**. Commits after that tested source/test SHA are documentation-only tracking updates.
+**Branch:** `modernization/control-baseline`; live branch HEAD verified at the start of this tracking refresh: `c90cc451aeb1a392f54bc8a7e3797f56c6928a4d`. Exact-HEAD GitHub Actions run [50581620311](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581620311) completed SUCCESS with **340 passed / 0 failed / 0 skipped**. The last source/test change is `afa79906e183f01bd3cbc8176b5a852032262982`; changes after it are documentation/tracking only. Re-verify the live branch head before the next work session.
 
 WP-01 remains COMPLETE — DESIGN CLOSED under DEC-029. WP-02 remains ACTIVE — AUDITING; WP-03 through WP-08 remain in sequence; WP-09 remains the final separately authorized live TEST verification/acceptance package. No WP-02 exit decision or test status was promoted.
 
