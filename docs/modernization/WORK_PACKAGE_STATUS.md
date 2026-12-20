@@ -1,3 +1,24 @@
+## CURRENT SESSION CHECKPOINT — progress-method derived-progress fixtures — 2026-12-20
+
+**Verified branch before this checkpoint:** `4ee68085bc967234dfb5f6d010b256da979464fc`
+**Test commit:** `f856afb47fc84937f51e58bec41ff6c33824ec73`
+**Exact-commit offline CI:** [GitHub Actions run 50616380192](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50616380192) — SUCCESS; **348 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Extended `tests/progress_engine_write_allowlist.test.js` with an actual-engine Quantity-Based Accomplishment fixture. It verifies quantity-derived leaf actual progress, Target_Quantity-weighted Activity/Module/Project roll-ups, and preservation of unrelated Activity metadata.
+- Added an actual-engine Manually Approved WBS Weights fixture. It verifies the Module's Activity sibling allocation is applied without automatic normalization and the resulting Activity/Module/Project progress values are consistent.
+- The first CI attempt identified an incomplete synthetic fixture: Quantity-Based Accomplishment also requires a valid Module Target_Quantity because the Project roll-up weights Modules by target quantity. The fixture was corrected; no application source change was needed. The corrected exact-commit CI run passed 348/348.
+- These tests add method coverage to the previously verified default-method and nested Task/Sub-Task write-set fixtures. They remain deterministic offline evidence only.
+
+### Evidence limits / controls
+- The fixtures do not exhaust empty or malformed hierarchy cases, Accepted Quantity-Based Accomplishment evidence, Duration-Based Weighting, all ten primary public callers, per-caller grant combinations, partial-write/read-back/rollback, or live Apps Script/Sheets behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** extend actual-engine coverage to Accepted Quantity-Based Accomplishment only with source-backed accepted-quantity fixtures, then Duration-Based Weighting and negative/incomplete-input cases. After method coverage, proceed to caller-specific authorization tests only where the canonical contract is explicit. Preserve legacy WBS/role gates as unresolved; do not promote WP-02 or create its Exit Audit until all exit evidence is met.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — nested Task/Sub-Task progress write-set fixture — 2026-12-20
 
 **Source/test commit:** `25109687ead695367e83975e852dff1903782c4b`
