@@ -2465,3 +2465,24 @@ Offline accepted-quantity negative coverage now includes identity presence/uniqu
 
 ---
 
+
+## CURRENT SESSION CHECKPOINT — progress rollback concurrency guard fixture — 2026-12-20
+
+**Test commit:** `fa958272661819bf152e7a57aecddf1fdcb741ac`
+**Exact-commit offline CI:** [GitHub Actions run 50646272469](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646272469) — SUCCESS; **362 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Extended the actual-engine progress test harness with a concurrent-change failure injection: after the Module write is applied, a simulated external writer changes the Activity's `Actual_Progress` before the engine throws.
+- Verified the compensation helper fails closed rather than overwriting that conflicting Activity field. The test also verifies that uncontested Module and Task writes are restored.
+- Together with the preceding write-then-throw fixture (test commit `a8fea5931056111e979502843924615ebeba54c3`, CI [50646128600](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646128600), 361/361), this now covers one successful exact compensation path and one concurrent derived-field conflict path.
+- No application source behavior changed.
+
+### Evidence limits / controls
+- Deterministic offline harness evidence only. It does not prove real Sheets read-back/cache invalidation, partial batch-write semantics, every failure boundary, every primary caller, or isolated TEST behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** continue caller-specific authorization evidence only where the canonical grant contract is explicit, and extend write-set/failure coverage to remaining engine write and rollback boundaries. Keep WP-02 open; do not issue its Exit Audit or advance to WP-03 until all exit criteria are evidenced.
+
+---
+
