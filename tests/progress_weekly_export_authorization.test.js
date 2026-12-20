@@ -83,6 +83,13 @@ test('Progress export rechecks the grant and returns only same-Project rows owne
   assert.equal(calls.audits[0][2], 'Progress');
 });
 
+test('Team Member Progress export denies all rows when the authenticated actor email is missing', () => {
+  const rows = [{ Project_ID: 'P-1', Log_ID: 'L-1', Submitted_By: 'Legacy member name' }];
+  const { result } = runExport('progress', true, rows, 'Project Team Member', '');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), []);
+  assert.equal(result.rowCount, 0);
+});
+
 test('Weekly Reports export rechecks its own grant and filters to the selected Project', () => {
   const rows = [
     { Project_ID: 'P-1', Report_ID: 'W-1', _rowIndex: 4 },
