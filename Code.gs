@@ -4595,6 +4595,8 @@ function apiSaveTask(payload) {
 
 function apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValue, archiveFlag, reason) {
   if (typeof archiveFlag !== 'boolean') throw new Error('archiveFlag must be a Boolean.');
+  const auditReason = typeof reason === 'string' ? reason.trim() : '';
+  if (!auditReason) throw new Error('A nonblank reason is required to archive or restore an execution record.');
   const lock = LockService.getScriptLock();
   const ownsLock = !lock.hasLock();
   if (ownsLock) lock.waitLock(15000);
@@ -4731,7 +4733,7 @@ function apiArchiveExecutionRecord(recordTypeValue, recordIdValue, projectIdValu
       String(row.Record_ID || '') === String(recordIdValue)
     ).map(row => String(row.Audit_ID || '').trim());
     saveRecordAndAuditUnderLock_(config[0], config[1], updates, true, existing, '', 0, ctx,
-      '', auditAction, 'WBS_Schedule', '', (archiveFlag ? 'Archived ' : 'Restored ') + type);
+      '', auditAction, 'WBS_Schedule', '', auditReason);
     try { recalculateProjectProgressEngine_(String(projectIdValue)); }
     catch (error) {
       rollbackExecutionMutationAndRecalculate_(config[0], config[1], String(recordIdValue),
