@@ -135,3 +135,6 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 # Test commit d0437e7e3c6a1b771bfa65c495a46668f8d3ee20; exact-commit offline CI run 50635781125 SUCCESS: 354 passed, 0 failed, 0 skipped.
 # Evidence: inconsistent Activity ancestry and Accepted quantity assigned to a non-leaf Task with active Sub-Tasks are rejected before progress writes; source acceptance rows unchanged. No WP-02 finding/dependency/scenario closed.
 
+# 2026-12-20 checkpoint: missing accepted Acceptance_ID fixture
+# Test commit b0f498262f38e420fe6a16973f012d538e43702c; exact-commit offline CI run 50638528297 queued at checkpoint creation.
+# Blank Acceptance_ID is rejected before progress writes; source row unchanged. Foreign-project Accepted-row policy remains unresolved pending Quality_Acceptance writer/ownership contract. DEP-127 remains OPEN.
