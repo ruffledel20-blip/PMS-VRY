@@ -285,7 +285,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-014 | TST-SEC-009 | Explicit in finding acceptance criteria |
 | PMS-SEC-015 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-016 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-API-008 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-API-008 | TST-SEC-008 | Finding acceptance criteria now explicitly names the registered replay/scope scenario |
 | PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-018 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-019 | UNMAPPED | No test ID in finding acceptance criteria |
@@ -298,7 +298,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result:** 11 of 30 finding rows explicitly name at least one acceptance scenario; 19 of 30 remain unmapped at the finding-row level. The 11 explicit assignments reference eight distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. TST-SEC-001 is shared by three findings and TST-SEC-013 by two findings. No mapping was added to the registers.
+**Result:** 12 of 30 finding rows explicitly name at least one acceptance scenario; 18 of 30 remain unmapped at the finding-row level. The 12 explicit assignments reference eight distinct scenario IDs: TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013 and TST-SEC-015. TST-SEC-001 is shared by three findings and TST-SEC-013 by two findings. No mapping was added to the registers.
 
 ### 10.1 Exact XWP semantic finding links
 
