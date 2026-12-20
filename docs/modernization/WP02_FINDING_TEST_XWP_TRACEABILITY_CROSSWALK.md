@@ -942,3 +942,10 @@ The active index.html now derives Project Register actions from the authenticate
 Offline regression covers Create/Edit grant interpretation, row-control gating, form visibility contract and direct-handler denial before DOM access. Exact-commit CI: [run 50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) — SUCCESS; **336 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the Project Register Edit/Create visibility sub-gap; backend `apiCreateProject`/`apiUpdateProject` authorization remains authoritative, and Archive/Restore is still intentionally disabled. No Project row or environment was accessed or changed.
+### 10.49 PMS-SEC-014 / TST-SEC-009 / XWP-061 — Project Register Create/Edit action visibility (2026-12-20)
+
+The active Project Register now derives Create and Edit visibility from hasProjectActionGrant_('create'/'edit'). The project form is hidden unless the actor has Create or is editing an existing record with Edit; row Edit controls are disabled without Projects.edit and for archived Projects. Archive/Restore remains separately disabled pending canonical Projects.archive and Projects.restore grants.
+
+Offline source-contract regression verifies the Project Register action visibility gates. Exact-commit CI: [run 50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) — SUCCESS; **336 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-014 and XWP-061 remain OPEN; TST-SEC-009 remains NOT_STARTED. This closes only the Create/Edit UI visibility sub-gap; backend lifecycle transitions, separate Archive/Restore grants, positive/negative authenticated behavior, audit and isolated TEST acceptance remain outstanding. No Project record or environment was accessed or changed.
