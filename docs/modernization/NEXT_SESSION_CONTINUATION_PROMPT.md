@@ -2,7 +2,7 @@
 
 **Source/test commit:** `f12d8fccc2bb0440082d8be5b6ba0fed69c46800`
 **Source correction commit:** `1185b6afd3a467f16ed2b29d3f2186edfcbcecbd`
-**Exact-commit offline CI:** [GitHub Actions run 50643207774](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643207774) — test step completed successfully; **359 passed / 0 failed / 0 skipped** (job cleanup was still in progress at last check; recheck terminal run status).
+**Exact-commit offline CI:** [GitHub Actions run 50643217331](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50643217331) — SUCCESS; **360 passed / 0 failed / 0 skipped**.
 
 ### Work implemented
 - Source inspection confirmed `Governance.gs apiRecordQualityAcceptance()` rejects more than one selected child target (`Sub_Activity_ID` and `Task_ID`) before writing, while `Database.gs recalculateProjectProgressEngine_()` previously selected the first populated child reference and silently ignored the second.
