@@ -83,6 +83,26 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Deferred PMO snapshot capture and read APIs deny before lock, spreadsheet or table access', () => {
+  const capture = body(code, 'apiCapturePmoSnapshot');
+  const reader = body(code, 'apiGetSnapshotsAndTemplatesData');
+  const counters = { locks: 0, spreadsheets: 0, tableReads: 0, snapshotReads: 0, metrics: 0, audits: 0 };
+  const sandbox = {
+    LockService: { getScriptLock() { counters.locks++; return { hasLock: () => true }; } },
+    SpreadsheetApp: { openById() { counters.spreadsheets++; }, getActiveSpreadsheet() { counters.spreadsheets++; } },
+    getTableRecords_() { counters.tableReads++; return []; },
+    ensurePhase19Sheet_() { counters.spreadsheets++; },
+    readPhase19RowsSafe_() { counters.snapshotReads++; return []; },
+    computePhase19CurrentMetrics_() { counters.metrics++; return {}; },
+    writeAuditLog_() { counters.audits++; }
+  };
+  vm.runInNewContext(capture + '\n' + reader +
+    '\nthis.capture = apiCapturePmoSnapshot; this.readSnapshots = apiGetSnapshotsAndTemplatesData;', sandbox);
+  assert.throws(() => sandbox.capture({ Project_ID: 'PRJ-1' }, 'PRJ-1'), /PMO snapshot capture is deferred under DEC-019/);
+  assert.throws(() => sandbox.readSnapshots('PRJ-1'), /PMO snapshot reads are deferred under DEC-019/);
+  assert.deepEqual(counters, { locks: 0, spreadsheets: 0, tableReads: 0, snapshotReads: 0, metrics: 0, audits: 0 });
+});
+
 test('Composite schedule CSV export fails closed before permission, source reads or audit writes', () => {
   const exporter = body(code, 'apiExportScopedDatasetCsv');
   const counters = { permissions: 0, spreadsheets: 0, sourceReads: 0, audits: 0 };
