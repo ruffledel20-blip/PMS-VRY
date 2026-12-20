@@ -142,3 +142,7 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 # 2026-12-20 checkpoint: accepted quantity node identity / leaf-target fixtures
 # Test commit c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d; exact-commit offline CI 50639635842 queued at checkpoint creation.
 # Foreign-project Accepted-row policy remains unresolved pending Quality_Acceptance writer/ownership contract. DEP-127 remains OPEN.
+
+# 2026-12-20 checkpoint: Quality Acceptance Project scope reconciliation
+# Test commit 4b2615b71efe55749ab2d95231312addf54a97d2; exact-commit offline CI run 50643072522 queued at checkpoint creation; recheck final result/counts.
+# Writer contract confirms Project-scoped creation/ownership; the progress engine's exact Project_ID filter correctly excludes other Projects' Accepted rows. Added actual-engine project-scope fixture. DEP-127 remains OPEN; this does not close the complete derived-write authorization/rollback dependency.
