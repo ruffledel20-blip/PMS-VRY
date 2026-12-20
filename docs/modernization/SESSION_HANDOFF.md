@@ -10354,3 +10354,24 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 ---
 
+
+## CURRENT SESSION CHECKPOINT — progress-engine write-then-throw compensation fixture — 2026-12-20
+
+**Test commit:** `a8fea5931056111e979502843924615ebeba54c3`
+**Exact-commit offline CI:** [GitHub Actions run 50646128600](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646128600) — SUCCESS; **361 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Extended `tests/progress_engine_write_allowlist.test.js` to inject a write-then-throw failure after the Module progress update has been applied.
+- The fixture executes the actual `recalculateProjectProgressEngine_()` and `restoreProgressRowsIfUnchanged_()` functions against deterministic in-memory data. It verifies that the engine's compensation restores the original persisted Project, Module, Activity and Task progress/input fields after the failure.
+- Aligned the in-memory row fixture with persisted blank progress-input columns and excluded the engine's transient `__Effective_Main_WBS_ID` calculation property from persisted-state comparison. No application source behavior changed.
+- The first attempt (commit `cbf5fa8f0e354ca730f3362b1626e3090efb3ad6`, CI run [50646066925](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50646066925)) failed one fixture assertion because the harness did not model blank persisted columns / transient in-memory metadata accurately. The fixture was corrected; final exact-commit CI passed 361/361.
+
+### Evidence limits / controls
+- This proves one deterministic write-then-throw compensation path. It does not prove real Sheets read-back, partial batch-write semantics, concurrent foreign-change refusal, every failure boundary, every primary caller, or isolated TEST behavior.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted.
+- No live endpoint, spreadsheet, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** add a failure-injection case proving the compensation helper refuses to overwrite a concurrent change to a derived progress field, then continue caller-specific authorization evidence only where the canonical contract is explicit. Keep WP-02 open; no Exit Audit or WP-03 advance until all exit criteria are evidenced.
+
+---
+
