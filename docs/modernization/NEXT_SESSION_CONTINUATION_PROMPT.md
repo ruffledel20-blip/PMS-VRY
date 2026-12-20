@@ -1,3 +1,25 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Governance UI action parity — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Verified code/test commit:** `508dc0710a02255b530e4f4294be93e875421e27`
+**Quality Management source commit:** `92025d7ca77b70a60ae8f3aa2509d32de22298d5`
+**Exact-commit offline CI:** [GitHub Actions run 50574867197](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574867197) — SUCCESS; **302 passed / 0 failed / 0 skipped**.
+
+- Completed the branch-wide current-source UI action review for all five Governance groups under PMS-SEC-026 / XWP-064:
+  - Change Management: Create, Edit and Approvals Approve separated; exact-commit CI run 50574426302 passed 298/298.
+  - Action Register: Action_Register Create and Edit separated; exact-commit CI run 50574487999 passed 299/299.
+  - Meetings: Meeting_Management Create, Edit and Approve separated; exact-commit CI run 50574706509 passed 300/300.
+  - Document Control: Create, Edit/submit/receipt and Approve/reject separated; exact-commit CI run 50574761436 passed 301/301.
+  - Quality Management: Create, Edit and Approve controls separated across inspections, NCRs, Quality Actions and Acceptance; exact-commit CI run 50574867197 passed 302/302.
+- Added offline source-contract regression coverage for each correction. The UI controls now match the reviewed backend resource/action gates at source level. No live Apps Script runtime or authenticated rendered grant-combination behavior has been tested.
+- Reconciled PMS-SEC-026, XWP-064 and WP-02 crosswalk §§10.26–10.30. PMS-SEC-026 and XWP-064 remain OPEN; TST-SEC-016 remains NOT_STARTED. No acceptance scenario, dependency, finding or programme gate was closed/promoted.
+- The retrospective WP-01 formal exit audit is recorded in [WP01_EXIT_AUDIT.md](WP01_EXIT_AUDIT.md): **PASS — DESIGN EXIT ONLY** under DEC-029. All 17 WP-01 finding assignments remain OPEN, 18 acceptance scenarios remain NOT_STARTED and 18 XWP records remain OPEN; downstream implementation/acceptance remain outstanding.
+- WP-02 remains ACTIVE — AUDITING. No live endpoint, record, spreadsheet, Apps Script runtime, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed. No paid service was used. WP-09 remains the final separately authorized live TEST verification and acceptance package.
+
+**Next exact action:** continue WP-02 branch-wide finding/dependency/test reconciliation. Do not repeat the five Governance UI action-gating corrections. Select the next independently actionable source gap only after verifying current source, existing tests and dependency/decision boundaries. Keep PMS-SEC-026/XWP-064 open pending TST-SEC-016 and the formal WP-02 Exit Audit. Before moving from WP-02 to WP-03, complete and record that exit audit.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Action Register UI action parity — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
