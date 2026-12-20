@@ -323,8 +323,8 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-016 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-API-008 | TST-SEC-008 | Finding acceptance criteria now explicitly names the registered replay/scope scenario |
 | PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-018 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-019 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-018 | TST-SEC-020 | Master Audit acceptance criteria names role-permission bootstrap denial before storage access |
+| PMS-SEC-019 | TST-SEC-021 | Master Audit acceptance criteria names public fail-closed stubs and private owner/editor helpers |
 | PMS-SEC-020 | TST-SEC-022 | Master Audit acceptance criteria now names the Deliverables/Approvals decision-outcome scenario |
 | PMS-SEC-021 | TST-SEC-023 | Master Audit acceptance criteria now names the Progress approval and schedule-sync authorization scenario |
 | PMS-SEC-022 | TST-SEC-013 | Master Audit acceptance criteria now explicitly names the canonical per-entity Archive/Restore authorization scenario |
@@ -334,7 +334,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 17 of 30 finding rows explicitly name at least one acceptance scenario; 13 of 30 remain unmapped at the finding-row level. The 12 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
+**Result (reconciled 2026-12-20):** 19 of 30 finding rows explicitly name at least one acceptance scenario; 11 of 30 remain unmapped at the finding-row level. The 14 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
@@ -835,3 +835,10 @@ The current bootstrap source was corrected to enforce the browser/RPC boundary b
 Added a VM behavior regression in `tests/security_rpc_target_controls.test.js`: invoking either public stub throws before Script Properties or SpreadsheetApp access counters increment. Exact-commit offline CI: [run 50576803659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576803659) — SUCCESS; **317 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-019 remains OPEN and TST-SEC-021 remains NOT_STARTED. Offline source/VM evidence does not verify the actual Apps Script project owner/editor roster, deployed execution mode, editor-run private helper availability, project function resolution or successful bootstrap on a separately authorized fresh TEST database. No bootstrap function/helper was invoked and no Script Properties, spreadsheet, permission row, deployment or credential was accessed.
+
+
+### 10.37 PMS-SEC-018 / TST-SEC-020 — legacy Role_Permissions bootstrap denial before storage access (2026-12-20)
+
+The current `initializeDefaultRolePermissions()` entry point is intentionally inert and throws before any storage or seed operation. Added a VM behavior regression that invokes the actual public function with counters around Script Properties, SpreadsheetApp, master spreadsheet reads, table reads and `seedDefaultPermissions_()`. The function denies with all counters remaining zero.
+
+Exact-commit offline CI: [run 50576990243](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50576990243) — SUCCESS; **318 passed / 0 failed / 0 skipped**. PMS-SEC-018 remains OPEN and TST-SEC-020 remains NOT_STARTED because the actual deployed `google.script.run` denial, project owner/editor roster, editor-only target setup and controlled canonical grant seed have not been verified in isolated TEST. No permission rows, Script Properties, spreadsheet or deployment were accessed or changed.
