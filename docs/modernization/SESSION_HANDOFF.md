@@ -1,3 +1,21 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-026 / XWP-064 Meetings UI permission mapping — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Starting HEAD verified:** `49e60e738d742249cce5644b989a0022988c9405`
+**Source commit:** `abc24f966d6beaca8139428b570a8fdec0ec0f03`
+**Test commit:** `9d5b02660a75dd6e039022c272a351dd2bd86e12`
+**Exact-commit offline CI:** [GitHub Actions run 50573480852](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50573480852) — SUCCESS; **297 passed / 0 failed / 0 skipped**.
+
+- Branch-wide WP-02 review selected the independently actionable Meetings resource mapping mismatch under PMS-SEC-026 / XWP-064. Current backend `apiSaveMeetingRecord()` requires `Meeting_Management.create`, while active `index.html` previously resolved Meetings UI permissions from `Quality_Management`.
+- Corrected `renderGovernanceModule_()` so Meetings maps to `Meeting_Management` before the existing Create permission gate. Added an offline source-contract regression that verifies the mapping precedes the gate and meeting form rendering.
+- Initial test assertion failed because the test referenced an undefined local `ui`; corrected the test to load `index.html` using the suite's existing `read()` helper. Exact-commit full repository CI then passed 297/297.
+- Reconciled PMS-SEC-026, XWP-064 and WP-02 crosswalk section 10.25. Finding and XWP remain OPEN; TST-SEC-016 remains NOT_STARTED. Other Governance Create/Edit/Approve UI parity issues and isolated TEST acceptance remain outstanding.
+- No live endpoint, record, spreadsheet, Apps Script runtime or environment was accessed; no historical data changed; no paid service used. WP-02 remains ACTIVE — AUDITING; WP-09 remains reserved for final authorized live TEST after WP-01 through WP-08 closure.
+
+**Next exact action:** continue WP-02 source/test/dependency reconciliation. For PMS-SEC-026, audit remaining Governance forms against exact backend resource/action contracts; do not treat this single Meetings mapping correction as full UI parity or finding closure.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-API-006 / XWP-039 Boolean contract reconciliation — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
