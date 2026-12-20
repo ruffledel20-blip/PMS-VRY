@@ -1,9 +1,10 @@
 /**
  * Owner-only first-Administrator bootstrap for a newly initialized PMS-VRY database.
  *
- * Run manually from the Apps Script editor:
- *   initializeFirstAdministrator_('PMS_VRY_FRESH_DB_... spreadsheet ID')
- * Public names are fail-closed stubs; underscore-suffixed helpers are not callable by google.script.run.
+ * Invocation status: DISABLED pending an approved editor-only owner boundary.
+ * Public names are fail-closed stubs. Underscore-suffixed helpers are private and
+ * are not selectable as direct Apps Script editor Run targets. No approved
+ * editor-only invocation path currently exists; do not invoke these helpers.
  *
  * Required Script Properties:
  *   PM_DATABASE_BINDING_OWNER_EMAIL - verified deploying owner
@@ -17,7 +18,7 @@
  */
 
 function initializeFirstAdministrator(databaseSpreadsheetId) {
-  throw new Error('Direct browser/RPC bootstrap invocation is disabled. Run initializeFirstAdministrator_ from the Apps Script editor.');
+  throw new Error('Direct browser/RPC bootstrap invocation is disabled. No approved editor-only invocation path is available; bootstrap remains disabled pending WP-05 authorization design.');
 }
 
 function initializeFirstAdministrator_(databaseSpreadsheetId) {
@@ -32,7 +33,7 @@ function initializeFirstAdministrator_(databaseSpreadsheetId) {
  * TEST spreadsheet and does not require copying its ID into the editor call.
  */
 function initializeConfiguredTestAdministrator() {
-  throw new Error('Direct browser/RPC TEST bootstrap invocation is disabled. Run initializeConfiguredTestAdministrator_ from the Apps Script editor.');
+  throw new Error('Direct browser/RPC TEST bootstrap invocation is disabled. No approved editor-only invocation path is available; bootstrap remains disabled pending WP-05 authorization design.');
 }
 
 function initializeConfiguredTestAdministrator_() {
