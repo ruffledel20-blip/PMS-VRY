@@ -2508,3 +2508,19 @@ WP-02 remains ACTIVE — AUDITING. A fresh current-source check found two public
 ## CURRENT SESSION CHECKPOINT — TEST bootstrap pre-guard configuration read — 2026-12-19
 
 WP-02 remains ACTIVE — AUDITING. `initializeConfiguredTestAdministrator()` is a public global wrapper that reads `PM_TEST_DATABASE_SPREADSHEET_ID` from Script Properties before entering the shared owner-identity guard. This fails the registered deny-before-Script-Properties requirement and is a confirmed PMS-SEC-019 source gap. TST-SEC-021 remains NOT_STARTED. No runtime/test code or live state was changed. Next milestone: establish a safe invocation boundary for both wrappers and add offline source-order assertions; do not execute bootstrap.
+
+## CURRENT SESSION CHECKPOINT — WP-02 security/action reconciliation — 2026-12-20
+
+**Branch HEAD verified:** `6af413ea3c7c271a047ee986aca5217a299a46a5`. Latest complete offline source/test run: [50580828256](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580828256), source/test SHA `cd39b7c8b15477c28e3cfef04375016d72b051a1`, **340/340 passed**. Subsequent commits through the recorded HEAD are documentation-only.
+
+WP-01 remains COMPLETE — DESIGN CLOSED. WP-02 remains ACTIVE — AUDITING; no exit decision has been made. WP-03–WP-08 remain sequenced after WP-02, and WP-09 remains the final separately authorized live TEST verification/acceptance package.
+
+Current WP-02 corrections: (1) Progress/Weekly CSV and Print/PDF now reauthorize exact Export grants server-side, filter to the selected Project, enforce exact Team Member Submitted_By_Email ownership and audit EXPORT_REPORT; (2) database transfer UI is trusted-Administrator-only and all four server transfer endpoints deny role-label-only Administrators before external/live access; (3) Project Register Create/Edit controls and View navigation/data API follow Projects.create/edit/view, with assignment filtering and denial before reads/writes; (4) manual PMO digest dispatch remains disabled before permission/mail/data/audit under DEC-019; (5) Client Presentation generation remains deferred, metadata reads omit bearer values, and public token reads deny archived/missing/ambiguous owning Projects.
+
+These are narrow source/offline corrections only. PMS-SEC-003/DEP-100/XWP-051 remain OPEN for the other report/export, PMO, privileged-role and page/action gaps. PMS-SEC-004/DEP-009 remain OPEN for other role-derived page mappings. PMS-SEC-007 remains policy-blocked; PMS-SEC-008/DEP-072/XWP-023 remain deferred under DEC-019 because existing published bearer tokens have no in-app revoke/rotate/expiry lifecycle. PMS-SEC-016/018/019/020 retain their canonical grant, bootstrap, owner and workflow receiving blockers.
+
+Traceability and gate state: 28/30 findings explicitly mapped; PMS-SEC-007 and PMS-SEC-008 intentionally remain unmapped. All 33 WP-02 acceptance scenarios remain NOT_STARTED. All 23 XWPs remain OPEN. No register status, package gate or acceptance result was promoted. No live Apps Script/Sheets, TEST/DEVELOP/Production, permission row, migration, deployment, token operation, trigger, email or paid action occurred.
+
+**Mandatory transition control:** before any Work Package advances to the next, create and complete `WPxx_EXIT_AUDIT.md` with criterion-by-criterion evidence, test results, dependency/handoff closure, open exceptions, approvals, residual risk and a formal PASS/FAIL/CONDITIONAL decision. Reconcile all registers before moving on. WP-02 has not exited; do not create a passing exit audit from offline progress alone.
+
+**Next:** continue WP-02 branch-wide current-source reconciliation, verify the live branch before each tranche, avoid duplicate work, implement only corrections supported by binding contracts, and keep policy/downstream blockers explicit. Run the complete free offline Node suite after every source/test change.
