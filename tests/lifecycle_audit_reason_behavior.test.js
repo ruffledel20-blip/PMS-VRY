@@ -39,7 +39,7 @@ function makeHarness(type, archiveFlag) {
   const state = {
     record: {
       [idField]: id, Project_ID: 'PRJ-1', Main_WBS_ID: 'MOD-1',
-      Activity_ID: 'ACT-1', Sub_Activity_ID: type === 'TASK' ? 'SUB-1' : '',
+      Activity_ID: 'ACT-1', Sub_Activity_ID: type === 'TASK' ? 'SUB-1' : id,
       Parent_Type: type === 'TASK' ? 'SUB_ACTIVITY' : '',
       Parent_ID: type === 'TASK' ? 'SUB-1' : '',
       Is_Archived: archiveFlag ? 'TRUE' : 'FALSE',
