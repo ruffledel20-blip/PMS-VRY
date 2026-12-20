@@ -10396,3 +10396,23 @@ Remaining blockers include other report/clipboard/PMO/page/action parity, canoni
 
 ---
 
+
+
+## CURRENT SESSION CHECKPOINT — weighted progress endpoint authorization and outer rollback boundary — 2026-12-20
+
+**Source commit:** `edb3d97b7242c21e6bd0dd9cd1d53513c1dd360d` (initial endpoint rollback refactor); final source/test commit: `1582b622e332314e49041fa9277767cb71ff9e3c`.
+**Exact-commit offline CI:** [GitHub Actions run 50648812339](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50648812339) — SUCCESS; **364 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Inspected the public UI call site and `Code.gs apiRecalculateWeightedProgress()`. The endpoint requires `Project_Schedule.edit`; changing `Progress_Method` additionally requires `Projects.edit`; the Accepted Quantity-Based Accomplishment method additionally requires `Quality_Management.view`. Existing source-level regression coverage now asserts these permission gates precede the first Project write.
+- Identified that the previous endpoint catch block restored full Activity/Sub-Activity/Task records unconditionally. A fresh after-image captured after the engine returned would not solve this safely: an intervening manual Sheet edit could be mistaken for an engine-produced value.
+- Removed the unsafe outer full-record rollback. The progress engine remains responsible for its own conditional compensation when its writes fail. If the engine completes but the subsequent audit write fails, the endpoint now refuses an unsafe post-rollup rollback and returns an explicit audit-transaction failure/recovery note. If the engine fails after a requested method change, the endpoint restores only `Progress_Method`, and only if its current value still matches the endpoint's requested value.
+- Added source-contract regression tests for the permission gates and safe refusal of post-rollup outer rollback. These are offline source-level assertions, not a dynamic Apps Script endpoint test or live Sheets verification.
+
+### Evidence limits / controls
+- Offline CI proves the repository's 364 tests pass; the new endpoint checks verify source structure and ordering, not every runtime permission matrix or audit-failure injection path. A dedicated dynamic endpoint harness and isolated TEST read-back remain outstanding.
+- This change deliberately prioritizes avoiding overwrite of concurrent/manual edits over pretending the endpoint can atomically reverse a completed engine roll-up after a later audit failure. That failure can leave the completed recalculation applied without its success audit; the returned error makes this state explicit. This is not equivalent to a fully atomic transaction.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, scenario, Work Package or gate was closed/promoted.
+- No live Apps Script/Sheets, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No paid service was used.
+
+**Next exact action:** add a deterministic endpoint-level harness for the three permission combinations and inject an audit-writer failure after a successful engine call, verifying the endpoint does not overwrite a simulated intervening manual edit and reports the applied-but-unaudited state. Then continue remaining caller/write-set evidence. Keep WP-02 open; no Exit Audit or WP-03 advance until every exit criterion is evidenced.
