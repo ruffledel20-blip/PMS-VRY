@@ -391,3 +391,18 @@ test('Change Management UI gates create, edit and approval transitions by their 
   const backend = body(read('Governance.gs'), 'apiTransitionChangeRequest');
   assert.match(backend, /const moduleName = action === 'approve' \? 'Approvals' : 'Change_Management';/);
 });
+
+
+test('Action Register UI gates creation and status transitions by Create and Edit grants', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  assert.match(renderer, /const canEditModule = isGovernanceAdmin \|\| modulePermissions\.edit === true;/);
+  assert.match(renderer, /tabName === 'Action Register' && canEditModule/);
+  const actionBranch = renderer.slice(renderer.indexOf("} else if (tabName === 'Action Register') {"),
+    renderer.indexOf("} else if (tabName === 'Meetings') {"));
+  assert.match(actionBranch, /\(canCreate \? '<form onsubmit="submitGovernanceForm_\(event, \\\'action\\\'\)"/);
+  assert.match(actionBranch, /\(canEditModule \? '<form onsubmit="submitGovernanceForm_\(event, \\\'action-transition\\\'\)"/);
+  const backend = body(read('Governance.gs'), 'apiUpsertUnifiedAction');
+  assert.match(backend, /assertPermission_\('Action_Register', actionId \? 'edit' : 'create', projectId\)/);
+  assert.match(body(read('Governance.gs'), 'apiTransitionUnifiedAction'), /assertPermission_\('Action_Register', 'edit', projectId\)/);
+});
