@@ -5868,8 +5868,9 @@ function apiSaveProgressLog(projectId, payload, applyToSchedule) {
   }
   const statusVal = isTeamMember ? (existing ? String(existing.Approval_Status || 'Submitted') : 'Submitted') : String(payload.Approval_Status || (existing ? existing.Approval_Status : 'Submitted')).trim();
   if (isUpdate) assertProgressLogDecisionTransition_(existing.Approval_Status, statusVal);
-  if (statusVal === 'Approved' || statusVal === 'Rejected') {
-    assertPermission_('Progress', 'approve', pid);
+  if ((!isUpdate || statusVal !== String(existing.Approval_Status || 'Submitted').trim()) &&
+      ['Approved', 'Rejected'].includes(statusVal)) {
+    throw new Error('Progress Log approval decisions must use the controlled review endpoint.');
   }
 
   let logId = isUpdate ? rawId : '';
@@ -5882,10 +5883,10 @@ function apiSaveProgressLog(projectId, payload, applyToSchedule) {
     Log_Date: logDate,
     Quantity_Accomplished: qtyDone,
     Reported_Progress_Pct: pctVal,
-    Submitted_By: isTeamMember ? (ctx.user.fullName + ' (' + ctx.user.email + ')') : String(payload.Submitted_By || (existing ? existing.Submitted_By : (ctx.user.fullName + ' (' + ctx.user.email + ')'))).trim(),
-    Submitted_By_Email: isTeamMember ? ctx.email : String((existing && existing.Submitted_By_Email) || payload.Submitted_By_Email || '').trim().toLowerCase(),
+    Submitted_By: isUpdate ? String(existing.Submitted_By || '').trim() : (ctx.user.fullName + ' (' + ctx.user.email + ')'),
+    Submitted_By_Email: isUpdate ? String(existing.Submitted_By_Email || '').trim().toLowerCase() : String(ctx.email || ctx.user.email || '').trim().toLowerCase(),
     Approval_Status: statusVal,
-    Approved_By: statusVal === 'Approved' ? (ctx.user.fullName + ' (' + ctx.user.email + ')') : String(payload.Approved_By || '').trim(),
+    Approved_By: '',
     Notes: String(payload.Notes || '').trim()
   };
 
@@ -6088,7 +6089,7 @@ function apiReviewProgressLog(projectId, logId, decision, applyToSchedule) {
     }).map(function (row) { return String(row.Audit_ID || '').trim(); });
     const patch = {
       Approval_Status: normalized,
-      Approved_By: ctx.user.fullName + ' (' + ctx.user.email + ')'
+      Approved_By: normalized === 'Approved' ? (ctx.user.fullName + ' (' + ctx.user.email + ')') : ''
     };
     const expectedLogAfterImage = Object.assign({}, prevClean, patch);
     let expectedActivityAfterImage = null;
