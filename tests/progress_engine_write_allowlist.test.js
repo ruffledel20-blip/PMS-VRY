@@ -363,3 +363,17 @@ test('Accepted Quantity-Based Accomplishment rejects acceptance against a non-le
   assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
 });
 
+test('Accepted Quantity-Based Accomplishment rejects missing accepted Acceptance_ID before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: '', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /missing or duplicate Acceptance_ID values/);
+  assert.equal(state.writes.length, 0, 'missing acceptance identity is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
