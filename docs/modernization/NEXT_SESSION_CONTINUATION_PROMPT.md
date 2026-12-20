@@ -3512,4 +3512,24 @@ Re-verify the live branch head, then continue WP-02 branch-wide current-source/f
 
 **Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+## CURRENT SESSION CHECKPOINT — missing accepted-quantity identity rejection — 2026-12-20
+
+**Starting branch HEAD:** `da50fa132c73e49b2a98673fde224da8b5ce6d06`
+**Test commit:** `b0f498262f38e420fe6a16973f012d538e43702c`
+**Exact-commit offline CI:** [run 50638528297](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50638528297) — queued at checkpoint creation; recheck before reporting final status.
+
+### Work implemented
+- Added an actual-engine negative fixture for an Accepted quality record with a blank `Acceptance_ID`.
+- Verified missing identity is rejected before any progress write and the source acceptance row remains unchanged.
+- This exercises the existing `Database.gs` guard; no application source behavior changed.
+
+### Evidence limits / controls
+- Accepted-quantity offline negative coverage now includes non-positive quantity, duplicate identity, missing identity, inconsistent Activity ancestry and non-leaf Task targeting.
+- Foreign-project Accepted rows remain a contract question: current source filters by `Project_ID` before validating. Do not silently change this behavior or treat exclusion as a proven rejection until the Quality Acceptance ownership/write contract is reconciled.
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED; WP-02 remains ACTIVE — AUDITING. No finding, dependency, acceptance scenario or Work Package was closed/promoted.
+- No live Apps Script/Sheets, TEST/DEVELOP/Production, migration or deployment was accessed or changed. No paid service was used.
+
+**Next exact action:** reconcile Quality_Acceptance creation/update ownership and project-scope contract, then decide whether foreign-project Accepted rows must be rejected or remain outside the selected Project calculation. Continue source-backed node-type/ID mismatch and non-leaf Activity fixtures; do not invent policy or advance WP-02 without full exit evidence.
+
+---
 
