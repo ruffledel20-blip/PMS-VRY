@@ -83,6 +83,25 @@ test('Unified PMO Digest read uses the exact nine-source View union and withhold
   assert.doesNotMatch(readApi, /digestText:/);
 });
 
+test('Composite schedule CSV export fails closed before permission, source reads or audit writes', () => {
+  const exporter = body(code, 'apiExportScopedDatasetCsv');
+  const counters = { permissions: 0, spreadsheets: 0, sourceReads: 0, audits: 0 };
+  const sandbox = {
+    assertPermission_() { counters.permissions++; },
+    getMasterSpreadsheet_() { counters.spreadsheets++; return null; },
+    getTableRecords_() { counters.sourceReads++; return []; },
+    writeAuditLog_() { counters.audits++; }
+  };
+  vm.runInNewContext(exporter + '\nthis.exportCsv = apiExportScopedDatasetCsv;', sandbox);
+  assert.throws(() => sandbox.exportCsv('schedule', 'PRJ-1'),
+    /Composite schedule CSV export is disabled until all eight canonical source Export grants/);
+  assert.deepEqual(counters, { permissions: 0, spreadsheets: 0, sourceReads: 0, audits: 0 });
+  const ui = body(read('index.html'), 'renderGovernanceAdminContent_');
+  assert.match(ui, /WBS &amp; Schedule CSV \(temporarily unavailable\)/);
+  assert.doesNotMatch(ui, /exportScopedDataset\('schedule'\)/);
+  assert.match(ui, /Composite WBS\/Schedule export is temporarily disabled/);
+});
+
 test('Unified PMO Digest export preflights all nine Export grants before returning report text', () => {
   const exportApi = body(code, 'apiExportUnifiedPmoDigest');
   for (const resource of ['Projects', 'Team_Workload', 'Financial_Monitoring', 'Procurement_Logistics', 'Progress', 'Weekly_Reports', 'Milestones', 'Deliverables', 'Permits']) {
