@@ -1,3 +1,21 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-018 legacy Role_Permissions bootstrap disabled — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source commit:** `1d736a847316bc03a412d34298743d87770126f2`
+**Test commit:** `5b9b5a36796feec5e3fe60d3995d2e7213136124`
+**Exact-commit offline CI:** [GitHub Actions run 50570582385](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50570582385) — SUCCESS; **290 passed / 0 failed / 0 skipped**.
+
+- Re-verified the live branch after the prior documentation checkpoint; it had advanced 13 commits beyond source/test checkpoint `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f`. The intervening commits were documentation-only; no newer source correction was found for PMS-SEC-018.
+- Disabled the legacy public `initializeDefaultRolePermissions()` entry point. It now fails closed immediately, before PropertiesService, SpreadsheetApp, database binding, permission-table reads, or calls to `seedDefaultPermissions_()`.
+- Added an offline source-contract regression proving the function cannot reach storage or seed/write helpers. The exact test commit passed the complete repository Node.js offline suite: **290/290**.
+- PMS-SEC-018 remains **OPEN**. The inert entry point prevents the identified direct bootstrap mutation, but the finding still requires approved canonical permission mapping, controlled/auditable bootstrap design, deployment/owner-boundary review and isolated TEST acceptance. No permission row was read, created, updated or deleted.
+- WP-02 remains **ACTIVE — AUDITING**. No finding, acceptance scenario, dependency, XWP, package gate or programme gate was closed/promoted. WP-09 remains reserved for separately authorized live TEST verification after WP-01 through WP-08 closure.
+- No Apps Script runtime, spreadsheet, Script Property, migration, deployment, TEST/DEVELOP/Production environment or paid service was accessed or changed. Zero additional operating cost remains binding.
+
+**Next exact action:** continue WP-02 branch-wide finding/test/XWP reconciliation; select the next correction only where a binding contract supports it. Keep the legacy permission seed disabled until the canonical permission and authorized TEST migration contracts are complete.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-012 presentation bearer-token redaction reconciliation — 2026-12-19
 
 **Verified source/test HEAD:** `9417e3a11dd2e1c2dfc4c35e5ebca076d5ea0a9f`.
