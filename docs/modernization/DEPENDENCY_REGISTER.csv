@@ -151,3 +151,7 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 # Source correction 1185b6afd3a467f16ed2b29d3f2186edfcbcecbd; test commit f12d8fccc2bb0440082d8be5b6ba0fed69c46800.
 # Exact-commit offline CI run 50643217331: 360 passed, 0 failed, 0 skipped.
 # Source contract requires one selected child target; engine now fails closed if both child target fields are populated. DEP-127 remains OPEN pending all-caller authorization, complete write-set, read-back/rollback and isolated TEST.
+
+# 2026-12-20 checkpoint: progress engine write-then-throw compensation fixture
+# Test commit a8fea5931056111e979502843924615ebeba54c3; exact-commit offline CI run 50646128600 SUCCESS: 361 passed, 0 failed, 0 skipped.
+# One deterministic compensation path verified. DEP-127 remains OPEN pending concurrent foreign-change refusal, actual Sheets read-back, partial-write boundaries, caller authorization and isolated TEST.
