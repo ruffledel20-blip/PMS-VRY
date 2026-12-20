@@ -1,3 +1,25 @@
+## CURRENT SESSION CHECKPOINT — PMS-SEC-020 generic approval outcome transition blocked — 2026-12-20
+
+**Authoritative branch:** `modernization/control-baseline`
+**Source commit:** `163bfcfd8fca5f103ea655fd1ff909e4e0537797`
+**Test commit:** `ace384df2d44585000d08db8475e538bfad4e85a`
+**Exact-commit offline CI:** [GitHub Actions run 50571396468](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50571396468) — SUCCESS; **292 passed / 0 failed / 0 skipped**.
+
+- Re-verified the live branch and read the required continuation/control/decision/work-package/handoff/audit/dependency/implementation-entry documents before continuing. No unverified previous local state was assumed.
+- PMS-SEC-020: `apiSaveProjectControlRecord()` now blocks generic Create/Edit requests that create a Deliverables or Approvals record with a final `Approval_Status`, change a non-final status to a final outcome, or change an existing final outcome to another status. The guard executes after Project/record ownership validation and before the generic write. Unchanged final status remains allowed during unrelated metadata edits.
+- Final outcome sets are explicitly aligned to the current registry forms: Deliverables = Approved, Approved with Comments, Rejected; Approvals = Approved, Approved with Conditions, Rejected.
+- This is a fail-closed mitigation only. Dedicated resource-specific Approve transition endpoints and their approved state/actor/reason/audit/idempotency contract remain outstanding. No approval decision was executed. PMS-SEC-020 remains OPEN; TST-SEC-022 remains NOT_STARTED.
+- Added an offline source-contract regression in `tests/security_rpc_target_controls.test.js`. Exact-commit Actions run 50571396468 passed the complete repository suite: **292/292**.
+- PMS-SEC-018 and PMS-AUD-003 source mitigations remain in place and their findings/scenarios remain OPEN/NOT_STARTED pending behavioral and isolated TEST acceptance.
+- PMS-SEC-022 remains blocked from implementation against the current permission contract: separate `archive`/`restore` actions are not yet in the seven-action legacy permission schema. Do not infer them from Edit or invent/migrate grants. Reconcile the canonical target permission dictionary in WP-03 before implementing lifecycle authorization.
+- PMS-SEC-019 remains blocked for live bootstrap: the TEST convenience wrapper reads Script Properties before the shared identity guard, and actual Apps Script editor-only invocation boundary/owner roster/deployment mode are not verified. Do not invoke either bootstrap wrapper or access live Script Properties/Sheets.
+- WP-02 remains **ACTIVE — AUDITING**. No finding, acceptance scenario, dependency, XWP, package gate or programme gate was closed/promoted. WP-09 remains reserved for separately authorized live TEST verification after WP-01 through WP-08 closure.
+- No live endpoint, record, permission row, Apps Script runtime, spreadsheet, Script Property, migration, deployment, TEST/DEVELOP/Production environment or paid service was accessed or changed. Zero additional operating cost remains binding.
+
+**Next exact action:** continue WP-02 source/test/XWP reconciliation. Prioritize PMS-SEC-022 only after WP-03 approves and versions the canonical Archive/Restore action contract; otherwise select the next independently actionable finding whose existing contract supports a safe source correction. Preserve the unresolved bootstrap and isolated TEST boundaries.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-018 and PMS-AUD-003 source corrections — 2026-12-20
 
 **Authoritative branch:** `modernization/control-baseline`
