@@ -4129,24 +4129,10 @@ function renderProjectControlsKPIs(data) {
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Submitted By</label>
                   <input type="text" id="p8-log-by" list="registered-employee-options" placeholder="Name or email" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
                 </div>
-                <div>
-                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Approval Status</label>
-                  <select id="p8-log-status" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
-                    <option value="Submitted">Submitted</option>
-                    ${st.permissions.progressApprove ? '<option value="Approved">Approved</option><option value="Rejected">Rejected</option>' : ''}
-                  </select>
-                </div>
-
                 <div class="md:col-span-3">
                   <label class="block text-[11px] font-semibold text-slate-600 mb-1">Work Accomplished / Field Notes</label>
                   <input type="text" id="p8-log-notes" placeholder="Summary of daily work completed, site conditions, or blockers" class="w-full border border-slate-300 rounded px-2.5 py-1.5 bg-white">
                 </div>
-                <div class="flex items-end">
-                  <label class="flex items-center gap-1.5 text-[11px] font-semibold text-slate-700 bg-white border border-slate-300 rounded px-2.5 py-1.5 w-full">
-                    <input type="checkbox" id="p8-log-apply" checked> Sync Activity Progress (leaf Activities only)
-                  </label>
-                </div>
-
                 <div class="md:col-span-4 flex justify-end gap-2 pt-1">
                   <button type="button" onclick="resetDailyLogForm()" class="px-3 py-1.5 rounded border border-slate-300 bg-white">Reset</button>
                   <button type="submit" id="btn-save-p8-log" class="px-5 py-1.5 rounded bg-indigo-600 hover:bg-indigo-700 text-white font-semibold">
@@ -4327,10 +4313,10 @@ function renderProjectControlsKPIs(data) {
         Quantity_Accomplished: document.getElementById('p8-log-qty').value,
         Reported_Progress_Pct: document.getElementById('p8-log-pct').value,
         Submitted_By: document.getElementById('p8-log-by').value,
-        Approval_Status: document.getElementById('p8-log-status')?.value || 'Submitted',
+        Approval_Status: 'Submitted',
         Notes: document.getElementById('p8-log-notes').value
       };
-      const applyToSchedule = Boolean(document.getElementById('p8-log-apply')?.checked);
+      const applyToSchedule = false; // Ordinary save cannot approve or synchronize the live schedule.
 
       const btn = document.getElementById('btn-save-p8-log');
       btn.disabled = true;
@@ -4353,10 +4339,11 @@ function renderProjectControlsKPIs(data) {
     }
 
     function reviewDailyLog(logId, decision) {
-      const applyToSchedule = decision === 'Approved'
-        ? confirm('Approve ' + logId + ' and sync its progress/quantity to the linked schedule activity?')
-        : confirm('Reject ' + logId + '?');
-      if (decision === 'Rejected' && !applyToSchedule) return;
+      const st = APP_STATE.phase8State;
+      if (!confirm((decision === 'Approved' ? 'Approve ' : 'Reject ') + logId + '?')) return;
+      const applyToSchedule = decision === 'Approved' &&
+        st.permissions.projectScheduleEdit === true &&
+        confirm('Also synchronize its progress/quantity to the linked leaf Activity and recalculate project progress?');
 
       PMS_SERVER_RUN
         .withSuccessHandler(() => {
