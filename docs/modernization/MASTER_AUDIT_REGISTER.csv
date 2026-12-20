@@ -152,3 +152,9 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # Test commit fa958272661819bf152e7a57aecddf1fdcb741ac; exact-commit offline CI run 50646272469 SUCCESS: 362 passed, 0 failed, 0 skipped.
 # Actual-engine fixture simulates concurrent Activity.Actual_Progress change during write-then-throw; rollback refuses to overwrite conflicting field and restores uncontested Module/Task changes. No source behavior changed.
 # Offline evidence only; real Sheets read-back, partial batch semantics, all callers and isolated TEST remain open. No finding/scenario/WP/gate closed.
+
+# 2026-12-20 checkpoint: weighted progress endpoint authorization and outer rollback boundary
+# Final source/test commit 1582b622e332314e49041fa9277767cb71ff9e3c; exact-commit offline CI run 50648812339 SUCCESS: 364 passed, 0 failed, 0 skipped.
+# Source-level assertions cover Project_Schedule.edit, conditional Projects.edit and Accepted Quantity-Based Accomplishment Quality_Management.view gates before writes.
+# Removed unsafe outer full-record rollback after engine completion. Engine retains its own conditional rollback; post-engine audit failure is reported without an unsafe after-image rollback. Progress_Method compensation on engine failure is conditional on unchanged requested value.
+# Tests are source-contract assertions only; dynamic endpoint failure injection, live Sheets read-back and isolated TEST remain open. No finding/scenario/WP/gate closed.
