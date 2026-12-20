@@ -406,3 +406,19 @@ test('Action Register UI gates creation and status transitions by Create and Edi
   assert.match(backend, /assertPermission_\('Action_Register', actionId \? 'edit' : 'create', projectId\)/);
   assert.match(body(read('Governance.gs'), 'apiTransitionUnifiedAction'), /assertPermission_\('Action_Register', 'edit', projectId\)/);
 });
+
+
+test('Meetings UI gates creation and lifecycle transitions by Create, Edit and Approve grants', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  assert.match(renderer, /const canApproveModule = isGovernanceAdmin \|\| modulePermissions\.approve === true;/);
+  assert.match(renderer, /tabName === 'Meetings' && \(canEditModule \|\| canApproveModule\)/);
+  const meetingBranch = renderer.slice(renderer.indexOf("} else if (tabName === 'Meetings') {"),
+    renderer.indexOf("} else if (tabName === 'Document Control') {"));
+  assert.match(meetingBranch, /\(canCreate \? '<form onsubmit="submitGovernanceForm_\(event, \\\'meeting\\\'\)"/);
+  assert.match(meetingBranch, /if \(canEditModule\) meetingTransitionStatuses\.push\('<option>Held<\/option><option>Cancelled<\/option>'\)/);
+  assert.match(meetingBranch, /if \(canApproveModule\) meetingTransitionStatuses\.push\('<option>Closed<\/option>'\)/);
+  assert.match(meetingBranch, /meetingTransitionStatuses\.length \? '<form onsubmit="submitGovernanceForm_\(event, \\\'meeting-transition\\\'\)"/);
+  const backend = body(read('Governance.gs'), 'apiTransitionMeetingRecord');
+  assert.match(backend, /targetStatus === 'Closed' \? 'approve' : 'edit'/);
+});
