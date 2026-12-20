@@ -269,6 +269,33 @@ test('Accepted Quantity-Based Accomplishment uses only accepted leaf quality qua
 });
 
 
+
+test('Accepted Quantity-Based Accomplishment scopes accepted evidence to the requested Project', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push(
+    {
+      Project_ID: 'P-1', Acceptance_ID: 'QA-LOCAL', Status: 'Accepted',
+      Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 25
+    },
+    {
+      Project_ID: 'P-OTHER', Acceptance_ID: 'QA-OTHER', Status: 'Accepted',
+      Sub_Activity_ID: 'MISSING-FOREIGN-NODE', Activity_ID: 'MISSING-FOREIGN-ACTIVITY',
+      Accepted_Quantity: 900
+    }
+  );
+
+  const result = run('P-1');
+
+  assert.equal(result.overallActual, 25, 'only accepted quantity owned by the requested Project contributes');
+  assert.equal(state.tasks[0].Actual_Progress, 25);
+  assert.equal(state.project.Overall_Actual_Progress, 25);
+  assert.equal(state.acceptances.length, 2, 'records belonging to other Projects remain untouched');
+  assert.equal(state.acceptances[1].Accepted_Quantity, 900);
+});
+
 test('Duration-Based Weighting uses baseline duration for hierarchy roll-ups', () => {
   const { state, run } = makeHarness('Duration-Based Weighting');
   state.modules[0].Baseline_Duration = 10;
