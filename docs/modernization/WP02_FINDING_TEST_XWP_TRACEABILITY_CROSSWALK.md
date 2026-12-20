@@ -1,3 +1,11 @@
+### 10.22 PMS-API-008 — durable idempotency Project scope reconciled (2026-12-20)
+
+A branch-wide current-source check found that the reported positional-scope omission was already corrected in `Security.gs`: `idempotencyProjectScope_()` maps `apiArchiveExecutionRecord` to zero-based argument index 2. `dispatchIdempotentMutationV2_()` derives the Project_ID through that helper, includes it in the actor/endpoint/Project/idempotency-key digest, stores it as `Project_ID` in the IN_PROGRESS reservation and verifies the reservation after-image before invoking the business endpoint.
+
+The existing offline test asserted only that the index mapping existed. Strengthened it to assert the derivation is consumed by the dispatcher, Project_ID is included in Scope_Key and the reservation, and reservation read-back is required before mutation. This remains a source-contract regression; it does not execute the Apps Script/Sheets ledger or prove two-Project runtime isolation.
+
+PMS-API-008 remains OPEN and TST-SEC-008 remains NOT_STARTED pending behavioral and isolated TEST acceptance for independent Project scopes, same-scope payload conflicts, replay reauthorization and exactly-once mutation. No endpoint or ledger row was accessed.
+
 ### 10.21 PMS-SEC-014 — archived Project ordinary metadata update guard reconciled (2026-12-20)
 
 A branch-wide current-source check found that the ordinary Project metadata writer already contains a fail-closed guard: `apiUpdateProject()` loads the persisted Project row, calls `isProjectArchived_(existing)`, and throws before `saveRecordAndAuditUnderLock_()` when the Project is archived. The Master Audit Register's previous description that the endpoint lacked an archived-state rejection was therefore stale.
