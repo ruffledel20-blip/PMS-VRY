@@ -128,7 +128,7 @@ test('Progress UI separates approval from schedule synchronization', () => {
   const review = body(ui, 'reviewDailyLog');
   const submit = body(ui, 'submitDailyLogForm');
   assert.match(permissions, /projectScheduleEdit:\s*Boolean\(schedulePerms\.edit\)/);
-  assert.doesNotMatch(daily, /option value="Approved"|option value="Rejected"|p8-log-apply/);
+  assert.doesNotMatch(daily, /id="p8-log-status"|p8-log-apply/);
   assert.match(review, /st\.permissions\.projectScheduleEdit === true/);
   assert.match(submit, /const applyToSchedule = false/);
 });
