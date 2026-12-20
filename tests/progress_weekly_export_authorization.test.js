@@ -1,0 +1,111 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const read = name => fs.readFileSync(path.join(__dirname, '..', name), 'utf8');
+const code = read('Code.gs');
+const security = read('Security.gs');
+const ui = read('index.html');
+
+function body(source, name) {
+  const start = source.indexOf('function ' + name + '(');
+  assert.notEqual(start, -1, 'function ' + name + ' must exist');
+  const open = source.indexOf('{', start);
+  let depth = 0, quote = '', escaped = false, line = false, block = false;
+  for (let i = open; i < source.length; i++) {
+    const c = source[i], n = source[i + 1];
+    if (line) { if (c === '\n') line = false; continue; }
+    if (block) { if (c === '*' && n === '/') { block = false; i++; } continue; }
+    if (quote) { if (escaped) { escaped = false; continue; } if (c === '\\\\') { escaped = true; continue; } if (c === quote) quote = ''; continue; }
+    if (c === '/' && n === '/') { line = true; i++; continue; }
+    if (c === '/' && n === '*') { block = true; i++; continue; }
+    if (c === "'" || c === '"' || c === '`') { quote = c; continue; }
+    if (c === '{') depth++;
+    if (c === '}' && --depth === 0) return source.slice(start, i + 1);
+  }
+  throw new Error('Unterminated function ' + name);
+}
+
+function runExport(datasetKey, grants, sourceRows, role = 'Project Manager', email = 'pm@example.test') {
+  const calls = { permission: [], reads: 0, audits: [] };
+  const ctx = { role, email, permissions: {}, isAdmin: false, assignedProjectIds: ['P-1'] };
+  const moduleName = datasetKey === 'progress' ? 'Progress' : 'Weekly_Reports';
+  ctx.permissions[moduleName] = { export: grants };
+  const sandbox = {
+    DB_CONFIG: { TABS: { PROGRESS_UPDATES: 'Progress_Updates', WEEKLY_REPORTS: 'Weekly_Reports' } },
+    assertPermission_(resource, action, projectId) {
+      calls.permission.push({ resource, action, projectId });
+      if (resource !== moduleName || action !== 'export' || projectId !== 'P-1' || grants !== true) throw new Error('Permission Denied: Export is not enabled.');
+      return ctx;
+    },
+    normalizeRoleName_: value => String(value || '').trim(),
+    getTableRecords_(tab) { calls.reads++; assert.equal(tab, datasetKey === 'progress' ? 'Progress_Updates' : 'Weekly_Reports'); return sourceRows; },
+    convertRecordsToCsv_: rows => 'rows:' + rows.length,
+    writeAuditLog_(...args) { calls.audits.push(args); }
+  };
+  vm.runInNewContext(body(code, 'apiGetProgressAndWeeklyReportExportData') + '\nthis.run = apiGetProgressAndWeeklyReportExportData;', sandbox);
+  return { result: sandbox.run(datasetKey, 'P-1'), calls };
+}
+
+test('Progress and Weekly report export denies before source reads or audit without the exact Export grant', () => {
+  for (const key of ['progress', 'weekly_reports']) {
+    const calls = { reads: 0, audits: 0 };
+    const sandbox = {
+      DB_CONFIG: { TABS: { PROGRESS_UPDATES: 'Progress_Updates', WEEKLY_REPORTS: 'Weekly_Reports' } },
+      assertPermission_() { throw new Error('Permission Denied: Export is not enabled.'); },
+      getTableRecords_() { calls.reads++; return []; },
+      convertRecordsToCsv_() { return ''; },
+      writeAuditLog_() { calls.audits++; }
+    };
+    vm.runInNewContext(body(code, 'apiGetProgressAndWeeklyReportExportData') + '\nthis.run = apiGetProgressAndWeeklyReportExportData;', sandbox);
+    assert.throws(() => sandbox.run(key, 'P-1'), /Permission Denied/);
+    assert.deepEqual(calls, { reads: 0, audits: 0 });
+  }
+});
+
+test('Progress export rechecks the grant and returns only same-Project rows owned by a Team Member', () => {
+  const rows = [
+    { Project_ID: 'P-1', Log_ID: 'L-1', Submitted_By_Email: 'member@example.test', _rowIndex: 2 },
+    { Project_ID: 'P-1', Log_ID: 'L-2', Submitted_By_Email: 'other@example.test' },
+    { Project_ID: 'P-2', Log_ID: 'L-3', Submitted_By_Email: 'member@example.test' }
+  ];
+  const { result, calls } = runExport('progress', true, rows, 'Project Team Member', 'member@example.test');
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [{ Project_ID: 'P-1', Log_ID: 'L-1', Submitted_By_Email: 'member@example.test' }]);
+  assert.equal(result.rowCount, 1);
+  assert.equal(result.csvContent, 'rows:1');
+  assert.equal(calls.reads, 1);
+  assert.equal(calls.audits.length, 1);
+  assert.equal(calls.audits[0][1], 'EXPORT_REPORT');
+  assert.equal(calls.audits[0][2], 'Progress');
+});
+
+test('Weekly Reports export rechecks its own grant and filters to the selected Project', () => {
+  const rows = [
+    { Project_ID: 'P-1', Report_ID: 'W-1', _rowIndex: 4 },
+    { Project_ID: 'P-2', Report_ID: 'W-2' }
+  ];
+  const { result, calls } = runExport('weekly_reports', true, rows);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.rows)), [{ Project_ID: 'P-1', Report_ID: 'W-1' }]);
+  assert.equal(result.rowCount, 1);
+  assert.equal(calls.permission[0].resource, 'Weekly_Reports');
+  assert.equal(calls.permission[0].action, 'export');
+  assert.equal(calls.audits.length, 1);
+  assert.equal(calls.audits[0][2], 'Weekly_Reports');
+});
+
+test('Progress and Weekly export/print controls are gated and use the server-side export boundary', () => {
+  assert.match(ui, /const canExport = isLogs \? st\.permissions\.progressExport === true : st\.permissions\.weeklyExport === true;/);
+  assert.match(ui, /\$\{canExport \? `[\s\S]*?Export Excel \/ CSV[\s\S]*?Print \/ Save PDF[\s\S]*?: ''\}/);
+  assert.equal((ui.match(/\.apiGetProgressAndWeeklyReportExportData\(/g) || []).length, 2);
+  const csv = body(ui, 'exportPhase8Csv');
+  assert.match(csv, /if \(!canExport\)/);
+  assert.match(csv, /apiGetProgressAndWeeklyReportExportData/);
+  assert.doesNotMatch(csv, /st\.logs\.map|st\.weeklyReports\.map/);
+  const print = body(ui, 'printPhase8View');
+  assert.match(print, /if \(!canExport\)/);
+  assert.match(print, /apiGetProgressAndWeeklyReportExportData/);
+});
