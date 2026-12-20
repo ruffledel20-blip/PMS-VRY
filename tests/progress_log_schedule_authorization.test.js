@@ -257,7 +257,7 @@ function makeWeightedProgressHarness(options = {}) {
   const endpointStart = code.indexOf('function apiRecalculateWeightedProgress(');
   const endpointEnd = code.indexOf('function apiQuickUpdateGanttActivity(', endpointStart);
   const endpoint = code.slice(endpointStart, endpointEnd);
-  vm.runInNewContext(endpoint + '\\nthis.recalculate = apiRecalculateWeightedProgress;', context);
+  vm.runInNewContext(endpoint + '\nthis.recalculate = apiRecalculateWeightedProgress;', context);
   return { state, context };
 }
 
