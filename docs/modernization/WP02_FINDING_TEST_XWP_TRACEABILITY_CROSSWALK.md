@@ -755,3 +755,18 @@ Added offline source-contract regressions covering the form gates and backend ac
 Source commit: `92025d7ca77b70a60ae8f3aa2509d32de22298d5`.
 Test commit: `508dc0710a02255b530e4f4294be93e875421e27`.
 Exact-commit offline CI: [run 50574867197](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50574867197) — SUCCESS; **302 passed / 0 failed / 0 skipped**.
+
+
+### 10.31 PMS-SEC-021 / TST-SEC-023 — Progress approval and schedule synchronization boundary (2026-12-20)
+
+Rechecked the current Progress data reader, save/review endpoints, UI and leaf-Activity validation. The backend already required `Progress.approve` for review and `Project_Schedule.edit` before an approved Progress Log could write to a linked Activity. The ordinary save endpoint also rejects direct Approved/Rejected decisions, so its former UI approval and sync controls were misleading and could never be used as a valid review path.
+
+Corrected the current source:
+- `apiGetProgressAndWeeklyReports()` now returns the effective `Project_Schedule.edit` flag as `projectScheduleEdit` for UI decisions.
+- The ordinary Progress Log form no longer exposes Approved/Rejected or a schedule-sync checkbox; it submits only the ordinary Submitted state and passes `false` for schedule sync.
+- `reviewDailyLog()` separately confirms the approval/rejection decision, and only offers the additional schedule synchronization prompt when the returned Project Schedule Edit grant is present. Backend checks remain authoritative.
+- Added `tests/progress_log_schedule_authorization.test.js` with behavioral VM fixtures for: denial before writes when schedule sync is requested without Edit; approval-only with no Activity/roll-up mutation; approval plus Edit syncing the same-Project leaf Activity; foreign/archived Activity denial; active Task/Sub-Activity leaf denial; rejection without schedule mutation; idempotent completed-review replay; and UI action parity. It also verifies ordinary save cannot directly approve.
+
+Exact-commit offline CI: [run 50575687595](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50575687595) — SUCCESS; **310 passed / 0 failed / 0 skipped**. The earlier first run exposed a test-reference typo, then a too-broad UI assertion that also matched the legitimate status filter; both test-only issues were corrected before the successful exact-commit run.
+
+PMS-SEC-021 remains OPEN and TST-SEC-023 remains NOT_STARTED because the scenario also requires isolated TEST evidence, direct authenticated RPC/idempotent replay, complete audit/read-back and rollback verification in the real Apps Script/Sheets runtime. This offline harness does not prove live runtime behavior. No live endpoint, spreadsheet, record, TEST/DEVELOP/Production environment or migration was accessed or changed. No paid service was used.
