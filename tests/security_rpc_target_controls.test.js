@@ -339,3 +339,29 @@ test('Progress Log controlled review stamps only an Approved decision and clears
   assert.match(review, /Approved_By: normalized === 'Approved' \? \(ctx\.user\.fullName \+ ' \(' \+ ctx\.user\.email \+ '\)'\) : ''/);
   assert.match(review, /assertPermission_\('Progress', 'approve', pid\)/);
 });
+
+test('Archive and progress-review Boolean arguments are strict across RPC entry paths', () => {
+  const endpoints = [
+    ['apiArchiveProject', 1, 'archiveFlag'],
+    ['apiSetWbsRecordArchived', 3, 'archiveFlag'],
+    ['apiArchiveExecutionRecord', 3, 'archiveFlag'],
+    ['apiReviewProgressLog', 3, 'applyToSchedule']
+  ];
+  for (const [name, index, label] of endpoints) {
+    const fn = body(code, name);
+    const guard = fn.indexOf("typeof " + label + " !== 'boolean'");
+    const lock = fn.indexOf('LockService.getScriptLock()');
+    assert.ok(guard >= 0 && lock > guard, name + ' must reject non-Boolean values before acquiring a lock or reading/writing records');
+  }
+  for (const [name, index] of endpoints) {
+    const schema = new RegExp(name + ": \\{ args: \\[([^\\]]+)\\] \\}").exec(security);
+    assert.ok(schema, name + ' must have a versioned request schema');
+    const args = schema[1].split('},');
+    assert.match(args[index], /type: 'boolean'/);
+    assert.doesNotMatch(args[index], /optional: true|nullable: true/);
+  }
+  for (const name of ['apiDispatch', 'apiDispatchV2']) {
+    const dispatch = body(security, name);
+    assert.match(dispatch, /validateApiV2Request_\(endpoint|validateApiV2Request_\(name/);
+  }
+});
