@@ -919,21 +919,21 @@ Both endpoints now require an exact case-insensitive match between authenticated
 Added offline VM behavior tests for the dedicated and generic endpoints, including legacy display-name-only rows, missing actor email, foreign Project rows, exact owner match, audit and no-row outcomes. Exact-commit offline CI: [run 50579387185](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579387185) — SUCCESS; **334 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, PMS-SEC-007 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This narrows export disclosure but does not resolve stable User_ID-based Progress Log edit ownership, historical identity reconciliation or isolated TEST acceptance. No Progress Log row or environment was accessed or changed.
-### 10.47 PMS-SEC-003 / TST-SEC-001 — trusted Administrator database-transfer UI entry (2026-12-20)
+### 10.48 PMS-SEC-003 / TST-SEC-001 — trusted Administrator database-transfer UI entry (2026-12-20)
 
 The PMO Tools database import/export entry previously appeared to all users, even though backend transfer operations already checked trusted Administrator identity. The active index.html now renders the entry only when the session context has identity-derived `isAdmin === true`; `openDatabaseTransferModal_()` independently denies non-Administrators before any DOM lookup or modal creation.
 
 Offline VM regression verifies the non-Administrator handler returns before DOM access. Exact-commit CI: [run 50579403710](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579403710) — SUCCESS; **334 passed / 0 failed / 0 skipped**. The same suite includes exact actor-email ownership tests for both dedicated and generic Progress exports; legacy display-name fallback is not accepted.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the database-transfer UI visibility sub-gap and adds no new transfer capability. Server-side trusted-Administrator checks remain authoritative; actual owner/editor and isolated TEST boundary acceptance remains outstanding. No backup, import, export, Drive copy, spreadsheet or environment was accessed or changed.
-### 10.48 PMS-SEC-003 / TST-SEC-001 / XWP-051 — database transfer UI and server authorization (2026-12-20)
+### 10.49 PMS-SEC-003 / TST-SEC-001 / XWP-051 — database transfer UI and server authorization (2026-12-20)
 
 The Database & Template Import/Export entry is hidden from non-Administrators in the active index.html UI, and openDatabaseTransferModal_ repeats the identity-derived APP_STATE.ctx.isAdmin guard. Server-side apiCreateDatabaseBackupCopy, apiCreateDatabaseTemplateCopy, apiImportDatabaseFromGoogleSheet and apiStartFreshDatabase each call assertDatabaseTransferAdmin_ before Drive, SpreadsheetApp or master database access. Import checks authorization before opening an arbitrary Drive spreadsheet ID.
 
 Added a VM behavior regression that invokes all four server endpoints with a context carrying role='Administrator' but isAdmin=false. All deny; counters for Drive reads/copies, SpreadsheetApp opens/creates, master database reads, table reads, writes and audit remain zero. Exact-commit offline CI: [run 50579677061](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579677061) — SUCCESS; **335 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This verifies only the database transfer boundary and does not resolve the broader PMO, privileged Project-role, report/export, lifecycle or page/action mapping gaps. No Drive file, spreadsheet, backup, import, database row or environment was accessed or changed.
-### 10.49 PMS-SEC-003 / TST-SEC-001 — Project Register Projects.edit action parity (2026-12-20)
+### 10.50 PMS-SEC-003 / TST-SEC-001 — Project Register Projects.edit action parity (2026-12-20)
 
 The Project Register previously rendered an active Edit action for every non-archived Project row regardless of the effective `Projects.edit` grant. Its Create form was also always visible, including for users without `Projects.create`.
 
@@ -942,10 +942,17 @@ The active index.html now derives Project Register actions from the authenticate
 Offline regression covers Create/Edit grant interpretation, row-control gating, form visibility contract and direct-handler denial before DOM access. Exact-commit CI: [run 50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) — SUCCESS; **336 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-003, DEP-100 and XWP-051 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes only the Project Register Edit/Create visibility sub-gap; backend `apiCreateProject`/`apiUpdateProject` authorization remains authoritative, and Archive/Restore is still intentionally disabled. No Project row or environment was accessed or changed.
-### 10.49 PMS-SEC-014 / TST-SEC-009 / XWP-061 — Project Register Create/Edit action visibility (2026-12-20)
+### 10.51 PMS-SEC-014 / TST-SEC-009 / XWP-061 — Project Register Create/Edit action visibility (2026-12-20)
 
 The active Project Register now derives Create and Edit visibility from hasProjectActionGrant_('create'/'edit'). The project form is hidden unless the actor has Create or is editing an existing record with Edit; row Edit controls are disabled without Projects.edit and for archived Projects. Archive/Restore remains separately disabled pending canonical Projects.archive and Projects.restore grants.
 
 Offline source-contract regression verifies the Project Register action visibility gates. Exact-commit CI: [run 50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) — SUCCESS; **336 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-014 and XWP-061 remain OPEN; TST-SEC-009 remains NOT_STARTED. This closes only the Create/Edit UI visibility sub-gap; backend lifecycle transitions, separate Archive/Restore grants, positive/negative authenticated behavior, audit and isolated TEST acceptance remain outstanding. No Project record or environment was accessed or changed.
+### 10.52 PMS-SEC-004 / TST-SEC-001 — Project Register Projects.view page authorization (2026-12-20)
+
+The only direct `assertPageAccess_()` backend caller was `apiGetProjectRegisterData()`, which used the role-derived `Project_Register` page key before reading Project rows. The endpoint now calls `assertPermission_('Projects', 'view', null)` first. The active UI also derives Project Register navigation and `switchView('register')` from the effective Projects.view grant rather than the role-only pageAccess value.
+
+Offline VM tests verify denial before any Project-table read without Projects.view, assigned-Project filtering when the grant is present, and navigation/switchView parity. Exact-commit CI: [run 50580133583](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50580133583) — SUCCESS; **338 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-004 and DEP-009 remain OPEN; TST-SEC-001 remains NOT_STARTED. This closes the Project Register page's specific backend and active-UI View-gate mismatch only. Other role-derived pageAccess entries and feature-page mappings remain outstanding. No Project row or environment was accessed or changed.
