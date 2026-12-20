@@ -152,23 +152,23 @@ The table preserves the register status exactly. “BLANK” means the source st
 | PMS-SEC-001 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-001 |
 | PMS-SEC-002 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-001 |
 | PMS-SEC-003 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-001 |
-| PMS-SEC-004 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
-| PMS-SEC-005 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-004 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-001 |
+| PMS-SEC-005 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-024 |
 | PMS-SEC-007 | DESIGN_REQUIRED | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-008 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
-| PMS-SEC-009 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-009 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-004 |
 | PMS-SEC-010 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-005 |
 | PMS-SEC-011 | OPEN | CRITICAL | VERIFIED_CURRENT_SOURCE | TST-SEC-006 |
-| PMS-SEC-012 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-012 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-007 |
 | PMS-API-002 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-001 |
 | PMS-API-004 | BLANK — unresolved | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-API-003 |
 | PMS-API-006 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-API-004 |
 | PMS-SEC-013 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | TST-SEC-008 |
 | PMS-SEC-014 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | TST-SEC-009 |
-| PMS-SEC-015 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-015 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | TST-SEC-017 |
 | PMS-SEC-016 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-API-008 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | Not explicitly named |
-| PMS-SEC-017 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | Not explicitly named |
+| PMS-SEC-017 | OPEN | LOW | VERIFIED_CURRENT_SOURCE | TST-SEC-019 |
 | PMS-SEC-018 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-019 | OPEN | MEDIUM | VERIFIED_CURRENT_SOURCE | Not explicitly named |
 | PMS-SEC-020 | OPEN | HIGH | VERIFIED_CURRENT_SOURCE | Not explicitly named |
@@ -306,23 +306,23 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-001 | TST-SEC-001 | Explicit in finding acceptance criteria |
 | PMS-SEC-002 | TST-SEC-001 | Explicit in finding acceptance criteria |
 | PMS-SEC-003 | TST-SEC-001 | Explicit in finding acceptance criteria |
-| PMS-SEC-004 | UNMAPPED | No test ID in finding acceptance criteria |
-| PMS-SEC-005 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-004 | TST-SEC-001 | Explicit in finding acceptance criteria |
+| PMS-SEC-005 | TST-SEC-024 | Explicit in finding acceptance criteria |
 | PMS-SEC-007 | UNMAPPED | No test ID in finding acceptance criteria |
 | PMS-SEC-008 | UNMAPPED | No test ID in finding acceptance criteria; status remains blank |
-| PMS-SEC-009 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-009 | TST-SEC-004 | Explicit in finding acceptance criteria |
 | PMS-SEC-010 | TST-SEC-005 | Master Audit acceptance criteria names deferred snapshot capture/read denial before storage access |
 | PMS-SEC-011 | TST-SEC-006 | Finding acceptance criteria explicitly requires direct browser-call denial before spreadsheet access, owner/editor execution only against isolated TEST, and rejection of Production-bound targets |
-| PMS-SEC-012 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-012 | TST-SEC-007 | Explicit in finding acceptance criteria |
 | PMS-API-002 | TST-API-001 | Explicit in finding acceptance criteria |
 | PMS-API-004 | TST-API-003 | Explicit in finding acceptance criteria; finding status remains blank |
 | PMS-API-006 | TST-API-004 | Explicit in finding acceptance criteria |
 | PMS-SEC-013 | TST-SEC-008 | Explicit in finding acceptance criteria; finding remains OPEN pending behavioral and isolated TEST acceptance |
 | PMS-SEC-014 | TST-SEC-009 | Explicit in finding acceptance criteria |
-| PMS-SEC-015 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-015 | TST-SEC-017 | Explicit in finding acceptance criteria |
 | PMS-SEC-016 | TST-SEC-018 | Master Audit acceptance criteria names the eight-resource composite schedule Export scenario |
 | PMS-API-008 | TST-SEC-008 | Finding acceptance criteria now explicitly names the registered replay/scope scenario |
-| PMS-SEC-017 | UNMAPPED | No test ID in finding acceptance criteria |
+| PMS-SEC-017 | TST-SEC-019 | Explicit in finding acceptance criteria |
 | PMS-SEC-018 | TST-SEC-020 | Master Audit acceptance criteria names role-permission bootstrap denial before storage access |
 | PMS-SEC-019 | TST-SEC-021 | Master Audit acceptance criteria names public fail-closed stubs and private owner/editor helpers |
 | PMS-SEC-020 | TST-SEC-022 | Master Audit acceptance criteria now names the Deliverables/Approvals decision-outcome scenario |
@@ -334,7 +334,7 @@ This pass extracts only test IDs explicitly present in each finding's own `accep
 | PMS-SEC-026 | TST-SEC-016 | Master Audit acceptance criteria now names approval-stage Create/Edit/Approve separation and UI parity |
 | PMS-AUD-003 | TST-SEC-013 | Explicit in finding acceptance criteria |
 
-**Result (reconciled 2026-12-20):** 22 of 30 finding rows explicitly name at least one acceptance scenario; 8 of 30 remain unmapped at the finding-row level. The 17 distinct scenario IDs are TST-SEC-001, TST-API-001, TST-API-003, TST-API-004, TST-SEC-005, TST-SEC-006, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-018, TST-SEC-020, TST-SEC-021, TST-SEC-022 and TST-SEC-023. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
+**Result (reconciled 2026-12-20):** 28 of 30 finding rows explicitly name at least one acceptance scenario; 2 of 30 remain unmapped at the finding-row level. The 22 distinct scenario IDs are TST-API-001, TST-API-003, TST-API-004, TST-SEC-001, TST-SEC-004, TST-SEC-005, TST-SEC-006, TST-SEC-007, TST-SEC-008, TST-SEC-009, TST-SEC-013, TST-SEC-014, TST-SEC-015, TST-SEC-016, TST-SEC-017, TST-SEC-018, TST-SEC-019, TST-SEC-020, TST-SEC-021, TST-SEC-022, TST-SEC-023 and TST-SEC-024. TST-SEC-001 is shared by three findings; TST-SEC-013 is shared by three findings (PMS-SEC-022, PMS-SEC-023 and PMS-AUD-003). The two remaining unassigned policy gaps are PMS-SEC-007 (delegated Progress Log authoring conflict) and PMS-SEC-008 (DEC-019-deferred bearer-token lifecycle). These are traceability assignments only; all referenced acceptance scenarios retain their existing NOT_STARTED status until the full evidence requirements are met.
 
 ### 10.1 Exact XWP semantic finding links
 
@@ -882,3 +882,8 @@ Current apiRecalculateWeightedProgress() source requires Project_Schedule.edit b
 Added a VM behavior regression that invokes the actual endpoint with controlled grant denials. It verifies zero Project reads without Project_Schedule.edit, zero Project writes without Projects.edit when changing the method, and zero source/evidence reads without Quality_Management.view. Exact-commit offline CI: [run 50578078593](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50578078593) — SUCCESS; **323 passed / 0 failed / 0 skipped**.
 
 PMS-SEC-025, DEP-127 and XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. The test covers only the explicit recalculation endpoint's denial preflight. The complete recalculateProjectProgressEngine_ caller census, exact derived-field allowlist, successful partial-grant combinations, source/ancestry invariants, read-back, rollback and isolated TEST remain outstanding. No live Project, hierarchy row or environment was accessed or changed.
+### 10.43 Controlled direct finding-to-acceptance mapping reconciliation (2026-12-20)
+
+Rechecked each of the 30 WP-02 findings against the authoritative Master Audit Register acceptance_criteria cells. Six previously proposed crosswalk links are now explicitly named in those finding rows: PMS-SEC-004 → TST-SEC-001; PMS-SEC-005 → TST-SEC-024; PMS-SEC-009 → TST-SEC-004; PMS-SEC-012 → TST-SEC-007; PMS-SEC-015 → TST-SEC-017; PMS-SEC-017 → TST-SEC-019. The corresponding direct-mapping tables and summary above are reconciled.
+
+Current result: 28/30 WP-02 finding rows explicitly name one or more registered acceptance scenarios; only PMS-SEC-007 and PMS-SEC-008 remain unmapped because their policy conflicts/deferred scope are unresolved. No test status was changed; all 30 WP-02 acceptance scenarios remain NOT_STARTED until the required evidence is completed. No test ID was invented.
