@@ -2701,3 +2701,11 @@ The accepted-quantity offline negative matrix now covers missing/duplicate ident
 
 ---
 
+## CURRENT SESSION CHECKPOINT — WP-02 accepted quantity target integrity — 2026-12-20
+
+WP-02 remains **ACTIVE — AUDITING**. Test commit `c773b82d55ad41fdc42d1c134b8fe06a2d9b6c4d` adds three actual-engine negative fixtures: mismatched `Execution_Node_Type`, mismatched `Execution_Node_ID`, and acceptance targeting a non-leaf Activity. Each verifies rejection before progress writes and preservation of the source record. Exact-commit offline CI [50639635842](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50639635842) was queued at checkpoint creation; recheck.
+
+No application source changed. Cross-project acceptance policy remains unresolved. These narrow tests do not close WP-02 findings or exit criteria. WP-01 remains design-exit only; WP-09 remains final live TEST verification and acceptance.
+
+---
+
