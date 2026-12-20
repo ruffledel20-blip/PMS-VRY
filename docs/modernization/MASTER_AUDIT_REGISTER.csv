@@ -121,3 +121,7 @@ PMS-DOC-003,WP-03/WP-05/WP-08,Document Control / Transmittals,Governance.gs apiC
 # Session checkpoint 2026-12-20: duplicate accepted Acceptance_ID fixture
 # Test commit: d00e246913d2b53b8c8f36bcd7df7c5024c0cec1
 # Exact-commit offline CI: run 50631451424 SUCCESS. Evidence is limited to rejection of duplicate Accepted quality Acceptance_ID values before any progress write; no WP-02 finding/dependency/scenario is closed by this test.
+# 2026-12-20 checkpoint: accepted-quantity ancestry and leaf-only negative fixtures
+# Test commit d0437e7e3c6a1b771bfa65c495a46668f8d3ee20; exact-commit offline CI run 50635781125 SUCCESS: 354 passed, 0 failed, 0 skipped.
+# Evidence: inconsistent Activity ancestry and Accepted quantity assigned to a non-leaf Task with active Sub-Tasks are rejected before progress writes; source acceptance rows unchanged. No WP-02 finding/dependency/scenario closed.
+
