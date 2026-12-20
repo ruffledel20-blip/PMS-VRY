@@ -3022,3 +3022,8 @@ This is a narrow correction only. Project Overview, WBS/Gantt, other report and 
 The PMO Tools database import/export entry previously appeared to all users, even though backend transfer operations already checked trusted Administrator identity. `injectPhase13HeaderButtons_()` now renders the entry only when `APP_STATE.ctx.isAdmin === true`, and `openDatabaseTransferModal_()` denies before DOM access or modal creation for all other contexts.
 
 An offline VM regression invokes the actual modal handler with a non-Administrator context and confirms zero DOM reads. Exact-commit CI [50579403710](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579403710) passed **334/334**. This is UI parity only; the backend guard remains authoritative and no transfer/backup operation was run.
+## 71. Project Register Create/Edit action visibility — 2026-12-20
+
+Project Register row Edit was previously rendered for all non-archived records, and the Create form was visible regardless of the effective Projects action grants. The active UI now derives Create/Edit from `APP_STATE.ctx.permissions.Projects` (with identity-derived trusted Administrator authority as the existing global exception). Create users see the form; Edit-only users see it after selecting a row; users without Edit receive a disabled row action. The direct `startEditProject()` handler denies before DOM writes when Projects.edit is absent. Archived Edit and Archive/Restore remain disabled.
+
+Exact-commit offline CI [50579754190](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579754190) passed **336/336**. This is UI parity only; backend authorization remains authoritative and the Project lifecycle feature remains deferred pending separate canonical Archive/Restore grants.
