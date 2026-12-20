@@ -55,6 +55,8 @@ The policy is all-or-nothing. A grant to one source does not imply a grant to an
 - **WP-07:** expose the export control only when the same complete source-grant set is effective; UI visibility is advisory and never replaces backend preflight.
 - **WP-08:** prove denial for each independently missing one of the eight grants, including zero source-reader calls and no partial output; prove success only when all eight grants pass.
 
+**Current-source interim control (2026-12-20):** because the legacy runtime cannot independently resolve the eight canonical resource grants, the composite schedule export endpoint now denies before permission lookup or source reads and the UI control is disabled. Do not re-enable it until WP-03/WP-05 deliver the canonical grant store/resolver and WP-08 proves the full positive/negative matrix.
+
 ## 3. Deliverables and Approvals decision authorization (PMS-SEC-020)
 
 ### 3.1 Separate data maintenance from decisions
