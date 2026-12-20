@@ -123,7 +123,7 @@ test('Progress.approve plus Project_Schedule.edit syncs the valid same-Project l
 });
 
 test('Progress UI separates approval from schedule synchronization', () => {
-  const permissions = body(code, 'apiGetProgressAndWeeklyReportsData');
+  const permissions = body(code, 'apiGetProgressAndWeeklyReports');
   const daily = body(ui, 'renderDailyLogsSection');
   const review = body(ui, 'reviewDailyLog');
   const submit = body(ui, 'submitDailyLogForm');
