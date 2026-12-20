@@ -51,13 +51,14 @@ function makeHarness(progressMethod) {
       Progress_Input_Initialized: false, Task_Name: 'Preserve Task metadata'
     }],
     subTasks: [],
+    acceptances: [],
     writes: []
   };
 
   const headers = ['Reported_Planned_Progress', 'Reported_Actual_Progress', 'Progress_Input_Initialized'];
   const sheet = { getLastColumn: () => headers.length, getRange: () => ({ getValues: () => [headers] }) };
   const spreadsheet = { getSheetByName: name => {
-    if (['Activities', 'Sub_Activities', 'Tasks'].includes(name)) return sheet;
+    if (['Activities', 'Sub_Activities', 'Tasks', 'Quality_Acceptance'].includes(name)) return sheet;
     return null;
   }};
 
@@ -76,7 +77,8 @@ function makeHarness(progressMethod) {
         Modules: state.modules,
         Activities: state.activities,
         Sub_Activities: state.tasks,
-        Tasks: state.subTasks
+        Tasks: state.subTasks,
+        Quality_Acceptance: state.acceptances
       })[tab] || [];
     },
     isTruthySheetFlag_(value) { return value === true || String(value || '').toUpperCase() === 'TRUE'; },
@@ -237,4 +239,31 @@ test('Manually Approved WBS Weights enforces 100 percent sibling allocations thr
   assert.equal(state.project.Overall_Planned_Progress, 62);
   assert.equal(state.project.Overall_Actual_Progress, 42);
   assert.equal(state.activities.find(row => row.Activity_ID === 'A-2').Activity_Name, 'Preserve weighted Activity metadata');
+});
+
+
+test('Accepted Quantity-Based Accomplishment uses only accepted leaf quality quantities for actual progress', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push(
+    {
+      Project_ID: 'P-1', Acceptance_ID: 'QA-1', Status: 'Accepted',
+      Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 25
+    },
+    {
+      Project_ID: 'P-1', Acceptance_ID: 'QA-2', Status: 'Pending',
+      Sub_Activity_ID: 'T-1', Activity_ID: 'A-1', Accepted_Quantity: 50
+    }
+  );
+
+  const result = run('P-1');
+
+  assert.equal(result.overallActual, 25);
+  assert.equal(state.tasks[0].Actual_Progress, 25);
+  assert.equal(state.activities[0].Actual_Progress, 25);
+  assert.equal(state.modules[0].Actual_Progress, 25);
+  assert.equal(state.project.Overall_Actual_Progress, 25);
+  assert.equal(state.acceptances.length, 2, 'acceptance source records remain unchanged');
 });
