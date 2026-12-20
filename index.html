@@ -3123,7 +3123,7 @@ function renderProjectControlsKPIs(data) {
             <td class="py-2 px-3">${escapeHtmlSafe_(p.Project_Health || '-')}</td>
             <td class="py-2 px-3">${formatOverviewProgress_(p.Overall_Actual_Progress, 1)} / ${formatOverviewProgress_(p.Overall_Planned_Progress, 1)}</td>
             <td class="py-2 px-3 text-right space-x-2">
-              <button onclick='startEditProject(JSON.parse(${safeJsArg_(JSON.stringify(p))}))' class="text-indigo-600 hover:underline font-medium">Edit</button>
+              <button ${archived ? 'disabled title="Archived Projects are read-only; Restore is temporarily unavailable"' : `onclick='startEditProject(JSON.parse(${safeJsArg_(JSON.stringify(p))}))'`} class="${archived ? 'text-slate-400 cursor-not-allowed' : 'text-indigo-600 hover:underline'} font-medium">${archived ? 'Edit (archived)' : 'Edit'}</button>
               <button disabled title="Project Archive/Restore is temporarily unavailable until separate canonical Projects.archive and Projects.restore grants are implemented"
                 class="text-slate-400 font-medium cursor-not-allowed">${archived ? 'Restore' : 'Archive'} (temporarily unavailable)</button>
             </td>
