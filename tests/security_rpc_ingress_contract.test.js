@@ -73,9 +73,16 @@ test('apiDispatchV2 retains schema validation before idempotency dispatch', () =
   assert.ok(body.indexOf('validateApiV2Request_(endpoint, args)') < body.indexOf('dispatchIdempotentMutationV2_'));
 });
 
-test('apiArchiveExecutionRecord Project_ID is included at its third positional argument in idempotency scope', () => {
-  const body = functionBody('idempotencyProjectScope_');
-  assert.match(body, /apiArchiveExecutionRecord:\s*2/);
+test('apiArchiveExecutionRecord third positional Project_ID is bound into durable idempotency ledger and scope', () => {
+  const scope = functionBody('idempotencyProjectScope_');
+  const dispatch = functionBody('dispatchIdempotentMutationV2_');
+  assert.match(scope, /apiArchiveExecutionRecord:\s*2/);
+  assert.match(scope, /args\[positionalProjectIndex\]/);
+  assert.match(dispatch, /const projectId = idempotencyProjectScope_\(endpoint, args\);/);
+  assert.match(dispatch, /const scopeKey = idempotencyDigest_\(\[actor, endpoint, projectId, normalizedKey\]\.join\('\|'\)\);/);
+  assert.match(dispatch, /Request_ID: requestId, Scope_Key: scopeKey, Endpoint: endpoint, Actor_ID: actor,\s*Project_ID: projectId/);
+  assert.match(dispatch, /'Request_ID', 'Scope_Key', 'Endpoint', 'Actor_ID', 'Project_ID'/);
+  assert.match(dispatch, /verifyLedgerAfterImage\(record, 'reservation'\)/);
 });
 
 
