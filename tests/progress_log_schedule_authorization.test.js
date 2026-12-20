@@ -182,3 +182,29 @@ test('Progress UI separates approval from schedule synchronization', () => {
   assert.match(review, /st\.permissions\.projectScheduleEdit === true/);
   assert.match(submit, /const applyToSchedule = false/);
 });
+
+
+test('Weighted progress endpoint enforces each permission gate before project writes', () => {
+  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  const scheduleGate = endpoint.indexOf("assertPermission_('Project_Schedule', 'edit', projectId)");
+  const projectGate = endpoint.indexOf("assertPermission_('Projects', 'edit', pid)");
+  const qualityGate = endpoint.indexOf("assertPermission_('Quality_Management', 'view', pid)");
+  const firstWrite = endpoint.indexOf("updateRecordById_(DB_CONFIG.TABS.PROJECTS");
+  assert.ok(scheduleGate >= 0 && scheduleGate < firstWrite);
+  assert.ok(projectGate >= 0 && projectGate < firstWrite);
+  assert.ok(qualityGate >= 0 && qualityGate < firstWrite);
+  assert.match(endpoint, /requestedProgressMethod && requestedProgressMethod !== originalProgressMethod/);
+  assert.match(endpoint, /effectiveProgressMethod === 'Accepted Quantity-Based Accomplishment'/);
+});
+
+test('Weighted progress endpoint rollback is conditional and field-scoped', () => {
+  const endpoint = body(code, 'apiRecalculateWeightedProgress');
+  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.ACTIVITIES/);
+  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.SUB_ACTIVITIES/);
+  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.TASKS/);
+  assert.match(endpoint, /restoreProgressRowsIfUnchanged_\(DB_CONFIG\.TABS\.MAIN_WBS/);
+  assert.match(endpoint, /captureExpected\(DB_CONFIG\.TABS\.ACTIVITIES/);
+  assert.doesNotMatch(endpoint, /batchUpdateRecordsById_\(DB_CONFIG\.TABS\.ACTIVITIES/);
+  assert.doesNotMatch(endpoint, /updates: row\s*\}\s*\}\)/);
+  assert.match(endpoint, /changed outside recalculation; automatic restoration was refused/);
+});
