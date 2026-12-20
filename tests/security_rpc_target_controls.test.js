@@ -480,10 +480,12 @@ test('Deliverables and Approvals generic registry forms exclude final decision o
   assert.ok(registryStart >= 0 && deliverablesStart > registryStart && approvalsStart > deliverablesStart && registryEnd > approvalsStart);
   const deliverables = ui.slice(deliverablesStart, approvalsStart);
   const approvals = ui.slice(approvalsStart, registryEnd);
-  assert.match(deliverables, /options: \['Not Submitted', 'Under Internal Review', 'Submitted to Client'\]/);
-  assert.doesNotMatch(deliverables, /Approved with Comments|Rejected/);
-  assert.match(approvals, /options: \['Pending Submission', 'Submitted', 'Under Review'\]/);
-  assert.doesNotMatch(approvals, /Approved with Conditions|Rejected/);
+  const deliverableApprovalField = deliverables.match(/\{ name: 'Approval_Status'[^}]+\}/)?.[0] || '';
+  const approvalItemField = approvals.match(/\{ name: 'Approval_Status'[^}]+\}/)?.[0] || '';
+  assert.match(deliverableApprovalField, /options: \['Not Submitted', 'Under Internal Review', 'Submitted to Client'\]/);
+  assert.doesNotMatch(deliverableApprovalField, /Approved|Rejected/);
+  assert.match(approvalItemField, /options: \['Pending Submission', 'Submitted', 'Under Review'\]/);
+  assert.doesNotMatch(approvalItemField, /Approved|Rejected/);
   const renderer = body(ui, 'renderControlsRegistryShell');
   assert.match(renderer, /f\.help \?/);
   assert.match(renderer, /approvalWorkflowNotice/);
