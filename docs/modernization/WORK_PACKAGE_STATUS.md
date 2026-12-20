@@ -2693,4 +2693,11 @@ Traceability and gate state: 28/30 findings explicitly mapped; PMS-SEC-007 and P
 
 **Next exact action:** inspect the accepted-quantity validation for remaining schema/ownership gaps (especially missing IDs and foreign-project acceptance rows) and continue caller-specific authorization tests only where canonical permission contracts are explicit. Do not infer behavior where the current contract is silent; keep WP-02 open and do not issue its Exit Audit until all exit evidence is met.
 
+## CURRENT SESSION CHECKPOINT — WP-02 accepted-quantity identity test — 2026-12-20
+
+WP-02 remains **ACTIVE — AUDITING**. Added test commit `b0f498262f38e420fe6a16973f012d538e43702c`: blank Accepted quality `Acceptance_ID` is rejected before progress writes; source acceptance row is preserved. Exact-commit CI run [50638528297](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50638528297) was queued at checkpoint creation; recheck.
+
+The accepted-quantity offline negative matrix now covers missing/duplicate identity, non-positive quantity, inconsistent Activity ancestry and non-leaf Task targeting. Cross-project acceptance handling is still unresolved pending source-backed ownership/contract reconciliation. No WP-02 exit criteria are declared satisfied by this narrow fixture; no findings/dependencies/scenarios are closed. WP-01 remains design-exit only; WP-09 remains final live TEST verification and acceptance.
+
+---
 
