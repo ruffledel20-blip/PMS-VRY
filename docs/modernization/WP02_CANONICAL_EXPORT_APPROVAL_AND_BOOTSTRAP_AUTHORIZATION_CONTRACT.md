@@ -115,7 +115,7 @@ The exact allowed status transitions and any mandatory reason/evidence fields re
 ### 4.3 Receiving interfaces
 
 - **WP-03:** approve canonical grant identities, physical fields, uniqueness constraints and seed-manifest versioning before implementation.
-- **WP-05:** implement separate owner-bound setup entry points and no-web-exposure controls. Keep first-Administrator bootstrap separate from routine role-permission initialization.
+- **WP-04/WP-05:** keep the legacy security migration disabled; replace it only with a separately owner/editor-bound routine that requires an explicit isolated TEST target and rejects the currently bound/Production database before backup or spreadsheet access. Verify backup/rollback/read-back gates before any authorized migration. Keep first-Administrator bootstrap separate from routine role-permission initialization.
 - **WP-08:** verify duplicate function-name absence, non-allowlist status, owner identity fail-closed cases, duplicate/ambiguous first Administrator, blank flags, unknown legacy resources, explicit grant preservation, and write/read-back failures using isolated synthetic fixtures.
 
 ## 5. Existing scenario and finding alignment
