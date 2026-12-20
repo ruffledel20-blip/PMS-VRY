@@ -978,10 +978,11 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
       const isGovernanceAdmin = Boolean(APP_STATE.ctx && APP_STATE.ctx.isAdmin);
       const canCreate = isGovernanceAdmin || modulePermissions.create === true;
       const canEditChange = isGovernanceAdmin || modulePermissions.edit === true;
+      const canEditModule = isGovernanceAdmin || modulePermissions.edit === true;
       const approvalPermissionsForChange = (APP_STATE.ctx && APP_STATE.ctx.permissions && APP_STATE.ctx.permissions.Approvals) || {};
       const canApproveChange = isGovernanceAdmin || approvalPermissionsForChange.approve === true;
       let formHtml = '';
-      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)))) {
+      if (!schemaMissing && !restricted && (canCreate || (tabName === 'Change Management' && (canEditChange || canApproveChange)) || (tabName === 'Action Register' && canEditModule))) {
         if (tabName === 'Change Management') {
           const impactAreas = ['scope','schedule','cost','resources','risk','documents','quality'];
           const impactInputs = impactAreas.map(area =>
@@ -1006,18 +1007,18 @@ body.pmo-auth-logged-out #auth-login-panel { display: block !important; width: m
               '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Transition Change</button></form>' : '') +
             '</div>';
         } else if (tabName === 'Action Register') {
-          formHtml = '<form onsubmit="submitGovernanceForm_(event, \'action\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
+          formHtml = (canCreate ? '<form onsubmit="submitGovernanceForm_(event, \'action\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<select id="gov-action-source" required class="border rounded px-2 py-2"><option value="">Source module</option><option>Risks</option><option>Issues</option><option>Meetings</option><option>Change_Management</option><option>Approvals</option><option>Document_Control</option><option>Quality_Management</option><option>WBS_Schedule</option><option>Weekly_Reports</option></select>' +
             '<input id="gov-action-source-id" required placeholder="Source record ID" class="border rounded px-2 py-2">' +
             '<input id="gov-action-title" required placeholder="Action title" class="border rounded px-2 py-2">' +
             '<input id="gov-action-owner" type="email" required placeholder="Owner email" class="border rounded px-2 py-2">' +
             '<select id="gov-action-priority" class="border rounded px-2 py-2"><option>Low</option><option selected>Medium</option><option>High</option><option>Critical</option></select>' +
             '<input id="gov-action-due" type="date" required class="border rounded px-2 py-2">' +
-            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Action</button></form>' +
-            '<form onsubmit="submitGovernanceForm_(event, \'action-transition\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
+            '<button class="rounded bg-indigo-600 text-white px-3 py-2 font-semibold">Create Action</button></form>' : '') +
+            (canEditModule ? '<form onsubmit="submitGovernanceForm_(event, \'action-transition\')" class="grid md:grid-cols-3 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-action-transition-id" required placeholder="Action ID" class="border rounded px-2 py-2">' +
             '<select id="gov-action-transition-status" class="border rounded px-2 py-2"><option>InProgress</option><option>Blocked</option><option>Completed</option><option>Cancelled</option></select>' +
-            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Action Status</button></form>';
+            '<button class="rounded bg-slate-800 text-white px-3 py-2 font-semibold">Update Action Status</button></form>' : '');
         } else if (tabName === 'Meetings') {
           formHtml = '<form onsubmit="submitGovernanceForm_(event, \'meeting\')" class="grid md:grid-cols-4 gap-2 p-3 border rounded-lg bg-white">' +
             '<input id="gov-meeting-type" required placeholder="Meeting type" class="border rounded px-2 py-2">' +
