@@ -1,3 +1,25 @@
+## CURRENT SESSION CHECKPOINT — progress calculator input isolation — 2026-12-20
+
+**Verified authoritative branch HEAD:** `aec148708f5cc01d5af12379641ddee5194436bb`
+**Source implementation:** `e6036731d3ca4de8044d4000e9711ec9ffa21199`
+**Regression tests:** `aec148708f5cc01d5af12379641ddee5194436bb`
+**Exact-commit offline CI:** [GitHub Actions run 50585050337](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50585050337) — SUCCESS; **343 passed / 0 failed / 0 skipped**.
+
+### Work implemented
+- Updated `ExecutionHierarchyProgress.gs` so `calculateExecutionHierarchyProgress_()` clones its Module, Activity, Task and Sub-Task input rows before adding temporary `__CalculatedProgress` metadata. Previously, shallow array copies still shared and mutated caller-owned row objects.
+- Added `tests/execution_hierarchy_progress.test.js` covering input immutability, the two-field derived update shape (`Planned_Progress` and `Actual_Progress`), and expected Module/Project roll-up values.
+- The first test run exposed a cross-VM array-prototype assertion issue; the test was corrected to normalize the assertion data, and the final exact-commit CI run passed 343/343.
+- This is a bounded source-quality and deterministic unit-test tranche. It does **not** prove the complete engine writer allowlist, every public caller's authorization, read-back/rollback safety, or live Apps Script/Sheets behavior.
+
+### Controls retained
+- PMS-SEC-025 / DEP-127 / XWP-063 remain OPEN; TST-SEC-015 remains NOT_STARTED. WP-02 remains ACTIVE — AUDITING.
+- The 16-callsite census remains the current source map. Legacy role/WBS gates are not treated as canonical Assignment-scoped grants.
+- No finding, dependency, acceptance scenario, Work Package or gate was closed/promoted. No live endpoint, spreadsheet, permission row, TEST/DEVELOP/Production environment, migration or deployment was accessed or changed. No historical data changed; no paid service was used.
+
+**Next exact action:** add caller-by-caller deterministic behavior fixtures for the 10 primary `recalculateProjectProgressEngine_()` callers, then verify the complete engine field allowlist (including preserved-input initialization), positive grant combinations, denial-before-write and safe partial-write/read-back/rollback. Keep PMS-SEC-025, DEP-127, XWP-063 and TST-SEC-015 open until their full acceptance evidence is met.
+
+---
+
 ## CURRENT SESSION CHECKPOINT — PMS-SEC-025 derived-progress caller census — 2026-12-20
 
 **Verified live branch HEAD:** `2f74090d06c2c62e539809ba09f6fd6f3a80d268`  
