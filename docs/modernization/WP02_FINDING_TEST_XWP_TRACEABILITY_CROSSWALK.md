@@ -1,3 +1,16 @@
+### 10.23 PMS-SEC-007 — Progress Log attribution source mitigation (2026-12-20)
+
+Branch-wide review confirmed the existing `apiSaveProgressLog()` accepted caller-supplied author display labels for non-Team-Member writers and caller-supplied `Approved_By` on non-Approved statuses. The writer also allowed generic save to set a review decision rather than requiring the controlled review endpoint.
+
+Implemented a bounded source mitigation in `Code.gs`:
+- New Progress Logs stamp `Submitted_By` and `Submitted_By_Email` from the authenticated actor; ordinary updates preserve the persisted snapshots.
+- Caller-supplied `Submitted_By`, `Submitted_By_Email` and `Approved_By` are no longer consumed by the ordinary save writer.
+- Ordinary save cannot create or change a Progress Log to Approved/Rejected; decisions must use `apiReviewProgressLog()`.
+- Controlled review stamps `Approved_By` only for an authorized Approved decision and clears it for Rejected.
+- Added offline source-contract regressions for the save and review paths.
+
+This does not complete PMS-SEC-007. Team Member edit ownership still depends on legacy email snapshots because the current physical Progress Log contract has no approved `Submitted_By_User_ID` field. Do not add that field before canonical target-field approval and do not infer historical email-to-User_ID mappings. A policy contradiction also remains: PMS-SEC-007 requires no delegated authoring, while TST-REF-011 expects delegated authoring to an active same-Project User. No delegation implementation is authorized until that contradiction is resolved by a binding decision. PMS-SEC-007 remains DESIGN_REQUIRED; TST-REF-011 remains NOT_STARTED; XWP-012 remains OPEN. This is source mitigation and static/offline regression only, not behavioral or isolated TEST acceptance.
+
 ### 10.22 PMS-API-008 — durable idempotency Project scope reconciled (2026-12-20)
 
 A branch-wide current-source check found that the reported positional-scope omission was already corrected in `Security.gs`: `idempotencyProjectScope_()` maps `apiArchiveExecutionRecord` to zero-based argument index 2. `dispatchIdempotentMutationV2_()` derives the Project_ID through that helper, includes it in the actor/endpoint/Project/idempotency-key digest, stores it as `Project_ID` in the IN_PROGRESS reservation and verifies the reservation after-image before invoking the business endpoint.
