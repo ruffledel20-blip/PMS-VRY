@@ -292,6 +292,25 @@ test('Legacy Role_Permissions bootstrap is disabled before any storage or seed s
   assert.ok(denial < bootstrap.indexOf('}'), 'denial must occur before function exit');
 });
 
+test('Private PMS security migration is disabled before lock, Drive backup or spreadsheet access', () => {
+  const database = read('Database.gs');
+  const migration = body(database, 'runPMSecurityMigration_');
+  const counters = { locks: 0, masterReads: 0, spreadsheetOpens: 0, driveCopies: 0, properties: 0, tableReads: 0 };
+  const sandbox = {
+    LockService: { getScriptLock() { counters.locks++; return { waitLock() {}, releaseLock() {} }; } },
+    getMasterSpreadsheet_() { counters.masterReads++; return {}; },
+    getMasterSpreadsheetId_() { counters.masterReads++; return 'bound-id'; },
+    SpreadsheetApp: { openById() { counters.spreadsheetOpens++; } },
+    DriveApp: { getFileById() { counters.driveCopies++; return { makeCopy() { counters.driveCopies++; } }; } },
+    PropertiesService: { getScriptProperties() { counters.properties++; return { getProperty() { counters.properties++; } }; } },
+    getTableRecords_() { counters.tableReads++; return []; }
+  };
+  vm.runInNewContext(migration + '\nthis.migrate = runPMSecurityMigration_;', sandbox);
+  assert.throws(() => sandbox.migrate(), /PMS security migration is disabled pending the approved owner-bound isolated TEST migration contract/);
+  assert.deepEqual(counters, { locks: 0, masterReads: 0, spreadsheetOpens: 0, driveCopies: 0, properties: 0, tableReads: 0 });
+  assert.doesNotMatch(security, /function runPMSecurityMigration\s*\(/);
+});
+
 test('Legacy Role_Permissions bootstrap public entry point denies before storage access', () => {
   const bootstrap = body(security, 'initializeDefaultRolePermissions');
   const counters = { properties: 0, spreadsheets: 0, tableReads: 0, seedCalls: 0 };
