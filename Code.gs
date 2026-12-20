@@ -5315,6 +5315,23 @@ function apiSaveProjectControlRecord(projectId, registryKey, payload) {
   const existing = rawId ? findRecordRowById_(cfg.tab, cfg.idCol, rawId) : null;
   if (rawId && !existing) throw new Error(registryKey + ' record not found: ' + rawId + '. Refresh the project data before retrying.');
   if (isUpdate) assertRecordProjectOwnership_(existing, pid, registryKey + ' record');
+  if (registryKey === 'Deliverables' || registryKey === 'Approvals') {
+    const finalApprovalOutcomes = registryKey === 'Deliverables'
+      ? ['approved', 'approved with comments', 'rejected']
+      : ['approved', 'approved with conditions', 'rejected'];
+    const previousApprovalStatus = isUpdate
+      ? String(existing.Approval_Status || '').trim().toLowerCase() : '';
+    const requestedApprovalStatus = String(payload.Approval_Status || '').trim().toLowerCase();
+    const approvalStatusChanged = previousApprovalStatus !== requestedApprovalStatus;
+    const entersOrChangesFinalOutcome = finalApprovalOutcomes.indexOf(requestedApprovalStatus) !== -1 &&
+      (!isUpdate || approvalStatusChanged);
+    const leavesFinalOutcome = finalApprovalOutcomes.indexOf(previousApprovalStatus) !== -1 &&
+      approvalStatusChanged;
+    if (entersOrChangesFinalOutcome || leavesFinalOutcome) {
+      throw new Error(registryKey + ' approval decisions must use the separately authorized approval transition; generic Create/Edit cannot set or change a final Approval_Status.');
+    }
+  }
+
 
   let recordId = isUpdate ? rawId : '';
 
