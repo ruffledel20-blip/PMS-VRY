@@ -377,3 +377,50 @@ test('Accepted Quantity-Based Accomplishment rejects missing accepted Acceptance
   assert.equal(state.writes.length, 0, 'missing acceptance identity is rejected before any progress write');
   assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
 });
+
+test('Accepted Quantity-Based Accomplishment rejects mismatched Execution_Node_Type before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-NODE-TYPE', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1',
+    Execution_Node_Type: 'TASK', Execution_Node_ID: 'T-1', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /has inconsistent Execution_Node_Type/);
+  assert.equal(state.writes.length, 0, 'node type mismatch is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
+
+test('Accepted Quantity-Based Accomplishment rejects mismatched Execution_Node_ID before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-NODE-ID', Status: 'Accepted',
+    Sub_Activity_ID: 'T-1', Activity_ID: 'A-1',
+    Execution_Node_Type: 'SUB_ACTIVITY', Execution_Node_ID: 'OTHER-TASK', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /has inconsistent Execution_Node_ID/);
+  assert.equal(state.writes.length, 0, 'node ID mismatch is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
+
+test('Accepted Quantity-Based Accomplishment rejects acceptance against a non-leaf Activity before progress writes', () => {
+  const { state, run } = makeHarness('Accepted Quantity-Based Accomplishment');
+  state.modules[0].Target_Quantity = 400;
+  state.activities[0].Target_Quantity = 100;
+  state.tasks[0].Target_Quantity = 100;
+  state.acceptances.push({
+    Project_ID: 'P-1', Acceptance_ID: 'QA-NONLEAF-ACTIVITY', Status: 'Accepted',
+    Activity_ID: 'A-1', Accepted_Quantity: 10
+  });
+
+  assert.throws(() => run('P-1'), /targets a non-leaf Activity with active child work/);
+  assert.equal(state.writes.length, 0, 'non-leaf Activity acceptance is rejected before any progress write');
+  assert.equal(state.acceptances.length, 1, 'source acceptance record remains unchanged');
+});
