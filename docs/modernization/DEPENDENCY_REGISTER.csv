@@ -159,3 +159,8 @@ DEP-132,Governance.gs apiCreateDocumentRevision; apiSubmitDocumentRevisionForRev
 # 2026-12-20 checkpoint: concurrent derived-field change during progress rollback
 # Test commit fa958272661819bf152e7a57aecddf1fdcb741ac; exact-commit offline CI run 50646272469 SUCCESS: 362 passed, 0 failed, 0 skipped.
 # One conflict-refusal path and one exact compensation path now covered offline. DEP-127 remains OPEN pending real Sheets read-back, partial-write boundaries, caller authorization and isolated TEST.
+
+# Session checkpoint 2026-12-20: weighted progress public endpoint permission and rollback boundary
+# Final source/test commit 1582b622e332314e49041fa9277767cb71ff9e3c; exact-commit offline CI run 50648812339 SUCCESS: 364/364.
+# Source-level permission gates and removal of unsafe post-engine outer full-record rollback are covered. A post-engine audit failure may leave a completed roll-up applied without success audit; this is explicitly surfaced and remains non-atomic.
+# DEP-127 remains OPEN pending dynamic endpoint permission matrix, audit-failure injection, real Sheets read-back/partial-write evidence and isolated TEST.
