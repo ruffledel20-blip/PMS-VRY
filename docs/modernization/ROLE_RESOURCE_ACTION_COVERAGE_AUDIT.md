@@ -3017,3 +3017,8 @@ Current source now hides both controls unless the active sub-tab's exact Export 
 Offline regression: exact resource grant denial occurs before source reads or audit; positive fixtures verify Project isolation, Team Member ownership, missing-identity denial, and UI/server boundary parity. Exact-commit CI [50579164791](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579164791) passed **330/330**.
 
 This is a narrow correction only. Project Overview, WBS/Gantt, other report and clipboard export surfaces, PMO capability policy, role/page parity, and the remaining PMS-SEC-003 requirements are still open. No live data or environment was accessed.
+## 70. Trusted Administrator database-transfer UI entry — 2026-12-20
+
+The PMO Tools database import/export entry previously appeared to all users, even though backend transfer operations already checked trusted Administrator identity. `injectPhase13HeaderButtons_()` now renders the entry only when `APP_STATE.ctx.isAdmin === true`, and `openDatabaseTransferModal_()` denies before DOM access or modal creation for all other contexts.
+
+An offline VM regression invokes the actual modal handler with a non-Administrator context and confirms zero DOM reads. Exact-commit CI [50579403710](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50579403710) passed **334/334**. This is UI parity only; the backend guard remains authoritative and no transfer/backup operation was run.
