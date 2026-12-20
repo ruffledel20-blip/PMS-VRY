@@ -894,3 +894,10 @@ A branch-wide tree check confirmed that Presentation.html is absent; the only ac
 Corrected the active matrix to derive columns from Role_Name, Module_Name and every Can_* field, and added an explicit read-only notice. The backend apiGetRoleAccessAdminData remains an Administrator-context read endpoint; no grant/revoke write endpoint or legacy Role_Permissions mutation was added.
 
 Added an offline source-contract regression for complete field rendering, read-only presentation, read-only backend behavior and branch file inventory. Exact-commit offline CI: [run 50578635128](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50578635128) — SUCCESS; **324 passed / 0 failed / 0 skipped**. PMS-SEC-002 remains OPEN and TST-SEC-001 remains NOT_STARTED pending canonical grant schema, audited write endpoint, grant/revoke behavior, unauthorized denial, actor/reason audit and read-back verification. No permission row or environment was changed.
+### 10.45 PMS-SEC-003 / TST-SEC-001 — role-label global authority removed (2026-12-20)
+
+The active source previously allowed isPhase12AdminCtx_ and apiGetBootstrapData to infer global Administrator scope from Role_Name text. Corrected both to rely only on the authenticated context's identity-derived isAdmin and isGlobalViewer flags. apiGetRoleAccessAdminData now uses assertAdministrator_ before reading Role_Permissions or Users, rather than Projects.view plus a role-label check.
+
+Added VM behavior regression for a context labelled Administrator but carrying isAdmin=false and isGlobalViewer=false. It verifies no global scope is returned and the role matrix API denies before any Role_Permissions/Users read. Exact-commit offline CI: [run 50578963054](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50578963054) — SUCCESS; **325 passed / 0 failed / 0 skipped**.
+
+PMS-SEC-003 and DEP-100 remain OPEN; TST-SEC-001 remains NOT_STARTED. Remaining hard-coded privileged Project-role gates, PMO resource/action mapping, source-specific Export, lifecycle and UI parity gaps are not resolved by this narrow identity correction. No PMO key or dispatch action was added.
