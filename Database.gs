@@ -1959,6 +1959,7 @@ function runPMPhase4IdempotencyMigration_() {
 }
 
 function runPMSecurityMigration_() {
+  throw new Error('PMS security migration is disabled pending the approved owner-bound isolated TEST migration contract. No spreadsheet, Drive backup, Script Property or permission row is accessed.');
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
