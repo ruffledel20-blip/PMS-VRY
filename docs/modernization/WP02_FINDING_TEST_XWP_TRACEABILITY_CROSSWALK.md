@@ -1,3 +1,13 @@
+### 10.24 PMS-API-006 / XWP-039 — archive and review Boolean request contract reconciled (2026-12-20)
+
+A fresh source review found the earlier direct-call truthiness bypass had already been corrected in the three archive writers and `apiReviewProgressLog()`: each now rejects a non-Boolean argument before lock acquisition and before record reads/writes. This is an existing source mitigation and was not reimplemented.
+
+One remaining schema inconsistency was actionable. `API_V2_REQUEST_SCHEMAS_` declared `apiReviewProgressLog.applyToSchedule` optional and nullable even though the endpoint itself requires an actual Boolean. Updated the schema to require a non-null Boolean, aligning versioned/legacy dispatcher validation with the direct writer contract.
+
+Added an offline source-contract regression that checks all four writer guards precede lock acquisition and each endpoint's request schema requires a Boolean. `PMS-API-006` remains OPEN; `TST-API-004` remains NOT_STARTED; `XWP-039` remains OPEN. Static source-contract evidence does not replace isolated TEST of true/false and invalid string, number, null and object values through direct authenticated RPC, legacy `apiDispatch` and `apiDispatchV2`, including proof of no audit, write, recalculation or reference side effects.
+
+No endpoint was invoked and no live records, audit rows, Apps Script runtime, spreadsheet or environment was accessed. No historical data was changed and no paid service was used.
+
 ### 10.23 PMS-SEC-007 — Progress Log attribution source mitigation (2026-12-20)
 
 Branch-wide review confirmed the existing `apiSaveProgressLog()` accepted caller-supplied author display labels for non-Team-Member writers and caller-supplied `Approved_By` on non-Approved statuses. The writer also allowed generic save to set a review decision rather than requiring the controlled review endpoint.
