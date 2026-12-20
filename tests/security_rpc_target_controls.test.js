@@ -442,3 +442,30 @@ test('Document Control UI gates revision creation, edit actions, receipt and app
   assert.match(body(backend, 'apiApproveDocumentRevision'), /assertPermission_\('Document_Control', 'approve', projectId\)/);
   assert.match(body(backend, 'apiRejectDocumentRevision'), /assertPermission_\('Document_Control', 'approve', projectId\)/);
 });
+
+
+test('Quality Management UI gates creation, edit transitions and approval actions independently', () => {
+  const ui = read('index.html');
+  const renderer = body(ui, 'renderGovernanceModule_');
+  assert.match(renderer, /tabName === 'Quality Management' && \(canEditModule \|\| canApproveModule\)/);
+  const qualityBranch = renderer.slice(renderer.indexOf("        } else {", renderer.indexOf("} else if (tabName === 'Document Control') {")),
+    renderer.indexOf("\n      }\n      if (tabName === 'Change Management'"));
+  for (const form of ['inspection','ncr','quality-action']) {
+    assert.match(qualityBranch, new RegExp("\\(canCreate \\? '<form onsubmit=\"submitGovernanceForm_\\(event, \\\\\\\'" + form + "\\\\\\\'\\)"));
+  }
+  for (const form of ['inspection-result','acceptance','quality-action-verify']) {
+    assert.match(qualityBranch, new RegExp("\\(canApproveModule \\? '<form onsubmit=\"submitGovernanceForm_\\(event, \\\\\\\'" + form + "\\\\\\\'\\)"));
+  }
+  assert.match(qualityBranch, /if \(canEditModule\) ncrTransitionStatuses\.push\('<option>Containment<\/option><option>CorrectiveAction<\/option><option>Verification<\/option>'\)/);
+  assert.match(qualityBranch, /if \(canApproveModule\) ncrTransitionStatuses\.push\('<option>Closed<\/option>'\)/);
+  assert.match(qualityBranch, /\(canEditModule \? '<form onsubmit="submitGovernanceForm_\(event, \\\'quality-action-transition\\\'\)"/);
+  const backend = read('Governance.gs');
+  for (const name of ['apiSaveQualityInspection','apiCreateQualityNcr','apiCreateQualityAction']) {
+    assert.match(body(backend, name), /assertPermission_\('Quality_Management', 'create', projectId\)/);
+  }
+  for (const name of ['apiRecordQualityInspectionResult','apiRecordQualityAcceptance','apiVerifyQualityAction']) {
+    assert.match(body(backend, name), /assertPermission_\('Quality_Management', 'approve', projectId\)/);
+  }
+  assert.match(body(backend, 'apiTransitionQualityAction'), /assertPermission_\('Quality_Management', 'edit', projectId\)/);
+  assert.match(body(backend, 'apiTransitionQualityNcr'), /nextStatus === 'Closed' \? 'approve' : 'edit'/);
+});
