@@ -10106,7 +10106,7 @@ The TEST wrapper `initializeConfiguredTestAdministrator()` reads `PM_TEST_DATABA
 
 ## CURRENT HANDOFF — WP-02 source/action reconciliation — 2026-12-20
 
-**Authoritative branch:** `modernization/control-baseline`; verified HEAD at this checkpoint `6af413ea3c7c271a047ee986aca5217a299a46a5`. Latest complete offline suite: [CI 50581339659](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581339659), source/test commit `afa79906e183f01bd3cbc8176b5a852032262982`, **340 passed / 0 failed / 0 skipped**. Commits after the tested source/test SHA are documentation-only.
+**Branch:** `modernization/control-baseline`; live branch HEAD verified at the start of this tracking refresh: `c90cc451aeb1a392f54bc8a7e3797f56c6928a4d`. Exact-HEAD GitHub Actions run [50581620311](https://github.com/ruffledel20-blip/PMS-VRY/actions/runs/50581620311) completed SUCCESS with **340 passed / 0 failed / 0 skipped**. The last source/test change is `afa79906e183f01bd3cbc8176b5a852032262982`; changes after it are documentation/tracking only. Re-verify the live branch head before the next work session.
 
 WP-01 is COMPLETE — DESIGN CLOSED. WP-02 remains ACTIVE — AUDITING; do not advance to WP-03. WP-02 has 30 finding assignments, 33 acceptance scenarios (all NOT_STARTED), 23 XWPs (all OPEN), and 28/30 direct finding-to-test mappings. PMS-SEC-007 and PMS-SEC-008 remain deliberately unmapped because their policy scope is unresolved/deferred.
 
