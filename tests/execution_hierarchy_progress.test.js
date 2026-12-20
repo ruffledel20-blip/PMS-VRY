@@ -53,7 +53,7 @@ test('hierarchy progress calculator does not mutate caller-owned input rows', ()
 
 test('hierarchy progress updates contain only the two derived progress fields', () => {
   const result = runCalculator(fixture());
-  const updateKeys = updates => updates.map(item => Object.keys(item.updates).sort());
+  const updateKeys = updates => JSON.parse(JSON.stringify(updates.map(item => Object.keys(item.updates).sort())));
 
   assert.deepEqual(updateKeys(result.mainUpdates), [['Actual_Progress', 'Planned_Progress']]);
   assert.deepEqual(updateKeys(result.activityUpdates), [['Actual_Progress', 'Planned_Progress']]);
